@@ -420,7 +420,12 @@ function AwardRow({ award }) {
         <span className="block truncate font-display text-lg font-bold uppercase leading-tight tracking-wide text-fg-strong">
           {award.player?.name}
         </span>
-        {award.detail && <span className="block text-sm text-fg-helper">{award.detail}</span>}
+        {/* `anywhere`, because a detail can quote what a player TYPED (AniDraft's
+            why line, a clue): one unbroken string — a pasted link, a key mash —
+            overflowed this min-w-0 box and widened the whole results page to 540px
+            on a 412px phone, pushing the top bar and Play again off the edge
+            (playtest anidraft seed 2, browser layer). */}
+        {award.detail && <span className="block text-sm text-fg-helper [overflow-wrap:anywhere]">{award.detail}</span>}
       </span>
     </li>
   );

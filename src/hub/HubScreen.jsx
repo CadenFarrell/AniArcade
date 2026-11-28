@@ -116,11 +116,14 @@ function HowToButton({ onClick }) {
       onClick={onClick}
       aria-label="How to play"
       title="How to play"
-      className="focus-pop flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-pop-sm text-fg-icon
+      className="focus-pop group flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-pop-sm text-fg-icon
         transition-colors hover:bg-wash hover:text-fg-strong sm:px-2"
     >
       <Icon name="help" className="text-xl" />
-      <span aria-hidden="true" className="hidden font-display text-sm font-bold uppercase tracking-wide sm:inline">
+      {/* The words take a TEXT role: the button's `fg-icon` is a glyph's 3:1,
+          and axe measured these words at 3.4:1 against text's 4.5:1. The icon
+          keeps fg-icon so the bar's glyphs stay one quiet weight. */}
+      <span aria-hidden="true" className="hidden font-display text-sm font-bold uppercase tracking-wide text-fg-subtle group-hover:text-fg-strong sm:inline">
         How to play
       </span>
     </button>
