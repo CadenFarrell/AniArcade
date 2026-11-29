@@ -59,7 +59,11 @@ export async function routeNetwork(context, { origin, offsite, allow = [] }) {
     const url = route.request().url();
     if (url.startsWith(origin) || url.startsWith('data:') || url.startsWith('blob:') || allow.some((a) => url.includes(a))) return route.continue();
     if (isAnimeThemes(url)) {
-      const json = animethemesJson(url);
+      // A preflight first: GraphQL is a JSON POST, so the browser asks.
+      if (route.request().method() === 'OPTIONS') {
+        return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'Content-Type' } });
+      }
+      const json = animethemesJson(url, route.request().postData());
       return route.fulfill({ status: json ? 200 : 404, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'x-ratelimit-limit': '600' }, body: JSON.stringify(json ?? {}) });
     }
     if (isThemeAudio(url)) return route.fulfill({ status: 200, contentType: 'audio/wav', body: WAV });

@@ -67,7 +67,7 @@ function stubNetwork(offsite) {
       const body = facts.get(path.slice(at + 7).split(/[?#]/)[0]);
       return body ? new Response(body, { status: 200 }) : new Response('missing', { status: 404 });
     }
-    if (isAnimeThemes(path)) return respondAnimeThemes(path);
+    if (isAnimeThemes(path)) return respondAnimeThemes(path, init);
     // The auth emulator is reached over fetch; the database over a socket.
     if (/127\.0\.0\.1:(9099|9000)|localhost:(9099|9000)/.test(path)) return realFetch(url, init);
     offsite.push(`unexpected network request: ${path}`);

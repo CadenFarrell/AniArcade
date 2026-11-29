@@ -58,17 +58,28 @@ durations. Devices agree on *when*, while disagreeing by hundreds of ms on *how 
 ## The song pool and the deal
 
 **AniTune is the one game whose LOCAL play needs a third-party network**: themes come from
-`api.animethemes.moe` and audio from `a.animethemes.moe`, so it cannot deal offline. Limits and
-quirks are in `services/animethemesClient.js`'s header: about 90 requests a minute, throttled
-by request START so several batches stay in flight; 403 without a User-Agent in Node; and no
-CORS on the audio GET, so it is plain `<audio src>` only, never Web Audio.
+AnimeThemes' **GraphQL** API (`graphql.animethemes.moe`) and audio from `a.animethemes.moe`, so
+it cannot deal offline. Limits and quirks are in `services/animethemesClient.js`'s header:
+about 90 requests a minute, throttled by request START so several batches stay in flight; 403
+without a User-Agent in Node; a GraphQL error is a 200 with `errors`; a hidden `Retry-After`
+is null, never 0; and no CORS on the audio GET, so it is plain `<audio src>` only, never Web
+Audio.
+
+**Why GraphQL:** on 2026-11-29 every REST route (`api.animethemes.moe`) answered 503 while
+GraphQL served the same records, and a table with hundreds of shows was told none had any
+songs. `toRestAnime` maps each GraphQL record back to the REST shape everything downstream
+(and the theme cache) was written against. Slugs batch as aliased `anime(slug:)` fields, since
+GraphQL has no slug-list filter. **A deal that fails a request says so** (`networkFailed`,
+`noSongsMessage` in `utils/labels.js`): "Couldn't reach AnimeThemes", never "your shows have no
+themes". The fact generator's `factSources/animethemes.js` made the same move.
 
 - **Resolution (`services/resolveAnime.js`, `matchAnime.js`)**: an AniList id first (25 ids per
   request, match and themes in one response), then a title search that is re-ranked, because
   the API's ordering is not trustworthy. The result is cached once, never re-resolved per
   question.
-- **Theme cache (`buildQuestions.js`)**: per slug, 14-day TTL, VERSIONED key. Bump the suffix
-  whenever `THEMES_INCLUDE` or `slimThemes` changes, or players inside the TTL get the new
+- **Theme cache (`buildQuestions.js`)**: per slug, 14-day TTL (an EMPTY list only a day: it is
+  the one answer that can be wrong for reasons that are not the show's), VERSIONED key. Bump the suffix
+  whenever the client's `THEMES` query fragment or `slimThemes` changes, or players inside the TTL get the new
   reveal with none of the new fields. v3 stores the slimmed shape: v2's raw payload, at about
   20 KB a show, hit the ~5 MB localStorage quota and crowded the profiles key.
 - **`eligibleEntries`**: `sharedSongsOnly` means EVERY player owns the show, deliberately

@@ -185,14 +185,14 @@ async function runOne(game, strategy, seed) {
   vi.spyOn(Math, 'random').mockImplementation(mulberry32(gameSeed(seed)));
   vi.spyOn(window, 'alert').mockImplementation(() => {});
   installMediaStubs();
-  vi.stubGlobal('fetch', vi.fn(async (url) => {
+  vi.stubGlobal('fetch', vi.fn(async (url, init) => {
     const path = String(url?.url ?? url);
     const at = path.indexOf('/facts/');
     if (at !== -1) {
       const body = facts.get(path.slice(at + 7).split(/[?#]/)[0]);
       return body ? new Response(body, { status: 200 }) : new Response('missing', { status: 404 });
     }
-    if (isAnimeThemes(path)) return respondAnimeThemes(path);
+    if (isAnimeThemes(path)) return respondAnimeThemes(path, init);
     // Local play touches no third-party network (root CLAUDE.md). A request
     // here is a bug, and failing the fetch alone would let a caller that
     // swallows errors hide it, so it is recorded as a finding as well.

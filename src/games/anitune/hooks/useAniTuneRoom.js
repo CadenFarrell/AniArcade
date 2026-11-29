@@ -4,6 +4,7 @@ import { getFirebaseDb } from '../../../shared/services/firebase';
 import { useRoomCore } from '../../../shared/hooks/useRoomCore';
 import { useDeadline } from '../../../shared/hooks/useDeadline';
 import { prepareQuestions } from '../services/buildQuestions';
+import { noSongsMessage } from '../utils/labels';
 import * as rules from '../rules';
 
 // Which room this device is in, so a refresh drops the player straight back into
@@ -177,7 +178,7 @@ export function useAniTuneRoom() {
       await bestEffort(set(ref(db, `rooms/${roomCode}/open`), false));
       await patchState({ view: 'preparing', mode: settings.mode, settings });
 
-      const { round, unresolved, themeless } = await prepareQuestions(dealtIn, {
+      const { round, ...dealt } = await prepareQuestions(dealtIn, {
         sharedSongsOnly: settings.sharedSongsOnly,
         includeOpenings: settings.includeOpenings,
         includeEndings: settings.includeEndings,
@@ -191,12 +192,7 @@ export function useAniTuneRoom() {
       });
 
       if (!round.length) {
-        const skipped = unresolved.length + themeless.length;
-        setSyncError(
-          skipped
-            ? `No playable songs found. ${skipped} show${skipped === 1 ? '' : 's'} had no themes on AnimeThemes.`
-            : 'No playable songs found for these settings.'
-        );
+        setSyncError(noSongsMessage(dealt));
         await bestEffort(set(ref(db, `rooms/${roomCode}/open`), true));
         await patchState({ view: 'lobby' });
         return;

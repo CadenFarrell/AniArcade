@@ -1,6 +1,12 @@
 #!/usr/bin/env node
-// Theme songs, from AnimeThemes (api.animethemes.moe) — the same public API
-// AniTune plays openings from. pack-v5's `themes` field.
+// Theme songs, from AnimeThemes' GraphQL API (graphql.animethemes.moe) — the
+// same public API AniTune plays openings from. pack-v5's `themes` field.
+//
+// GraphQL, not the REST API this used to call: on 2026-11-29 every
+// api.animethemes.moe route answered 503 while the GraphQL endpoint served the
+// same records. Each record is mapped back to the REST shape (`slim`) that the
+// cache files and themesFromAnimeThemes were written against, so a warm cache
+// from the REST days is still read as-is.
 //
 // Looked up by AniList id, which AnimeThemes stores as an external "resource"
 // beside MAL and Kitsu, so a theme lands on exactly the franchise collect()
@@ -17,7 +23,7 @@
 // cannot set one (it is a forbidden header there). A Node caller has to.
 import { themesFromAnimeThemes } from '../src/shared/utils/outsideFacts.js';
 
-const ENDPOINT = 'https://api.animethemes.moe/anime';
+const ENDPOINT = 'https://graphql.animethemes.moe/';
 const USER_AGENT = 'AniArcade-facts/1.0 (+https://aniarcade.web.app)';
 const BATCH = 50;
 // 90 requests a minute, measured from x-ratelimit-limit; 700ms stays under it.
@@ -31,61 +37,86 @@ const MIN_INTERVAL_MS = 700;
 const CACHE = (id) => `animethemes-v2-${id}.json`;
 
 let lastAt = 0;
-async function getJson(url, log) {
+// CORS is not in play in Node, but the same lesson as anilistClient.js: a
+// missing header is null, never 0, or a 503 with no Retry-After retries at once.
+function headerNumber(res, name) {
+  const raw = res.headers.get(name);
+  if (raw == null || raw === '') return null;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : null;
+}
+
+async function postQuery(query, variables, log) {
   for (let attempt = 1; attempt <= 4; attempt++) {
     const wait = MIN_INTERVAL_MS - (Date.now() - lastAt);
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
     lastAt = Date.now();
     let res;
     try {
-      res = await fetch(url, { headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' } });
+      res = await fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'User-Agent': USER_AGENT, Accept: 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query, variables }),
+      });
     } catch (err) {
       log(`    AnimeThemes request failed (${err.message}), retrying`);
       continue;
     }
     if (res.status === 429 || res.status >= 500) {
-      const after = Number(res.headers.get('Retry-After'));
-      await new Promise((r) => setTimeout(r, Number.isFinite(after) ? after * 1000 : 2000 * attempt));
+      const after = headerNumber(res, 'Retry-After');
+      await new Promise((r) => setTimeout(r, after != null ? after * 1000 : 2000 * attempt));
       continue;
     }
     if (!res.ok) throw new Error(`AnimeThemes HTTP ${res.status}`);
-    return res.json();
+    const json = await res.json();
+    // A GraphQL error is a 200 carrying `errors`: fail the batch rather than
+    // read a half answer as "these shows have no themes".
+    if (json?.errors?.length || !json?.data) throw new Error(`AnimeThemes: ${json?.errors?.[0]?.message ?? 'no data'}`);
+    return json.data;
   }
   throw new Error('AnimeThemes request failed after retries');
 }
 
-// Only what themesFromAnimeThemes reads, so the cache stays small.
+// Only what themesFromAnimeThemes reads, so the cache stays small — in the REST
+// shape the cache has always held (`name`, a string song title, `artists`).
 const slim = (anime) => ({
-  name: anime?.name ?? null,
+  name: anime?.title?.romaji ?? null,
   animethemes: (anime?.animethemes ?? []).map((t) => ({
     type: t?.type ?? null,
     sequence: t?.sequence ?? null,
     group: t?.group?.name ?? null,
-    song: t?.song ? { title: t.song.title ?? null, artists: (t.song.artists ?? []).map((a) => ({ name: a?.name ?? null })) } : null,
+    song: t?.song
+      ? {
+        title: t.song.title?.romaji ?? null,
+        artists: (t.song.performances ?? []).map((p) => ({ name: p?.artist?.name?.main ?? null })),
+      }
+      : null,
   })),
 });
 
+const BY_ANILIST = `query ByAniList($ids: [Int!]!) {
+  findAnimeByExternalSite(site: ANILIST, id: $ids) {
+    title { romaji }
+    resources(site: ANILIST) { nodes { site externalId } }
+    animethemes {
+      type sequence group { name }
+      song { title { romaji } performances { artist { name { main } } } }
+    }
+  }
+}`;
+
 async function fetchBatch(ids, log) {
   const byId = new Map(ids.map((id) => [id, []]));
-  const url = new URL(ENDPOINT);
-  url.searchParams.set('filter[has]', 'resources');
-  url.searchParams.set('filter[site]', 'AniList');
-  url.searchParams.set('filter[external_id]', ids.join(','));
-  url.searchParams.set('include', 'resources,animethemes.group,animethemes.song.artists');
-  url.searchParams.set('page[size]', '100');
-  let next = url.toString();
-  while (next) {
-    const json = await getJson(next, log);
-    for (const anime of json?.anime ?? []) {
-      // A record can carry several AniList resources (a split cour); it belongs
-      // to every requested id among them.
-      for (const r of anime?.resources ?? []) {
-        if (r?.site !== 'AniList') continue;
-        const id = Number(r.external_id);
-        if (byId.has(id)) byId.get(id).push(slim(anime));
-      }
+  // GraphQL does not page this list, so one request answers the whole batch.
+  const data = await postQuery(BY_ANILIST, { ids }, log);
+  for (const anime of data?.findAnimeByExternalSite ?? []) {
+    // A record can carry several AniList resources (a split cour); it belongs
+    // to every requested id among them.
+    for (const r of anime?.resources?.nodes ?? []) {
+      if (r?.site !== 'ANILIST') continue;
+      const id = Number(r.externalId);
+      if (byId.has(id)) byId.get(id).push(slim(anime));
     }
-    next = json?.links?.next ?? null;
   }
   return byId;
 }

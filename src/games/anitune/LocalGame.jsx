@@ -3,6 +3,7 @@ import AniTuneSetup from './components/AniTuneSetup';
 import AniTuneRound from './components/AniTuneRound';
 import AniTuneResults from './components/AniTuneResults';
 import { prepareQuestions } from './services/buildQuestions';
+import { noSongsMessage } from './utils/labels';
 import { resumeRound } from './rules';
 import { storage } from '../../shared/services/storage';
 import { useProfileStore } from '../../shared/context/profileContext';
@@ -116,7 +117,7 @@ export default function LocalGame({ onExit, onBack }) {
     setProgress({ phase: 'resolving', done: 0, total: settings.players.length });
 
     try {
-      const { round, questions, unresolved, themeless } = await prepareQuestions(settings.players, {
+      const { round, questions, ...dealt } = await prepareQuestions(settings.players, {
         sharedSongsOnly: settings.sharedSongsOnly,
         includeOpenings: settings.includeOpenings,
         includeEndings: settings.includeEndings,
@@ -130,12 +131,7 @@ export default function LocalGame({ onExit, onBack }) {
       });
 
       if (!round.length) {
-        const skipped = unresolved.length + themeless.length;
-        setError(
-          skipped
-            ? `No playable songs found. ${skipped} show${skipped === 1 ? '' : 's'} had no themes on AnimeThemes.`
-            : 'No playable songs found for these settings.'
-        );
+        setError(noSongsMessage(dealt));
         return;
       }
 

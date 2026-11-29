@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { themeLabel, themeAndYear, songCredit } from './labels';
+import { themeLabel, themeAndYear, songCredit, noSongsMessage } from './labels';
 
 describe('themeLabel', () => {
   it('names the two types', () => {
@@ -53,5 +53,23 @@ describe('songCredit', () => {
     expect(songCredit({ artists: ['FLOW'] })).toBe('FLOW');
     expect(songCredit({})).toBe('');
     expect(songCredit(undefined)).toBe('');
+  });
+});
+
+describe('noSongsMessage', () => {
+  // 2026-11-29: every request failed, and the old line blamed hundreds of shows.
+  it('blames the connection, not the shows, when a request failed', () => {
+    const msg = noSongsMessage({ unresolved: [{}, {}, {}], themeless: [], networkFailed: true });
+    expect(msg).toMatch(/Couldn’t reach AnimeThemes/);
+    expect(msg).not.toMatch(/had no themes/);
+  });
+
+  it('counts the shows with no themes when the network was fine', () => {
+    expect(noSongsMessage({ unresolved: [{}], themeless: [{}] })).toBe('No playable songs found. 2 shows had no themes on AnimeThemes.');
+    expect(noSongsMessage({ unresolved: [{}] })).toBe('No playable songs found. 1 show had no themes on AnimeThemes.');
+  });
+
+  it('blames the settings when nothing was skipped', () => {
+    expect(noSongsMessage({})).toBe('No playable songs found for these settings.');
   });
 });

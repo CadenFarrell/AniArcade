@@ -21,7 +21,7 @@ import { DEFAULT_POPULARITY_ID } from '../utils/popularity';
 // 14-day TTL means widening the API include — artists, most recently — would
 // otherwise reach nobody who had played in the past fortnight: they would get
 // the new reveal with none of the new fields in it, which looks like the feature
-// silently not working. Bump the suffix whenever the client's THEMES_INCLUDE or
+// silently not working. Bump the suffix whenever the client's THEMES fragment or
 // slimThemes below changes.
 //
 // v3 stores slimThemes' output, not the raw payload. v2 kept every entry and
@@ -32,6 +32,13 @@ import { DEFAULT_POPULARITY_ID } from '../utils/popularity';
 const THEME_CACHE_KEY = 'anitune_theme_cache_v3';
 const STALE_THEME_CACHE_KEYS = ['anitune_theme_cache_v2'];
 const THEME_CACHE_TTL_MS = 1000 * 60 * 60 * 24 * 14; // 14 days
+// An EMPTY answer is kept for a day, not a fortnight. "No themes" is the one
+// cached answer that can be wrong for reasons that are not the show's — an API
+// that briefly served records without their themes, a slug AnimeThemes has
+// since filled in — and at 14 days one bad response made a show unplayable for
+// two weeks of games with no request ever going out to correct it. Applied at
+// read time, so entries the REST build cached age out under it too.
+const EMPTY_THEMES_TTL_MS = 1000 * 60 * 60 * 24;
 
 function loadThemeCache() {
   for (const key of STALE_THEME_CACHE_KEYS) storage.removeItem(key);
@@ -97,7 +104,10 @@ const isAbort = (err) => err?.name === 'AbortError';
  * parsed, re-serialised and read back the whole cache for every show, which is
  * quadratic in the pool.
  *
- * Returns { questions, round, eligible, unresolved, themeless }.
+ * Returns { questions, round, eligible, unresolved, themeless, networkFailed }.
+ * `networkFailed` is true when at least one request failed outright — the
+ * setup screens use it to tell "AnimeThemes is unreachable" apart from "your
+ * shows have no songs", which an empty round cannot say on its own.
  * `unresolved` and `themeless` are surfaced so the setup screen can tell the
  * player which of their shows AniTune cannot use, instead of silently
  * dropping them.
@@ -130,7 +140,9 @@ export async function prepareQuestions(players, {
 
   const freshThemes = (slug) => {
     const hit = themeCache[slug];
-    return hit && now - hit.cachedAt < THEME_CACHE_TTL_MS ? hit.themes : null;
+    if (!hit) return null;
+    const ttl = hit.themes?.length ? THEME_CACHE_TTL_MS : EMPTY_THEMES_TTL_MS;
+    return now - hit.cachedAt < ttl ? hit.themes : null;
   };
   const storeThemes = (slug, themes) => {
     themeCache[slug] = { themes, cachedAt: now };
@@ -172,6 +184,14 @@ export async function prepareQuestions(players, {
     else if (!item.known) bySearch.push(item);
   }
 
+  // Requests that failed outright (after the client's retries), counted so a
+  // deal that dealt nothing can say "AnimeThemes is unreachable" instead of
+  // blaming the shows. Every failure below used to be swallowed into
+  // `unresolved`, and on 2026-11-29 — the REST API down, every request a 503 —
+  // a table with hundreds of shows was told none of them had any songs.
+  let failedRequests = 0;
+  let requests = 0;
+
   let done = 0;
   let total = byId.length + bySearch.length;
   const step = (phase, n, entry) => {
@@ -191,10 +211,12 @@ export async function prepareQuestions(players, {
     const fallbacks = [];
     await Promise.all(chunks(byId, BATCH_SIZE).map(async (batch) => {
       let found = null;
+      requests += 1;
       try {
         found = await fetchAnimeByAniListIds(batch.map((item) => item.anilistId), { signal });
       } catch (err) {
         if (isAbort(err)) throw err;
+        failedRequests += 1;
       }
       for (const item of batch) {
         if (!found) continue; // dropped request: unusable this game, not cached
@@ -220,12 +242,14 @@ export async function prepareQuestions(players, {
 
     // Stage 1b — title search, one request per show (each is its own query).
     await Promise.all(searches.map(async (item) => {
+      requests += 1;
       try {
         item.resolved = await resolveByTitle(item.entry, { signal });
         storeResolution(item, item.resolved);
         if (item.resolved) item.themes = freshThemes(item.resolved.slug);
       } catch (err) {
         if (isAbort(err)) throw err;
+        failedRequests += 1;
       }
       step('resolving', 1, item.entry);
     }));
@@ -238,6 +262,7 @@ export async function prepareQuestions(players, {
     total = slugs.length;
     const fetched = new Map();
     await Promise.all(chunks(slugs, BATCH_SIZE).map(async (batch) => {
+      requests += 1;
       try {
         const found = await fetchAnimeBySlugs(batch, { signal });
         for (const slug of batch) {
@@ -249,6 +274,7 @@ export async function prepareQuestions(players, {
         }
       } catch (err) {
         if (isAbort(err)) throw err;
+        failedRequests += 1;
       }
       step('themes', batch.length);
     }));
@@ -277,5 +303,8 @@ export async function prepareQuestions(players, {
     eligible: entries.map((e) => e.anime),
     unresolved,
     themeless,
+    networkFailed: failedRequests > 0,
+    failedRequests,
+    requests,
   };
 }

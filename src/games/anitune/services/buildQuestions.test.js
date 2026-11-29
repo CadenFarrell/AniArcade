@@ -2,6 +2,7 @@
 // what it caches, and the two API shapes that would fail silently if broken.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { prepareQuestions, slimThemes } from './buildQuestions';
+import { toRestAnime } from './animethemesClient';
 import { buildQuestionPool, pickAudioForTheme } from '../utils/questionPool';
 
 // A Map-backed localStorage: the node environment has none, and storage.js
@@ -42,32 +43,54 @@ const imported = (n, from = 1) => Array.from({ length: n }, (_, i) => ({
 const handAdded = (title) => ({ id: `p_anime_${title}`, title });
 const table = (animeList) => [{ id: 'p1', animeList }];
 
-// The API as a function of the URL. `missing` ids have no AniList link on
-// AnimeThemes; titles in `searchable` are found by the title search.
+// The same records as the GraphQL API sends them: titles and names are
+// objects, connections carry `nodes`, enums are SCREAMING_CASE. The client
+// maps them back to the REST shape above (toRestAnime), which is what the
+// toRestAnime block pins.
+const gqlTheme = (slug, type, sequence) => ({
+  type, sequence, slug: `${type}${sequence}`,
+  song: { title: { romaji: `${slug} ${type}${sequence}` }, performances: [{ artist: { name: { main: 'Band' } } }] },
+  animethemeentries: [
+    { version: 2, videos: { nodes: [{ audio: { link: `https://a.animethemes.moe/${slug}-${type}${sequence}v2.ogg` } }] } },
+    { version: 1, videos: { nodes: [{ audio: { link: `https://a.animethemes.moe/${slug}-${type}${sequence}.ogg` } }] } },
+  ],
+});
+const gqlAnime = (slug, anilistId) => ({
+  slug, title: { romaji: slug.toUpperCase() }, format: 'TV', year: 2010,
+  resources: { nodes: anilistId == null ? [] : [{ site: 'ANILIST', externalId: anilistId }] },
+  animethemes: [gqlTheme(slug, 'OP', 1), gqlTheme(slug, 'ED', 1)],
+});
+
+// The API as a function of the posted query. `missing` ids have no AniList
+// link on AnimeThemes; titles in `searchable` are found by the title search.
+// Each call is recorded as { url, op, query, variables }, `op` being the
+// operation name the client gives each query (ByAniList, Search, Slugs).
 function fakeApi({ missing = new Set(), searchable = new Set(), latencyMs = 0 } = {}) {
   const calls = [];
   const startedAt = [];
-  const fetch = vi.fn(async (input) => {
-    const url = new URL(String(input));
-    calls.push(url);
+  const fetch = vi.fn(async (input, init = {}) => {
+    const { query, variables = {} } = JSON.parse(init.body ?? '{}');
+    const op = /query\s+(\w+)/.exec(query ?? '')?.[1];
+    calls.push({ url: String(input), op, query, variables });
     startedAt.push(Date.now());
-    let body;
-    if (url.pathname === '/anime' && url.searchParams.has('filter[external_id]')) {
-      const ids = url.searchParams.get('filter[external_id]').split(',').map(Number);
-      body = { anime: ids.filter((id) => !missing.has(id)).map((id) => rawAnime(`show_${id}`, id)), links: { next: null } };
-    } else if (url.pathname === '/anime' && url.searchParams.has('filter[anime][slug]')) {
-      const slugs = url.searchParams.get('filter[anime][slug]').split(',');
-      body = { anime: slugs.map((s) => rawAnime(s, null)), links: { next: null } };
-    } else if (url.pathname === '/search') {
-      const q = url.searchParams.get('q');
-      body = { search: { anime: searchable.has(q) ? [{ slug: q.toLowerCase().replace(/\W+/g, '_'), name: q, media_format: 'TV', year: 2001 }] : [] } };
+    let data;
+    if (op === 'ByAniList') {
+      data = { findAnimeByExternalSite: variables.ids.filter((id) => !missing.has(id)).map((id) => gqlAnime(`show_${id}`, id)) };
+    } else if (op === 'Slugs') {
+      data = Object.fromEntries(Object.entries(variables).map(([alias, slug]) => {
+        const { resources: _omit, ...anime } = gqlAnime(slug, null);
+        return [alias, anime];
+      }));
+    } else if (op === 'Search') {
+      const q = variables.q;
+      data = { search: { anime: searchable.has(q) ? [{ slug: q.toLowerCase().replace(/\W+/g, '_'), title: { romaji: q }, format: 'TV', year: 2001 }] : [] } };
     } else {
-      return new Response('not found', { status: 404 });
+      return new Response(JSON.stringify({ errors: [{ message: 'unknown query' }] }), { status: 200 });
     }
     // A generous limit keeps the client's throttle at its 300ms floor.
     // Slow enough that sequential batches would visibly queue behind each other.
     await new Promise((r) => setTimeout(r, latencyMs));
-    return new Response(JSON.stringify(body), { status: 200, headers: { 'x-ratelimit-limit': '6000' } });
+    return new Response(JSON.stringify({ data }), { status: 200, headers: { 'x-ratelimit-limit': '6000' } });
   });
   return { fetch, calls, startedAt };
 }
@@ -86,7 +109,8 @@ describe('prepareQuestions', () => {
     const out = await prepareQuestions(table(imported(120)), { roundSize: 10 });
 
     expect(api.calls).toHaveLength(5);
-    expect(api.calls.every((u) => u.pathname === '/anime')).toBe(true);
+    expect(api.calls.every((c) => c.op === 'ByAniList')).toBe(true);
+    expect(api.calls.every((c) => c.url === 'https://graphql.animethemes.moe/')).toBe(true);
     expect(out.questions).toHaveLength(240);
     expect(out.round).toHaveLength(10);
     expect(out.unresolved).toEqual([]);
@@ -116,9 +140,13 @@ describe('prepareQuestions', () => {
     const api = fakeApi();
     vi.stubGlobal('fetch', api.fetch);
     await prepareQuestions(table(imported(1)));
-    const params = api.calls[0].searchParams;
-    expect(params.get('fields[audio]')).toBe('link');
-    expect(params.get('fields[animetheme]')).toBe('type,slug,sequence');
+    const { query, variables } = api.calls[0];
+    expect(variables).toEqual({ ids: [1] });
+    expect(query).toContain('audio { link }');
+    expect(query).toContain('resources(site: ANILIST)');
+    // The video's size, resolution, tags and paths are most of a full record's
+    // bytes and none of what a clip needs.
+    expect(query).not.toMatch(/resolution|size|basename/);
   });
 
   it('makes no request at all on a warm cache', async () => {
@@ -139,20 +167,20 @@ describe('prepareQuestions', () => {
     vi.stubGlobal('fetch', api.fetch);
     const out = await prepareQuestions(table([handAdded('Cowboy Bebop'), handAdded('Trigun')]));
 
-    expect(api.calls.map((u) => u.pathname)).toEqual(['/search', '/search', '/anime']);
+    expect(api.calls.map((c) => c.op)).toEqual(['Search', 'Search', 'Slugs']);
     expect(out.questions.map((q) => q.animeTitle)).toEqual(['Cowboy Bebop', 'Cowboy Bebop', 'Trigun', 'Trigun']);
   });
 
-  it('scopes the slug filter to the anime type', async () => {
-    // A bare filter[slug] also filters the INCLUDED themes by slug, and the API
-    // answers with every show and zero themes — verified live.
-    const api = fakeApi({ searchable: new Set(['Trigun']) });
+  it('asks for several slugs in one query, one alias each', async () => {
+    // GraphQL has no slug-list filter, so the batch is aliased anime(slug:)
+    // fields — and a slug that matches nothing comes back null, not an error.
+    const api = fakeApi({ searchable: new Set(['Trigun', 'Cowboy Bebop']) });
     vi.stubGlobal('fetch', api.fetch);
-    await prepareQuestions(table([handAdded('Trigun')]));
+    await prepareQuestions(table([handAdded('Trigun'), handAdded('Cowboy Bebop')]));
 
-    const slugCall = api.calls.find((u) => u.pathname === '/anime');
-    expect(slugCall.searchParams.get('filter[anime][slug]')).toBe('trigun');
-    expect(slugCall.searchParams.has('filter[slug]')).toBe(false);
+    const slugCall = api.calls.find((c) => c.op === 'Slugs');
+    expect(Object.values(slugCall.variables).sort()).toEqual(['cowboy_bebop', 'trigun']);
+    expect(slugCall.query).toContain('s0: anime(slug: $s0)');
   });
 
   it('falls back to the title search when AnimeThemes has no AniList link', async () => {
@@ -160,7 +188,7 @@ describe('prepareQuestions', () => {
     vi.stubGlobal('fetch', api.fetch);
     const out = await prepareQuestions(table(imported(3)));
 
-    expect(api.calls.map((u) => u.pathname)).toEqual(['/anime', '/search', '/anime']);
+    expect(api.calls.map((c) => c.op)).toEqual(['ByAniList', 'Search', 'Slugs']);
     expect(out.unresolved).toEqual([]);
     expect(new Set(out.questions.map((q) => q.animeTitle))).toEqual(new Set(['Show 1', 'Show 2', 'Show 3']));
   });
@@ -181,6 +209,8 @@ describe('prepareQuestions', () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('down', { status: 404 })));
     const out = await prepareQuestions(table(imported(2)));
     expect(out.unresolved).toHaveLength(2);
+    // ...and says the network failed, so the screen does not blame the shows.
+    expect(out.networkFailed).toBe(true);
     expect(JSON.parse(store.getItem('anitune_animethemes_map') ?? '{}')).toEqual({});
 
     const api = fakeApi();
@@ -190,12 +220,57 @@ describe('prepareQuestions', () => {
     expect(retry.unresolved).toEqual([]);
   });
 
+  it('reports a clean deal as no network failure', async () => {
+    vi.stubGlobal('fetch', fakeApi().fetch);
+    const out = await prepareQuestions(table(imported(3)));
+    expect(out.networkFailed).toBe(false);
+  });
+
+  it('re-checks a cached "no themes" after a day, not a fortnight', async () => {
+    const day = 1000 * 60 * 60 * 24;
+    store.setItem('anitune_animethemes_map', JSON.stringify({
+      'title:trigun': { slug: 'trigun', name: 'Trigun', matchType: 'exact', confidence: 1 },
+    }));
+    store.setItem('anitune_theme_cache_v3', JSON.stringify({
+      trigun: { themes: [], cachedAt: Date.now() - 2 * day },
+    }));
+    const api = fakeApi();
+    vi.stubGlobal('fetch', api.fetch);
+    const out = await prepareQuestions(table([handAdded('Trigun')]));
+    expect(api.calls.map((c) => c.op)).toEqual(['Slugs']);
+    expect(out.themeless).toEqual([]);
+    expect(out.questions.length).toBeGreaterThan(0);
+  });
+
   it('deletes the oversized v2 theme cache', async () => {
     store.setItem('anitune_theme_cache_v2', JSON.stringify({ big: { themes: [], cachedAt: 0 } }));
     vi.stubGlobal('fetch', fakeApi().fetch);
     await prepareQuestions(table(imported(1)));
     expect(store.getItem('anitune_theme_cache_v2')).toBeNull();
     expect(store.getItem('anitune_theme_cache_v3')).not.toBeNull();
+  });
+});
+
+describe('toRestAnime', () => {
+  // The GraphQL answer must reach the pool builder exactly as the REST one
+  // did, or every downstream reader (and the theme cache) changes meaning.
+  it('maps a GraphQL record onto the REST shape the pool builder reads', () => {
+    const mapped = toRestAnime(gqlAnime('bebop', 1));
+    expect(mapped).toMatchObject({
+      slug: 'bebop', name: 'BEBOP', media_format: 'TV', year: 2010,
+      resources: [{ site: 'AniList', external_id: 1 }],
+    });
+    expect(slimThemes(mapped.animethemes)).toEqual(slimThemes(rawAnime('bebop', 1).animethemes));
+  });
+
+  it('survives a theme with no song, no performers or no videos', () => {
+    const mapped = toRestAnime({
+      slug: 'x', title: { romaji: 'X' },
+      animethemes: [{ type: 'OP', slug: 'OP1', song: null, animethemeentries: [{ version: 1, videos: { nodes: [] } }] }],
+    });
+    expect(mapped.animethemes[0].song).toBeNull();
+    expect(slimThemes(mapped.animethemes)).toEqual([]);
+    expect(toRestAnime(null)).toBeNull();
   });
 });
 
@@ -215,5 +290,32 @@ describe('slimThemes', () => {
   it('drops a theme with no playable audio', () => {
     expect(slimThemes([{ type: 'OP', slug: 'OP1', animethemeentries: [{ videos: [{}] }] }])).toEqual([]);
     expect(slimThemes(undefined)).toEqual([]);
+  });
+});
+
+// Last in the file: whatever slots its retries reserved in the shared throttle
+// cannot hold up a later test.
+describe('a failing API', () => {
+  it('backs off on a 503 even when Retry-After is hidden, then reports it', async () => {
+    // CORS hides Retry-After, and Number(null) is 0: the REST build retried a
+    // 503 instantly four times in ~3s. Now a missing header means backoff.
+    // setTimeout only: faking Date too would push the client's module-level
+    // throttle clock a minute ahead of the real one for every later test.
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    try {
+      const fetch = vi.fn(async () => new Response('<html>503</html>', { status: 503 }));
+      vi.stubGlobal('fetch', fetch);
+      const pending = prepareQuestions(table(imported(1)));
+      await vi.advanceTimersByTimeAsync(1500);
+      // Two attempts inside the first 1.5s means no backoff happened.
+      expect(fetch.mock.calls.length).toBeLessThanOrEqual(1);
+      await vi.advanceTimersByTimeAsync(60000);
+      const out = await pending;
+      expect(fetch).toHaveBeenCalledTimes(4);
+      expect(out.networkFailed).toBe(true);
+      expect(out.unresolved).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

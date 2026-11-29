@@ -8,7 +8,8 @@
 // filled, which is what every later game on a device looks like.
 import { makeStrategy } from './base.js';
 import { find, findAll, click, fill, wait, has } from '../core/generic.js';
-import { animethemesJson } from '../fakes/animethemes.js';
+import { animethemesGraphql } from '../fakes/animethemes.js';
+import { toRestAnime } from '../../src/games/anitune/services/animethemesClient.js';
 import { slimThemes } from '../../src/games/anitune/services/buildQuestions.js';
 
 const norm = (s) => (s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
@@ -38,10 +39,11 @@ export default makeStrategy({
     const themes = {};
     for (const p of profiles) {
       for (const a of p.animeList) {
-        const hit = animethemesJson(`https://api.animethemes.moe/search?q=${encodeURIComponent(a.title)}`)?.search?.anime?.[1];
+        const raw = animethemesGraphql({ query: 'query Search', variables: { q: a.title } })?.search?.anime?.[1];
+        const hit = toRestAnime(raw);
         if (!hit) { map[`title:${norm(a.title)}`] = null; continue; }
         map[`title:${norm(a.title)}`] = { slug: hit.slug, name: hit.name, mediaFormat: hit.media_format, year: hit.year, matchType: 'exact', confidence: 1 };
-        const anime = animethemesJson(`https://api.animethemes.moe/anime?filter[anime][slug]=${encodeURIComponent(hit.slug)}`)?.anime?.[0];
+        const anime = toRestAnime(animethemesGraphql({ query: 'query Slugs', variables: { s0: hit.slug } })?.s0);
         themes[hit.slug] = { themes: slimThemes(anime?.animethemes), cachedAt: Date.now() };
       }
     }
