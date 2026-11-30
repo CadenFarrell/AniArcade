@@ -17,6 +17,10 @@ not yours is someone else's staged work — plain `git add` + `git commit` would
 
 ## 2. Green gate
 
+**If every path you are shipping ends in `.md`, skip this step** and say so in the report:
+nothing lints, builds or fs-scans Markdown, and CI skips such a push as well (step 4).
+Otherwise:
+
 ```bash
 npm run lint && npm test && npm run build && npm run size
 ```
@@ -61,6 +65,10 @@ SHA=$(git rev-parse HEAD)
 curl -s "https://api.github.com/repos/CadenFarrell/AniArcade/actions/runs?head_sha=$SHA" \
   | grep -E '"(status|conclusion|html_url)"' | head -3
 ```
+
+A push whose every changed file is `.md` starts no run (`paths-ignore` in `ci.yml`): don't
+poll for one, report "CI: not run (docs only)". GitHub skips only when EVERY file matches, so
+a mixed push runs as usual.
 
 `gh` is not installed. CI takes a few minutes; poll with a Monitor/until-loop, not a sleep. A
 red CI is a stop: read the log (`html_url`), fix, ship again. Remember CI is Linux and

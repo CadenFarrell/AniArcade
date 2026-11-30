@@ -56,6 +56,14 @@ a `.test.jsx` a component test that needs a `// @vitest-environment jsdom` docbl
 `vi.mock('shared/services/firebase')` (vitest loads `.env.local`, which is production). The
 traps behind both are in `.claude/rules/testing.md`.
 
+**Run tests only when a change can break them.** A change whose every path ends in `.md` runs
+nothing — no tests, lint or build, mid-work or at `/ship` (nothing lints, builds or fs-scans a
+`.md`; CI skips those pushes too). While building code, don't rerun after each edit — the edit
+hook already lints every file as it is written. When a piece is done, run only what it touches
+(`npx vitest run src/games/<game>`, or the shared module's own `.test.js`), once. The full suite
+runs once, as `/ship`'s gate, and CI runs it again. The full output is long, and every retry
+reads it again.
+
 `smoke/` is the online half (`npm run test:smoke`), kept out of `npm test` on purpose; how
 its harness simulates one device per player is in `smoke/CLAUDE.md`. Never `await` an
 `act()` that might not resolve: it holds every React update in the process.

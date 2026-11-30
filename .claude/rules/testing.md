@@ -23,6 +23,5 @@ setup and back. Two traps it hit:
 - vitest loads `.env.local` (production Firebase), so a component test must
   `vi.mock('shared/services/firebase')` before anything mounts.
 
-**While working, run the tests the change touches** — `npx vitest run src/games/<game>` (add
-`--reporter=dot` for a wide change) — and leave the whole suite to `/ship`, which runs it as the
-green gate. The full run's output is long, and every retry reads it again.
+When to run which tests is root CLAUDE.md's "Run tests only when a change can break them";
+add `--reporter=dot` to a folder run that covers a wide change.

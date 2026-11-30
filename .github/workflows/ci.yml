@@ -5,9 +5,14 @@
 # need the Firebase emulator, Playwright browsers and minutes of wall clock.
 name: CI
 
+# A push touching only Markdown can't change anything lint, test, build or size
+# checks (no test reads a .md), so it starts no run, and /ship expects none for
+# it. GitHub skips only when EVERY changed file matches: a mixed push runs.
 on:
   push:
+    paths-ignore: ['**/*.md']
   pull_request:
+    paths-ignore: ['**/*.md']
 
 jobs:
   check:
