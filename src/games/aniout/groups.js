@@ -33,7 +33,7 @@
 // group whose debut year matches the 2006 group's is fine, as long as only one
 // whole sort survives. Herrings are what make a board a puzzle.
 import { shuffle } from '../../shared/utils/random';
-import { KINDS, RULE_KINDS, sentenceFor } from './connections';
+import { KINDS, RULE_KINDS, answersFor, sentenceFor } from './connections';
 import { cardPool } from './utils/pool';
 import { buckets, decoySentences, has, noteFor, pickGroup, weightedOrder } from './deal';
 
@@ -194,6 +194,7 @@ export function buildBoard(pool, n, rng) {
 export function dealBoards(players, settings, pack, rng, recent, sharedOnly) {
   const boards = settings?.boards ?? 3;
   const reasonsOn = settings?.reasons !== false;
+  const style = reasonsOn && settings?.reasonStyle === 'type' ? 'type' : 'choose';
   const pool = cardPool(players, { sharedOnly }, pack);
   const used = new Set();
   const sets = [];
@@ -213,33 +214,37 @@ export function dealBoards(players, settings, pack, rng, recent, sharedOnly) {
     }
     if (!built) break;
     for (const c of built.cards) used.add(c.key);
-    sets.push(boardSet(built, reasonsOn, rng));
+    sets.push(boardSet(built, reasonsOn, style, rng));
   }
 
   if (sets.length < boards) {
     return { error: `These lists hold ${sets.length} board${sets.length === 1 ? '' : 's'} — need ${boards}.`, found: sets.length };
   }
-  return { deal: { mode: 'groups', rounds: boards, reasonsOn, sets } };
+  return { deal: { mode: 'groups', rounds: boards, reasonsOn, reasonStyle: style, sets } };
 }
 
 // A built board as the deal stores it: plain values only, so it survives RTDB.
 // Each card's `note` is its value for its OWN group's connection, for the
 // reveal; each group's `reason` indexes `reasons`, the board's true sentences
 // shuffled among two decoys.
-function boardSet({ cards, groups }, reasonsOn, rng) {
+// Typed (`style` 'type'): no sentences on offer, and each group's `answers`
+// instead — the key words a typed reason must contain (connections.js).
+function boardSet({ cards, groups }, reasonsOn, style, rng) {
   const truths = groups.map((g) => sentenceFor(g.rule.kind, g.rule));
   const byKey = new Map(cards.map((c) => [c.key, c]));
   const members = groups.map((g) => g.keys.map((k) => byKey.get(k)));
-  const reasons = reasonsOn
+  const reasons = reasonsOn && style === 'choose'
     ? shuffle([...truths, ...decoySentences(members, cards, truths, rng, { count: BOARD_DECOYS })], rng)
     : [];
   const groupOf = new Map(groups.flatMap((g, i) => g.keys.map((k) => [k, i])));
   return {
+    style,
     groups: groups.map((g, i) => ({
       kind: g.rule.kind,
       sentence: truths[i],
       keys: [...g.keys],
-      reason: reasonsOn ? reasons.indexOf(truths[i]) : -1,
+      answers: answersFor(g.rule.kind, g.rule),
+      reason: reasons.length ? reasons.indexOf(truths[i]) : -1,
     })),
     cards: cards.map((c) => ({
       key: c.key,

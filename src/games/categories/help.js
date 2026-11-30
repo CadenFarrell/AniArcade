@@ -52,11 +52,32 @@ export const SETTING_HELP = {
   },
 
   useCustom: {
-    short: 'Put your own written categories in play alongside the built-in ones.',
-    more: `They stay on this device — at the top of the list when you are picking for
-           somebody, and in the deal when it is random. Online, only the category actually in play reaches
-           the room, so the rest of your list is never published.`,
+    short: 'Put your own written categories in play alongside the built-in ones. Each is used once.',
+    // Why "used once": everybody watched it be written, so a clause that has
+    // already been played is one the whole table can guess.
+    more: `They stay on this device, mixed in with the built-ins when you are picking for
+           somebody and in the deal when it is random. Once one has been played it is
+           retired, because everyone has seen it — put it back from the list below when
+           you want it again. Online, only the category actually in play reaches the
+           room, so the rest of your list is never published.`,
   },
+
+  opinionCategories: {
+    short: 'Also offer categories that are a matter of taste, or about the people playing.',
+    more: `Off, every built-in is a fact anybody who knows the character or show would rule
+           on the same way — “Wears glasses”, “Is set in space”. On, the list also holds
+           ones like “Never shuts up” and “Somebody here dropped it”, which are fun but much
+           harder to work out, because the answers depend on who is judging. Your own
+           written categories are always in play either way.`,
+  },
+};
+
+// The written-categories line on the settings card: how many are still unspent.
+export const customCount = (categories = []) => {
+  const played = categories.filter((c) => c.played).length;
+  const ready = categories.length - played;
+  if (!categories.length) return 'You have not written any yet.';
+  return played ? `${ready} ready, ${played} played.` : `${ready} ready.`;
 };
 
 // Said under the pool control. Not a warning — every pool ships enough clauses

@@ -21,11 +21,24 @@
 // where `correct` is the whole board right and `reasonRight` every reason
 // too, so the awards, the reveal sound and the history read either mode.
 //
+// TYPED REASONS (a set whose `style` is 'type', prefs.reasonStyle). The pick
+// carries `reasonText` (a sort, `reasonTexts`, one per group) instead of an
+// index, graded by connections.reasonMatches against the set's `answers`:
+// `matched` is what the app found, `accepted` what the table granted at the
+// reveal (acceptReason). A reason is right when either is — and still only
+// beside a right pick. A sort keeps all three per group as lists
+// (`rightGroups`, `matched`, `accepted`), indexed like its `groups`.
+//
+// CUSTOM BOARDS (boards.js) carry `authorId`: the seat that built the board
+// knows it, so it sits that round out — no pick is asked of it, none is taken,
+// and every gate counts the table without it.
+//
 // Everyone picks every round, in secret, and nothing settles until every
 // player still here has locked in — the gate counts the ACTIVE roster, so a
 // closed tab never wedges a room (settleIfComplete).
 
 import { award, clearLeader, longestRuns, tally, times } from '../../shared/utils/awards';
+import { reasonMatches } from './connections';
 
 /** A right pick. */
 export const PICK_POINTS = 2;
@@ -37,6 +50,8 @@ export const GROUP_POINTS = 2;
 // when it drops below that.
 export const MIN_PLAYERS = 1;
 export const ONLINE_MIN_PLAYERS = 2;
+/** The longest typed reason kept: a reason, not a paragraph. */
+export const MAX_REASON_LEN = 60;
 
 /** The round on screen. */
 export function currentSet(game, deal) {
@@ -55,10 +70,19 @@ export function startGame(playerIds, deal) {
   };
 }
 
+/** Whether `playerId` built this round's board, and so sits it out. */
+export const isAuthor = (set, playerId) => Boolean(set?.authorId) && set.authorId === playerId;
+
+/** Everyone still here who plays this round: the active roster, less its author. */
+export function playingIds(game, deal, activeIds) {
+  const set = currentSet(game, deal);
+  return (game?.order ?? []).filter((id) => activeIds.includes(id) && !isAuthor(set, id));
+}
+
 /** Who still owes a pick, in seat order — local play's pass order. */
-export function stillToPick(game, activeIds) {
+export function stillToPick(game, activeIds, deal = null) {
   if (game?.phase !== 'picking') return [];
-  return game.order.filter((id) => activeIds.includes(id) && !game.picks?.[id]);
+  return playingIds(game, deal, activeIds).filter((id) => !game.picks?.[id]);
 }
 
 const isGroups = (deal) => deal?.mode === 'groups';
@@ -69,13 +93,25 @@ const isGroups = (deal) => deal?.mode === 'groups';
  * which of those carry the true group's reason.
  */
 export function gradeSort(set, pick, reasonsOn) {
+  const typed = reasonsOn && set?.style === 'type';
   let groupsRight = 0;
   let reasonsRight = 0;
+  const rightGroups = [];
+  const matched = [];
+  const accepted = [];
   (pick?.groups ?? []).forEach((g, i) => {
     const t = (set?.groups ?? []).find((tg) => tg.keys.length === g.length && g.every((k) => tg.keys.includes(k)));
+    rightGroups[i] = Boolean(t);
+    matched[i] = false;
+    accepted[i] = false;
     if (!t) return;
     groupsRight += 1;
-    if (reasonsOn && pick.reasons?.[i] === t.reason) reasonsRight += 1;
+    if (!reasonsOn) return;
+    matched[i] = typed ? reasonMatches(pick.reasonTexts?.[i], t.answers) : pick.reasons?.[i] === t.reason;
+    // Granted only where the app said no: an accept on a reason it already
+    // took would count it twice.
+    accepted[i] = typed && !matched[i] && Boolean(pick.accepted?.[i]);
+    if (matched[i] || accepted[i]) reasonsRight += 1;
   });
   const all = set?.groups?.length ?? 0;
   const correct = all > 0 && groupsRight === all;
@@ -85,7 +121,21 @@ export function gradeSort(set, pick, reasonsOn) {
     correct,
     reasonRight: correct && reasonsOn && reasonsRight === all,
     delta: groupsRight * GROUP_POINTS + reasonsRight * REASON_POINTS,
+    ...(typed ? { rightGroups, matched, accepted } : {}),
   };
+}
+
+// One pick graded against its set: the whole of scoring, for the reveal and
+// for every accept after it, so the two can never disagree.
+function grade(set, deal, p) {
+  if (isGroups(deal)) return { ...p, ...gradeSort(set, p, deal.reasonsOn) };
+  const correct = Boolean(set) && p.card === set.odd;
+  const typed = deal.reasonsOn && set?.style === 'type';
+  const matched = Boolean(deal.reasonsOn && set) && (typed ? reasonMatches(p.reasonText, set.answers) : p.reason === set.reason);
+  const accepted = typed && !matched && Boolean(p.accepted);
+  const reasonRight = correct && Boolean(deal.reasonsOn) && (matched || accepted);
+  const delta = (correct ? PICK_POINTS : 0) + (reasonRight ? REASON_POINTS : 0);
+  return { ...p, correct, reasonRight, delta, ...(typed ? { matched, accepted } : {}) };
 }
 
 // Grades every pick in and moves to the reveal. Picks by players who have
@@ -95,18 +145,14 @@ function settle(game, deal, picks) {
   const scores = { ...game.scores };
   const graded = {};
   for (const [id, p] of Object.entries(picks)) {
-    if (isGroups(deal)) {
-      graded[id] = { ...p, ...gradeSort(set, p, deal.reasonsOn) };
-    } else {
-      const correct = Boolean(set) && p.card === set.odd;
-      const reasonRight = correct && deal.reasonsOn && p.reason === set.reason;
-      const delta = (correct ? PICK_POINTS : 0) + (reasonRight ? REASON_POINTS : 0);
-      graded[id] = { ...p, correct, reasonRight, delta };
-    }
+    graded[id] = grade(set, deal, p);
     scores[id] = (scores[id] ?? 0) + graded[id].delta;
   }
   return { picks: graded, scores, phase: 'revealed' };
 }
+
+// A typed reason as kept: trimmed, whitespace collapsed, capped. Empty is "".
+const cleanReason = (text) => String(text ?? '').trim().replace(/\s+/g, ' ').slice(0, MAX_REASON_LEN);
 
 // A sort is refused unless it partitions the board exactly: as many groups as
 // the board has, four cards each, every card once. Returns the clean pick or
@@ -119,6 +165,11 @@ function cleanSort(set, pick, reasonsOn) {
   const board = new Set(set.cards.map((c) => c.key));
   if (new Set(keys).size !== board.size || keys.length !== board.size || !keys.every((k) => board.has(k))) return null;
   if (!reasonsOn) return { groups, reasons: [] };
+  if (set.style === 'type') {
+    const reasonTexts = listOf(pick?.reasonTexts).map(cleanReason);
+    if (reasonTexts.length !== n || reasonTexts.some((t) => !t)) return null;
+    return { groups, reasons: [], reasonTexts };
+  }
   const reasons = listOf(pick?.reasons).map(Number);
   if (reasons.length !== n || !reasons.every((r) => Number.isInteger(r) && r >= 0 && r < set.reasons.length)) return null;
   return { groups, reasons };
@@ -134,20 +185,59 @@ export function submitPick(game, deal, playerId, pick, activeIds) {
   if (game.phase !== 'picking' || game.picks?.[playerId]) return { patch: {} };
   if (!game.order.includes(playerId)) return { patch: {} };
   const set = currentSet(game, deal);
+  // The board's author knows it: no pick is theirs to make.
+  if (isAuthor(set, playerId)) return { patch: {} };
+  const playing = playingIds(game, deal, activeIds);
   if (isGroups(deal)) {
     const sort = set ? cleanSort(set, pick, deal.reasonsOn) : null;
     if (!sort) return { patch: {} };
     const sorts = { ...game.picks, [playerId]: sort };
-    const all = game.order.filter((id) => activeIds.includes(id)).every((id) => sorts[id]);
+    const all = playing.every((id) => sorts[id]);
     return { patch: all ? settle(game, deal, sorts) : { picks: sorts } };
   }
   if (!set || !set.cards.some((c) => c.key === pick?.card)) return { patch: {} };
-  const reason = deal.reasonsOn ? Number(pick.reason) : -1;
-  if (deal.reasonsOn && !(Number.isInteger(reason) && reason >= 0 && reason < set.reasons.length)) return { patch: {} };
+  let chosen;
+  if (deal.reasonsOn && set.style === 'type') {
+    const reasonText = cleanReason(pick.reasonText);
+    if (!reasonText) return { patch: {} };
+    chosen = { card: pick.card, reason: -1, reasonText };
+  } else {
+    const reason = deal.reasonsOn ? Number(pick.reason) : -1;
+    if (deal.reasonsOn && !(Number.isInteger(reason) && reason >= 0 && reason < set.reasons.length)) return { patch: {} };
+    chosen = { card: pick.card, reason };
+  }
 
-  const picks = { ...game.picks, [playerId]: { card: pick.card, reason } };
-  const done = game.order.filter((id) => activeIds.includes(id)).every((id) => picks[id]);
+  const picks = { ...game.picks, [playerId]: chosen };
+  const done = playing.every((id) => picks[id]);
   return { patch: done ? settle(game, deal, picks) : { picks } };
+}
+
+/**
+ * The table overrules the app: a typed reason it marked wrong, beside a right
+ * pick (on a board, a right group, `groupIndex`), is accepted — or, pressed
+ * again, un-accepted, so a misclick costs nothing while the reveal is up. Only
+ * at the reveal, only on a typed set, and never by the reason's own writer
+ * (`byId`; null locally, where the device is everybody's). The score moves by
+ * exactly what grading the pick again says, so accept and undo always net out.
+ */
+export function acceptReason(game, deal, ownerId, byId = null, groupIndex = null) {
+  if (game?.phase !== 'revealed' || !deal?.reasonsOn) return { patch: {} };
+  if (byId != null && byId === ownerId) return { patch: {} };
+  const set = currentSet(game, deal);
+  const p = game.picks?.[ownerId];
+  if (!set || set.style !== 'type' || !p) return { patch: {} };
+  let next;
+  if (isGroups(deal)) {
+    const i = Number(groupIndex);
+    if (!Number.isInteger(i) || !p.rightGroups?.[i] || p.matched?.[i]) return { patch: {} };
+    const accepted = (p.groups ?? []).map((_, j) => (j === i ? !p.accepted?.[j] : Boolean(p.accepted?.[j])));
+    next = grade(set, deal, { ...p, accepted });
+  } else {
+    if (!p.correct || p.matched) return { patch: {} };
+    next = grade(set, deal, { ...p, accepted: !p.accepted });
+  }
+  const scores = { ...game.scores, [ownerId]: (game.scores?.[ownerId] ?? 0) + next.delta - (p.delta ?? 0) };
+  return { patch: { picks: { ...game.picks, [ownerId]: next }, scores } };
 }
 
 /**
@@ -158,7 +248,7 @@ export function submitPick(game, deal, playerId, pick, activeIds) {
  */
 export function settleIfComplete(game, deal, activeIds) {
   if (game?.phase !== 'picking') return { patch: {} };
-  const live = game.order.filter((id) => activeIds.includes(id));
+  const live = playingIds(game, deal, activeIds);
   if (!Object.keys(game.picks ?? {}).length) return { patch: {} };
   if (!live.every((id) => game.picks[id])) return { patch: {} };
   return { patch: settle(game, deal, game.picks) };
@@ -359,8 +449,11 @@ function normalizePick(raw) {
     // keyed by index. `reasons` is absent with reasons off (an empty array is
     // not stored).
     out = { groups: listOf(raw.groups).map((g) => listOf(g).map(String)), reasons: listOf(raw.reasons).map((r) => numberOr(r, -1)) };
+    const texts = listOf(raw.reasonTexts).map((t) => String(t).slice(0, MAX_REASON_LEN));
+    if (texts.length) out.reasonTexts = texts;
   } else if (typeof raw.card === 'string') {
     out = { card: raw.card, reason: numberOr(raw.reason, -1) };
+    if (typeof raw.reasonText === 'string' && raw.reasonText) out.reasonText = raw.reasonText.slice(0, MAX_REASON_LEN);
   } else return null;
   // Grading fields exist only after the reveal; a pick still waiting has none.
   if (raw.correct !== undefined) {
@@ -370,6 +463,16 @@ function normalizePick(raw) {
     if (raw.groups) {
       out.groupsRight = numberOr(raw.groupsRight, 0);
       out.reasonsRight = numberOr(raw.reasonsRight, 0);
+      // A typed sort's per-group verdicts. Lists of booleans, which RTDB keeps
+      // (only nulls and empties are dropped).
+      if (raw.rightGroups !== undefined) {
+        out.rightGroups = listOf(raw.rightGroups).map(Boolean);
+        out.matched = listOf(raw.matched).map(Boolean);
+        out.accepted = listOf(raw.accepted).map(Boolean);
+      }
+    } else if (raw.matched !== undefined) {
+      out.matched = Boolean(raw.matched);
+      out.accepted = Boolean(raw.accepted);
     }
   }
   return out;
@@ -427,22 +530,34 @@ function normalizeGroup(raw) {
     kind: raw.kind ?? '',
     sentence: raw.sentence ?? '',
     keys: listOf(raw.keys).map(String),
+    answers: listOf(raw.answers).filter((a) => typeof a === 'string'),
     reason: numberOr(raw.reason, -1),
   };
 }
+
+// The fields every set carries whatever its mode: how its reason is given
+// (absent on a deal from before typed reasons: chosen) and, on a custom board,
+// who built it and which board it was.
+const setMeta = (raw) => ({
+  style: raw.style === 'type' ? 'type' : 'choose',
+  ...(raw.custom ? { custom: true, authorId: typeof raw.authorId === 'string' ? raw.authorId : null, boardId: String(raw.boardId ?? '') } : {}),
+});
 
 function normalizeSet(raw) {
   if (!raw || typeof raw !== 'object') return null;
   if (raw.groups) {
     return {
+      ...setMeta(raw),
       groups: listOf(raw.groups).map(normalizeGroup).filter(Boolean),
       cards: listOf(raw.cards).map(normalizeCard).filter(Boolean),
       reasons: listOf(raw.reasons).filter((r) => typeof r === 'string'),
     };
   }
   return {
+    ...setMeta(raw),
     kind: raw.kind ?? '',
     sentence: raw.sentence ?? '',
+    answers: listOf(raw.answers).filter((a) => typeof a === 'string'),
     odd: raw.odd ?? '',
     cards: listOf(raw.cards).map(normalizeCard).filter(Boolean),
     reasons: listOf(raw.reasons).filter((r) => typeof r === 'string'),
@@ -458,6 +573,8 @@ export function normalizeDeal(raw) {
     rounds: numberOr(raw.rounds, 0),
     size: numberOr(raw.size, 6),
     reasonsOn: raw.reasonsOn !== false,
+    reasonStyle: raw.reasonStyle === 'type' ? 'type' : 'choose',
+    ...(raw.customOnly ? { customOnly: true } : {}),
     // No filter after the map: `round` indexes this list, so a set that failed
     // to repair stays a null at its own index rather than shifting the rest.
     sets: listOf(raw.sets).map(normalizeSet),

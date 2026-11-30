@@ -22,9 +22,10 @@
 // A show-level rule draws its five from five different shows, so "same show"
 // can never stand in for "same studio".
 import { shuffle } from '../../shared/utils/random';
-import { KINDS, RULE_KINDS, sentenceFor } from './connections';
+import { KINDS, RULE_KINDS, answersFor, sentenceFor } from './connections';
 import { cardPool } from './utils/pool';
 import { dealBoards } from './groups';
+import { MAX_CUSTOM, chooseBoards, customSet, playableBoards } from './boards';
 
 export const CARDS_RANGE = { min: 5, max: 7 };
 const DECOYS = 3;
@@ -235,8 +236,48 @@ export function noteFor(card, rule) {
  * `recent` is the cards this device dealt lately (shared/utils/recentDeals.js),
  * tried first: a table playing again otherwise met the same best-known faces.
  * It is one more tier in front of "fresh this game", never a filter.
+ *
+ * CUSTOM BOARDS (`settings.customBoards`, boards.js). `boards` is every board
+ * the table could play, each already carrying its `authorId` (seatBoards, or
+ * the room hook's publisher); `recentBoards` the board ids this device dealt
+ * lately. "mix" puts as many of this mode's boards as fit into the match at
+ * random places and deals only the rest; "only" is a match of nothing but
+ * boards — no lists or pack needed, and an error saying so when there are none.
  */
-export function dealGame(players, settings, pack = null, rng = Math.random, { recent = null } = {}) {
+export function dealGame(players, settings, pack = null, rng = Math.random, {
+  recent = null, boards = [], recentBoards = null,
+} = {}) {
+  const use = ['mix', 'only'].includes(settings?.customBoards) ? settings.customBoards : 'off';
+  if (use === 'off') return dealGenerated(players, settings, pack, rng, recent);
+
+  const mode = settings?.mode === 'groups' ? 'groups' : 'odd';
+  const reasonsOn = settings?.reasons !== false;
+  const style = reasonsOn && settings?.reasonStyle === 'type' ? 'type' : 'choose';
+  const ready = playableBoards(boards, mode, (players ?? []).map((p) => p.id));
+  const total = mode === 'groups' ? (settings?.boards ?? 3) : (settings?.rounds ?? 8);
+  const want = use === 'only' ? MAX_CUSTOM[mode] : Math.min(ready.length, total);
+  const chosen = chooseBoards(ready, want, rng, recentBoards);
+  // Facts for the boards' cards, so a choose-style board can offer decoys.
+  const poolByKey = new Map(cardPool(players ?? [], {}, pack).map((c) => [c.key, c]));
+  const custom = chosen.map((b) => customSet(b, { reasonsOn, style, poolByKey, rng }));
+
+  if (use === 'only') {
+    if (!custom.length) {
+      const noun = mode === 'groups' ? 'Groups of four' : 'Odd one out';
+      return { error: `No boards of your own for ${noun} yet. Make one under “Your boards”.`, found: 0, custom: true };
+    }
+    return { deal: { mode, rounds: custom.length, size: 6, reasonsOn, reasonStyle: style, customOnly: true, sets: custom } };
+  }
+
+  const rest = total - custom.length;
+  const generated = dealGenerated(players, { ...settings, rounds: rest, boards: rest }, pack, rng, recent);
+  if (generated.error) return { ...generated, found: (generated.found ?? 0) + custom.length };
+  const sets = [...generated.deal.sets];
+  for (const s of custom) sets.splice(Math.floor(rng() * (sets.length + 1)), 0, s);
+  return { deal: { ...generated.deal, rounds: sets.length, sets } };
+}
+
+function dealGenerated(players, settings, pack, rng, recent) {
   // "Groups of four" deals whole boards instead of rounds (groups.js); the
   // shared-first lean and its fallback are the same either way.
   const dealer = settings?.mode === 'groups' ? dealBoards : dealFrom;
@@ -259,6 +300,9 @@ function dealFrom(players, settings, pack, rng, recent, sharedOnly) {
   const rounds = settings?.rounds ?? 8;
   const size = Math.min(CARDS_RANGE.max, Math.max(CARDS_RANGE.min, settings?.cards ?? 6));
   const reasonsOn = settings?.reasons !== false;
+  // "Type it" (prefs.reasonStyle): no sentences on offer, the set's `answers`
+  // instead — the key words a typed reason must contain (connections.js).
+  const style = reasonsOn && settings?.reasonStyle === 'type' ? 'type' : 'choose';
   const pool = cardPool(players, { sharedOnly }, pack);
 
   const sets = [];
@@ -292,9 +336,11 @@ function dealFrom(players, settings, pack, rng, recent, sharedOnly) {
     last = rule.kind;
 
     const truth = sentenceFor(rule.kind, rule);
-    const reasons = reasonsOn ? shuffle([truth, ...decoysFor(cards, odd, rule, rng)], rng) : [];
+    const reasons = reasonsOn && style === 'choose' ? shuffle([truth, ...decoysFor(cards, odd, rule, rng)], rng) : [];
     sets.push({
       kind: rule.kind,
+      style,
+      answers: answersFor(rule.kind, rule),
       sentence: truth,
       odd: odd.key,
       cards: cards.map((c) => ({
@@ -305,14 +351,14 @@ function dealFrom(players, settings, pack, rng, recent, sharedOnly) {
         note: noteFor(c, rule),
       })),
       reasons,
-      reason: reasonsOn ? reasons.indexOf(truth) : -1,
+      reason: reasons.length ? reasons.indexOf(truth) : -1,
     });
   }
 
   if (sets.length < rounds) {
     return { error: `These lists hold ${sets.length} round${sets.length === 1 ? '' : 's'} — need ${rounds}.`, found: sets.length };
   }
-  return { deal: { mode: 'odd', rounds, size, reasonsOn, sets } };
+  return { deal: { mode: 'odd', rounds, size, reasonsOn, reasonStyle: style, sets } };
 }
 
 /** Every card a deal shows, for recentDeals. */

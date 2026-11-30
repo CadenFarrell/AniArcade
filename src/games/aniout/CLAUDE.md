@@ -118,6 +118,60 @@ player). Headings "Sort the Board" / "The Groups", "Next board". Rows are told a
 letter, never colour. `smoke/aniout.smoke.test.js` sorts a board on three devices, passing
 the host a synthetic pack.
 
+## Typed reasons (`reasonStyle: 'type'`, 2026-11-29)
+
+Caden asked for a way to give the reason without multiple choice, because four sentences can be
+worked out by elimination. With "Type it" on, each set carries `style: 'type'`, no `reasons`, and
+`answers`: the folded key words a right reason must contain (`connections.answersFor`: the
+studio, genre or tag as written, the year's digits, the source's word, the show's title and its
+distinctive words, the voice actor's name and its parts). `reasonMatches` checks whole words
+after `words()` folds case, accents and punctuation, and allows a plural on the last word ("light
+novels"). It is generous about everything except the key word itself: "same studio" names the
+kind of link without knowing it, so it is a no.
+
+**The table overrules, and that is why the check never has to be clever.** `acceptReason` (the
+reveal only, a typed set, a right pick or group whose reason the app marked wrong, never by
+the reason's own writer, `byId` null locally) toggles `accepted` and moves the score by
+exactly what grading the pick again says, so Accept then Undo nets out. One `grade()` scores
+the reveal and every accept, so the two can never disagree. A typed sort keeps per-group lists
+(`rightGroups`, `matched`, `accepted`) indexed like its `groups`. The playtest bot types
+"studio" and presses neither Accept nor Undo.
+
+`style` lives on each SET, not only on the deal, because a choose-style match can hold a custom
+board whose cards supply no decoys. That one round is typed, and its hint says so.
+
+## Custom boards (`boards.js`, `customBoards: 'off' | 'mix' | 'only'`, 2026-11-29)
+
+Players build boards for either game in `BoardEditor` ("Your boards", under the settings card,
+shown to every phone in a lobby). The characters come from the anime lists on the device
+(`cardPool`, searched by name, never typed in). The maker writes the connection and, optionally,
+"Answers that count". Boards are stored under `aniout_custom_boards` and normalized on every
+read (`normalizeBoard`, which refuses anything the deal could not play).
+
+- **A custom board is its author's word:** `validRound` and `validBoard` are not run on it.
+- **The maker sits it out** (`set.authorId`, `rules.isAuthor`): `stillToPick`,
+  `settleIfComplete` and the submit gate all count `playingIds`, and `submitPick` refuses the
+  author.
+  - **Matching the author:** locally `seatBoards` matches the board's folded `author` name to a
+    seat. Online `roomBoards` credits a board to the seat that published it.
+  - **When a board is dealt:** only if someone else can play it (`playableBoards`).
+- **"mix" and "only":** "mix" splices as many of this mode's boards as fit into the match at
+  random places and deals only the rest. "only" is nothing but boards, capped at `MAX_CUSTOM`.
+  With none, `{ error, custom: true }` comes back, and the status line says to build one
+  rather than showing the short-list banner. Least recently played boards go first
+  (`recentDeals` under `aniout-boards`).
+- **Decoys:** in a choose-style match a board's decoys come from its cards' pool facts. A
+  decoy that would pass as the author's own answer is dropped.
+- **Online, boards travel in `state/`:**
+  - **Whether boards are wanted:** the host's settings stay on its device until Start, so the
+    host writes `state/boardsWanted`.
+  - **Publishing:** while that is true, each guest writes its own boards to
+    `state/boards/{seat}`. It clears them when the flag goes false.
+  - **At Start:** the host's deal reads them, and `startGame` clears the node.
+  - **Why `state/` is fine here:** AniOut's answers are already in `state/` (the concession
+    under Screens), so this hides nothing less than the deal does.
+  - **No rule change:** `database.rules.json` needed none.
+
 ## Where the facts come from (`utils/pool.js`)
 
 `cardPool` builds on `characterOwners` and keeps pictured characters only (`hasPortrait`, now
@@ -160,6 +214,11 @@ words:
 - the headings "Who's Out?" / "Who Was Out"
 - in "Groups of four": character toggles, "Make group", "Undo group <L>", "Group <L>
   reason: …", "Next board", the headings "Sort the Board" / "The Groups"
+- typed reasons: the "Why do the rest belong?" box, the "Group <L> reason" boxes, "Accept
+  <name>'s reason" / "Undo accepting …"
+- custom boards: "+ Odd one out board", "+ Groups of four board", "Add a character", "<name> is
+  the odd one out", "What the rest share", "Answers that count", "Save board", the "Your own
+  boards" group's "Off" / "Mix them in" / "Only these"
 
 The game's ink is the decorative `--color-pop-moss` (index.css), wired into every accent map
 beside `plum` and `slate`.

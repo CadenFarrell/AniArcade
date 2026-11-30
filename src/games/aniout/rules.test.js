@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  GROUP_POINTS, PICK_POINTS, REASON_POINTS, gradeSort, currentSet, endGame, nextRound, normalizeDeal, normalizeGame,
+  GROUP_POINTS, PICK_POINTS, REASON_POINTS, acceptReason, gradeSort, currentSet, endGame, nextRound, normalizeDeal, normalizeGame,
   outAwards, settleIfComplete, standings, startGame, stillToPick, submitPick,
 } from './rules';
 
@@ -254,5 +254,105 @@ describe('sorting a board', () => {
     expect(game.picks.p1).toEqual({ groups: [['a', 'b', 'c', 'd'], ['e', 'f', 'g', 'h']], reasons: [] });
     expect(game.log[0].sorted).toEqual({ p1: 2, p2: 0 });
     expect(normalizeDeal({ rounds: 1, sets: [] }).mode).toBe('odd');
+  });
+});
+
+// ── Typed reasons ─────────────────────────────────────────────────────────
+describe('typed reasons', () => {
+  const typedSet = (over = {}) => ({ ...set(), style: 'type', reasons: [], reason: -1, answers: ['mappa'], ...over });
+  const TYPED = { rounds: 1, size: 6, reasonsOn: true, reasonStyle: 'type', sets: [typedSet()] };
+
+  it('checks the key word, and only beside a right pick', () => {
+    let g = startGame(IDS, TYPED);
+    g = apply(g, submitPick(g, TYPED, 'p1', { card: 'z', reasonText: "they're all MAPPA!" }, IDS));
+    g = apply(g, submitPick(g, TYPED, 'p2', { card: 'z', reasonText: 'same studio' }, IDS));
+    g = apply(g, submitPick(g, TYPED, 'p3', { card: 'a', reasonText: 'mappa' }, IDS));
+    expect(g.phase).toBe('revealed');
+    expect(g.picks.p1).toMatchObject({ correct: true, matched: true, reasonRight: true, reasonText: "they're all MAPPA!" });
+    expect(g.picks.p2).toMatchObject({ correct: true, matched: false, reasonRight: false });
+    expect(g.scores).toEqual({ p1: PICK_POINTS + REASON_POINTS, p2: PICK_POINTS, p3: 0 });
+  });
+
+  it('refuses a typed pick with nothing typed', () => {
+    const g = startGame(IDS, TYPED);
+    expect(submitPick(g, TYPED, 'p1', { card: 'z', reasonText: '   ' }, IDS).patch).toEqual({});
+    expect(submitPick(g, TYPED, 'p1', { card: 'z', reason: 1 }, IDS).patch).toEqual({});
+  });
+
+  it('lets anyone but the writer accept a near miss, and undo it, at the reveal only', () => {
+    let g = startGame(['p1', 'p2'], TYPED);
+    g = apply(g, submitPick(g, TYPED, 'p1', { card: 'z', reasonText: 'Mapa' }, ['p1', 'p2']));
+    expect(acceptReason(g, TYPED, 'p1', 'p2').patch).toEqual({}); // still picking
+    g = apply(g, submitPick(g, TYPED, 'p2', { card: 'z', reasonText: 'mappa' }, ['p1', 'p2']));
+    expect(g.scores.p1).toBe(PICK_POINTS);
+    expect(acceptReason(g, TYPED, 'p1', 'p1').patch).toEqual({}); // your own
+    expect(acceptReason(g, TYPED, 'p2', 'p1').patch).toEqual({}); // already right
+    g = apply(g, acceptReason(g, TYPED, 'p1', 'p2'));
+    expect(g.picks.p1).toMatchObject({ accepted: true, reasonRight: true });
+    expect(g.scores.p1).toBe(PICK_POINTS + REASON_POINTS);
+    g = apply(g, acceptReason(g, TYPED, 'p1', 'p2'));
+    expect(g.picks.p1).toMatchObject({ accepted: false, reasonRight: false });
+    expect(g.scores.p1).toBe(PICK_POINTS);
+    // Locally nobody is "the writer": the device is everybody's.
+    expect(acceptReason(g, TYPED, 'p1', null).patch.scores.p1).toBe(PICK_POINTS + REASON_POINTS);
+  });
+
+  it('never accepts a reason beside a wrong pick, nor on a chosen set', () => {
+    let g = startGame(['p1', 'p2'], TYPED);
+    g = apply(g, submitPick(g, TYPED, 'p1', { card: 'a', reasonText: 'x' }, ['p1', 'p2']));
+    g = apply(g, submitPick(g, TYPED, 'p2', { card: 'a', reasonText: 'x' }, ['p1', 'p2']));
+    expect(acceptReason(g, TYPED, 'p1', 'p2').patch).toEqual({});
+    let c = startGame(['p1'], DEAL);
+    c = apply(c, submitPick(c, DEAL, 'p1', { card: 'z', reason: 0 }, ['p1']));
+    expect(acceptReason(c, DEAL, 'p1', null).patch).toEqual({});
+  });
+
+  it('grades a typed board group by group, and accepts per group', () => {
+    const tb = { ...board(), style: 'type', reasons: [], groups: board().groups.map((x, i) => ({ ...x, reason: -1, answers: [['mappa'], ['2006']][i] })) };
+    const deal = { mode: 'groups', rounds: 1, reasonsOn: true, sets: [tb] };
+    let g = startGame(['p1', 'p2'], deal);
+    const sort = { groups: RIGHT.groups, reasonTexts: ['first aired 2006', 'studio'] };
+    expect(submitPick(g, deal, 'p1', { groups: RIGHT.groups, reasonTexts: ['x'] }, ['p1', 'p2']).patch).toEqual({});
+    g = apply(g, submitPick(g, deal, 'p1', sort, ['p1', 'p2']));
+    g = apply(g, submitPick(g, deal, 'p2', sort, ['p1', 'p2']));
+    expect(g.picks.p1).toMatchObject({ groupsRight: 2, reasonsRight: 1, matched: [true, false], reasonRight: false });
+    g = apply(g, acceptReason(g, deal, 'p1', 'p2', 1));
+    expect(g.picks.p1).toMatchObject({ reasonsRight: 2, accepted: [false, true], reasonRight: true });
+    expect(g.scores.p1).toBe(2 * GROUP_POINTS + 2 * REASON_POINTS);
+    expect(acceptReason(g, deal, 'p1', 'p2', 0).patch).toEqual({}); // the app already took it
+  });
+
+  it('survives the room: typed fields come back through normalizeGame', () => {
+    let g = startGame(['p1'], TYPED);
+    g = apply(g, submitPick(g, TYPED, 'p1', { card: 'z', reasonText: 'Mapa' }, ['p1']));
+    g = apply(g, acceptReason(g, TYPED, 'p1', null));
+    expect(normalizeGame(JSON.parse(JSON.stringify(g))).picks.p1).toMatchObject({ reasonText: 'Mapa', matched: false, accepted: true });
+    expect(normalizeDeal(JSON.parse(JSON.stringify(TYPED))).sets[0]).toMatchObject({ style: 'type', answers: ['mappa'] });
+  });
+});
+
+// ── Custom boards: the maker sits out ─────────────────────────────────────
+describe('a custom board’s maker', () => {
+  const custom = { ...set(), custom: true, authorId: 'p1', boardId: 'b1', style: 'choose' };
+  const DEAL2 = { rounds: 1, size: 6, reasonsOn: true, sets: [custom] };
+
+  it('is not asked for a pick, cannot make one, and is not waited on', () => {
+    let g = startGame(IDS, DEAL2);
+    expect(stillToPick(g, IDS, DEAL2)).toEqual(['p2', 'p3']);
+    expect(submitPick(g, DEAL2, 'p1', { card: 'z', reason: 1 }, IDS).patch).toEqual({});
+    g = apply(g, submitPick(g, DEAL2, 'p2', { card: 'z', reason: 1 }, IDS));
+    g = apply(g, submitPick(g, DEAL2, 'p3', { card: 'a', reason: 1 }, IDS));
+    expect(g.phase).toBe('revealed');
+    expect(g.scores.p1).toBe(0);
+  });
+
+  it('does not hold the round open when the last player waited on leaves', () => {
+    let g = startGame(IDS, DEAL2);
+    g = apply(g, submitPick(g, DEAL2, 'p2', { card: 'z', reason: 1 }, IDS));
+    expect(settleIfComplete(g, DEAL2, ['p1', 'p2']).patch.phase).toBe('revealed');
+  });
+
+  it('survives the room', () => {
+    expect(normalizeDeal(JSON.parse(JSON.stringify(DEAL2))).sets[0]).toMatchObject({ custom: true, authorId: 'p1', boardId: 'b1' });
   });
 });

@@ -18,6 +18,17 @@ describe('recent deals', () => {
     expect(withDealt({}, 'x', [])).toEqual({});
   });
 
+  // AniTag picks one clause at a time; each pick must join the session's entry
+  // rather than push the session before it out.
+  it('extends the newest game rather than starting one, when asked', () => {
+    let map = withDealt({}, 'anitag', ['old']);
+    map = withDealt(map, 'anitag', ['a']);
+    map = withDealt(map, 'anitag', ['b'], { extend: true });
+    map = withDealt(map, 'anitag', ['a'], { extend: true });
+    expect(map.anitag).toEqual([['a', 'b'], ['old']]);
+    expect(withDealt({}, 'anitag', ['x'], { extend: true }).anitag).toEqual([['x']]);
+  });
+
   it('prefers the unseen, but never narrows a pool below what the deal needs', () => {
     const pool = ['a', 'b', 'c', 'd'];
     const recent = new Set(['a', 'b']);

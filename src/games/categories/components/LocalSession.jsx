@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Backdrop, Banner, Screen } from '../../../shared/ui';
 import { useCategoriesRound } from '../hooks/useCategoriesRound';
 import { getCategory, suggestionsFor } from '../categories';
+import { useCustomCategories } from '../hooks/useCustomCategories';
 import { POOL_LABELS } from '../prefs';
 import PickPhase from './PickPhase';
 import TurnScreen from './TurnScreen';
@@ -26,18 +27,26 @@ import RoundEnd from './RoundEnd';
  * is running.
  */
 export default function LocalSession({
-  players, rounds, proposalCap, categoryPool, categorySource, customCategories, onFinish, onQuit,
+  players, rounds, proposalCap, categoryPool, categorySource, useCustom = true,
+  opinionCategories = false, onFinish, onQuit,
 }) {
+  // This device's written categories, read LIVE rather than handed down from
+  // setup: each one is used once (see categories.js), so a snapshot taken at
+  // Start would offer the ones this session already retired, and "Play again"
+  // would deal them a second time.
+  const { categories: written, markPlayed } = useCustomCategories();
+  const customCategories = useMemo(() => (useCustom ? written : []), [useCustom, written]);
   const round = useCategoriesRound(players, {
     rounds, proposalCap, categoryPool, categorySource, customCategories,
+    opinionCategories, onPlayed: markPlayed,
   });
   const pool = POOL_LABELS[categoryPool] ?? POOL_LABELS.characters;
   const noun = pool.noun;
   const nameFor = (id) => players.find((p) => p.id === id)?.name ?? 'Someone';
 
   const suggestions = useMemo(
-    () => suggestionsFor(categoryPool, customCategories),
-    [categoryPool, customCategories],
+    () => suggestionsFor(categoryPool, customCategories, { opinion: opinionCategories }),
+    [categoryPool, customCategories, opinionCategories],
   );
 
   const body = () => {

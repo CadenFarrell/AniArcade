@@ -9,6 +9,9 @@ import { useGamePrefs } from '../../../shared/hooks/useGamePrefs';
 import { Banner, Button } from '../../../shared/ui';
 import AniOutSettings from './AniOutSettings';
 import ShortBanner from './ShortBanner';
+import BoardEditor from './BoardEditor';
+import { useCustomBoards } from '../hooks/useCustomBoards';
+import { playableBoards, seatBoards } from '../boards';
 import { dealGame } from '../deal';
 import { DEFAULT_PREFS } from '../prefs';
 import { MIN_PLAYERS } from '../rules';
@@ -27,10 +30,17 @@ export default function OutSetup({ pack, onStart, onBack, error }) {
   const [importTarget, setImportTarget] = useState(null);
   const { prefs, savePrefs, resetPrefs } = useGamePrefs(descriptor.id, DEFAULT_PREFS);
   const [settings, setSettings] = useState(prefs);
+  // This device's custom boards, each matched to the seated player who made
+  // it (boards.seatBoards), so the trial deal counts them the way Start will.
+  const { boards, saveBoard, deleteBoard } = useCustomBoards();
+  const seatedBoards = useMemo(() => seatBoards(boards, players), [boards, players]);
+  const boardCount = playableBoards(seatedBoards, settings.mode, players.map((p) => p.id)).length;
 
   const trial = useMemo(
-    () => (players.length && pack.status !== 'loading' ? dealGame(players, settings, pack.pack) : null),
-    [players, settings, pack.status, pack.pack],
+    () => (players.length && pack.status !== 'loading'
+      ? dealGame(players, settings, pack.pack, Math.random, { boards: seatedBoards })
+      : null),
+    [players, settings, pack.status, pack.pack, seatedBoards],
   );
   const { status, ready, short } = setupStatus({ count: players.length, trial, settings, packStatus: pack.status });
 
@@ -61,11 +71,15 @@ export default function OutSetup({ pack, onStart, onBack, error }) {
           </>
         )}
         right={(
-          <AniOutSettings
-            values={settings}
-            onChange={(key, value) => setSettings((s) => ({ ...s, [key]: value }))}
-            onReset={() => { setSettings({ ...DEFAULT_PREFS }); resetPrefs(); }}
-          />
+          <>
+            <AniOutSettings
+              values={settings}
+              boardCount={boardCount}
+              onChange={(key, value) => setSettings((s) => ({ ...s, [key]: value }))}
+              onReset={() => { setSettings({ ...DEFAULT_PREFS }); resetPrefs(); }}
+            />
+            <BoardEditor boards={boards} onSave={saveBoard} onDelete={deleteBoard} />
+          </>
         )}
         start={(
           <StartBar status={status} ready={ready}>

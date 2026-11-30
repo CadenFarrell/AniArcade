@@ -12,6 +12,43 @@ const MODES = [
   { id: 'groups', label: 'Groups of four', blurb: 'Sort a board of characters into hidden groups of four.' },
 ];
 
+// How a reason is given, with "Name the reason" on.
+const STYLES = [
+  { id: 'choose', label: 'Pick from a list' },
+  { id: 'type', label: 'Type it' },
+];
+
+// Where the boards come from (boards.js). The words are what the bot presses.
+const SOURCES = [
+  { id: 'off', label: 'Off' },
+  { id: 'mix', label: 'Mix them in' },
+  { id: 'only', label: 'Only these' },
+];
+
+// A row of small pressed buttons: one choice, said by its words and aria-pressed,
+// never by colour alone (the pressed one is an ink fill).
+function Choice({ label, options, value, onPick }) {
+  return (
+    <div className="mb-2 flex flex-wrap gap-2" role="group" aria-label={label}>
+      {options.map((o) => {
+        const on = value === o.id;
+        return (
+          <button
+            key={o.id}
+            type="button"
+            aria-pressed={on}
+            onClick={() => onPick(o.id)}
+            className={`btn-pop focus-pop rounded-pop-sm! px-3 py-2 text-sm font-bold
+              ${on ? 'border-ink bg-ink text-paper' : 'border-ink bg-surface text-fg-strong hover:bg-surface-2'}`}
+          >
+            {o.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 /**
  * AniOut's Settings card, rendered by both the local setup screen and the
  * online lobby. Nothing in it is local- or online-only; `host` adds the
@@ -19,10 +56,17 @@ const MODES = [
  *
  * One `onChange(key, value)`, because the lobby's settings object is what
  * leaves the host's device. Every option here reaches only the deal — none of
- * them is round state — so nothing in the room hook copies them.
+ * them is round state — so nothing in the room hook copies them. (The deal
+ * itself carries `reasonStyle` per set, which is what the rules read.)
+ *
+ * `boardCount` is how many custom boards the table has for this game, so the
+ * boards option can say what it will deal.
  */
-export default function AniOutSettings({ values, onChange, onReset, host = false }) {
+export default function AniOutSettings({
+  values, onChange, onReset, host = false, boardCount = 0,
+}) {
   const groups = values.mode === 'groups';
+  const noun = groups ? 'Groups of four' : 'Odd one out';
   return (
     <Card title="Settings" action={<DetailToggle />} padding="lg" className="mb-6">
       <div className="mb-5 grid gap-3 sm:grid-cols-2" role="group" aria-label="Game">
@@ -107,6 +151,22 @@ export default function AniOutSettings({ values, onChange, onReset, host = false
         {reasonLine(values.reasons, groups)}
       </SettingHelp>
 
+      {values.reasons && (
+        <div className="mb-5 mt-3 pl-8">
+          <Choice label="How you give the reason" options={STYLES} value={values.reasonStyle} onPick={(v) => onChange('reasonStyle', v)} />
+          <SettingHelp more="Picking from a list can be worked out by elimination. Typed, the app checks for the key word — the studio, the year, the show, the voice actor — and anyone else can accept a near miss at the reveal.">
+            {values.reasonStyle === 'type' ? 'Type why, in your own words.' : 'Choose why from four sentences.'}
+          </SettingHelp>
+        </div>
+      )}
+
+      <Field label="Your own boards" className="mb-2 mt-5">
+        <Choice label="Your own boards" options={SOURCES} value={values.customBoards} onPick={(v) => onChange('customBoards', v)} />
+      </Field>
+      <SettingHelp more="Build boards under “Your boards” below. Whoever made a board sits that round out, since they know the answer. Online, each player’s boards come from their own phone.">
+        {boardsLine(values.customBoards, boardCount, noun)}
+      </SettingHelp>
+
       {host && (
         <p className="mt-4 text-sm text-fg-subtle">You&apos;re the host — your settings apply to everyone.</p>
       )}
@@ -129,6 +189,13 @@ export default function AniOutSettings({ values, onChange, onReset, host = false
       <SettingsFooter values={values} defaults={DEFAULT_PREFS} onReset={onReset} />
     </Card>
   );
+}
+
+function boardsLine(use, count, noun) {
+  const have = `${count} ${noun} board${count === 1 ? '' : 's'} ready.`;
+  if (use === 'off') return count ? `Off. ${have}` : 'Off. Build some under “Your boards”.';
+  if (use === 'only') return `A match of nothing but your boards. ${have}`;
+  return `Your boards go into the match, the rest is dealt as usual. ${have}`;
 }
 
 function reasonLine(on, groups) {

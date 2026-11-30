@@ -16,6 +16,17 @@ import { CARDS_RANGE } from './deal';
 //   boards: 3          — a groups match's length: a board takes a few
 //                        minutes to sort, so three is a match the length of
 //                        eight odd-one-out rounds.
+//   reasonStyle: 'choose' — with reasons on, how a player gives one: 'choose'
+//                        a sentence among decoys, or 'type' it and the app
+//                        checks the key word (connections.reasonMatches),
+//                        the table accepting a near miss at the reveal. Choose
+//                        stays the default so a saved table keeps its game;
+//                        typing is the harder one, since choices can be
+//                        eliminated.
+//   customBoards: 'off' — boards players build by hand (boards.js): 'off',
+//                        'mix' (into a normal match) or 'only' (a match of
+//                        nothing but them). Off by default: a table with no
+//                        boards would otherwise see a setting about nothing.
 //   sharedOnly: false  — "Shared characters first": a pool of characters on
 //                        EVERY list rarely holds eight clean rounds, so on it
 //                        deals from everyone's lists when it falls short
@@ -28,7 +39,12 @@ export const DEFAULT_PREFS = {
   mode: 'odd',
   boards: 3,
   sharedOnly: false,
+  reasonStyle: 'choose',
+  customBoards: 'off',
 };
+
+export const REASON_STYLES = ['choose', 'type'];
+export const CUSTOM_BOARDS = ['off', 'mix', 'only'];
 
 export const MODES = ['odd', 'groups'];
 export const BOARDS_RANGE = { min: 1, max: 6 };

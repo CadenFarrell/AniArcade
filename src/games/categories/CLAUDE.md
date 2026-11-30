@@ -151,6 +151,36 @@ in play is published, the same rule AniWave applies to written spectra. The visi
 in a random deal, which is fine: the host can only ever receive a built-in or something the second
 dealer wrote, never one of their own.
 
+**The list is long, and every built-in has a `tone`** (`fact` / `opinion` / `table`, 2026-11-29).
+It was fourteen character and ten show clauses, so a table that pressed "Deal one at random" a
+few times had seen all of them in an evening, and a short list is a small space to guess from.
+It is ~65 character facts and ~45 show facts now, and the opinion clauses ("Never shuts up") and
+the about-the-table ones ("Somebody here dropped it") sit behind `opinionCategories`, **off by
+default**: two judges answer an opinion differently, and the hot seat reasons from the verdicts,
+which is why a table reported those as near-impossible. `categoryInTone` is the filter, and a
+written category carries no tone, so it is never filtered, the same rule as pools.
+
+**Fresh first, everywhere a clause is chosen.** The deal (`dealCategories`' `recent`), the
+picker's random button (`preferFresh`) and its browse strip (`browseOrder`: the whole eligible
+list shuffled by a seed held in state, unseen-lately first, paged six at a time with "Show
+others") all prefer what this device has not dealt lately (`recentDeals` under `anitag`). The
+strip used to be the list's first six, the same six every round. Only the device that dealt
+or proposed a clause remembers it, and the session's first note starts a recent-deals entry
+that the rest **extend** (`withDealt`'s `extend`): one pick per entry would keep only three.
+
+**A written category is used once, then retired** (`played: true` on its stored entry). Everyone
+watched it be written, so once it has been solved it is the one clause the whole table can
+guess. The device that dealt it or proposed it retires it: locally an effect in
+`useCategoriesRound` over the clause map (the first deal happens in a lazy initializer, where
+nothing outside the hook may be written), online `noteDealt` in the room hook, after a deal or
+when the proposer's proposal is approved. `markPlayed` ignores ids it does not hold, which is
+what makes a whole deal safe to pass. Played ones leave the suggestions, the deal and the pool
+count, and stay listed in the editor, struck through, with "Put back" / "Put them all back".
+**`played` never leaves the device**: a written clause travels as `publishable` (id, label,
+custom), because a room has no use for it and it would tell the table which clauses are still
+unspent. `LocalSession` reads the list live rather than taking setup's snapshot, or "Play
+again" would deal the retired ones a second time.
+
 **One pool per session, not one per player.** The hot seat cannot see their clause, so the prompt
 telling them whether to name a show or a character is the only thing that says which pool it is
 about, and a per-player pool would turn that prompt into a clue. When the table picks, the pool

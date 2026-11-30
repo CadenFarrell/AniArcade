@@ -1,5 +1,6 @@
 import { DEFAULT_PREFS, SOURCE_LABELS } from './prefs';
 import { MIN_PLAYERS, WRONG_DECLARATION_COST } from './rules';
+import { CATEGORIES } from './categories';
 
 // The game's rules sheet (shared/components/HowToSheet.jsx), built from the
 // rules' own constants. The scoring line mirrors scoreTurn: fewer names spent
@@ -17,6 +18,14 @@ export const HOW_TO = {
         'Everyone has a secret category that everyone can see except them.',
         `${table} (the usual game): before the round, each of you looks away in turn while everyone else agrees on a category for you.`,
         `${random}: the game deals them instead.`,
+      ],
+    },
+    {
+      title: 'The categories',
+      items: [
+        `About ${CATEGORIES.filter((c) => c.tone === 'fact').length} built-in categories, all facts anybody who knows the character or show would answer the same way.`,
+        'Turn on “Opinion categories too” for ones like “Never shuts up” or “Somebody here dropped it”. They are funnier and much harder.',
+        'You can write your own. Each is used once: after it has been played, everyone knows it, so it is set aside until you put it back.',
       ],
     },
     {

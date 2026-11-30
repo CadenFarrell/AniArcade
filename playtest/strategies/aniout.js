@@ -15,8 +15,15 @@
 // makes itself, and each made group has its own "Group <L> reason: …" radios.
 // The bot taps four random untaken cards at a time, gives every group a random
 // reason, and locks in.
+//
+// Typed reasons (reasonStyle: 'type') swap every reason radio for a box — "Why
+// do the rest belong?", or "Group <L> reason" on a board — which the bot fills
+// with a word and moves on; it never presses the reveal's Accept / Undo.
 import { makeStrategy } from './base.js';
-import { find, findAll, click } from '../core/generic.js';
+import { find, findAll, click, fill } from '../core/generic.js';
+
+// An empty box, by its exact name (a filled one carries its text as `value`).
+const emptyBox = (snap, pattern) => snap.controls.find((c) => c.role === 'textbox' && pattern.test(c.name) && !c.value && !c.disabled);
 
 export default makeStrategy({
   players: [1, 4],
@@ -26,6 +33,7 @@ export default makeStrategy({
     rounds: [4, 6, 8],
     cards: [5, 6, 7],
     reasons: [true, false],
+    reasonStyle: ['choose', 'type'],
     sharedOnly: [false, true],
   },
   // A shared-only pool or a big grid can come up short of the rounds; the
@@ -61,6 +69,8 @@ export default makeStrategy({
         byGroup.get(g).push(r);
       }
       for (const [, rs] of byGroup) if (!rs.some((r) => r.checked)) return click(ctx.rng.pick(rs), "pick a group's reason");
+      const groupBox = emptyBox(snap, /^group [a-d] reason$/i);
+      if (groupBox) return fill(groupBox, ctx.rng.word(), "type a group's reason");
       const make = find(snap, /^make group/i, { enabled: false });
       if (make && !make.disabled) return click(make, 'make a group');
       // The board's characters are the only unpressed toggles on the round
@@ -76,6 +86,8 @@ export default makeStrategy({
       const cards = radios.filter((r) => !/^reason: /i.test(r.name));
       if (cards.length && !cards.some((r) => r.checked)) return click(ctx.rng.pick(cards), 'pick who is out');
       if (reasons.length && !reasons.some((r) => r.checked)) return click(ctx.rng.pick(reasons), 'pick a reason');
+      const why = emptyBox(snap, /^why do the rest belong\?$/i);
+      if (why) return fill(why, ctx.rng.word(), 'type a reason');
       const lock = find(snap, /^lock in$/i);
       if (lock) return click(lock, 'lock in');
     }

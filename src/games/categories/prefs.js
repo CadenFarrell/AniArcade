@@ -52,6 +52,15 @@ export const DEFAULT_PREFS = {
   // default: somebody who has written one wrote it to play it, and a table with
   // none is unaffected either way.
   useCustom: true,
+  // Whether the built-ins that are a matter of taste ("Never shuts up") or
+  // about the people playing ("Somebody here dropped it") are dealt and
+  // offered. OFF BY DEFAULT, on purpose and reaching every existing player:
+  // those were the clauses a table found near-impossible to work out, because
+  // two judges answer the same name differently and the hot seat reasons from
+  // the verdicts. A written category is never filtered by it. Not copied onto
+  // the round — it only decides how the deal and the picker draw, which is
+  // CLAUDE.md's test for what stays out of round state.
+  opinionCategories: false,
 };
 
 // Where a session's clauses come from, in the order the screens render them.

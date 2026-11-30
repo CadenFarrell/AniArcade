@@ -47,6 +47,12 @@ describe('DEFAULT_PREFS', () => {
     expect(normalizeGame({ round: 0 }).source).toBe('random');
   });
 
+  // Off by default, deliberately: opinion and about-the-table categories were
+  // the ones a table found near-impossible to work out.
+  it('deals only fact categories unless the table asks for opinions', () => {
+    expect(DEFAULT_PREFS.opinionCategories).toBe(false);
+  });
+
   // "Pick your own" was removed rather than kept as a second mode. Its key
   // must stay gone, or a saved value would ride back in through mergePrefs.
   it('no longer remembers a category mode', () => {

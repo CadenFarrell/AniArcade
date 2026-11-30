@@ -1,6 +1,7 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as rules from '../rules';
-import { dealCategories, getCategory } from '../categories';
+import { customIdsIn, dealCategories, getCategory } from '../categories';
+import { readRecentDeals, rememberDealt } from '../../../shared/utils/recentDeals';
 import { DEFAULT_PREFS } from '../prefs';
 
 // Local (single-device) persistence for an AniTag session. Mirrors
@@ -36,6 +37,10 @@ export function useCategoriesRound(players, {
   categoryPool = DEFAULT_PREFS.categoryPool,
   categorySource = DEFAULT_PREFS.categorySource,
   customCategories = [],
+  opinionCategories = DEFAULT_PREFS.opinionCategories,
+  // Called with the ids of the written categories this session put in play,
+  // so the caller can retire them (useCustomCategories.markPlayed).
+  onPlayed = null,
 } = {}) {
   const playerIds = useMemo(() => players.map((p) => p.id), [players]);
   const tablePicks = categorySource === 'table';
@@ -52,7 +57,9 @@ export function useCategoriesRound(players, {
     pool: categoryPool,
     extra: customCategories,
     exclude,
-  })), [tablePicks, playerIds, categoryPool, customCategories]);
+    opinion: opinionCategories,
+    recent: readRecentDeals('anitag'),
+  })), [tablePicks, playerIds, categoryPool, customCategories, opinionCategories]);
 
   // Lazy initializers, so a re-render can never re-deal the round. Both reach
   // Math.random in a random deal.
@@ -66,6 +73,25 @@ export function useCategoriesRound(players, {
   }));
   const [categories, setCategories] = useState(deal);
   const state = session.round;
+
+  // WHAT THIS SESSION HAS PUT IN PLAY, remembered as it happens: every clause
+  // into recentDeals (so the next session's deal and picker reach for others
+  // first), every written one retired on this device. An effect rather than a
+  // line in each handler because the first deal happens in a lazy initializer,
+  // where nothing outside this hook may be written. Keyed on the map, which
+  // only changes on a pick or a new round. The session's first write starts a
+  // recent-deals entry and the rest extend it, so one evening is one entry.
+  const onPlayedRef = useRef(onPlayed);
+  useEffect(() => { onPlayedRef.current = onPlayed; }, [onPlayed]);
+  const rememberedRef = useRef(false);
+  useEffect(() => {
+    const specs = Object.values(categories);
+    if (!specs.length) return;
+    rememberDealt('anitag', specs.map((spec) => getCategory(spec).id), { extend: rememberedRef.current });
+    rememberedRef.current = true;
+    const ids = customIdsIn(specs);
+    if (ids.length) onPlayedRef.current?.(ids);
+  }, [categories]);
 
   const apply = useCallback((fn) => {
     setSession((s) => {

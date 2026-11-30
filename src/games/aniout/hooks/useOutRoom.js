@@ -3,6 +3,7 @@ import { ref, runTransaction, set } from 'firebase/database';
 import { getFirebaseDb } from '../../../shared/services/firebase';
 import { useRoomCore } from '../../../shared/hooks/useRoomCore';
 import { dealGame, dealtKeys } from '../deal';
+import { dealtBoardIds, normalizeBoard, roomBoards } from '../boards';
 import { readRecentDeals, rememberDealt } from '../../../shared/utils/recentDeals';
 import * as rules from '../rules';
 
@@ -30,6 +31,12 @@ const normalizeState = (val) => ({
   })),
   deal: rules.normalizeDeal(val.deal),
   game: rules.normalizeGame(val.game),
+  // Custom boards in the lobby (boards.js): whether the host's settings want
+  // them, and each seat's published list. Every board is re-normalized, since
+  // a guest's device wrote it.
+  boardsWanted: val.boardsWanted === true,
+  boards: Object.fromEntries(Object.entries(val.boards ?? {})
+    .map(([pid, list]) => [pid, rules.listOf(list).map(normalizeBoard).filter(Boolean)])),
 });
 
 /**
@@ -87,24 +94,61 @@ export function useOutRoom() {
 
   // The host deals from the players actually here, then publishes the deal and
   // the opening game in one patch, so no device ever sees a game with no deal.
-  const startGame = useCallback(async (settings, pack) => {
+  // The boards a deal would draw from right now: the host's own and every
+  // seat's published list (boards.roomBoards). The lobby's trial deal and the
+  // real one both read it, so they cannot disagree.
+  const published = state?.boards;
+  const tableBoards = useCallback((own = []) => roomBoards(
+    own, myPlayerId, published ?? {}, rosterRef.current.activeIds,
+  ), [myPlayerId, published, rosterRef]);
+
+  const startGame = useCallback(async (settings, pack, ownBoards = []) => {
     if (!isHost) return;
     const dealtIn = rosterRef.current.active;
     // Only the host deals, so only the host's device remembers what it dealt.
-    const res = dealGame(dealtIn, settings, pack, Math.random, { recent: readRecentDeals('aniout') });
+    const res = dealGame(dealtIn, settings, pack, Math.random, {
+      recent: readRecentDeals('aniout'),
+      boards: settings.customBoards === 'off' ? [] : tableBoards(ownBoards),
+      recentBoards: readRecentDeals('aniout-boards'),
+    });
     if (res.error) {
       setSyncError(res.error);
       return;
     }
     rememberDealt('aniout', dealtKeys(res.deal));
+    const boardIds = dealtBoardIds(res.deal);
+    if (boardIds.length) rememberDealt('aniout-boards', boardIds);
     const db = getFirebaseDb();
     await bestEffort(set(ref(db, `rooms/${roomCode}/open`), false));
     await patchState({
       deal: res.deal,
       game: rules.startGame(dealtIn.map((p) => p.id), res.deal),
       view: 'round',
+      // The published lists have done their job; each lobby republishes on
+      // its way back.
+      boards: null,
     });
-  }, [isHost, rosterRef, roomCode, patchState, bestEffort, setSyncError]);
+  }, [isHost, rosterRef, roomCode, patchState, bestEffort, setSyncError, tableBoards]);
+
+  // --- Custom boards in the lobby ---
+  //
+  // The host's settings live on the host's device until Start, so a guest
+  // cannot see whether boards are wanted. The host says so in one field,
+  // `state/boardsWanted`, and each phone publishes its own boards to
+  // `state/boards/{seat}` only while it is true (and clears them when it goes
+  // false), so a room that never turns the setting on never holds anybody's
+  // boards. The node is in state/ because the deal is: AniOut's stated
+  // concession (CLAUDE.md) is that a room's answers are readable there anyway.
+  const setBoardsWanted = useCallback((wanted) => {
+    if (!isHost || Boolean(state?.boardsWanted) === Boolean(wanted)) return undefined;
+    return bestEffort(patchState({ boardsWanted: Boolean(wanted) }));
+  }, [isHost, state?.boardsWanted, bestEffort, patchState]);
+
+  const publishBoards = useCallback((list) => {
+    if (!roomCode || !myPlayerId) return undefined;
+    const db = getFirebaseDb();
+    return bestEffort(set(ref(db, `rooms/${roomCode}/state/boards/${myPlayerId}`), list?.length ? list : null));
+  }, [roomCode, myPlayerId, bestEffort]);
 
   const returnToLobby = useCallback(async () => {
     const db = getFirebaseDb();
@@ -118,6 +162,9 @@ export function useOutRoom() {
   // Anyone may press Next; the second device's transaction aborts on a round
   // that has already moved.
   const next = useCallback(() => applyGame((g) => rules.nextRound(g)), [applyGame]);
+  // Accept a typed reason at the reveal, as THIS seat — the rule refuses one's own.
+  const accept = useCallback((ownerId, groupIndex = null) =>
+    applyGame((g, d) => rules.acceptReason(g, d, ownerId, me, groupIndex)), [applyGame, me]);
 
   // --- Departure reconciliation ---
   //
@@ -154,6 +201,8 @@ export function useOutRoom() {
     deal,
     game,
     startGame, returnToLobby,
-    pick, next,
+    pick, next, accept,
+    boardsWanted: state?.boardsWanted === true,
+    tableBoards, setBoardsWanted, publishBoards,
   };
 }

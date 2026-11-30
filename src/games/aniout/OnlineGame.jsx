@@ -7,6 +7,7 @@ import WaitingScreen from '../../shared/components/WaitingScreen';
 import { useSoundCue } from '../../shared/hooks/useSoundCue';
 import { countCharacters } from '../../shared/utils/profileStats';
 import { HubButton } from '../../shared/ui';
+import { currentSet, isAuthor } from './rules';
 import OnlineLobby from './components/OnlineLobby';
 import OutRound from './components/OutRound';
 import AniOutResults from './components/AniOutResults';
@@ -67,6 +68,8 @@ export default function OnlineGame({ onBack, onExit }) {
   }
 
   const seated = current.order.includes(me);
+  // A custom board's maker sits it out; their phone shows the wait instead.
+  const sittingOut = isAuthor(currentSet(current, deal), me);
   return shell(
     <OutRound
       game={current}
@@ -74,9 +77,12 @@ export default function OnlineGame({ onBack, onExit }) {
       players={table}
       departedIds={room.departedIds}
       youId={me}
-      pickerId={seated && current.phase === 'picking' && !current.picks?.[me] ? me : null}
+      pickerId={seated && !sittingOut && current.phase === 'picking' && !current.picks?.[me] ? me : null}
       onPick={room.pick}
       onNext={room.next}
+      onAccept={room.accept}
+      // Any phone in the room but the reason's own writer (rules.acceptReason).
+      canAccept={(ownerId) => ownerId !== me}
     />,
   );
 }

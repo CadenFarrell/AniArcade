@@ -3,7 +3,7 @@ import MoreSettings from '../../../shared/components/MoreSettings';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
 import { Card, Checkbox, Field, NumberInput } from '../../../shared/ui';
 import OptionRow from './OptionRow';
-import { SETTING_HELP, capHelp, poolCount } from '../help';
+import { SETTING_HELP, capHelp, customCount, poolCount } from '../help';
 import {
   CATEGORY_POOLS, CATEGORY_SOURCES, DEFAULT_PREFS, MAX_ROUNDS, MIN_ROUNDS,
   POOL_LABELS, SOURCE_LABELS,
@@ -34,9 +34,9 @@ import { poolSize } from '../categories';
 export default function AniTagSettings({
   values, onChange, playerCount = 0, customCategories = [], onReset,
 }) {
-  const { rounds, proposalCap, categoryPool, categorySource, useCustom } = values;
+  const { rounds, proposalCap, categoryPool, categorySource, useCustom, opinionCategories } = values;
   const picked = categorySource === 'table';
-  const size = poolSize(categoryPool, useCustom ? customCategories : []);
+  const size = poolSize(categoryPool, useCustom ? customCategories : [], { opinion: opinionCategories });
 
   return (
     <>
@@ -74,8 +74,21 @@ export default function AniTagSettings({
             ))}
           </div>
         </Field>
-        <SettingHelp className="mb-2" more={SETTING_HELP.categoryPool.more}>
+        <SettingHelp className="mb-5" more={SETTING_HELP.categoryPool.more}>
           {SETTING_HELP.categoryPool.short}
+        </SettingHelp>
+
+        {/* Up front rather than folded: it decides how hard the game is, and a
+            table that found "Never shuts up" impossible should be able to see
+            why without opening anything. */}
+        <Checkbox
+          label="Opinion categories too"
+          checked={opinionCategories}
+          onChange={(e) => onChange('opinionCategories', e.target.checked)}
+          className="mb-2"
+        />
+        <SettingHelp indent className="mb-3" more={SETTING_HELP.opinionCategories.more}>
+          {SETTING_HELP.opinionCategories.short}
         </SettingHelp>
         <p className="text-sm text-fg-helper">
           {poolCount({ size, players: playerCount, pool: categoryPool, picked })}
@@ -124,7 +137,7 @@ export default function AniTagSettings({
             className="mb-2"
           />
           <SettingHelp indent more={SETTING_HELP.useCustom.more}>
-            {SETTING_HELP.useCustom.short}
+            {SETTING_HELP.useCustom.short} {customCount(customCategories)}
           </SettingHelp>
         </MoreSettings>
 

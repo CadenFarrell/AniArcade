@@ -28,7 +28,9 @@ import descriptor from '../index';
 export default function AniTagSetup({ onStart, onBack }) {
   const { activeId } = useProfileStore();
   const { prefs, savePrefs, resetPrefs } = useGamePrefs('anitag', DEFAULT_PREFS);
-  const { categories, saveCategory, deleteCategory } = useCustomCategories();
+  const {
+    categories, saveCategory, deleteCategory, restore, restoreAll,
+  } = useCustomCategories();
 
   // The couch is seated already: last game's table, else enough to start — see
   // shared/utils/autoSeat.js.
@@ -42,6 +44,7 @@ export default function AniTagSetup({ onStart, onBack }) {
     categoryPool: prefs.categoryPool,
     categorySource: prefs.categorySource,
     useCustom: prefs.useCustom,
+    opinionCategories: prefs.opinionCategories,
   }));
   const change = (key, value) => setSettings((s) => ({ ...s, [key]: value }));
 
@@ -53,13 +56,9 @@ export default function AniTagSetup({ onStart, onBack }) {
     // only the lobby offers survives untouched — see prefs.js.
     savePrefs(settings);
     remember(players);
-    onStart({
-      players,
-      ...settings,
-      // Resolved here rather than passed as a flag, so the hook takes one list
-      // and never has to know the setting existed.
-      customCategories: settings.useCustom ? categories : [],
-    });
+    // The written categories are not handed over: the session reads them live,
+    // because each is used once (see LocalSession).
+    onStart({ players, ...settings });
   };
 
   const status = enoughPlayers
@@ -107,6 +106,8 @@ export default function AniTagSetup({ onStart, onBack }) {
               categories={categories}
               onSave={saveCategory}
               onDelete={deleteCategory}
+              onRestore={restore}
+              onRestoreAll={restoreAll}
               noun={pool.noun}
             />
           </>

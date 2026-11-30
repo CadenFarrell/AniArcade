@@ -128,6 +128,61 @@ describe('AniOut online', () => {
     expect(syncErrors(devs)).toEqual([]);
   });
 
+  it('grades typed reasons, and lets another phone accept a near miss, never your own', async () => {
+    const devs = [mk('j'), mk('k'), mk('l')];
+    const [A, B, C] = devs;
+    await seatTable(devs, [pictured('Jo'), pictured('Kai'), pictured('Lu')]);
+    await A.act((r) => r.startGame({ ...BASE, reasonStyle: 'type' }, null));
+    await until(() => devs.every((d) => d.r.game?.phase === 'picking'), { what: 'dealt' });
+    const set = setOf(A.r);
+    expect(set.style).toBe('type');
+    expect(set.reasons).toEqual([]);
+    await A.act((r) => r.pick(null, { card: set.odd, reasonText: `all ${set.answers[0]}` }));
+    await B.act((r) => r.pick(null, { card: set.odd, reasonText: 'something close' }));
+    await C.act((r) => r.pick(null, { card: wrongCard(set), reasonText: set.answers[0] }));
+    await until(() => devs.every((d) => d.r.game.phase === 'revealed'), { what: 'revealed' });
+    expect(A.r.game.scores).toEqual({ jo: 3, kai: 2, lu: 0 });
+    // Kai cannot accept their own; Lu can, on every phone.
+    await B.act((r) => r.accept('kai'));
+    await sleep(300);
+    expect(A.r.game.scores.kai).toBe(2);
+    await C.act((r) => r.accept('kai'));
+    await until(() => devs.every((d) => d.r.game.scores.kai === 3 && d.r.game.picks.kai.accepted), { what: 'accepted' });
+    expect(syncErrors(devs)).toEqual([]);
+  });
+
+  it('deals a guest’s published board, with its maker sitting out', async () => {
+    const devs = [mk('m'), mk('n'), mk('o')];
+    const [A, B, C] = devs;
+    await seatTable(devs, [pictured('Mo'), pictured('Ned'), pictured('Ola')]);
+    const keys = ['k0', 'k1', 'k2', 'k3', 'k4', 'k5'];
+    const board = {
+      id: 'board_smoke', mode: 'odd', author: 'ned', odd: 'k5', sentence: 'All smoke heroes', answers: ['smoke'],
+      cards: keys.map((k) => ({ key: k, name: `Card ${k}`, series: 'Smoke', imageUrl: '' })),
+    };
+    await A.act((r) => r.setBoardsWanted(true));
+    await until(() => devs.every((d) => d.r.boardsWanted), { what: 'boards wanted' });
+    await B.act((r) => r.publishBoards([board]));
+    await until(() => A.r.tableBoards([]).length === 1, { what: 'board published' });
+    expect(A.r.tableBoards([])[0].authorId).toBe('ned');
+    await A.act((r) => r.startGame({ ...BASE, customBoards: 'only' }, null, []));
+    await until(() => devs.every((d) => d.r.game?.phase === 'picking'), { what: 'dealt' });
+    const set = setOf(A.r);
+    expect(set).toMatchObject({ custom: true, authorId: 'ned', odd: 'k5' });
+    // Its cards are on nobody's list, so there are no decoys: the reason is typed.
+    expect(set.style).toBe('type');
+    await B.act((r) => r.pick(null, { card: 'k5', reasonText: 'smoke' }));
+    await A.act((r) => r.pick(null, { card: 'k5', reasonText: 'smoke' }));
+    await C.act((r) => r.pick(null, { card: 'k0', reasonText: 'x' }));
+    // Two picks, not three: Ned's was refused and nobody waits on him.
+    await until(() => devs.every((d) => d.r.game.phase === 'revealed'), { what: 'revealed without the maker' });
+    expect(A.r.game.picks.ned).toBeUndefined();
+    expect(A.r.game.scores).toEqual({ mo: 3, ned: 0, ola: 0 });
+    // The published lists are cleared once the match starts.
+    expect(Object.keys(A.r.state?.boards ?? {})).toEqual([]);
+    expect(syncErrors(devs)).toEqual([]);
+  });
+
   it('reveals without a player who closed their tab mid-pick', async () => {
     const devs = [mk('d'), mk('e'), mk('f')];
     const [A, B, C] = devs;

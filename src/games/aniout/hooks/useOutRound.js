@@ -22,5 +22,9 @@ export function useOutRound(players, deal) {
     ids,
     pick: useCallback((id, choice) => apply((g) => rules.submitPick(g, deal, id, choice, ids)), [apply, deal, ids]),
     next: useCallback(() => apply((g) => rules.nextRound(g)), [apply]),
+    // Anyone at the device may accept a typed reason, so no acting seat: the
+    // rule's "never your own" guard is for a room, where each phone is one person.
+    accept: useCallback((ownerId, groupIndex = null) =>
+      apply((g) => rules.acceptReason(g, deal, ownerId, null, groupIndex)), [apply, deal]),
   };
 }

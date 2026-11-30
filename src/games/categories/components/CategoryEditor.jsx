@@ -18,11 +18,14 @@ import { MAX_LABEL_LEN, normalizeCustomCategory } from '../categories';
  * play. Calling it here also means the Save button is disabled by exactly the
  * function that would have rejected the write.
  */
-export default function CategoryEditor({ categories, onSave, onDelete, noun = 'card' }) {
+export default function CategoryEditor({
+  categories, onSave, onDelete, onRestore, onRestoreAll, noun = 'card',
+}) {
   const [draft, setDraft] = useState('');
   const [editingId, setEditingId] = useState(null);
 
   const preview = normalizeCustomCategory({ id: editingId, label: draft });
+  const playedCount = categories.filter((c) => c.played).length;
 
   const save = () => {
     if (!preview) return;
@@ -35,7 +38,8 @@ export default function CategoryEditor({ categories, onSave, onDelete, noun = 'c
     <Card title="Your own categories" padding="lg" className="mb-6">
       <p className="mb-3 text-sm text-fg-helper">
         Anything the table can rule on — the app never checks an answer, so a clause
-        no anime database could ever know is exactly the point.
+        no anime database could ever know is exactly the point. Each one is used once:
+        after it has been played, everyone knows it.
       </p>
 
       <Input
@@ -72,9 +76,25 @@ export default function CategoryEditor({ categories, onSave, onDelete, noun = 'c
             </span>
             <Badge tone="neutral">{categories.length}</Badge>
           </div>
+          {/* Retired, not deleted: a played clause stays listed, marked, so the
+              table can see what is spent and bring one back on purpose. */}
+          {playedCount > 0 && onRestoreAll && (
+            <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-sm text-fg-helper">{playedCount} played</span>
+              <GhostButton onClick={onRestoreAll}>Put them all back</GhostButton>
+            </div>
+          )}
           {categories.map((c) => (
             <CardRow key={c.id}>
-              <span className="min-w-0 flex-1 truncate text-base text-fg-strong">{c.label}</span>
+              <span className={`min-w-0 flex-1 truncate text-base ${c.played ? 'text-fg-subtle line-through' : 'text-fg-strong'}`}>
+                {c.label}
+              </span>
+              {c.played && <Badge tone="neutral">Played</Badge>}
+              {c.played && onRestore && (
+                <GhostButton onClick={() => onRestore(c.id)} aria-label={`Put back “${c.label}”`}>
+                  Put back
+                </GhostButton>
+              )}
               <button
                 onClick={() => { setEditingId(c.id); setDraft(c.label); }}
                 aria-label={`Edit “${c.label}”`}

@@ -37,7 +37,9 @@ import descriptor from '../index';
 // host-only gate belongs on the settings card and nowhere else.
 export default function OnlineLobby({ room }) {
   const { prefs, savePrefs, resetPrefs } = useGamePrefs('anitag', DEFAULT_PREFS);
-  const { categories, saveCategory, deleteCategory } = useCustomCategories();
+  const {
+    categories, saveCategory, deleteCategory, restore, restoreAll,
+  } = useCustomCategories();
 
   // ONE OBJECT RATHER THAN FIVE useStates, because this object IS what leaves
   // the host's device: a key missing from it never reaches the room at all, and
@@ -50,6 +52,7 @@ export default function OnlineLobby({ room }) {
     categoryPool: prefs.categoryPool,
     categorySource: prefs.categorySource,
     useCustom: prefs.useCustom,
+    opinionCategories: prefs.opinionCategories,
   }));
   const change = (key, value) => setSettings((s) => ({ ...s, [key]: value }));
 
@@ -111,6 +114,8 @@ export default function OnlineLobby({ room }) {
             categories={categories}
             onSave={saveCategory}
             onDelete={deleteCategory}
+            onRestore={restore}
+            onRestoreAll={restoreAll}
             noun={pool.noun}
           />
         </>

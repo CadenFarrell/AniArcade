@@ -39,35 +39,171 @@ export const MAX_LABEL_LEN = 48;
 // front of them, and a per-player pool would make that prompt a clue about the
 // category it is meant to hide. One pool per session, chosen at setup, tells
 // everyone the same thing and tells nobody anything they should not have.
-export const CATEGORIES = [
-  // ---- characters ----
-  { id: 'glasses', pool: 'characters', label: 'Wears glasses' },
-  { id: 'villain', pool: 'characters', label: 'Is a villain' },
-  { id: 'sword', pool: 'characters', label: 'Fights with a blade' },
-  { id: 'dies', pool: 'characters', label: 'Dies in their own show' },
-  { id: 'lead', pool: 'characters', label: 'Is the main character' },
-  { id: 'nothuman', pool: 'characters', label: 'Is not human' },
-  { id: 'sibling', pool: 'characters', label: 'Has a brother or sister' },
-  { id: 'uniform', pool: 'characters', label: 'Wears a school uniform' },
-  { id: 'blond', pool: 'characters', label: 'Is blond' },
-  { id: 'loud', pool: 'characters', label: 'Never shuts up' },
-  { id: 'roommate', pool: 'characters', label: 'Would be a nightmare roommate' },
-  { id: 'orphan', pool: 'characters', label: 'Has no living parents' },
-  { id: 'glowup', pool: 'characters', label: 'Starts weak and ends strong' },
-  { id: 'redeemed', pool: 'characters', label: 'Was an enemy first' },
+//
+// EVERY CATEGORY DECLARES ITS TONE, too, and that is what the "opinion
+// categories" setting (prefs.opinionCategories) reads:
+//
+//   - `fact`    — something anybody who knows the character or show can rule on
+//                 the same way: "Wears glasses", "Is set in space". The default
+//                 game deals only these, because a hot seat reasoning from the
+//                 verdicts needs the verdicts to be about the clause, not about
+//                 whoever happens to be judging.
+//   - `opinion` — a matter of taste: "Never shuts up", "Is overrated". Fun, and
+//                 also the clauses a table reported as near-impossible to work
+//                 out, since two judges would answer the same name differently.
+//   - `table`   — about the people playing rather than about anime: "Somebody
+//                 here dropped it". Rulable, but only by this table, and a hot
+//                 seat has to know the table to induce it — so it sits behind
+//                 the same switch as opinion.
+//
+// The list used to be fourteen and ten, which a table that pressed "Deal one at
+// random" a few times had seen all of in one evening. It is long now on
+// purpose: the bigger the list, the less knowing it tells a hot seat.
+const C = (id, label, tone = 'fact') => ({ id, pool: 'characters', label, tone });
+const S = (id, label, tone = 'fact') => ({ id, pool: 'shows', label, tone });
 
-  // ---- shows ----
-  { id: 'finished', pool: 'shows', label: 'Somebody here actually finished it' },
-  { id: 'long', pool: 'shows', label: 'Runs more than fifty episodes' },
-  { id: 'school', pool: 'shows', label: 'Is set at a school' },
-  { id: 'cried', pool: 'shows', label: 'Made somebody here cry' },
-  { id: 'film', pool: 'shows', label: 'Has a film as well as a series' },
-  { id: 'old', pool: 'shows', label: 'Aired before you were born' },
-  { id: 'noromance', pool: 'shows', label: 'Has no romance in it at all' },
-  { id: 'rewatch', pool: 'shows', label: 'You would rewatch it tomorrow' },
-  { id: 'sport', pool: 'shows', label: 'Is about a sport' },
-  { id: 'dropped', pool: 'shows', label: 'Somebody here dropped it' },
+export const CATEGORIES = [
+  // ---- characters: facts ----
+  C('glasses', 'Wears glasses'),
+  C('villain', 'Is a villain'),
+  C('sword', 'Fights with a blade'),
+  C('dies', 'Dies in their own show'),
+  C('lead', 'Is the main character'),
+  C('nothuman', 'Is not human'),
+  C('sibling', 'Has a brother or sister'),
+  C('uniform', 'Wears a school uniform'),
+  C('blond', 'Is blond'),
+  C('orphan', 'Has no living parents'),
+  C('glowup', 'Starts weak and ends strong'),
+  C('redeemed', 'Was an enemy first'),
+  C('redhair', 'Has red hair'),
+  C('whitehair', 'Has white or silver hair'),
+  C('bluehair', 'Has blue hair'),
+  C('pinkhair', 'Has pink hair'),
+  C('blackhair', 'Has black hair'),
+  C('scar', 'Has a visible scar'),
+  C('oneeye', 'Has one eye covered or missing'),
+  C('hat', 'Usually wears a hat'),
+  C('cape', 'Wears a cape or a cloak'),
+  C('mask', 'Wears a mask'),
+  C('scarf', 'Wears a scarf'),
+  C('headband', 'Wears a headband or bandana'),
+  C('earrings', 'Wears earrings'),
+  C('tattoo', 'Has a tattoo or a marking'),
+  C('ears', 'Has animal ears or a tail'),
+  C('fly', 'Can fly'),
+  C('magic', 'Uses magic'),
+  C('transform', 'Has a transformation'),
+  C('gun', 'Fights with a gun'),
+  C('fists', 'Fights with their bare hands'),
+  C('powerless', 'Has no powers at all'),
+  C('royal', 'Is royalty'),
+  C('teacher', 'Is a teacher or a mentor'),
+  C('student', 'Is a student'),
+  C('child', 'Is a child'),
+  C('adult', 'Is a grown adult'),
+  C('ancient', 'Is more than a hundred years old'),
+  C('animal', 'Is an animal'),
+  C('pet', 'Has an animal companion'),
+  C('robot', 'Is a robot, android or cyborg'),
+  C('spirit', 'Is a demon, ghost or spirit'),
+  C('captain', 'Leads a team or a crew'),
+  C('detective', 'Solves mysteries'),
+  C('pilot', 'Pilots a vehicle or a mech'),
+  C('twin', 'Has a twin'),
+  C('married', 'Is married'),
+  C('parent', 'Is a parent'),
+  C('nickname', 'Mostly goes by a nickname'),
+  C('epithet', 'Has a title, like “the something”'),
+  C('alias', 'Has a secret identity'),
+  C('otherworld', 'Was reborn or summoned into another world'),
+  C('timetravel', 'Travels through time'),
+  C('betrays', 'Betrays somebody'),
+  C('prison', 'Has been locked up'),
+  C('athlete', 'Plays a sport'),
+  C('musician', 'Plays music or sings'),
+  C('rich', 'Comes from money'),
+  C('job', 'Has a job'),
+  C('memory', 'Has lost their memory'),
+  C('cursed', 'Is cursed'),
+  C('cook', 'Is known for their cooking'),
+  C('killer', 'Has killed somebody'),
+
+  // ---- characters: opinions ----
+  C('loud', 'Never shuts up', 'opinion'),
+  C('roommate', 'Would be a nightmare roommate', 'opinion'),
+  C('overpowered', 'Is overpowered', 'opinion'),
+  C('deserved', 'Deserved better', 'opinion'),
+  C('design', 'Has the best design in their show', 'opinion'),
+  C('annoying', 'Is annoying', 'opinion'),
+  C('horror', 'Would survive a horror film', 'opinion'),
+  C('friend', 'Would make a good friend', 'opinion'),
+
+  // ---- shows: facts ----
+  S('long', 'Runs more than fifty episodes'),
+  S('school', 'Is set at a school'),
+  S('film', 'Has a film as well as a series'),
+  S('noromance', 'Has no romance in it at all'),
+  S('sport', 'Is about a sport'),
+  S('space', 'Is set in space'),
+  S('isekai', 'Sends somebody to another world'),
+  S('magicshow', 'Has magic in it'),
+  S('mecha', 'Has giant robots'),
+  S('timeskip', 'Has a time skip'),
+  S('adultlead', 'Has a grown adult as its lead'),
+  S('girllead', 'Has a girl or a woman as its lead'),
+  S('oneseason', 'Has only one season'),
+  S('sequel', 'Has a sequel season'),
+  S('unfinished', 'Has a story the anime never finished'),
+  S('remake', 'Has been remade or rebooted'),
+  S('fromgame', 'Is based on a video game'),
+  S('original', 'Is an original, not from a manga or a novel'),
+  S('fromnovel', 'Is based on a light novel'),
+  S('frommanga', 'Is based on a manga'),
+  S('war', 'Has a war in it'),
+  S('tournament', 'Has a tournament arc'),
+  S('food', 'Is about food or cooking'),
+  S('music', 'Is about music or idols'),
+  S('work', 'Is about somebody’s job'),
+  S('japan', 'Is set in Japan'),
+  S('past', 'Is set in the past'),
+  S('future', 'Is set in the future'),
+  S('monsters', 'Has monsters'),
+  S('powers', 'Has a cast where nearly everyone has powers'),
+  S('vampires', 'Has vampires or demons'),
+  S('mystery', 'Has a mystery at its centre'),
+  S('maindeath', 'Kills off a main character'),
+  S('nametitle', 'Has a character’s name in the title'),
+  S('longtitle', 'Has a title longer than five words'),
+  S('comedy', 'Is mainly a comedy'),
+  S('romance', 'Is a romance'),
+  S('scary', 'Is meant to be scary'),
+  S('slice', 'Is slice of life'),
+  S('threed', 'Is mostly 3D animation'),
+  S('tens', 'First aired in the 2010s'),
+  S('noughties', 'First aired before 2005'),
+  S('recent', 'First aired in the last three years'),
+  S('animals', 'Has a talking animal'),
+  S('beach', 'Has a beach episode'),
+
+  // ---- shows: opinions ----
+  S('rewatch', 'You would rewatch it tomorrow', 'opinion'),
+  S('overrated', 'Is overrated', 'opinion'),
+  S('bestop', 'Has a great opening song', 'opinion'),
+  S('better', 'Got better as it went on', 'opinion'),
+  S('badending', 'Has a bad ending', 'opinion'),
+  S('starter', 'Is a good first anime', 'opinion'),
+
+  // ---- shows: about the table ----
+  S('finished', 'Somebody here actually finished it', 'table'),
+  S('cried', 'Made somebody here cry', 'table'),
+  S('old', 'Aired before you were born', 'table'),
+  S('dropped', 'Somebody here dropped it', 'table'),
+  S('allseen', 'Everyone here has seen some of it', 'table'),
+  S('recommended', 'Somebody here has recommended it', 'table'),
 ];
+
+export const TONES = ['fact', 'opinion', 'table'];
 
 // Only ever reached by a spec an older build wrote — see getCategory — never
 // offered as a suggestion, so it does not need to be a good category, only a
@@ -125,10 +261,78 @@ export const categoryInPool = (c, pool) => (
   !pool || !c?.pool || c.pool === 'both' || c.pool === pool
 );
 
-/** How many categories a pool can offer — the setup screen warns below MIN. */
-export const poolSize = (pool, extra = []) => (
-  [...CATEGORIES, ...extra].filter((c) => categoryInPool(c, pool)).length
+/**
+ * Whether a category may be offered under the table's opinion setting. Only a
+ * built-in carries a tone; a written one is never filtered, by the same
+ * argument categoryInPool makes about pools — the person who wrote it chose to
+ * play it.
+ */
+export const categoryInTone = (c, opinion = false) => (
+  opinion || !c?.tone || c.tone === 'fact'
 );
+
+/**
+ * The written categories still in play: those not yet used. A played one is
+ * retired on this device (see normalizeCustomCategory), because a clause the
+ * whole table has already watched be solved is one they can all guess.
+ */
+export const unplayed = (extra = []) => extra.filter((c) => c && !c.played);
+
+// Everything a session may offer, built-ins and written ones together.
+function eligible(pool, extra, opinion) {
+  return [...CATEGORIES, ...unplayed(extra)]
+    .filter((c) => categoryInPool(c, pool) && categoryInTone(c, opinion));
+}
+
+/** How many categories a pool can offer — the setup screen warns below MIN. */
+export const poolSize = (pool, extra = [], { opinion = false } = {}) => eligible(pool, extra, opinion).length;
+
+/**
+ * What a written category looks like once it leaves this device: its id, its
+ * label and the custom flag, and NOTHING about whether this device has played
+ * it. `played` is local bookkeeping — a room has no use for it, and publishing
+ * it would tell the table which of this device's clauses are still unspent.
+ */
+export const publishable = (c) => ({ id: c.id, label: c.label, custom: true });
+
+/**
+ * A seeded generator, so a screen can hold a shuffle in state as one number
+ * and redraw it on demand without reaching Math.random during render
+ * (mulberry32 — tiny, and plenty for ordering a list).
+ */
+export function seededRng(seed) {
+  let a = (seed >>> 0) || 1;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const shuffled = (list, rng) => {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+};
+
+/**
+ * The order the picker's browse strip pages through: everything shuffled, with
+ * what this device has not dealt lately first (shared/utils/recentDeals.js — a
+ * preference, never a filter, so the familiar ones still turn up, last).
+ *
+ * The strip used to be the list's first six, so a table saw the same six every
+ * round and a hot seat who had picked for somebody else had seen them too.
+ */
+export function browseOrder(suggestions = [], recent = null, rng = Math.random) {
+  const all = shuffled(suggestions, rng);
+  if (!recent?.size) return all;
+  return [...all.filter((c) => !recent.has(c.id)), ...all.filter((c) => recent.has(c.id))];
+}
 
 /**
  * What to OFFER the table when it is picking a clause for somebody.
@@ -143,9 +347,8 @@ export const poolSize = (pool, extra = []) => (
  * purpose (see categoryInPool), so the person who wrote it is the one who knows
  * which it is for.
  */
-export function suggestionsFor(pool = null, extra = []) {
-  const customs = extra.filter(Boolean);
-  return [...customs, ...CATEGORIES.filter((c) => categoryInPool(c, pool))];
+export function suggestionsFor(pool = null, extra = [], { opinion = false } = {}) {
+  return eligible(pool, extra, opinion);
 }
 
 /**
@@ -167,19 +370,27 @@ export function suggestionsFor(pool = null, extra = []) {
  * not hand somebody back the clause they just solved. Falls back to the full
  * eligible list rather than to nothing when excluding would empty it.
  *
+ * `recent` (a Set of ids this device dealt lately) is a preference: the fresh
+ * ones are drawn first whenever there are enough of them for the table.
+ * `opinion` lets the opinion and about-the-table built-ins in; a played written
+ * category never is (see unplayed).
+ *
  * Returns a BUILT-IN AS ITS ID and a custom as its whole definition — the same
  * asymmetry getCategory resolves, for the reason spectra.js states: every device
- * ships every built-in, and a written one has been seen by exactly one.
+ * ships every built-in, and a written one has been seen by exactly one. The
+ * custom goes out `publishable`, never with this device's `played` flag.
  */
 export function dealCategories(playerIds = [], rng = Math.random, {
-  pool = null, extra = [], exclude = [],
+  pool = null, extra = [], exclude = [], opinion = false, recent = null,
 } = {}) {
-  const all = [...CATEGORIES, ...extra].filter(Boolean);
-  const inPool = all.filter((c) => categoryInPool(c, pool));
-  const eligible = inPool.length ? inPool : all;
+  const all = [...CATEGORIES, ...unplayed(extra)];
+  const inPool = eligible(pool, extra, opinion);
+  const allowed = inPool.length ? inPool : all;
   const excluded = new Set(exclude.map((s) => categoryIdOf(s)));
-  const kept = eligible.filter((c) => !excluded.has(c.id));
-  const from = kept.length ? kept : eligible;
+  const kept = allowed.filter((c) => !excluded.has(c.id));
+  const base = kept.length ? kept : allowed;
+  const fresh = recent?.size ? base.filter((c) => !recent.has(c.id)) : base;
+  const from = fresh.length >= playerIds.length ? fresh : base;
 
   const out = {};
   let rest = [];
@@ -187,10 +398,15 @@ export function dealCategories(playerIds = [], rng = Math.random, {
     if (!rest.length) rest = [...from];
     const i = Math.min(rest.length - 1, Math.floor(rng() * rest.length));
     const [picked] = rest.splice(i, 1);
-    if (picked) out[playerId] = picked.custom ? picked : picked.id;
+    if (picked) out[playerId] = picked.custom ? publishable(picked) : picked.id;
   }
   return out;
 }
+
+/** The ids of the written categories in a deal or a set of picks, to retire. */
+export const customIdsIn = (specs = []) => specs
+  .filter((s) => s && typeof s === 'object' && s.custom && s.id)
+  .map((s) => s.id);
 
 // --- player-written categories -----------------------------------------------
 //
@@ -220,13 +436,21 @@ const clean = (text, max) => (text || '')
 export function normalizeCustomCategory(draft) {
   const label = clean(draft?.label, MAX_LABEL_LEN);
   if (!label) return null;
-  return {
+  const out = {
     // Keeping an existing id is what makes the editor's save an UPDATE rather
     // than a duplicate — the same reason normalizeCustomSpectrum keeps one.
     id: draft?.id || `custom_${Date.now().toString(36)}`,
     label,
     custom: true,
   };
+  // USED ONCE, THEN RETIRED. A written category is known to everybody who
+  // watched it be written, so once it has been played it is the one clause the
+  // whole table can guess. It stays on the list, marked, until somebody puts it
+  // back from the editor. Written only when true, so the stored shape stays one
+  // string and one boolean for every category that has not been played — and
+  // it never leaves the device (see publishable).
+  if (draft?.played === true) out.played = true;
+  return out;
 }
 
 /**

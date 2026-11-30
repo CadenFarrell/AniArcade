@@ -1,6 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Button, Card, Combobox, Icon } from '../../../shared/ui';
-import { MAX_LABEL_LEN, normalizeCustomCategory } from '../categories';
+import { Button, Card, Combobox, GhostButton, Icon } from '../../../shared/ui';
+import { preferFresh, readRecentDeals } from '../../../shared/utils/recentDeals';
+import {
+  MAX_LABEL_LEN, browseOrder, normalizeCustomCategory, publishable, seededRng,
+} from '../categories';
 
 // How many clauses the cold start puts on screen. A search box with nothing
 // typed shows nothing, and "invent a category" is a much harder first move than
@@ -44,6 +47,14 @@ const BROWSE_SIZE = 6;
  * clauses already locked in this round — and whatever is in the box now, so
  * pressing it again is always a different one.
  *
+ * THE STRIP IS A SHUFFLED PAGE, NOT THE LIST'S HEAD. It used to be the first
+ * six suggestions — the same six every round, written categories first — so a
+ * hot seat who had just picked for somebody else had seen most of what could
+ * be picked for them. Now it is the whole eligible list shuffled once per
+ * mount (a seed in state, so render stays pure), clauses this device has not
+ * dealt lately first, and "Show others" turns the page. "Deal one at random"
+ * prefers the fresh ones the same way: preferences, never filters.
+ *
  * A CLAUSE WRITTEN HERE IS NOT SAVED TO THIS DEVICE'S LIST, deliberately.
  * CategoryEditor on the setup screen is where you build a collection you keep;
  * this is one round, mid-game, and quietly growing somebody's saved list every
@@ -57,6 +68,16 @@ export default function CategoryPicker({
 }) {
   const [draft, setDraft] = useState('');
   const query = draft.trim().toLowerCase();
+  // Read once per mount: what this device dealt lately, and a shuffle seed.
+  const [recent] = useState(() => readRecentDeals('anitag'));
+  const [seed] = useState(() => Math.floor(Math.random() * 2 ** 31));
+  const [page, setPage] = useState(0);
+  const order = useMemo(
+    () => browseOrder(suggestions, recent, seededRng(seed)),
+    [suggestions, recent, seed],
+  );
+  const pages = Math.max(1, Math.ceil(order.length / BROWSE_SIZE));
+  const strip = order.slice((page % pages) * BROWSE_SIZE, (page % pages) * BROWSE_SIZE + BROWSE_SIZE);
 
   const ranked = useMemo(() => {
     if (!query) return [];
@@ -87,7 +108,9 @@ export default function CategoryPicker({
     // A built-in travels as its id and a written one as its whole definition —
     // the asymmetry getCategory resolves, and the reason is that every device
     // ships every built-in while a written one has been seen by exactly one.
-    onPick(exact && exact.id && !exact.custom ? exact.id : spec);
+    // A written one leaves as `publishable`, so this device's own bookkeeping
+    // (whether it has been played) never reaches the room.
+    onPick(exact && exact.id && !exact.custom ? exact.id : (spec.custom ? publishable(spec) : spec));
     // Cleared so that, online, the box is ready for a counter-proposal rather
     // than still holding the one everybody is now looking at above it.
     setDraft('');
@@ -95,8 +118,8 @@ export default function CategoryPicker({
 
   const dealRandom = () => {
     const skip = new Set([...takenLabels, draft.trim()].map((l) => l.toLowerCase()));
-    const fresh = suggestions.filter((c) => !skip.has(c.label.toLowerCase()));
-    const from = fresh.length ? fresh : suggestions;
+    const open = suggestions.filter((c) => !skip.has(c.label.toLowerCase()));
+    const from = preferFresh(open.length ? open : suggestions, (c) => c.id, recent);
     if (!from.length) return;
     setDraft(from[Math.floor(Math.random() * from.length)].label);
   };
@@ -129,7 +152,7 @@ export default function CategoryPicker({
             typing the dropdown is a better answer to the same need. */}
         {!query && (
           <div className="mt-3 flex flex-wrap gap-2">
-            {suggestions.slice(0, BROWSE_SIZE).map((c) => (
+            {strip.map((c) => (
               <button
                 key={c.id}
                 type="button"
@@ -141,6 +164,9 @@ export default function CategoryPicker({
                 {c.label}
               </button>
             ))}
+            {pages > 1 && (
+              <GhostButton onClick={() => setPage((p) => p + 1)}>Show others</GhostButton>
+            )}
           </div>
         )}
         <p className="mt-3 text-sm text-fg-subtle">

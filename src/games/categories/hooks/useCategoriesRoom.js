@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ref, onValue, get, set, runTransaction } from 'firebase/database';
 import { getFirebaseDb } from '../../../shared/services/firebase';
 import { useRoomCore } from '../../../shared/hooks/useRoomCore';
 import { useCustomCategories } from './useCustomCategories';
-import { dealCategories, getCategory } from '../categories';
+import { customIdsIn, dealCategories, getCategory } from '../categories';
+import { readRecentDeals, rememberDealt } from '../../../shared/utils/recentDeals';
 import * as rules from '../rules';
 
 const ROOM_KEY = 'anitag_online_room';
@@ -95,7 +96,7 @@ export function useCategoriesRoom() {
   // because both dealing effects live in this hook and neither screen that
   // renders them has any reason to hold the list. See the header for why they
   // are never published.
-  const { categories: myCustom } = useCustomCategories();
+  const { categories: myCustom, markPlayed } = useCustomCategories();
 
   const game = state?.game ?? null;
   const settings = state?.settings ?? null;
@@ -243,6 +244,27 @@ export function useCategoriesRoom() {
     return () => { live = false; };
   }, [roomCode, picking, pickRound, pickedKey, iAmPickTarget, myPlayerId]);
 
+  // --- what this device put in play -------------------------------------------
+  //
+  // Only the device that dealt or proposed a clause remembers it: into
+  // recentDeals, so its next deal and its picker reach for others first, and —
+  // for a written one — retired from its own list (each is used once; see
+  // categories.js). No other device could do either: a written category is on
+  // exactly one device's list, and markPlayed ignores an id it does not hold.
+  // The session's first note starts a recent-deals entry and the rest extend
+  // it, so one evening is one entry rather than pushing out the last three.
+  const notedRef = useRef(false);
+  const markPlayedRef = useRef(markPlayed);
+  useEffect(() => { markPlayedRef.current = markPlayed; }, [markPlayed]);
+  const noteDealt = useCallback((specs) => {
+    const valid = specs.filter((spec) => rules.toSpec(spec));
+    if (!valid.length) return;
+    rememberDealt('anitag', valid.map((spec) => getCategory(spec).id), { extend: notedRef.current });
+    notedRef.current = true;
+    const ids = customIdsIn(valid);
+    if (ids.length) markPlayedRef.current(ids);
+  }, []);
+
   // --- dealing (a random deal only) --------------------------------------------
 
   const seated = useMemo(
@@ -273,13 +295,17 @@ export function useCategoriesRoom() {
         pool: settings?.categoryPool,
         extra: extraCategories,
         exclude: state?.seenCategories ?? [],
+        opinion: settings?.opinionCategories === true,
+        recent: readRecentDeals('anitag'),
       });
       await Promise.all(others.map((id) => set(
         ref(db, `rooms/${roomCode}/assignments/${id}`),
         { category: dealt[id], forRound: game.round },
       )));
+      noteDealt(Object.values(dealt), game.round);
     });
-  }, [roomCode, game, tablePicks, isHost, hostId, seated, settings, extraCategories, state?.view, state?.seenCategories, once]);
+  }, [roomCode, game, tablePicks, isHost, hostId, seated, settings, extraCategories, state?.view, state?.seenCategories, once,
+      noteDealt]);
 
   // One other device deals the host's, because the host may not deal its own.
   useEffect(() => {
@@ -307,11 +333,14 @@ export function useCategoriesRoom() {
         pool: settings?.categoryPool,
         extra: extraCategories,
         exclude: [...taken, ...(state?.seenCategories ?? [])],
+        opinion: settings?.opinionCategories === true,
+        recent: readRecentDeals('anitag'),
       });
       await set(hostSlot, { category: dealt[hostId], forRound: game.round });
+      noteDealt(Object.values(dealt), game.round);
     });
   }, [roomCode, game, tablePicks, hostId, myPlayerId, secondDealerId, seated, settings,
-      extraCategories, state?.view, state?.seenCategories, once]);
+      extraCategories, state?.view, state?.seenCategories, once, noteDealt]);
 
   // --- round mutations --------------------------------------------------------
   //
@@ -489,6 +518,16 @@ export function useCategoriesRoom() {
     }));
   }, [game, state?.view, allApproved, pickTargetId, iAmPickTarget, proposal, once, applyRound,
       playerIds, departedIds, activeIds]);
+
+  // The proposer's device notes a proposal once the table has approved it —
+  // which is the moment it locks (above). Only the proposer: theirs is the
+  // list it came from. Keyed on the nonce, so a counter-proposal that wins
+  // instead is the one noted.
+  useEffect(() => {
+    if (!game || game.phase !== 'picking' || !allApproved || !proposal) return;
+    if (proposal.by !== myPlayerId) return;
+    once(`noted:${game.round}:${pickTargetId}:${proposal.nonce}`, () => noteDealt([proposal.spec]));
+  }, [game, allApproved, proposal, myPlayerId, pickTargetId, once, noteDealt]);
 
   // --- opening the first go ------------------------------------------------------
   //

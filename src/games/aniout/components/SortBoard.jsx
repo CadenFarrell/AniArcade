@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Button, GhostButton } from '../../../shared/ui';
+import { Button, GhostButton, Input } from '../../../shared/ui';
+import { MAX_REASON_LEN } from '../rules';
 import { Face } from './CardGrid';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -23,8 +24,13 @@ const sigOf = (keys) => [...keys].sort().join('|');
  * reason: All …" so the bot can tell them from the characters and from each
  * other's.
  *
+ * A TYPED set (`set.style` 'type') gives each row a "Group <L> reason" box
+ * instead of radios, keyed by the same signature, for the reason PickPanel
+ * types: choices can be eliminated, a blank cannot.
+ *
  * Words the bots and tests press: a character (by name, a toggle), "Make
- * group", "Undo group <L>", "Group <L> reason: …", "Lock in".
+ * group", "Undo group <L>", "Group <L> reason: …" (or the "Group <L> reason"
+ * box), "Lock in".
  */
 export default function SortBoard({ set, reasonsOn, onLock }) {
   const n = set.groups.length;
@@ -32,13 +38,16 @@ export default function SortBoard({ set, reasonsOn, onLock }) {
   const [made, setMade] = useState([]);
   const [picked, setPicked] = useState([]);
   const [reasons, setReasons] = useState({});
+  const [texts, setTexts] = useState({});
+  const typed = reasonsOn && set.style === 'type';
 
   const placed = new Set(made.flat());
   const left = set.cards.filter((c) => !placed.has(c.key));
   const lastMakesItself = made.length === n - 1 && left.length === size;
   const rows = lastMakesItself ? [...made, left.map((c) => c.key)] : made;
   const byKey = new Map(set.cards.map((c) => [c.key, c]));
-  const complete = rows.length === n && (!reasonsOn || rows.every((g) => reasons[sigOf(g)] != null));
+  const said = (g) => (typed ? (texts[sigOf(g)] ?? '').trim() !== '' : reasons[sigOf(g)] != null);
+  const complete = rows.length === n && (!reasonsOn || rows.every(said));
 
   const toggle = (key) => setPicked((p) => {
     if (p.includes(key)) return p.filter((k) => k !== key);
@@ -85,7 +94,18 @@ export default function SortBoard({ set, reasonsOn, onLock }) {
                     </li>
                   ))}
                 </ul>
-                {reasonsOn && (
+                {typed && (
+                  <Input
+                    className="mt-2"
+                    value={texts[sig] ?? ''}
+                    onChange={(e) => setTexts((x) => ({ ...x, [sig]: e.target.value }))}
+                    maxLength={MAX_REASON_LEN}
+                    aria-label={`Group ${LETTERS[i]} reason`}
+                    placeholder="What joins these four?"
+                    autoComplete="off"
+                  />
+                )}
+                {reasonsOn && !typed && (
                   <div className="mt-2 flex flex-wrap gap-1.5" role="radiogroup" aria-label={`Group ${LETTERS[i]} reason`}>
                     {set.reasons.map((text, r) => {
                       const on = reasons[sig] === r;
@@ -155,7 +175,9 @@ export default function SortBoard({ set, reasonsOn, onLock }) {
         size="lg"
         fullWidth
         disabled={!complete}
-        onClick={() => onLock({ groups: rows, reasons: reasonsOn ? rows.map((g) => reasons[sigOf(g)]) : [] })}
+        onClick={() => onLock(typed
+          ? { groups: rows, reasons: [], reasonTexts: rows.map((g) => texts[sigOf(g)] ?? '') }
+          : { groups: rows, reasons: reasonsOn ? rows.map((g) => reasons[sigOf(g)]) : [] })}
       >
         Lock in
       </Button>

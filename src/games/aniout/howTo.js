@@ -14,6 +14,7 @@ export const HOW_TO = {
         'Everyone sees the same characters, by face and name only.',
         'All but one share a connection: the same show, studio, debut year, source, genre, tag or Japanese voice actor.',
         'Pick the one who doesn’t belong, then pick why the rest go together.',
+        'With “Type it” on, you type the reason instead of picking one. It counts if it names the thing itself (the studio, the year, the show, the voice actor), and anyone else can accept a near miss at the reveal.',
         'Picks are secret until everyone has locked in. On one device, pass it round.',
       ],
     },
@@ -36,9 +37,17 @@ export const HOW_TO = {
       ],
     },
     {
+      title: 'Your own boards',
+      items: [
+        'Build boards of your own under “Your boards”: pick the characters from your lists, then say what links them.',
+        'Mix them into a match, or play nothing but them.',
+        'Whoever made a board sits that round out, since they know the answer.',
+      ],
+    },
+    {
       title: 'Good to know',
       items: [
-        'Every round has exactly one answer, and every board sorts exactly one way. Anything that could be read two ways is never dealt.',
+        'Every dealt round has exactly one answer, and every dealt board sorts exactly one way. Anything that could be read two ways is never dealt. A board somebody built is their word.',
         'The reveal shows each character’s show and what links them.',
         'Bigger lists make more varied rounds. Studio, tag and voice-actor rounds need the shows to be well known.',
       ],

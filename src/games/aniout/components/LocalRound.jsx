@@ -18,7 +18,7 @@ export default function LocalRound({ players, deal, onPlayAgain, onBack }) {
   const { game, ids } = round;
   const [holding, setHolding] = useState(null);
 
-  const current = stillToPick(game, ids)[0] ?? null;
+  const current = stillToPick(game, ids, deal)[0] ?? null;
   const shared = ids.length > 1;
   const needsHandoff = shared && current != null && holding !== current;
   const player = players.find((p) => p.id === current);
@@ -46,6 +46,9 @@ export default function LocalRound({ players, deal, onPlayAgain, onBack }) {
       ) : null}
       onPick={(id, choice) => { round.pick(id, choice); setHolding(null); }}
       onNext={round.next}
+      // One device, everybody's: anyone at it may accept a near miss.
+      onAccept={round.accept}
+      canAccept={() => true}
     />
   );
 }

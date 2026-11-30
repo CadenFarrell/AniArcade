@@ -75,3 +75,79 @@ export const fold = (s) => String(s ?? '')
   .toLowerCase()
   .replace(/\s+/g, ' ')
   .trim();
+
+// ── Typed reasons ─────────────────────────────────────────────────────────
+//
+// With "Type it" on (prefs.reasonStyle), a player writes why the rest belong
+// instead of choosing among four sentences, and the app checks it against the
+// round's ANSWERS: the key words a right reason must contain. Four sentences
+// let a player work the answer out by elimination; a box makes them know it.
+//
+// The check is deliberately generous about everything but the key word —
+// "they're all MAPPA", "mappa!!" and "Animated by MAPPA" all pass — and
+// deliberately strict about the key word itself, because "same studio" names
+// the KIND of link without knowing it. Anything it misses, the table can
+// accept at the reveal (rules.acceptReason), which is why it never has to be
+// clever.
+
+// Punctuation and case never split a word: "Kana Hanazawa's" is "kana hanazawa s".
+export const words = (s) => fold(s).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+// Short, common title words that would accept almost any typed sentence.
+const STOP = new Set([
+  'the', 'and', 'from', 'with', 'that', 'this', 'your', 'into', 'season', 'part', 'movie', 'film',
+  'anime', 'show', 'series', 'final', 'last', 'first', 'second', 'third', 'new', 'world', 'story',
+  'love', 'life', 'girl', 'girls', 'boy', 'boys', 'days', 'time', 'kun', 'chan', 'san', 'sama', 'no', 'wa',
+]);
+
+const SOURCE_ANSWERS = {
+  MANGA: ['manga'],
+  LIGHT_NOVEL: ['light novel', 'novel', 'ln'],
+  ORIGINAL: ['original', 'anime original'],
+  VISUAL_NOVEL: ['visual novel', 'vn'],
+  VIDEO_GAME: ['video game', 'game'],
+};
+
+const distinctive = (label) => words(label).split(' ').filter((w) => w.length >= 4 && !STOP.has(w));
+
+/**
+ * The key words that make a typed reason right, for one value of one kind,
+ * folded with `words`. Empty for a kind no round is built on.
+ *
+ *   - studio, genre, tag: the value as written ("mappa", "slice of life");
+ *   - year: the four digits;
+ *   - source: the source's own word ("manga", "light novel", "original");
+ *   - show: the title, and each of its distinctive words, so "Naruto" passes
+ *     for "Naruto Shippuden" and "titan" for "Attack on Titan";
+ *   - voice actor: the full name and each part of it, so a surname will do.
+ */
+export function answersFor(kindId, value) {
+  if (!value) return [];
+  const label = value.label ?? '';
+  let out;
+  switch (kindId) {
+    case 'studio': case 'genre': case 'tag': out = [words(label)]; break;
+    case 'year': out = [String(value.key)]; break;
+    case 'source': out = SOURCE_ANSWERS[value.key] ?? [words(label)]; break;
+    case 'show': out = [words(label), ...distinctive(label)]; break;
+    case 'va': out = [words(label), ...words(label).split(' ').filter((w) => w.length >= 3)]; break;
+    default: out = [];
+  }
+  return [...new Set(out.filter(Boolean))];
+}
+
+/**
+ * Whether a typed reason contains one of the answers, as whole words: "mappa"
+ * passes in "all mappa shows" but "ln" does not pass in "kiln". Both sides go
+ * through `words`, so an answer written by a person (a custom board's) matches
+ * however either was typed.
+ */
+export function reasonMatches(text, answers = []) {
+  const hay = ` ${words(text)} `;
+  if (!hay.trim()) return false;
+  return answers.some((a) => {
+    const needle = words(a);
+    // A plural on the last word still counts: "light novels" is "light novel".
+    return needle && [' ', 's ', 'es '].some((end) => hay.includes(` ${needle}${end}`));
+  });
+}

@@ -21,7 +21,7 @@ import SortBoard from './SortBoard';
 // device" screen, drawn under the same heading and score row.
 export default function OutRound({
   game, deal, players, departedIds = [], youId = null, pickerId = null, handoff = null,
-  onPick, onNext,
+  onPick, onNext, onAccept = null, canAccept = () => false,
 }) {
   const set = currentSet(game, deal);
   const nameOf = (id) => players.find((p) => p.id === id)?.name ?? 'Someone';
@@ -29,7 +29,12 @@ export default function OutRound({
   const lastRound = game.round + 1 >= game.rounds;
   const revealed = game.phase === 'revealed';
   const locked = (id) => Boolean(game.picks?.[id]);
-  const waitingOn = players.filter((p) => !departedIds.includes(p.id) && !locked(p.id)).map((p) => p.name);
+  // A custom board's maker sits it out (rules.isAuthor), so nobody waits on them.
+  const author = set?.authorId ? players.find((p) => p.id === set.authorId) ?? null : null;
+  const waitingOn = players
+    .filter((p) => !departedIds.includes(p.id) && !locked(p.id) && p.id !== author?.id)
+    .map((p) => p.name);
+  const typed = deal.reasonsOn && set?.style === 'type';
   // "Groups of four": a round is a board to sort (SortBoard / BoardReveal).
   const groups = deal.mode === 'groups';
   const unit = groups ? 'Board' : 'Round';
@@ -39,16 +44,24 @@ export default function OutRound({
   if (revealed) hint = groups ? null : set?.sentence ?? null;
   else if (groups) {
     hint = `${set?.groups?.length ?? 4} hidden groups of four. Each shares something nobody else on the board has.`
-      + (deal.reasonsOn ? ' Sort them, and say what joins each.' : ' Sort them.');
-  } else if (deal.reasonsOn) hint = 'All but one share something. Pick who’s out, and why.';
+      + (deal.reasonsOn ? ` Sort them, and ${typed ? 'type' : 'say'} what joins each.` : ' Sort them.');
+  } else if (typed) hint = 'All but one share something. Pick who’s out, and type why.';
+  else if (deal.reasonsOn) hint = 'All but one share something. Pick who’s out, and why.';
   else hint = 'All but one share something. Pick who’s out.';
+  // A custom board says so, and who made it — they are the one not playing.
+  if (!revealed && set?.custom) {
+    const maker = author ? (youId && author.id === youId ? 'You' : author.name) : 'One of you';
+    hint = `${maker} made this one${author ? ', and sits it out' : ''}. ${hint}`;
+    // A choose-style match can hold a board whose cards had no decoys to offer.
+    if (typed && deal.reasonStyle !== 'type') hint += ' Type the reason for this one.';
+  }
 
   let panel;
   if (!set) {
     panel = <Card padding="lg" className="text-center"><p className="text-fg-body">This round could not be loaded.</p></Card>;
   } else if (revealed) {
     panel = (
-      <Reveal set={set} game={game} deal={deal} players={players} youId={youId}>
+      <Reveal set={set} game={game} deal={deal} players={players} youId={youId} canAccept={canAccept} onAccept={onAccept}>
         <Button variant="primary" size="lg" fullWidth onClick={onNext}>
           {lastRound ? 'See results' : `Next ${unit.toLowerCase()}`}
         </Button>
@@ -79,6 +92,7 @@ export default function OutRound({
             {/* "Locked in" only for a seat that has: someone who joined the
                 room after the deal has no pick to have locked. */}
             {youId && locked(youId) ? 'Locked in. ' : ''}
+            {youId && author?.id === youId ? 'You made this one, so you sit it out. ' : ''}
             {waitingOn.length ? `Waiting for ${waitingOn.join(', ')}…` : 'Revealing…'}
           </p>
         </Card>

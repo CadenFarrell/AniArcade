@@ -106,6 +106,7 @@ export default function OnlineGame({ onBack, onExit }) {
             suggestions={suggestionsFor(
               room.settings?.categoryPool,
               room.settings?.useCustom === false ? [] : myCustom,
+              { opinion: room.settings?.opinionCategories === true },
             )}
             noun={noun}
             takenLabels={room.takenLabels}

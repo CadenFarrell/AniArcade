@@ -40,12 +40,22 @@ export function cleanMap(raw) {
   return out;
 }
 
-/** `map` with `ids` remembered as `gameId`'s newest game. */
-export function withDealt(map, gameId, ids) {
+/**
+ * `map` with `ids` remembered as `gameId`'s newest game.
+ *
+ * `extend` adds them to the newest game instead of starting another, for a
+ * game that deals one item at a time across a session (AniTag's table picks a
+ * clause per player): remembering each pick as its own "game" would keep only
+ * the last RECENT_GAMES picks.
+ */
+export function withDealt(map, gameId, ids, { extend = false } = {}) {
   const clean = cleanMap(map);
-  const game = [...new Set(strings(ids))].slice(0, MAX_IDS_PER_GAME);
+  const prior = clean[gameId] ?? [];
+  const merged = extend && prior.length ? [...strings(ids), ...prior[0]] : strings(ids);
+  const game = [...new Set(merged)].slice(0, MAX_IDS_PER_GAME);
   if (!game.length) return clean;
-  return { ...clean, [gameId]: [game, ...(clean[gameId] ?? [])].slice(0, RECENT_GAMES) };
+  const rest = extend && prior.length ? prior.slice(1) : prior;
+  return { ...clean, [gameId]: [game, ...rest].slice(0, RECENT_GAMES) };
 }
 
 /** Every id `gameId` dealt in its last `games` games, as a Set. */
@@ -78,10 +88,10 @@ export function readRecentDeals(gameId, games = RECENT_GAMES) {
   return recentFrom(readMap(), gameId, games);
 }
 
-/** Remember a game's deal as `gameId`'s newest. */
-export function rememberDealt(gameId, ids) {
+/** Remember a game's deal as `gameId`'s newest (or, with `extend`, add to it). */
+export function rememberDealt(gameId, ids, options) {
   try {
-    localStorage.setItem(RECENT_DEALS_KEY, JSON.stringify(withDealt(readMap(), gameId, ids)));
+    localStorage.setItem(RECENT_DEALS_KEY, JSON.stringify(withDealt(readMap(), gameId, ids, options)));
   } catch {
     // The next deal just will not know about this one.
   }

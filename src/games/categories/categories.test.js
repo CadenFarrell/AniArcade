@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import {
   CATEGORIES, DEFAULT_CATEGORY_ID, MAX_LABEL_LEN,
-  categoryIdOf, categoryInPool, categoryLabel, customCategory, dealCategories,
-  getCategory, isCustom, normalizeCustomCategory, poolSize, suggestionsFor,
+  TONES, browseOrder, categoryIdOf, categoryInPool, categoryInTone, categoryLabel, customCategory,
+  customIdsIn, dealCategories, getCategory, isCustom, normalizeCustomCategory, poolSize, publishable,
+  seededRng, suggestionsFor, unplayed,
 } from './categories';
 
 // A stand-in for Math.random that walks a fixed list, so a draw is reproducible
@@ -39,6 +40,23 @@ describe('the category registry', () => {
   it('offers enough of each pool for a normal table', () => {
     expect(poolSize('shows')).toBeGreaterThanOrEqual(8);
     expect(poolSize('characters')).toBeGreaterThanOrEqual(8);
+  });
+
+  // The complaint this list answers: fourteen and ten, so "Deal one at random"
+  // cycled through the same few. Pinned on the FACT tone, which is what a
+  // default table is dealt.
+  it('ships a long list of facts in each pool', () => {
+    expect(poolSize('characters')).toBeGreaterThanOrEqual(50);
+    expect(poolSize('shows')).toBeGreaterThanOrEqual(35);
+  });
+
+  it('gives every built-in a tone the opinion setting knows', () => {
+    for (const c of CATEGORIES) expect(TONES, c.id).toContain(c.tone);
+  });
+
+  it('keeps labels unique, so the picker cannot match two built-ins at once', () => {
+    const labels = CATEGORIES.map((c) => c.label.toLowerCase());
+    expect(new Set(labels).size).toBe(labels.length);
   });
 
   it('counts player-written categories into whichever pool is asked for', () => {
@@ -213,21 +231,104 @@ describe('suggestionsFor', () => {
   it('offers exactly the pool the deal would have drawn from', () => {
     expect(suggestionsFor('shows')).toHaveLength(poolSize('shows'));
     for (const c of suggestionsFor('shows')) expect(c.pool).toBe('shows');
-    expect(suggestionsFor(null)).toHaveLength(CATEGORIES.length);
+    expect(suggestionsFor(null)).toHaveLength(CATEGORIES.filter((c) => c.tone === 'fact').length);
+    expect(suggestionsFor(null, [], { opinion: true })).toHaveLength(CATEGORIES.length);
   });
 
-  // Somebody who wrote one wrote it to play it, and it would otherwise be
-  // buried under two dozen built-ins.
-  it('puts written categories first, and never filters them by pool', () => {
+  // No longer FIRST: a written category pinned at the head of the strip was a
+  // clause every hot seat had just been shown. The picker shuffles instead.
+  it('includes written categories in every pool, and never filters them by tone', () => {
     const mine = normalizeCustomCategory({ label: 'Has a hat' });
-    const shows = suggestionsFor('shows', [mine]);
-    expect(shows[0]).toEqual(mine);
-    // A custom carries no pool of its own on purpose, so it appears in both.
-    expect(suggestionsFor('characters', [mine])[0]).toEqual(mine);
+    expect(suggestionsFor('shows', [mine])).toContainEqual(mine);
+    expect(suggestionsFor('characters', [mine])).toContainEqual(mine);
+  });
+
+  it('offers no written category this device has already played', () => {
+    const spent = normalizeCustomCategory({ label: 'Has a hat', played: true });
+    expect(suggestionsFor('shows', [spent])).not.toContainEqual(spent);
   });
 
   it('drops nothing real when handed a ragged extras list', () => {
     expect(suggestionsFor('shows', [null, undefined])).toHaveLength(poolSize('shows'));
     expect(suggestionsFor('shows', undefined)).toHaveLength(poolSize('shows'));
+  });
+});
+
+describe('the opinion setting', () => {
+  it('lets only facts through by default, and everything when on', () => {
+    expect(categoryInTone({ tone: 'fact' })).toBe(true);
+    expect(categoryInTone({ tone: 'opinion' })).toBe(false);
+    expect(categoryInTone({ tone: 'table' })).toBe(false);
+    expect(categoryInTone({ tone: 'table' }, true)).toBe(true);
+    // A written one carries no tone, and is never filtered.
+    expect(categoryInTone(normalizeCustomCategory({ label: 'Never shuts up' }))).toBe(true);
+  });
+
+  it('keeps opinion categories out of a default deal', () => {
+    const ids = Array.from({ length: 30 }, (_, i) => `p${i}`);
+    const dealt = dealCategories(ids, Math.random, { pool: 'shows' });
+    for (const spec of Object.values(dealt)) expect(getCategory(spec).tone).toBe('fact');
+  });
+
+  it('counts the pool the setting would deal', () => {
+    expect(poolSize('shows', [], { opinion: true })).toBeGreaterThan(poolSize('shows'));
+  });
+});
+
+describe('written categories are used once', () => {
+  it('remembers played only when true, so an unplayed one stays one string and one boolean', () => {
+    const fresh = normalizeCustomCategory({ label: 'Has a hat' });
+    expect(Object.keys(fresh).sort()).toEqual(['custom', 'id', 'label']);
+    expect(normalizeCustomCategory({ ...fresh, played: true }).played).toBe(true);
+    expect(normalizeCustomCategory({ ...fresh, played: false })).not.toHaveProperty('played');
+    expect(normalizeCustomCategory({ ...fresh, played: 'yes' })).not.toHaveProperty('played');
+  });
+
+  it('never deals a played one', () => {
+    const spent = normalizeCustomCategory({ id: 'custom_spent', label: 'Has a hat', played: true });
+    const ids = Array.from({ length: 40 }, (_, i) => `p${i}`);
+    const dealt = dealCategories(ids, Math.random, { pool: 'shows', extra: [spent] });
+    expect(Object.values(dealt).map(categoryIdOf)).not.toContain('custom_spent');
+    expect(poolSize('shows', [spent])).toBe(poolSize('shows'));
+    expect(unplayed([spent, null])).toEqual([]);
+  });
+
+  // `played` is this device's bookkeeping; a room must never learn which of a
+  // device's clauses are still unspent.
+  it('publishes a written category without its played flag', () => {
+    const mine = normalizeCustomCategory({ id: 'custom_x', label: 'Has a hat' });
+    const table = Array.from({ length: 60 }, (_, i) => `p${i}`);
+    const dealt = Object.values(dealCategories(table, Math.random, { pool: 'shows', extra: [mine] }));
+    const written = dealt.filter((spec) => typeof spec === 'object');
+    expect(written.length).toBeGreaterThan(0);
+    for (const spec of written) expect(spec).toEqual(publishable(mine));
+    expect(publishable({ ...mine, played: true })).toEqual({ id: 'custom_x', label: 'Has a hat', custom: true });
+  });
+
+  it('finds the written ones in a deal, to retire them', () => {
+    const mine = normalizeCustomCategory({ id: 'custom_x', label: 'Has a hat' });
+    expect(customIdsIn(['glasses', publishable(mine), null])).toEqual(['custom_x']);
+  });
+});
+
+describe('fresh first', () => {
+  it('deals what this device has not dealt lately, while there are enough of them', () => {
+    const shows = CATEGORIES.filter((c) => c.pool === 'shows' && c.tone === 'fact');
+    const recent = new Set(shows.slice(0, shows.length - 3).map((c) => c.id));
+    const dealt = dealCategories(['a', 'b', 'c'], Math.random, { pool: 'shows', recent });
+    for (const spec of Object.values(dealt)) expect(recent.has(categoryIdOf(spec))).toBe(false);
+    // More players than fresh clauses: the whole pool, not a short deal.
+    const many = dealCategories(['a', 'b', 'c', 'd', 'e'], Math.random, { pool: 'shows', recent });
+    expect(Object.keys(many)).toHaveLength(5);
+  });
+
+  it('orders the browse strip fresh first, shuffled, and the same for one seed', () => {
+    const list = CATEGORIES.slice(0, 20);
+    const recent = new Set(list.slice(0, 5).map((c) => c.id));
+    const order = browseOrder(list, recent, seededRng(7));
+    expect(order).toHaveLength(20);
+    expect(order.slice(-5).every((c) => recent.has(c.id))).toBe(true);
+    expect(browseOrder(list, recent, seededRng(7))).toEqual(order);
+    expect(browseOrder(list, null, seededRng(8)).map((c) => c.id)).not.toEqual(list.map((c) => c.id));
   });
 });
