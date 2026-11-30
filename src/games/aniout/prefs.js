@@ -41,6 +41,9 @@ export const DEFAULT_PREFS = {
   sharedOnly: false,
   reasonStyle: 'choose',
   customBoards: 'off',
+  // The shows the table left out (ShowPicker, shared/utils/showFilter.js);
+  // empty is every show. Only the host's deal reads it.
+  showsOff: [],
 };
 
 export const REASON_STYLES = ['choose', 'type'];

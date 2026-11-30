@@ -1,5 +1,6 @@
 import MoreSettings from '../../../shared/components/MoreSettings';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
+import ShowPicker from '../../../shared/components/ShowPicker';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
 import { Card, Checkbox, Field, NumberInput } from '../../../shared/ui';
 import { BOARDS_RANGE, CARDS_RANGE, DEFAULT_PREFS, ROUNDS_RANGE } from '../prefs';
@@ -63,7 +64,7 @@ function Choice({ label, options, value, onPick }) {
  * boards option can say what it will deal.
  */
 export default function AniOutSettings({
-  values, onChange, onReset, host = false, boardCount = 0,
+  values, onChange, onReset, players = [], host = false, boardCount = 0,
 }) {
   const groups = values.mode === 'groups';
   const noun = groups ? 'Groups of four' : 'Odd one out';
@@ -166,6 +167,10 @@ export default function AniOutSettings({
       <SettingHelp more="Build boards under “Your boards” below. Whoever made a board sits that round out, since they know the answer. Online, each player’s boards come from their own phone.">
         {boardsLine(values.customBoards, boardCount, noun)}
       </SettingHelp>
+
+      {values.customBoards !== 'only' && (
+        <ShowPicker players={players} showsOff={values.showsOff} onChange={(v) => onChange('showsOff', v)} />
+      )}
 
       {host && (
         <p className="mt-4 text-sm text-fg-subtle">You&apos;re the host — your settings apply to everyone.</p>

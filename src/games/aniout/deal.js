@@ -24,6 +24,7 @@
 import { shuffle } from '../../shared/utils/random';
 import { KINDS, RULE_KINDS, answersFor, sentenceFor } from './connections';
 import { cardPool } from './utils/pool';
+import { withoutShows } from '../../shared/utils/showFilter';
 import { dealBoards } from './groups';
 import { MAX_CUSTOM, chooseBoards, customSet, playableBoards } from './boards';
 
@@ -277,7 +278,13 @@ export function dealGame(players, settings, pack = null, rng = Math.random, {
   return { deal: { ...generated.deal, rounds: sets.length, sets } };
 }
 
-function dealGenerated(players, settings, pack, rng, recent) {
+function dealGenerated(seated, settings, pack, rng, recent) {
+  // The table's show pick (shared/utils/showFilter.js) comes off every list
+  // here, before either dealer builds its card pool; the players stay, so
+  // "shared" still means all of them. A board of the table's own is never
+  // trimmed by it (dealGame's custom path): somebody made that board on purpose.
+  // RTDB drops an empty list, so a pick that came through a room may be absent.
+  const players = withoutShows(seated, settings?.showsOff ?? []);
   // "Groups of four" deals whole boards instead of rounds (groups.js); the
   // shared-first lean and its fallback are the same either way.
   const dealer = settings?.mode === 'groups' ? dealBoards : dealFrom;

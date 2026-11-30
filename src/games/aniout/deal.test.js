@@ -246,3 +246,19 @@ describe('shared characters first', () => {
     expect(dealGame([ada, ben], { ...SETTINGS, rounds: 3 }, null, seeded(3)).deal.sharedFallback).toBeUndefined();
   });
 });
+
+// "Which shows are in play" (shared/utils/showFilter.js): dealGenerated takes
+// the switched-off shows off every list before either dealer builds its pool.
+describe('dealGame with shows switched off', () => {
+  it('never deals a card from a show the table left out', () => {
+    const off = ['show 0', 'show 1', 'show 2', 'show 3', 'show 4'];
+    const offHeroes = new Set(['Hero 0', 'Hero 1', 'Hero 2', 'Hero 3', 'Hero 4']);
+    for (const seed of [1, 2, 3]) {
+      const players = [profile('Ada', bigList(45))];
+      const { deal } = dealGame(players, { ...SETTINGS, showsOff: off }, null, seeded(seed));
+      const names = deal.sets.flatMap((s) => s.cards.map((c) => c.name));
+      expect(names.length).toBeGreaterThan(0);
+      expect(names.some((n) => offHeroes.has(n))).toBe(false);
+    }
+  });
+});

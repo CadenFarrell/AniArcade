@@ -74,6 +74,7 @@ export default function OutSetup({ pack, onStart, onBack, error }) {
           <>
             <AniOutSettings
               values={settings}
+              players={players}
               boardCount={boardCount}
               onChange={(key, value) => setSettings((s) => ({ ...s, [key]: value }))}
               onReset={() => { setSettings({ ...DEFAULT_PREFS }); resetPrefs(); }}

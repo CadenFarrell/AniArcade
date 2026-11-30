@@ -96,6 +96,7 @@ export default function OnlineLobby({ room, pack }) {
           {room.isHost ? (
             <AniOutSettings
               values={settings}
+              players={active}
               host
               boardCount={boardCount}
               onChange={(key, value) => setSettings((s) => ({ ...s, [key]: value }))}
