@@ -30,7 +30,7 @@ import { dealHand, searchableCards } from '../utils/cards';
 // watching for phase === 'reveal' — needs its own ref to dedupe AND triggers the
 // cascading re-render the react-hooks/set-state-in-effect rule exists to catch.
 export function useWavelengthRound(players, {
-  rounds = 8, mode = rules.DEFAULT_CLUE_MODE, cardPool = 'characters', sharedOnly = true,
+  rounds = 8, mode = rules.DEFAULT_CLUE_MODE, cardPool = 'characters', sharedOnly = true, showsOff = [],
 } = {}) {
   const playerIds = useMemo(() => players.map((p) => p.id), [players]);
 
@@ -56,9 +56,9 @@ export function useWavelengthRound(players, {
     hand: rules.dealsHand(mode)
       // One card: it is the thing being judged, so there is nothing to choose
       // between.
-      ? dealHand(players, { pool: cardPool, sharedOnly, exclude, size: 1 })
+      ? dealHand(players, { pool: cardPool, sharedOnly, showsOff, exclude, size: 1 })
       : [],
-  }), [players, mode, cardPool, sharedOnly]);
+  }), [players, mode, cardPool, sharedOnly, showsOff]);
 
   // Lazy initializers, so a re-render can never re-deal the round or re-draw the
   // secret. Both reach Math.random.
@@ -176,10 +176,10 @@ export function useWavelengthRound(players, {
   const searchCards = useMemo(() => (
     state.mode === 'cards' && state.phase === 'clue'
       ? searchableCards(players, {
-        pool: cardPool, sharedOnly, exclude: session.playedCardIds,
+        pool: cardPool, sharedOnly, showsOff, exclude: session.playedCardIds,
       })
       : []
-  ), [state.mode, state.phase, players, cardPool, sharedOnly, session.playedCardIds]);
+  ), [state.mode, state.phase, players, cardPool, sharedOnly, showsOff, session.playedCardIds]);
 
   return {
     state,

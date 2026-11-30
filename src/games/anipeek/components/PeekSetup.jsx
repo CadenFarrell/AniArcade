@@ -31,8 +31,8 @@ export default function PeekSetup({ pack, onStart, onBack, error }) {
   const [settings, setSettings] = useState(prefs);
 
   const available = useMemo(
-    () => portraitPool(players, { sharedOnly: settings.sharedOnly }).length,
-    [players, settings.sharedOnly],
+    () => portraitPool(players, { sharedOnly: settings.sharedOnly, showsOff: settings.showsOff }).length,
+    [players, settings.sharedOnly, settings.showsOff],
   );
   const { status, ready, short } = setupStatus({ count: players.length, available, settings, packStatus: pack.status });
 
@@ -72,6 +72,7 @@ export default function PeekSetup({ pack, onStart, onBack, error }) {
         right={(
           <AniPeekSettings
             values={settings}
+            players={players}
             onChange={(key, value) => setSettings((s) => ({ ...s, [key]: value }))}
             onReset={() => { setSettings({ ...DEFAULT_PREFS }); resetPrefs(); }}
           />

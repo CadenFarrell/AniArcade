@@ -28,7 +28,7 @@ describe('DEFAULT_PREFS', () => {
 
   it('covers every option the two screens can change', () => {
     expect(Object.keys(DEFAULT_PREFS).sort()).toEqual([
-      'cardPool', 'clueMode', 'guessSeconds', 'laps', 'sharedOnly', 'timed',
+      'cardPool', 'clueMode', 'guessSeconds', 'laps', 'sharedOnly', 'showsOff', 'timed',
     ]);
   });
 

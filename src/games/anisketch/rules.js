@@ -31,6 +31,7 @@
 // is worth making clear rather than cryptic.
 import { award, clearBest, clearLeader, sumBy, tally } from '../../shared/utils/awards';
 import { roundsFor } from '../../shared/utils/match';
+import { cleanShowsOff } from '../../shared/utils/showFilter';
 
 export const GUESS_MAX = 10;
 export const GUESS_MIN = 3;
@@ -49,7 +50,7 @@ export const PHASES = ['choosing', 'drawing', 'revealed', 'finished'];
 
 const drawerAt = (order, turn) => order[turn % Math.max(1, order.length)] ?? null;
 
-export function startGame({ ids, laps = 1, drawSeconds = 80, choices = 3, sharedFirst = true }) {
+export function startGame({ ids, laps = 1, drawSeconds = 80, choices = 3, sharedFirst = true, showsOff = [] }) {
   return {
     order: [...ids],
     scores: Object.fromEntries(ids.map((id) => [id, 0])),
@@ -60,6 +61,9 @@ export function startGame({ ids, laps = 1, drawSeconds = 80, choices = 3, shared
     drawMs: Math.max(10, Number(drawSeconds) || 80) * 1000,
     choices: Math.max(1, Number(choices) || 3),
     sharedFirst: sharedFirst !== false,
+    // The table's show pick, here for sharedFirst's reason: the drawer's
+    // device deals. RTDB drops it when empty; normalizeGame restores [].
+    showsOff: cleanShowsOff(showsOff),
     log: [],
   };
 }
@@ -384,6 +388,7 @@ export function normalizeGame(raw) {
     drawMs: numberOr(raw.drawMs, 80000),
     choices: numberOr(raw.choices, 3),
     sharedFirst: raw.sharedFirst !== false,
+    showsOff: cleanShowsOff(raw.showsOff),
     startedAt: raw.startedAt == null ? null : numberOr(raw.startedAt, null),
     deadlineAt: raw.deadlineAt == null ? null : numberOr(raw.deadlineAt, null),
     got: normalizeGot(raw.got),

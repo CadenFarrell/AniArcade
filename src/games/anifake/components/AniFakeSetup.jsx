@@ -42,9 +42,10 @@ export default function AniFakeSetup({ onStart, error, onBack }) {
     allowRedeal: prefs.allowRedeal,
     rounds: prefs.rounds,
     clueSeconds: prefs.clueSeconds,
+    showsOff: prefs.showsOff,
   }));
   const change = (key, value) => setSettings((s) => ({ ...s, [key]: value }));
-  const { mode, sharedOnly, fame } = settings;
+  const { mode, sharedOnly, fame, showsOff } = settings;
 
   const applyDefaults = () => {
     setSettings({ ...DEFAULT_PREFS });
@@ -61,8 +62,8 @@ export default function AniFakeSetup({ onStart, error, onBack }) {
   // array whether it carries any popularity data, and building the pool twice to
   // answer that would be a second walk over everyone's whole list.
   const poolEntries = useMemo(
-    () => eligibleCharacters(players, { sharedOnly }),
-    [players, sharedOnly]
+    () => eligibleCharacters(players, { sharedOnly, showsOff }),
+    [players, sharedOnly, showsOff]
   );
   const eligible = poolEntries.length;
   // How much the level is actually narrowing the draw. utils/pool.js's
@@ -134,6 +135,7 @@ export default function AniFakeSetup({ onStart, error, onBack }) {
               values={settings}
               onChange={change}
               poolEntries={poolEntries}
+              players={players}
               local
               onReset={applyDefaults}
             />

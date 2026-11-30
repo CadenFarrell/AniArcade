@@ -4,6 +4,7 @@
 //
 // Pure, with an injectable rng, so a seed is a replay.
 import { characterOwners, hasPortrait } from '../../shared/utils/characterPool';
+import { withoutShows } from '../../shared/utils/showFilter';
 import { bannedWords } from './chainWords';
 
 const isMain = (entry) => /main/i.test(entry?.role ?? '');
@@ -12,10 +13,11 @@ const isMain = (entry) => /main/i.test(entry?.role ?? '');
  * Every character the table could be dealt, as `[{ entry, owners }]`
  * (characterPool's shape). `pool` is the setting: 'main' keeps main
  * characters — the ones a table can build a sentence towards — and falls back
- * to everyone when the lists mark nobody main.
+ * to everyone when the lists mark nobody main. `showsOff` is the table's pick
+ * of shows to leave out (shared/utils/showFilter.js).
  */
-export function chainPool(players, pool = 'main') {
-  const all = characterOwners(players);
+export function chainPool(players, pool = 'main', showsOff = []) {
+  const all = characterOwners(withoutShows(players, showsOff));
   if (pool !== 'main') return all;
   const mains = all.filter((c) => isMain(c.entry));
   return mains.length ? mains : all;
@@ -44,9 +46,9 @@ function weightedPick(list, rng) {
  * The first tier with anything in it is drawn from; the later ones are only
  * there so a table whose lists never meet still gets a game.
  */
-export function drawCharacter(players, { givers = [], guessers = [], used = [], pool = 'main' } = {}, rng = Math.random) {
+export function drawCharacter(players, { givers = [], guessers = [], used = [], pool = 'main', showsOff = [] } = {}, rng = Math.random) {
   const spent = new Set(used);
-  const left = chainPool(players, pool).filter((c) => !spent.has(c.entry.id));
+  const left = chainPool(players, pool, showsOff).filter((c) => !spent.has(c.entry.id));
   const holds = (c, ids) => ids.some((id) => c.owners.has(id));
   const tiers = [
     left.filter((c) => holds(c, givers) && holds(c, guessers)),

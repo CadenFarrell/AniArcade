@@ -34,7 +34,7 @@ export default function OnlineLobby({ room }) {
 
   // Unmemoized: a few thousand characters folded once a render, and the
   // compiler cannot keep a memo over `active` (it comes off the room object).
-  const poolSize = draftPool(active, settings.pool).length;
+  const poolSize = draftPool(active, settings.pool, settings.showsOff).length;
   const gate = setupStatus({ count: active.length, settings, poolSize, ownRoles: ownRoles.length, online: true });
   const fewOwn = settings.roleDeck === 'mine' && ownRoles.length < MIN_OWN_ROLES;
   const status = room.isHost ? gate.status : `Waiting for ${room.hostName || 'the host'} to start.`;
@@ -62,6 +62,7 @@ export default function OnlineLobby({ room }) {
         <>
           <AniDraftSettings
             values={settings}
+            players={active}
             host
             online
             ownRoles={ownRoles.length}

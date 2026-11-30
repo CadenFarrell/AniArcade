@@ -20,6 +20,10 @@ export const DEFAULT_PREFS = {
   timerEnabled: false,
   timerSeconds: 60,
   pointsPerPosition: [3, 2, 1, 0],
+  // The shows the table left out (ShowPicker, shared/utils/showFilter.js);
+  // empty is every show. In the session's settings, because online the
+  // character is picked on the other players' devices.
+  showsOff: [],
 };
 
 // What each slot of `pointsPerPosition` is worth naming on screen, in the same

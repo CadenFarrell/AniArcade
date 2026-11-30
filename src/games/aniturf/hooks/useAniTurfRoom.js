@@ -154,7 +154,9 @@ export function useAniTurfRoom() {
     const ready = rules.teamsReady(teams);
     if (!ready.ok) { setSyncError(ready.reason); return; }
     // Only the host deals, so only the host's device remembers the board.
-    const { board, enough, available } = drawBoard(here, { sharedOnly: settings.sharedOnly, recent: readRecentDeals('aniturf') });
+    const { board, enough, available } = drawBoard(here, {
+      sharedOnly: settings.sharedOnly, showsOff: settings.showsOff ?? [], recent: readRecentDeals('aniturf'),
+    });
     if (!enough) {
       setSyncError(`Only ${available} characters to draw from — the board needs ${rules.CELLS}.`);
       return;

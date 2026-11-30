@@ -235,7 +235,7 @@ export function useChainRoom(pack = null) {
         const guessers = game.shape === 'rivals'
           ? game.order.filter((id) => !game.givers.includes(id))
           : rules.guessersFor(game, game.givers[0]);
-        const character = drawCharacter(seated, { givers: game.givers, guessers, used, pool: game.pool });
+        const character = drawCharacter(seated, { givers: game.givers, guessers, used, pool: game.pool, showsOff: game.showsOff });
         if (!character) return applyGame((g) => rules.endGame(g));
         const dealt = dealCard(indexRef.current, character);
         const node = { forGame: gameNo, forTurn: turn, deal: game.deal, character, banned: dealt.banned, skipped };

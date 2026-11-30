@@ -1,4 +1,5 @@
 import SettingsFooter from '../../../shared/components/SettingsFooter';
+import ShowPicker from '../../../shared/components/ShowPicker';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
 import LapsSetting from '../../../shared/components/LapsSetting';
 import { Card, Field, Select } from '../../../shared/ui';
@@ -13,7 +14,7 @@ import { DEFAULT_PREFS, MIN_GAME_ROUNDS, SECONDS_OPTIONS } from '../prefs';
  * leaves the host's device. Both options reach only the deal (the naming time
  * is copied onto the game from it), so nothing in the room hook copies them.
  */
-export default function AniNameSettings({ values, onChange, onReset, playerCount = 1, host = false }) {
+export default function AniNameSettings({ values, onChange, onReset, players = [], playerCount = 1, host = false }) {
   return (
     <Card title="Settings" action={<DetailToggle />} padding="lg" className="mb-6">
       <LapsSetting
@@ -37,6 +38,8 @@ export default function AniNameSettings({ values, onChange, onReset, playerCount
       <SettingHelp className="mb-2" more="The clock is the same whatever the bid, so a big bid is a race. Typing on a phone is slower than saying it, so a minute is a fair start.">
         How long the top bidder has to type their answers.
       </SettingHelp>
+
+      <ShowPicker players={players} showsOff={values.showsOff} onChange={(v) => onChange('showsOff', v)} />
 
       {host && (
         <p className="mt-4 text-sm text-fg-subtle">You&apos;re the host — your settings apply to everyone.</p>

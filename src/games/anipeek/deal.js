@@ -100,7 +100,7 @@ function draw(pool, count, rng) {
  */
 export function dealGame(players, settings, pack = null, rng = Math.random, { recent = null } = {}) {
   const rounds = settings?.rounds ?? 8;
-  const pool = portraitPool(players, { sharedOnly: Boolean(settings?.sharedOnly) });
+  const pool = portraitPool(players, { sharedOnly: Boolean(settings?.sharedOnly), showsOff: settings?.showsOff });
   if (pool.length < rounds) {
     return { error: `Not enough portraits for ${rounds} rounds — found ${pool.length}.` };
   }

@@ -26,7 +26,7 @@ export default function LocalGame({ onExit, onBack }) {
   const start = (chosen) => {
     setError(null);
     const { board, enough, available } = drawBoard(chosen.players, {
-      sharedOnly: chosen.sharedOnly, recent: readRecentDeals('aniturf'),
+      sharedOnly: chosen.sharedOnly, showsOff: chosen.showsOff ?? [], recent: readRecentDeals('aniturf'),
     });
     if (!enough) {
       // Setup already gates on this; reaching here means the roster changed

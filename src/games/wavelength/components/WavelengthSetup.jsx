@@ -45,9 +45,10 @@ export default function WavelengthSetup({ onStart, onBack }) {
     clueMode: prefs.clueMode,
     cardPool: prefs.cardPool,
     sharedOnly: prefs.sharedOnly,
+    showsOff: prefs.showsOff,
   }));
   const change = (key, value) => setSettings((s) => ({ ...s, [key]: value }));
-  const { laps, clueMode, cardPool, sharedOnly } = settings;
+  const { laps, clueMode, cardPool, sharedOnly, showsOff } = settings;
 
   const needsCards = needsCardPool(clueMode);
 
@@ -61,8 +62,8 @@ export default function WavelengthSetup({ onStart, onBack }) {
   // to count, and walking every player's whole list to reach zero is work done
   // to display nothing.
   const eligible = useMemo(
-    () => (needsCards ? eligibleCards(players, { pool: cardPool, sharedOnly }).length : 0),
-    [needsCards, players, cardPool, sharedOnly],
+    () => (needsCards ? eligibleCards(players, { pool: cardPool, sharedOnly, showsOff }).length : 0),
+    [needsCards, players, cardPool, sharedOnly, showsOff],
   );
 
   const noun = poolNoun(cardPool);
@@ -79,6 +80,7 @@ export default function WavelengthSetup({ onStart, onBack }) {
       clueMode: DEFAULT_PREFS.clueMode,
       cardPool: DEFAULT_PREFS.cardPool,
       sharedOnly: DEFAULT_PREFS.sharedOnly,
+      showsOff: [],
     });
   };
 
@@ -86,7 +88,7 @@ export default function WavelengthSetup({ onStart, onBack }) {
     savePrefs(settings);
     remember(players);
     // laps × the players seated now: everyone is the psychic equally often.
-    onStart({ players, rounds: roundsFor(laps, players.length), mode: clueMode, cardPool, sharedOnly });
+    onStart({ players, rounds: roundsFor(laps, players.length), mode: clueMode, cardPool, sharedOnly, showsOff });
   };
 
   const status = !enoughPlayers ? `Needs ${MIN_PLAYERS} players.`
@@ -144,6 +146,7 @@ export default function WavelengthSetup({ onStart, onBack }) {
             <ClueModePicker value={clueMode} onChange={(m) => change('clueMode', m)} />
             <WavelengthSettings
               values={settings}
+              players={players}
               onChange={change}
               eligible={eligible}
               playerCount={players.length}

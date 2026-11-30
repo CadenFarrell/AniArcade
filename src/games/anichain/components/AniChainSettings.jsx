@@ -1,5 +1,6 @@
 import MoreSettings from '../../../shared/components/MoreSettings';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
+import ShowPicker from '../../../shared/components/ShowPicker';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
 import { Card, Field, Select } from '../../../shared/ui';
 import { CAP_OPTIONS, DEFAULT_PREFS, POOL_OPTIONS, ROUNDS_OPTIONS, SHAPE_OPTIONS, WORD_CLOCK_OPTIONS, WORDS_OPTIONS } from '../prefs';
@@ -31,7 +32,7 @@ const SHAPE_HELP = {
  * leaves the host's device. Every option reaches the game through
  * rules.startGame (the pool too: online the first giver's device deals).
  */
-export default function AniChainSettings({ values, onChange, onReset, host = false, local = false }) {
+export default function AniChainSettings({ values, onChange, onReset, players = [], host = false, local = false }) {
   const help = SHAPE_HELP[values.shape] ?? SHAPE_HELP.pair;
   // The footer compares against what this screen can reach: in the lobby the
   // local options are not on the card, so a saved local clock or typed words
@@ -91,6 +92,8 @@ export default function AniChainSettings({ values, onChange, onReset, host = fal
       <SettingHelp className="mb-2" more="In team pairs a round is both teams’ turns, so it takes twice as long.">
         One character a round.
       </SettingHelp>
+
+      <ShowPicker players={players} showsOff={values.showsOff} onChange={(v) => onChange('showsOff', v)} />
 
       {host && (
         <p className="mt-4 text-sm text-fg-subtle">You&apos;re the host — your settings apply to everyone.</p>

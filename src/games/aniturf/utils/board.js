@@ -17,19 +17,24 @@
 // and the name alone still plays; requiring one would lock out most lists
 // imported before portraits were stored.
 import { characterOwners } from '../../../shared/utils/characterPool';
+import { withoutShows } from '../../../shared/utils/showFilter';
 import { CELLS } from '../rules';
 
 const WINDOW = CELLS * 2;
 
-/** Every character the board can draw from, as `{ entry, owners }`. */
-export function boardPool(players, { sharedOnly = false } = {}) {
+/**
+ * Every character the board can draw from, as `{ entry, owners }`.
+ * `showsOff` is the table's pick of shows to leave out (shared/utils/
+ * showFilter.js); only the host's deal reads it.
+ */
+export function boardPool(players, { sharedOnly = false, showsOff = [] } = {}) {
   if (!players?.length) return [];
-  const all = characterOwners(players);
+  const all = characterOwners(withoutShows(players, showsOff));
   return sharedOnly ? all.filter((c) => c.owners.size === players.length) : all;
 }
 
-export function drawBoard(players, { sharedOnly = false, rng = Math.random, recent = null } = {}) {
-  const pool = boardPool(players, { sharedOnly });
+export function drawBoard(players, { sharedOnly = false, showsOff = [], rng = Math.random, recent = null } = {}) {
+  const pool = boardPool(players, { sharedOnly, showsOff });
   if (pool.length < CELLS) return { board: [], enough: false, available: pool.length };
   const reach = (c) => c.owners.size - (recent?.has(c.entry.id) ? 1 : 0);
   const ranked = [...pool].sort((a, b) => (

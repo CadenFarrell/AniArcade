@@ -259,7 +259,8 @@ export function useAniFakeRoom() {
       return;
     }
 
-    const pool = eligibleCharacters(dealtIn, { sharedOnly: settings.sharedOnly });
+    // RTDB drops an empty list, so a stored pick of none comes back absent.
+    const pool = eligibleCharacters(dealtIn, { sharedOnly: settings.sharedOnly, showsOff: settings.showsOff ?? [] });
     const needed = rules.minPool(settings.mode);
     if (pool.length < needed) {
       setSyncError(
@@ -371,7 +372,10 @@ export function useAniFakeRoom() {
     // the one in progress.
     const ids = snapshot.order ?? [];
     const dealtIn = players.filter((p) => ids.includes(p.id));
-    const pool = eligibleCharacters(dealtIn, { sharedOnly: state?.settings?.sharedOnly });
+    const pool = eligibleCharacters(dealtIn, {
+      sharedOnly: state?.settings?.sharedOnly,
+      showsOff: state?.settings?.showsOff ?? [],
+    });
     if (!ids.length || pool.length < rules.minPool(snapshot.mode)) {
       // Nothing left to deal — start the clues rather than leave the room on a
       // phase that no further response can move.

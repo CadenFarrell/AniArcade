@@ -262,6 +262,8 @@ export default function OnlineGame({ onBack, onExit }) {
         // only" shouldn't be narrowed by someone who has left.
         allPlayers={room.activePlayers}
         sharedShowsOnly={room.gameSession.settings.sharedShowsOnly}
+        // RTDB drops an empty list, so a pick of none comes back absent.
+        showsOff={room.gameSession.settings.showsOff ?? []}
         twoStepRandom={room.gameSession.settings.twoStepRandom}
         earlier={earlierCharacters(room.roundHistory, room.assignmentPlayer?.id)}
         currentProposal={room.currentProposal}

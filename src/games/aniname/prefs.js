@@ -14,6 +14,9 @@ import { roundsFor as lapRounds } from '../../shared/utils/match';
 export const DEFAULT_PREFS = {
   laps: 2,
   seconds: 60,
+  // The shows the table left out (ShowPicker, shared/utils/showFilter.js);
+  // empty is every show. Only the host's deal reads it.
+  showsOff: [],
 };
 
 // A table of one or two still plays a real game: whole laps of at least this many.

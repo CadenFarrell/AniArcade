@@ -18,7 +18,7 @@ import descriptor from '../index';
 export default function OnlineLobby({ room }) {
   const { prefs, savePrefs, resetPrefs } = useGamePrefs('aniturf', DEFAULT_PREFS);
   // ONE OBJECT, because it IS what leaves the host's device at Start.
-  const [settings, setSettings] = useState(() => ({ sharedOnly: prefs.sharedOnly, traps: prefs.traps }));
+  const [settings, setSettings] = useState(() => ({ sharedOnly: prefs.sharedOnly, traps: prefs.traps, showsOff: prefs.showsOff }));
   const change = (key, value) => setSettings((s) => ({ ...s, [key]: value }));
 
   const players = room.players ?? [];
@@ -32,8 +32,8 @@ export default function OnlineLobby({ room }) {
   const givers = resolveGivers(teams, room.lobby.givers);
   const ready = teamsReady(teams);
   const available = useMemo(
-    () => boardPool(active, { sharedOnly: settings.sharedOnly }).length,
-    [active, settings.sharedOnly],
+    () => boardPool(active, { sharedOnly: settings.sharedOnly, showsOff: settings.showsOff }).length,
+    [active, settings.sharedOnly, settings.showsOff],
   );
   const enoughChars = available >= CELLS;
   const canStart = active.length >= MIN_PLAYERS && ready.ok && enoughChars;
@@ -84,6 +84,7 @@ export default function OnlineLobby({ room }) {
       right={room.isHost ? (
         <AniTurfSettings
           values={settings}
+          players={active}
           onChange={change}
           host
           onReset={() => { setSettings({ ...DEFAULT_PREFS }); resetPrefs(); }}

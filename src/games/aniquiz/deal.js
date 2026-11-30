@@ -15,7 +15,8 @@ import { portraitsFrom } from './utils/portraits';
  */
 export function buildDeal(index, players, settings, { rng = Math.random, recent = null } = {}) {
   if (!index) return { error: 'The fact pack has not loaded yet.' };
-  const keys = showKeysFor(players, settings.pool, index);
+  // RTDB drops an empty list, so `?? []` for a pick that came through a room.
+  const keys = showKeysFor(players, settings.pool, index, settings.showsOff ?? []);
   const answerStyle = settings.answerStyle === TYPED ? TYPED : CHOICE;
   const choices = answerStyle === CHOICE;
   if (!enabledTopics(settings.topicsOff).length) return { error: NO_TOPICS };

@@ -40,6 +40,10 @@ export const DEFAULT_PREFS = {
   timed: true,
   answerSeconds: 30,
   topicsOff: ['staff', 'music', 'origins'],
+  // The shows the table left out (ShowPicker, shared/utils/showFilter.js);
+  // empty is every show. Stored OFF for topicsOff's reason. Only the host's
+  // deal reads it.
+  showsOff: [],
 };
 
 export const FORMATS = [

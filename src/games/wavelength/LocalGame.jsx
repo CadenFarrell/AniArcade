@@ -35,6 +35,7 @@ export default function LocalGame({ onExit, onBack }) {
           mode={game.mode}
           cardPool={game.cardPool}
           sharedOnly={game.sharedOnly}
+          showsOff={game.showsOff ?? []}
           onFinish={(totalScores, roundLog) => { setTotals(totalScores); setLog(roundLog ?? []); setView('results'); }}
           onQuit={() => { setGame(null); setView('setup'); }}
         />

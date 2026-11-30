@@ -9,7 +9,8 @@
 // show would read as "in play" in one game and not in another on the same
 // device.
 import { eligibleItems } from '../../anirank/utils/deck';
-import { allSubjectKeys } from '../../../shared/utils/facts';
+import { allSubjectKeys, resolveShowKey } from '../../../shared/utils/facts';
+import { cleanShowsOff } from '../../../shared/utils/showFilter';
 
 // The probe deck.js reads: an opinion kind applies no value filter, so every
 // show on a list is eligible.
@@ -44,9 +45,19 @@ export const needsLists = (pool) => pool !== 'everything';
  * facts.js's factsFor falls closed on an empty list for a stated reason: falling
  * open would silently turn "shows we share" into "every show" for exactly the
  * table whose lists failed to load.
+ *
+ * `showsOff` is the table's pick of shows to leave out (shared/utils/
+ * showFilter.js). In the list pools it comes off each list before the pool is
+ * built; in "the whole fact pack" a switched-off show is matched on its pack
+ * key (`resolveShowKey`), since the pack files a franchise under its canonical
+ * season and a profile may hold another member's title.
  */
-export function showKeysFor(players, pool, index) {
-  if (pool === 'everything') return allSubjectKeys(index, 'show');
+export function showKeysFor(players, pool, index, showsOff = []) {
+  if (pool === 'everything') {
+    const off = new Set(cleanShowsOff(showsOff).flatMap((k) => [k, resolveShowKey(index, k)]));
+    const all = allSubjectKeys(index, 'show');
+    return off.size ? all.filter((k) => !off.has(k)) : all;
+  }
   if (!players?.length) return [];
-  return eligibleItems(players, { axis: SHOWS, sharedOnly: pool !== 'anyList' }).map((c) => c.id);
+  return eligibleItems(players, { axis: SHOWS, sharedOnly: pool !== 'anyList', showsOff }).map((c) => c.id);
 }

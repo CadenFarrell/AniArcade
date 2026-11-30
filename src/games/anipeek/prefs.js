@@ -13,11 +13,14 @@ import { CHOICE, TYPED } from './rules';
 //   sharedOnly: false   — a pool of characters on EVERY list rarely reaches
 //                         eight portraits; the deal already leans toward
 //                         characters more of the table knows (deal.js).
+//   showsOff: []        — the shows the table left out (ShowPicker); empty
+//                         is every show. Only the host's deal reads it.
 export const DEFAULT_PREFS = {
   rounds: 8,
   answerStyle: CHOICE,
   hints: true,
   sharedOnly: false,
+  showsOff: [],
 };
 
 export const ROUNDS_RANGE = { min: 4, max: 16 };

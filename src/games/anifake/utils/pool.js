@@ -18,6 +18,7 @@
 // ties by that value. Nothing here ranks anything, so serving both would mean
 // parameterizing three things to gain one caller.
 import { characterOwners } from '../../../shared/utils/characterPool';
+import { withoutShows } from '../../../shared/utils/showFilter';
 import { DEFAULT_FAME_ID, getFame } from '../fame';
 
 // Which duplicate of a character wins and how one list collapses to one entry
@@ -30,11 +31,15 @@ import { DEFAULT_FAME_ID, getFame } from '../fame';
  * the way it is in AniRank: the whole table gives clues about one character, so
  * a card only one player has seen makes the round unplayable for everyone else
  * AND unfalsifiable for the fake.
+ *
+ * `showsOff` is the table's pick of shows to leave out (shared/utils/
+ * showFilter.js). Online it rides in `state/settings`, because the re-deal
+ * reads the pool again from there.
  */
-export function eligibleCharacters(players, { sharedOnly = true } = {}) {
+export function eligibleCharacters(players, { sharedOnly = true, showsOff = [] } = {}) {
   if (!players?.length) return [];
 
-  return characterOwners(players)
+  return characterOwners(withoutShows(players, showsOff))
     .filter((c) => !sharedOnly || c.owners.size === players.length)
     .map((c) => c.entry);
 }

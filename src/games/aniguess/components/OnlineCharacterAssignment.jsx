@@ -14,12 +14,12 @@ const NO_SHARED_HELP = 'Turn off "Shared shows only" in the lobby, or make sure 
 // auto-locks it in. Changing the pick wipes approvals (proposeCharacter
 // overwrites the slot), forcing everyone to re-approve.
 export default function OnlineCharacterAssignment({
-  guesser, allPlayers, sharedShowsOnly = true, twoStepRandom = false,
+  guesser, allPlayers, sharedShowsOnly = true, showsOff = [], twoStepRandom = false,
   currentProposal, myPlayerId, onPropose, onToggleApproval, assignmentNumber, totalPlayers, earlier = [],
 }) {
   const [browseMode, setBrowseMode] = useState(false);
 
-  const filteredAnimeList = getAssignableAnimeList(guesser, allPlayers, sharedShowsOnly);
+  const filteredAnimeList = getAssignableAnimeList(guesser, allPlayers, sharedShowsOnly, showsOff);
   const proposed = currentProposal?.character ?? null;
   const approvals = currentProposal?.approvals ?? {};
   const proposedBy = currentProposal?.by

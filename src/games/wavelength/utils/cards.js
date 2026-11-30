@@ -70,9 +70,13 @@ export const poolNoun = (pool) => (pool === 'shows' ? 'shows' : 'characters');
  * only the psychic has seen makes the round a guaranteed blind guess for
  * everyone else, and in `readroom` it is worse, since the guessers are being
  * asked what the psychic thinks about something they cannot picture.
+ *
+ * `showsOff` is the table's pick of shows to leave out (shared/utils/
+ * showFilter.js). Online it rides in `state/settings`, because the psychic's
+ * own device deals and searches.
  */
-export function eligibleCards(players, { pool = 'characters', sharedOnly = true } = {}) {
-  return eligibleItems(players, { axis: POOL[pool] ?? POOL.characters, sharedOnly });
+export function eligibleCards(players, { pool = 'characters', sharedOnly = true, showsOff = [] } = {}) {
+  return eligibleItems(players, { axis: POOL[pool] ?? POOL.characters, sharedOnly, showsOff });
 }
 
 /**
@@ -89,9 +93,9 @@ export function eligibleCards(players, { pool = 'characters', sharedOnly = true 
  * MIN_CARD_POOL before starting, so this is the already-degraded path.
  */
 export function dealHand(players, {
-  pool = 'characters', sharedOnly = true, exclude = [], size = 5, rng = Math.random,
+  pool = 'characters', sharedOnly = true, showsOff = [], exclude = [], size = 5, rng = Math.random,
 } = {}) {
-  const all = eligibleCards(players, { pool, sharedOnly });
+  const all = eligibleCards(players, { pool, sharedOnly, showsOff });
   const skip = new Set(exclude ?? []);
   const fresh = all.filter((c) => !skip.has(c.id));
   const from = fresh.length ? fresh : all;
@@ -123,10 +127,10 @@ export function dealHand(players, {
  * MIN_CARD_POOL keeps this far from empty.
  */
 export function searchableCards(players, {
-  pool = 'characters', sharedOnly = true, exclude = [],
+  pool = 'characters', sharedOnly = true, showsOff = [], exclude = [],
 } = {}) {
   const skip = new Set(exclude ?? []);
-  return eligibleCards(players, { pool, sharedOnly })
+  return eligibleCards(players, { pool, sharedOnly, showsOff })
     .filter((c) => !skip.has(c.id))
     .map((c) => ({
       id: c.id,

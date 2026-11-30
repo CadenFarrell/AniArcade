@@ -136,6 +136,7 @@ function App({ onExit, onBack }) {
             guesser={assignmentPlayer}
             allPlayers={gameSession.players}
             sharedShowsOnly={gameSession.settings.sharedShowsOnly}
+            showsOff={gameSession.settings.showsOff ?? []}
             twoStepRandom={gameSession.settings.twoStepRandom}
             onCharacterAssigned={handleCharacterAssigned}
             assignmentNumber={assignmentIndex + 1}

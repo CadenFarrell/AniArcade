@@ -1,6 +1,7 @@
 import MoreSettings from '../../../shared/components/MoreSettings';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
+import ShowPicker from '../../../shared/components/ShowPicker';
 import { Card, Checkbox, Field, NumberInput, Select } from '../../../shared/ui';
 import { ANSWER_STYLES, DEFAULT_PREFS, ROUNDS_RANGE } from '../prefs';
 import { HINT_COST } from '../rules';
@@ -14,7 +15,7 @@ import { HINT_COST } from '../rules';
  * leaves the host's device. Every option here reaches only the deal — none of
  * them is round state — so nothing in the room hook copies them.
  */
-export default function AniPeekSettings({ values, onChange, onReset, host = false }) {
+export default function AniPeekSettings({ values, onChange, onReset, players = [], host = false }) {
   return (
     <Card title="Settings" action={<DetailToggle />} padding="lg" className="mb-6">
       <Field label="Rounds" htmlFor="anipeek-rounds" className="mb-2">
@@ -58,6 +59,8 @@ export default function AniPeekSettings({ values, onChange, onReset, host = fals
           ? `The bidder can spend ${HINT_COST} tiles of their bid on a fact about the show.`
           : 'Pictures only — the bid buys tiles and nothing else.'}
       </SettingHelp>
+
+      <ShowPicker players={players} showsOff={values.showsOff} onChange={(v) => onChange('showsOff', v)} />
 
       {host && (
         <p className="mt-4 text-sm text-fg-subtle">You&apos;re the host — your settings apply to everyone.</p>

@@ -1,4 +1,5 @@
 import SettingsFooter from '../../../shared/components/SettingsFooter';
+import ShowPicker from '../../../shared/components/ShowPicker';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
 import { Button, Card, Checkbox, Field, NumberInput } from '../../../shared/ui';
 import { SETTING_HELP, sharedOnlyHelp } from '../help';
@@ -27,7 +28,7 @@ import { CARD_POOLS, poolNoun } from '../utils/cards';
  * what leaves the host's device.
  */
 export default function WavelengthSettings({
-  values, onChange, eligible, playerCount, online = false, onReset,
+  values, onChange, eligible, playerCount, online = false, onReset, players = [],
 }) {
   const { laps, clueMode, cardPool, sharedOnly, timed, guessSeconds } = values;
   const needsCards = needsCardPool(clueMode);
@@ -79,6 +80,13 @@ export default function WavelengthSettings({
             {eligible} {noun} to draw from
             {sharedOnly && playerCount > 1 && ' (shared by everyone)'}
           </p>
+
+          <ShowPicker
+            players={players}
+            showsOff={values.showsOff}
+            onChange={(v) => onChange('showsOff', v)}
+            className="mt-4 mb-5"
+          />
         </>
       )}
 

@@ -34,7 +34,7 @@ export default function LocalGame({ onExit, onBack }) {
 
   // `axis` is a spec — a built-in's id, or the whole definition of a prompt the
   // player wrote, which no lookup could recover. getAxis resolves either.
-  function start({ players, sharedOnly, axis, scoring, blind, format = 'round', rounds = 0, pace = 'card' }, nextRound = 0) {
+  function start({ players, sharedOnly, showsOff = [], axis, scoring, blind, format = 'round', rounds = 0, pace = 'card' }, nextRound = 0) {
     setError(null);
     // Round zero is the only way into a fresh sitting — the setup screen calls
     // start() with the default, "New ten" always passes roundIndex + 1 — so
@@ -53,7 +53,7 @@ export default function LocalGame({ onExit, onBack }) {
       return;
     }
 
-    const { deck, candidates, enough } = buildDeck(players, { axis: resolved, sharedOnly });
+    const { deck, candidates, enough } = buildDeck(players, { axis: resolved, sharedOnly, showsOff });
     if (!enough) {
       // The setup screen already gates on this, so reaching here means the
       // roster changed under it — say the number rather than failing silently.
@@ -66,7 +66,7 @@ export default function LocalGame({ onExit, onBack }) {
       : null;
     // `blind` rides along in `game` so onPlayAgain, which re-passes the whole
     // object back into start(), deals the next ten the same way.
-    setGame({ players, deck, sharedOnly, axis, scoring, blind, subjectId, rounds, pace });
+    setGame({ players, deck, sharedOnly, showsOff, axis, scoring, blind, subjectId, rounds, pace });
     setRoundIndex(nextRound);
     setFinished(null);
     setView('round');

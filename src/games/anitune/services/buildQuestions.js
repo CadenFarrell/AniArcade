@@ -122,6 +122,7 @@ export async function prepareQuestions(players, {
   samplePoint = DEFAULT_SAMPLE_POINT,
   roundSize = 10,
   maxPerAnime = 2,
+  showsOff = [],
   signal,
   onProgress,
 } = {}) {
@@ -129,7 +130,7 @@ export async function prepareQuestions(players, {
   // dials narrow what gets resolved, so a tight setting also makes the first
   // run faster rather than fetching everything and discarding most of it.
   const entries = eligibleEntries(players, {
-    sharedSongsOnly, popularity, yearFrom, yearTo,
+    sharedSongsOnly, popularity, yearFrom, yearTo, showsOff,
   });
 
   const resolutions = loadResolutionCache();

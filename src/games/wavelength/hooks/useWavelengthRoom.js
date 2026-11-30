@@ -142,6 +142,8 @@ export function useWavelengthRoom() {
           ? dealHand(players, {
             pool: settings?.cardPool,
             sharedOnly: settings?.sharedOnly !== false,
+            // RTDB drops an empty list, so a pick of none comes back absent.
+            showsOff: settings?.showsOff ?? [],
             exclude: state?.playedCardIds ?? [],
             size: 1,
           })
@@ -170,6 +172,7 @@ export function useWavelengthRoom() {
       ? searchableCards(players, {
         pool: settings?.cardPool,
         sharedOnly: settings?.sharedOnly !== false,
+        showsOff: settings?.showsOff ?? [],
         exclude: state?.playedCardIds ?? [],
       })
       : []

@@ -1,5 +1,6 @@
 import MoreSettings from '../../../shared/components/MoreSettings';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
+import ShowPicker from '../../../shared/components/ShowPicker';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
 import { Card, Checkbox, Field, NumberInput } from '../../../shared/ui';
 import { DEFAULT_PREFS } from '../prefs';
@@ -14,7 +15,7 @@ import { MAX_TRAPS } from '../rules';
  * leaves the host's device — a setter per option puts the drift between the
  * two screens back one level down.
  */
-export default function AniTurfSettings({ values, onChange, onReset, host = false }) {
+export default function AniTurfSettings({ values, onChange, onReset, players = [], host = false }) {
   const { sharedOnly, traps } = values;
   return (
     <Card title="Settings" action={<DetailToggle />} padding="lg" className="mb-6">
@@ -30,6 +31,8 @@ export default function AniTurfSettings({ values, onChange, onReset, host = fals
       >
         Only deal characters on every player&apos;s list.
       </SettingHelp>
+
+      <ShowPicker players={players} showsOff={values.showsOff} onChange={(v) => onChange('showsOff', v)} />
 
       {host && (
         <p className="mt-4 text-sm text-fg-subtle">You&apos;re the host — your settings apply to everyone.</p>

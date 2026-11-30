@@ -30,7 +30,10 @@ export default function DraftSetup({ onStart, onBack }) {
   const { roles: ownRoles, saveRole, deleteRole } = useCustomRoles();
 
   const ids = players.map((p) => p.id);
-  const poolSize = useMemo(() => draftPool(players, settings.pool).length, [players, settings.pool]);
+  const poolSize = useMemo(
+    () => draftPool(players, settings.pool, settings.showsOff).length,
+    [players, settings.pool, settings.showsOff],
+  );
   const { status, ready } = setupStatus({ count: players.length, settings, poolSize, ownRoles: ownRoles.length });
   const fewOwn = settings.roleDeck === 'mine' && ownRoles.length < MIN_OWN_ROLES;
   const short = players.length >= MIN_PLAYERS && poolSize < cardsNeeded(players.length, settings.rounds);
@@ -69,6 +72,7 @@ export default function DraftSetup({ onStart, onBack }) {
           <>
             <AniDraftSettings
               values={settings}
+              players={players}
               ownRoles={ownRoles.length}
               onChange={(key, value) => setSettings((s) => ({ ...s, [key]: value }))}
               onReset={() => { setSettings({ ...DEFAULT_PREFS }); resetPrefs(); }}

@@ -25,7 +25,7 @@ export default function OnlineLobby({ room }) {
   const active = room.activePlayers ?? players;
   useRepublishProfile(room, me);
 
-  const poolSize = sketchPool(active).length;
+  const poolSize = sketchPool(active, settings.showsOff).length;
   const gate = setupStatus({ count: active.length, settings, poolSize, online: true });
   const status = room.isHost ? gate.status : `Waiting for ${room.hostName || 'the host'} to start.`;
 
@@ -51,6 +51,7 @@ export default function OnlineLobby({ room }) {
       right={room.isHost ? (
         <AniSketchSettings
           values={settings}
+          players={active}
           host
           playerCount={active.length}
           onChange={(key, value) => setSettings((s) => ({ ...s, [key]: value }))}

@@ -20,6 +20,10 @@ import { DEFAULT_MATCH_ROUNDS } from './rules';
 // — the pair being restored is one the player actually started a game with.
 export const DEFAULT_PREFS = {
   sharedOnly: true,
+  // The shows the table left out of a round's deal (ShowPicker, shared/utils/
+  // showFilter.js); empty is every show. Rounds only: a tier list is every
+  // show on a profile, kept between sessions, so a pick never trims one.
+  showsOff: [],
   scoring: true,
   axisId: DEFAULT_AXIS_ID,
   // Which of AniRank's two halves the Start button opens: a scored round of ten

@@ -1,6 +1,7 @@
 import LapsSetting from '../../../shared/components/LapsSetting';
 import MoreSettings from '../../../shared/components/MoreSettings';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
+import ShowPicker from '../../../shared/components/ShowPicker';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
 import { Card, Checkbox, Field, NumberInput } from '../../../shared/ui';
 import { CHOICES_RANGE, DEFAULT_PREFS, DRAW_SECONDS } from '../prefs';
@@ -12,7 +13,7 @@ import { DRAWER_PER_GUESSER, GUESS_MAX, GUESS_MIN } from '../rules';
  * lobby's "your settings apply to everyone". One `onChange(key, value)`,
  * because the lobby's settings object is what leaves the host's device.
  */
-export default function AniSketchSettings({ values, playerCount, onChange, onReset, host = false }) {
+export default function AniSketchSettings({ values, playerCount, onChange, onReset, players = [], host = false }) {
   return (
     <Card title="Settings" action={<DetailToggle />} padding="lg" className="mb-6">
       <LapsSetting id="anisketch-laps" value={values.laps} playerCount={playerCount} role="the drawer" onChange={onChange} />
@@ -57,6 +58,8 @@ export default function AniSketchSettings({ values, playerCount, onChange, onRes
       <SettingHelp className="mb-5" more="All of them off the drawer’s own list, so they know who they are drawing. A character drawn once does not come round again this game.">
         The drawer picks one to draw.
       </SettingHelp>
+
+      <ShowPicker players={players} showsOff={values.showsOff} onChange={(v) => onChange('showsOff', v)} />
 
       {host && <p className="mt-4 text-sm text-fg-subtle">You&apos;re the host — your settings apply to everyone.</p>}
 

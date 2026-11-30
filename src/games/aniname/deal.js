@@ -7,6 +7,8 @@
 import { roundsFor } from './prefs';
 import { shuffle } from '../../shared/utils/random';
 import { KINDS, buildIndex, categoriesFor } from './answers';
+import { resolveShowKey } from '../../shared/utils/facts';
+import { cleanShowsOff } from '../../shared/utils/showFilter';
 
 // Weighted order without replacement: heavier kinds tend to come first.
 function weightedOrder(kinds, rng) {
@@ -37,8 +39,11 @@ function weightedOrder(kinds, rng) {
 export function dealGame(players, settings, pack = null, rng = Math.random, { recent = null } = {}) {
   const rounds = roundsFor(settings, players.length);
   const index = buildIndex(players, pack);
+  // The table's show pick (shared/utils/showFilter.js), as the pack keys the
+  // index files shows under. RTDB drops an empty list, hence cleanShowsOff.
+  const off = new Set(cleanShowsOff(settings?.showsOff).flatMap((k) => [k, resolveShowKey(pack, k)]));
   const byKind = new Map();
-  for (const cat of shuffle(categoriesFor(index), rng)) {
+  for (const cat of shuffle(categoriesFor(index, off), rng)) {
     if (!byKind.has(cat.kind)) byKind.set(cat.kind, []);
     byKind.get(cat.kind).push(cat);
   }

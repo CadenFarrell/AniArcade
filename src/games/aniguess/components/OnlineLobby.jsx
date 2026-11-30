@@ -3,6 +3,7 @@ import { HostWaitCard, ListBadge, LobbyImport, PlayerRoster, RoomCode } from '..
 import { useGamePrefs } from '../../../shared/hooks/useGamePrefs';
 import { useRepublishProfile } from '../../../shared/hooks/useRepublishProfile';
 import { normalizeTitle } from '../../../shared/utils/ranking';
+import { withoutShows } from '../../../shared/utils/showFilter';
 import AniGuessSettings from './AniGuessSettings';
 import { DEFAULT_PREFS } from '../prefs';
 import SetupLayout, { StartBar } from '../../../shared/components/SetupLayout';
@@ -24,6 +25,7 @@ export default function OnlineLobby({ room }) {
     sharedShowsOnly: prefs.sharedShowsOnly,
     twoStepRandom: prefs.twoStepRandom,
     pointsPerPosition: prefs.pointsPerPosition,
+    showsOff: prefs.showsOff,
   }));
   const change = (key, value) => setSettings((s) => ({ ...s, [key]: value }));
   const { sharedShowsOnly } = settings;
@@ -36,6 +38,7 @@ export default function OnlineLobby({ room }) {
       sharedShowsOnly: DEFAULT_PREFS.sharedShowsOnly,
       twoStepRandom: DEFAULT_PREFS.twoStepRandom,
       pointsPerPosition: [...DEFAULT_PREFS.pointsPerPosition],
+      showsOff: [],
     });
     resetPrefs();
   };
@@ -53,11 +56,13 @@ export default function OnlineLobby({ room }) {
   useRepublishProfile(room, me);
 
   const charCount = (p) => p.animeList.reduce((s, a) => s + a.characters.length, 0);
-  const allHaveChars = active.every((p) => charCount(p) > 0);
+  // Counted over the lists the show pick leaves, which is what can be dealt.
+  const dealable = withoutShows(active, settings.showsOff);
+  const allHaveChars = dealable.every((p) => charCount(p) > 0);
   // Same guard local setup applies: with "shared shows only" on and no
   // overlapping titles there'd be nothing assignable once the game started.
-  const hasSharedAnime = active.length < 2 || active.some((p, i) =>
-    active.some((other, j) => i !== j &&
+  const hasSharedAnime = dealable.length < 2 || dealable.some((p, i) =>
+    dealable.some((other, j) => i !== j &&
       p.animeList.some((a) => other.animeList.some((o) => normalizeTitle(o.title) === normalizeTitle(a.title))))
   );
   const canStart = active.length >= 2 && allHaveChars && (!sharedShowsOnly || hasSharedAnime);
@@ -110,7 +115,7 @@ export default function OnlineLobby({ room }) {
         </>
       )}
       right={room.isHost
-        ? <AniGuessSettings values={settings} onChange={change} local={false} onReset={applyDefaults} />
+        ? <AniGuessSettings values={settings} players={active} onChange={change} local={false} onReset={applyDefaults} />
         : <HostWaitCard hostName={room.hostName} needsList />}
       start={(
         <StartBar status={status} ready={room.isHost && canStart}>

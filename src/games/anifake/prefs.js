@@ -25,4 +25,7 @@ export const DEFAULT_PREFS = {
   // reason it was added.
   rounds: DEFAULT_MATCH_ROUNDS,
   clueSeconds: DEFAULT_CLUE_SECONDS,
+  // The shows the table left out (ShowPicker, shared/utils/showFilter.js);
+  // empty is every show.
+  showsOff: [],
 };

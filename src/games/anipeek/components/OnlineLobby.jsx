@@ -25,8 +25,8 @@ export default function OnlineLobby({ room, pack }) {
   useRepublishProfile(room, me);
 
   const available = useMemo(
-    () => portraitPool(active, { sharedOnly: settings.sharedOnly }).length,
-    [active, settings.sharedOnly],
+    () => portraitPool(active, { sharedOnly: settings.sharedOnly, showsOff: settings.showsOff }).length,
+    [active, settings.sharedOnly, settings.showsOff],
   );
   const gate = setupStatus({ count: active.length, available, settings, packStatus: pack.status, online: true });
   const status = room.isHost ? gate.status : `Waiting for ${room.hostName || 'the host'} to start.`;
@@ -60,6 +60,7 @@ export default function OnlineLobby({ room, pack }) {
       right={room.isHost ? (
         <AniPeekSettings
           values={settings}
+          players={active}
           host
           onChange={(key, value) => setSettings((s) => ({ ...s, [key]: value }))}
           onReset={() => { setSettings({ ...DEFAULT_PREFS }); resetPrefs(); }}

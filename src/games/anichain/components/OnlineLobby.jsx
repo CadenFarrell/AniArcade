@@ -40,7 +40,7 @@ export default function OnlineLobby({ room, pack }) {
   const teams = splitTeams(active.map((p) => p.id), room.lobby.teams);
   // Unmemoized: a few thousand characters folded once a render, and the
   // compiler cannot keep a memo over `active` (it comes off the room object).
-  const poolSize = chainPool(active, settings.pool).length;
+  const poolSize = chainPool(active, settings.pool, settings.showsOff).length;
   const gate = setupStatus({ count: active.length, teams, settings, poolSize, packStatus: pack.status, online: true });
   const status = room.isHost ? gate.status : `Waiting for ${room.hostName || 'the host'} to start.`;
 
@@ -76,6 +76,7 @@ export default function OnlineLobby({ room, pack }) {
       right={room.isHost ? (
         <AniChainSettings
           values={settings}
+          players={active}
           host
           onChange={(key, value) => setSettings((s) => ({ ...s, [key]: value }))}
           onReset={() => { setSettings({ ...DEFAULT_PREFS }); resetPrefs(); }}

@@ -1,5 +1,6 @@
 import MoreSettings from '../../../shared/components/MoreSettings';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
+import ShowPicker from '../../../shared/components/ShowPicker';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
 import { Card, Field, Select } from '../../../shared/ui';
 import { CLOCK_OPTIONS, DEFAULT_PREFS, POOL_OPTIONS, ROLE_DECK_OPTIONS, ROUNDS_OPTIONS } from '../prefs';
@@ -21,7 +22,7 @@ const BUILT_IN_COUNT = ROLE_DECK.length;
  * `ownRoles` is how many roles this device has written (RoleEditor, under
  * this card), which the Roles note counts so the choice says what it deals.
  */
-export default function AniDraftSettings({ values, onChange, onReset, host = false, online = false, ownRoles = 0 }) {
+export default function AniDraftSettings({ values, onChange, onReset, players = [], host = false, online = false, ownRoles = 0 }) {
   // The footer compares against what this screen can reach: locally the clock
   // is not on the card, so a saved online clock must not read as "changed".
   const shown = online ? values : { ...values, pickClock: DEFAULT_PREFS.pickClock };
@@ -63,6 +64,8 @@ export default function AniDraftSettings({ values, onChange, onReset, host = fal
           </SettingHelp>
         </>
       )}
+
+      <ShowPicker players={players} showsOff={values.showsOff} onChange={(v) => onChange('showsOff', v)} />
 
       {host && (
         <p className="mt-4 text-sm text-fg-subtle">You&apos;re the host — your settings apply to everyone.</p>

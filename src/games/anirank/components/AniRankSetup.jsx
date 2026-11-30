@@ -32,6 +32,7 @@ export default function AniRankSetup({ onStart, error, onBack }) {
   const { prompts, savePrompt, deletePrompt } = useCustomPrompts();
   const { prefs, savePrefs, resetPrefs } = useGamePrefs('anirank', DEFAULT_PREFS);
   const [sharedOnly, setSharedOnly] = useState(prefs.sharedOnly);
+  const [showsOff, setShowsOff] = useState(prefs.showsOff);
   // An axis SPEC, not an id — a string for a built-in, the stored prompt object
   // for one the player wrote. See getAxis.
   const savedAxis = resolveSavedAxis(prefs.axisId, prompts);
@@ -74,6 +75,7 @@ export default function AniRankSetup({ onStart, error, onBack }) {
 
   const applyDefaults = () => {
     setSharedOnly(DEFAULT_PREFS.sharedOnly);
+    setShowsOff(DEFAULT_PREFS.showsOff);
     setScoring(DEFAULT_PREFS.scoring);
     setRounds(DEFAULT_PREFS.rounds);
     setPace(DEFAULT_PREFS.pace);
@@ -94,6 +96,7 @@ export default function AniRankSetup({ onStart, error, onBack }) {
   // state stays here, because an axis change resets `blind`.
   const changeSetting = (key, value) => {
     if (key === 'sharedOnly') setSharedOnly(value);
+    else if (key === 'showsOff') setShowsOff(value);
     else if (key === 'blind') setBlind(value);
     else if (key === 'scoring') setScoring(value);
     else if (key === 'rounds') setRounds(value);
@@ -105,7 +108,7 @@ export default function AniRankSetup({ onStart, error, onBack }) {
   const tiering = format !== 'round';
   // The id, not the spec — persisting a custom prompt's object would freeze a
   // copy of something the player can still edit or delete. See resolveSavedAxis.
-  const remembered = { sharedOnly, scoring, blind, format, rounds, pace, axisId: axisIdOf(axis) };
+  const remembered = { sharedOnly, showsOff, scoring, blind, format, rounds, pace, axisId: axisIdOf(axis) };
 
   // Counted for every axis, not just the selected one, so the picker can show
   // which modes this table can actually play before anyone commits to one.
@@ -114,14 +117,16 @@ export default function AniRankSetup({ onStart, error, onBack }) {
   // characters — two pool counts cover every prompt a player has written, where
   // counting them one by one would be a fresh pass over every list per prompt.
   const counts = useMemo(() => {
-    const pools = opinionPoolCounts(players, { sharedOnly });
+    // A tier list ignores the show pick (prefs.js), so its counts do too.
+    const off = tiering ? [] : showsOff;
+    const pools = opinionPoolCounts(players, { sharedOnly, showsOff: off });
     return {
       ...Object.fromEntries(
-        AXES.map((a) => [a.id, eligibleItems(players, { axis: a, sharedOnly }).length])
+        AXES.map((a) => [a.id, eligibleItems(players, { axis: a, sharedOnly, showsOff: off }).length])
       ),
       ...Object.fromEntries(prompts.map((p) => [p.id, pools[p.items]])),
     };
-  }, [players, sharedOnly, prompts]);
+  }, [players, sharedOnly, showsOff, tiering, prompts]);
 
   const eligible = counts[resolved.id] ?? 0;
   // A board needs ten cards; a tier list needs two, because it is not a round —
@@ -222,7 +227,8 @@ export default function AniRankSetup({ onStart, error, onBack }) {
             />
 
             <AniRankSettings
-              values={{ sharedOnly, blind, scoring, rounds, pace }}
+              values={{ sharedOnly, showsOff, blind, scoring, rounds, pace }}
+              players={players}
               local
               playerCount={players.length}
               onChange={changeSetting}
@@ -240,7 +246,7 @@ export default function AniRankSetup({ onStart, error, onBack }) {
               size="lg"
               onClick={() => {
                 savePrefs(remembered);
-                onStart({ players, sharedOnly, axis, scoring, blind, format, rounds, pace });
+                onStart({ players, sharedOnly, showsOff, axis, scoring, blind, format, rounds, pace });
               }}
               disabled={!canStart}
             >

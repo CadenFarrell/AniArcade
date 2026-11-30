@@ -1,3 +1,4 @@
+import { cleanShowsOff } from '../../shared/utils/showFilter';
 // Every option AniChain remembers between sessions, at its literal default — and
 // the schema useGamePrefs validates a saved blob against. Setup and the lobby
 // offer the same set through one AniChainSettings card.
@@ -28,6 +29,9 @@ export const DEFAULT_PREFS = {
   pool: 'main',
   wordClock: 0,
   words: 'spoken',
+  // The shows the table left out (ShowPicker, shared/utils/showFilter.js);
+  // empty is every show. Copied onto the game, since a giver's phone deals.
+  showsOff: [],
 };
 
 export const SHAPE_OPTIONS = [
@@ -61,5 +65,6 @@ export function cleanPrefs(prefs) {
     pool: pick(prefs?.pool, POOL_OPTIONS.map((o) => o.value), DEFAULT_PREFS.pool),
     wordClock: pick(prefs?.wordClock, WORD_CLOCK_OPTIONS.map((o) => o.value), DEFAULT_PREFS.wordClock),
     words: pick(prefs?.words, WORDS_OPTIONS.map((o) => o.value), DEFAULT_PREFS.words),
+    showsOff: cleanShowsOff(prefs?.showsOff),
   };
 }

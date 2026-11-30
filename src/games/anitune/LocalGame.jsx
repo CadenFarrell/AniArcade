@@ -127,6 +127,7 @@ export default function LocalGame({ onExit, onBack }) {
         samplePoint: settings.samplePoint,
         maxPerAnime: settings.maxPerAnime,
         roundSize: settings.roundSize,
+        showsOff: settings.showsOff,
         onProgress: setProgress,
       });
 

@@ -65,6 +65,7 @@ export default function NameSetup({ pack, onStart, onBack, error }) {
         right={(
           <AniNameSettings
             values={settings}
+            players={players}
             playerCount={players.length}
             onChange={(key, value) => setSettings((s) => ({ ...s, [key]: value }))}
             onReset={() => { setSettings({ ...DEFAULT_PREFS }); resetPrefs(); }}

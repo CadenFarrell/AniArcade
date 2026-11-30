@@ -1,0 +1,97 @@
+// @vitest-environment jsdom
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { useState } from 'react';
+import { cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+
+vi.mock('../services/firebase', () => ({ firebaseEnabled: false }));
+
+const { default: ShowPicker } = await import('./ShowPicker');
+
+const show = (title) => ({ id: title, title, characters: [] });
+const players = [
+  { id: 'mia', name: 'Mia', animeList: [show('Frieren'), show('Gundam Wing'), show('Gundam SEED')] },
+  { id: 'leo', name: 'Leo', animeList: [show('Frieren'), show('Bocchi the Rock!')] },
+];
+
+// The card's side of it: one settings value, replaced on every change.
+function Harness({ initial = [], onPick = () => {} }) {
+  const [off, setOff] = useState(initial);
+  return (
+    <ShowPicker
+      players={players}
+      showsOff={off}
+      onChange={(v) => { setOff(v); onPick(v); }}
+    />
+  );
+}
+
+afterEach(cleanup);
+
+const dialog = () => screen.getByRole('dialog');
+const box = (title) => within(dialog()).getByRole('checkbox', { name: new RegExp(title) });
+
+describe('ShowPicker', () => {
+  it('starts with every show on, and says so', () => {
+    render(<Harness />);
+    expect(screen.getByText('All 4 shows on this table\'s lists.')).toBeTruthy();
+  });
+
+  it('unticks a show into the pick, and ticks it back out', async () => {
+    const user = userEvent.setup();
+    const onPick = vi.fn();
+    render(<Harness onPick={onPick} />);
+    await user.click(screen.getByRole('button', { name: 'Choose shows' }));
+    expect(box('Frieren').checked).toBe(true);
+
+    await user.click(box('Frieren'));
+    expect(onPick).toHaveBeenLastCalledWith(['frieren']);
+    expect(box('Frieren').checked).toBe(false);
+    expect(within(dialog()).getByText('3 of 4 on')).toBeTruthy();
+
+    await user.click(box('Frieren'));
+    expect(onPick).toHaveBeenLastCalledWith([]);
+  });
+
+  it('applies Clear and Select all to the filtered rows only', async () => {
+    const user = userEvent.setup();
+    const onPick = vi.fn();
+    render(<Harness onPick={onPick} />);
+    await user.click(screen.getByRole('button', { name: 'Choose shows' }));
+
+    await user.type(within(dialog()).getByRole('textbox', { name: 'Filter shows' }), 'gundam');
+    await user.click(within(dialog()).getByRole('button', { name: 'Clear' }));
+    expect(new Set(onPick.mock.lastCall[0])).toEqual(new Set(['gundam wing', 'gundam seed']));
+
+    await user.clear(within(dialog()).getByRole('textbox', { name: 'Filter shows' }));
+    expect(box('Frieren').checked).toBe(true);
+    expect(box('Gundam Wing').checked).toBe(false);
+
+    await user.type(within(dialog()).getByRole('textbox', { name: 'Filter shows' }), 'wing');
+    await user.click(within(dialog()).getByRole('button', { name: 'Select all' }));
+    expect(onPick.mock.lastCall[0]).toEqual(['gundam seed']);
+  });
+
+  it('filters by a player as well as a title', async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    await user.click(screen.getByRole('button', { name: 'Choose shows' }));
+    await user.type(within(dialog()).getByRole('textbox', { name: 'Filter shows' }), 'leo');
+    expect(within(dialog()).getAllByRole('checkbox').map((c) => c.closest('label').textContent))
+      .toEqual([expect.stringContaining('Bocchi'), expect.stringContaining('Frieren')]);
+  });
+
+  it('keeps a remembered pick for a show nobody here has', async () => {
+    const user = userEvent.setup();
+    const onPick = vi.fn();
+    render(<Harness initial={['a show from last week']} onPick={onPick} />);
+    await user.click(screen.getByRole('button', { name: 'Choose shows' }));
+    await user.click(box('Frieren'));
+    expect(onPick.mock.lastCall[0]).toEqual(['a show from last week', 'frieren']);
+  });
+
+  it('cannot open with no lists seated', () => {
+    render(<ShowPicker players={[]} showsOff={[]} onChange={() => {}} />);
+    expect(screen.getByRole('button', { name: 'Choose shows' }).disabled).toBe(true);
+  });
+});

@@ -4,6 +4,7 @@
 import { franchiseTitleKey } from '../../../shared/utils/franchise';
 import { distinctiveWords } from './titleMatch';
 import { normalizeTitle } from '../../../shared/utils/ranking';
+import { withoutShows } from '../../../shared/utils/showFilter';
 import { shuffle } from '../../../shared/utils/random';
 import { filterByPopularity, DEFAULT_POPULARITY_ID } from './popularity';
 
@@ -72,17 +73,22 @@ export function yearRangeIsOpen(from, to) {
  * `owners` was always computed here and thrown away at the return. It is the
  * reveal's "whose list did this come from" line — AMQ calls it rig — and it is
  * the cheapest social hook in the game, so it now comes out with the anime.
+ *
+ * `showsOff` is the table's pick of shows to leave out (shared/utils/
+ * showFilter.js), taken off each list first — the players stay, so "shared"
+ * still means every one of them.
  */
 export function eligibleEntries(players, {
   sharedSongsOnly = true,
   popularity = DEFAULT_POPULARITY_ID,
   yearFrom = YEAR_MIN,
   yearTo = YEAR_MAX,
+  showsOff = [],
 } = {}) {
   if (!players?.length) return [];
 
   const byTitle = new Map();
-  for (const player of players) {
+  for (const player of withoutShows(players, showsOff)) {
     for (const anime of player.animeList || []) {
       const key = normalizeTitle(anime.title);
       if (!key) continue;

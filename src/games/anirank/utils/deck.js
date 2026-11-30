@@ -14,6 +14,7 @@
 import { characterNameKey, normalizeCharacter } from '../../../shared/utils/character';
 import { franchiseTitleKey } from '../../../shared/utils/franchise';
 import { shuffle } from '../../../shared/utils/random';
+import { withoutShows } from '../../../shared/utils/showFilter';
 import { BOARD_SIZE } from '../rules';
 import { getAxis } from '../axes';
 
@@ -93,14 +94,18 @@ function collapseCharacters(animeList, axis) {
  * sharedOnly keeps only entries every player has, matching AniTune rather than
  * AniGuess: everyone ranks the same ten cards at the same time, so a card only
  * one player has seen is a guaranteed blind guess for the rest.
+ *
+ * `showsOff` is the table's pick of shows to leave out (shared/utils/
+ * showFilter.js): taken off each list first, so a character from a show that
+ * is off goes with it, and the players stay, so "shared" still means all.
  */
-export function eligibleItems(players, { axis, sharedOnly = true } = {}) {
+export function eligibleItems(players, { axis, sharedOnly = true, showsOff = [] } = {}) {
   if (!players?.length) return [];
   const resolved = getAxis(axis);
   const collapse = resolved.items === 'characters' ? collapseCharacters : collapseFranchises;
 
   const counts = new Map(); // key -> { entry, owners }
-  for (const player of players) {
+  for (const player of withoutShows(players, showsOff)) {
     for (const [key, entry] of collapse(player.animeList, resolved)) {
       if (!counts.has(key)) counts.set(key, { entry, owners: new Set() });
       const slot = counts.get(key);
@@ -133,10 +138,10 @@ const OPINION_CHARACTERS = { kind: 'opinion', items: 'characters' };
  * prompt a player has written shares one of these two numbers; counting them
  * individually would be a fresh pass over every player's whole list per prompt.
  */
-export function opinionPoolCounts(players, { sharedOnly = true } = {}) {
+export function opinionPoolCounts(players, { sharedOnly = true, showsOff = [] } = {}) {
   return {
-    shows: eligibleItems(players, { axis: OPINION_SHOWS, sharedOnly }).length,
-    characters: eligibleItems(players, { axis: OPINION_CHARACTERS, sharedOnly }).length,
+    shows: eligibleItems(players, { axis: OPINION_SHOWS, sharedOnly, showsOff }).length,
+    characters: eligibleItems(players, { axis: OPINION_CHARACTERS, sharedOnly, showsOff }).length,
   };
 }
 
@@ -150,9 +155,9 @@ export function opinionPoolCounts(players, { sharedOnly = true } = {}) {
  * the precedent for explaining it rather than disabling a button.
  */
 export function buildDeck(players, {
-  axis, size = BOARD_SIZE, sharedOnly = true, rng = Math.random,
+  axis, size = BOARD_SIZE, sharedOnly = true, showsOff = [], rng = Math.random,
 } = {}) {
-  const candidates = eligibleItems(players, { axis, sharedOnly });
+  const candidates = eligibleItems(players, { axis, sharedOnly, showsOff });
   if (candidates.length < size) {
     return { deck: [], candidates: candidates.length, enough: false };
   }

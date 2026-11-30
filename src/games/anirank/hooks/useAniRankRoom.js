@@ -150,6 +150,8 @@ export function useAniRankRoom() {
     const { deck, candidates, enough } = buildDeck(dealtIn, {
       axis,
       sharedOnly: settings.sharedOnly,
+      // RTDB drops an empty list, so a stored pick of none comes back absent.
+      showsOff: settings.showsOff ?? [],
     });
     if (!enough) {
       const noun = axis.items === 'characters' ? 'characters' : 'shows';

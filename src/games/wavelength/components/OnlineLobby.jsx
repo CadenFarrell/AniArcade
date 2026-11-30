@@ -34,9 +34,10 @@ export default function OnlineLobby({ room }) {
     clueMode: prefs.clueMode,
     cardPool: prefs.cardPool,
     sharedOnly: prefs.sharedOnly,
+    showsOff: prefs.showsOff,
   }));
   const change = (key, value) => setSettings((s) => ({ ...s, [key]: value }));
-  const { clueMode, cardPool, sharedOnly } = settings;
+  const { clueMode, cardPool, sharedOnly, showsOff } = settings;
 
   const applyDefaults = () => {
     setSettings({ ...DEFAULT_PREFS });
@@ -55,8 +56,8 @@ export default function OnlineLobby({ room }) {
   // Against the ACTIVE roster, not everyone who ever joined: a ghost left by a
   // closed tab would otherwise count toward a shared pool nobody can draw from.
   const eligible = useMemo(
-    () => (needsCards ? eligibleCards(active, { pool: cardPool, sharedOnly }).length : 0),
-    [needsCards, active, cardPool, sharedOnly],
+    () => (needsCards ? eligibleCards(active, { pool: cardPool, sharedOnly, showsOff }).length : 0),
+    [needsCards, active, cardPool, sharedOnly, showsOff],
   );
 
   const noun = poolNoun(cardPool);
@@ -120,6 +121,7 @@ export default function OnlineLobby({ room }) {
           <ClueModePicker value={clueMode} onChange={(m) => change('clueMode', m)} />
           <WavelengthSettings
             values={settings}
+            players={active}
             onChange={change}
             eligible={eligible}
             playerCount={active.length}

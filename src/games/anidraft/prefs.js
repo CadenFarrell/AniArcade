@@ -1,4 +1,5 @@
 import { ROLE_DECKS } from './roles';
+import { cleanShowsOff } from '../../shared/utils/showFilter';
 
 // Every option AniDraft remembers between sessions, at its literal default — and
 // the schema useGamePrefs validates a saved blob against. Setup and the lobby
@@ -18,6 +19,9 @@ export const DEFAULT_PREFS = {
   pool: 'main',
   pickClock: 0,
   roleDeck: 'both',
+  // The shows the table left out (ShowPicker, shared/utils/showFilter.js);
+  // empty is every show. Copied onto the game, since any phone deals "Next".
+  showsOff: [],
 };
 
 export const ROUNDS_OPTIONS = [1, 3, 5];
@@ -40,5 +44,6 @@ export function cleanPrefs(prefs) {
     pool: pick(prefs?.pool, POOL_OPTIONS.map((o) => o.value), DEFAULT_PREFS.pool),
     pickClock: pick(prefs?.pickClock, CLOCK_OPTIONS.map((o) => o.value), DEFAULT_PREFS.pickClock),
     roleDeck: pick(prefs?.roleDeck, ROLE_DECK_OPTIONS.map((o) => o.value), DEFAULT_PREFS.roleDeck),
+    showsOff: cleanShowsOff(prefs?.showsOff),
   };
 }

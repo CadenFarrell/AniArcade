@@ -4,6 +4,7 @@
 //
 // Pure, with an injectable rng, so a seed is a replay.
 import { characterOwners, hasPortrait } from '../../shared/utils/characterPool';
+import { withoutShows } from '../../shared/utils/showFilter';
 import { characterNameKey } from '../../shared/utils/character';
 import { fold, uniqueByWords, words } from '../../shared/utils/nameMatch';
 import { shuffle } from '../../shared/utils/random';
@@ -11,9 +12,11 @@ import { shuffle } from '../../shared/utils/random';
 /**
  * Every character the table could be offered, as characterPool's
  * `[{ entry, owners }]`: pictured ones only, because the reveal is the
- * portrait — "was that really her?" is answered by seeing her.
+ * portrait — "was that really her?" is answered by seeing her. `showsOff` is
+ * the table's pick of shows to leave out (shared/utils/showFilter.js).
  */
-export const sketchPool = (players) => characterOwners(players).filter((c) => hasPortrait(c.entry.imageUrl));
+export const sketchPool = (players, showsOff = []) => characterOwners(withoutShows(players, showsOff))
+  .filter((c) => hasPortrait(c.entry.imageUrl));
 
 /**
  * The drawer's `count` choices, as `[{ key, name, series, imageUrl }]`, or
@@ -28,9 +31,9 @@ export const sketchPool = (players) => characterOwners(players).filter((c) => ha
  *      gets a turn — they see the portrait before they draw).
  * Within a tier, characters this device dealt lately (`recent`) go last.
  */
-export function offerChoices(players, drawerId, { count = 3, used = [], sharedFirst = true, recent = null } = {}, rng = Math.random) {
+export function offerChoices(players, drawerId, { count = 3, used = [], sharedFirst = true, showsOff = [], recent = null } = {}, rng = Math.random) {
   const spent = new Set(used);
-  const left = sketchPool(players).filter((c) => !spent.has(c.entry.id));
+  const left = sketchPool(players, showsOff).filter((c) => !spent.has(c.entry.id));
   const mine = left.filter((c) => c.owners.has(drawerId));
   const known = (c) => c.owners.size > 1;
   const tiers = sharedFirst

@@ -25,7 +25,7 @@ export default function SketchSetup({ onStart, onBack }) {
   const { prefs, savePrefs, resetPrefs } = useGamePrefs(descriptor.id, DEFAULT_PREFS);
   const [settings, setSettings] = useState(() => cleanPrefs(prefs));
 
-  const poolSize = useMemo(() => sketchPool(players).length, [players]);
+  const poolSize = useMemo(() => sketchPool(players, settings.showsOff).length, [players, settings.showsOff]);
   const { status, ready, short } = setupStatus({ count: players.length, settings, poolSize });
 
   const handleImported = (merged) => {
@@ -61,6 +61,7 @@ export default function SketchSetup({ onStart, onBack }) {
         right={(
           <AniSketchSettings
             values={settings}
+            players={players}
             playerCount={players.length}
             onChange={(key, value) => setSettings((s) => ({ ...s, [key]: value }))}
             onReset={() => { setSettings({ ...DEFAULT_PREFS }); resetPrefs(); }}

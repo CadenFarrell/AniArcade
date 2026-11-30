@@ -150,8 +150,13 @@ export function answersFor(index, cat) {
  * on record and how many players hold a show behind it. Only categories rooted
  * in shows somebody here imported: "anime animated by Shaft" is a fair ask of a
  * table that watched one, and a stranger's studio is not.
+ *
+ * `off` is the set of pack keys the table switched off (dealGame resolves the
+ * pick): such a show roots no category of its own and lends no owners to a
+ * studio, year or genre. Its characters still ANSWER every category they fit —
+ * the index is untouched — because a player who names one still knows them.
  */
-export function categoriesFor(index) {
+export function categoriesFor(index, off = new Set()) {
   const out = new Map(); // `${kind}:${key}` → cat
   const add = (kind, key, label, owners) => {
     const id = `${kind}:${key}`;
@@ -160,7 +165,7 @@ export function categoriesFor(index) {
     out.set(id, cat);
   };
   for (const s of index.shows.values()) {
-    if (!s.owners.size) continue;
+    if (!s.owners.size || off.has(s.key)) continue;
     add('cast', s.key, s.title, s.owners);
     add('mains', s.key, s.title, s.owners);
     if (s.studioKey) add('studio', s.studioKey, s.studio, s.owners);

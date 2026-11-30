@@ -12,6 +12,7 @@ export function useDraftRound(players, settings) {
     ids: players.map((p) => p.id),
     rounds: settings.rounds,
     pool: settings.pool,
+    showsOff: settings.showsOff ?? [],
     pickClock: 0,
     roleDeck: settings.roleDeck,
     customRoles: settings.customRoles,

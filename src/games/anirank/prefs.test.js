@@ -15,7 +15,7 @@ describe('DEFAULT_PREFS', () => {
 
   it('covers every option the settings card can change', () => {
     expect(Object.keys(DEFAULT_PREFS).sort())
-      .toEqual(['axisId', 'blind', 'format', 'pace', 'rounds', 'scoring', 'sharedOnly']);
+      .toEqual(['axisId', 'blind', 'format', 'pace', 'rounds', 'scoring', 'sharedOnly', 'showsOff']);
   });
 
   // mergePrefs backfills a missing key on the next read, so this default reaches

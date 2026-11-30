@@ -1,4 +1,5 @@
 import SettingsFooter from '../../../shared/components/SettingsFooter';
+import ShowPicker from '../../../shared/components/ShowPicker';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
 import MatchLengthSetting from '../../../shared/components/MatchLengthSetting';
 import { Card, Checkbox, Field, Select } from '../../../shared/ui';
@@ -27,7 +28,7 @@ import { DEFAULT_MATCH_ROUNDS } from '../rules';
  * prefs, never the axis spec, for resolveSavedAxis' reason.
  */
 export default function AniRankSettings({
-  values, onChange, noun, tiering = false, remembered, onReset, hostNote = false,
+  values, onChange, noun, tiering = false, remembered, onReset, hostNote = false, players = [],
   // One device only: whether a blind round passes per card or per board.
   local = false, playerCount = 1,
 }) {
@@ -85,6 +86,10 @@ export default function AniRankSettings({
             {SETTING_HELP.scoring.short}
           </SettingHelp>
         </>
+      )}
+
+      {!tiering && (
+        <ShowPicker players={players} showsOff={values.showsOff} onChange={(v) => onChange('showsOff', v)} />
       )}
 
       {hostNote && (

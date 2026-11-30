@@ -101,6 +101,7 @@ export function useDraftRoom() {
         ids: here.map((p) => p.id),
         rounds: settings.rounds,
         pool: settings.pool,
+        showsOff: settings.showsOff ?? [],
         pickClock: settings.pickClock,
         roleDeck: settings.roleDeck,
         customRoles: settings.customRoles,

@@ -31,9 +31,10 @@ export default function OnlineLobby({ room }) {
     allowRedeal: prefs.allowRedeal,
     rounds: prefs.rounds,
     clueSeconds: prefs.clueSeconds,
+    showsOff: prefs.showsOff,
   }));
   const change = (key, value) => setSettings((s) => ({ ...s, [key]: value }));
-  const { mode, sharedOnly, fame } = settings;
+  const { mode, sharedOnly, fame, showsOff } = settings;
 
   const applyDefaults = () => {
     const { talkMode: _LOCAL_ONLY, ...online } = DEFAULT_PREFS;
@@ -62,8 +63,8 @@ export default function OnlineLobby({ room }) {
   // The entries, not just the count — the fame warning asks the same array
   // whether it carries any popularity data. See AniFakeSetup, its twin.
   const poolEntries = useMemo(
-    () => eligibleCharacters(active, { sharedOnly }),
-    [active, sharedOnly]
+    () => eligibleCharacters(active, { sharedOnly, showsOff }),
+    [active, sharedOnly, showsOff]
   );
   const eligible = poolEntries.length;
   const { famous } = fameReport(poolEntries, fame);
@@ -122,6 +123,7 @@ export default function OnlineLobby({ room }) {
             values={settings}
             onChange={change}
             poolEntries={poolEntries}
+            players={active}
             local={false}
             onReset={applyDefaults}
           />

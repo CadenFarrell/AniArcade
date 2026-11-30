@@ -1,5 +1,6 @@
 import { normalizeTitle } from '../../../shared/utils/ranking';
 import { characterNameKey } from '../../../shared/utils/character';
+import { cleanShowsOff, showKey } from '../../../shared/utils/showFilter';
 
 // Pure helpers for building the pool of characters that can be assigned to a
 // player. Shared by the local pass-and-play CharacterAssignment and the online
@@ -8,11 +9,17 @@ import { characterNameKey } from '../../../shared/utils/character';
 // The assignee's own shows, optionally narrowed to those at least one OTHER
 // player also has (so the character is guessable by the table), with empty
 // shows removed.
-export function getAssignableAnimeList(guesser, allPlayers, sharedShowsOnly = true) {
+//
+// `showsOff` is the table's pick of shows to leave out (shared/utils/
+// showFilter.js). It rides in the session's settings, because online the
+// character is picked on every OTHER player's device, not the host's.
+export function getAssignableAnimeList(guesser, allPlayers, sharedShowsOnly = true, showsOff = []) {
+  const off = new Set(cleanShowsOff(showsOff));
+  const own = off.size ? guesser.animeList.filter((anime) => !off.has(showKey(anime.title))) : guesser.animeList;
   return (sharedShowsOnly && allPlayers?.length
-    ? guesser.animeList.filter((anime) =>
+    ? own.filter((anime) =>
         allPlayers.some((p) => p.id !== guesser.id && p.animeList.some((a) => normalizeTitle(a.title) === normalizeTitle(anime.title))))
-    : guesser.animeList
+    : own
   ).filter((a) => a.characters.length > 0);
 }
 

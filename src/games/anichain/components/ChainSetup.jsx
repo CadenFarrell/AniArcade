@@ -33,7 +33,10 @@ export default function ChainSetup({ pack, onStart, onBack, error }) {
   const ids = players.map((p) => p.id);
   const teamShape = isTeamShape(settings.shape);
   const teams = splitTeams(ids, chosenTeam);
-  const poolSize = useMemo(() => chainPool(players, settings.pool).length, [players, settings.pool]);
+  const poolSize = useMemo(
+    () => chainPool(players, settings.pool, settings.showsOff).length,
+    [players, settings.pool, settings.showsOff],
+  );
   const { status, ready } = setupStatus({ count: players.length, teams, settings, poolSize, packStatus: pack.status });
 
   const handleImported = (merged) => {
@@ -78,6 +81,7 @@ export default function ChainSetup({ pack, onStart, onBack, error }) {
         right={(
           <AniChainSettings
             values={settings}
+            players={players}
             local
             onChange={(key, value) => setSettings((s) => ({ ...s, [key]: value }))}
             onReset={() => { setSettings({ ...DEFAULT_PREFS }); resetPrefs(); }}

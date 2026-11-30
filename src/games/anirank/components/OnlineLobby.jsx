@@ -25,6 +25,7 @@ export default function OnlineLobby({ room }) {
   const { prompts, savePrompt, deletePrompt } = useCustomPrompts();
   const { prefs, savePrefs, resetPrefs } = useGamePrefs('anirank', DEFAULT_PREFS);
   const [sharedOnly, setSharedOnly] = useState(prefs.sharedOnly);
+  const [showsOff, setShowsOff] = useState(prefs.showsOff);
   // An axis SPEC — a string for a built-in, the stored prompt object for a
   // custom one. The object is the whole point online: a guest has never seen the
   // host's prompt text, so the definition has to ride into the room with it.
@@ -54,12 +55,13 @@ export default function OnlineLobby({ room }) {
   const comparing = format !== 'round';
   const savedTierFormat = prefs.format !== 'round' ? prefs.format : 'tiers';
 
-  const remembered = { sharedOnly, scoring, blind, format, rounds, axisId: axisIdOf(axis) };
+  const remembered = { sharedOnly, showsOff, scoring, blind, format, rounds, axisId: axisIdOf(axis) };
 
   // The settings card reports every change as (key, value); the axis-coupled
   // state stays here, because an axis change resets `blind`.
   const changeSetting = (key, value) => {
     if (key === 'sharedOnly') setSharedOnly(value);
+    else if (key === 'showsOff') setShowsOff(value);
     else if (key === 'blind') setBlind(value);
     else if (key === 'scoring') setScoring(value);
     else if (key === 'rounds') setRounds(value);
@@ -67,6 +69,7 @@ export default function OnlineLobby({ room }) {
 
   const applyDefaults = () => {
     setSharedOnly(DEFAULT_PREFS.sharedOnly);
+    setShowsOff(DEFAULT_PREFS.showsOff);
     setScoring(DEFAULT_PREFS.scoring);
     setRounds(DEFAULT_PREFS.rounds);
     setFormat(DEFAULT_PREFS.format);
@@ -98,14 +101,16 @@ export default function OnlineLobby({ room }) {
   // actually play — a fact axis reads 0 until someone re-imports their list.
   // Custom prompts share two pool counts; see the same memo in AniRankSetup.
   const counts = useMemo(() => {
-    const pools = opinionPoolCounts(active, { sharedOnly });
+    // Comparing tier lists ignores the show pick (prefs.js), so its counts do too.
+    const off = comparing ? [] : showsOff;
+    const pools = opinionPoolCounts(active, { sharedOnly, showsOff: off });
     return {
       ...Object.fromEntries(
-        AXES.map((a) => [a.id, eligibleItems(active, { axis: a, sharedOnly }).length])
+        AXES.map((a) => [a.id, eligibleItems(active, { axis: a, sharedOnly, showsOff: off }).length])
       ),
       ...Object.fromEntries(prompts.map((p) => [p.id, pools[p.items]])),
     };
-  }, [active, sharedOnly, prompts]);
+  }, [active, sharedOnly, showsOff, comparing, prompts]);
 
   const eligible = counts[resolved.id] ?? 0;
   const enough = eligible >= BOARD_SIZE;
@@ -207,7 +212,8 @@ export default function OnlineLobby({ room }) {
               {/* Never `tiering` here: this card renders only for a round, so it
                   always takes the round wording. */}
               <AniRankSettings
-                values={{ sharedOnly, blind, scoring, rounds }}
+                values={{ sharedOnly, showsOff, blind, scoring, rounds }}
+                players={active}
                 onChange={changeSetting}
                 noun={noun}
                 remembered={remembered}
@@ -226,7 +232,7 @@ export default function OnlineLobby({ room }) {
               size="lg"
               onClick={() => {
                 savePrefs(remembered);
-                const settings = { sharedOnly, axis, scoring, blind, format, rounds };
+                const settings = { sharedOnly, showsOff, axis, scoring, blind, format, rounds };
                 if (comparing) room.startCompare(settings);
                 else room.startGame(settings);
               }}

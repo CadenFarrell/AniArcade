@@ -198,6 +198,7 @@ export function useSketchRoom() {
           count: game.choices,
           used: rules.usedKeys(game),
           sharedFirst: game.sharedFirst,
+          showsOff: game.showsOff,
           recent: readRecentDeals('anisketch'),
         });
         if (!offer.length) return applyGame((g) => rules.endGame(g));

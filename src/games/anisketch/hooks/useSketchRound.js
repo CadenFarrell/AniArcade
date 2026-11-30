@@ -67,6 +67,7 @@ function dealOffer(players, game) {
     count: game.choices,
     used: rules.usedKeys(game),
     sharedFirst: game.sharedFirst,
+    showsOff: game.showsOff,
     recent: readRecentDeals('anisketch'),
   });
   rememberDealt('anisketch', choices.map((c) => c.key));

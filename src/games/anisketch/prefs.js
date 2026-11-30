@@ -22,6 +22,9 @@ export const DEFAULT_PREFS = {
   drawSeconds: 80,
   choices: 3,
   sharedFirst: true,
+  // The shows the table left out (ShowPicker, shared/utils/showFilter.js);
+  // empty is every show. Copied onto the game, since the drawer's phone deals.
+  showsOff: [],
 };
 
 export const DRAW_SECONDS = [60, 80, 100, 120];

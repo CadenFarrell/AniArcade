@@ -5,6 +5,7 @@ import {
 import { BOARD, TYPED } from '../rules';
 import { ROWS, TOPICS } from '../clues';
 import MoreSettings from '../../../shared/components/MoreSettings';
+import ShowPicker from '../../../shared/components/ShowPicker';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
 import {
   Banner,
@@ -171,6 +172,15 @@ export default function QuizSettings({
           </Select>
         </Field>
         <SettingHelp className="mb-4">{POOLS.find((p) => p.id === values.pool)?.blurb}</SettingHelp>
+
+        {!disabled && (
+          <ShowPicker
+            players={players}
+            showsOff={values.showsOff}
+            onChange={(v) => onChange('showsOff', v)}
+            className="mb-4"
+          />
+        )}
 
         {packStatus === 'loading' && <p className="text-sm text-fg-subtle">Loading the fact pack…</p>}
         {packStatus === 'failed' && (

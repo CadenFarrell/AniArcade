@@ -10,4 +10,7 @@ export const DEFAULT_PREFS = {
   // shared characters (utils/board.js), which is most of what the option is for.
   sharedOnly: false,
   traps: 2,
+  // The shows the table left out (ShowPicker, shared/utils/showFilter.js);
+  // empty is every show. Only the host's deal reads it.
+  showsOff: [],
 };

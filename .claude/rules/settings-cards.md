@@ -40,6 +40,14 @@ with a `!== false`-style default in `normalizeGame`. An option that only picks a
 keeps separate `useState`s, because an axis change resets `blind`. Anything derived from a pref
 worth testing goes in a `.js` module (`prefs.js`, `fame.js`) with a pure `.test.js`.
 
+**`showsOff` — "which shows are in play" — is in every list-dealing game's prefs** (all but
+AniTag), drawn by `shared/components/ShowPicker.jsx` and applied by `shared/utils/showFilter.js`
+(`withoutShows`). It is passed INTO each game's pool function as an option, never applied to
+the players at a call site, so faces and answer/decoy indexes keep reading whole lists. Where a
+non-host device deals (AniGuess, AniWave, AniFake's re-deal, AniChain, AniDraft, AniSketch) it
+rides the room's settings or the game node, read back through `cleanShowsOff` (RTDB drops `[]`).
+`showFilter.games.test.js` fails a game whose pool ignores it.
+
 ## Setting notes, folds and the detail toggle
 
 **A note has two tiers and `SettingHelp.jsx` is the only place either is styled:** the first

@@ -36,6 +36,9 @@ export const DEFAULT_PREFS = {
   clueMode: 'text',
   cardPool: 'characters',
   sharedOnly: true,
+  // The shows the table left out of the card pool (ShowPicker, shared/utils/
+  // showFilter.js); empty is every show. Card modes only.
+  showsOff: [],
 };
 
 

@@ -7,12 +7,12 @@ import Handoff from '../../../shared/components/Handoff';
 const NO_SHARED_HELP = "Go back and either add a matching anime title to each player's list, "
   + 'or turn off "Shared shows only" in Setup.';
 
-export default function CharacterAssignment({ guesser, allPlayers, sharedShowsOnly = true, twoStepRandom = false, onCharacterAssigned, assignmentNumber, totalPlayers, earlier = [] }) {
+export default function CharacterAssignment({ guesser, allPlayers, sharedShowsOnly = true, showsOff = [], twoStepRandom = false, onCharacterAssigned, assignmentNumber, totalPlayers, earlier = [] }) {
   const [step, setStep] = useState('lookaway');
   const [selectedCharacter, setSelectedCharacter] = useState(null);
   const [browseMode, setBrowseMode] = useState(false);
 
-  const filteredAnimeList = getAssignableAnimeList(guesser, allPlayers, sharedShowsOnly);
+  const filteredAnimeList = getAssignableAnimeList(guesser, allPlayers, sharedShowsOnly, showsOff);
 
   const pickRandom = () => {
     const character = pickRandomCharacter(filteredAnimeList, twoStepRandom, earlier);

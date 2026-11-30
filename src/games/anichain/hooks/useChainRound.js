@@ -46,7 +46,7 @@ export function useChainRound(players, settings, teams, pack) {
       if (card && card.turn === rules.turnNo(game)) skipped = [...skipped, card.character];
       else skipped = [];
       const character = drawCharacter(players, {
-        givers: game.givers, guessers: drawGuessers(game), used, pool: settings.pool,
+        givers: game.givers, guessers: drawGuessers(game), used, pool: settings.pool, showsOff: settings.showsOff,
       });
       if (!character) {
         // The lists are spent: end the game rather than deal a blank.

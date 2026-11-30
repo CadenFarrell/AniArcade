@@ -38,6 +38,7 @@
 import { award, clearBest, clearLeader, sumBy, tally, times } from '../../shared/utils/awards';
 import { TEAMS, teamOf } from '../../shared/utils/teams';
 import { MAX_WORD } from './chainWords';
+import { cleanShowsOff } from '../../shared/utils/showFilter';
 
 export const SHAPES = ['pair', 'rivals', 'teams'];
 // A pair and at least one guesser; a giver and a guesser a team; a pair and a
@@ -218,7 +219,7 @@ function turnStart(game, round, turn, activeIds) {
  * splitTeams) and ignored for a pair game; `cap` the word cap, `rounds` the
  * rounds — two turns each in the `teams` shape.
  */
-export function startGame({ ids, shape = 'pair', cap = 10, rounds = 6, teams = null, pool = 'main' }) {
+export function startGame({ ids, shape = 'pair', cap = 10, rounds = 6, teams = null, pool = 'main', showsOff = [] }) {
   const game = {
     shape: SHAPES.includes(shape) ? shape : 'pair',
     cap,
@@ -226,6 +227,9 @@ export function startGame({ ids, shape = 'pair', cap = 10, rounds = 6, teams = n
     // Read only by the dealing device's draw (deal.js) — on the game because
     // online that device is a giver's, not the host's that holds the settings.
     pool: pool === 'all' ? 'all' : 'main',
+    // The table's show pick, for the same reason as `pool`: the dealing
+    // device is a giver's. RTDB drops it when empty; normalizeGame restores [].
+    showsOff: cleanShowsOff(showsOff),
     order: [...ids],
     teams: isTeamShape(shape) ? { red: [...(teams?.red ?? [])], blue: [...(teams?.blue ?? [])] } : null,
     scores: Object.fromEntries(ids.map((id) => [id, 0])),
@@ -544,6 +548,7 @@ export function normalizeGame(raw) {
     cap: numberOr(raw.cap, 10),
     rounds: numberOr(raw.rounds, 0),
     pool: raw.pool === 'all' ? 'all' : 'main',
+    showsOff: cleanShowsOff(raw.showsOff),
     order: listOf(raw.order),
     teams: isTeamShape(shape) ? { red: listOf(raw.teams?.red), blue: listOf(raw.teams?.blue) } : null,
     scores,

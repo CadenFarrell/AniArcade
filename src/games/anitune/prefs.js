@@ -50,6 +50,9 @@ export const DEFAULT_PREFS = {
   yearTo: YEAR_MAX,
   // Caps how many of one show's themes a round may draw (see pickRound).
   maxPerAnime: 2,
+  // The shows the table left out (ShowPicker, shared/utils/showFilter.js);
+  // empty is every show. Only the host's deal reads it.
+  showsOff: [],
 
   // --- one device ---
   // Race on one device: 'buzz' is a pad per player on the screen (and number

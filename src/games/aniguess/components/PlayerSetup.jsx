@@ -3,6 +3,7 @@ import { useProfileStore } from '../../../shared/context/profileContext';
 import { useWins } from '../../../shared/hooks/useWins';
 import { useGamePrefs } from '../../../shared/hooks/useGamePrefs';
 import { normalizeTitle } from '../../../shared/utils/ranking';
+import { withoutShows } from '../../../shared/utils/showFilter';
 import { AddPlayerSlot, PlayerSlot, PlayerSlots, SlotAction } from '../../../shared/components/PlayerSlots';
 import PortraitPicker from '../../../shared/components/PortraitPicker';
 import ProfilePicker from '../../../shared/components/ProfilePicker';
@@ -111,11 +112,13 @@ export default function PlayerSetup({ onStartGame, onGoToList, players, onPlayer
     }
   };
 
-  const allHaveChars = players.every(
+  // Counted over the lists the show pick leaves, which is what can be dealt.
+  const dealable = withoutShows(players, settings.showsOff);
+  const allHaveChars = dealable.every(
     (p) => p.animeList.reduce((s, a) => s + a.characters.length, 0) > 0
   );
-  const hasSharedAnime = players.length < 2 || players.some((p, i) =>
-    players.some((other, j) => i !== j &&
+  const hasSharedAnime = dealable.length < 2 || dealable.some((p, i) =>
+    dealable.some((other, j) => i !== j &&
       p.animeList.some(a => other.animeList.some(o => normalizeTitle(o.title) === normalizeTitle(a.title))))
   );
   const canStart = players.length >= MIN_PLAYERS && allHaveChars && (!sharedShowsOnly || hasSharedAnime);
@@ -182,7 +185,7 @@ export default function PlayerSetup({ onStartGame, onGoToList, players, onPlayer
             )}
           </>
         )}
-        right={<AniGuessSettings values={settings} onChange={change} local onReset={applyDefaults} />}
+        right={<AniGuessSettings values={settings} players={players} onChange={change} local onReset={applyDefaults} />}
         start={(
           <StartBar status={status} ready={canStart}>
             <Button

@@ -1,4 +1,5 @@
 import MoreSettings from '../../../shared/components/MoreSettings';
+import ShowPicker from '../../../shared/components/ShowPicker';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
 import { Banner, Card, Checkbox, Field, NumberInput, Select } from '../../../shared/ui';
@@ -29,7 +30,7 @@ import MatchLengthSetting from '../../../shared/components/MatchLengthSetting';
  * The mode picker is deliberately NOT in here — it sits above the card on both
  * screens, as its own decision.
  */
-export default function AniFakeSettings({ values, onChange, poolEntries, local, onReset }) {
+export default function AniFakeSettings({ values, onChange, poolEntries, local, onReset, players = [] }) {
   const { laps, sharedOnly, fame, allowRedeal, talkMode, rounds, clueSeconds } = values;
   const { blind, tooTight, famous } = fameReport(poolEntries, fame);
   const fameLabel = getFame(fame).label;
@@ -84,6 +85,8 @@ export default function AniFakeSettings({ values, onChange, poolEntries, local, 
       <SettingHelp indent className={local ? 'mb-5' : ''} more={SETTING_HELP.allowRedeal.more}>
         {SETTING_HELP.allowRedeal.short}
       </SettingHelp>
+
+      <ShowPicker players={players} showsOff={values.showsOff} onChange={(v) => onChange('showsOff', v)} />
 
       {local ? (
         <>

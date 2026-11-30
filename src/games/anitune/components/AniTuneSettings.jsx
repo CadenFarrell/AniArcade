@@ -10,6 +10,7 @@ import {
   MIN_POPULARITY_POOL,
 } from '../utils/popularity';
 import MoreSettings from '../../../shared/components/MoreSettings';
+import ShowPicker from '../../../shared/components/ShowPicker';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
 import {
   Banner,
@@ -38,15 +39,17 @@ import {
 // The pool as each dial sees it, so a warning can say what that dial cost rather
 // than reporting a number the player cannot attribute to anything.
 function poolStages(players, values) {
-  const base = eligibleEntries(players, { sharedSongsOnly: values.sharedSongsOnly })
+  const base = eligibleEntries(players, { sharedSongsOnly: values.sharedSongsOnly, showsOff: values.showsOff })
     .map((e) => e.anime);
   const afterYear = eligibleEntries(players, {
     sharedSongsOnly: values.sharedSongsOnly,
+    showsOff: values.showsOff,
     yearFrom: values.yearFrom,
     yearTo: values.yearTo,
   }).map((e) => e.anime);
   const final = eligibleEntries(players, {
     sharedSongsOnly: values.sharedSongsOnly,
+    showsOff: values.showsOff,
     yearFrom: values.yearFrom,
     yearTo: values.yearTo,
     popularity: values.popularity,
@@ -279,9 +282,13 @@ export default function AniTuneSettings({ players, values, onChange, disabled = 
           onChange={(e) => onChange('sharedSongsOnly', e.target.checked)}
           className="mb-2"
         />
-        <SettingHelp indent>
+        <SettingHelp indent className="mb-5">
           Only use shows every player has on their list, so nobody is guessing blind.
         </SettingHelp>
+
+        {!disabled && (
+          <ShowPicker players={players} showsOff={values.showsOff} onChange={(v) => onChange('showsOff', v)} />
+        )}
 
         {/* What the songs are drawn from, beyond whose lists: kinds, fame,
             years, and how many per show. */}

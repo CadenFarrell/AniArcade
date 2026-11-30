@@ -1,4 +1,5 @@
 import MoreSettings from '../../../shared/components/MoreSettings';
+import ShowPicker from '../../../shared/components/ShowPicker';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
 import { Card, CardRow, Checkbox, NumberInput, PlaceMark } from '../../../shared/ui';
@@ -26,7 +27,7 @@ import MatchLengthSetting from '../../../shared/components/MatchLengthSetting';
  * AniTagSettings' reason: the lobby's `settings` object is literally what leaves
  * the host's device, and a setter per prop is the drift put back one level down.
  */
-export default function AniGuessSettings({ values, onChange, local, onReset }) {
+export default function AniGuessSettings({ values, onChange, local, onReset, players = [] }) {
   const { rounds, sharedShowsOnly, twoStepRandom, timerEnabled, timerSeconds, talkMode, pointsPerPosition } = values;
 
   // NumberInput hands over an already-parsed, already-clamped number, so this
@@ -149,6 +150,13 @@ export default function AniGuessSettings({ values, onChange, local, onReset }) {
           </CardRow>
         ))}
       </MoreSettings>
+
+      <ShowPicker
+        players={players}
+        showsOff={values.showsOff}
+        onChange={(v) => onChange('showsOff', v)}
+        className="mt-5"
+      />
 
       {!local && (
         <p className="mt-4 text-sm text-fg-subtle">

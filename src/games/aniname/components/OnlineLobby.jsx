@@ -55,6 +55,7 @@ export default function OnlineLobby({ room, pack }) {
       right={room.isHost ? (
         <AniNameSettings
           values={settings}
+          players={active}
           playerCount={active.length}
           host
           onChange={(key, value) => setSettings((s) => ({ ...s, [key]: value }))}

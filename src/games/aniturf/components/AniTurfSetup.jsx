@@ -33,7 +33,7 @@ export default function AniTurfSetup({ onStart, onBack, error, initial = null })
   const [showPicker, setShowPicker] = useState(false);
   const [importTarget, setImportTarget] = useState(null);
   const { prefs, savePrefs, resetPrefs } = useGamePrefs('aniturf', DEFAULT_PREFS);
-  const [settings, setSettings] = useState(() => ({ sharedOnly: prefs.sharedOnly, traps: prefs.traps }));
+  const [settings, setSettings] = useState(() => ({ sharedOnly: prefs.sharedOnly, traps: prefs.traps, showsOff: prefs.showsOff }));
   const change = (key, value) => setSettings((s) => ({ ...s, [key]: value }));
 
   const ids = players.map((p) => p.id);
@@ -42,8 +42,8 @@ export default function AniTurfSetup({ onStart, onBack, error, initial = null })
   const ready = teamsReady(teams);
 
   const available = useMemo(
-    () => boardPool(players, { sharedOnly: settings.sharedOnly }).length,
-    [players, settings.sharedOnly],
+    () => boardPool(players, { sharedOnly: settings.sharedOnly, showsOff: settings.showsOff }).length,
+    [players, settings.sharedOnly, settings.showsOff],
   );
   const enoughChars = available >= CELLS;
   const enoughPlayers = players.length >= MIN_PLAYERS;
@@ -100,6 +100,7 @@ export default function AniTurfSetup({ onStart, onBack, error, initial = null })
         right={(
           <AniTurfSettings
             values={settings}
+            players={players}
             onChange={change}
             onReset={() => { setSettings({ ...DEFAULT_PREFS }); resetPrefs(); }}
           />

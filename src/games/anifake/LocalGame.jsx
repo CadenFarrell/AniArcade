@@ -34,9 +34,9 @@ export default function LocalGame({ onExit, onBack }) {
     start(opts);
   };
 
-  const start = ({ players, sharedOnly, mode, laps, talkMode, fame, allowRedeal, rounds, clueSeconds }) => {
+  const start = ({ players, sharedOnly, mode, laps, talkMode, fame, allowRedeal, rounds, clueSeconds, showsOff = [] }) => {
     setError(null);
-    const pool = eligibleCharacters(players, { sharedOnly });
+    const pool = eligibleCharacters(players, { sharedOnly, showsOff });
     const needed = minPool(mode);
     if (pool.length < needed) {
       // The setup screen already gates on this, so reaching here means the
@@ -55,7 +55,7 @@ export default function LocalGame({ onExit, onBack }) {
       players,
       pool,
       sharedOnly,
-      settings: { mode, laps, wordLimit: 1, talkMode, fame, allowRedeal, rounds: rounds ?? 0, clueSeconds: clueSeconds ?? 0 },
+      settings: { mode, laps, wordLimit: 1, talkMode, fame, allowRedeal, rounds: rounds ?? 0, clueSeconds: clueSeconds ?? 0, showsOff },
     });
     setMatchRound((n) => n + 1);
     setFinished(null);
