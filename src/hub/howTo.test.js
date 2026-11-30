@@ -37,4 +37,14 @@ describe.each(games.map((g) => [g.id, g]))('%s rules sheet', (_id, game) => {
     const titles = HOW_TO.sections.map((s) => s.title);
     expect(new Set(titles).size).toBe(titles.length);
   });
+
+  // Every game that deals from the lists has a "Choose shows" picker in its
+  // settings card (settings-cards.md), and a sheet that never mentions it
+  // leaves the table wondering why a show they own never turns up. AniTag
+  // deals no list content, so it has no picker to describe.
+  it.skipIf(game.id === 'anitag')('mentions the show picker', async () => {
+    const { HOW_TO } = await game.howTo();
+    const lines = HOW_TO.sections.flatMap((s) => s.items);
+    expect(lines.some((l) => l.startsWith('Choose shows:'))).toBe(true);
+  });
 });

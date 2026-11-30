@@ -29,6 +29,7 @@ export const HOW_TO = {
     {
       title: 'Good to know',
       items: [
+        'Choose shows: untick a show and none of its characters is a portrait to win. Every show starts ticked, and the game remembers your picks.',
         'Nothing is secret. Bids are spoken, and tiles and hints are uncovered for the whole table.',
         'If a portrait won’t load, skip it before any tile comes off.',
       ],

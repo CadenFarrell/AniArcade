@@ -43,6 +43,7 @@ export const HOW_TO = {
     {
       title: 'Settings worth knowing',
       items: [
+        'Choose shows: untick a show and no clue is drawn from it. Every show starts ticked, and the game remembers your picks.',
         ...ANSWER_STYLES.map((s) => `${s.label}: ${s.blurb}`),
         'Pool: clues from shows everyone has watched, from anyone’s list, or from every show the arcade knows. The last needs no list at all.',
         `Categories: switch whole topics on or off. ${offByDefault} are harder credits trivia and start switched off. ${choiceOnly} need multiple choice.`,

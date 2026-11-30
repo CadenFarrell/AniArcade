@@ -42,5 +42,11 @@ export const HOW_TO = {
         'Pick a tier list format in the settings to rank your whole list into tiers instead. There is no score; online, you compare lists with each other.',
       ],
     },
+    {
+      title: 'Settings worth knowing',
+      items: [
+        'Choose shows: untick a show and nothing from it is in the deck (tier lists still use the whole list). Every show starts ticked, and the game remembers your picks.',
+      ],
+    },
   ],
 };

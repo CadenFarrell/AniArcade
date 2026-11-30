@@ -47,6 +47,7 @@ export const HOW_TO = {
     {
       title: 'Good to know',
       items: [
+        'Choose shows: untick a show and none of its characters goes on a dealt board (a board somebody built plays as built). Every show starts ticked, and the game remembers your picks.',
         'Every dealt round has exactly one answer, and every dealt board sorts exactly one way. Anything that could be read two ways is never dealt. A board somebody built is their word.',
         'The reveal shows each character’s show and what links them.',
         'Bigger lists make more varied rounds. Studio, tag and voice-actor rounds need the shows to be well known.',

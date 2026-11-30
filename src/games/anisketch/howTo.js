@@ -32,5 +32,11 @@ export const HOW_TO = {
         'Online, if the drawer leaves, the turn is void: only their phone knew who it was.',
       ],
     },
+    {
+      title: 'Settings worth knowing',
+      items: [
+        'Choose shows: untick a show and none of its characters is dealt to draw. Every show starts ticked, and the game remembers your picks.',
+      ],
+    },
   ],
 };

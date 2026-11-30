@@ -37,5 +37,11 @@ export const HOW_TO = {
         `Online, the host can give every pick a clock (${clocks} seconds). Run out, or leave, and your pick is made for you.`,
       ],
     },
+    {
+      title: 'Settings worth knowing',
+      items: [
+        'Choose shows: untick a show and none of its characters is in the draft. Every show starts ticked, and the game remembers your picks.',
+      ],
+    },
   ],
 };

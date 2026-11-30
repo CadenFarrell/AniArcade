@@ -40,5 +40,11 @@ export const HOW_TO = {
         'In the team games the team scores the value. Highest total wins.',
       ],
     },
+    {
+      title: 'Settings worth knowing',
+      items: [
+        'Choose shows: untick a show and none of its characters is an answer (naming one is still a guess). Every show starts ticked, and the game remembers your picks.',
+      ],
+    },
   ],
 };

@@ -35,6 +35,7 @@ export const HOW_TO = {
     {
       title: 'Settings worth knowing',
       items: [
+        'Choose shows: untick a show and none of its songs play. Every show starts ticked, and the game remembers your picks.',
         'Popularity and years narrow which shows the songs come from.',
         'Shared songs only: songs only from shows everyone has watched.',
         'Hints: while nobody has it, the theme number and year, then whose lists the show is on.',

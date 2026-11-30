@@ -35,5 +35,11 @@ export const HOW_TO = {
           + `${DEFAULT_PREFS.laps === 1 ? 'once' : `${DEFAULT_PREFS.laps} times`}, so everyone opens equally often. Highest total wins.`,
       ],
     },
+    {
+      title: 'Settings worth knowing',
+      items: [
+        'Choose shows: untick a show and no category is drawn from it. Every show starts ticked, and the game remembers your picks.',
+      ],
+    },
   ],
 };

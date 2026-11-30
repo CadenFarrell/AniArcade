@@ -32,5 +32,11 @@ export const HOW_TO = {
         'If your route gets cut, your clue-giver is shown a detour. A team left with no way across at all loses.',
       ],
     },
+    {
+      title: 'Settings worth knowing',
+      items: [
+        'Choose shows: untick a show and none of its characters is on the board. Every show starts ticked, and the game remembers your picks.',
+      ],
+    },
   ],
 };

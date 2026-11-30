@@ -30,5 +30,11 @@ export const HOW_TO = {
         'The psychic scores the average of everyone’s dials, so a clear clue pays them too.',
       ],
     },
+    {
+      title: 'Settings worth knowing',
+      items: [
+        'Choose shows: untick a show and none of its characters is a card (card clue modes only). Every show starts ticked, and the game remembers your picks.',
+      ],
+    },
   ],
 };

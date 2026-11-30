@@ -34,5 +34,11 @@ export const HOW_TO = {
         'Set the rounds to Endless to play until you choose to end the match.',
       ],
     },
+    {
+      title: 'Settings worth knowing',
+      items: [
+        'Choose shows: untick a show and none of its characters is dealt. Every show starts ticked, and the game remembers your picks.',
+      ],
+    },
   ],
 };
