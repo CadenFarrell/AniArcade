@@ -69,6 +69,10 @@ the one place in the arcade a character is NOT inked grey, because this is the m
 everybody has to memorise them. "Who is who?" (`WhoIsWhoPanel`, gated per player locally)
 lets the table check again later.
 
+"Pick manually" (`AnimeBrowser`, local and online) shows each show's poster beside its title,
+since the assignee is looking away. "Peek at my anime list" (`PeekPanel`) stays titles only ON
+PURPOSE: a poster usually shows the main cast, so it would show a lead their own face.
+
 **Talk mode (`talkMode`, local only):** questions are asked aloud, and the device only records
 what happened. `TalkTurn` puts all four outcomes on one screen (Yes / No / Got it / Wrong),
 one tap, no Back, since nothing is staged. The log has no text, so `utils/answerTrail.js`

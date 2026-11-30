@@ -6,6 +6,32 @@ import { Avatar, Button, GhostButton, Icon, Input } from '../../../shared/ui';
 // online assignment had near-identical copies of this — the only real
 // difference was the action button's label ("Pick" vs "Propose"), so the
 // search box below lands in both flows without either caller changing.
+
+// A show's poster beside its title, so a long list scans by picture. Safe HERE
+// because the assignee is looking away while the table browses their list; the
+// guesser's own "Peek at my anime list" (PeekPanel) stays titles only on
+// purpose — a poster usually shows the main cast, which would show a lead their
+// own face.
+//
+// Title first, art second (ClueCard's reasoning): only an AniList-hydrated
+// import writes a coverImageUrl, so seed and hand-made shows have none and get
+// no image at all rather than a grey box. A URL that fails (no signal, a dead
+// CDN link) hides itself the same way instead of painting a broken-image icon.
+// alt="" because the title beside it already names the show.
+function Poster({ src }) {
+  const [failed, setFailed] = useState(false);
+  if (!src || failed) return null;
+  return (
+    <img
+      src={src}
+      alt=""
+      loading="lazy"
+      onError={() => setFailed(true)}
+      className="h-14 w-10 flex-shrink-0 rounded object-cover"
+    />
+  );
+}
+
 export default function AnimeBrowser({
   animeList,
   guesserName,
@@ -64,21 +90,27 @@ export default function AnimeBrowser({
               the chevron and stops being a button rather than sitting there as
               a control that visibly does nothing. */}
           {searching ? (
-            <div className="w-full rounded-pop-sm border-2 border-line-strong bg-surface px-5 py-4 text-left text-lg text-fg-strong">
-              {anime.title}
-              <span className="ml-2 font-sans font-normal text-fg-subtle">
-                ({anime.characters.length})
+            <div className="flex w-full items-center gap-3 rounded-pop-sm border-2 border-line-strong bg-surface px-5 py-3 text-left text-lg text-fg-strong">
+              <Poster src={anime.coverImageUrl} />
+              <span className="min-w-0">
+                {anime.title}
+                <span className="ml-2 font-sans font-normal text-fg-subtle">
+                  ({anime.characters.length})
+                </span>
               </span>
             </div>
           ) : (
             <button
               onClick={() => setExpandedAnime(expandedAnime === anime.id ? null : anime.id)}
-              className="btn-pop focus-pop w-full border-line-strong bg-surface px-5 py-4 text-left text-lg text-fg-strong"
+              className="btn-pop focus-pop flex w-full items-center gap-3 border-line-strong bg-surface px-5 py-3 text-left text-lg text-fg-strong"
             >
-              <Icon name="chevron" className={`mr-1 transition-transform ${expandedAnime === anime.id ? 'rotate-90' : ''}`} />
-              {anime.title}
-              <span className="ml-2 font-sans font-normal text-fg-subtle">
-                ({anime.characters.length})
+              <Icon name="chevron" className={`flex-shrink-0 transition-transform ${expandedAnime === anime.id ? 'rotate-90' : ''}`} />
+              <Poster src={anime.coverImageUrl} />
+              <span className="min-w-0">
+                {anime.title}
+                <span className="ml-2 font-sans font-normal text-fg-subtle">
+                  ({anime.characters.length})
+                </span>
               </span>
             </button>
           )}
