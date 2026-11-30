@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { cleanShowsOff, countOn, showKey, tableShows, withoutShows } from './showFilter';
+import {
+  cleanShowsOff, countOn, showKey, showKeysOf, showsWithCharacters, tableShows, withoutShows,
+} from './showFilter';
 
 const char = (name) => ({ id: name, name, role: 'MAIN' });
 const show = (title, chars = [], extra = {}) => ({ id: title, title, characters: chars.map(char), ...extra });
@@ -58,5 +60,24 @@ describe('tableShows', () => {
     const rows = tableShows([mia, leo]);
     expect(countOn(rows, [])).toBe(3);
     expect(countOn(rows, [showKey('Frieren'), 'some show nobody here has'])).toBe(2);
+  });
+});
+
+describe('showKeysOf', () => {
+  it('folds seasons into one key and drops blanks', () => {
+    expect(showKeysOf(['Attack on Titan', 'Attack on Titan Season 2', '', null, 'Frieren']))
+      .toEqual([showKey('Attack on Titan'), showKey('Frieren')]);
+  });
+});
+
+describe('showsWithCharacters', () => {
+  it('names every show whose cast holds one of the characters', () => {
+    const both = { id: 'zoe', name: 'Zoe', animeList: [show('Bocchi the Rock!', ['Fern'])] };
+    expect(showsWithCharacters([mia, leo, both], ['fern']).sort())
+      .toEqual([showKey('Bocchi the Rock!'), showKey('Frieren')].sort());
+  });
+
+  it('is empty for no characters', () => {
+    expect(showsWithCharacters([mia, leo], [])).toEqual([]);
   });
 });

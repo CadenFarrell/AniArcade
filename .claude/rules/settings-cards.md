@@ -46,7 +46,13 @@ AniTag), drawn by `shared/components/ShowPicker.jsx` and applied by `shared/util
 the players at a call site, so faces and answer/decoy indexes keep reading whole lists. Where a
 non-host device deals (AniGuess, AniWave, AniFake's re-deal, AniChain, AniDraft, AniSketch) it
 rides the room's settings or the game node, read back through `cleanShowsOff` (RTDB drops `[]`).
-`showFilter.games.test.js` fails a game whose pool ignores it.
+`showFilter.games.test.js` fails a game whose pool ignores it. **A game's "shared" setting
+narrows the picker's list** (`onlyShows`, settled with Caden 2026-11-29): with it on, the card
+runs its own pool with `sharedOnly: true` and hands over that pool's show keys (`showKeysOf`
+for a show pool, `showsWithCharacters` for a character pool), so the list and its count hold
+only shows that can come up; null when it is off. Each card derives this from its own pool,
+never a shared rule, because "shared" means a different thing in each game. AniOut's "Shared
+characters first" is a lean, not a filter, so it passes nothing.
 
 ## Setting notes, folds and the detail toggle
 

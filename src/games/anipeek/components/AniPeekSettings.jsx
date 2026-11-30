@@ -2,6 +2,8 @@ import MoreSettings from '../../../shared/components/MoreSettings';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
 import ShowPicker from '../../../shared/components/ShowPicker';
+import { showsWithCharacters } from '../../../shared/utils/showFilter';
+import { portraitPool } from '../utils/pool';
 import { Card, Checkbox, Field, NumberInput, Select } from '../../../shared/ui';
 import { ANSWER_STYLES, DEFAULT_PREFS, ROUNDS_RANGE } from '../prefs';
 import { HINT_COST } from '../rules';
@@ -60,7 +62,14 @@ export default function AniPeekSettings({ values, onChange, onReset, players = [
           : 'Pictures only — the bid buys tiles and nothing else.'}
       </SettingHelp>
 
-      <ShowPicker players={players} showsOff={values.showsOff} onChange={(v) => onChange('showsOff', v)} />
+      <ShowPicker
+        players={players}
+        showsOff={values.showsOff}
+        onChange={(v) => onChange('showsOff', v)}
+        onlyShows={values.sharedOnly && players.length > 1
+          ? showsWithCharacters(players, portraitPool(players, { sharedOnly: true }).map((c) => c.entry.id))
+          : null}
+      />
 
       {host && (
         <p className="mt-4 text-sm text-fg-subtle">You&apos;re the host — your settings apply to everyone.</p>

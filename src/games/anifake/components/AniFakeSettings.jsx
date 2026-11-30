@@ -3,7 +3,8 @@ import ShowPicker from '../../../shared/components/ShowPicker';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
 import { Banner, Card, Checkbox, Field, NumberInput, Select } from '../../../shared/ui';
-import { fameReport, hasAnyFameData } from '../utils/pool';
+import { showsWithCharacters } from '../../../shared/utils/showFilter';
+import { eligibleCharacters, fameReport, hasAnyFameData } from '../utils/pool';
 import { FAME_LEVELS, getFame } from '../fame';
 import { SETTING_HELP } from '../help';
 import { DEFAULT_PREFS } from '../prefs';
@@ -86,7 +87,14 @@ export default function AniFakeSettings({ values, onChange, poolEntries, local, 
         {SETTING_HELP.allowRedeal.short}
       </SettingHelp>
 
-      <ShowPicker players={players} showsOff={values.showsOff} onChange={(v) => onChange('showsOff', v)} />
+      <ShowPicker
+        players={players}
+        showsOff={values.showsOff}
+        onChange={(v) => onChange('showsOff', v)}
+        onlyShows={sharedOnly && players.length > 1
+          ? showsWithCharacters(players, eligibleCharacters(players, { sharedOnly: true }).map((c) => c.id))
+          : null}
+      />
 
       {local ? (
         <>

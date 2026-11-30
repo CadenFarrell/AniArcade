@@ -1,5 +1,8 @@
 import SettingsFooter from '../../../shared/components/SettingsFooter';
 import ShowPicker from '../../../shared/components/ShowPicker';
+import { showsWithCharacters } from '../../../shared/utils/showFilter';
+import { getAxis } from '../axes';
+import { eligibleItems } from '../utils/deck';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
 import MatchLengthSetting from '../../../shared/components/MatchLengthSetting';
 import { Card, Checkbox, Field, Select } from '../../../shared/ui';
@@ -27,8 +30,15 @@ import { DEFAULT_MATCH_ROUNDS } from '../rules';
  * `remembered` is what the footer compares against the defaults — the id-shaped
  * prefs, never the axis spec, for resolveSavedAxis' reason.
  */
+// The shows the shared deck can still deal, for the picker's list: a show card's
+// id is its show key already, a character card's is the folded name.
+function sharedDeckShows(players, axis) {
+  const ids = eligibleItems(players, { axis, sharedOnly: true }).map((c) => c.id);
+  return getAxis(axis).items === 'characters' ? showsWithCharacters(players, ids) : ids;
+}
+
 export default function AniRankSettings({
-  values, onChange, noun, tiering = false, remembered, onReset, hostNote = false, players = [],
+  values, onChange, noun, tiering = false, remembered, onReset, hostNote = false, players = [], axis = null,
   // One device only: whether a blind round passes per card or per board.
   local = false, playerCount = 1,
 }) {
@@ -89,7 +99,12 @@ export default function AniRankSettings({
       )}
 
       {!tiering && (
-        <ShowPicker players={players} showsOff={values.showsOff} onChange={(v) => onChange('showsOff', v)} />
+        <ShowPicker
+          players={players}
+          showsOff={values.showsOff}
+          onChange={(v) => onChange('showsOff', v)}
+          onlyShows={sharedOnly && axis && players.length > 1 ? sharedDeckShows(players, axis) : null}
+        />
       )}
 
       {hostNote && (

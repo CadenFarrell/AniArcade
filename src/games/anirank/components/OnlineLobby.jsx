@@ -214,6 +214,7 @@ export default function OnlineLobby({ room }) {
               <AniRankSettings
                 values={{ sharedOnly, showsOff, blind, scoring, rounds }}
                 players={active}
+                axis={axis}
                 onChange={changeSetting}
                 noun={noun}
                 remembered={remembered}

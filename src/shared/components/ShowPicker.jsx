@@ -15,20 +15,44 @@ import { cleanShowsOff, countOn, tableShows } from '../utils/showFilter';
  * dropping it would forget a choice the moment one player stood up); Select all
  * and Clear act on the rows in view, so a filter can tick or untick a set.
  *
+ * `onlyShows` is the game's "shared" setting reaching the list (settled with
+ * Caden 2026-11-29): with it on, the keys of the shows the game's own pool can
+ * still deal (`showKeysOf` / `showsWithCharacters` over that pool), and the
+ * list holds only those; null when the setting is off. Before it, the list
+ * showed every show on anyone's list, all ticked, under a shared setting that
+ * would never deal most of them — a tick that did nothing, and a summary
+ * counting shows that could not come up. Each game passes its own pool rather
+ * than this file re-deriving "shared", because the games mean different things
+ * by it (on EVERY list for AniTune and AniFake, on one other list for
+ * AniGuess, a character rather than a show for AniPeek). A pick on a show the
+ * setting hides is kept, like one on a show nobody seated has: turning the
+ * setting off brings it back as it was.
+ *
  * Reports through the card's one `onChange(next)`, the whole new list.
  */
-export default function ShowPicker({ players, showsOff, onChange, className = 'mb-5' }) {
+export default function ShowPicker({ players, showsOff, onChange, onlyShows = null, className = 'mb-5' }) {
   const [open, setOpen] = useState(false);
-  const rows = useMemo(() => tableShows(players), [players]);
+  const everyRow = useMemo(() => tableShows(players), [players]);
+  const limited = Array.isArray(onlyShows);
+  const onlyKey = limited ? [...onlyShows].sort().join('|') : null;
+  // Keyed on the joined keys, not the array: every card builds it afresh each
+  // render, and the list should not be refiltered for an equal one.
+  const rows = useMemo(() => {
+    if (onlyKey === null) return everyRow;
+    const keep = new Set(onlyKey ? onlyKey.split('|') : []);
+    return everyRow.filter((r) => keep.has(r.key));
+  }, [everyRow, onlyKey]);
   const off = cleanShowsOff(showsOff);
   const on = countOn(rows, off);
   const total = rows.length;
+  const noun = limited ? 'shared show' : 'show';
 
-  const summary = total === 0
+  const summary = everyRow.length === 0
     ? 'Seat a player with a list to choose from their shows.'
-    : on === total ? `All ${total} show${total === 1 ? '' : 's'} on this table's lists.`
-      : on === 0 ? 'Every show is switched off — tick at least one.'
-        : `${on} of ${total} shows.`;
+    : total === 0 ? 'No shared shows at this table. Turn off the shared setting to choose from every show.'
+      : on === total ? `All ${total} ${noun}${total === 1 ? '' : 's'}${limited ? '' : " on this table's lists"}.`
+        : on === 0 ? `Every ${noun} is switched off — tick at least one.`
+          : `${on} of ${total} ${noun}s.`;
 
   return (
     <div className={className}>
@@ -42,13 +66,13 @@ export default function ShowPicker({ players, showsOff, onChange, className = 'm
         </Button>
       </div>
       {open && (
-        <ShowChecklist rows={rows} off={off} onChange={onChange} onClose={() => setOpen(false)} />
+        <ShowChecklist rows={rows} off={off} limited={limited} onChange={onChange} onClose={() => setOpen(false)} />
       )}
     </div>
   );
 }
 
-function ShowChecklist({ rows, off, onChange, onClose }) {
+function ShowChecklist({ rows, off, limited, onChange, onClose }) {
   const headingId = useId();
   const [filter, setFilter] = useState('');
   const offSet = new Set(off);
@@ -88,6 +112,7 @@ function ShowChecklist({ rows, off, onChange, onClose }) {
       </div>
       <p className="mb-4 text-sm text-fg-helper">
         Untick a show to leave it out of this game. Shows imported later start ticked.
+        {limited && ' The shared setting is on, so only shared shows are listed; turn it off to choose from every show.'}
       </p>
 
       <Input

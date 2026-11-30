@@ -11,6 +11,7 @@ import {
 } from '../utils/popularity';
 import MoreSettings from '../../../shared/components/MoreSettings';
 import ShowPicker from '../../../shared/components/ShowPicker';
+import { showKeysOf } from '../../../shared/utils/showFilter';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
 import {
   Banner,
@@ -287,7 +288,14 @@ export default function AniTuneSettings({ players, values, onChange, disabled = 
         </SettingHelp>
 
         {!disabled && (
-          <ShowPicker players={players} showsOff={values.showsOff} onChange={(v) => onChange('showsOff', v)} />
+          <ShowPicker
+            players={players}
+            showsOff={values.showsOff}
+            onChange={(v) => onChange('showsOff', v)}
+            onlyShows={values.sharedSongsOnly && players.length > 1
+              ? showKeysOf(eligibleEntries(players, { sharedSongsOnly: true }).map((e) => e.anime.title))
+              : null}
+          />
         )}
 
         {/* What the songs are drawn from, beyond whose lists: kinds, fame,

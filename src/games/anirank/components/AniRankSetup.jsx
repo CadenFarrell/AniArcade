@@ -229,6 +229,7 @@ export default function AniRankSetup({ onStart, error, onBack }) {
             <AniRankSettings
               values={{ sharedOnly, showsOff, blind, scoring, rounds, pace }}
               players={players}
+              axis={axis}
               local
               playerCount={players.length}
               onChange={changeSetting}

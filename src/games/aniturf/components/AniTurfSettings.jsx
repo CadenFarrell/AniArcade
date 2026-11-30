@@ -1,6 +1,8 @@
 import MoreSettings from '../../../shared/components/MoreSettings';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
 import ShowPicker from '../../../shared/components/ShowPicker';
+import { showsWithCharacters } from '../../../shared/utils/showFilter';
+import { boardPool } from '../utils/board';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
 import { Card, Checkbox, Field, NumberInput } from '../../../shared/ui';
 import { DEFAULT_PREFS } from '../prefs';
@@ -32,7 +34,14 @@ export default function AniTurfSettings({ values, onChange, onReset, players = [
         Only deal characters on every player&apos;s list.
       </SettingHelp>
 
-      <ShowPicker players={players} showsOff={values.showsOff} onChange={(v) => onChange('showsOff', v)} />
+      <ShowPicker
+        players={players}
+        showsOff={values.showsOff}
+        onChange={(v) => onChange('showsOff', v)}
+        onlyShows={sharedOnly && players.length > 1
+          ? showsWithCharacters(players, boardPool(players, { sharedOnly: true }).map((c) => c.entry.id))
+          : null}
+      />
 
       {host && (
         <p className="mt-4 text-sm text-fg-subtle">You&apos;re the host — your settings apply to everyone.</p>

@@ -1,5 +1,7 @@
 import MoreSettings from '../../../shared/components/MoreSettings';
 import ShowPicker from '../../../shared/components/ShowPicker';
+import { showKeysOf } from '../../../shared/utils/showFilter';
+import { getAssignableAnimeList } from '../utils/characterPool';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
 import { Card, CardRow, Checkbox, NumberInput, PlaceMark } from '../../../shared/ui';
@@ -155,6 +157,9 @@ export default function AniGuessSettings({ values, onChange, local, onReset, pla
         players={players}
         showsOff={values.showsOff}
         onChange={(v) => onChange('showsOff', v)}
+        onlyShows={sharedShowsOnly && players.length > 1
+          ? showKeysOf(players.flatMap((p) => getAssignableAnimeList(p, players, true).map((a) => a.title)))
+          : null}
         className="mt-5"
       />
 

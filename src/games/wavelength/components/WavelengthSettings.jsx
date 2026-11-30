@@ -6,7 +6,8 @@ import { SETTING_HELP, sharedOnlyHelp } from '../help';
 import { DEFAULT_PREFS, MAX_GUESS_SECONDS, MIN_GUESS_SECONDS } from '../prefs';
 import LapsSetting from '../../../shared/components/LapsSetting';
 import { needsCardPool } from '../rules';
-import { CARD_POOLS, poolNoun } from '../utils/cards';
+import { showsWithCharacters } from '../../../shared/utils/showFilter';
+import { CARD_POOLS, eligibleCards, poolNoun } from '../utils/cards';
 
 /**
  * AniWave's Settings card, rendered by both WavelengthSetup and the online
@@ -27,6 +28,13 @@ import { CARD_POOLS, poolNoun } from '../utils/cards';
  * ONE `onChange(key, value)` for AniTagSettings' reason: the lobby's object IS
  * what leaves the host's device.
  */
+// The shows the shared card pool can still deal, for the picker's list: a show
+// card's id is its show key already, a character card's is the folded name.
+function sharedCardShows(players, cardPool) {
+  const ids = eligibleCards(players, { pool: cardPool, sharedOnly: true }).map((c) => c.id);
+  return cardPool === 'shows' ? ids : showsWithCharacters(players, ids);
+}
+
 export default function WavelengthSettings({
   values, onChange, eligible, playerCount, online = false, onReset, players = [],
 }) {
@@ -85,6 +93,7 @@ export default function WavelengthSettings({
             players={players}
             showsOff={values.showsOff}
             onChange={(v) => onChange('showsOff', v)}
+            onlyShows={sharedOnly && players.length > 1 ? sharedCardShows(players, cardPool) : null}
             className="mt-4 mb-5"
           />
         </>

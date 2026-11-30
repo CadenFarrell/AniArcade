@@ -15,13 +15,14 @@ const players = [
 ];
 
 // The card's side of it: one settings value, replaced on every change.
-function Harness({ initial = [], onPick = () => {} }) {
+function Harness({ initial = [], onPick = () => {}, onlyShows = null }) {
   const [off, setOff] = useState(initial);
   return (
     <ShowPicker
       players={players}
       showsOff={off}
       onChange={(v) => { setOff(v); onPick(v); }}
+      onlyShows={onlyShows}
     />
   );
 }
@@ -88,6 +89,34 @@ describe('ShowPicker', () => {
     await user.click(screen.getByRole('button', { name: 'Choose shows' }));
     await user.click(box('Frieren'));
     expect(onPick.mock.lastCall[0]).toEqual(['a show from last week', 'frieren']);
+  });
+
+  it('lists only the shared shows while a shared setting is on', async () => {
+    const user = userEvent.setup();
+    render(<Harness onlyShows={['frieren']} />);
+    expect(screen.getByText('All 1 shared show.')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Choose shows' }));
+    expect(within(dialog()).getAllByRole('checkbox')).toHaveLength(1);
+    expect(box('Frieren')).toBeTruthy();
+    expect(within(dialog()).getByText(/only shared shows are listed/)).toBeTruthy();
+  });
+
+  it('keeps picks on shows the shared setting hides', async () => {
+    const user = userEvent.setup();
+    const onPick = vi.fn();
+    render(<Harness initial={['bocchi the rock!']} onlyShows={['frieren', 'gundam wing']} onPick={onPick} />);
+    expect(screen.getByText('All 2 shared shows.')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Choose shows' }));
+    await user.click(within(dialog()).getByRole('button', { name: 'Clear' }));
+    expect(onPick.mock.lastCall[0].sort()).toEqual(['bocchi the rock!', 'frieren', 'gundam wing']);
+    await user.click(within(dialog()).getByRole('button', { name: 'Select all' }));
+    expect(onPick.mock.lastCall[0]).toEqual(['bocchi the rock!']);
+  });
+
+  it('says so, and cannot open, when nothing is shared', () => {
+    render(<Harness onlyShows={[]} />);
+    expect(screen.getByText(/No shared shows at this table/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Choose shows' }).disabled).toBe(true);
   });
 
   it('cannot open with no lists seated', () => {

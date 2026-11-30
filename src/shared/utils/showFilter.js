@@ -21,6 +21,7 @@
 // suggestions) and anything else that reads a whole list keep reading it whole,
 // because an excluded show is still a show a player knows — a guess naming it is
 // still a guess, and a face from it is still that player's face.
+import { characterNameKey } from './character';
 import { franchiseTitleKey } from './franchise';
 
 /** The key a show is switched off by. */
@@ -81,6 +82,35 @@ export function tableShows(players) {
     }
   }
   return [...rows.values()].sort((x, y) => x.title.localeCompare(y.title, undefined, { sensitivity: 'base' }));
+}
+
+/**
+ * The show keys of these titles, de-duplicated: what a show-level pool (AniTune's
+ * entries, AniGuess's assignable shows) hands the picker as its `onlyShows`.
+ */
+export function showKeysOf(titles) {
+  return [...new Set((titles ?? []).filter(Boolean).map(showKey))];
+}
+
+/**
+ * Every show, on any seated list, whose cast holds one of these characters (by
+ * the folded name a character pool keys on). What a character-level pool hands
+ * the picker as its `onlyShows`: a pool entry names ONE show (`series`), but the
+ * same person listed under two franchises is one entry, and `withoutShows` only
+ * takes them out of the deal once every show holding them is off — so each of
+ * those shows can still deal them, and each belongs in the list.
+ */
+export function showsWithCharacters(players, characterIds) {
+  const ids = new Set(characterIds ?? []);
+  const keys = new Set();
+  if (!ids.size) return [];
+  for (const p of players ?? []) {
+    for (const a of p?.animeList ?? []) {
+      if (!a?.title) continue;
+      if ((a.characters ?? []).some((c) => ids.has(characterNameKey(c?.name)))) keys.add(showKey(a.title));
+    }
+  }
+  return [...keys];
 }
 
 /** How many of these rows a pick leaves on. */

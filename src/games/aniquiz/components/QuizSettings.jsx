@@ -1,4 +1,4 @@
-import { POOLS, needsLists } from '../utils/pool';
+import { POOLS, needsLists, showKeysFor } from '../utils/pool';
 import {
   ANSWER_SECONDS_RANGE, ANSWER_STYLES, CATEGORY_RANGE, FORMATS, QUIZ_RANGE,
 } from '../prefs';
@@ -178,6 +178,7 @@ export default function QuizSettings({
             players={players}
             showsOff={values.showsOff}
             onChange={(v) => onChange('showsOff', v)}
+            onlyShows={values.pool === 'shared' && players?.length > 1 ? showKeysFor(players, 'shared', null) : null}
             className="mb-4"
           />
         )}
