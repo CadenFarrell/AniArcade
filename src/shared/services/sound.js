@@ -70,8 +70,20 @@ export function soundSupported() {
   return audioContextClass() != null;
 }
 
+// The background music (music.js) listens, because the sound switch silences
+// it too and it plays outside any button press. Called only on a CHANGE:
+// SoundProvider sets the mute on every render.
+const muteListeners = new Set();
+
+export function onMuteChange(fn) {
+  muteListeners.add(fn);
+  return () => muteListeners.delete(fn);
+}
+
 export function setSoundMuted(next) {
+  const was = muted;
   muted = !!next;
+  if (was !== muted) for (const fn of muteListeners) fn(muted);
 }
 
 export function isSoundMuted() {
@@ -90,6 +102,15 @@ export function prefetchSounds() {
         .catch(() => null),
     );
   }
+}
+
+/**
+ * The one AudioContext, made if it does not exist yet — for the music engine,
+ * which routes its <audio> through a gain node here so its volume can be
+ * ramped (iOS ignores `audio.volume`). Null where Web Audio is missing.
+ */
+export function audioContext() {
+  return context();
 }
 
 function context() {

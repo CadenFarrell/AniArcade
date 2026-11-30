@@ -80,6 +80,30 @@ export const SOUND_PACK = {
   licence: 'Public domain (CC0)',
 };
 
+// The background music (services/music.js): five tracks from TAD's "lofi
+// Compilation" on OpenGameArt, whose page lists them as CC0 (checked
+// 2026-11-29). Published as downloaded — 160–192 kbps stereo MP3s, about 2.5 MB
+// each — and renamed to kebab case with a version suffix, because firebase.json
+// serves /music/ as immutable for a year: a re-encode must ship under a NEW
+// name, or a phone that has the old file keeps it. The source file for each:
+//   cat-caffe-v1 ← "Cat caffe_0.mp3"     florist-v1 ← "Florist_0.mp3"
+//   oceanside-v1 ← "Oceanside_0.mp3"     rainy-forest-v1 ← "Rainy Forest_0.mp3"
+//   countryside-v1 ← "Countryside_0.mp3"
+// Re-encoding to ~96 kbps would halve the bytes; no ffmpeg was to hand.
+const LOFI_COMPILATION = {
+  artist: 'TAD',
+  source: 'OpenGameArt',
+  url: 'https://opengameart.org/content/lofi-compilation',
+  licence: 'Public domain (CC0)',
+};
+export const MUSIC = [
+  { src: '/music/cat-caffe-v1.mp3', title: 'Cat caffe', ...LOFI_COMPILATION },
+  { src: '/music/florist-v1.mp3', title: 'Florist', ...LOFI_COMPILATION },
+  { src: '/music/oceanside-v1.mp3', title: 'Oceanside', ...LOFI_COMPILATION },
+  { src: '/music/rainy-forest-v1.mp3', title: 'Rainy Forest', ...LOFI_COMPILATION },
+  { src: '/music/countryside-v1.mp3', title: 'Countryside', ...LOFI_COMPILATION },
+];
+
 // Downloaded from Google Fonts as woff2. Dela Gothic One is a cut — see kanaText.js.
 export const FONTS = [
   { title: 'Oswald', artist: 'Vernon Adams and contributors', licence: 'SIL Open Font License' },

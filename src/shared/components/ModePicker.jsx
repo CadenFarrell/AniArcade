@@ -6,6 +6,7 @@ import { useOnline } from '../hooks/useOnline';
 import { firebaseEnabled } from '../services/firebase';
 import { playSound } from '../services/sound';
 import { accentBg } from '../ui/accents';
+import { useCalmScreen } from '../services/musicState';
 import { splitTitle } from '../utils/splitTitle';
 import { Backdrop, Button, HubButton, Icon, Kana, Screen } from '../ui';
 
@@ -25,6 +26,8 @@ import { Backdrop, Button, HubButton, Icon, Kana, Screen } from '../ui';
 // table. Their names still begin "Play on this device" / "Play online", which
 // is what HubScreen.test and the playtest bots find them by.
 export default function ModePicker({ game, tagline, onLocal, onOnline, onExit }) {
+  // A game's cover is between rounds: the music plays at full volume here.
+  useCalmScreen();
   const character = useTileCharacter();
   const [broken, setBroken] = useState(null);
   const invite = useInvite();

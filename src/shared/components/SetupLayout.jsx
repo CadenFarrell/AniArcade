@@ -1,4 +1,5 @@
 import { accentBg } from '../ui/accents';
+import { useCalmScreen } from '../services/musicState';
 import { splitTitle } from '../utils/splitTitle';
 import { Backdrop, Kana, Screen } from '../ui';
 
@@ -17,6 +18,8 @@ import { Backdrop, Kana, Screen } from '../ui';
 // Content stays each screen's own: `left` (players, their warnings), `right`
 // (settings), `start` (the bar). The layout owns only placement.
 export default function SetupLayout({ game, tagline, onBack, aside, left, right, start }) {
+  // Every setup screen and lobby is between rounds (musicState.js).
+  useCalmScreen();
   return (
     <>
       <Backdrop game={game} />

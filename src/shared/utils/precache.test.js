@@ -15,6 +15,7 @@ describe('precacheList', () => {
     'casts/v1/30.json',
     'fonts/oswald-latin.woff2',
     'sounds/tap.mp3',
+    'music/florist-v1.mp3',
     'art/great-wave.webp',
     'icons/icon-192.png',
     'manifest.webmanifest',
@@ -39,6 +40,10 @@ describe('precacheList', () => {
       '/manifest.webmanifest',
       '/sounds/tap.mp3',
     ]);
+  });
+
+  it('leaves the background music to the network and the HTTP cache', () => {
+    expect(precacheList(build, 'pack-v5.json').filter((u) => u.startsWith('/music/'))).toEqual([]);
   });
 
   it('leaves the cast pack to the network', () => {

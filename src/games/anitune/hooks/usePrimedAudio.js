@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { holdMusic, releaseMusic } from '../../../shared/services/musicState';
 
 /**
  * One <audio> element for the whole game, kept "primed" once a gesture has
@@ -40,6 +41,22 @@ export function usePrimedAudio() {
 export function createPrimedAudio() {
   let el = null;
   let primed = false;
+  // Whether this element holds the background music silent right now
+  // (musicState.js). The clip IS the game, so the music steps out of its way
+  // entirely while one sounds, and comes back the moment it stops — a buzz's
+  // pause, the song's end, the next song's load(), the game closing. A MUTED
+  // play is not a clip: SyncedClipPlayer primes the element with a silent one.
+  let holding = false;
+  const hold = () => {
+    if (holding || el?.muted) return;
+    holding = true;
+    holdMusic();
+  };
+  const release = () => {
+    if (!holding) return;
+    holding = false;
+    releaseMusic();
+  };
   return {
     // Created lazily, so a render with no Audio (a test without the media
     // stubs, server rendering) never constructs one.
@@ -47,6 +64,8 @@ export function createPrimedAudio() {
       if (!el && typeof Audio !== 'undefined') {
         el = new Audio();
         el.preload = 'auto';
+        el.addEventListener('playing', hold);
+        for (const type of ['pause', 'ended', 'emptied', 'error']) el.addEventListener(type, release);
       }
       return el;
     },
@@ -57,6 +76,7 @@ export function createPrimedAudio() {
     // Stop everything when the game unmounts. Not `src = ''`: that resolves to
     // the page's own URL and starts a request for it.
     dispose() {
+      release();
       if (!el) return;
       el.pause();
       el.removeAttribute('src');

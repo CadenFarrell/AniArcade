@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ART } from './credits';
+import { ART, MUSIC } from './credits';
 
 // Every failure here is a silent one in the browser: a print that is missing
 // renders an empty panel, and a 404 under /art/ is not a console error anybody
@@ -12,5 +12,14 @@ describe('the prints', () => {
     expect(existsSync(new URL(`.${art.src}`, `${PUBLIC.href}/`))).toBe(true);
     expect(art.licence).toBe('Public domain (CC0)');
     expect(art.url).toMatch(/^https:\/\/www\.metmuseum\.org\//);
+  });
+});
+
+describe('the music', () => {
+  it.each(MUSIC.map((m) => [m.title, m]))('%s ships its file, versioned, and is CC0', (_title, m) => {
+    expect(existsSync(new URL(`.${m.src}`, `${PUBLIC.href}/`))).toBe(true);
+    // firebase.json serves /music/ immutable: a changed file needs a new name.
+    expect(m.src).toMatch(/^\/music\/[a-z-]+-v\d+\.mp3$/);
+    expect(m.licence).toBe('Public domain (CC0)');
   });
 });

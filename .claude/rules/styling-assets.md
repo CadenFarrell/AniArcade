@@ -65,3 +65,17 @@ silent until the first tap. `useCountdownCue` is the last-five-seconds tick and 
 `TimerBar` and AniGuess's clock. `SoundProvider` holds mute (`aniarcade_sound_muted`, not in
 `PRESERVED_KEYS`). Files are Kenney CC0 as MP3 (Safari's Vorbis is not worth betting on);
 `sound.test.js` checks every name has its file.
+
+**Background music** (`services/musicState.js` + `services/music.js`, settled with Caden
+2026-11-29): CC0 lofi in `public/music/` (credited in `credits.js`'s `MUSIC`), on by default,
+full on menus, setup and results, `DUCKED` under a round, silent while an AniTune clip sounds.
+`musicState.js` is the small eager store (prefs under `aniarcade_music`, a `useCalmScreen` mount
+count from `ModePicker`/`SetupLayout`/`ResultsLayout`/`RoomSetup`, `setGameOpen` from
+`HubScreen`, `holdMusic`/`releaseMusic` from `usePrimedAudio`); the engine is imported on the
+first pointerdown/key (`installMusic` in `main.jsx`), so the hub bundle carries none of it and
+nothing loads before a gesture. One `<audio>` routed through a gain node on sound.js's context,
+because iOS ignores `audio.volume`. **Streamed, never precached** (`precache.js` skips `music/`),
+and served immutable for a year (`firebase.json`), so a phone downloads a track once: a
+changed file ships under a new `-vN` name (`credits.test.js` pins the pattern). The speaker
+mutes the music too (`onMuteChange`); `MusicButton` in `TopBar` is the music's own switch and
+volume, a panel under the button, never a Modal (the bar's blur traps `fixed`).

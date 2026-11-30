@@ -32,6 +32,7 @@ import { TileCharacterContext } from '../shared/context/tileCharacterContext';
 import { HowToContext } from '../shared/context/howToContext';
 import { CoverGameContext } from '../shared/context/coverGameContext';
 import { useWakeLock } from '../shared/hooks/useWakeLock';
+import { setGameOpen } from '../shared/services/musicState';
 import { playSound } from '../shared/services/sound';
 import { lazyGame, preloadGames } from '../shared/utils/lazyGame';
 import { nextGameChoices } from '../shared/utils/handoff';
@@ -450,6 +451,9 @@ export default function HubScreen() {
   // local and online. See useWakeLock.js for why a dimmed phone is a dropped
   // player, not just a dark screen.
   useWakeLock(Boolean(active));
+  // The background music plays full on the hub and dips under a game's rounds
+  // (shared/services/musicState.js); it has to know a game is open at all.
+  useEffect(() => { setGameOpen(Boolean(active)); }, [active]);
   // See shared/context/inviteContext.js. Provided for every open game, invite
   // or not, because the lobby's Share button needs the game's id either way.
   const inviteValue = useMemo(() => (active ? {

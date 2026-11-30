@@ -16,11 +16,15 @@
 //                       import — which needs AniList for the list itself, so it
 //                       never runs offline and storing casts for it would cost
 //                       every visitor the download for nothing
+//   music/              the background music, megabytes of it: streamed by an
+//                       <audio> element and kept by the HTTP cache (firebase.json
+//                       serves it immutable), so a phone downloads a track
+//                       only if it plays it, and never on every install
 //   *.map               source maps, if a build ever turns them on
 //   sw.js               the worker itself — the browser fetches it on its own
 //                       schedule, and a cached copy would pin it forever
 
-const SKIP = [/^og\.png$/, /\.map$/, /^sw\.js$/, /^casts\//];
+const SKIP = [/^og\.png$/, /\.map$/, /^sw\.js$/, /^casts\//, /^music\//];
 const PACK = /^facts\/pack-[^/]+\.json$/;
 
 /**

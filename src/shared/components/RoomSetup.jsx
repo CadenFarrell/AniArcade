@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useInvite } from '../context/inviteContext';
+import { useCalmScreen } from '../services/musicState';
 import { useProfileStore } from '../context/profileContext';
 import ListImport from './ListImport';
 import OnlineIdentityCard from './OnlineIdentityCard';
@@ -30,6 +31,8 @@ import {
 // "who am I", and typing that answer fresh each time is what quietly created
 // empty duplicate profiles. The profile itself is shared by every game.
 export default function RoomSetup({ room, onBack, tone = 'purple', stat = () => null, game = null }) {
+  // Making or joining a room is between rounds (musicState.js).
+  useCalmScreen();
   const { activeProfile: profile, saveProfile, selectProfile } = useProfileStore();
   // An invite link's code (shared/utils/inviteLink.js), typed in for the player.
   const invite = useInvite();

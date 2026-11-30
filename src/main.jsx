@@ -8,10 +8,16 @@ import HelpDetailProvider from './shared/context/HelpDetailProvider.jsx'
 import SoundProvider from './shared/context/SoundProvider.jsx'
 import { registerServiceWorker } from './shared/services/serviceWorker.js'
 import { installCrashListeners } from './shared/services/crashReport.js'
+import { installMusic } from './shared/services/musicState.js'
+import { soundSupported } from './shared/services/sound.js'
 
 // Before the first render, so an error thrown while the arcade starts up is
 // heard too. ErrorBoundary reports render crashes; this catches the rest.
 installCrashListeners()
+
+// The background music waits for the first tap anywhere (musicState.js), and
+// does nothing at all where Web Audio is missing.
+installMusic({ supported: soundSupported() })
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

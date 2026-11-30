@@ -1,5 +1,6 @@
 import { useContext, useMemo, useState } from 'react';
 import { accentBg } from '../ui/accents';
+import { useCalmScreen } from '../services/musicState';
 import { KANA } from '../ui/kanaText';
 import { splitTitle } from '../utils/splitTitle';
 import { portraitsFor } from '../utils/portrait';
@@ -77,6 +78,8 @@ function useCeremony(spec, key) {
 export default function ResultsLayout({
   game, title, subtitle, players, onBack, backLabel, splash, bar, children, ceremony = null,
 }) {
+  // Every results screen, final or between rounds, is calm (musicState.js).
+  useCalmScreen();
   // The game's own share-out when it provides one (TablePortraits), so the
   // results wear exactly the faces the turn strip did; this screen's own
   // otherwise — a results screen mounted alone, in a test.
