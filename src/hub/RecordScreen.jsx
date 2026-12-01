@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import Portrait from '../shared/components/Portrait';
 import { readAchievements } from '../shared/hooks/useAchievements';
 import { readHistory } from '../shared/hooks/useRecordResult';
@@ -8,7 +8,7 @@ import { portraitFor } from '../shared/utils/portrait';
 import { splitTitle } from '../shared/utils/splitTitle';
 import { Button, Card, Screen } from '../shared/ui';
 import { accentBg } from '../shared/ui/accents';
-import RecordAchievements from './RecordAchievements';
+import { RecordCollection, RecordMilestones } from './RecordAchievements';
 import RecordLine from './RecordLine';
 
 // How many log lines show before "Show more", and how many each press adds. A
@@ -16,11 +16,22 @@ import RecordLine from './RecordLine';
 // page nobody scrolls to the end of.
 const PAGE = 20;
 
+// The record's four tabs. One long page was the header, the game cards, ~25
+// milestones, fourteen award bars, head-to-head and the log, about eight phone
+// screens before the log; a tab each keeps every part and loses the scroll.
+const TABS = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'achievements', label: 'Achievements' },
+  { id: 'awards', label: 'Awards' },
+  { id: 'history', label: 'History' },
+];
+
 // One profile's whole play record: totals and streaks, a card per game, who
-// they play with and how that goes, and every game logged. A full hub view
-// rather than a dialog, for ListManager's reason — it is a page of its own
-// length. Opened from the top bar's trophy (the main profile) and from any row of
-// the profile picker, since every profile seated on this device is recorded.
+// they play with and how that goes, its achievements and awards, and every game
+// logged. A full hub view rather than a dialog, for ListManager's reason — it
+// is a page of its own length. Opened from the top bar's trophy (the main
+// profile) and from any row of the profile picker, since every profile seated
+// on this device is recorded.
 //
 // Read once per mount: nothing records while the hub is on screen, so there is
 // nothing to keep fresh.
@@ -32,6 +43,8 @@ export default function RecordScreen({ profile, games, onBack, backLabel }) {
   const [achieved] = useState(() => readAchievements()[profile.id]
     ?? seedFromHistory(history[profile.id] ?? [], profile.name, games.filter((g) => g.available)));
   const [shown, setShown] = useState(PAGE);
+  const [tab, setTab] = useState('overview');
+  const base = useId();
   const record = recordDetail(history[profile.id] ?? [], games.map((g) => g.id));
   const gameOf = (id) => games.find((g) => g.id === id);
   // The header's totals are LIFETIME, from the achievements' counters: history
@@ -39,10 +52,30 @@ export default function RecordScreen({ profile, games, onBack, backLabel }) {
   const played = Math.max(achieved.stats.played, record.played);
   const won = Math.max(achieved.stats.won, record.won);
   const rate = played ? Math.round((won / played) * 100) : 0;
+  const noGames = (
+    <Card>
+      <p className="text-sm text-fg-body">No games yet. Finish one and it lands here.</p>
+    </Card>
+  );
+
+  // Panels are `hidden`, never unmounted, so "Show more" and the open folds
+  // keep their place when you switch tabs and come back.
+  const panel = (id, children) => (
+    <div
+      role="tabpanel"
+      id={`${base}-panel-${id}`}
+      aria-labelledby={`${base}-tab-${id}`}
+      hidden={tab !== id}
+      tabIndex={0}
+      className="focus-pop flex flex-col gap-5"
+    >
+      {children}
+    </div>
+  );
 
   return (
     <Screen width="md" onBack={onBack} backLabel={backLabel}>
-      <header className="mb-6 flex items-center gap-4">
+      <header className="mb-5 flex items-center gap-4">
         <span className="relative isolate h-20 w-20 shrink-0 overflow-hidden border-2 border-ink bg-surface-2">
           <Portrait portrait={portraitFor(profile)} name={profile.name} initialClass="text-3xl" />
         </span>
@@ -59,15 +92,10 @@ export default function RecordScreen({ profile, games, onBack, backLabel }) {
         </span>
       </header>
 
-      {!record.played ? (
-        <div className="flex flex-col gap-5">
-          <Card>
-            <p className="text-sm text-fg-body">No games yet. Finish one and it lands here.</p>
-          </Card>
-          <RecordAchievements rec={achieved} games={games} />
-        </div>
-      ) : (
-        <div className="flex flex-col gap-5">
+      <TabBar tab={tab} onTab={setTab} base={base} />
+
+      {panel('overview', !record.played ? noGames : (
+        <>
           {record.streak.best > 1 && (
             <p className="text-sm text-fg-body">
               {record.streak.current > 1
@@ -95,10 +123,10 @@ export default function RecordScreen({ profile, games, onBack, backLabel }) {
                   <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-2 text-sm tabular-nums">
                     <dt>Won</dt>
                     <dd className="font-bold">{g.won} of {g.played}</dd>
-                    {g.bestPlace != null && (
+                    {g.avgPlace != null && (
                       <>
-                        <dt>Best</dt>
-                        <dd className="font-bold">{ordinal(g.bestPlace)}</dd>
+                        <dt>Avg place</dt>
+                        <dd className="font-bold">{g.avgPlace.toFixed(1)}</dd>
                       </>
                     )}
                     {g.bestScore != null && (
@@ -112,8 +140,6 @@ export default function RecordScreen({ profile, games, onBack, backLabel }) {
               );
             })}
           </ul>
-
-          <RecordAchievements rec={achieved} games={games} />
 
           {record.rivals.length > 0 && (
             <Card title="Head to head">
@@ -144,26 +170,71 @@ export default function RecordScreen({ profile, games, onBack, backLabel }) {
               </ul>
             </Card>
           )}
+        </>
+      ))}
 
-          <Card title="Every game">
-            <ol>
-              {record.log.slice(0, shown).map((e) => <RecordLine key={`${e.at}:${e.game}`} entry={e} games={games} />)}
-            </ol>
-            {record.log.length > shown && (
-              <Button variant="secondary" size="sm" className="mt-3" onClick={() => setShown((n) => n + PAGE)}>
-                Show more
-              </Button>
-            )}
-          </Card>
-        </div>
-      )}
+      {panel('achievements', <RecordMilestones rec={achieved} games={games} />)}
+      {panel('awards', <RecordCollection rec={achieved} games={games} />)}
+
+      {panel('history', !record.played ? noGames : (
+        <Card title="Every game">
+          <ol>
+            {record.log.slice(0, shown).map((e) => <RecordLine key={`${e.at}:${e.game}`} entry={e} games={games} />)}
+          </ol>
+          {record.log.length > shown && (
+            <Button variant="secondary" size="sm" className="mt-3" onClick={() => setShown((n) => n + PAGE)}>
+              Show more
+            </Button>
+          )}
+        </Card>
+      ))}
     </Screen>
   );
 }
 
-// "1st", "2nd", "11th". PlaceMark draws the medal in a row; a card line wants
-// the word.
-function ordinal(n) {
-  const teen = n % 100 >= 11 && n % 100 <= 13;
-  return `${n}${teen ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
+// The WAI-ARIA tabs pattern: one tab in the Tab order (roving tabIndex),
+// arrows and Home/End move between them and select as they go. Ink on paper —
+// the selected tab is the one solid fill, the rest outlined — so the choice
+// reads by fill and by `aria-selected`, never by a colour.
+function TabBar({ tab, onTab, base }) {
+  const refs = useRef([]);
+  const at = TABS.findIndex((t) => t.id === tab);
+  const onKeyDown = (e) => {
+    const n = TABS.length;
+    const to = { ArrowRight: (at + 1) % n, ArrowLeft: (at - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
+    if (to == null) return;
+    e.preventDefault();
+    onTab(TABS[to].id);
+    refs.current[to]?.focus();
+  };
+  return (
+    <div role="tablist" aria-label="Your record" className="mb-5 grid grid-cols-4 border-2 border-ink">
+      {TABS.map((t, i) => {
+        const on = t.id === tab;
+        return (
+          <button
+            key={t.id}
+            ref={(el) => { refs.current[i] = el; }}
+            type="button"
+            role="tab"
+            id={`${base}-tab-${t.id}`}
+            aria-selected={on}
+            aria-controls={`${base}-panel-${t.id}`}
+            tabIndex={on ? 0 : -1}
+            onClick={() => onTab(t.id)}
+            onKeyDown={onKeyDown}
+            // Four across at 360px leaves ~71px a tab: "ACHIEVEMENTS" in Oswald
+            // at 0.7rem is ~67px with no tracking, so the tracking and padding
+            // only come back from `sm`.
+            className={`focus-pop min-h-11 px-0.5 py-2 font-display text-[0.7rem] font-bold uppercase leading-tight
+              sm:px-1 sm:text-sm sm:tracking-wide ${i > 0 ? 'border-l-2 border-ink' : ''} ${
+              on ? 'bg-ink text-paper' : 'text-fg-body'
+            }`}
+          >
+            {t.label}
+          </button>
+        );
+      })}
+    </div>
+  );
 }

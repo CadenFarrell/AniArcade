@@ -139,12 +139,26 @@ replaced a "Your record" card under the board (the record strip), removed becaus
 content that was not a game.
 
 **`RecordScreen.jsx` is the whole record, and its own chunk** (`lazyGame` in `HubScreen`, preloaded at idle with the games through `preloadGames`' `also`, behind its own `ErrorBoundary subject="your record"`), a full hub view like ListManager's (`recordOf` in
-`HubScreen`, `{ id, from }`): totals, streaks, a card per game in its ink, head-to-head, and
-every game, 20 at a time. Its achievements are `RecordAchievements.jsx`: an "Achievements"
-card (every milestone, locked ones with their progress; each game's "ace" behind "Show all")
-and an "Award collection" card (every game's ten titles from its descriptor, earned ones
-with a count). Each game's titles are folded behind its ink bar, which carries "n / 10": open, the
-fourteen blocks were ~4,300px on a phone and put eight screens above Head to head. Its header's totals are lifetime, from the achievements' counters, since
+`HubScreen`, `{ id, from }`). **The header (portrait, lifetime totals) sits over four tabs**
+(2026-11-30, settled with Caden: one long page was about eight phone screens before the log):
+Overview (streaks, a card per game in its ink with won, average place and top score,
+head-to-head), Achievements, Awards, and History (every game, 20 at a time). The tabs are the
+WAI-ARIA pattern (roving tabIndex, arrows/Home/End), and panels are `hidden`, never unmounted,
+so Show more and open folds survive a switch. A game card shows the **average place**
+(`recordDetail`'s `avgPlace`, tables of two or more), not the best: everyone who plays enough
+comes 1st eventually, so a best stopped saying anything.
+
+Its achievements are `RecordAchievements.jsx`'s two cards. `RecordMilestones`: each ladder
+(games played, wins, streaks, crew, collector: `achievements.js`'s `groupMilestones`) is one
+row with a pip per step and "Next: …", folded over every step with its date or progress; the
+single milestones are rows of their own, and each game's "ace" waits behind "Show all".
+`RecordCollection`: every game's ten titles from its descriptor, earned ones with a count, as
+"Hall of fame" / "Hall of shame" (the code's `roast`; never renamed in data, which would orphan
+tallies). Each game's titles are folded behind its ink bar, which carries "n / 10": open, the
+fourteen blocks were ~4,300px on a phone. **A chip is a button**: tapping it shows what the
+award takes under the chips (locked ones too), from the game's `awardMeanings.js`, which the
+record chunk reads with an eager `import.meta.glob` — never the descriptor, which is in the
+hub's startup bundle. Its header's totals are lifetime, from the achievements' counters, since
 history keeps only 200 lines (`.claude/rules/play-history.md`). It opens from the bar's trophy ("Your record") and from a trophy on
 every profile-picker row — any profile, because every profile seated at a local game here is
 recorded — and its back step returns where it came from ("← Hub" or "← Profiles"). It reads

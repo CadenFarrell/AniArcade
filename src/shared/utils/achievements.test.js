@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  achievementView, applyAwards, applyGame, awardsFingerprint, emptyRecord, evaluate, milestones,
+  achievementView, applyAwards, applyGame, awardsFingerprint, emptyRecord, evaluate, groupMilestones, milestones,
   normalizeAchievements, seedFromHistory, BIG_TABLE, GAME_WINS,
 } from './achievements';
 import { DUPLICATE_WINDOW_MS } from './history';
@@ -135,5 +135,20 @@ describe('achievementView', () => {
       { title: 'Rage quit', roast: true, n: 0 },
     ]);
     expect(view).toMatchObject({ collected: 1, totalAwards: 3, unlockedCount: 0 });
+  });
+});
+
+describe('groupMilestones', () => {
+  it('folds each ladder into one row where its first step stood, and keeps every milestone', () => {
+    const list = achievementView(emptyRecord(), games).milestones;
+    const rows = groupMilestones(list);
+    expect(rows.map((r) => r.id)).toEqual([
+      'played', 'won', 'streak', 'tour', 'slam', 'crew', 'big-table', 'collect', 'roasts-10', 'ace-aniguess', 'ace-aniquiz',
+    ]);
+    expect(rows.find((r) => r.id === 'won')).toMatchObject({ kind: 'ladder', label: 'Wins' });
+    expect(rows.find((r) => r.id === 'won').steps.map((m) => m.id)).toEqual(['won-1', 'won-10', 'won-50', 'won-100']);
+    expect(rows.find((r) => r.id === 'tour')).toMatchObject({ kind: 'one', m: { title: 'Grand tour' } });
+    const flat = rows.flatMap((r) => (r.kind === 'ladder' ? r.steps : [r.m]));
+    expect(flat.map((m) => m.id)).toEqual(list.map((m) => m.id));
   });
 });

@@ -59,7 +59,8 @@ describe('RecordScreen', () => {
     expect(document.querySelector('header').textContent).toMatch(/5 games · 3 wins · 60%/);
     expect(screen.getByRole('heading', { name: 'AniQuiz' })).toBeTruthy();
     expect(screen.getByText('3 of 5')).toBeTruthy();
-    expect(screen.getByText('1st')).toBeTruthy();
+    // Places 1, 1, 1, 2, 2: an average, since a best place sticks at 1st.
+    expect(screen.getByText('Avg place').nextSibling.textContent).toBe('1.4');
     expect(screen.getByText('You 3, Ayu 2')).toBeTruthy();
     expect(screen.getByText(/5 games together/i)).toBeTruthy();
     // Caden won the first three, then lost two: the best run is three.
@@ -72,6 +73,7 @@ describe('RecordScreen', () => {
     seedGames(25, 25);
     renderArcade(<RecordScreen profile={caden} games={games} onBack={() => {}} />);
     const log = () => within(screen.getByText('Every game').closest('.card-pop')).getAllByRole('listitem');
+    await user.click(screen.getByRole('tab', { name: 'History' }));
 
     expect(log()).toHaveLength(20);
     await user.click(screen.getByRole('button', { name: /show more/i }));
@@ -82,7 +84,7 @@ describe('RecordScreen', () => {
   it('says so when a profile has no games', () => {
     seedProfiles([caden]);
     renderArcade(<RecordScreen profile={caden} games={games} onBack={() => {}} />);
-    expect(screen.getByText(/no games yet/i)).toBeTruthy();
+    expect(within(screen.getByRole('tabpanel')).getByText(/no games yet/i)).toBeTruthy();
   });
 });
 
@@ -135,9 +137,11 @@ describe('RecordScreen achievements', () => {
 
     // Lifetime totals win over history's capped count.
     expect(document.querySelector('header').textContent).toMatch(/250 games · 60 wins · 24%/);
+    fireEvent.click(screen.getByRole('tab', { name: 'Achievements' }));
     const ach = screen.getByRole('heading', { name: 'Achievements' }).closest('.card-pop');
     expect(within(ach).getByText('First game').closest('li').textContent).toMatch(/Unlocked/);
     expect(within(ach).getByText('Legend').closest('li').textContent).toMatch(/Locked\. ?60 \/ 100/);
+    fireEvent.click(screen.getByRole('tab', { name: 'Awards' }));
     const col = screen.getByRole('heading', { name: 'Award collection' }).closest('.card-pop');
     expect(within(col).getByText('Lucky shot').closest('li').textContent).toMatch(/×7/);
     expect(within(col).getByText('Rage quit').closest('li').textContent).toMatch(/not yet/);
@@ -154,8 +158,84 @@ describe('RecordScreen achievements', () => {
   it('shows the goals even before a first game', () => {
     seedProfiles([caden]);
     renderArcade(<RecordScreen profile={caden} games={games} onBack={() => {}} />);
-    expect(screen.getByText('No games yet. Finish one and it lands here.')).toBeTruthy();
+    expect(within(screen.getByRole('tabpanel')).getByText('No games yet. Finish one and it lands here.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Achievements' }));
     expect(screen.getByRole('heading', { name: 'Achievements' }).closest('.card-pop').textContent).toMatch(/0 of \d+ unlocked/);
   });
 });
 
+describe('RecordScreen tabs', () => {
+  it('opens on the overview, and the arrow keys move between tabs', async () => {
+    const user = userEvent.setup();
+    seedProfiles([caden, ayu]);
+    seedGames(3, 2);
+    renderArcade(<RecordScreen profile={caden} games={games} onBack={() => {}} />);
+
+    const tab = (name) => screen.getByRole('tab', { name });
+    expect(tab('Overview').getAttribute('aria-selected')).toBe('true');
+    // One panel showing at a time; the rest are hidden but kept.
+    expect(screen.getAllByRole('tabpanel')).toHaveLength(1);
+    expect(screen.getByText('You 2, Ayu 1')).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Award collection' })).toBeNull();
+
+    tab('Overview').focus();
+    await user.keyboard('{ArrowRight}');
+    expect(document.activeElement).toBe(tab('Achievements'));
+    expect(tab('Achievements').getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('heading', { name: 'Achievements' })).toBeTruthy();
+    await user.keyboard('{End}');
+    expect(tab('History').getAttribute('aria-selected')).toBe('true');
+    await user.keyboard('{ArrowRight}');
+    expect(tab('Overview').getAttribute('aria-selected')).toBe('true');
+    await user.keyboard('{ArrowLeft}');
+    expect(screen.getByRole('heading', { name: 'Every game' })).toBeTruthy();
+  });
+
+  it('folds a ladder into one row that says what is next', async () => {
+    const user = userEvent.setup();
+    seedProfiles([caden, ayu]);
+    seedGames(12, 2);
+    renderArcade(<RecordScreen profile={caden} games={games} onBack={() => {}} />);
+    await user.click(screen.getByRole('tab', { name: 'Achievements' }));
+
+    // Twelve games backfilled: First game and Ten down unlocked, Game night next.
+    const row = screen.getByRole('button', { name: /Games played.*2 of 5 steps unlocked/ });
+    expect(row.textContent).toMatch(/Next: Game night · Finish 50 games · 12 \/ 50/);
+    expect(row.getAttribute('aria-expanded')).toBe('false');
+    await user.click(row);
+    const steps = document.getElementById(row.getAttribute('aria-controls'));
+    expect(steps.hidden).toBe(false);
+    expect(within(steps).getByText('Ten down').closest('li').textContent).toMatch(/Unlocked/);
+    expect(within(steps).getByText('Arcade fixture').closest('li').textContent).toMatch(/12 \/ 250/);
+  });
+
+  it('says what an award takes when its chip is tapped, locked or not', async () => {
+    const user = userEvent.setup();
+    seedProfiles([caden]);
+    localStorage.setItem('aniarcade_achievements', JSON.stringify({
+      caden: { name: 'Caden', stats: { played: 1 }, awards: { 'Lucky shot': 2 }, unlocked: {} },
+    }));
+    renderArcade(<RecordScreen profile={caden} games={games} onBack={() => {}} />);
+    await user.click(screen.getByRole('tab', { name: 'Awards' }));
+    const bar = screen.getByRole('button', { name: /AniGuess.*awards collected/ });
+    await user.click(bar);
+
+    const fold = within(document.getElementById(bar.getAttribute('aria-controls')));
+    expect(fold.getByText('Hall of fame')).toBeTruthy();
+    expect(fold.getByText('Hall of shame')).toBeTruthy();
+    const lucky = screen.getByRole('button', { name: /Lucky shot/ });
+    await user.click(lucky);
+    expect(lucky.getAttribute('aria-expanded')).toBe('true');
+    const panel = document.getElementById(lucky.getAttribute('aria-controls'));
+    expect(panel.textContent).toMatch(/Lucky shot: Guess who you are after two questions or fewer/);
+    expect(panel.textContent).toMatch(/Earned ×2/);
+
+    await user.click(screen.getByRole('button', { name: /Rage quit/ }));
+    expect(lucky.getAttribute('aria-expanded')).toBe('false');
+    expect(panel.textContent).toMatch(/Rage quit: Give up on your character the most/);
+    expect(panel.textContent).toMatch(/Not earned yet/);
+    // Tapping it again closes it.
+    await user.click(screen.getByRole('button', { name: /Rage quit/ }));
+    expect(panel.hidden).toBe(true);
+  });
+});

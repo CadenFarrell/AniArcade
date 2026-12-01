@@ -91,10 +91,12 @@ export function milestones(games = []) {
     },
     ...step('collect', COLLECT_STEPS, COLLECT_TITLES, (r) => Object.keys(r.awards).length,
       (n) => `Earn ${n} different awards`),
+    // The id keeps "roasts" (an unlock is keyed by it); the screen says Hall of
+    // shame, which retired the old title, a pun on "roasted".
     {
       id: `roasts-${ROAST_TARGET}`,
-      title: 'Well done',
-      detail: `Get roasted ${ROAST_TARGET} times`,
+      title: 'Shameless',
+      detail: `Land in the Hall of shame ${ROAST_TARGET} times`,
       progress: (rec) => ({ n: Math.min(rec.roasts, ROAST_TARGET), of: ROAST_TARGET }),
     },
     // One per game, last: the long tail of the page.
@@ -243,6 +245,40 @@ export function applyAwards(rec, mine, fp, at) {
   };
 }
 
+// The ladders the trophy page folds into one row each, by id prefix. Seventeen
+// steps as seventeen rows were most of the page; a row per ladder says where
+// you stand and what is next, and opens to every step.
+const LADDERS = {
+  played: 'Games played',
+  won: 'Wins',
+  streak: 'Win streaks',
+  crew: 'Crew',
+  collect: 'Collector',
+};
+
+/**
+ * `list` (achievementView's milestones) in page order as rows: a ladder's
+ * steps as one `{ kind: 'ladder', id, label, steps }` where its first step
+ * stood, every other milestone as `{ kind: 'one', id, m }`.
+ */
+export function groupMilestones(list = []) {
+  const out = [];
+  const ladders = {};
+  for (const m of list) {
+    const prefix = m.id.slice(0, m.id.lastIndexOf('-'));
+    if (LADDERS[prefix]) {
+      if (!ladders[prefix]) {
+        ladders[prefix] = { kind: 'ladder', id: prefix, label: LADDERS[prefix], steps: [] };
+        out.push(ladders[prefix]);
+      }
+      ladders[prefix].steps.push(m);
+    } else {
+      out.push({ kind: 'one', id: m.id, m });
+    }
+  }
+  return out;
+}
+
 /**
  * One profile's achievements for the trophy page: every milestone with its
  * progress and unlock time, and the award collection by game in `games` order
@@ -267,6 +303,7 @@ export function achievementView(rec, games = []) {
   const titles = collection.flatMap((g) => g.awards);
   return {
     milestones: list,
+    groups: groupMilestones(list),
     unlockedCount: list.filter((m) => m.at != null).length,
     collection,
     collected: titles.filter((a) => a.n > 0).length,

@@ -93,7 +93,10 @@ game's `howTo.js`). `src/hub/howTo.test.js` fails a game without one or one prin
   built on `shared/utils/awards.js` (`.claude/rules/shared-screens.md`, the awards section;
   `hub/awards.test.js` checks every game from its source). The same ten titles go on the
   descriptor as `awards: { good: [...], roasts: [...] }` (the trophy page's award collection);
-  the same test fails a descriptor whose list differs from `rules.js`.
+  the same test fails a descriptor whose list differs from `rules.js`. And
+  `awardMeanings.js` beside it, default-exporting `{ [title]: 'what it takes' }` for all ten
+  (the collection shows it when a chip is tapped; the test fails a missing or stale title).
+  Not on the descriptor: that is in the hub's startup bundle.
 
 ## 8. Tests outside the game folder
 

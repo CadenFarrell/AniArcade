@@ -18,10 +18,14 @@ function awardsIn(source) {
 // same folder, so a title renamed in rules.js and not on the menu fails here.
 const descriptors = import.meta.glob('../games/*/index.js', { import: 'default', eager: true });
 
+// And what each title takes, for the trophy page (hub/RecordAchievements.jsx).
+const meanings = import.meta.glob('../games/*/awardMeanings.js', { import: 'default', eager: true });
+
 const games = Object.entries(sources).map(([path, source]) => ({
   game: path.split('/').at(-2),
   awards: awardsIn(source),
   catalogue: descriptors[path.replace('rules.js', 'index.js')]?.awards,
+  meanings: meanings[path.replace('rules.js', 'awardMeanings.js')],
 }));
 
 describe('end-of-game awards', () => {
@@ -39,6 +43,11 @@ describe('end-of-game awards', () => {
       good: awards.filter((a) => !a.roast).map((a) => a.title),
       roasts: awards.filter((a) => a.roast).map((a) => a.title),
     });
+  });
+
+  it.each(games)('$game says what each of its titles takes', ({ awards, meanings: m }) => {
+    expect(Object.keys(m ?? {}).sort()).toEqual(awards.map((a) => a.title).sort());
+    for (const text of Object.values(m)) expect(typeof text === 'string' && text.trim().length > 0).toBe(true);
   });
 
   it('never gives two games the same title', () => {

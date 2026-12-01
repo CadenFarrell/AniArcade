@@ -180,7 +180,10 @@ function compare(me, them) {
  *
  *   played / won   totals
  *   games          a row per game played, in `gameIds` order: played, won, the
- *                  best place and score reached, and when it was last played
+ *                  average place (avgPlace, over tables of two or more; null
+ *                  with none), the best score, and when it was last played.
+ *                  An average, not the best place: everyone who plays enough
+ *                  comes 1st eventually, so a best stops saying anything.
  *   rivals         a row per person played with, most games together first:
  *                  { key, name, together, you, them, tied }. Grouped by the
  *                  folded name (a profile id IS one), so a friend met locally
@@ -199,10 +202,14 @@ export function recordDetail(entries = [], gameIds = []) {
   let best = 0;
 
   for (const e of entries) {
-    const g = (byGame[e.game] ??= { played: 0, won: 0, bestPlace: null, bestScore: null, lastAt: 0 });
+    const g = (byGame[e.game] ??= { played: 0, won: 0, placeSum: 0, placed: 0, bestScore: null, lastAt: 0 });
     g.played += 1;
     if (e.won) g.won += 1;
-    if (e.place != null && (g.bestPlace == null || e.place < g.bestPlace)) g.bestPlace = e.place;
+    // A table of one is always 1st, so it would drag the average to the top.
+    if (e.place != null && e.size >= 2) {
+      g.placeSum += e.place;
+      g.placed += 1;
+    }
     if (typeof e.score === 'number' && (g.bestScore == null || e.score > g.bestScore)) g.bestScore = e.score;
     g.lastAt = Math.max(g.lastAt, e.at);
 
@@ -229,7 +236,10 @@ export function recordDetail(entries = [], gameIds = []) {
   return {
     played: entries.length,
     won: entries.filter((e) => e.won).length,
-    games: gameIds.filter((id) => byGame[id]).map((id) => ({ id, ...byGame[id] })),
+    games: gameIds.filter((id) => byGame[id]).map((id) => {
+      const { placeSum, placed, ...g } = byGame[id];
+      return { id, ...g, avgPlace: placed ? placeSum / placed : null };
+    }),
     rivals: [...rivals.values()].sort((a, b) => b.together - a.together || a.name.localeCompare(b.name)),
     streak: { current: run, best },
     log: [...entries].reverse(),

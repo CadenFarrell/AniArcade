@@ -188,7 +188,7 @@ describe('recordDetail', () => {
     expect(recordDetail(lines).rivals.map((r) => r.key)).toEqual(['cy', 'ben']);
   });
 
-  it('keeps per-game bests in menu order', () => {
+  it('keeps per-game averages and bests in menu order', () => {
     const lines = [
       line(10, 'aniquiz', ['ben'], { ben: 1, ana: 3, cy: 2 }, { ana: 4 }),
       line(20, 'aniguess', ['ana'], { ana: 1 }),
@@ -197,9 +197,16 @@ describe('recordDetail', () => {
     const { games, played, won } = recordDetail(lines, ['aniguess', 'aniquiz']);
     expect({ played, won }).toEqual({ played: 3, won: 1 });
     expect(games).toEqual([
-      { id: 'aniguess', played: 1, won: 1, bestPlace: 1, bestScore: null, lastAt: 20 },
-      { id: 'aniquiz', played: 2, won: 0, bestPlace: 2, bestScore: 9, lastAt: 30 },
+      { id: 'aniguess', played: 1, won: 1, avgPlace: 1, bestScore: null, lastAt: 20 },
+      { id: 'aniquiz', played: 2, won: 0, avgPlace: 2.5, bestScore: 9, lastAt: 30 },
     ]);
+  });
+
+  it('leaves a table of one out of the average place', () => {
+    const solo = line(2, 'aniquiz', ['ana'], { ana: 1 }, {}, [table[0]]);
+    const lines = [line(1, 'aniquiz', ['ben'], { ben: 1, ana: 3, cy: 2 }), solo];
+    expect(recordDetail(lines, ['aniquiz']).games[0].avgPlace).toBe(3);
+    expect(recordDetail([solo], ['aniquiz']).games[0].avgPlace).toBeNull();
   });
 
   it('runs streaks over games a person could win, and logs newest first', () => {

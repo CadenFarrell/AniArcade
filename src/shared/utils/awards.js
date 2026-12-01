@@ -13,7 +13,8 @@
 // what the card shows (up to four), so how to choose is written once. Awards
 // carry a `weight` (how rare the feat is: a perfect board outranks a hot
 // streak) and `roast` (a playful jab at a bad or odd play — "Bold strategy",
-// "Rage quit"). The roasts are half the fun, so the card is half roasts.
+// "Rage quit"). The roasts are half the fun, so the card is half roasts. (The
+// trophy page calls them the "Hall of shame"; `roast` is the code's word.)
 //
 // **What every game's list follows** (settled with Caden, 2026-11-05):
 //

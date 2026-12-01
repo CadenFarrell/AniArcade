@@ -69,7 +69,12 @@ milestones plus a tally of every award a profile was named for.
 - **Each game's descriptor lists its ten titles** (`awards: { good, roasts }`) for the trophy
   page's collection, which shows every title, locked ones included; `hub/awards.test.js`
   fails a descriptor whose list differs from the `award('…')` calls in its `rules.js`. A
-  retitled award orphans its old tally (keyed by title): rename deliberately.
+  retitled award orphans its old tally (keyed by title): rename deliberately. Each game's
+  `awardMeanings.js` says what each title takes (same test), shown when a chip is tapped.
+- **On screen the roasts are the "Hall of shame"** (and the good ones the "Hall of fame"),
+  2026-11-30. Only the words changed: `roast`, the `roasts` counter and the `roasts-10` id
+  stay, since stored records use them. That milestone's title went from "Well done" (a pun on
+  roasted) to "Shameless".
 - Tour and Grand slam mean every game there is NOW: a new game widens them for anyone who
   has not unlocked them yet.
 
