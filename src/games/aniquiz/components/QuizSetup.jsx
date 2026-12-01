@@ -3,6 +3,7 @@ import { useProfileStore } from '../../../shared/context/profileContext';
 import ListImport from '../../../shared/components/ListImport';
 import ProfilePicker from '../../../shared/components/ProfilePicker';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
+import { useAutoSeat } from '../../../shared/hooks/useAutoSeat';
 import { useGamePrefs } from '../../../shared/hooks/useGamePrefs';
 import QuizSettings from './QuizSettings';
 import { usePoolReport } from '../hooks/usePoolReport';
@@ -13,12 +14,14 @@ import SetupLayout, { StartBar } from '../../../shared/components/SetupLayout';
 import descriptor from '../index';
 import { Banner, Button } from '../../../shared/ui';
 
-// Local setup. AniTuneSetup's shape: your main profile is already seated, the
-// picker adds the rest of the couch, and the link button imports into a seated player.
-// A single player is a real game here — a quiz is a quiz on your own.
+// Local setup. AniTuneSetup's shape: the couch you last started any game with is
+// already seated (shared/utils/autoSeat.js; your main profile alone on a first
+// visit), the picker adds the rest, and the link button imports into a seated
+// player. A single player is a real game here — a quiz is a quiz on your own.
 export default function QuizSetup({ pack, onStart, error, onBack }) {
-  const { activeId, activeProfile, saveProfile } = useProfileStore();
-  const [players, setPlayers] = useState(() => (activeProfile ? [activeProfile] : []));
+  const { activeId, saveProfile } = useProfileStore();
+  const { seat, remember } = useAutoSeat('aniquiz', 1);
+  const [players, setPlayers] = useState(seat);
   const [showPicker, setShowPicker] = useState(false);
   const [importTarget, setImportTarget] = useState(null);
   const { prefs, savePrefs, resetPrefs } = useGamePrefs('aniquiz', DEFAULT_PREFS);
@@ -88,6 +91,7 @@ export default function QuizSetup({ pack, onStart, error, onBack }) {
               disabled={!canStart}
               onClick={() => {
                 savePrefs(settings);
+                remember(players);
                 onStart({ players, settings });
               }}
             >

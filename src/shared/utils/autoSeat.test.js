@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { autoSeat, normalizeLastTables, rankCompanions, rememberedIds } from './autoSeat';
+import {
+  LATEST_TABLE, autoSeat, lastTableFor, normalizeLastTables, rankCompanions, rememberedIds,
+} from './autoSeat';
 
 const profile = (name, lastUsedAt = 0) => ({ id: name.toLowerCase().replace(/\s+/g, '_'), name, lastUsedAt });
 const mapOf = (...list) => Object.fromEntries(list.map((p) => [p.id, p]));
@@ -46,6 +48,24 @@ describe('autoSeat', () => {
   it('seats everyone the device has when that is fewer than the minimum', () => {
     expect(names(autoSeat({ profiles: mapOf(caden, ayu), activeId: 'caden', min: 4 }))).toEqual(['Caden', 'Ayu']);
   });
+
+  it('trims the last table to the maximum, main profile first', () => {
+    const seated = autoSeat({ profiles: all, activeId: 'caden', lastTable: ['ren', 'ayu', 'mio'], min: 2, max: 3 });
+    expect(names(seated)).toEqual(['Caden', 'Ren', 'Ayu']);
+  });
+});
+
+describe('lastTableFor', () => {
+  it('prefers the table last started in any game over the game’s own', () => {
+    // The bug: a four-player AniFake, then AniTag seated its own old three.
+    const tables = { anitag: ['caden', 'ayu'], [LATEST_TABLE]: ['caden', 'ayu', 'mio', 'ren'] };
+    expect(lastTableFor(tables, 'anitag')).toEqual(['caden', 'ayu', 'mio', 'ren']);
+  });
+
+  it('falls back to the game’s own table, then nobody', () => {
+    expect(lastTableFor({ anitag: ['caden', 'ayu'] }, 'anitag')).toEqual(['caden', 'ayu']);
+    expect(lastTableFor({}, 'anitag')).toEqual([]);
+  });
 });
 
 describe('rankCompanions', () => {
@@ -74,7 +94,8 @@ describe('normalizeLastTables', () => {
       anifake: ['caden', 'ayu', 'ayu', 3, ''],
       anitag: 'caden',
       aniwave: [],
-    })).toEqual({ anifake: ['caden', 'ayu'] });
+      [LATEST_TABLE]: ['caden', 'mio'],
+    })).toEqual({ anifake: ['caden', 'ayu'], [LATEST_TABLE]: ['caden', 'mio'] });
   });
 
   it('returns an empty map for junk', () => {

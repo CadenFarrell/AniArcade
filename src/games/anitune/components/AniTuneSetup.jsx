@@ -5,6 +5,7 @@ import { LocalRoster } from '../../../shared/components/PlayerSlots';
 import ProfilePicker from '../../../shared/components/ProfilePicker';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
 import SetupLayout, { StartBar } from '../../../shared/components/SetupLayout';
+import { useAutoSeat } from '../../../shared/hooks/useAutoSeat';
 import { useGamePrefs } from '../../../shared/hooks/useGamePrefs';
 import { usePackBackfill } from '../../../shared/hooks/usePackBackfill';
 import AniTuneSettings from './AniTuneSettings';
@@ -14,9 +15,12 @@ import descriptor from '../index';
 import { Banner, Button } from '../../../shared/ui';
 
 export default function AniTuneSetup({ onStart, preparing, progress, error, onBack }) {
-  const { activeId, activeProfile, saveProfile } = useProfileStore();
-  // Your main profile is already seated; the picker adds the rest of the couch.
-  const [players, setPlayers] = useState(() => activeProfile ? [activeProfile] : []);
+  const { activeId, saveProfile } = useProfileStore();
+  // The couch you last started any game with is already seated
+  // (shared/utils/autoSeat.js; your main profile alone on a first visit); the
+  // picker adds the rest.
+  const { seat, remember } = useAutoSeat('anitune', 1);
+  const [players, setPlayers] = useState(seat);
   // A list imported before the stats existed is repaired from the fact pack,
   // and the seated copy follows it the way it follows an import.
   usePackBackfill((p) => setPlayers((prev) => prev.map((x) => (x.id === p.id ? p : x))));
@@ -138,6 +142,7 @@ export default function AniTuneSetup({ onStart, preparing, progress, error, onBa
               size="lg"
               onClick={() => {
                 savePrefs(settings);
+                remember(players);
                 onStart({ players, ...settings });
               }}
               disabled={!canStart}

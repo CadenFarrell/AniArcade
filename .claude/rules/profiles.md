@@ -71,13 +71,16 @@ import:** `ListImport` with `profile={null}` names it after the account (editabl
 a file), merges into a saved profile the name folds onto, and creates nothing until Done. "Just
 a name, no list" is for a guest with no tracker.
 
-**Crowd games seat the couch** (`useAutoSeat.js` over `utils/autoSeat.js`): AniGuess, AniTag,
-AniFake, AniWave, AniTurf and AniPeek open with the table this device last STARTED that game with
-(`aniarcade_last_tables`, written on local Start only), else enough profiles for `MIN_PLAYERS` —
-whoever the main profile last played with (history names people, and a folded name is an id),
-then the picker's order. AniRank, AniTune and AniQuiz seat only the main profile, since a guessed
-friend there costs a Remove tap every visit. The key rebuilds on Start, so it is not in
-`PRESERVED_KEYS`; the bots read the seat count off the screen (`generic.js`).
+**Every local setup seats the couch** (`useAutoSeat.js` over `utils/autoSeat.js`): it opens
+with the table this device last STARTED **any** game with (the `'*'` entry, `LATEST_TABLE`, of
+`aniarcade_last_tables`, written on local Start only), falling back to that game's own last
+table, then tops up to `MIN_PLAYERS` from whoever the main profile last played with (history
+names people, and a folded name is an id), then the picker's order; AniDraft trims to its
+`MAX_PLAYERS`. Seating each game's own table was a bug (2026-11-30): a table of four switching
+to a game it last played as three came out three. AniRank, AniTune and AniQuiz seat it too, at
+a minimum of one (Caden's call, the same day: a game night moves one couch between all of
+them). The key rebuilds on Start, so it is not in `PRESERVED_KEYS`; the bots read the seat count
+off the screen (`generic.js`).
 
 **Identity is by name, never id:**
 

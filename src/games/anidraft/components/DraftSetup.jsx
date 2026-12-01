@@ -13,7 +13,7 @@ import { useCustomRoles } from '../hooks/useCustomRoles';
 import { deckRoles } from '../roles';
 import { draftPool } from '../deal';
 import { DEFAULT_PREFS, cleanPrefs } from '../prefs';
-import { MIN_PLAYERS } from '../rules';
+import { MAX_PLAYERS, MIN_PLAYERS } from '../rules';
 import { MIN_OWN_ROLES, TAGLINE, cardsNeeded, setupStatus } from '../copy';
 import descriptor from '../index';
 
@@ -21,7 +21,8 @@ import descriptor from '../index';
 // settings card. Every player is a team, so there is nothing else to arrange.
 export default function DraftSetup({ onStart, onBack }) {
   const { activeId, saveProfile } = useProfileStore();
-  const { seat, remember } = useAutoSeat(descriptor.id, MIN_PLAYERS);
+  // Capped, because the couch it seats may have come from a bigger game.
+  const { seat, remember } = useAutoSeat(descriptor.id, MIN_PLAYERS, MAX_PLAYERS);
   const [players, setPlayers] = useState(seat);
   const [showPicker, setShowPicker] = useState(false);
   const [importTarget, setImportTarget] = useState(null);
