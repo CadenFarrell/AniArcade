@@ -3,6 +3,7 @@ import { indexPack } from '../../shared/utils/facts';
 import {
   BOARD_VALUES, CHOICES, ROWS, buildContext, candidatesFor, dealBoard, dealQuiz, dealableTopics, domainValues, enabledTopics,
   foldAnswer, isCorrect, normalizeClue, parseCell, poolSummary, showOf, TOPICS, trails, withChoices,
+  blankTitle,
 } from './clues';
 import { portraitsFrom } from './utils/portraits';
 import { DEFAULT_PREFS } from './prefs';
@@ -761,5 +762,85 @@ describe('default categories', () => {
     const board = dealBoard(index, allKeys, { categories: 6, topics: enabledTopics(DEFAULT_PREFS.topicsOff), rng: seeded(3), portraits });
     expect(board.categories).toHaveLength(6);
     for (const col of board.categories) expect(TOPICS.find((t) => t.id === col.id).hard).toBeFalsy();
+  });
+});
+
+describe('Episode Titles', () => {
+  // Every show: one plain title, one naming its own lead (blanked), one that is
+  // nothing BUT its names (never asked), and a title every show shares (never
+  // asked: a category, not a clue). Shows 0 and 1 also share "Twin Moons".
+  function episodePack() {
+    const raw = makePack();
+    Object.entries(raw.shows).forEach(([, s], i) => {
+      s.episodeTitles = [
+        { n: 1, title: `Dawn of Lantern ${i}` },
+        { n: 2, title: `Hero Arrives at Harbor ${i}` },
+        { n: 3, title: 'Hero Show' },
+        { n: 4, title: 'Beginnings' },
+        ...(i < 2 ? [{ n: 5, title: 'Twin Moons' }] : []),
+      ];
+    });
+    return indexPack(raw);
+  }
+  const ix = episodePack();
+  const keys = [...ix.shows.keys()];
+  const topic = TOPICS.find((t) => t.id === 'episodes');
+  const ctx = () => buildContext(ix, keys);
+
+  it('blanks a title’s names, and refuses one with too little left', () => {
+    expect(blankTitle('Enter: Naruto Uzumaki!', new Set(['naruto', 'uzumaki']))).toBeNull();
+    expect(blankTitle('Frieren the Slayer', new Set(['frieren']))).toBe('___ the Slayer');
+    expect(blankTitle('You Failed! Kakashi’s Final Decision', new Set(['kakashi']))).toBe('You Failed! ___’s Final Decision');
+    // One word with nothing blanked is a real title (Demon Slayer's "Cruelty").
+    expect(blankTitle('Cruelty', new Set())).toBe('Cruelty');
+    expect(blankTitle('The End', new Set())).toBeNull();
+  });
+
+  it('asks a title with its lead blanked, and prints it whole on the reveal', () => {
+    const clue = candidatesFor(ctx(), topic).find((c) => c.id === 'episodeShow:show 3:2');
+    expect(clue.prompt).toBe('Which show has an episode called “___ Arrives at Harbor 3”?');
+    expect(clue.detail).toBe('Episode 2: “Hero Arrives at Harbor 3”');
+    expect(isCorrect(clue, 'Show 3')).toBe(true);
+  });
+
+  it('never asks a title that is all names, or one every show shares', () => {
+    const all = candidatesFor(ctx(), topic);
+    expect(all.length).toBeGreaterThan(0);
+    for (const c of all) {
+      expect(c.id).not.toMatch(/:(3|4)$/);
+      expect(c.prompt).not.toMatch(/Beginnings/);
+    }
+  });
+
+  it('accepts every show with the same title', () => {
+    const clue = candidatesFor(ctx(), topic).find((c) => c.id === 'episodeShow:show 0:5');
+    expect(isCorrect(clue, 'Show 0')).toBe(true);
+    expect(isCorrect(clue, 'Show 1')).toBe(true);
+    expect(clue.alsoAccepted).toEqual(['Show 1']);
+  });
+
+  it('gives every clue exactly one accepted option, and never the show’s own title as a decoy', () => {
+    const c = ctx();
+    const rng = seeded(5);
+    for (const clue of candidatesFor(c, topic)) {
+      const dealt = withChoices(c, clue, rng);
+      expect(dealt).not.toBeNull();
+      expect(dealt.options).toHaveLength(CHOICES);
+      expect(dealt.options.filter((o) => isCorrect(dealt, o))).toHaveLength(1);
+      if (clue.field === 'episodeReal') {
+        const own = (ix.shows.get(clue.subject).episodeTitles ?? []).map((e) => e.title);
+        for (const o of dealt.options) if (o !== dealt.answer) expect(own).not.toContain(o);
+        expect(dealt.options.join(' ')).not.toMatch(/Beginnings/);
+      }
+    }
+  });
+
+  it('leaves "which of these is real?" out of a typed deal, but keeps the topic', () => {
+    const typed = candidatesFor(ctx(), topic, { choices: false });
+    expect(typed.length).toBeGreaterThan(0);
+    expect(typed.every((c) => c.field === 'episodeShow')).toBe(true);
+    const quiz = dealQuiz(ix, keys, { count: 5, choices: false, topics: [topic], rng: seeded(2) });
+    expect(quiz.questions).toHaveLength(5);
+    expect(quiz.questions.every((q) => q.field === 'episodeShow')).toBe(true);
   });
 });

@@ -68,6 +68,10 @@ const isTheme = (t) => Boolean(t) && typeof t === 'object'
   && isFilledString(t.song)
   && (t.artists === undefined || strList()(t.artists));
 const themeList = () => (v) => Array.isArray(v) && v.length > 0 && v.every(isTheme);
+// An episode title is the other structured value: { n, title }, its number in
+// its season and the words after "Episode N - ".
+const isEpisode = (e) => Boolean(e) && typeof e === 'object' && isInt(e.n) && e.n > 0 && isFilledString(e.title);
+const episodeList = () => (v) => Array.isArray(v) && v.length > 0 && v.every(isEpisode);
 
 /**
  * The schema, and it is the schema the way DEFAULT_PREFS is one — not a
@@ -130,6 +134,13 @@ export const FACT_FIELDS = {
   originalPublisher: { subject: 'show', label: 'Original publisher', validate: str() },
   originalYear: { subject: 'show', label: 'Source began', validate: year() },
 
+  // ── shows, pack-v6 ─────────────────────────────────────────────────────
+  // Episode titles, from AniList's `streamingEpisodes` — the episode list of a
+  // streaming site AniList links (nearly always Crunchyroll), so a show only
+  // on Netflix, or too old for one, has none. A sample, not the list: see
+  // episodeTitlesFrom.
+  episodeTitles: { subject: 'show', label: 'Episode titles', validate: episodeList() },
+
   // ── characters ─────────────────────────────────────────────────────────
   voiceActorJp: { subject: 'character', label: 'Japanese voice actor', validate: str() },
   gender: { subject: 'character', label: 'Gender', validate: str() },
@@ -187,6 +198,38 @@ export function pickCredit(edges, field) {
     if (hit) return hit;
   }
   return null;
+}
+
+// ── Episode titles ─────────────────────────────────────────────────────────
+//
+// AniList's `streamingEpisodes` is each linked site's episode list as that
+// site titles it: "Episode 8 - Frieren the Slayer". Only the words after the
+// number are a title; an entry that is only "Episode 8", or whose title is a
+// bare number, names nothing, and two sites listing the same episode count once.
+
+const EPISODE_TITLE = /^episode\s+(\d+)\s*[-–—:]\s*(.+)$/i;
+// Per show. A season has a dozen to hundreds of episodes and the pack is one
+// file every AniQuiz host downloads, so it keeps the first and the last — the
+// two a viewer is likeliest to remember — and six spread between.
+export const EPISODES_PER_SHOW = 8;
+
+/** `streamingEpisodes` → up to EPISODES_PER_SHOW `{ n, title }`, by number. */
+export function episodeTitlesFrom(streamingEpisodes) {
+  const byNumber = new Map();
+  for (const e of Array.isArray(streamingEpisodes) ? streamingEpisodes : []) {
+    const m = typeof e?.title === 'string' ? EPISODE_TITLE.exec(e.title.trim()) : null;
+    if (!m) continue;
+    const n = Number(m[1]);
+    const title = m[2].trim();
+    if (n < 1 || /^\d+$/.test(title) || /^episode\s+\d+$/i.test(title) || byNumber.has(n)) continue;
+    byNumber.set(n, { n, title });
+  }
+  const all = [...byNumber.values()].sort((a, b) => a.n - b.n);
+  if (all.length <= EPISODES_PER_SHOW) return all;
+  const last = all.length - 1;
+  const picks = new Set();
+  for (let k = 0; k < EPISODES_PER_SHOW; k++) picks.add(Math.round((k * last) / (EPISODES_PER_SHOW - 1)));
+  return [...picks].sort((a, b) => a - b).map((i) => all[i]);
 }
 
 // 'show' -> the pack section it lives in, so callers never hardcode either.

@@ -21,7 +21,7 @@
 // A shared pack is the right one, and this adapter is that move.
 import { anilistRequest } from '../src/shared/services/anilistClient.js';
 import {
-  subjectKeyForShow, subjectKeyForCharacter, STAFF_CREDITS, pickCredit,
+  subjectKeyForShow, subjectKeyForCharacter, STAFF_CREDITS, pickCredit, episodeTitlesFrom,
 } from '../src/shared/utils/facts.js';
 import { toListEntry, summarizeGroupStats } from '../src/shared/utils/anilistFormat.js';
 import { groupIntoFranchises } from '../src/shared/utils/franchise.js';
@@ -345,6 +345,60 @@ async function sourceYearRows(groups, byId, { cache, log }) {
   return rows;
 }
 
+// Episode titles (pack-v6's `episodeTitles`), from `streamingEpisodes`. A
+// separate batched query rather than a field on MEDIA_QUERY: adding it there
+// would version MEDIA_CACHE and re-fetch every show one at a time (hours, with
+// the staff paging), when fifty to a request is about twenty requests. The
+// field is a plain list, not a connection, so a full page stays inside the
+// complexity cap.
+const EPISODES_QUERY = `
+query ($ids: [Int]) {
+  Page(perPage: 50) {
+    media(id_in: $ids, type: ANIME) { id streamingEpisodes { title site } }
+  }
+}`;
+const EPISODES_CACHE = (id) => `anilist-episodes-v1-${id}.json`;
+
+async function episodeRows(groups, { cache, log }) {
+  const lists = new Map();
+  const missing = [];
+  for (const id of new Set(groups.flatMap((g) => g.memberIds))) {
+    const hit = cache.read(EPISODES_CACHE(id));
+    if (hit) lists.set(id, hit);
+    else missing.push(id);
+  }
+  for (let i = 0; i < missing.length; i += 50) {
+    const batch = missing.slice(i, i + 50);
+    try {
+      const data = await anilistRequest(EPISODES_QUERY, { ids: batch });
+      const found = new Map((data?.Page?.media ?? []).map((m) => [m.id, m.streamingEpisodes ?? []]));
+      for (const id of batch) {
+        // A miss is cached as [] so a show with no streaming link is not
+        // re-asked every run.
+        const list = found.get(id) ?? [];
+        cache.write(EPISODES_CACHE(id), list);
+        lists.set(id, list);
+      }
+    } catch (err) {
+      log(`  episode titles batch at ${i} SKIPPED: ${err.message}`);
+    }
+  }
+  log(`  episode titles: ${missing.length} fetched`);
+
+  // One season's titles per franchise: the first member in emit order (the
+  // canonical season, then by air date) that has any. A later season's
+  // episode 1 is still that franchise's episode, and the numbers are never
+  // combined across seasons.
+  const rows = [];
+  for (const g of groups) {
+    for (const id of g.memberIds) {
+      const titles = episodeTitlesFrom(lists.get(id));
+      if (titles.length) { rows.push({ kind: 'show', key: g.key, field: 'episodeTitles', value: titles }); break; }
+    }
+  }
+  return rows;
+}
+
 // Sortable number for an AniList FuzzyDate; missing parts sort last.
 const airDateKey = (d) => (d?.year ?? 9999) * 10000 + (d?.month ?? 99) * 100 + (d?.day ?? 99);
 
@@ -441,6 +495,7 @@ export async function collect(anilistIds, { cache, log, ranks = new Map() }) {
   }
 
   rows.push(...await sourceYearRows(meta.groups, byId, { cache, log }));
+  rows.push(...await episodeRows(meta.groups, { cache, log }));
 
   // appearsIn / supportingIn are assembled across shows, so they can only be
   // emitted once every subject has been seen. A show a character is main in

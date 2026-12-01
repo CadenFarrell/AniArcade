@@ -70,6 +70,25 @@ playing the song is AniTune. Three fairness rules, each with a test:
   anything. The magazine prompt says "where was it serialized", because Shōnen Jump+ and
   Pixiv are websites, and a source year later than the premiere is never asked.
 
+**Episode Titles** (`episodes`, 2026-12-01) reads pack-v6's `episodeTitles` (AniList's
+`streamingEpisodes`: up to 8 titles of one season, for the ~63% of pack shows a streaming site
+lists). Two shapes, each built once PER title — `candidatesFor` takes a list from a builder — so
+the dedupe and `recent.js` rotate through a show's episodes instead of always asking episode 1:
+`episodeShow` ("which show has an episode called …", typed or choice, accepting every pack show
+with the same title) and `episodeReal` ("which of these is an episode of X", `choiceOnly` per
+clue, wrong options from other shows' titles by `episodeDistractors`). Decisions:
+
+- **Names are blanked, never skipped** (the user's call): any 3+ letter word of the show's title
+  or of a pack cast member's name (main or supporting) becomes `___` — "___ the Slayer".
+  `PLAIN_WORDS` are never blanked ("The", "World"), and `blankTitle` refuses a title with
+  nothing left to say ("Enter: ___ ___!"). Decoys are blanked by their OWN show's names, so a
+  blank is never a tell. The reveal prints the title whole (`detail`). The pack's cast is only
+  the leads and best-known supporting characters, so a minor name can still show (Zabuza).
+- **A title 3+ shows share is never asked or offered** (`GENERIC_EPISODE_SHOWS`): "Beginnings"
+  is a category, and as a decoy it might be a real episode of an unsampled season.
+- Priced just above Theme Songs (`episodeReal` 0.35, `episodeShow` 0.4), not `hard`, and
+  spoilers are allowed under the Famous Lines policy.
+
 **Casual topics, and the hard ones off by default** (2026-11-03: the credits topics were too
 hard for casual fans). TOPICS is listed easiest first, and four topics ask what a viewer knows
 from WATCHING rather than from the end roll:

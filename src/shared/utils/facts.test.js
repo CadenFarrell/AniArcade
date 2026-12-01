@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   validateFact, normalizePack, indexPack, factsFor, allSubjectKeys, factCount,
   subjectKeyForShow, subjectKeyForCharacter, pickCredit, resolveShowKey,
+  episodeTitlesFrom, EPISODES_PER_SHOW,
 } from './facts';
 
 const showRow = (field, value, key = 'attack on titan') => ({ kind: 'show', key, field, value });
@@ -226,5 +227,43 @@ describe('stat and cast fields', () => {
     const row = { kind: 'character', key: 'levi', field: 'supportingIn', value: ['attack on titan'] };
     expect(validateFact(row).ok).toBe(true);
     expect(validateFact({ ...row, kind: 'show' }).ok).toBe(false);
+  });
+});
+
+describe('episodeTitlesFrom', () => {
+  const ep = (title, site = 'Crunchyroll') => ({ title, site });
+
+  it('reads the words after the number, in episode order', () => {
+    expect(episodeTitlesFrom([ep('Episode 2 - It Didn’t Have to Be Magic...'), ep('Episode 1 - The Journey’s End')]))
+      .toEqual([{ n: 1, title: 'The Journey’s End' }, { n: 2, title: 'It Didn’t Have to Be Magic...' }]);
+  });
+
+  it('accepts a dash, an en dash or a colon after the number', () => {
+    expect(episodeTitlesFrom([ep('Episode 1 – A'), ep('Episode 2: B'), ep('Episode 3-C')]).map((e) => e.title))
+      .toEqual(['A', 'B', 'C']);
+  });
+
+  it('drops entries that name nothing, and counts an episode two sites list once', () => {
+    expect(episodeTitlesFrom([
+      ep('Episode 1'), ep('Episode 2 - 2'), ep('Episode 3 - Episode 3'), ep('Movie'), ep(null),
+      ep('Episode 4 - Real'), ep('Episode 4 - Real (Dub)', 'Funimation'),
+    ])).toEqual([{ n: 4, title: 'Real' }]);
+    expect(episodeTitlesFrom(undefined)).toEqual([]);
+  });
+
+  it('keeps the first, the last and an even spread between, on a long show', () => {
+    const list = Array.from({ length: 50 }, (_, i) => ep(`Episode ${i + 1} - Title ${i + 1}`));
+    const kept = episodeTitlesFrom(list);
+    expect(kept).toHaveLength(EPISODES_PER_SHOW);
+    expect(kept[0].n).toBe(1);
+    expect(kept.at(-1).n).toBe(50);
+    expect(new Set(kept.map((e) => e.n)).size).toBe(EPISODES_PER_SHOW);
+  });
+
+  it('is a valid pack field only as a non-empty list of numbered titles', () => {
+    expect(validateFact(showRow('episodeTitles', [{ n: 1, title: 'A' }])).ok).toBe(true);
+    expect(validateFact(showRow('episodeTitles', [])).ok).toBe(false);
+    expect(validateFact(showRow('episodeTitles', [{ n: 0, title: 'A' }])).ok).toBe(false);
+    expect(validateFact(showRow('episodeTitles', [{ n: 1, title: ' ' }])).ok).toBe(false);
   });
 });

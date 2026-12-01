@@ -53,7 +53,10 @@ const REJECTED = path.join(REVIEW_DIR, 'rejected.json');
 // AnimeThemes (`themes`) and the source work's magazine, publisher and start
 // year from Wikidata (`serializedIn`, `originalPublisher`, `originalYear`).
 // Nothing AniList supplied changed.
-const PACK_VERSION = 5;
+//
+// v6 adds episode titles (`episodeTitles`, AniList's streamingEpisodes) for
+// AniQuiz's Episode Titles topic. Nothing else changed.
+const PACK_VERSION = 6;
 const PACK_FILE = `pack-v${PACK_VERSION}.json`;
 // Top 1000 by popularity, which after franchise grouping is a few hundred fewer
 // subjects. 500 left most of what a player actually imports outside the pack,
@@ -270,7 +273,8 @@ async function main() {
   console.log(`   themes ${pct(shows.filter((s) => s.themes).length, showCount)}`
     + ` · magazine ${pct(manga.filter((s) => s.serializedIn).length, manga.length)} of manga`
     + ` · publisher ${pct(adapted.filter((s) => s.originalPublisher).length, adapted.length)}`
-    + ` · source year ${pct(adapted.filter((s) => s.originalYear).length, adapted.length)} of manga + light novels`);
+    + ` · source year ${pct(adapted.filter((s) => s.originalYear).length, adapted.length)} of manga + light novels`
+    + ` · episode titles ${pct(shows.filter((s) => s.episodeTitles).length, showCount)}`);
   if (applied || suppressed) console.log(`   overrides: ${applied} set, ${suppressed} suppressed`);
   // Reported rather than merely dropped: a sequel's rows losing to the season
   // already collected is the intended outcome, but a number that suddenly

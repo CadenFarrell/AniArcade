@@ -155,6 +155,60 @@ const sourceYearOf = (s) => {
   return Number.isInteger(aired) && s.originalYear > aired ? null : s.originalYear;
 };
 
+// ── Episode titles ─────────────────────────────────────────────────────────
+//
+// A show's `episodeTitles` (pack-v6, from AniList's streamingEpisodes) are a
+// sample of one season's: `{ n, title }`, first and last always among them.
+// Many name their own show or cast — Frieren's "Frieren the Slayer", Naruto's
+// "Enter: Naruto Uzumaki!" — which would answer "which show is this from?" in
+// the asking, so those words are BLANKED rather than the title skipped (the
+// user's call, 2026-12-01): "___ the Slayer" is still a clue, and the titles
+// that name a character are often the memorable ones. Both shapes show the
+// blanked title, so a "which of these is real?" option can never be told from
+// the decoys by a blank alone; the reveal prints the title in full.
+const episodesOf = (s) => (Array.isArray(s.episodeTitles) ? s.episodeTitles : []);
+export const EPISODE_BLANK = '___';
+// Words that name nothing, never blanked: a title word like "The" in "The
+// Promised Neverland" must not blank every "The" in its episode list, and
+// neither may a show called "… Another World" blank "World".
+const PLAIN_WORDS = new Set([
+  'the', 'and', 'for', 'you', 'are', 'with', 'from', 'this', 'that', 'his', 'her', 'its', 'our', 'not', 'but',
+  'all', 'one', 'two', 'who', 'was', 'has', 'how', 'why', 'what', 'when', 'your', 'into', 'over', 'new', 'out',
+  'can', 'will', 'have', 'they', 'them', 'just', 'only', 'more', 'than', 'ever', 'never', 'day', 'days', 'part',
+  'final', 'last', 'first', 'season', 'story', 'world', 'life', 'love', 'time', 'end', 'man', 'girl', 'boy',
+  'another', 'beyond', 'there', 'here', 'where',
+]);
+const foldWord = (w) => w.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+// The words a show's titles may not show: its own title's, and every name in
+// its pack cast (main and supporting), three letters or more.
+const nameWords = (text) => words(text).trim().split(' ').filter((w) => w.length >= 3 && !PLAIN_WORDS.has(w));
+
+/**
+ * `title` with every word in `names` blanked, or null when too little is left
+ * to be a clue: a word that says something must survive, and beside a blank
+ * at least two must ("Enter: ___ ___!" and "The ___'s End" are not asked). A
+ * one-word title with nothing blanked is fine — Demon Slayer's "Cruelty".
+ */
+export function blankTitle(title, names) {
+  const kept = [];
+  let blanked = 0;
+  const shown = String(title ?? '').replace(/[\p{L}\p{N}]+/gu, (w) => {
+    const f = foldWord(w);
+    if (f.length >= 3 && names?.has(f)) { blanked++; return EPISODE_BLANK; }
+    kept.push(f);
+    return w;
+  });
+  const said = kept.filter((w) => w.length >= 2);
+  if (!said.some((w) => w.length >= 3 && !PLAIN_WORDS.has(w))) return null;
+  if (blanked && said.length < 2) return null;
+  return shown;
+}
+
+// An episode title this many shows share ("Beginnings", "The Return") is a
+// category, not a clue — and as a decoy it might be a real episode of the
+// show asked about, from a season the pack does not sample.
+const GENERIC_EPISODE_SHOWS = 3;
+
 // ── Difficulty ─────────────────────────────────────────────────────────────
 //
 // A clue's difficulty is two things blended: how obscure its subject is, and
@@ -191,6 +245,10 @@ const FIELD_WEIGHT = {
   // A franchise's own opening is the one piece of credits trivia most fans can
   // hum, so naming the show from it sits with the cast clues, not the staff.
   themeShow: 0.3,
+  // Episode titles are watched, not credited — but only a viewer who reads the
+  // title cards remembers one, so they sit above the opening.
+  episodeReal: 0.35,
+  episodeShow: 0.4,
   // Famous Lines: a line is something a viewer HEARD, so all three sit with the
   // casual topics. Where it comes from is the easiest ask, then who says it;
   // finishing it means recalling the words themselves. The line's own fame
@@ -371,9 +429,40 @@ function lookups(index) {
     for (const showKey of c.appearsIn ?? []) bucket(castByShow, showKey, row);
   }
 
+  // Episode titles: every raw title's fold → the shows that have it (the
+  // reverse clue's accept list, and the generic-title test), and each show's
+  // usable titles, blanked by its own names.
+  const namesByShow = new Map();
+  for (const [key, s] of shows) namesByShow.set(key, new Set(nameWords(s.title)));
+  for (const c of chars.values()) {
+    for (const showKey of [...(c.appearsIn ?? []), ...(c.supportingIn ?? [])]) {
+      const names = namesByShow.get(showKey);
+      if (names) for (const w of nameWords(c.name)) names.add(w);
+    }
+  }
+  const byEpisodeTitle = new Map();
+  for (const [key, s] of shows) {
+    const seen = new Set();
+    for (const e of episodesOf(s)) {
+      const fold = foldLine(e.title);
+      if (fold && !seen.has(fold)) { seen.add(fold); bucket(byEpisodeTitle, fold, { key, title: s.title }); }
+    }
+  }
+  const episodesByShow = new Map();
+  for (const [key, s] of shows) {
+    const usable = [];
+    for (const e of episodesOf(s)) {
+      const fold = foldLine(e.title);
+      if ((byEpisodeTitle.get(fold)?.length ?? 0) >= GENERIC_EPISODE_SHOWS) continue;
+      const shown = blankTitle(e.title, namesByShow.get(key));
+      if (shown) usable.push({ n: e.n, raw: e.title, shown, fold });
+    }
+    if (usable.length) episodesByShow.set(key, usable);
+  }
+
   const out = {
     byStudioYear, byDirectorStudio, byComposerYear, byCreator, byThemeSong, byThemeArtist, byMagazineYear,
-    castByShow, maxYear,
+    castByShow, maxYear, byEpisodeTitle, episodesByShow,
   };
   if (index) LOOKUPS.set(index, out);
   return out;
@@ -824,6 +913,46 @@ const BUILDERS = {
       difficulty: blend(ctx.showObscurity.get(s.key) ?? 1, 'artistReverse'),
     };
   },
+
+  // The episode shapes return one clue PER usable title (candidatesFor takes
+  // a list), so the dedupe and recent.js pick a different episode from game to
+  // game instead of always asking about episode 1.
+  //
+  // Title → show. Every pack show with the same title is accepted; a generic
+  // title never got this far (GENERIC_EPISODE_SHOWS).
+  episodeShow: (ctx, s) => (ctx.episodesByShow.get(s.key) ?? []).map((e) => {
+    const answer = showAnswer(ctx, s, ctx.byEpisodeTitle.get(e.fold) ?? []);
+    if (!answer) return null;
+    return {
+      id: `episodeShow:${s.key}:${e.n}`,
+      topic: 'episodes',
+      field: 'episodeShow',
+      subject: s.key,
+      prompt: `Which show has an episode called ${quote(e.shown)}?`,
+      ...answer,
+      detail: `Episode ${e.n}: ${quote(e.raw)}`,
+      difficulty: blend(ctx.showObscurity.get(s.key) ?? 1, 'episodeShow'),
+    };
+  }).filter(Boolean),
+
+  // Show → which title is real. The options ARE the question, so it is
+  // multiple choice only, per clue (lineFinish's rule): a typed table still
+  // gets episodeShow. The wrong options are other shows' titles, blanked by
+  // their own shows' names (episodeDistractors).
+  episodeReal: (ctx, s) => (ctx.episodesByShow.get(s.key) ?? []).map((e) => ({
+    id: `episodeReal:${s.key}:${e.n}`,
+    topic: 'episodes',
+    field: 'episodeReal',
+    subject: s.key,
+    prompt: `Which of these is an episode of ${quote(s.title)}?`,
+    answer: e.shown,
+    kind: 'line',
+    accept: [foldLine(e.shown)],
+    domain: null,
+    choiceOnly: true,
+    detail: `Episode ${e.n}: ${quote(e.raw)}`,
+    difficulty: blend(ctx.showObscurity.get(s.key) ?? 1, 'episodeReal'),
+  })),
 };
 
 // ── casual: what a viewer knows from watching ──
@@ -1340,6 +1469,12 @@ export const TOPICS = [
     blurb: 'Openings, endings and who sings them',
     show: ['themeShow', 'themeArtist', 'artistReverse'],
   },
+  {
+    id: 'episodes',
+    title: 'Episode Titles',
+    blurb: 'Which show an episode is from, and which title is real',
+    show: ['episodeShow', 'episodeReal'],
+  },
   { id: 'calendar', title: 'Air Dates', blurb: 'Premiere years, seasons and episode counts', show: ['seasonYear', 'season', 'episodes'] },
   { id: 'studios', title: 'Studio Credits', blurb: 'Which studio animated it', show: ['studio', 'studioYear'] },
   { id: 'voices', title: 'Voice Cast', blurb: 'Japanese voice actors', character: ['voiceActor', 'voiceActorReverse'] },
@@ -1399,8 +1534,12 @@ export function candidatesFor(ctx, topic, { choices = true } = {}) {
   const out = [];
   for (const name of topic.show ?? []) {
     for (const s of ctx.shows) {
-      const clue = SHOW_BUILDERS[name](ctx, s);
-      if (clue) out.push(clue);
+      // A builder returns one clue, null, or a list (the episode shapes: one
+      // per title), and a clue may be multiple choice only (episodeReal).
+      const made = SHOW_BUILDERS[name](ctx, s);
+      for (const clue of Array.isArray(made) ? made : [made]) {
+        if (clue && (choices || !clue.choiceOnly)) out.push(clue);
+      }
     }
   }
   for (const name of topic.character ?? []) {
@@ -1524,6 +1663,29 @@ function domainDistractors(ctx, clue, rng) {
   return picked;
 }
 
+// A "which of these is an episode of X?" clue's wrong options: other shows'
+// titles, one group per show so one long-runner cannot supply all three, in
+// domainDistractors' order (the table's shows, then the pack's, unshown before
+// repeats). Never one of X's own sampled titles.
+function episodeDistractors(ctx, clue, rng) {
+  const own = ctx.episodesByShow.get(clue.subject) ?? [];
+  const seen = new Set([...clue.accept, ...own.map((e) => foldLine(e.shown))]);
+  const groupsOf = (keys) => keys
+    .filter((k) => k !== clue.subject)
+    .map((k) => (ctx.episodesByShow.get(k) ?? []).map((e) => e.shown))
+    .filter((g) => g.length);
+  const local = groupsOf(ctx.shows.map((s) => s.key));
+  const pack = groupsOf([...ctx.episodesByShow.keys()]);
+  const avoid = new Set(ctx.shownOptions.get('episode') ?? []);
+  const picked = [];
+  const pass = (groups, skip) => picked.push(...sample(groups, CHOICES - 1 - picked.length, skip, foldLine, rng));
+  pass(local, [seen, avoid]);
+  pass(pack, [seen, avoid]);
+  pass(local, [seen]);
+  pass(pack, [seen]);
+  return picked;
+}
+
 // A comparison clue's wrong options: shows that clearly trail the answer
 // (`trails`), drawn in domainDistractors' order — the table's shows, then the
 // pack's, unshown names before repeats. Returned as show records, because the
@@ -1577,6 +1739,13 @@ export function withChoices(ctx, clue, rng = Math.random) {
   if (clue.field === 'lineSpeaker') {
     const wrong = speakerDistractors(ctx, clue, rng);
     if (wrong.length < CHOICES - 1) return null;
+    return { ...clue, options: shuffle([clue.answer, ...wrong], rng) };
+  }
+  if (clue.field === 'episodeReal') {
+    const wrong = episodeDistractors(ctx, clue, rng);
+    if (wrong.length < CHOICES - 1) return null;
+    if (!ctx.shownOptions.has('episode')) ctx.shownOptions.set('episode', new Set());
+    for (const w of wrong) ctx.shownOptions.get('episode').add(foldLine(w));
     return { ...clue, options: shuffle([clue.answer, ...wrong], rng) };
   }
   if (clue.compare) {

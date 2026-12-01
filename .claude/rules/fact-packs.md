@@ -59,6 +59,15 @@ entry is normal, never a failed load (`factsFor` falls closed on an empty key li
   separately, since it arrives on profiles that already had every other stat.
 - **`supportingIn`** (favourites ≥ 1000, four per show) sits beside `appearsIn`, which still
   means MAIN — the cast clues say "main character".
+- **`episodeTitles`** (pack-v6): `{ n, title }` from `streamingEpisodes`, parsed by
+  `episodeTitlesFrom` ("Episode 8 - Frieren the Slayer"; placeholders dropped, one per number),
+  at most `EPISODES_PER_SHOW` (8: the first, the last, six spread between) — the pack is one
+  download, and a long-runner has hundreds. One season per franchise: the first member in emit
+  order that has any. Fetched by a separate batched query (`EPISODES_QUERY`, fifty ids a
+  request, cached `anilist-episodes-v1-<id>.json`, a miss as `[]`) rather than a MEDIA_QUERY
+  field, which would have re-versioned every media cache. Coverage is whatever AniList links a
+  streaming site for (nearly always Crunchyroll): 430/680 shows at v6. Crunchyroll's own titles
+  sometimes carry an arc ("Icon - The Battle for Trost (7)"); they ship as written.
 - The catalog is the top 1000 by popularity. When a query changes, its cache files get a new
   suffix (`-v4`), so old fields can never be silently reused.
 
