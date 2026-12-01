@@ -1,6 +1,6 @@
 {
   "_readme": "Hand-maintained corrections, applied AFTER generation so a regeneration can never clobber one. Shape: { shows|characters: { <subjectKey>: { <field>: value } } }. A null value SUPPRESSES a fact the source is wrong about. Subject keys are the folded form - franchiseTitleKey for shows, characterNameKey for characters.",
-  "_why": "Each entry below came out of checking the pack's outside facts against MyAnimeList (2026-10-18). Corrections where the right answer is clear; suppressions where the series moved between web platforms and no single answer is right.",
+  "_why": "Each entry below came out of checking the pack's outside facts against MyAnimeList (2026-10-18). Corrections where the right answer is clear; suppressions where the series moved between web platforms and no single answer is right. The episode-title entries (2026-12-01) trim Crunchyroll's arc suffixes (\"Icon - The Battle for Trost (7)\"), which name a place that gives the show away.",
   "shows": {
     "watamote: no matter how i look at it, it's you guys' fault i'm not popular!": {
       "serializedIn": "Gangan Online",
@@ -228,6 +228,42 @@
             "Katsuyuki Konishi",
             "Hiroki Yasumoto"
           ]
+        }
+      ]
+    },
+    "attack on titan": {
+      "episodeTitles": [
+        {
+          "n": 1,
+          "title": "To You, 2,000 Years in the Future"
+        },
+        {
+          "n": 4,
+          "title": "Night of the Graduation Ceremony"
+        },
+        {
+          "n": 8,
+          "title": "Hearing the Heartbeat"
+        },
+        {
+          "n": 11,
+          "title": "Icon"
+        },
+        {
+          "n": 15,
+          "title": "Special Ops Squad"
+        },
+        {
+          "n": 18,
+          "title": "Forest of Giant Trees"
+        },
+        {
+          "n": 22,
+          "title": "The Defeated"
+        },
+        {
+          "n": 25,
+          "title": "The Wall"
         }
       ]
     }

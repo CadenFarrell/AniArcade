@@ -67,7 +67,8 @@ entry is normal, never a failed load (`factsFor` falls closed on an empty key li
   request, cached `anilist-episodes-v1-<id>.json`, a miss as `[]`) rather than a MEDIA_QUERY
   field, which would have re-versioned every media cache. Coverage is whatever AniList links a
   streaming site for (nearly always Crunchyroll): 430/680 shows at v6. Crunchyroll's own titles
-  sometimes carry an arc ("Icon - The Battle for Trost (7)"); they ship as written.
+  sometimes carry an arc ("Icon - The Battle for Trost (7)"), which can name the show's world;
+  the one show that does (Attack on Titan, checked 2026-12-01) is trimmed in `overrides.json`.
 - The catalog is the top 1000 by popularity. When a query changes, its cache files get a new
   suffix (`-v4`), so old fields can never be silently reused.
 
