@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   CHUNK_POINTS, ERASER, INKS, MAX_STROKES, PAPER, VIEW, decodePoints, encodePoints, inkOf, keepPoint, parseStrokes,
-  pathFor, roomForStroke, strokeKey, toView, widthOf,
+  outlineFor, roomForStroke, strokeKey, toView, widthOf,
 } from './sketch';
 
 describe('the drawing space', () => {
@@ -52,10 +52,34 @@ describe('the stroke format', () => {
     expect(strokeKey(7)).toBe('s7');
   });
 
-  it('draws a dot for a single point and a line for more', () => {
-    expect(pathFor([5, 6])).toBe('M5 6l0 0.01');
-    expect(pathFor([1, 2, 3, 4])).toBe('M1 2L3 4');
-    expect(pathFor([])).toBe('');
+  it('draws a single point as a closed dot, and nothing for no points', () => {
+    expect(outlineFor([5, 6], 0, 1)).toMatch(/^M.*Z$/);
+    expect(outlineFor([], 0, 1)).toBe('');
+  });
+
+  // Every device draws a guesser's view from the same numbers, so the brush
+  // must be a pure function of them: no randomness, no clock.
+  it('draws the same outline from the same points every time', () => {
+    const pts = [10, 10, 40, 12, 90, 30, 160, 70, 240, 90];
+    expect(outlineFor(pts, 3, 2)).toBe(outlineFor([...pts], 3, 2));
+  });
+
+  // Half the outline's height on a horizontal line is the brush's radius there.
+  const halfWidths = (d) => {
+    const nums = d.match(/-?\d+(\.\d+)?/g).map(Number);
+    const ys = [];
+    for (let i = 0; i + 1 < nums.length; i += 2) if (nums[i] > 150 && nums[i] < 250) ys.push(Math.abs(nums[i + 1] - 300));
+    return ys;
+  };
+  const line = (step) => Array.from({ length: Math.floor(400 / step) + 1 }, (_, k) => [k * step, 300]).flat();
+
+  it('swells a slow pen and thins a fast one, but never the eraser', () => {
+    const slow = Math.max(...halfWidths(outlineFor(line(4), 0, 1)));
+    const fast = Math.max(...halfWidths(outlineFor(line(30), 0, 1)));
+    expect(slow).toBeGreaterThan(fast * 1.3);
+    const rub = (step) => Math.max(...halfWidths(outlineFor(line(step), ERASER, 1)));
+    expect(rub(4)).toBeCloseTo(rub(30), 0);
+    expect(rub(4)).toBeCloseTo(widthOf(ERASER, 1) / 2, 0);
   });
 
   it('stops taking strokes at the cap', () => {

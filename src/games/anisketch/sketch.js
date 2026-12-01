@@ -13,6 +13,13 @@
 // is appended, never rewritten, so a slow write never sends the same points
 // twice. The caps here are also in database.rules.json, so a hand-made write
 // cannot grow a turn past them.
+//
+// **A stroke is drawn as a brush, not a line** (perfect-freehand, MIT): its
+// outline swells where the pen moved slowly and thins where it moved fast,
+// and tapers at both ends. The outline is computed from the points alone, so
+// every device paints the same shape from the same numbers and nothing about
+// the brush travels through the room.
+import { getStroke } from 'perfect-freehand';
 
 /** The drawing space: 4:3, so every screen frames the drawing the same way. */
 export const VIEW = { w: 1000, h: 750 };
@@ -37,9 +44,14 @@ export const ERASER = INKS.length;
 export const PAPER = '#faf8f3';
 export const inkOf = (c) => (c === ERASER ? PAPER : INKS[c]?.value ?? INKS[0].value);
 
-/** Pen sizes, as stroke widths in VIEW units, small to large. The eraser is twice as wide. */
+/**
+ * Pen sizes, as stroke widths in VIEW units, small to large. The eraser is
+ * twice as wide. Small is 8, not the 6 it was as a plain line: the brush thins
+ * a fast stroke to about two thirds of its width, and 6 thinned that way is a
+ * hairline on a phone.
+ */
 export const SIZES = [
-  { name: 'Small', width: 6 },
+  { name: 'Small', width: 8 },
   { name: 'Medium', width: 14 },
   { name: 'Large', width: 28 },
 ];
@@ -109,13 +121,65 @@ export function parseStrokes(raw) {
   return out.sort((a, b) => a.i - b.i);
 }
 
-/** An SVG path for a stroke's points. A single point is a dot: a zero-length line with round caps. */
-export function pathFor(pts) {
+// The brush. Measured (2026-12-01) on straight lines in VIEW units: with
+// simulated pressure, a pen whose points land 16+ units apart (a finger at an
+// ordinary pace on a phone) draws at its thinnest and one crawling at 4 at its
+// widest, so `thinning` sets that spread and BRUSH_SCALE lifts the whole range
+// back round the named width — 0.35 and 1.15 put a Medium stroke between ~11
+// and ~20, against the plain line's flat 14. A higher `streamline` would
+// smooth more, but the drawer's own line is painted from these same points and
+// would visibly trail the finger.
+const BRUSH = { thinning: 0.35, smoothing: 0.5, streamline: 0.3, simulatePressure: true, last: true };
+const BRUSH_SCALE = 1.15;
+// Each end tapers to a point over a few widths, eased so the point is a curve
+// rather than a wedge — at one width the ends read as blunt slanted cuts. A
+// taper needs room: on a stroke shorter than both tapers it would thin the
+// whole mark to a sliver, and on a single point it leaves nothing at all, so
+// short strokes and dots keep round caps.
+const TAPER_START = 2;
+const TAPER_END = 3;
+const TAPER_MIN_LENGTH = 8;
+const easeOut = (t) => t * (2 - t);
+
+function strokeLength(pairs) {
+  let len = 0;
+  for (let i = 1; i < pairs.length; i++) len += Math.hypot(pairs[i][0] - pairs[i - 1][0], pairs[i][1] - pairs[i - 1][1]);
+  return len;
+}
+
+// From perfect-freehand's README: an outline polygon as a closed SVG path of
+// quadratic curves through the midpoints of its edges.
+const avg = (a, b) => (a + b) / 2;
+const fix = (n) => Number(n.toFixed(1));
+function svgPathFromOutline(points) {
+  if (points.length < 4) return '';
+  const [a, b, c] = points;
+  let d = `M${fix(a[0])},${fix(a[1])} Q${fix(b[0])},${fix(b[1])} ${fix(avg(b[0], c[0]))},${fix(avg(b[1], c[1]))} T`;
+  for (let i = 2; i < points.length - 1; i++) {
+    d += `${fix(avg(points[i][0], points[i + 1][0]))},${fix(avg(points[i][1], points[i + 1][1]))} `;
+  }
+  return `${d}Z`;
+}
+
+/**
+ * A stroke's outline as a filled SVG path: `pts` the flat [x, y…] list, `c`
+ * its ink and `w` its size. A single point is a round dot. The eraser has no
+ * thinning and no taper — rubbing out has to cover exactly where it went.
+ */
+export function outlineFor(pts, c, w) {
   if (pts.length < 2) return '';
-  let d = `M${pts[0]} ${pts[1]}`;
-  if (pts.length === 2) return `${d}l0 0.01`;
-  for (let i = 2; i < pts.length; i += 2) d += `L${pts[i]} ${pts[i + 1]}`;
-  return d;
+  const pairs = [];
+  for (let i = 0; i + 1 < pts.length; i += 2) pairs.push([pts[i], pts[i + 1]]);
+  const erasing = c === ERASER;
+  const size = widthOf(c, w) * (erasing ? 1 : BRUSH_SCALE);
+  const taper = !erasing && strokeLength(pairs) >= size * TAPER_MIN_LENGTH;
+  return svgPathFromOutline(getStroke(pairs, {
+    ...BRUSH,
+    size,
+    thinning: erasing ? 0 : BRUSH.thinning,
+    start: { taper: taper ? size * TAPER_START : 0, easing: easeOut },
+    end: { taper: taper ? size * TAPER_END : 0, easing: easeOut },
+  }));
 }
 
 /** Points drawn so far this turn, for the caps. */

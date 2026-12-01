@@ -53,6 +53,16 @@ the same picture from the same numbers — and jsdom, which has no canvas, can d
 component test and the jsdom bots play real turns (the bots' `draw` action,
 `playtest/core/draw.js`; the browser layer draws with the mouse).
 
+**A stroke is drawn as a brush** (2026-12-01, `perfect-freehand`, MIT, in this game's chunk
+only): `outlineFor` turns its points into a filled outline that swells where the pen was slow,
+thins where it was fast and tapers at both ends; `StrokePath` redraws a stroke only when its
+points change, since every chunk hands the canvas a fresh strokes array. It is a function of the
+points alone, so every device paints the same shape and nothing about the brush travels — the
+room format, chunks and caps are the plain line's. The eraser has no thinning or taper (rubbing
+out must cover exactly where it went), dots and short marks keep round caps, and Small became
+8 because the brush thins a fast 6 to a hairline. The tuning numbers are measured in the
+comment above `BRUSH`.
+
 **Online the strokes live in `rooms/{code}/sketch/{gameNo}-{turn}/s{i}`, a sibling of
 `state/`** (`hooks/useSketch.js`'s `useRoomSketch`): four writes a second would otherwise
 re-fire every member's whole-room subscription. A stroke is written `{ c, w }` when the pen goes
