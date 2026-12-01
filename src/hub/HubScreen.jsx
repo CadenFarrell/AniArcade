@@ -32,11 +32,13 @@ import { TileCharacterContext } from '../shared/context/tileCharacterContext';
 import { HowToContext } from '../shared/context/howToContext';
 import { CoverGameContext } from '../shared/context/coverGameContext';
 import { useWakeLock } from '../shared/hooks/useWakeLock';
+import { useAutoRefreshList } from '../shared/hooks/useAutoRefreshList';
+import { refreshNotice } from '../shared/utils/listRefresh';
 import { setGameOpen } from '../shared/services/musicState';
 import { playSound } from '../shared/services/sound';
 import { lazyGame, preloadGames } from '../shared/utils/lazyGame';
 import { nextGameChoices } from '../shared/utils/handoff';
-import { Backdrop, Badge, GhostButton, HubButton, Icon, Kana, Screen } from '../shared/ui';
+import { Backdrop, Badge, Banner, GhostButton, HubButton, Icon, Kana, Screen } from '../shared/ui';
 import { accentBg } from '../shared/ui/accents';
 import { ART } from '../shared/ui/credits';
 import { KANA } from '../shared/ui/kanaText';
@@ -366,7 +368,7 @@ export default function HubScreen() {
   // `from` is 'hub' (the top bar's trophy) or 'picker' (a row's trophy). Null for
   // the menu. A full view for ListManager's reason.
   const [recordOf, setRecordOf] = useState(null);
-  const { profiles, activeProfile, saveProfile } = useProfileStore();
+  const { profiles, activeId, activeProfile, saveProfile } = useProfileStore();
   const { wipe, wipeId } = useWipe();
   // The first-visit welcome (WelcomeModal.jsx): only on a device with no
   // profiles, never over an invite (it already knows what the player came
@@ -410,6 +412,8 @@ export default function HubScreen() {
   const openGame = (id) => {
     playSound('select');
     wipe(() => {
+      // The list notice has been on the hub while the player picked: seen.
+      dismissRefreshed();
       setGameId(id);
       // Behind the slab, so the sheet is already up when the cover appears.
       if (!readHowToSeen(id)) setHowToFor(id);
@@ -454,6 +458,11 @@ export default function HubScreen() {
   // The background music plays full on the hub and dips under a game's rounds
   // (shared/services/musicState.js); it has to know a game is open at all.
   useEffect(() => { setGameOpen(Boolean(active)); }, [active]);
+  // Every saved profile's list, re-read in the background on open and on
+  // coming back after six hours (shared/utils/listRefresh.js). Paused under a
+  // game; the notice of what it added waits for the hub.
+  const { findings: refreshed, dismiss: dismissRefreshed } = useAutoRefreshList({ paused: Boolean(active) });
+  const refreshedText = refreshNotice(refreshed, activeId);
   // See shared/context/inviteContext.js. Provided for every open game, invite
   // or not, because the lobby's Share button needs the game's id either way.
   const inviteValue = useMemo(() => (active ? {
@@ -682,6 +691,16 @@ export default function HubScreen() {
       )}
       {feedback && (
         <FeedbackModal games={games} gameId={feedback.gameId} onClose={() => setFeedback(null)} />
+      )}
+      {/* What the background refresh added, on the hub only (never over a game
+          or the title), pinned low so it covers no tile's title bar for long
+          and no dialog: z-40 sits under every Modal. */}
+      {refreshedText && titleSeen && !active && (
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 mx-auto max-w-2xl p-3">
+          <Banner tone="success" onDismiss={dismissRefreshed} className="pointer-events-auto shadow-pop">
+            <strong className="font-black">Lists updated.</strong> {refreshedText}
+          </Banner>
+        </div>
       )}
       {wipeId != null && <PanelWipe key={wipeId} />}
     </>

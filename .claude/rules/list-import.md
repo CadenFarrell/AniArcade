@@ -15,6 +15,10 @@ paths:
   - "src/shared/services/castPack.js"
   - "src/shared/services/castCache.js"
   - "src/shared/services/anilistClient.js"
+  - "src/shared/services/listRefresh.js"
+  - "src/shared/services/listRefreshPass.js"
+  - "src/shared/utils/listRefresh.js"
+  - "src/shared/hooks/useAutoRefreshList.js"
   - "generateCasts.js"
   - "workers/**"
 ---
@@ -98,6 +102,35 @@ never "any lacks it": a fetch returns MAIN plus SUPPORTING above the favourites 
 minor character can never be filled and "any" would re-suggest the show forever. After a repair,
 `preferred` falls through to `favourites` only when portrait and genres tie, so an older copy can
 still win across players.
+
+## The background refresh
+
+**Every saved profile with a refreshable account re-reads its list on its own**
+(2026-11-30, Caden's calls: every profile, six hours, a notice, no off switch).
+`hooks/useAutoRefreshList.js`, called once in `HubScreen`, checks on mount, on the tab coming
+back into view, on `online`, and when a game closes; it runs each profile whose stamp in
+`aniarcade_list_refreshed` is `AUTO_REFRESH_MS` old, main profile first, ONE AT A TIME (they
+share the limiter). `services/listRefresh.js`'s `fetchListUpdate` is the one-tap Refresh minus
+the dialog: the same fetch, grouping and `classifyImportGroups` preselection, at the profile's
+own `importSettingsOf` filters. Nothing new costs the list fetch alone. The pass loop is
+`services/listRefreshPass.js`, imported on demand: the feature put ~1 KB on a hub startup
+budget that had 1.3 KB left (119.52 of 120 KB with the split, 2026-11-30). What holds it correct:
+
+- **Merged at commit, into `getProfile(id)`** (the provider's `profilesRef`), never the copy the
+  fetch started from — a show deleted or a face picked during the wait would be undone. A
+  profile deleted or pointed at another account meanwhile drops the result.
+- **An open `ListImport` (`holdImportOpen`) drops the result and clears the stamp**: the dialog
+  saves from the profile as it was when its import began, so it would silently undo a
+  background write that landed first.
+- **Stamped when the try settles, success or failure, never on a cancel** — a bad username or a
+  429 waits six hours rather than retrying each focus, and StrictMode's remount (which aborts)
+  costs nothing. A manual import stamps too. The stamps are their own key, never a profile
+  field, which would move `profileFingerprint` and republish into rooms on every try.
+- **Nothing starts under a game** (`paused`); the notice (`refreshNotice`, a `Banner` pinned
+  low) waits for the hub and clears when a game opens. Failures say nothing.
+
+A deleted show stays deleted (its ids are still covered), except one that airs a new season
+(`'partial'`), the manual path's gap too. `PrivacyModal` says this in a sentence.
 
 ## Nothing on a list is typed in by hand
 

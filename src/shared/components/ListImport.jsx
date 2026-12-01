@@ -5,12 +5,15 @@ import { fetchListEntries, LIST_SITES, malProxyEnabled, siteLabel } from '../ser
 import { requestPersistentStorage } from '../services/storage';
 import { groupIntoFranchises } from '../utils/franchise';
 import { kitsuSlugFrom, listSourceOf } from '../utils/listImport';
-import { profileIdFromName } from '../utils/profileStats';
 import {
-  mergeAnimeIntoProfile,
-  classifyImportGroups,
-  mergeImportedAnilistIds,
-} from '../utils/profileMerge';
+  applyImportedAnime,
+  holdImportOpen,
+  importSettingsOf,
+  listStatuses,
+  stampRefresh,
+} from '../utils/listRefresh';
+import { profileIdFromName } from '../utils/profileStats';
+import { classifyImportGroups } from '../utils/profileMerge';
 import { Badge, Button, Card, Checkbox, Icon, Input, Label, Modal, NumberInput } from '../ui';
 
 const MAL_EXPORT_URL = 'https://myanimelist.net/panel.php?go=export';
@@ -73,13 +76,15 @@ export default function ListImport({ profile, onClose, onImported, autoRefresh =
   // Remembered from the last successful import, so a one-tap refresh applies the
   // same filters the existing list was built with rather than silently reverting
   // to the defaults and pulling in characters the user had filtered out.
-  const savedSettings = base?.anilistImportSettings;
-  const [includeCurrent, setIncludeCurrent] = useState(savedSettings?.includeCurrent ?? false);
+  // importSettingsOf holds the defaults, shared with the background refresh
+  // (utils/listRefresh.js) so the two read a profile's filters the same way.
+  const savedSettings = importSettingsOf(base);
+  const [includeCurrent, setIncludeCurrent] = useState(savedSettings.includeCurrent);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [minSupportingFavourites, setMinSupportingFavourites] = useState(
-    savedSettings?.minSupportingFavourites ?? 100
+    savedSettings.minSupportingFavourites
   );
-  const [mainOnly, setMainOnly] = useState(savedSettings?.mainOnly ?? false);
+  const [mainOnly, setMainOnly] = useState(savedSettings.mainOnly);
 
   // One row per show, not per season: each option is a franchise group
   // { key, title, coverImageUrl, memberIds, members }. `selected` holds keys.
@@ -137,6 +142,10 @@ export default function ListImport({ profile, onClose, onImported, autoRefresh =
   // Closing the dialog mid-fetch stops it too, rather than leaving it spending
   // AniList's allowance on a list nobody is waiting for.
   useEffect(() => () => listFetchRef.current?.abort(), []);
+  // While this is open the hub's background refresh keeps its hands off every
+  // profile: this dialog saves what it merged into the profile as it was when
+  // its import started, which would undo a background write landing between.
+  useEffect(() => holdImportOpen(), []);
 
   // `auto` is the one-tap refresh path: fetch the list and go straight into
   // importing whatever is new, without stopping at the checklist.
@@ -147,7 +156,7 @@ export default function ListImport({ profile, onClose, onImported, autoRefresh =
     setStep('loading-list');
     setOfferFile(false);
     try {
-      const statusIn = includeCurrent ? ['COMPLETED', 'CURRENT'] : ['COMPLETED'];
+      const statusIn = listStatuses(includeCurrent);
       const { entries: list, unmatched: missing } = await fetchListEntries(
         usesFile ? 'file' : site,
         usesFile ? file : username.trim(),
@@ -277,13 +286,14 @@ export default function ListImport({ profile, onClose, onImported, autoRefresh =
       return;
     }
 
+    // All three — the source, the coverage (`anilistImportedIds`, AniList ids
+    // whichever site the list came from; applyImportedAnime says why it is
+    // recorded) and the settings — are remembered only on a successful import,
+    // so a typo'd username never sticks, and a cancelled run never claims
+    // coverage it doesn't have.
     const {
       profile: merged, addedAnime, addedChars, updatedChars,
-    } = mergeAnimeIntoProfile(base, importedAnimeList);
-    // All three are remembered only on a successful import, so a typo'd username
-    // never sticks, and a cancelled run never claims coverage it doesn't have.
-    setMergedProfile({
-      ...merged,
+    } = applyImportedAnime(base, importedAnimeList, memberIds, {
       // Which site and account the list came from, so the next import opens on
       // it. A file records its site and no username: there is nothing to
       // refresh from. `anilistUsername` is still written for AniList, because
@@ -294,16 +304,9 @@ export default function ListImport({ profile, onClose, onImported, autoRefresh =
         ? { site: site === 'mal' ? 'mal' : 'file' }
         : { site, username: site === 'kitsu' ? kitsuSlugFrom(username) : username.trim() },
       ...(site === 'anilist' && !usesFile ? { anilistUsername: username.trim() } : {}),
-      // AniList ids whichever site the list came from — every site's list is
-      // resolved to AniList before it gets here.
-      //
-      // Recorded rather than inferred: mergeAnimeIntoProfile collapses a
-      // franchise's seasons into ONE entry, so the surviving entry id cannot say
-      // which seasons were fetched — and that is exactly what the next import's
-      // checklist has to answer to spot a newly aired season.
-      anilistImportedIds: mergeImportedAnilistIds(base?.anilistImportedIds, memberIds),
       anilistImportSettings: { includeCurrent, mainOnly, minSupportingFavourites },
     });
+    setMergedProfile(merged);
     setStats({ addedAnime, addedChars, updatedChars, unmatched });
     setStep('done');
     setAbortController(null);
@@ -313,6 +316,9 @@ export default function ListImport({ profile, onClose, onImported, autoRefresh =
     // From inside the click: Firefox asks before keeping a site's data, and
     // only from a gesture. An import is the thing most worth keeping.
     requestPersistentStorage();
+    // The list was just read, so the hub's background refresh need not read it
+    // again for another six hours.
+    stampRefresh(mergedProfile.id, Date.now());
     onImported(mergedProfile, stats);
   };
 

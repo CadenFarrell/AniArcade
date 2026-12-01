@@ -228,8 +228,11 @@ The external clients document their own limits and quirks in their headers: AniL
 **Local play touches no third-party network** (no `.env.local` → `firebaseEnabled` false,
 `ensureInitialized()` never called). Keep it that way. It requests only same-origin static files
 (`/facts/`, `/casts/`, fonts, `/art/`, `/sounds/`), plus the player's OWN imported portraits
-from AniList's CDN as `<img>` tags. The one exception is AniTune, whose songs come from
-AnimeThemes even on one device (`src/games/anitune/CLAUDE.md`). `hub/HubScreen.test.jsx` pins this: its `fetch` stub fails
+from AniList's CDN as `<img>` tags. Two exceptions: AniTune, whose songs come from
+AnimeThemes even on one device (`src/games/anitune/CLAUDE.md`), and the hub's background list
+refresh, which re-reads a list imported BY USERNAME from its own site every six hours while the
+hub is open (`useAutoRefreshList`, `.claude/rules/list-import.md`) — a profile with no saved
+account sends nothing. `hub/HubScreen.test.jsx` pins this: its `fetch` stub fails
 every URL except `/facts/`.
 
 ### Offline: the service worker

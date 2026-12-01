@@ -19,7 +19,10 @@ import { KANA } from '../shared/ui/kanaText';
 //                                directly, MyAnimeList through workers/mal-proxy
 //                                (Cloudflare); a file is parsed here
 //                                (utils/listImport.js) and its shows looked up
-//                                on AniList. Portraits are AniList's CDN;
+//                                on AniList. hooks/useAutoRefreshList.js
+//                                re-fetches a username list every
+//                                AUTO_REFRESH_MS (6h) while the hub is open.
+//                                Portraits are AniList's CDN;
 //                                AniTune's songs are AnimeThemes
 //   playing online               the room copies each player's profile into
 //                                rooms/{code} (.claude/rules/online-rooms.md);
@@ -50,6 +53,10 @@ export default function PrivacyModal({ onClose }) {
           The username you enter is sent to AniList, Kitsu or MyAnimeList (through a small relay on
           Cloudflare) to fetch your public list. A list file is read on this device, and its shows
           are looked up on AniList.
+        </li>
+        <li className="text-fg-body">
+          While the arcade is open, a list imported by username is fetched again every few hours, so
+          shows you finish there turn up here.
         </li>
         <li className="text-fg-body">
           Portraits load from AniList, and AniTune’s songs from AnimeThemes.

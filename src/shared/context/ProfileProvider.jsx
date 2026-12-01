@@ -106,16 +106,23 @@ export default function ProfileProvider({ children }) {
     persistActiveId(nextActive);
   }, [purgeProfile, activeId, persistActiveId, commitProfiles]);
 
+  // A profile as of the last write, for code that waited on the network and is
+  // about to merge into it (useAutoRefreshList). Merging into the copy it
+  // started with would undo whatever changed during the wait, for the
+  // profilesRef reason above.
+  const getProfile = useCallback((id) => profilesRef.current[id] ?? null, []);
+
   const value = useMemo(() => ({
     profiles,
     activeId,
     activeProfile: activeId ? profiles[activeId] ?? null : null,
+    getProfile,
     selectProfile,
     createProfile,
     ensureProfile,
     saveProfile,
     removeProfile,
-  }), [profiles, activeId, selectProfile, createProfile, ensureProfile, saveProfile, removeProfile]);
+  }), [profiles, activeId, getProfile, selectProfile, createProfile, ensureProfile, saveProfile, removeProfile]);
 
   return (
     <ProfileContext.Provider value={value}>
