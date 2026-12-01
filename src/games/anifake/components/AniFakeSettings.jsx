@@ -91,6 +91,13 @@ export default function AniFakeSettings({ values, onChange, poolEntries, local, 
         players={players}
         showsOff={values.showsOff}
         onChange={(v) => onChange('showsOff', v)}
+        shared={{
+          label: 'Shared characters only',
+          checked: sharedOnly,
+          onChange: (v) => onChange('sharedOnly', v),
+          help: SETTING_HELP.sharedOnly.short,
+          more: SETTING_HELP.sharedOnly.more,
+        }}
         onlyShows={sharedOnly && players.length > 1
           ? showsWithCharacters(players, eligibleCharacters(players, { sharedOnly: true }).map((c) => c.id))
           : null}
@@ -117,16 +124,6 @@ export default function AniFakeSettings({ values, onChange, poolEntries, local, 
       {/* Which characters can be dealt — set once at most tables. Clue rounds,
           the card check and talk mode stay up front. */}
       <MoreSettings>
-        <Checkbox
-          label="Shared characters only"
-          checked={sharedOnly}
-          onChange={(e) => onChange('sharedOnly', e.target.checked)}
-          className="mb-2"
-        />
-        <SettingHelp indent className="mb-5" more={SETTING_HELP.sharedOnly.more}>
-          {SETTING_HELP.sharedOnly.short}
-        </SettingHelp>
-
         {/* htmlFor/id: Field draws a <label> but only ties it to the control
             when told which one, and an untied select reads as "combo box". */}
         <Field label="How well known" htmlFor="anifake-fame">

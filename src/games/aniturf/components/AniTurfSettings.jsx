@@ -4,7 +4,7 @@ import ShowPicker from '../../../shared/components/ShowPicker';
 import { showsWithCharacters } from '../../../shared/utils/showFilter';
 import { boardPool } from '../utils/board';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
-import { Card, Checkbox, Field, NumberInput } from '../../../shared/ui';
+import { Card, Field, NumberInput } from '../../../shared/ui';
 import { DEFAULT_PREFS } from '../prefs';
 import { MAX_TRAPS } from '../rules';
 
@@ -21,23 +21,17 @@ export default function AniTurfSettings({ values, onChange, onReset, players = [
   const { sharedOnly, traps } = values;
   return (
     <Card title="Settings" action={<DetailToggle />} padding="lg" className="mb-6">
-      <Checkbox
-        label="Shared characters only"
-        checked={sharedOnly}
-        onChange={(e) => onChange('sharedOnly', e.target.checked)}
-        className="mb-2"
-      />
-      <SettingHelp
-        indent
-        more="The board needs 25 characters, which a list everyone shares rarely reaches. With this off, the draw still leans toward characters more of you know."
-      >
-        Only deal characters on every player&apos;s list.
-      </SettingHelp>
-
       <ShowPicker
         players={players}
         showsOff={values.showsOff}
         onChange={(v) => onChange('showsOff', v)}
+        shared={{
+          label: 'Shared characters only',
+          checked: sharedOnly,
+          onChange: (v) => onChange('sharedOnly', v),
+          help: 'Only deal characters on every player’s list.',
+          more: 'The board needs 25 characters, which a list everyone shares rarely reaches. With this off, the draw still leans toward characters more of you know.',
+        }}
         onlyShows={sharedOnly && players.length > 1
           ? showsWithCharacters(players, boardPool(players, { sharedOnly: true }).map((c) => c.entry.id))
           : null}

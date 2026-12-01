@@ -54,6 +54,15 @@ only shows that can come up; null when it is off. Each card derives this from it
 never a shared rule, because "shared" means a different thing in each game. AniOut's "Shared
 characters first" is a lean, not a filter, so it passes nothing.
 
+**On screen the two are one Shows block** (Caden, 2026-11-30): the card hands its shared
+switch to the picker as `shared={{ label, checked, onChange, help, more }}`, its own words,
+and the picker draws it under the "Shows" heading and again at the top of the checklist. They
+stay two settings underneath on purpose: a pick is a fixed list of shows, while "shared" is
+worked out from whoever is seated (so it suits a new table untouched) and in the character
+games is a rule about characters no show tick can say. AniRank's tier lists ignore the pick, so
+there the switch stands alone as `SharedSwitch`; AniQuiz's pool select already sits directly
+above its picker and is left as it is.
+
 ## Setting notes, folds and the detail toggle
 
 **A note has two tiers and `SettingHelp.jsx` is the only place either is styled:** the first

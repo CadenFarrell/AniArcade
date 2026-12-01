@@ -1,5 +1,5 @@
 import SettingsFooter from '../../../shared/components/SettingsFooter';
-import ShowPicker from '../../../shared/components/ShowPicker';
+import ShowPicker, { SharedSwitch } from '../../../shared/components/ShowPicker';
 import { showsWithCharacters } from '../../../shared/utils/showFilter';
 import { getAxis } from '../axes';
 import { eligibleItems } from '../utils/deck';
@@ -46,18 +46,29 @@ export default function AniRankSettings({
   // Both halves depend on the pool AND the format, so they are resolved together
   // rather than branched twice at the call site. See help.js.
   const sharedHelp = sharedOnlyHelp({ noun, tiering });
+  const shared = {
+    label: `Shared ${noun} only`,
+    checked: sharedOnly,
+    onChange: (v) => onChange('sharedOnly', v),
+    help: sharedHelp.short,
+    more: sharedHelp.more,
+  };
 
   return (
     <Card title="Settings" action={<DetailToggle />} padding="lg" className="mb-6">
-      <Checkbox
-        label={`Shared ${noun} only`}
-        checked={sharedOnly}
-        onChange={(e) => onChange('sharedOnly', e.target.checked)}
-        className="mb-2"
-      />
-      <SettingHelp indent className="mb-4" more={sharedHelp.more}>
-        {sharedHelp.short}
-      </SettingHelp>
+      {/* A tier list ignores the show pick (it takes every eligible card), so
+          there the switch stands alone; a round draws them as one Shows block. */}
+      {tiering ? (
+        <SharedSwitch shared={shared} className="mb-1" />
+      ) : (
+        <ShowPicker
+          players={players}
+          showsOff={values.showsOff}
+          onChange={(v) => onChange('showsOff', v)}
+          shared={shared}
+          onlyShows={sharedOnly && axis && players.length > 1 ? sharedDeckShows(players, axis) : null}
+        />
+      )}
 
       {!tiering && (
         <MatchLengthSetting id="anirank-rounds" value={rounds} defaultRounds={DEFAULT_MATCH_ROUNDS} onChange={onChange} />
@@ -96,15 +107,6 @@ export default function AniRankSettings({
             {SETTING_HELP.scoring.short}
           </SettingHelp>
         </>
-      )}
-
-      {!tiering && (
-        <ShowPicker
-          players={players}
-          showsOff={values.showsOff}
-          onChange={(v) => onChange('showsOff', v)}
-          onlyShows={sharedOnly && axis && players.length > 1 ? sharedDeckShows(players, axis) : null}
-        />
       )}
 
       {hostNote && (

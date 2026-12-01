@@ -119,6 +119,47 @@ describe('ShowPicker', () => {
     expect(screen.getByRole('button', { name: 'Choose shows' }).disabled).toBe(true);
   });
 
+  it('carries the game\'s shared switch in the block and in the list, as one control', async () => {
+    const user = userEvent.setup();
+    function Card() {
+      const [on, setOn] = useState(true);
+      return (
+        <ShowPicker
+          players={players}
+          showsOff={[]}
+          onChange={() => {}}
+          shared={{ label: 'Shared shows only', checked: on, onChange: setOn, help: 'Only shows you all have.' }}
+          onlyShows={on ? ['frieren'] : null}
+        />
+      );
+    }
+    render(<Card />);
+    expect(screen.getByText('Only shows you all have.')).toBeTruthy();
+    expect(screen.getByText('All 1 shared show.')).toBeTruthy();
+
+    await user.click(screen.getByRole('button', { name: 'Choose shows' }));
+    expect(within(dialog()).getAllByRole('checkbox')).toHaveLength(2); // the switch + Frieren
+    await user.click(within(dialog()).getByRole('checkbox', { name: 'Shared shows only' }));
+    // Flipped from inside the list, the list in view widens to every show.
+    expect(within(dialog()).getAllByRole('checkbox')).toHaveLength(5);
+    expect(within(dialog()).queryByText(/only shared shows are listed/)).toBeNull();
+  });
+
+  it('shows a guest the summary and switch, but nothing to change', () => {
+    render(
+      <ShowPicker
+        players={players}
+        showsOff={[]}
+        onChange={() => {}}
+        disabled
+        shared={{ label: 'Shared shows only', checked: true, onChange: () => {} }}
+        onlyShows={['frieren']}
+      />,
+    );
+    expect(screen.getByRole('checkbox', { name: 'Shared shows only' }).disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: 'Choose shows' })).toBeNull();
+  });
+
   it('cannot open with no lists seated', () => {
     render(<ShowPicker players={[]} showsOff={[]} onChange={() => {}} />);
     expect(screen.getByRole('button', { name: 'Choose shows' }).disabled).toBe(true);

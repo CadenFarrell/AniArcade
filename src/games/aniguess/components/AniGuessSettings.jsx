@@ -44,23 +44,24 @@ export default function AniGuessSettings({ values, onChange, local, onReset, pla
     <Card title="Settings" action={<DetailToggle />} padding="lg" className="mb-6">
       <MatchLengthSetting id="aniguess-rounds" value={rounds} defaultRounds={DEFAULT_MATCH_ROUNDS} onChange={onChange} />
 
-      <Checkbox
-        label="Shared shows only"
-        checked={sharedShowsOnly}
-        onChange={(e) => onChange('sharedShowsOnly', e.target.checked)}
-        className="mb-2"
-      />
       {/* "At least one other player", not "everyone": that is what
           getAssignableAnimeList checks, and it is all a round needs — one
           person who can answer about the show. */}
-      <SettingHelp
-        indent
-        className="mb-5"
-        more="Off, your character can come from a show only you have watched, and the
-              table has to answer questions about someone they may never have seen."
-      >
-        Characters only come from shows at least one other player has too.
-      </SettingHelp>
+      <ShowPicker
+        players={players}
+        showsOff={values.showsOff}
+        onChange={(v) => onChange('showsOff', v)}
+        shared={{
+          label: 'Shared shows only',
+          checked: sharedShowsOnly,
+          onChange: (v) => onChange('sharedShowsOnly', v),
+          help: 'Characters only come from shows at least one other player has too.',
+          more: 'Off, your character can come from a show only you have watched, and the table has to answer questions about someone they may never have seen.',
+        }}
+        onlyShows={sharedShowsOnly && players.length > 1
+          ? showKeysOf(players.flatMap((p) => getAssignableAnimeList(p, players, true).map((a) => a.title)))
+          : null}
+      />
 
       <Checkbox
         label="Enable Timer"
@@ -152,16 +153,6 @@ export default function AniGuessSettings({ values, onChange, local, onReset, pla
           </CardRow>
         ))}
       </MoreSettings>
-
-      <ShowPicker
-        players={players}
-        showsOff={values.showsOff}
-        onChange={(v) => onChange('showsOff', v)}
-        onlyShows={sharedShowsOnly && players.length > 1
-          ? showKeysOf(players.flatMap((p) => getAssignableAnimeList(p, players, true).map((a) => a.title)))
-          : null}
-        className="mt-5"
-      />
 
       {!local && (
         <p className="mt-4 text-sm text-fg-subtle">

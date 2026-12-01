@@ -1,5 +1,6 @@
 import { useId, useMemo, useState } from 'react';
-import { Button, Input, Modal } from '../ui';
+import { Button, Checkbox, Input, Modal } from '../ui';
+import SettingHelp from './SettingHelp';
 import { cleanShowsOff, countOn, tableShows } from '../utils/showFilter';
 
 /**
@@ -28,9 +29,24 @@ import { cleanShowsOff, countOn, tableShows } from '../utils/showFilter';
  * setting hides is kept, like one on a show nobody seated has: turning the
  * setting off brings it back as it was.
  *
+ * `shared` draws that setting's own switch INSIDE this block — `{ label,
+ * checked, onChange(bool), help, more }`, the card's own words — and again at
+ * the top of the checklist, so flipping it there changes the list in view.
+ * The two stay two settings underneath (a pick is a fixed list of shows;
+ * "shared" is worked out from whoever is seated, and in the character games
+ * it is a rule about characters no show tick could say), but on screen they
+ * are one Shows block (Caden, 2026-11-30): apart, a table could not tell which
+ * of them had emptied its pool. A card whose picker is hidden for a mode
+ * (AniRank's tier lists) draws `SharedSwitch` on its own.
+ *
+ * `disabled` (a lobby guest): the summary and the switch are shown, nothing
+ * can be changed and the checklist does not open.
+ *
  * Reports through the card's one `onChange(next)`, the whole new list.
  */
-export default function ShowPicker({ players, showsOff, onChange, onlyShows = null, className = 'mb-5' }) {
+export default function ShowPicker({
+  players, showsOff, onChange, onlyShows = null, shared = null, disabled = false, className = 'mb-5',
+}) {
   const [open, setOpen] = useState(false);
   const everyRow = useMemo(() => tableShows(players), [players]);
   const limited = Array.isArray(onlyShows);
@@ -49,30 +65,67 @@ export default function ShowPicker({ players, showsOff, onChange, onlyShows = nu
 
   const summary = everyRow.length === 0
     ? 'Seat a player with a list to choose from their shows.'
-    : total === 0 ? 'No shared shows at this table. Turn off the shared setting to choose from every show.'
+    : total === 0 ? `No shared shows at this table. Untick “${shared?.label ?? 'the shared setting'}” to choose from every show.`
       : on === total ? `All ${total} ${noun}${total === 1 ? '' : 's'}${limited ? '' : " on this table's lists"}.`
         : on === 0 ? `Every ${noun} is switched off — tick at least one.`
           : `${on} of ${total} ${noun}s.`;
 
   return (
     <div className={className}>
+      {shared && (
+        <>
+          <p className="mb-2 text-lg text-fg-strong">Shows</p>
+          <SharedSwitch shared={shared} disabled={disabled} />
+        </>
+      )}
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-lg text-fg-strong">Shows</p>
+          {!shared && <p className="text-lg text-fg-strong">Shows</p>}
           <p className="text-sm text-fg-helper">{summary}</p>
         </div>
-        <Button size="sm" variant="secondary" disabled={total === 0} onClick={() => setOpen(true)}>
-          Choose shows
-        </Button>
+        {!disabled && (
+          <Button size="sm" variant="secondary" disabled={total === 0} onClick={() => setOpen(true)}>
+            Choose shows
+          </Button>
+        )}
       </div>
-      {open && (
-        <ShowChecklist rows={rows} off={off} limited={limited} onChange={onChange} onClose={() => setOpen(false)} />
+      {open && !disabled && (
+        <ShowChecklist
+          rows={rows}
+          off={off}
+          limited={limited}
+          shared={shared}
+          onChange={onChange}
+          onClose={() => setOpen(false)}
+        />
       )}
     </div>
   );
 }
 
-function ShowChecklist({ rows, off, limited, onChange, onClose }) {
+/**
+ * A game's "shared" switch, drawn the one way: in the Shows block with its
+ * note, in the checklist without (`compact`), and alone where a mode hides the
+ * picker.
+ */
+export function SharedSwitch({ shared, disabled = false, compact = false, className = '' }) {
+  return (
+    <div className={className}>
+      <Checkbox
+        label={shared.label}
+        checked={shared.checked}
+        disabled={disabled}
+        onChange={(e) => shared.onChange(e.target.checked)}
+        className={compact ? 'mb-3' : 'mb-2'}
+      />
+      {!compact && shared.help && (
+        <SettingHelp indent className="mb-3" more={shared.more}>{shared.help}</SettingHelp>
+      )}
+    </div>
+  );
+}
+
+function ShowChecklist({ rows, off, limited, shared, onChange, onClose }) {
   const headingId = useId();
   const [filter, setFilter] = useState('');
   const offSet = new Set(off);
@@ -112,8 +165,9 @@ function ShowChecklist({ rows, off, limited, onChange, onClose }) {
       </div>
       <p className="mb-4 text-sm text-fg-helper">
         Untick a show to leave it out of this game. Shows imported later start ticked.
-        {limited && ' The shared setting is on, so only shared shows are listed; turn it off to choose from every show.'}
+        {limited && ` “${shared?.label ?? 'The shared setting'}” is on, so only shared shows are listed; untick it to choose from every show.`}
       </p>
+      {shared && <SharedSwitch shared={shared} compact />}
 
       <Input
         type="text"

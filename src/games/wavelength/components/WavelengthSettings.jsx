@@ -70,32 +70,29 @@ export default function WavelengthSettings({
             {SETTING_HELP.cardPool.short}
           </SettingHelp>
 
-          <Checkbox
-            label="Shared cards only"
-            checked={sharedOnly}
-            onChange={(e) => onChange('sharedOnly', e.target.checked)}
-            className="mb-2"
+          <ShowPicker
+            players={players}
+            showsOff={values.showsOff}
+            onChange={(v) => onChange('showsOff', v)}
+            shared={{
+              label: 'Shared cards only',
+              checked: sharedOnly,
+              onChange: (v) => onChange('sharedOnly', v),
+              help: sharedHelp.short,
+              more: sharedHelp.more,
+            }}
+            onlyShows={sharedOnly && players.length > 1 ? sharedCardShows(players, cardPool) : null}
+            className="mb-3"
           />
-          <SettingHelp indent more={sharedHelp.more}>
-            {sharedHelp.short}
-          </SettingHelp>
 
           {/* The count itself, not only the warning: a mode can be perfectly
               playable and still narrow a small shared list more than anyone
               expected, and seeing the number is what makes the shared-only
               checkbox above it legible. */}
-          <p className={`mt-3 text-sm text-fg-helper ${online ? 'mb-5' : ''}`}>
+          <p className={`text-sm text-fg-helper ${online ? 'mb-5' : ''}`}>
             {eligible} {noun} to draw from
             {sharedOnly && playerCount > 1 && ' (shared by everyone)'}
           </p>
-
-          <ShowPicker
-            players={players}
-            showsOff={values.showsOff}
-            onChange={(v) => onChange('showsOff', v)}
-            onlyShows={sharedOnly && players.length > 1 ? sharedCardShows(players, cardPool) : null}
-            className="mt-4 mb-5"
-          />
         </>
       )}
 

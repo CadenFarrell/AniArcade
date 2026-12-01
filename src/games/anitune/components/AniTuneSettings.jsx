@@ -276,27 +276,21 @@ export default function AniTuneSettings({ players, values, onChange, disabled = 
           second tier to reveal, so the control would be inert. The rule is that a
           card carries the switch when it has something to show. */}
       <Card title="The song pool" padding="lg" className="mb-6">
-        <Checkbox
-          label="Shared songs only"
-          checked={values.sharedSongsOnly}
+        <ShowPicker
+          players={players}
+          showsOff={values.showsOff}
+          onChange={(v) => onChange('showsOff', v)}
           disabled={disabled}
-          onChange={(e) => onChange('sharedSongsOnly', e.target.checked)}
-          className="mb-2"
+          shared={{
+            label: 'Shared songs only',
+            checked: values.sharedSongsOnly,
+            onChange: (v) => onChange('sharedSongsOnly', v),
+            help: 'Only use shows every player has on their list, so nobody is guessing blind.',
+          }}
+          onlyShows={values.sharedSongsOnly && players?.length > 1
+            ? showKeysOf(eligibleEntries(players, { sharedSongsOnly: true }).map((e) => e.anime.title))
+            : null}
         />
-        <SettingHelp indent className="mb-5">
-          Only use shows every player has on their list, so nobody is guessing blind.
-        </SettingHelp>
-
-        {!disabled && (
-          <ShowPicker
-            players={players}
-            showsOff={values.showsOff}
-            onChange={(v) => onChange('showsOff', v)}
-            onlyShows={values.sharedSongsOnly && players.length > 1
-              ? showKeysOf(eligibleEntries(players, { sharedSongsOnly: true }).map((e) => e.anime.title))
-              : null}
-          />
-        )}
 
         {/* What the songs are drawn from, beyond whose lists: kinds, fame,
             years, and how many per show. */}

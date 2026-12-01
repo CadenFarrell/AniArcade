@@ -1,4 +1,3 @@
-import MoreSettings from '../../../shared/components/MoreSettings';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
 import ShowPicker from '../../../shared/components/ShowPicker';
@@ -66,6 +65,13 @@ export default function AniPeekSettings({ values, onChange, onReset, players = [
         players={players}
         showsOff={values.showsOff}
         onChange={(v) => onChange('showsOff', v)}
+        shared={{
+          label: 'Shared characters only',
+          checked: values.sharedOnly,
+          onChange: (v) => onChange('sharedOnly', v),
+          help: 'Only deal characters on every player’s list.',
+          more: 'Off, a character only one of you has seen can come up, and they have the edge on it. The deal leans toward characters more of you know either way.',
+        }}
         onlyShows={values.sharedOnly && players.length > 1
           ? showsWithCharacters(players, portraitPool(players, { sharedOnly: true }).map((c) => c.entry.id))
           : null}
@@ -74,21 +80,6 @@ export default function AniPeekSettings({ values, onChange, onReset, players = [
       {host && (
         <p className="mt-4 text-sm text-fg-subtle">You&apos;re the host — your settings apply to everyone.</p>
       )}
-
-      <MoreSettings>
-        <Checkbox
-          label="Shared characters only"
-          checked={values.sharedOnly}
-          onChange={(e) => onChange('sharedOnly', e.target.checked)}
-          className="mb-2"
-        />
-        <SettingHelp
-          indent
-          more="Off, a character only one of you has seen can come up, and they have the edge on it. The deal leans toward characters more of you know either way."
-        >
-          Only deal characters on every player&apos;s list.
-        </SettingHelp>
-      </MoreSettings>
 
       <SettingsFooter values={values} defaults={DEFAULT_PREFS} onReset={onReset} />
     </Card>
