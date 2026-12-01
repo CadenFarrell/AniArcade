@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import fc from 'fast-check';
 import {
   BOARD_SIZE, normalizeBoard, normalizeBoards, placedCount, startRound, currentItem,
   pendingPlacers, placeItem, everyonePlaced, advanceCursor, trueOrder, scoreBoard,
@@ -958,5 +959,84 @@ describe('matchAwards', () => {
 
   it('reads a log from before the board marks without them', () => {
     expect(titles([{ readers: ['a'], perfect: {} }, { readers: ['a'], perfect: {} }])).toEqual({});
+  });
+});
+
+// Property tests (fast-check): random decks with deliberately crowded values
+// (so ties are common, as with shows that aired the same year), dealt onto
+// random boards, checked against what scoreBoard's comment promises. A failure
+// prints the smallest deck and board that breaks it.
+describe('scoring any board (property tests)', () => {
+  // 2–10 cards whose values sit in a narrow range, so ties come up often.
+  const deckArb = fc.integer({ min: 2, max: BOARD_SIZE }).chain((n) =>
+    fc.array(fc.integer({ min: 1990, max: 1996 }), { minLength: n, maxLength: n })
+      .map((values) => values.map((v, i) => show(`s${i}`, v))));
+  // A deck, plus that deck shuffled onto a board with some slots left empty.
+  const dealt = deckArb.chain((deck) => fc.record({
+    deck: fc.constant(deck),
+    board: fc.shuffledSubarray(deck, { minLength: deck.length, maxLength: deck.length }),
+    holes: fc.array(fc.boolean(), { minLength: deck.length, maxLength: deck.length }),
+  })).map(({ deck, board, holes }) => ({ deck, board: board.map((c, i) => (holes[i] ? null : c)) }));
+
+  const pairs = (k) => (k < 2 ? 0 : (k * (k - 1)) / 2);
+
+  it('judges every pair of placed cards exactly once', () => {
+    fc.assert(fc.property(dealt, ({ deck, board }) => {
+      const r = scoreBoard(board, deck);
+      expect(r.comparisons).toBe(pairs(board.filter(Boolean).length));
+      expect(r.concordant + r.inversions).toBe(r.comparisons);
+      expect(r.score).toBe(r.concordant);
+    }));
+  });
+
+  it('calls the true order perfect, and only a full board can be perfect', () => {
+    fc.assert(fc.property(dealt, ({ deck, board }) => {
+      const truth = scoreBoard(trueOrder(deck), deck);
+      expect(truth).toMatchObject({ perfect: true, inversions: 0, score: pairs(deck.length) });
+      if (scoreBoard(board, deck).perfect) expect(board.every(Boolean)).toBe(true);
+    }));
+  });
+
+  it('never docks a board for swapping two cards of equal value', () => {
+    fc.assert(fc.property(dealt, fc.nat(), fc.nat(), ({ deck, board }, x, y) => {
+      const i = x % board.length;
+      const j = y % board.length;
+      if (!board[i] || !board[j] || board[i].value !== board[j].value) return;
+      const swapped = [...board];
+      [swapped[i], swapped[j]] = [swapped[j], swapped[i]];
+      expect(scoreBoard(swapped, deck).score).toBe(scoreBoard(board, deck).score);
+    }));
+  });
+
+  it('scores the exact reverse of a tie-free deck zero', () => {
+    fc.assert(fc.property(deckArb, (deck) => {
+      const distinct = deck.map((c, i) => ({ ...c, value: i }));
+      expect(scoreBoard([...trueOrder(distinct)].reverse(), distinct).score).toBe(0);
+    }));
+  });
+
+  it('explains the same score it awards: the conflicts add up to twice the inversions', () => {
+    fc.assert(fc.property(dealt, ({ deck, board }) => {
+      // The key passed explicitly: with none, explainBoard blanks its totals on
+      // purpose (an unscored round), where scoreBoard falls back to trueOrder.
+      const truth = trueOrder(deck);
+      const scored = scoreBoard(board, deck, truth);
+      const explained = explainBoard(board, deck, truth);
+      expect(explained).toMatchObject({ score: scored.score, inversions: scored.inversions });
+      expect(explained.slots.reduce((sum, s) => sum + s.conflicts, 0)).toBe(2 * scored.inversions);
+    }));
+  });
+
+  it('reads a board the same whichever shape RTDB hands it back in', () => {
+    const card = fc.integer({ min: 0, max: 99 }).map((n) => show(`c${n}`, n));
+    fc.assert(fc.property(fc.array(fc.option(card, { nil: null }), { maxLength: BOARD_SIZE + 3 }), (slots) => {
+      const expected = Array.from({ length: BOARD_SIZE }, (_, i) => slots[i] ?? null);
+      const sparse = new Array(slots.length);
+      slots.forEach((c, i) => { if (c) sparse[i] = c; });
+      const keyed = Object.fromEntries(slots.flatMap((c, i) => (c ? [[String(i), c]] : [])));
+      expect(normalizeBoard(slots)).toEqual(expected);
+      expect(normalizeBoard(sparse)).toEqual(expected);
+      expect(normalizeBoard(keyed)).toEqual(expected);
+    }));
   });
 });

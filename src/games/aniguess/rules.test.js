@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest';
+import fc from 'fast-check';
 import {
   getNextPlayerIndex, firstActiveIndex, roundComplete, revealDone,
   skipDepartedAssignment, skipDepartedTurn, turnComplete, correctGuess, wrongGuess, newRound,
-  turnsLeft, giveUp, matchAwards, LAST_STANDING_TURNS,
+  turnsLeft, giveUp, matchAwards, LAST_STANDING_TURNS, startGame, applyRoundScores,
 } from './rules';
 
 const player = (id) => ({ id, name: id });
@@ -281,5 +282,124 @@ describe('matchAwards', () => {
     expect(correctGuess(state, { type: 'guess', correct: true }).lastLocked)
       .toMatchObject({ questions: 2, noes: 1, wrongGuesses: 1, wrongText: 'Rem' });
     expect(giveUp(state).lastLocked).toMatchObject({ questions: 2, wrongGuesses: 1, gaveUp: true });
+  });
+});
+
+// Property tests (fast-check): instead of hand-picked tables, play thousands of
+// random rounds — any table size, anyone departed, any points table, any run of
+// questions / wrong guesses / solves / give-ups — and check the rules the design
+// notes promise after every single move. A failure prints the smallest table
+// and move list that breaks it, which a hand-written case can be built from.
+describe('a whole round, played at random', () => {
+  const MOVES = {
+    question: (s, skip) => turnComplete(s, { id: 'q', type: 'question', text: 'q?', answer: 'No' }, skip),
+    wrong: (s, skip) => wrongGuess(s, { id: 'w', type: 'guess', correct: false, text: 'Rem' }, skip),
+    correct: (s, skip) => correctGuess(s, { id: 'c', type: 'guess', correct: true, text: 'Emilia' }, skip),
+    giveUp: (s, skip) => giveUp(s, skip),
+  };
+
+  // 2–6 seats, any of them gone (at least one still here), a points table of
+  // any length, and up to 80 moves. Rarer give-ups, as at a real table.
+  const round = fc.integer({ min: 2, max: 6 }).chain((n) => {
+    const players = Array.from({ length: n }, (_, i) => player(`p${i}`));
+    return fc.record({
+      players: fc.constant(players),
+      skipIds: fc.subarray(players.map((p) => p.id), { maxLength: n - 1 }),
+      pointsPerPosition: fc.array(fc.nat(10), { minLength: 1, maxLength: 6 }),
+      moves: fc.array(
+        fc.oneof(
+          { arbitrary: fc.constantFrom('question', 'wrong', 'correct'), weight: 10 },
+          { arbitrary: fc.constant('giveUp'), weight: 1 },
+        ),
+        { maxLength: 80 },
+      ),
+    });
+  });
+
+  // Plays the moves in order until the round is over, calling `check` with the
+  // state after each one.
+  function play({ players, skipIds, pointsPerPosition, moves }, check) {
+    const here = players.filter((p) => !skipIds.includes(p.id));
+    let state = {
+      ...startGame({ players, settings: { pointsPerPosition } }),
+      currentPlayerIndex: firstActiveIndex(players, skipIds),
+    };
+    for (const move of moves) {
+      if (roundComplete(state.lockedPositions, here)) break;
+      state = { ...state, ...MOVES[move](state, skipIds).patch };
+      check(state, here);
+    }
+    return state;
+  }
+
+  it('never hands the turn to someone who left or is already locked', () => {
+    fc.assert(fc.property(round, (r) => {
+      play(r, (state, here) => {
+        if (roundComplete(state.lockedPositions, here)) return;
+        const current = r.players[state.currentPlayerIndex];
+        expect(current).toBeDefined();
+        expect(r.skipIds).not.toContain(current.id);
+        expect(state.lockedPositions.map((lp) => lp.playerId)).not.toContain(current.id);
+      });
+    }));
+  });
+
+  it('locks each player at most once, and never anyone who left', () => {
+    fc.assert(fc.property(round, (r) => {
+      const { lockedPositions } = play(r, () => {});
+      const ids = lockedPositions.map((lp) => lp.playerId);
+      expect(new Set(ids).size).toBe(ids.length);
+      ids.forEach((id) => expect(r.skipIds).not.toContain(id));
+    }));
+  });
+
+  it('places by turns taken: fewer turns place higher, equal turns share a place', () => {
+    fc.assert(fc.property(round, (r) => {
+      const solved = play(r, () => {}).lockedPositions.filter((lp) => !lp.unsolved);
+      for (const a of solved) {
+        for (const b of solved) {
+          if (a.turnsUsed < b.turnsUsed) expect(a.position).toBeLessThan(b.position);
+          if (a.turnsUsed === b.turnsUsed) expect(a.position).toBe(b.position);
+        }
+      }
+    }));
+  });
+
+  it('pays a solve from the points table, and an unsolved lock nothing', () => {
+    fc.assert(fc.property(round, (r) => {
+      const table = r.pointsPerPosition;
+      for (const lp of play(r, () => {}).lockedPositions) {
+        if (lp.unsolved) {
+          expect(lp.points).toBe(0);
+          expect(lp.position).toBeNull();
+        } else {
+          expect(lp.points).toBe(table[Math.min(lp.position - 1, table.length - 1)]);
+        }
+      }
+    }));
+  });
+
+  it('runs final chances out only after the slowest solve plus LAST_STANDING_TURNS', () => {
+    fc.assert(fc.property(round, (r) => {
+      play(r, (state) => {
+        expect(turnsLeft(state, r.skipIds) ?? 0).toBeGreaterThanOrEqual(0);
+      });
+      const { lockedPositions } = play(r, () => {});
+      const slowest = Math.max(0, ...lockedPositions.filter((lp) => !lp.unsolved).map((lp) => lp.turnsUsed));
+      lockedPositions
+        .filter((lp) => lp.unsolved && !lp.gaveUp)
+        .forEach((lp) => expect(lp.turnsUsed).toBeGreaterThanOrEqual(slowest + LAST_STANDING_TURNS));
+    }), { numRuns: 500 }); // a run-out is rare (about 1 round in 40), so look harder
+  });
+
+  it('banks exactly the round’s points onto the running totals', () => {
+    fc.assert(fc.property(round, fc.dictionary(fc.constantFrom('p0', 'p1', 'p9'), fc.nat(50)), (r, before) => {
+      const { lockedPositions } = play(r, () => {});
+      const frozen = { ...before };
+      const after = applyRoundScores(before, lockedPositions);
+      const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
+      expect(sum(after)).toBe(sum(before) + lockedPositions.reduce((a, lp) => a + lp.points, 0));
+      expect(before).toEqual(frozen); // a fresh object, never the caller's
+    }));
   });
 });

@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import fc from 'fast-check';
 import {
   RACE, SIMULTANEOUS, LIVES, startRound, buzz, resolveBuzz, everyoneLockedOut, releaseBuzz,
   submitAnswer, beginEntry, startGuessing, submitOnlineAnswer, revealNow, giveUp, nextQuestion,
@@ -6,6 +7,7 @@ import {
   songMultiplier, FINAL_MULTIPLIER, claimSpoken, awardSpoken, selfReport, roundAwards,
   scoreParts, rankLives, lostOn,
 } from './rules';
+import { QUESTION_POINTS } from '../../shared/utils/deadline';
 
 const player = (id) => ({ id, name: id });
 const ANA = player('ana');
@@ -752,5 +754,35 @@ describe('rankLives', () => {
   it('falls back to the elimination order for a round saved before eliminatedAt', () => {
     const { ranked } = rankLives(ALL, { ana: 9, ben: 0, cleo: 0 }, ['ana', 'ben'], undefined);
     expect(ranked.map((p) => p.id)).toEqual(['cleo', 'ben', 'ana']);
+  });
+});
+
+// Property tests (fast-check): any answer time, any window, including the
+// negative times a skewed clock can produce online. The promise from
+// scoreAnswer's comment is that being right always beats being fast.
+describe('scoring an answer (property tests)', () => {
+  const ms = fc.integer({ min: -5000, max: 120000 });
+  const windowMs = fc.integer({ min: 0, max: 60000 });
+
+  it('pays a right answer the flat point plus a bonus between 0 and 1, and a wrong one nothing', () => {
+    fc.assert(fc.property(ms, windowMs, fc.boolean(), (t, w, correct) => {
+      const { base, speed } = scoreParts({ correct, ms: t }, w);
+      if (!correct) {
+        expect(base + speed).toBe(0);
+        return;
+      }
+      expect(base).toBe(QUESTION_POINTS);
+      expect(speed).toBeGreaterThanOrEqual(0);
+      expect(speed).toBeLessThanOrEqual(1);
+      expect(scoreAnswer({ correct, ms: t }, w)).toBe(base + speed);
+    }));
+  });
+
+  it('never pays a faster right answer less than a slower one', () => {
+    fc.assert(fc.property(ms, ms, windowMs, (a, b, w) => {
+      const [fast, slow] = a <= b ? [a, b] : [b, a];
+      expect(scoreAnswer({ correct: true, ms: fast }, w))
+        .toBeGreaterThanOrEqual(scoreAnswer({ correct: true, ms: slow }, w));
+    }));
   });
 });
