@@ -96,6 +96,23 @@ clue, wrong options from other shows' titles by `episodeDistractors`). Decisions
 - Priced just above Theme Songs (`episodeReal` 0.35, `episodeShow` 0.4), not `hard`, and
   spoilers are allowed under the Famous Lines policy.
 
+**Looks** (`looks`, 2026-12-02) reads pack-v7's character `looks` (DeepGHS, hair and eye
+colours and glasses, about a quarter of the pack's characters; `.claude/rules/fact-packs.md`).
+Three shapes, all per character:
+
+- `hairColour` / `eyeColour` ("What colour hair does X from “Show” have?"), typed or choice.
+  `kind` is `hair`/`eyes`, whose fold (`FOLDS`, `shared/utils/looks.js`'s `colourKey`) takes
+  "blond", "Gray", "golden"; "silver" passes for white or grey hair. A trait can hold two
+  colours and either counts (Caden's call): the answer names the first, `alsoAccepted` the
+  second. Wrong options (`colourDistractors`) are the trait's other colours less every one
+  NEAR a listed colour (`looks.js`'s pairs: white/grey, red/pink, blue/aqua…), so "Grey" is
+  never the wrong answer to Frieren's white hair.
+- `lookWho` ("Which of these characters has pink hair?" / "…wears glasses?", glasses when the
+  character wears them), `choiceOnly` per clue. Its wrong options (`lookDistractors`) are
+  characters KNOWN to look otherwise — hair on record and not near the colour, or a record
+  without glasses — the table's shows first; an unrecorded character is never one.
+- Priced with the cast topics (`hairColour` 0.1, `lookWho` 0.15, `eyeColour` 0.35).
+
 **Casual topics, and the hard ones off by default** (2026-11-03: the credits topics were too
 hard for casual fans). TOPICS is listed easiest first, and four topics ask what a viewer knows
 from WATCHING rather than from the end roll:

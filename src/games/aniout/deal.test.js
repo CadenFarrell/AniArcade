@@ -193,6 +193,18 @@ describe('validRound', () => {
     expect(validRound(cards, 'z', MAPPA)).toBe(false);
   });
 
+  // Hair is on every portrait: five blondes and a black-haired odd one is a
+  // round the table can answer by looking, whatever the rule.
+  it('refuses an odd one who is also the only one whose hair differs', () => {
+    const blondes = five.map((c) => ({ ...c, vals: { ...c.vals, hair: [{ key: 'blonde', label: 'Blonde' }] } }));
+    const odd = base('z', { studio: ['bones'], year: ['2019'], hair: ['black'] });
+    expect(validRound([...blondes, odd], 'z', MAPPA)).toBe(false);
+    // Two colours count as either: a brown-and-blonde odd one does not stand out.
+    expect(validRound([...blondes, base('z', { studio: ['bones'], year: ['2019'], hair: ['brown', 'blonde'] })], 'z', MAPPA)).toBe(true);
+    // Unknown hair on most cards is no shared value at all.
+    expect(validRound([...five, odd], 'z', MAPPA)).toBe(true);
+  });
+
   it('lets a same-show round differ on everything the show entails', () => {
     const naruto = ['a', 'b', 'c', 'd', 'e'].map((k) => base(k, { show: ['naruto'], studio: ['pierrot'], year: ['2002'] }));
     const odd = base('z', { show: ['bleach'], studio: ['pierrot'], year: ['2004'] });

@@ -17,6 +17,7 @@ import { characterNameKey } from '../../../shared/utils/character';
 import { franchiseTitleKey } from '../../../shared/utils/franchise';
 import { resolveShowKey } from '../../../shared/utils/facts';
 import { FORMAT_NOUNS, SOURCE_LABELS } from '../../../shared/utils/mediaLabels';
+import { COLOUR_LABELS } from '../../../shared/utils/looks';
 import { fold } from '../connections';
 
 const filled = (s) => typeof s === 'string' && s.trim() !== '';
@@ -137,6 +138,11 @@ export function cardPool(players, { sharedOnly = false } = {}, pack = null) {
           gender: genderVal(genders.get(entry.id) ?? person.gender ?? ''),
           role: roleVal(entry.role),
           format: FORMAT_NOUNS[format] ? one(format, FORMAT_NOUNS[format]) : null,
+          // The pack's colour ids are already folded; null (unknown) for the
+          // three characters in four DeepGHS does not cover.
+          hair: person.looks?.hair?.length
+            ? person.looks.hair.map((c) => ({ key: c, label: COLOUR_LABELS[c] ?? c }))
+            : null,
         },
       };
     });

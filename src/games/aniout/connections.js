@@ -11,8 +11,8 @@
 // Two tiers:
 //   - `rule` kinds can be what a round is ABOUT;
 //   - every kind, rule or not, is CHECKED, so a round is never dealt where a
-//     second card is also out on something — gender most of all, which every
-//     portrait gives away at a glance.
+//     second card is also out on something — gender and hair colour most of
+//     all, which every portrait gives away at a glance.
 
 // Phrased as what the five have in common, because that is the question the
 // reason picker asks ("why are the other five together?"). Every one starts
@@ -60,10 +60,22 @@ export const KINDS = [
   { id: 'gender', decoy: true, sentence: (l, key) => GENDER_SENTENCES[key] ?? `All ${l}` },
   { id: 'role', sentence: (l) => `All ${l.toLowerCase()} characters` },
   { id: 'format', show: true, sentence: (l) => `All ${l}` },
+  // Check-only, and the other thing every portrait shows (pack-v7 `looks`, a
+  // quarter of the pack's characters). One or two colours a card, so "shared"
+  // is the intersection, the way genres are: five black-haired cards and Eren
+  // (brown and black) are not a round where Eren stands out.
+  //
+  // `oddOnly`: checked in "Odd one out", never in "Groups of four". A board's
+  // uniqueness search counts four cards unknown on a kind as possibly sharing
+  // a value, and with three cards in four unknown here that would make nearly
+  // every board look like it had a second sort.
+  { id: 'hair', multi: true, oddOnly: true, sentence: (l) => `All with ${l.toLowerCase()} hair` },
 ];
 
 export const KIND = Object.fromEntries(KINDS.map((k) => [k.id, k]));
 export const RULE_KINDS = KINDS.filter((k) => k.rule);
+/** The kinds a "Groups of four" board is checked on (every kind but the `oddOnly` ones). */
+export const BOARD_KINDS = KINDS.filter((k) => !k.oddOnly);
 
 /** The reason sentence for one value of one kind. */
 export const sentenceFor = (kindId, value) => KIND[kindId].sentence(value.label, value.key);

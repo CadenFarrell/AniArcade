@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
-  MAX_ENDINGS, MAX_OPENINGS, originFromWikidata, songKey, themesFromAnimeThemes,
+  MAX_ENDINGS, MAX_OPENINGS, MIN_POSTS, deepghsIndex, looksFor, looksFromTags, looksNameKey, originFromWikidata,
+  seriesMatches, songKey, themesFromAnimeThemes,
 } from './outsideFacts';
 import { validateFact } from './facts';
 
@@ -139,5 +140,57 @@ describe('originFromWikidata', () => {
   it('gives no publisher to a manga with no settled magazine', () => {
     const rows = [work({ magazines: ['Jump', 'Magazine'], magazinePublishers: ['Shueisha'] })];
     expect(originFromWikidata(rows, 'MANGA')).toEqual({});
+  });
+});
+
+describe('DeepGHS looks', () => {
+  // Records in DeepGHS's characters.json shape (trimmed).
+  const rec = (tag, copyrights, coreTags, extra = {}) => ({
+    tag, copyright: copyrights[0], copyrights, core_tags: coreTags, post_count: 500,
+    gender: { boy: 0.5, girl: 0.5 }, ...extra,
+  });
+
+  it('reads only the whitelisted tags, one or two colours a trait', () => {
+    expect(looksFromTags(['short_hair', 'white_hair', 'blue_eyes', 'bangs', 'breasts'])).toEqual({
+      hair: ['white'], eyes: ['blue'], glasses: false,
+    });
+    // Shades fold to their colour; a third colour drops the trait, not the rest.
+    expect(looksFromTags(['light_brown_hair', 'brown_hair', 'red_eyes', 'green_eyes', 'blue_eyes', 'semi-rimless_eyewear']))
+      .toEqual({ hair: ['brown'], glasses: true });
+    expect(looksFromTags(['black_hair', 'sunglasses', 'eyewear_on_head'])).toEqual({ hair: ['black'], glasses: false });
+    expect(looksFromTags(['bald', 'scar_on_face'])).toBeNull();
+  });
+
+  it('matches names in either order with long vowels shortened', () => {
+    expect(looksNameKey('Satoru Gojou')).toBe(looksNameKey('gojo satoru'));
+    expect(looksNameKey('Yuuji Itadori')).toBe(looksNameKey('Itadori Yuji'));
+  });
+
+  it('matches a series across romanisations, never a stranger', () => {
+    expect(seriesMatches(['kimetsu_no_yaiba'], ['Kimetsu no Yaiba', 'Demon Slayer: Kimetsu no Yaiba'])).toBe(true);
+    expect(seriesMatches(['naruto_(series)'], ['NARUTO'])).toBe(true);
+    expect(seriesMatches(['kuroko_no_basuke'], ['Kuroko no Basket'])).toBe(true);
+    expect(seriesMatches(['honkai:_star_rail'], ['Black Clover'])).toBe(false);
+  });
+
+  it('takes the record from the right series, and refuses a doubtful one', () => {
+    const index = deepghsIndex([
+      rec('asta_(honkai:_star_rail)', ['honkai:_star_rail'], ['pink_hair', 'blue_eyes'], { gender: { boy: 0, girl: 1 } }),
+      rec('asta_(black_clover)', ['black_clover'], ['grey_hair', 'green_eyes'], { gender: { boy: 1, girl: 0 } }),
+      rec('rem_(re:zero)', ['re:zero_kara_hajimeru_isekai_seikatsu'], ['blue_hair', 'blue_eyes'], { gender: { boy: 0, girl: 1 } }),
+      rec('broly_(dragon_ball_z)', ['dragon_ball'], ['black_hair']),
+      rec('broly_(dragon_ball_super)', ['dragon_ball'], ['black_hair', 'black_eyes']),
+      rec('obscure_girl', ['black_clover'], ['red_hair'], { post_count: MIN_POSTS - 1 }),
+    ]);
+    expect(looksFor(index, { name: 'Asta', gender: 'Male', titles: ['Black Clover'] }))
+      .toEqual({ hair: ['grey'], eyes: ['green'], glasses: false });
+    expect(looksFor(index, { name: 'Rem', gender: 'Female', titles: ['Re:Zero kara Hajimeru Isekai Seikatsu'] }))
+      .toEqual({ hair: ['blue'], eyes: ['blue'], glasses: false });
+    // A male Rem would be somebody else of the same name.
+    expect(looksFor(index, { name: 'Rem', gender: 'Male', titles: ['Re:Zero kara Hajimeru Isekai Seikatsu'] })).toBeNull();
+    // Two records that disagree: no pick.
+    expect(looksFor(index, { name: 'Broly', gender: 'Male', titles: ['Dragon Ball'] })).toBeNull();
+    // Too few tagged pictures to trust.
+    expect(looksFor(index, { name: 'Obscure Girl', gender: 'Female', titles: ['Black Clover'] })).toBeNull();
   });
 });

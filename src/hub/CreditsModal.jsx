@@ -28,6 +28,15 @@ export default function CreditsModal({ onClose }) {
         </li>
       </Section>
 
+      {/* MIT asks for its notice to travel with the data; the looks in the fact
+          pack are a sliver of it, but the credit costs one line. */}
+      <Section title="Character looks">
+        <li className="text-fg-body">
+          Hair and eye colours in AniQuiz and AniOut come from DeepGHS’s Anime Character Index (MIT),
+          built from Danbooru tags.
+        </li>
+      </Section>
+
       <Section title="Prints">
         {Object.values(ART).map((a) => <ArtCredit key={a.src} art={a} />)}
       </Section>

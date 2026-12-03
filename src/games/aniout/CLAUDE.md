@@ -19,10 +19,17 @@ core.
 ## Connections (`connections.js`)
 
 **Rule kinds** are what a round can be about: same show, studio, debut year, source, genre,
-tag, and Japanese voice actor. **Check-only kinds** are gender, role and format: a round is
-never built on one, but every round is checked against them. Gender matters most, because
-every portrait shows it. Each card carries `vals[kind]`, an array of `{ key, label }` or
-`null`.
+tag, and Japanese voice actor. **Check-only kinds** are gender, role, format and hair colour: a
+round is never built on one, but every round is checked against them. Gender and hair matter
+most, because every portrait shows them. Each card carries `vals[kind]`, an array of
+`{ key, label }` or `null`.
+
+**Hair** (2026-12-02) comes from the pack's character `looks` (pack-v7, DeepGHS, about a
+quarter of the pack's characters), one or two colours a card, compared as a set like genres
+(Eren, brown and black, does not stand out among five black-haired cards). It is `oddOnly`:
+"Groups of four" skips it (`BOARD_KINDS`), because its uniqueness search counts four cards
+unknown on a kind as possibly sharing a value, and with most cards unknown on hair that would
+make nearly every board look like it had a second sort.
 
 **Null means unknown, never "none".** Every check treats an unknown conservatively.
 `weight` sets how often a kind is reached for. Source has few values and most anime are manga,

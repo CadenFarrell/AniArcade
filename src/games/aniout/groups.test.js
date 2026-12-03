@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildBoard, candidateGroups, countSorts, validBoard } from './groups';
 import { dealGame, dealtKeys } from './deal';
-import { KINDS } from './connections';
+import { BOARD_KINDS, KINDS } from './connections';
 import { cardPool } from './utils/pool';
 import { indexPack } from '../../shared/utils/facts';
 
@@ -44,7 +44,8 @@ function cleanBoard() {
 // board into such groups is counted by plain recursion.
 function couldBeGroup(four, board) {
   const outside = board.filter((c) => !four.includes(c));
-  return KINDS.some(({ id }) => {
+  // Hair is the one kind the table is told a board is NOT sorted on (oddOnly).
+  return BOARD_KINDS.some(({ id }) => {
     const knownIn = four.filter((c) => c.vals[id]);
     // Four unknowns could share a value nobody on record has.
     if (!knownIn.length) return true;

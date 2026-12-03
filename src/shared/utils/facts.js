@@ -18,6 +18,7 @@
 // of a key, and sharing it is the point.
 import { franchiseTitleKey } from './franchise.js';
 import { characterNameKey } from './character.js';
+import { isLooks } from './looks.js';
 
 // A pack key is the SAME fold a saved profile keys on — franchiseTitleKey for
 // shows and characterNameKey for characters, exactly what anirank/utils/deck.js
@@ -156,6 +157,9 @@ export const FACT_FIELDS = {
   // (a spin-off's lead is often a side character in the original).
   appearsIn: { subject: 'character', label: 'Main character in', validate: strList() },
   supportingIn: { subject: 'character', label: 'Supporting character in', validate: strList() },
+  // pack-v7: hair and eye colours (one or two each) and glasses, from DeepGHS's
+  // character index (factSources/deepghs.js). Shape and vocabulary: looks.js.
+  looks: { subject: 'character', label: 'Looks', validate: isLooks },
 };
 
 // ── Staff credits ──────────────────────────────────────────────────────────

@@ -23,6 +23,7 @@ import { ANIME_CATALOG } from './animeCatalog.js';
 import { collect, popularIds } from './factSources/anilist.js';
 import { collectThemes } from './factSources/animethemes.js';
 import { collectOrigins } from './factSources/wikidata.js';
+import { collectLooks } from './factSources/deepghs.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -56,7 +57,10 @@ const REJECTED = path.join(REVIEW_DIR, 'rejected.json');
 //
 // v6 adds episode titles (`episodeTitles`, AniList's streamingEpisodes) for
 // AniQuiz's Episode Titles topic. Nothing else changed.
-const PACK_VERSION = 6;
+//
+// v7 adds character looks (`looks`: hair and eye colours, glasses) from
+// DeepGHS's character index, for AniQuiz's Looks topic and AniOut's hair check.
+const PACK_VERSION = 7;
 const PACK_FILE = `pack-v${PACK_VERSION}.json`;
 // Top 1000 by popularity, which after franchise grouping is a few hundred fewer
 // subjects. 500 left most of what a player actually imports outside the pack,
@@ -189,6 +193,9 @@ async function main() {
   rows.push(...await collectThemes(meta.groups, { cache, log }));
   console.log('Source works (Wikidata)…');
   rows.push(...await collectOrigins(meta.groups, { cache, log }));
+  console.log('Character looks (DeepGHS)…');
+  const genders = new Map(rows.filter((r) => r.kind === 'character' && r.field === 'gender').map((r) => [r.key, r.value]));
+  rows.push(...await collectLooks(meta.cast, meta.groups, genders, { cache, log }));
 
   // Validation is not a formality — it is the only thing standing between a
   // source adapter's bad day and a clue read aloud to a table. Rejects are
@@ -274,7 +281,8 @@ async function main() {
     + ` · magazine ${pct(manga.filter((s) => s.serializedIn).length, manga.length)} of manga`
     + ` · publisher ${pct(adapted.filter((s) => s.originalPublisher).length, adapted.length)}`
     + ` · source year ${pct(adapted.filter((s) => s.originalYear).length, adapted.length)} of manga + light novels`
-    + ` · episode titles ${pct(shows.filter((s) => s.episodeTitles).length, showCount)}`);
+    + ` · episode titles ${pct(shows.filter((s) => s.episodeTitles).length, showCount)}`
+    + ` · looks ${pct(Object.values(pack.characters).filter((c) => c.looks).length, charCount)} of characters`);
   if (applied || suppressed) console.log(`   overrides: ${applied} set, ${suppressed} suppressed`);
   // Reported rather than merely dropped: a sequel's rows losing to the season
   // already collected is the intended outcome, but a number that suddenly

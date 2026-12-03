@@ -442,7 +442,9 @@ export async function collect(anilistIds, { cache, log, ranks = new Map() }) {
   // wikidata.js): each franchise's pack key and its members' AniList ids in
   // emit order, so a source looked up by AniList id lands on the same key and
   // fills from the canonical season first.
-  const meta = { shows: {}, characters: {}, aliases: {}, groups: [] };
+  // `cast` is the same for characters: each one's key, name and every show they
+  // are in, which the pack itself only says as appearsIn/supportingIn rows.
+  const meta = { shows: {}, characters: {}, aliases: {}, groups: [], cast: [] };
 
   const media = await fetchMedia(anilistIds, { cache, log });
   const byId = new Map(media.map((m) => [m.id, m]));
@@ -477,8 +479,11 @@ export async function collect(anilistIds, { cache, log, ranks = new Map() }) {
     const canonical = byId.get(group.key);
     // `source` is the canonical season's, the same value first-write-wins puts
     // in the pack's `source` field — Wikidata only attaches a work of that kind.
+    // `titles` (every member's romaji and English) is for DeepGHS, the one
+    // source matched by name, which checks a character's series against them.
     meta.groups.push({
       key, memberIds: ordered.map((m) => m.id), source: canonical?.source ?? null, format: canonical?.format ?? null,
+      titles: [...new Set(ordered.flatMap((m) => [byId.get(m.id)?.title?.romaji, byId.get(m.id)?.title?.english]).filter(Boolean))],
     });
     const add = (field, value) => { if (value != null) rows.push({ kind: 'show', key, field, value }); };
     add('popularity', stats.popularity);
@@ -513,6 +518,7 @@ export async function collect(anilistIds, { cache, log, ranks = new Map() }) {
     const supporting = entry.supportingIn.filter((k) => !entry.appearsIn.includes(k));
     if (entry.appearsIn.length) rows.push({ kind: 'character', key, field: 'appearsIn', value: entry.appearsIn });
     if (supporting.length) rows.push({ kind: 'character', key, field: 'supportingIn', value: supporting });
+    meta.cast.push({ key, name: entry.name, shows: [...entry.appearsIn, ...supporting] });
     delete entry.appearsIn;
     delete entry.supportingIn;
   }

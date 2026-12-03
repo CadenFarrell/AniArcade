@@ -33,7 +33,7 @@
 // group whose debut year matches the 2006 group's is fine, as long as only one
 // whole sort survives. Herrings are what make a board a puzzle.
 import { shuffle } from '../../shared/utils/random';
-import { KINDS, RULE_KINDS, answersFor, sentenceFor } from './connections';
+import { BOARD_KINDS, RULE_KINDS, answersFor, sentenceFor } from './connections';
 import { cardPool } from './utils/pool';
 import { buckets, decoySentences, has, noteFor, pickGroup, weightedOrder } from './deal';
 
@@ -73,7 +73,7 @@ function subsets(items, k) {
 export function candidateGroups(cards) {
   const masks = new Set();
   const add = (idxs) => { masks.add(idxs.reduce((m, i) => m | (1 << i), 0)); };
-  for (const { id } of KINDS) {
+  for (const { id } of BOARD_KINDS) {
     const unknown = cards.map((c, i) => (known(c, id) ? -1 : i)).filter((i) => i >= 0);
     const holders = new Map();
     cards.forEach((c, i) => {

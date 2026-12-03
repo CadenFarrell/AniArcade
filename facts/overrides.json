@@ -1,6 +1,6 @@
 {
   "_readme": "Hand-maintained corrections, applied AFTER generation so a regeneration can never clobber one. Shape: { shows|characters: { <subjectKey>: { <field>: value } } }. A null value SUPPRESSES a fact the source is wrong about. Subject keys are the folded form - franchiseTitleKey for shows, characterNameKey for characters.",
-  "_why": "Each entry below came out of checking the pack's outside facts against MyAnimeList (2026-10-18). Corrections where the right answer is clear; suppressions where the series moved between web platforms and no single answer is right. The episode-title entries trim arc names and numbering that Crunchyroll prepends or appends (\"Icon - The Battle for Trost (7)\", \"Stage 01 - \", \"Future Arc 1 - \"), drop titles naming a lead by a nickname the cast list lacks (Menma, Zero) or the show by its own name (Kenshin's \"Meiji Swordsman Romantic Story\"), and suppress shows whose titles are only numbers (\"Page. 3\", \"LETTER 03\", \"Ninth Period\") or all the show's English title (Oreimo). Checked title by title 2026-12-01/02.",
+  "_why": "Each entry below came out of checking the pack's outside facts against MyAnimeList (2026-10-18). Corrections where the right answer is clear; suppressions where the series moved between web platforms and no single answer is right. The episode-title entries trim arc names and numbering that Crunchyroll prepends or appends (\"Icon - The Battle for Trost (7)\", \"Stage 01 - \", \"Future Arc 1 - \"), drop titles naming a lead by a nickname the cast list lacks (Menma, Zero) or the show by its own name (Kenshin's \"Meiji Swordsman Romantic Story\"), and suppress shows whose titles are only numbers (\"Page. 3\", \"LETTER 03\", \"Ninth Period\") or all the show's English title (Oreimo). Checked title by title 2026-12-01/02. The character looks suppressed (pack-v7, read by hand on 2026-12-02) are DeepGHS records that describe the art around a character rather than the character: animals, mascots and objects picking up the hair of whoever they are drawn beside (Pochita, Pikachu, Morgana, Monokuma, Kyubey, Senketsu, Celty), Krillin and Gohan tagged blonde from Super Saiyan art, Gilles de Rais from Ryuunosuke's, and colours a fan would argue with (Spike's dark green as black, Kusuriuri, The Summer Hikaru Died's leads).",
   "shows": {
     "watamote: no matter how i look at it, it's you guys' fault i'm not popular!": {
       "serializedIn": "Gangan Online",
@@ -408,5 +408,63 @@
       ]
     }
   },
-  "characters": {}
+  "characters": {
+    "arbok": {
+      "looks": null
+    },
+    "celty sturluson": {
+      "looks": null
+    },
+    "ekubo": {
+      "looks": null
+    },
+    "gilles de rais": {
+      "looks": null
+    },
+    "gohan son": {
+      "looks": null
+    },
+    "hikaru indou": {
+      "looks": null
+    },
+    "jiji": {
+      "looks": null
+    },
+    "kuririn": {
+      "looks": null
+    },
+    "kusuriuri": {
+      "looks": null
+    },
+    "kyuubey": {
+      "looks": null
+    },
+    "monokuma": {
+      "looks": null
+    },
+    "morgana": {
+      "looks": null
+    },
+    "pikachu": {
+      "looks": null
+    },
+    "pochita": {
+      "looks": null
+    },
+    "puck": {
+      "looks": null
+    },
+    "sakamoto": {
+      "looks": null
+    },
+    "senketsu": {
+      "looks": null
+    },
+    "spike spiegel": {
+      "looks": null
+    },
+    "yoshiki tsujinaka": {
+      "looks": null
+    }
+  }
 }

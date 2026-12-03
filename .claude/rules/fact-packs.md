@@ -8,6 +8,7 @@ paths:
   - "public/facts/**"
   - "src/shared/utils/facts.js"
   - "src/shared/utils/outsideFacts.js"
+  - "src/shared/utils/looks.js"
   - "src/shared/utils/packStats.js"
   - "src/shared/services/factPack.js"
   - "src/shared/services/anilistClient.js"
@@ -74,10 +75,10 @@ entry is normal, never a failed load (`factsFor` falls closed on an empty key li
 - The catalog is the top 1000 by popularity. When a query changes, its cache files get a new
   suffix (`-v4`), so old fields can never be silently reused.
 
-## Outside sources (v5)
+## Outside sources (v5, v7)
 
 Only for fields AniList lacks. Each is a file in `factSources/` handed `collect()`'s groups,
-looked up **by AniList id, never title**, and appended after AniList's rows — first-write-wins
+looked up **by AniList id, never title** (DeepGHS, which has no ids, is the guarded exception below), and appended after AniList's rows — first-write-wins
 means it can only fill a gap, never create a subject. What a response MEANS lives in
 `outsideFacts.js`, with tests; adapters are network and cache. Both services filter on
 **User-Agent**, which Node's `fetch` does not send, so the adapters set one (and do not share
@@ -99,6 +100,22 @@ figures every run, because a quiet drop from a source that is not ours looks lik
 - **`originalYear`** comes from the source work's own AniList entry, not Wikidata, which was
   wrong in every checked disagreement; Wikidata is a fallback, and AniQuiz refuses a source year
   later than the premiere.
+
+- **`looks`** (v7, characters; DeepGHS's Anime Character Index on Hugging Face, MIT, built from
+  Danbooru tags, credited in the hub's Credits): `{ hair?, eyes?, glasses }`, one or two colour
+  ids a trait from `shared/utils/looks.js`'s vocabulary (shared with the validator, AniQuiz and
+  AniOut). One file, downloaded once and pinned to a dataset revision
+  (`factSources/deepghs.js`, cache `deepghs-characters-<rev>.json`). **The one source matched
+  by NAME** — it has no AniList ids — so `looksFor` demands three things: the name (word order
+  ignored, long vowels shortened), the series (a copyright matching a romaji or English title
+  of a show the character is in; `meta.groups[].titles`, `meta.cast`), and no clash with
+  AniList's gender; at least `MIN_POSTS` tagged pictures, and two matches that disagree are
+  dropped. Only colour and glasses tags are ever read (the site is adult-heavy). 685/2948
+  characters at v7. **Every match was read by hand on 2026-12-02**: what DeepGHS gets wrong is
+  co-occurrence — an animal, mascot or object takes the hair of whoever it is drawn beside
+  (Pochita "blonde", Celty "glasses"), Krillin and Gohan come out blonde from Super Saiyan art
+  — and those are `looks: null` in `overrides.json` (its `_why` lists them). Skipping
+  characters with no AniList gender would catch some, but also drops Inuyasha and Hange.
 
 The dub, variant and null-sequence rules came from a comparison against MyAnimeList's API
 (2026-10-18, comparison only — nothing from MAL ships).

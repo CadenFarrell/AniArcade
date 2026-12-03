@@ -874,3 +874,83 @@ describe('Episode Titles', () => {
     expect(quiz.questions.every((q) => q.field === 'episodeShow')).toBe(true);
   });
 });
+
+describe('Looks', () => {
+  // Hero c of every show: c = 0 blonde with blue eyes, c = 1 black hair with
+  // glasses, c = 2 white-and-grey hair with green eyes. Show 0's leads carry no
+  // looks at all, which is most of the real pack.
+  const HAIR = [['blonde'], ['black'], ['white', 'grey']];
+  function looksPack() {
+    const raw = makePack();
+    for (const [key, c] of Object.entries(raw.characters)) {
+      const [, show, n] = key.split(' ').map(Number);
+      if (show === 0) continue;
+      c.looks = {
+        hair: HAIR[n],
+        ...(n !== 1 && { eyes: [n === 0 ? 'blue' : 'green'] }),
+        glasses: n === 1,
+      };
+    }
+    return indexPack(raw);
+  }
+  const ix = looksPack();
+  const keys = [...ix.shows.keys()];
+  const topic = TOPICS.find((t) => t.id === 'looks');
+  const ctx = () => buildContext(ix, keys);
+  const byId = (id) => candidatesFor(ctx(), topic).find((c) => c.id === id);
+
+  it('accepts either of two colours, "silver" for white or grey, and typed synonyms', () => {
+    const clue = byId('hairColour:hero 3 2');
+    expect(clue.prompt).toBe('What colour hair does Hero 3 2 from “Show 3” have?');
+    expect(clue.answer).toBe('White');
+    expect(clue.alsoAccepted).toEqual(['Grey']);
+    for (const typed of ['white', 'Gray', 'silver hair', 'GREY']) expect(isCorrect(clue, typed)).toBe(true);
+    expect(isCorrect(clue, 'blonde')).toBe(false);
+    expect(isCorrect(byId('hairColour:hero 3 0'), 'blond')).toBe(true);
+    expect(isCorrect(byId('hairColour:hero 3 0'), 'golden')).toBe(true);
+    // A character with no record is not asked about at all.
+    expect(byId('hairColour:hero 0 0')).toBeUndefined();
+    expect(byId('eyeColour:hero 3 1')).toBeUndefined();
+  });
+
+  it('never offers a colour near the answer as a wrong option', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const dealt = withChoices(ctx(), byId('hairColour:hero 3 2'), seeded(seed));
+      expect(dealt.options).toHaveLength(CHOICES);
+      // White and grey are the answer; blue-ish and nothing else near them.
+      expect(dealt.options.filter((o) => isCorrect(dealt, o))).toEqual(['White']);
+      expect(dealt.options).not.toContain('Grey');
+    }
+    const eyes = withChoices(ctx(), byId('eyeColour:hero 3 0'), seeded(4));
+    expect(eyes.options).not.toContain('Aqua');
+    expect(eyes.options).not.toContain('Purple');
+  });
+
+  it('picks a look out of characters known to look otherwise', () => {
+    const glasses = byId('lookWho:hero 3 1');
+    expect(glasses.prompt).toBe('Which of these characters wears glasses?');
+    const hair = byId('lookWho:hero 3 0');
+    expect(hair.prompt).toBe('Which of these characters has blonde hair?');
+    const known = new Map([...ix.characters.values()].map((c) => [c.name, c]));
+    for (let seed = 1; seed <= 20; seed++) {
+      const g = withChoices(ctx(), glasses, seeded(seed));
+      const wrongG = g.options.filter((o) => o !== g.answer);
+      expect(wrongG).toHaveLength(CHOICES - 1);
+      // On record and without glasses — never show 0's unrecorded leads.
+      for (const o of wrongG) expect(known.get(o).looks?.glasses).toBe(false);
+      const h = withChoices(ctx(), hair, seeded(seed));
+      for (const o of h.options.filter((x) => x !== h.answer)) {
+        expect(known.get(o).looks.hair.includes('blonde')).toBe(false);
+        expect(known.get(o).looks.hair.includes('orange')).toBe(false);
+      }
+    }
+  });
+
+  it('leaves the pick-one shape out of a typed deal', () => {
+    const typed = candidatesFor(ctx(), topic, { choices: false });
+    expect(typed.some((c) => c.field === 'lookWho')).toBe(false);
+    expect(typed.some((c) => c.field === 'hairColour')).toBe(true);
+    expect(domainValues(ix, 'hair')).toContain('Blonde');
+    expect(domainValues(ix, 'eyes')).not.toContain('White');
+  });
+});

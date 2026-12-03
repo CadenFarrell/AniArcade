@@ -24,6 +24,7 @@
 import { subjectKeyForShow, subjectKeyForCharacter, resolveShowKey } from '../../shared/utils/facts';
 import { shuffle } from '../../shared/utils/random';
 import { FORMAT_NOUNS, SEASON_LABELS, SOURCE_LABELS } from '../../shared/utils/mediaLabels';
+import { COLOUR_LABELS, LOOK_TRAITS, acceptedFor, clearlyNot, colourKey, nearColours } from '../../shared/utils/looks';
 import { FAMOUS_LINES } from './famousLines';
 
 export const ROWS = 5;
@@ -77,6 +78,10 @@ export const FOLDS = {
   name: foldName,
   number: foldNumber,
   line: foldLine,
+  // Looks: a colour typed any way people say it ("blond", "Gray", "silver")
+  // folds to the pack's colour id (shared/utils/looks.js).
+  hair: (s) => colourKey('hair', s),
+  eyes: (s) => colourKey('eyes', s),
 };
 
 export function foldAnswer(kind, text) {
@@ -257,6 +262,12 @@ const FIELD_WEIGHT = {
   topScore: 0.4,
   appearsIn: 0.1,
   mainCast: 0.2,
+  // Looks (pack-v7): hair is the first thing anyone sees; picking the one
+  // with pink hair out of four is the same knowledge asked the other way; eye
+  // colour is what a viewer half-remembers.
+  hairColour: 0.1,
+  lookWho: 0.15,
+  eyeColour: 0.35,
   studio: 0.25,
   seasonYear: 0.25,
   // A franchise's own opening is the one piece of credits trivia most fans can
@@ -584,6 +595,9 @@ export function domainValues(index, domain) {
       return Object.values(SOURCE_LABELS);
     case 'season':
       return Object.values(SEASON_LABELS);
+    case 'hair':
+    case 'eyes':
+      return LOOK_TRAITS[domain].map((c) => COLOUR_LABELS[c]);
     default:
       return [];
   }
@@ -1145,9 +1159,72 @@ const PORTRAIT_BUILDERS = {
   },
 };
 
+// ── Looks (pack-v7: hair and eye colours, glasses — DeepGHS via factSources/deepghs.js) ──
+//
+// A trait can hold two colours (Eren's hair is brown and black), and either is
+// right: the answer names the first, `alsoAccepted` the second. "Silver"
+// passes for white or grey hair (looks.js's acceptedFor). A quarter of the
+// pack's characters have looks, so the topic is as wide as that quarter.
+function colourClue(trait) {
+  const field = trait === 'hair' ? 'hairColour' : 'eyeColour';
+  return (ctx, c) => {
+    const colours = c.looks?.[trait];
+    if (!colours?.length) return null;
+    const title = quote(ctx.packShows.get(c.home)?.title ?? c.home);
+    return {
+      id: `${field}:${c.key}`,
+      topic: 'looks',
+      field,
+      subject: c.key,
+      show: c.home,
+      prompt: `What colour ${trait} does ${c.name} from ${title} have?`,
+      answer: COLOUR_LABELS[colours[0]],
+      kind: trait,
+      accept: acceptedFor(trait, colours),
+      alsoAccepted: colours.slice(1).map((x) => COLOUR_LABELS[x]),
+      domain: trait,
+      difficulty: blend(ctx.charObscurity.get(c.key) ?? 1, field),
+    };
+  };
+}
+
+const LOOK_BUILDERS = {
+  hairColour: colourClue('hair'),
+  eyeColour: colourClue('eyes'),
+
+  // "Which of these characters has pink hair?" — multiple choice only (the
+  // options are the question), and the wrong options are characters KNOWN to
+  // look otherwise (lookDistractors), never ones nobody has a record of. Glasses
+  // when the character wears them, since that is the rarer and more telling
+  // detail; otherwise their (first) hair colour.
+  lookWho: (ctx, c) => {
+    const l = c.looks;
+    const look = l?.glasses ? 'glasses' : l?.hair?.[0];
+    if (!look) return null;
+    return {
+      id: `lookWho:${c.key}`,
+      topic: 'looks',
+      field: 'lookWho',
+      subject: c.key,
+      show: c.home,
+      prompt: look === 'glasses'
+        ? 'Which of these characters wears glasses?'
+        : `Which of these characters has ${COLOUR_LABELS[look].toLowerCase()} hair?`,
+      answer: c.name,
+      kind: 'character',
+      accept: [c.key],
+      domain: 'character',
+      look,
+      choiceOnly: true,
+      difficulty: blend(ctx.charObscurity.get(c.key) ?? 1, 'lookWho'),
+    };
+  },
+};
+
 // ── character clues ──
 const CHARACTER_BUILDERS = {
   ...PORTRAIT_BUILDERS,
+  ...LOOK_BUILDERS,
   voiceActor: (ctx, c) => {
     if (!c.voiceActorJp) return null;
     const show = ctx.packShows.get(c.home);
@@ -1466,6 +1543,12 @@ export const TOPICS = [
   },
   { id: 'cast', title: 'Who’s Who', blurb: 'Main characters and their shows', show: ['mainCast'], character: ['appearsIn'] },
   {
+    id: 'looks',
+    title: 'Looks',
+    blurb: 'Hair and eye colours, and who wears glasses',
+    character: ['hairColour', 'eyeColour', 'lookWho'],
+  },
+  {
     id: 'lines',
     title: 'Famous Lines',
     blurb: 'Finish a famous line, or say who said it and in which show',
@@ -1567,7 +1650,7 @@ export function candidatesFor(ctx, topic, { choices = true } = {}) {
   for (const name of topic.character ?? []) {
     for (const c of ctx.characters) {
       const clue = CHARACTER_BUILDERS[name](ctx, c);
-      if (clue) out.push(clue);
+      if (clue && (choices || !clue.choiceOnly)) out.push(clue);
     }
   }
   for (const name of topic.line ?? []) {
@@ -1708,6 +1791,42 @@ function episodeDistractors(ctx, clue, rng) {
   return picked;
 }
 
+// A colour clue's wrong options: the trait's other colours, less every one near
+// a listed colour — "Grey" is no wrong answer for Frieren's white hair.
+function colourDistractors(clue, rng) {
+  const listed = (clue.accept ?? []).filter((c) => COLOUR_LABELS[c]);
+  const near = nearColours(listed);
+  const rest = LOOK_TRAITS[clue.kind].filter((c) => !near.has(c)).map((c) => COLOUR_LABELS[c]);
+  return shuffle(rest, rng).slice(0, CHOICES - 1);
+}
+
+// "Which of these has pink hair?": characters known to look otherwise — hair
+// on record and nowhere near the colour, or on record without glasses — one
+// group per show so one big cast cannot supply all three, in
+// domainDistractors' order (the table's shows, then the pack's, unshown names
+// before repeats).
+function lookDistractors(ctx, clue, rng) {
+  const differs = (c) => (clue.look === 'glasses'
+    ? Boolean(c.looks) && c.looks.glasses === false
+    : clearlyNot(c.looks?.hair, clue.look));
+  const local = new Map();
+  for (const c of ctx.characters) {
+    if (!differs(c)) continue;
+    if (!local.has(c.home)) local.set(c.home, []);
+    local.get(c.home).push(c.name);
+  }
+  const pack = [[...ctx.packChars.values()].filter((c) => differs(c) && !GENERIC_NAME.test(c.name ?? '')).map((c) => c.name)];
+  const seen = new Set(clue.accept);
+  const avoid = new Set(ctx.shownOptions.get('character') ?? []);
+  const picked = [];
+  const pass = (groups, skip) => picked.push(...sample(groups, CHOICES - 1 - picked.length, skip, FOLDS.character, rng));
+  pass([...local.values()], [seen, avoid]);
+  pass(pack, [seen, avoid]);
+  pass([...local.values()], [seen]);
+  pass(pack, [seen]);
+  return picked;
+}
+
 // A comparison clue's wrong options: shows that clearly trail the answer
 // (`trails`), drawn in domainDistractors' order — the table's shows, then the
 // pack's, unshown names before repeats. Returned as show records, because the
@@ -1768,6 +1887,18 @@ export function withChoices(ctx, clue, rng = Math.random) {
     if (wrong.length < CHOICES - 1) return null;
     if (!ctx.shownOptions.has('episode')) ctx.shownOptions.set('episode', new Set());
     for (const w of wrong) ctx.shownOptions.get('episode').add(foldLine(w));
+    return { ...clue, options: shuffle([clue.answer, ...wrong], rng) };
+  }
+  if (clue.field === 'hairColour' || clue.field === 'eyeColour') {
+    const wrong = colourDistractors(clue, rng);
+    if (wrong.length < CHOICES - 1) return null;
+    return { ...clue, options: shuffle([clue.answer, ...wrong], rng) };
+  }
+  if (clue.field === 'lookWho') {
+    const wrong = lookDistractors(ctx, clue, rng);
+    if (wrong.length < CHOICES - 1) return null;
+    if (!ctx.shownOptions.has('character')) ctx.shownOptions.set('character', new Set());
+    for (const w of wrong) ctx.shownOptions.get('character').add(FOLDS.character(w));
     return { ...clue, options: shuffle([clue.answer, ...wrong], rng) };
   }
   if (clue.compare) {
