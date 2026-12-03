@@ -34,12 +34,6 @@
         "Trains",
         "Male Protagonist"
       ],
-      "episodeTitles": [
-        {
-          "n": 1,
-          "title": "5 Centimeters per Second"
-        }
-      ],
       "themes": [
         {
           "type": "ED",
@@ -2876,10 +2870,6 @@
         {
           "n": 1,
           "title": "Super Peace Busters"
-        },
-        {
-          "n": 2,
-          "title": "The Hero Menma"
         },
         {
           "n": 4,
@@ -6809,40 +6799,6 @@
         "Primarily Teen Cast"
       ],
       "originalYear": 2011,
-      "episodeTitles": [
-        {
-          "n": 1,
-          "title": "Page. 1"
-        },
-        {
-          "n": 3,
-          "title": "Page. 3"
-        },
-        {
-          "n": 4,
-          "title": "Page. 4"
-        },
-        {
-          "n": 6,
-          "title": "Page. 6"
-        },
-        {
-          "n": 7,
-          "title": "Page. 7"
-        },
-        {
-          "n": 9,
-          "title": "Page. 9"
-        },
-        {
-          "n": 10,
-          "title": "Page. 10"
-        },
-        {
-          "n": 12,
-          "title": "Page. 12"
-        }
-      ],
       "themes": [
         {
           "type": "OP",
@@ -9559,40 +9515,6 @@
         "Military",
         "Super Power"
       ],
-      "episodeTitles": [
-        {
-          "n": 1,
-          "title": "Stage 01 - The Day a New Demon Was Born"
-        },
-        {
-          "n": 4,
-          "title": "Stage 04 - His Name is Zero"
-        },
-        {
-          "n": 8,
-          "title": "Stage 08 - The Black Knights"
-        },
-        {
-          "n": 11,
-          "title": "Stage 11 - Battle for Narita"
-        },
-        {
-          "n": 15,
-          "title": "Stage 15  - Cheering Mao"
-        },
-        {
-          "n": 18,
-          "title": "Stage 18 - I Order you, Suzaku Kururugi"
-        },
-        {
-          "n": 22,
-          "title": "Stage 22 - Bloodstained Euphy"
-        },
-        {
-          "n": 25,
-          "title": "Stage 25 - Zero"
-        }
-      ],
       "themes": [
         {
           "type": "OP",
@@ -9653,35 +9575,27 @@
       "episodeTitles": [
         {
           "n": 1,
-          "title": "Stage 01 - The Day a New Demon Was Born"
-        },
-        {
-          "n": 4,
-          "title": "Stage 04 - His Name is Zero"
+          "title": "The Day a New Demon Was Born"
         },
         {
           "n": 8,
-          "title": "Stage 08 - The Black Knights"
+          "title": "The Black Knights"
         },
         {
           "n": 11,
-          "title": "Stage 11 - Battle for Narita"
+          "title": "Battle for Narita"
         },
         {
           "n": 15,
-          "title": "Stage 15  - Cheering Mao"
+          "title": "Cheering Mao"
         },
         {
           "n": 18,
-          "title": "Stage 18 - I Order you, Suzaku Kururugi"
+          "title": "I Order you, Suzaku Kururugi"
         },
         {
           "n": 22,
-          "title": "Stage 22 - Bloodstained Euphy"
-        },
-        {
-          "n": 25,
-          "title": "Stage 25 - Zero"
+          "title": "Bloodstained Euphy"
         }
       ],
       "themes": [
@@ -10594,35 +10508,35 @@
       "episodeTitles": [
         {
           "n": 1,
-          "title": "Future Arc 1- Third time's the charm"
+          "title": "Third time's the charm"
         },
         {
           "n": 4,
-          "title": "Despair Arc 2 - My Impurest Heart for You"
+          "title": "My Impurest Heart for You"
         },
         {
           "n": 8,
-          "title": "Despair Arc 4 - The Melancholy, Surprise, and Disappearance of Nagito Komaeda"
+          "title": "The Melancholy, Surprise, and Disappearance of Nagito Komaeda"
         },
         {
           "n": 11,
-          "title": "Future Arc 6 - No man is an island"
+          "title": "No man is an island"
         },
         {
           "n": 14,
-          "title": "Despair Arc 7 -The Biggest, Most Atrocious Incident in Hope's Peak High School's History"
+          "title": "The Biggest, Most Atrocious Incident in Hope's Peak High School's History"
         },
         {
           "n": 17,
-          "title": "Future Arc 9 - You are my reason to Die"
+          "title": "You are my reason to Die"
         },
         {
           "n": 21,
-          "title": "Future Arc 11- All good things"
+          "title": "All good things"
         },
         {
           "n": 24,
-          "title": "Hope Arc- The School of Hope and the Students of Despair"
+          "title": "The School of Hope and the Students of Despair"
         }
       ],
       "themes": [
@@ -32977,40 +32891,6 @@
         "Ensemble Cast"
       ],
       "originalYear": 2012,
-      "episodeTitles": [
-        {
-          "n": 1,
-          "title": "LETTER 01"
-        },
-        {
-          "n": 3,
-          "title": "LETTER 03"
-        },
-        {
-          "n": 4,
-          "title": "LETTER 04"
-        },
-        {
-          "n": 6,
-          "title": "LETTER 06"
-        },
-        {
-          "n": 8,
-          "title": "LETTER 08"
-        },
-        {
-          "n": 10,
-          "title": "LETTER 10"
-        },
-        {
-          "n": 11,
-          "title": "LETTER 11"
-        },
-        {
-          "n": 13,
-          "title": "LETTER 13"
-        }
-      ],
       "themes": [
         {
           "type": "OP",
@@ -33128,40 +33008,6 @@
         "Primarily Teen Cast"
       ],
       "originalYear": 2008,
-      "episodeTitles": [
-        {
-          "n": 1,
-          "title": "My Little Sister Can't Be My Love"
-        },
-        {
-          "n": 3,
-          "title": "My Little Sister Can't Be This Cute"
-        },
-        {
-          "n": 4,
-          "title": "My Little Sister Can't be Going to Summerket"
-        },
-        {
-          "n": 6,
-          "title": "My Childhood Friend Can't Be This Cute"
-        },
-        {
-          "n": 7,
-          "title": "My Little Sister Can't Be A Novelist"
-        },
-        {
-          "n": 9,
-          "title": "My Little Sister Can't Be This Absorbed into Eroge"
-        },
-        {
-          "n": 10,
-          "title": "My Little Sister Can't Be Cosplaying Like This"
-        },
-        {
-          "n": 12,
-          "title": "My Little Sister's Advice Can't End Here (GOOD END)"
-        }
-      ],
       "themes": [
         {
           "type": "OP",
@@ -37886,10 +37732,6 @@
         {
           "n": 17,
           "title": "Settling the Score"
-        },
-        {
-          "n": 21,
-          "title": "Meiji Swordsman Romantic Story, Act Zero Part Two"
         },
         {
           "n": 24,
@@ -43104,40 +42946,6 @@
         "Primarily Teen Cast"
       ],
       "originalYear": 2012,
-      "episodeTitles": [
-        {
-          "n": 1,
-          "title": "The World of Swords"
-        },
-        {
-          "n": 4,
-          "title": "The Black Swordsman"
-        },
-        {
-          "n": 8,
-          "title": "The Sword Dance of White and Black"
-        },
-        {
-          "n": 11,
-          "title": "The Girl of Morning Dew"
-        },
-        {
-          "n": 15,
-          "title": "Return"
-        },
-        {
-          "n": 18,
-          "title": "To the World Tree"
-        },
-        {
-          "n": 22,
-          "title": "Grand Quest"
-        },
-        {
-          "n": 25,
-          "title": "The World Seed"
-        }
-      ],
       "themes": [
         {
           "type": "ED",
@@ -54576,40 +54384,6 @@
         "Ensemble Cast"
       ],
       "originalYear": 2015,
-      "episodeTitles": [
-        {
-          "n": 1,
-          "title": "First Period"
-        },
-        {
-          "n": 3,
-          "title": "Third Period"
-        },
-        {
-          "n": 4,
-          "title": "Fourth Period"
-        },
-        {
-          "n": 6,
-          "title": "Sixth Period"
-        },
-        {
-          "n": 7,
-          "title": "Seventh Period"
-        },
-        {
-          "n": 9,
-          "title": "Ninth Period"
-        },
-        {
-          "n": 10,
-          "title": "Tenth Period"
-        },
-        {
-          "n": 12,
-          "title": "Twelfth Period"
-        }
-      ],
       "themes": [
         {
           "type": "OP",
@@ -56139,12 +55913,6 @@
         "Environmental",
         "Urban",
         "Rural"
-      ],
-      "episodeTitles": [
-        {
-          "n": 1,
-          "title": "your name."
-        }
       ],
       "themes": [
         {

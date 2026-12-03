@@ -84,6 +84,13 @@ clue, wrong options from other shows' titles by `episodeDistractors`). Decisions
   nothing left to say ("Enter: ___ ___!"). Decoys are blanked by their OWN show's names, so a
   blank is never a tell. The reveal prints the title whole (`detail`). The pack's cast is only
   the leads and best-known supporting characters, so a minor name can still show (Zabuza).
+  A name also stands for its short spelling ("Ootani" blanks "Ōtani", "Chii" blanks "Chi":
+  AniList writes long vowels out, Crunchyroll mostly does not), "'s" is stemmed, a contraction
+  is one word ("Don't" keeps its "Don"), and plurals are not stemmed (they caught Konosuba's
+  "Blessings"). An episode named after its own show, or its subtitle, is never asked.
+- **Every usable title was read once, by hand** (2026-12-02, about 3,150). What the code could
+  not fix (numbers-only lists, arc prefixes, leads' nicknames) is in `facts/overrides.json`;
+  a place or term from the show's world ("Totsuki", "Sharingan") stays, as fan knowledge.
 - **A title 3+ shows share is never asked or offered** (`GENERIC_EPISODE_SHOWS`): "Beginnings"
   is a category, and as a decoy it might be a real episode of an unsampled season.
 - Priced just above Theme Songs (`episodeReal` 0.35, `episodeShow` 0.4), not `hard`, and

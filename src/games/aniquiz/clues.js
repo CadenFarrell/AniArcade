@@ -179,9 +179,22 @@ const PLAIN_WORDS = new Set([
   'another', 'beyond', 'there', 'here', 'where',
 ]);
 const foldWord = (w) => w.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+// AniList romanizes long vowels in full ("Ootani", "Gojou", "Yuuichi", "Chii")
+// where Crunchyroll's titles mostly do not ("Ōtani", "Gojo", "Yuichi",
+// "Chi"), so a name also stands for its short spelling. Only the name side is
+// shortened: shortening the title's words too would turn "Your" into Spy x
+// Family's "Yor".
+const shortVowels = (w) => w.replace(/oo|ou/g, 'o').replace(/uu/g, 'u').replace(/ii/g, 'i');
 // The words a show's titles may not show: its own title's, and every name in
 // its pack cast (main and supporting), three letters or more.
-const nameWords = (text) => words(text).trim().split(' ').filter((w) => w.length >= 3 && !PLAIN_WORDS.has(w));
+const nameWords = (text) => words(text).trim().split(' ')
+  .flatMap((w) => [w, shortVowels(w)])
+  .filter((w, i, all) => w.length >= 3 && !PLAIN_WORDS.has(w) && all.indexOf(w) === i);
+// A title word as it is matched against names: the whole word, then the word
+// before an "'s" ("Titan's"). "Don't" is one word, so Nagatoro's title word
+// "Don" blanks none of it. Plurals are not stemmed: "the Takanashis" would be
+// caught, but so would Konosuba's "Blessings" and Bahamut's "The Storm Rages".
+const nameStems = (f) => [[f, ''], ...(/['’]s$/.test(f) ? [[f.slice(0, -2), f.slice(-2)]] : [])];
 
 /**
  * `title` with every word in `names` blanked, or null when too little is left
@@ -192,10 +205,14 @@ const nameWords = (text) => words(text).trim().split(' ').filter((w) => w.length
 export function blankTitle(title, names) {
   const kept = [];
   let blanked = 0;
-  const shown = String(title ?? '').replace(/[\p{L}\p{N}]+/gu, (w) => {
+  const shown = String(title ?? '').replace(/[\p{L}\p{N}]+(?:['’][\p{L}]+)*/gu, (w) => {
     const f = foldWord(w);
-    if (f.length >= 3 && names?.has(f)) { blanked++; return EPISODE_BLANK; }
-    kept.push(f);
+    for (const [stem, rest] of nameStems(f)) {
+      if (stem.length >= 3 && names?.has(stem)) { blanked++; return EPISODE_BLANK + w.slice(w.length - rest.length); }
+    }
+    // Judged by the part before the apostrophe, so "I'm With You" says no
+    // more than "I With You" did when the apostrophe split it.
+    kept.push(f.replace(/['’].*$/u, ''));
     return w;
   });
   const said = kept.filter((w) => w.length >= 2);
@@ -450,9 +467,14 @@ function lookups(index) {
   }
   const episodesByShow = new Map();
   for (const [key, s] of shows) {
+    // An episode named after its own show ("Problem Children Are Coming from
+    // Another World, Aren't They?", Osamake's subtitle) is the answer with
+    // blanks in it, whatever survives the blanking.
+    const ownTitle = new Set([s.title, ...String(s.title ?? '').split(':')].map(foldLine).filter(Boolean));
     const usable = [];
     for (const e of episodesOf(s)) {
       const fold = foldLine(e.title);
+      if (ownTitle.has(fold)) continue;
       if ((byEpisodeTitle.get(fold)?.length ?? 0) >= GENERIC_EPISODE_SHOWS) continue;
       const shown = blankTitle(e.title, namesByShow.get(key));
       if (shown) usable.push({ n: e.n, raw: e.title, shown, fold });

@@ -1,6 +1,6 @@
 {
   "_readme": "Hand-maintained corrections, applied AFTER generation so a regeneration can never clobber one. Shape: { shows|characters: { <subjectKey>: { <field>: value } } }. A null value SUPPRESSES a fact the source is wrong about. Subject keys are the folded form - franchiseTitleKey for shows, characterNameKey for characters.",
-  "_why": "Each entry below came out of checking the pack's outside facts against MyAnimeList (2026-10-18). Corrections where the right answer is clear; suppressions where the series moved between web platforms and no single answer is right. The episode-title entries (2026-12-01) trim Crunchyroll's arc suffixes (\"Icon - The Battle for Trost (7)\"), which name a place that gives the show away.",
+  "_why": "Each entry below came out of checking the pack's outside facts against MyAnimeList (2026-10-18). Corrections where the right answer is clear; suppressions where the series moved between web platforms and no single answer is right. The episode-title entries trim arc names and numbering that Crunchyroll prepends or appends (\"Icon - The Battle for Trost (7)\", \"Stage 01 - \", \"Future Arc 1 - \"), drop titles naming a lead by a nickname the cast list lacks (Menma, Zero) or the show by its own name (Kenshin's \"Meiji Swordsman Romantic Story\"), and suppress shows whose titles are only numbers (\"Page. 3\", \"LETTER 03\", \"Ninth Period\") or all the show's English title (Oreimo). Checked title by title 2026-12-01/02.",
   "shows": {
     "watamote: no matter how i look at it, it's you guys' fault i'm not popular!": {
       "serializedIn": "Gangan Online",
@@ -264,6 +264,146 @@
         {
           "n": 25,
           "title": "The Wall"
+        }
+      ]
+    },
+    "blue spring ride": {
+      "episodeTitles": null
+    },
+    "orange": {
+      "episodeTitles": null
+    },
+    "why the hell are you here, teacher!?": {
+      "episodeTitles": null
+    },
+    "oreimo": {
+      "episodeTitles": null
+    },
+    "code geass: lelouch of the rebellion": {
+      "episodeTitles": [
+        {
+          "n": 1,
+          "title": "The Day a New Demon Was Born"
+        },
+        {
+          "n": 8,
+          "title": "The Black Knights"
+        },
+        {
+          "n": 11,
+          "title": "Battle for Narita"
+        },
+        {
+          "n": 15,
+          "title": "Cheering Mao"
+        },
+        {
+          "n": 18,
+          "title": "I Order you, Suzaku Kururugi"
+        },
+        {
+          "n": 22,
+          "title": "Bloodstained Euphy"
+        }
+      ]
+    },
+    "danganronpa 3: the end of hope’s peak high school - future arc": {
+      "episodeTitles": [
+        {
+          "n": 1,
+          "title": "Third time's the charm"
+        },
+        {
+          "n": 4,
+          "title": "My Impurest Heart for You"
+        },
+        {
+          "n": 8,
+          "title": "The Melancholy, Surprise, and Disappearance of Nagito Komaeda"
+        },
+        {
+          "n": 11,
+          "title": "No man is an island"
+        },
+        {
+          "n": 14,
+          "title": "The Biggest, Most Atrocious Incident in Hope's Peak High School's History"
+        },
+        {
+          "n": 17,
+          "title": "You are my reason to Die"
+        },
+        {
+          "n": 21,
+          "title": "All good things"
+        },
+        {
+          "n": 24,
+          "title": "The School of Hope and the Students of Despair"
+        }
+      ]
+    },
+    "anohana: the flower we saw that day": {
+      "episodeTitles": [
+        {
+          "n": 1,
+          "title": "Super Peace Busters"
+        },
+        {
+          "n": 4,
+          "title": "A White Dress, A Blue Ribbon"
+        },
+        {
+          "n": 5,
+          "title": "Tunnels"
+        },
+        {
+          "n": 7,
+          "title": "True Wish"
+        },
+        {
+          "n": 8,
+          "title": "I Wonder"
+        },
+        {
+          "n": 10,
+          "title": "Fireworks"
+        },
+        {
+          "n": 11,
+          "title": "The Flower That Bloomed That Summer"
+        }
+      ]
+    },
+    "rurouni kenshin": {
+      "episodeTitles": [
+        {
+          "n": 1,
+          "title": "Kenshin - Himura Battosai"
+        },
+        {
+          "n": 4,
+          "title": "The Fighter for Hire - Sanosuke Sagara"
+        },
+        {
+          "n": 8,
+          "title": "Beauty on the Run"
+        },
+        {
+          "n": 11,
+          "title": "Savage Han'nya - Honorable Shikijo"
+        },
+        {
+          "n": 14,
+          "title": "Yahiko's Battle"
+        },
+        {
+          "n": 17,
+          "title": "Settling the Score"
+        },
+        {
+          "n": 24,
+          "title": "Meiji 11, May 14th"
         }
       ]
     }

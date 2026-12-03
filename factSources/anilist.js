@@ -389,8 +389,14 @@ async function episodeRows(groups, { cache, log }) {
   // canonical season, then by air date) that has any. A later season's
   // episode 1 is still that franchise's episode, and the numbers are never
   // combined across seasons.
+  //
+  // A film's entry takes none. A film has no episodes of its own, so the first
+  // member with any is a TV series related to it — Code Geass Re;surrection
+  // and SAO Progressive carried their series' whole lists, which then accepted
+  // the film as the answer to "which show has this episode".
   const rows = [];
   for (const g of groups) {
+    if (g.format === 'MOVIE') continue;
     for (const id of g.memberIds) {
       const titles = episodeTitlesFrom(lists.get(id));
       if (titles.length) { rows.push({ kind: 'show', key: g.key, field: 'episodeTitles', value: titles }); break; }
@@ -471,7 +477,9 @@ export async function collect(anilistIds, { cache, log, ranks = new Map() }) {
     const canonical = byId.get(group.key);
     // `source` is the canonical season's, the same value first-write-wins puts
     // in the pack's `source` field — Wikidata only attaches a work of that kind.
-    meta.groups.push({ key, memberIds: ordered.map((m) => m.id), source: canonical?.source ?? null });
+    meta.groups.push({
+      key, memberIds: ordered.map((m) => m.id), source: canonical?.source ?? null, format: canonical?.format ?? null,
+    });
     const add = (field, value) => { if (value != null) rows.push({ kind: 'show', key, field, value }); };
     add('popularity', stats.popularity);
     add('averageScore', stats.averageScore);

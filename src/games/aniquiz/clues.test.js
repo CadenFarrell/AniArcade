@@ -796,6 +796,36 @@ describe('Episode Titles', () => {
     expect(blankTitle('The End', new Set())).toBeNull();
   });
 
+  it('blanks a name Crunchyroll spells short, and leaves a contraction whole', () => {
+    // AniList's "Atsushi Ootani" is Crunchyroll's "Ōtani"; "Chii" its "Chi".
+    const s = { title: 'Lovely Complex' };
+    const lovely = indexPack({
+      shows: { 'lovely complex': { ...s, episodeTitles: [{ n: 1, title: 'Lisa and Ōtani’s Paths Diverge' }, { n: 2, title: 'Chi Goes on Errands' }] } },
+      characters: {
+        'atsushi ootani': { name: 'Atsushi Ootani', appearsIn: ['lovely complex'] },
+        chii: { name: 'Chii', appearsIn: ['lovely complex'] },
+      },
+    });
+    const shown = buildContext(lovely, ['lovely complex']).episodesByShow.get('lovely complex').map((e) => e.shown);
+    expect(shown).toEqual(['Lisa and ___’s Paths Diverge', '___ Goes on Errands']);
+    // Nagatoro's title has "DON'T", whose "Don" must not blank "don't".
+    expect(blankTitle('Senpai, don’t you ever get angry?', new Set(['don', 'toy']))).toBe('Senpai, don’t you ever get angry?');
+    // An apostrophe never makes a word say something: "I'm With You" is still empty.
+    expect(blankTitle("I'm With You", new Set())).toBeNull();
+  });
+
+  it('never asks an episode named after its own show', () => {
+    const own = indexPack({
+      shows: { 'osamake: romcom where the childhood friend won t lose': {
+        title: "Osamake: Romcom Where The Childhood Friend Won't Lose",
+        episodeTitles: [{ n: 1, title: "Romcom Where The Childhood Friend Won't Lose" }, { n: 2, title: 'Paradise SOS' }],
+      } },
+      characters: {},
+    });
+    const [key] = own.shows.keys();
+    expect(buildContext(own, [key]).episodesByShow.get(key).map((e) => e.n)).toEqual([2]);
+  });
+
   it('asks a title with its lead blanked, and prints it whole on the reveal', () => {
     const clue = candidatesFor(ctx(), topic).find((c) => c.id === 'episodeShow:show 3:2');
     expect(clue.prompt).toBe('Which show has an episode called “___ Arrives at Harbor 3”?');
