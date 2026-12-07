@@ -12,7 +12,11 @@
 // answer to "what loads first".
 //
 // The limits are decisions (root CLAUDE.md, "Hub and game registration"):
-// raise one only as a decision, never to get a build through.
+// raise one only as a decision, never to get a build through. The script's was
+// 120 KB until 2026-12-06, when the profile screens and the footer dialogs
+// began loading on demand (hub/onDemand.js) and the hub fell from 119.71 KB to
+// 100.05: Caden chose to lower it to 105 to keep that gain rather than spend
+// it unnoticed.
 import { readFileSync } from 'node:fs';
 
 let html;
@@ -37,6 +41,6 @@ if (!scripts.length || !styles.length) {
 }
 
 export default [
-  { name: 'Hub startup script', path: scripts, gzip: true, limit: '120 kB' },
+  { name: 'Hub startup script', path: scripts, gzip: true, limit: '105 kB' },
   { name: 'Hub startup styles', path: styles, gzip: true, limit: '15 kB' },
 ];

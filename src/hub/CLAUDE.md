@@ -138,7 +138,7 @@ an icon-only trophy just left of the profile pill, shown only when there is a ma
 replaced a "Your record" card under the board (the record strip), removed because it was page
 content that was not a game.
 
-**`RecordScreen.jsx` is the whole record, and its own chunk** (`lazyGame` in `HubScreen`, preloaded at idle with the games through `preloadGames`' `also`, behind its own `ErrorBoundary subject="your record"`), a full hub view like ListManager's (`recordOf` in
+**`RecordScreen.jsx` is the whole record, and its own chunk** (`hub/onDemand.js`, preloaded at idle with the games through `preloadGames`' `also`, behind its own `ErrorBoundary subject="your record"`), a full hub view like ListManager's (`recordOf` in
 `HubScreen`, `{ id, from }`). **The header (portrait, lifetime totals) sits over four tabs**
 (2026-11-30, settled with Caden: one long page was about eight phone screens before the log):
 Overview (streaks, a card per game in its ink with won, average place and top score,
@@ -207,8 +207,9 @@ unless passed `{ showHowTo: true }`; the bots close a sheet by "Got it"
 **The footer says what the arcade is, and links Feedback, Privacy and Credits.** Its sentence
 is the disclaimer ("A fan project, not affiliated with any studio or list site"), on the page
 because one behind a link is seen by nobody; the full sentence opens `CreditsModal`.
-`PrivacyModal.jsx` is the privacy note (a plain import: loaded on demand it made Rolldown
-split `shared/ui` into a second preloaded chunk, about 1 KB more to start with), and **each of
+`PrivacyModal.jsx` is the privacy note (on demand since 2026-12-06 with the other footer
+dialogs; loaded on demand ALONE it once made Rolldown split `shared/ui` into a second preloaded
+chunk, about 1 KB more to start with, so measure such a move as a set), and **each of
 its sentences is a claim about the code** — its header lists what every one rests on.
 Something new stored, a new service contacted or a new field on a report means changing the
 sentence in the same commit.
@@ -240,6 +241,18 @@ which took the entry alone from 68 KB to 112 KB with the total unchanged. Each g
 shared one that only a game pulls in. `.size-limit.js` reads that set out of the built `index.html` (2026-11-16: 116.8 KB of script once the record page became its own chunk; a fixed file list under-counted the day Rolldown split the entry). It was first a JSON list of (the
 `index-*` entry, the Rolldown runtime it preloads, and the stylesheet): 114.8 KB of script and
 14.0 KB of CSS on 2026-11-13 against limits of 120 and 15, checked by `npm run size` in CI.
+
+**The hub's own rarely-opened screens load the same way** (`hub/onDemand.js`, 2026-12-06):
+the record page, the profile picker, the list editor, the first-visit welcome, the rules sheet
+and the footer's Feedback, Privacy and Credits. The picker, editor and welcome are the three
+ways into `ListImport`, the largest thing the hub carried; moving them all took startup from
+119.71 KB to 100.05 KB, and the limit went to 105 to keep it. A full view (record, list editor)
+waits behind `ViewLoading` in its own `ErrorBoundary`; a dialog goes through HubScreen's
+`OnDemandDialog`, a boundary with `dialog`, so a chunk that never arrives says so in a Modal
+with Reload and Close rather than a screen under the board. **Its Suspense shows nothing**,
+so a component test that opens one awaits it (`findBy…`), and `HubScreen.test.jsx` preloads
+`HUB_VIEWS` in `beforeAll` as it does the games. A new hub dialog that is not on screen at
+start belongs in `onDemand.js` too.
 
 **The tap is not slower, because the hub preloads.** `preloadGames` runs once the menu is up
 and the browser is idle (`requestIdleCallback`, or a one-second timer on Safari, which has

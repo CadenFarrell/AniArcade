@@ -1,19 +1,14 @@
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { games } from './registry';
-import CreditsModal from './CreditsModal';
 // A plain import, on purpose. Loaded on demand it saved 0.75 KB of the entry,
 // but Rolldown then split shared/ui into a second chunk the page preloads:
 // about 1 KB more to start with (measured 2026-11-16).
-import PrivacyModal from './PrivacyModal';
-import FeedbackModal from '../shared/components/FeedbackModal';
-import HowToSheet from '../shared/components/HowToSheet';
 import { markHowToSeen, readHowToSeen } from './howToSeen';
 import GameLoading from './GameLoading';
 import { readInvite, stripInvite } from '../shared/utils/inviteLink';
 import PanelWipe from './PanelWipe';
 import RecordButton from './RecordButton';
 import TitleScreen from './TitleScreen';
-import WelcomeModal from './WelcomeModal';
 import { readWelcomeSeen } from './welcomeSeen';
 import { boardColumns } from './boardLayout';
 import { drawTileCharacters } from './tileCharacters';
@@ -22,9 +17,7 @@ import { useUniformCaptions } from './useUniformCaptions';
 import { markTitleSeen, readTitleSeen } from './titleSeen';
 import { useWipe } from './useWipe';
 import ErrorBoundary from '../shared/components/ErrorBoundary';
-import ListManager from '../shared/components/ListManager';
 import ProfileButton from '../shared/components/ProfileButton';
-import ProfilePicker from '../shared/components/ProfilePicker';
 import TopBar from '../shared/components/TopBar';
 import { useProfileStore } from '../shared/context/profileContext';
 import { InviteContext } from '../shared/context/inviteContext';
@@ -36,7 +29,11 @@ import { useAutoRefreshList } from '../shared/hooks/useAutoRefreshList';
 import { refreshNotice } from '../shared/utils/listRefresh';
 import { setGameOpen } from '../shared/services/musicState';
 import { playSound } from '../shared/services/sound';
-import { lazyGame, preloadGames } from '../shared/utils/lazyGame';
+import { preloadGames } from '../shared/utils/lazyGame';
+import {
+  CreditsModal, FeedbackModal, HUB_VIEWS, HowToSheet, ListManager, PrivacyModal, ProfilePicker, RecordScreen,
+  WelcomeModal,
+} from './onDemand';
 import { nextGameChoices } from '../shared/utils/handoff';
 import { Backdrop, Badge, Banner, GhostButton, HubButton, Icon, Kana, Screen } from '../shared/ui';
 import { accentBg } from '../shared/ui/accents';
@@ -75,19 +72,26 @@ const BOARD_STYLE = {
 const FOOTER_LINK = `focus-pop min-h-6 px-1 font-bold text-fg-body underline decoration-2 underline-offset-2
   hover:text-fg-strong`;
 
-// The record page is its own chunk, loaded like a game (lazyGame is not only
-// for games: it is the memoized, retrying import with the `gameLoad` tag the
-// boundary reads). It is the one hub view most visits never open, and taking
-// it and its achievements out of the entry freed ~3 KB of a 120 KB startup
-// budget that had 0.2 KB left (119.78 to 116.84, measured 2026-11-16 by
-// .size-limit.js). The idle preload below fetches it with the games, so the
-// trophy still opens with no wait, and offline it is in the cache with them.
-const RecordScreen = lazyGame(() => import('./RecordScreen'));
+// The record page, the profile screens and the welcome load on demand
+// (./onDemand.js, which says why); the idle preload below fetches them with
+// the games, so each still opens with no wait.
 
-// What the record's Suspense shows if a tap ever beats that preload (or under
+// A dialog that loads on demand: its own boundary, drawn as a dialog, so a
+// chunk that never arrives says so over the page with Reload and Close rather
+// than taking the hub down to the root boundary's reset. Nothing while it
+// loads: the preload has almost always landed, and a dialog's wait is a frame.
+function OnDemandDialog({ subject, onClose, children }) {
+  return (
+    <ErrorBoundary dialog subject={subject} onBack={onClose}>
+      <Suspense fallback={null}>{children}</Suspense>
+    </ErrorBoundary>
+  );
+}
+
+// What a full view's Suspense shows if a tap ever beats that preload (or under
 // Data Saver, which skips it). Held back like GameLoading and for its reason:
 // a load that lands within a few frames should not flash a screen.
-function RecordLoading() {
+function ViewLoading() {
   const [shown, setShown] = useState(false);
   useEffect(() => {
     const timer = setTimeout(() => setShown(true), 200);
@@ -396,7 +400,7 @@ export default function HubScreen() {
   // visit: HubScreen stays mounted under every game, and each preload is
   // memoized anyway. Started behind the title screen too — that screen is
   // exactly the idle time this wants.
-  useEffect(() => preloadGames(games, { also: [RecordScreen.preload] }), []);
+  useEffect(() => preloadGames(games, { also: HUB_VIEWS.map((v) => v.preload) }), []);
 
   // Off the address bar once read, so a refresh mid-game does not join the room
   // a second time. replaceState, not a navigation: nothing reloads. Skipping
@@ -530,7 +534,7 @@ export default function HubScreen() {
             (offline before the preload, a tab left open across a deploy) is a
             reload, not the root boundary's reset. */}
         <ErrorBoundary key={recordOf.id} subject="your record" onBack={() => setRecordOf(null)}>
-          <Suspense fallback={<RecordLoading />}>
+          <Suspense fallback={<ViewLoading />}>
             <RecordScreen
               key={recordOf.id}
               profile={profiles[recordOf.id]}
@@ -559,13 +563,17 @@ export default function HubScreen() {
             ← Profiles
           </GhostButton>
         </div>
-        <ListManager
-          key={editingListId}
-          profile={profiles[editingListId] ?? null}
-          onProfileUpdated={saveProfile}
-          // The row above clears the bar, so this only needs the gap.
-          className="pt-4"
-        />
+        <ErrorBoundary key={editingListId} subject="the list editor" onBack={() => setEditingListId(null)}>
+          <Suspense fallback={<ViewLoading />}>
+            <ListManager
+              key={editingListId}
+              profile={profiles[editingListId] ?? null}
+              onProfileUpdated={saveProfile}
+              // The row above clears the bar, so this only needs the gap.
+              className="pt-4"
+            />
+          </Suspense>
+        </ErrorBoundary>
       </TopBar>
     );
   } else {
@@ -654,16 +662,28 @@ export default function HubScreen() {
         </Screen>
 
         {showPicker && (
-          <ProfilePicker
-            onClose={() => setShowPicker(false)}
-            onEditList={(id) => { setShowPicker(false); setEditingListId(id); }}
-            onOpenRecord={(id) => { setShowPicker(false); setRecordOf({ id, from: 'picker' }); }}
-          />
+          <OnDemandDialog subject="your profiles" onClose={() => setShowPicker(false)}>
+            <ProfilePicker
+              onClose={() => setShowPicker(false)}
+              onEditList={(id) => { setShowPicker(false); setEditingListId(id); }}
+              onOpenRecord={(id) => { setShowPicker(false); setRecordOf({ id, from: 'picker' }); }}
+            />
+          </OnDemandDialog>
         )}
-        {showCredits && <CreditsModal onClose={() => setShowCredits(false)} />}
-        {showPrivacy && <PrivacyModal onClose={() => setShowPrivacy(false)} />}
+        {showCredits && (
+          <OnDemandDialog subject="the credits" onClose={() => setShowCredits(false)}>
+            <CreditsModal onClose={() => setShowCredits(false)} />
+          </OnDemandDialog>
+        )}
+        {showPrivacy && (
+          <OnDemandDialog subject="the privacy note" onClose={() => setShowPrivacy(false)}>
+            <PrivacyModal onClose={() => setShowPrivacy(false)} />
+          </OnDemandDialog>
+        )}
         {showWelcome && !showPicker && (
-          <WelcomeModal onClose={() => setWelcomeDone(true)} />
+          <OnDemandDialog subject="the welcome" onClose={() => setWelcomeDone(true)}>
+            <WelcomeModal onClose={() => setWelcomeDone(true)} />
+          </OnDemandDialog>
         )}
       </TopBar>
     );
@@ -683,14 +703,18 @@ export default function HubScreen() {
       {/* Outside the branches: a dialog is fixed over the page whichever view is
           under it, and the feedback box opens from both the menu and a game. */}
       {sheetGame && (
-        <HowToSheet
-          game={sheetGame}
-          onClose={closeSheet}
-          onFeedback={() => { closeSheet(); setFeedback({ gameId: sheetGame.id }); }}
-        />
+        <OnDemandDialog subject="the rules" onClose={closeSheet}>
+          <HowToSheet
+            game={sheetGame}
+            onClose={closeSheet}
+            onFeedback={() => { closeSheet(); setFeedback({ gameId: sheetGame.id }); }}
+          />
+        </OnDemandDialog>
       )}
       {feedback && (
-        <FeedbackModal games={games} gameId={feedback.gameId} onClose={() => setFeedback(null)} />
+        <OnDemandDialog subject="the feedback box" onClose={() => setFeedback(null)}>
+          <FeedbackModal games={games} gameId={feedback.gameId} onClose={() => setFeedback(null)} />
+        </OnDemandDialog>
       )}
       {/* What the background refresh added, on the hub only (never over a game
           or the title), pinned low so it covers no tile's title bar for long

@@ -88,11 +88,12 @@ available, Component, howTo }`) plus one line added to that array. `Component` r
 
 **`Component` is always `lazyGame(() => import('./<Game>Game'))`, never a static import.**
 Everything else on the descriptor is the menu and stays eager; the game's code downloads on
-demand, so the hub paints after ~115 KB gzipped instead of the whole arcade's ~300 KB. A new
+demand, so the hub paints after ~100 KB gzipped instead of the whole arcade's ~300 KB. A new
 game that imports its component statically pulls itself — and anything only it uses — back
 into the hub's startup bundle: the edit hook flags it as it is written, and `npm run size`
 (`.size-limit.js`, in CI; it counts whatever the built `index.html` loads first) fails the build — AniDraft imported statically measured 165 KB
-against the 120 KB budget. Raise the budget only as a decision. The mechanics (idle preload,
+against what was then a 120 KB budget (105 since 2026-12-06). Raise the budget only as a decision.
+The hub's own rarely-opened views and dialogs load on demand too (`src/hub/onDemand.js`). The mechanics (idle preload,
 the loading screen, the reload-not-reset error) are in `src/hub/CLAUDE.md`.
 
 Each game's top component (`<Game>Game.jsx`) is a local/online mode picker built from

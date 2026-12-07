@@ -3,6 +3,7 @@ import { reportCrash } from '../services/crashReport';
 import { storage } from '../services/storage';
 import { keysToClear } from '../utils/resetKeys';
 import Button from '../ui/Button';
+import Modal from '../ui/Modal';
 import Screen from '../ui/Screen';
 import { Icon, Kana } from '../ui';
 import { KANA } from '../ui/kanaText';
@@ -14,21 +15,29 @@ import { KANA } from '../ui/kanaText';
 // (wrong) for a real crash. Still no texture utility and no Backdrop: the
 // boundary must render with as little as possible, since whatever crashed may
 // be something the rest of the page is built from.
-function ErrorPanel({ icon, tone, title, children }) {
+//
+// `dialog` (a boundary around a dialog that loads on demand, HubScreen's
+// OnDemandDialog) draws the same panel in a Modal over the page instead, since
+// a Screen there would land under the hub's board; `onClose` is its Escape.
+function ErrorPanel({ icon, tone, title, dialog = false, onClose, children }) {
+  const body = (
+    <>
+      <div
+        className={`mx-auto mb-5 grid size-16 place-items-center border-2 border-ink text-4xl text-paper
+          shadow-pop-sm ${tone}`}
+      >
+        <Icon name={icon} />
+      </div>
+      <h2 className="mb-3 font-display text-3xl font-bold uppercase tracking-wide text-fg-strong">
+        {title} <Kana className="ml-1 text-base text-fg-subtle">{KANA.error}</Kana>
+      </h2>
+      {children}
+    </>
+  );
+  if (dialog) return <Modal onClose={onClose} className="text-center">{body}</Modal>;
   return (
     <Screen center width="md" className="text-center">
-      <div className="border-2 border-ink bg-surface px-6 py-8 shadow-pop">
-        <div
-          className={`mx-auto mb-5 grid size-16 place-items-center border-2 border-ink text-4xl text-paper
-            shadow-pop-sm ${tone}`}
-        >
-          <Icon name={icon} />
-        </div>
-        <h2 className="mb-3 font-display text-3xl font-bold uppercase tracking-wide text-fg-strong">
-          {title} <Kana className="ml-1 text-base text-fg-subtle">{KANA.error}</Kana>
-        </h2>
-        {children}
-      </div>
+      <div className="border-2 border-ink bg-surface px-6 py-8 shadow-pop">{body}</div>
     </Screen>
   );
 }
@@ -73,11 +82,13 @@ export default class ErrorBoundary extends Component {
   // game" unless told otherwise (the hub's record page, which loads on demand
   // like a game, passes "your record").
   render() {
-    const { subject = 'this game' } = this.props;
+    const { subject = 'this game', dialog = false } = this.props;
+    // Over the hub, a dialog's way out closes it; a view's leads to the menu.
+    const backText = dialog ? 'Close' : 'Back to the hub';
     if (this.state.loadFailed) {
       const { onBack } = this.props;
       return (
-        <ErrorPanel icon="warning" tone="bg-pop-amber" title={`Couldn't load ${subject}`}>
+        <ErrorPanel icon="warning" tone="bg-pop-amber" title={`Couldn't load ${subject}`} dialog={dialog} onClose={onBack}>
           <p className="text-fg-body text-lg mb-8">
             Check your connection and reload. If the arcade was just updated, reloading picks
             up the new version.
@@ -87,7 +98,7 @@ export default class ErrorBoundary extends Component {
           </Button>
           {onBack && (
             <Button variant="neutral" size="lg" fullWidth onClick={onBack}>
-              Back to the hub
+              {backText}
             </Button>
           )}
         </ErrorPanel>
@@ -99,7 +110,7 @@ export default class ErrorBoundary extends Component {
       return (
         // No <Backdrop /> here: the boundary catches render crashes, so it has
         // to stay as close to plain markup as possible.
-        <ErrorPanel icon="burst" tone="bg-pop-red" title="Something went wrong">
+        <ErrorPanel icon="burst" tone="bg-pop-red" title="Something went wrong" dialog={dialog} onClose={onBack}>
           <p className="text-fg-body text-lg mb-8">
             {onBack
               ? `${subject[0].toUpperCase()}${subject.slice(1)} hit an unexpected error. The rest of the arcade is fine — head back to the menu, or reset if it keeps happening.`
@@ -111,7 +122,7 @@ export default class ErrorBoundary extends Component {
               someone hits on the way past. Profiles survive either way. */}
           {onBack && (
             <Button variant="primary" size="xl" fullWidth onClick={onBack} className="mb-4">
-              Back to the hub
+              {backText}
             </Button>
           )}
           <Button

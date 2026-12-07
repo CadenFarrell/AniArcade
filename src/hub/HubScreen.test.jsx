@@ -12,6 +12,7 @@ import userEvent from '@testing-library/user-event';
 import { readFile } from 'node:fs/promises';
 import HubScreen from './HubScreen';
 import { games } from './registry';
+import { HUB_VIEWS } from './onDemand';
 import { makeProfile, renderArcade, seedProfiles } from '../shared/testing/arcade';
 import { howToPages } from '../shared/utils/howToPages';
 
@@ -33,7 +34,7 @@ const CRASH = /something went wrong/i;
 // run. Loading them here makes each test time the hub, not the compiler; the
 // tap still goes through Suspense exactly as it does in the app.
 // The record page too: it is a chunk of its own, loaded the same way.
-beforeAll(() => Promise.all([...games.map((g) => g.Component.preload()), import('./RecordScreen')]), 60_000);
+beforeAll(() => Promise.all([...games.map((g) => g.Component.preload()), ...HUB_VIEWS.map((v) => v.preload())]), 60_000);
 
 let errors;
 beforeEach(() => {
@@ -420,7 +421,9 @@ describe('how to play and feedback', () => {
     renderArcade(<HubScreen />);
 
     await user.click(screen.getByRole('button', { name: 'Feedback' }));
-    expect(screen.getByRole('heading', { name: 'Send feedback' })).toBeTruthy();
+    // Every footer dialog loads on demand (onDemand.js): preloaded above, but
+    // React.lazy still takes a tick to render it.
+    expect(await screen.findByRole('heading', { name: 'Send feedback' })).toBeTruthy();
     // This suite is the unconfigured build (firebase is mocked off above).
     expect(await screen.findByText(/isn’t set up to receive feedback/i)).toBeTruthy();
     await user.type(screen.getByLabelText('Your message'), 'The quiz is great');
@@ -439,13 +442,13 @@ describe('how to play and feedback', () => {
     expect(screen.getByText(/fan project, not affiliated/i)).toBeTruthy();
 
     await user.click(screen.getByRole('button', { name: 'Privacy' }));
-    expect(screen.getByRole('heading', { name: 'Privacy' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Privacy' })).toBeTruthy();
     expect(screen.getByText('No accounts, no ads, no tracking.')).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Close' }));
     expect(screen.queryByRole('heading', { name: 'Privacy' })).toBeNull();
 
     await user.click(screen.getByRole('button', { name: 'Credits' }));
-    expect(screen.getByText(/not affiliated with or endorsed by/i)).toBeTruthy();
+    expect(await screen.findByText(/not affiliated with or endorsed by/i)).toBeTruthy();
   });
 
   it('opens feedback about a game from that game’s rules sheet', async () => {
@@ -458,7 +461,7 @@ describe('how to play and feedback', () => {
     await user.click(await barHowTo());
     await user.click(await screen.findByRole('button', { name: 'Send feedback' }));
     expect(sheetHeading()).toBeNull();
-    expect(screen.getByRole('heading', { name: 'Send feedback' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Send feedback' })).toBeTruthy();
     expect(screen.getByLabelText('About').value).toBe(game.id);
   });
 });
