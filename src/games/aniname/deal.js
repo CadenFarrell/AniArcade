@@ -65,13 +65,13 @@ export function dealGame(players, settings, pack = null, rng = Math.random, { re
     let picked = null;
     for (const kind of order) {
       const list = byKind.get(kind);
-      const i = list.findIndex((c) => !(KINDS[kind].of === 'characters' && usedShows.has(c.key)));
+      const i = list.findIndex((c) => !(KINDS[kind].byShow && usedShows.has(c.key)));
       if (i < 0) { list.length = 0; continue; }
       [picked] = list.splice(i, 1);
       break;
     }
     if (!picked) break;
-    if (KINDS[picked.kind].of === 'characters') usedShows.add(picked.key);
+    if (KINDS[picked.kind].byShow) usedShows.add(picked.key);
     last = picked.kind;
     cats.push({ kind: picked.kind, key: picked.key, label: picked.label, known: picked.known });
   }

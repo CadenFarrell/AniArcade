@@ -38,8 +38,9 @@ covers ~1000 popular shows.
   meets "Frieren: Beyond Journey's End".
 - **`wrong`:** only when the index KNOWS the name and knows it does not fit. That means a full
   character name on record outside the show (or not a main, for `mains`), or a known show
-  whose studio, year or genre is on record and different. **Tags never say wrong**, because
-  the pack keeps only a show's top few.
+  whose studio, year or genre is on record and different, or a known character whose hair or
+  eye colour is on record and clearly another one. **Tags never say wrong**, because the pack
+  keeps only a show's top few.
 - **`pending`:** everything else. These go to the table after the clock (`review`), but only
   when they could change the result.
 
@@ -48,8 +49,8 @@ There are no typeahead suggestions on purpose: a dropdown turns recall into reco
 ## Categories and the deal (`deal.js`)
 
 The kinds and their `min` known answers are: cast (6), mains (4), studio (5), year (6),
-genre (8) and tag (5). Voice-actor roles were left out, because the pack covers them too
-thinly to be fair.
+genre (8), tag (5), hair (8) and eyes (8). Voice-actor roles were left out, because the pack
+covers them too thinly to be fair.
 
 - **Categories come only from shows on the table's lists** (`categoriesFor`), and lean
   toward shows more players hold.
@@ -62,6 +63,25 @@ thinly to be fair.
   laps of at least `MIN_GAME_ROUNDS` for a table of one or two. A direct `rounds` (the smoke
   suite's) still wins.
 - `TAG_SKIP` drops census tags, as in AniOut.
+
+**Hair and eyes (2026-12-06)** are "characters with pink hair" / "with red eyes", answered
+from the pack's `looks` (pack-v7, DeepGHS via `shared/utils/looks.js`, ~700 characters).
+Caden's calls: every colour (black and brown too), eyes as well as hair, and wrong for a
+known character whose colour is clearly another.
+
+- **Answers come from any show.** A pink-haired character counts wherever they are from, and
+  either of a character's two colours counts.
+- **Rooting is through the table's characters:** a colour is dealt only once the table's own
+  shows hold `ROOTED_MIN` (3) characters with it, and its owners are whoever holds those
+  shows. `min` counts the whole pack.
+- **Wrong needs a clear miss** (`clearlyNot`): a NEAR colour (red under pink, grey under
+  white) and a character with no looks on record stay pending, because the tags come from fan
+  art and two colours are common. The `why` line names the colour on record ("has blonde
+  hair"), so the namer can Challenge a bad tag.
+- Lists carry no looks, so only pack characters ever say right or wrong here; a list-only
+  character's name stays pending.
+- `byShow` on cast and mains is what the deal's one-cast-per-show rule reads, since a looks
+  key is a colour, not a show.
 
 ## Rules (`rules.js`)
 

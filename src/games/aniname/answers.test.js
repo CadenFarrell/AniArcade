@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { answersFor, buildIndex, categoriesFor, categoryText, judgeName } from './answers';
+import { ROOTED_MIN, answersFor, buildIndex, categoriesFor, categoryText, judgeName } from './answers';
 import { dealGame, dealtKeys } from './deal';
 import { indexPack } from '../../shared/utils/facts';
 
@@ -111,5 +111,61 @@ describe('categories and the deal', () => {
       const kinds = new Set(res.deal.cats.map((x) => x.kind));
       if (kinds.size > 1) expect(c.kind).not.toBe(res.deal.cats[i].kind);
     });
+  });
+});
+
+describe('hair and eye colours', () => {
+  // Pack characters with looks: three pink-haired ones from the table's shows
+  // (Naruto, Bleach), and outsiders from a show nobody imported.
+  const looks = (hair, eyes) => ({ glasses: false, hair, eyes });
+  const lookPack = indexPack({
+    version: 7,
+    shows: { 'chainsaw man': { title: 'Chainsaw Man', studio: 'MAPPA', startYear: 2022 } },
+    characters: {
+      'sakura haruno': { name: 'Sakura Haruno', appearsIn: ['naruto'], looks: looks(['pink'], ['green']) },
+      'naruto uzumaki': { name: 'Naruto Uzumaki', appearsIn: ['naruto'], looks: looks(['blonde'], ['blue']) },
+      'jiraiya': { name: 'Jiraiya', supportingIn: ['naruto'], looks: looks(['white'], ['black']) },
+      'yachiru kusajishi': { name: 'Yachiru Kusajishi', supportingIn: ['bleach'], looks: looks(['pink'], ['red']) },
+      'renji abarai': { name: 'Renji Abarai', supportingIn: ['bleach'], looks: looks(['red'], ['brown']) },
+      'nanao ise': { name: 'Nanao Ise', supportingIn: ['bleach'], looks: looks(['black'], ['blue']) },
+      ...Object.fromEntries(Array.from({ length: 8 }, (_, i) => [`pink ${i}`, { name: `Pink ${i}`, appearsIn: ['chainsaw man'], looks: looks(['pink', 'red'], ['yellow']) }])),
+    },
+  });
+  const lookIndex = buildIndex(players, lookPack);
+  const PINK = { kind: 'hair', key: 'pink', label: 'pink hair' };
+
+  it('answers from every character with the colour, either of two counting', () => {
+    const pink = answersFor(lookIndex, PINK);
+    expect(pink.has('sakura haruno')).toBe(true);
+    expect(pink.has('pink 3')).toBe(true);
+    expect(answersFor(lookIndex, { kind: 'hair', key: 'red' }).has('pink 3')).toBe(true);
+    expect(categoryText(PINK)).toBe('characters with pink hair');
+  });
+
+  it('is dealt only when the table’s own shows hold enough of the colour', () => {
+    const cats = categoriesFor(lookIndex);
+    // Sakura and Yachiru are two from the lists: one short of ROOTED_MIN.
+    expect(ROOTED_MIN).toBe(3);
+    expect(cats.some((c) => c.kind === 'hair' && c.key === 'pink')).toBe(false);
+    const more = indexPack({
+      version: 7,
+      shows: {},
+      characters: { ...Object.fromEntries([...lookPack.characters]), 'ino yamanaka': { name: 'Ino Yamanaka', supportingIn: ['naruto'], looks: looks(['pink'], ['blue']) } },
+    });
+    const cat = categoriesFor(buildIndex(players, more)).find((c) => c.kind === 'hair' && c.key === 'pink');
+    expect(cat).toMatchObject({ label: 'pink hair', owners: 1 });
+    expect(cat.known).toBeGreaterThanOrEqual(11);
+    // Switching off the shows behind it un-roots it.
+    expect(categoriesFor(buildIndex(players, more), new Set(['naruto'])).some((c) => c.kind === 'hair' && c.key === 'pink')).toBe(false);
+  });
+
+  it('marks a clearly different colour wrong and leaves near colours and strangers to the table', () => {
+    expect(judgeName(lookIndex, PINK, 'Sakura Haruno').verdict).toBe('right');
+    expect(judgeName(lookIndex, PINK, 'Naruto Uzumaki')).toMatchObject({ verdict: 'wrong', why: 'has blonde hair' });
+    expect(judgeName(lookIndex, PINK, 'Renji Abarai')).toMatchObject({ verdict: 'pending', key: 'renji abarai' });
+    // On a list, but the pack has no looks for him.
+    expect(judgeName(lookIndex, PINK, 'Ichigo Kurosaki').verdict).toBe('pending');
+    expect(judgeName(lookIndex, { kind: 'eyes', key: 'green', label: 'green eyes' }, 'Nanao Ise'))
+      .toMatchObject({ verdict: 'wrong', why: 'has blue eyes' });
   });
 });

@@ -32,7 +32,7 @@ export default function CreditsModal({ onClose }) {
           pack are a sliver of it, but the credit costs one line. */}
       <Section title="Character looks">
         <li className="text-fg-body">
-          Hair and eye colours in AniQuiz and AniOut come from DeepGHS’s Anime Character Index (MIT),
+          Hair and eye colours in AniQuiz, AniOut and AniName come from DeepGHS’s Anime Character Index (MIT),
           built from Danbooru tags.
         </li>
       </Section>

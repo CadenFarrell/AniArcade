@@ -23,6 +23,7 @@ import { characterNameKey } from '../../shared/utils/character';
 import { franchiseTitleKey } from '../../shared/utils/franchise';
 import { resolveShowKey } from '../../shared/utils/facts';
 import { fold, uniqueByWords, words } from '../../shared/utils/nameMatch';
+import { COLOUR_LABELS, clearlyNot } from '../../shared/utils/looks';
 
 const filled = (s) => typeof s === 'string' && s.trim() !== '';
 const titleCase = (key) => key.replace(/\b\w/g, (c) => c.toUpperCase());
@@ -38,11 +39,12 @@ const TAG_SKIP = new Set([
  * The index: every show and character the table's lists and the pack know.
  *
  *   shows:      key → { key, title, studio, studioKey, year, genres: Map, tags: Map | null, owners: Set }
- *   characters: key → { key, name, cast: Set<showKey>, mains: Set<showKey> }
+ *   characters: key → { key, name, cast: Set<showKey>, mains: Set<showKey>, looks }
  *
  * List entries are keyed through resolveShowKey, so a player's "Re:Zero Season
  * 2" joins the pack's canonical franchise. `owners` is who at the table holds
- * the show, which the deal leans on.
+ * the show, which the deal leans on. `looks` is the pack's (pack-v7,
+ * shared/utils/looks.js) or null: a list carries no hair or eye colours.
  */
 export function buildIndex(players, pack = null) {
   const shows = new Map();
@@ -54,7 +56,7 @@ export function buildIndex(players, pack = null) {
     return shows.get(key);
   };
   const charOf = (key, name) => {
-    if (!characters.has(key)) characters.set(key, { key, name: name || titleCase(key), cast: new Set(), mains: new Set() });
+    if (!characters.has(key)) characters.set(key, { key, name: name || titleCase(key), cast: new Set(), mains: new Set(), looks: null });
     return characters.get(key);
   };
   const setStudio = (s, studio) => {
@@ -105,6 +107,7 @@ export function buildIndex(players, pack = null) {
     const ch = charOf(key, row.name);
     for (const sk of row.appearsIn ?? []) { ch.cast.add(sk); ch.mains.add(sk); }
     for (const sk of row.supportingIn ?? []) ch.cast.add(sk);
+    if (row.looks) ch.looks = row.looks;
   }
   return { shows, characters, pack };
 }
@@ -114,11 +117,20 @@ export function buildIndex(players, pack = null) {
 /**
  * The kinds. `of` says whether answers are characters or shows; `sentence` is
  * the category as "Name 6 ___" ends; `min` is the fewest known answers a
- * category needs before it is dealt, so a bid has room above it.
+ * category needs before it is dealt, so a bid has room above it. `byShow`
+ * marks a kind whose key IS a show (the deal never asks one cast twice);
+ * `trait` marks a looks kind, whose key is a colour id (looks.js).
+ *
+ * The looks kinds (hair and eyes, Caden's call on 2026-12-06, every colour
+ * including black and brown) answer from the pack's ~700 characters with
+ * looks, whatever their show: a pink-haired character is an answer wherever
+ * they come from. `min` counts those; ROOTED_MIN (below) is the table's share.
  */
 export const KINDS = {
-  cast: { of: 'characters', min: 6, weight: 3, sentence: (l) => `characters from ${l}` },
-  mains: { of: 'characters', min: 4, weight: 1, sentence: (l) => `main characters from ${l}` },
+  cast: { of: 'characters', byShow: true, min: 6, weight: 3, sentence: (l) => `characters from ${l}` },
+  mains: { of: 'characters', byShow: true, min: 4, weight: 1, sentence: (l) => `main characters from ${l}` },
+  hair: { of: 'characters', trait: 'hair', min: 8, weight: 1, sentence: (l) => `characters with ${l}` },
+  eyes: { of: 'characters', trait: 'eyes', min: 8, weight: 1, sentence: (l) => `characters with ${l}` },
   studio: { of: 'shows', min: 5, weight: 2, sentence: (l) => `anime animated by ${l}` },
   year: { of: 'shows', min: 6, weight: 2, sentence: (l) => `anime that first aired in ${l}` },
   genre: { of: 'shows', min: 8, weight: 1, sentence: (l) => `${l} anime` },
@@ -129,6 +141,12 @@ export const KINDS = {
 export function answersFor(index, cat) {
   const out = new Map();
   if (!index || !cat) return out;
+  const trait = KINDS[cat.kind]?.trait;
+  if (trait) {
+    // Either of two colours counts (looks.js), so Eren is a brown AND a black.
+    for (const ch of index.characters.values()) if (ch.looks?.[trait]?.includes(cat.key)) out.set(ch.key, ch.name);
+    return out;
+  }
   if (cat.kind === 'cast' || cat.kind === 'mains') {
     const field = cat.kind === 'cast' ? 'cast' : 'mains';
     for (const ch of index.characters.values()) if (ch[field].has(cat.key)) out.set(ch.key, ch.name);
@@ -173,10 +191,40 @@ export function categoriesFor(index, off = new Set()) {
     for (const [g, label] of s.genres) add('genre', g, label, s.owners);
     for (const [t, label] of s.tags ?? []) add('tag', t, label, s.owners);
   }
+  // A looks category is rooted in the table's shows through their characters:
+  // "characters with pink hair" is fair once the lists hold a few of them, and
+  // its owners are whoever holds those shows. `rooted` counts the characters.
+  const rooted = new Map(); // `${kind}:${colour}` → Set<characterKey>
+  for (const ch of index.characters.values()) {
+    if (!ch.looks) continue;
+    const owners = new Set();
+    for (const sk of ch.cast) {
+      if (off.has(sk)) continue;
+      for (const o of index.shows.get(sk)?.owners ?? []) owners.add(o);
+    }
+    if (!owners.size) continue;
+    for (const kind of LOOK_KINDS) {
+      for (const colour of ch.looks[KINDS[kind].trait] ?? []) {
+        add(kind, colour, lookLabel(kind, colour), owners);
+        const id = `${kind}:${colour}`;
+        if (!rooted.has(id)) rooted.set(id, new Set());
+        rooted.get(id).add(ch.key);
+      }
+    }
+  }
   return [...out.values()]
+    .filter((cat) => !KINDS[cat.kind].trait || rooted.get(`${cat.kind}:${cat.key}`).size >= ROOTED_MIN)
     .map((cat) => ({ ...cat, owners: cat.owners.size, known: answersFor(index, cat).size }))
     .filter((cat) => cat.known >= KINDS[cat.kind].min);
 }
+
+const LOOK_KINDS = Object.keys(KINDS).filter((k) => KINDS[k].trait);
+// How many characters from the table's own shows a looks category needs: one
+// pink-haired lead is a category only their fans can bid on.
+export const ROOTED_MIN = 3;
+// "pink hair", lower case: it ends "characters with ___" and the awards' "on ___".
+const lookLabel = (kind, colour) => `${(COLOUR_LABELS[colour] ?? colour).toLowerCase()} ${kind}`;
+const colourList = (colours) => colours.map((c) => (COLOUR_LABELS[c] ?? c).toLowerCase()).join(' and ');
 
 /** "characters from Naruto" — what follows "Name 6". */
 export const categoryText = (cat) => (cat && KINDS[cat.kind] ? KINDS[cat.kind].sentence(cat.label) : '');
@@ -208,6 +256,15 @@ export function judgeName(index, cat, text) {
     // A first name alone that matches someone outside the show stays pending —
     // casts are partial, and the table knows who was meant.
     const known = index.characters.get(key);
+    const trait = KINDS[cat.kind]?.trait;
+    if (known && trait) {
+      // Wrong only when the colour on record is clearly another one: red hair
+      // under "pink" is a near colour and goes to the table, and so does a
+      // character the pack has no looks for (Caden's call, 2026-12-06).
+      const colours = known.looks?.[trait];
+      if (clearlyNot(colours, cat.key)) return { verdict: 'wrong', key, label: known.name, why: `has ${colourList(colours)} ${trait}` };
+      return { ...pending, key, label: known.name };
+    }
     if (known) {
       const why = cat.kind === 'mains' && known.cast.has(cat.key) ? 'not a main character' : 'not in this show';
       return { verdict: 'wrong', key, label: known.name, why };
