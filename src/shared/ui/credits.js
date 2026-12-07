@@ -82,14 +82,19 @@ export const SOUND_PACK = {
 
 // The background music (services/music.js): five tracks from TAD's "lofi
 // Compilation" on OpenGameArt, whose page lists them as CC0 (checked
-// 2026-11-29). Published as downloaded — 160–192 kbps stereo MP3s, about 2.5 MB
-// each — and renamed to kebab case with a version suffix, because firebase.json
-// serves /music/ as immutable for a year: a re-encode must ship under a NEW
-// name, or a phone that has the old file keeps it. The source file for each:
-//   cat-caffe-v1 ← "Cat caffe_0.mp3"     florist-v1 ← "Florist_0.mp3"
-//   oceanside-v1 ← "Oceanside_0.mp3"     rainy-forest-v1 ← "Rainy Forest_0.mp3"
-//   countryside-v1 ← "Countryside_0.mp3"
-// Re-encoding to ~96 kbps would halve the bytes; no ffmpeg was to hand.
+// 2026-11-29), renamed to kebab case with a version suffix, because
+// firebase.json serves /music/ as immutable for a year: a re-encode must ship
+// under a NEW name, or a phone that has the old file keeps it. -v1 was the
+// download as it came (160–192 kbps stereo, 12.3 MB for the five). -v2
+// (2026-12-06) is each re-encoded to 96 kbps CBR stereo MP3, 44.1 kHz, with a
+// throwaway ffmpeg (the ffmpeg-static npm build, installed outside the repo):
+// 6.2 MB for the five, which halves a new device's music download against
+// Spark Hosting's 10 GB a month. Music is most of what a new device costs. The
+// source file for each:
+//   cat-caffe-v2 ← "Cat caffe_0.mp3"     florist-v2 ← "Florist_0.mp3"
+//   oceanside-v2 ← "Oceanside_0.mp3"     rainy-forest-v2 ← "Rainy Forest_0.mp3"
+//   countryside-v2 ← "Countryside_0.mp3"
+// Mono 96 kbps would halve it again, at the cost of the tracks' stereo width.
 const LOFI_COMPILATION = {
   artist: 'TAD',
   source: 'OpenGameArt',
@@ -97,11 +102,11 @@ const LOFI_COMPILATION = {
   licence: 'Public domain (CC0)',
 };
 export const MUSIC = [
-  { src: '/music/cat-caffe-v1.mp3', title: 'Cat caffe', ...LOFI_COMPILATION },
-  { src: '/music/florist-v1.mp3', title: 'Florist', ...LOFI_COMPILATION },
-  { src: '/music/oceanside-v1.mp3', title: 'Oceanside', ...LOFI_COMPILATION },
-  { src: '/music/rainy-forest-v1.mp3', title: 'Rainy Forest', ...LOFI_COMPILATION },
-  { src: '/music/countryside-v1.mp3', title: 'Countryside', ...LOFI_COMPILATION },
+  { src: '/music/cat-caffe-v2.mp3', title: 'Cat caffe', ...LOFI_COMPILATION },
+  { src: '/music/florist-v2.mp3', title: 'Florist', ...LOFI_COMPILATION },
+  { src: '/music/oceanside-v2.mp3', title: 'Oceanside', ...LOFI_COMPILATION },
+  { src: '/music/rainy-forest-v2.mp3', title: 'Rainy Forest', ...LOFI_COMPILATION },
+  { src: '/music/countryside-v2.mp3', title: 'Countryside', ...LOFI_COMPILATION },
 ];
 
 // Downloaded from Google Fonts as woff2. Dela Gothic One is a cut — see kanaText.js.
