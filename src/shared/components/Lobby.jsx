@@ -5,6 +5,7 @@ import { buildInviteUrl } from '../utils/inviteLink';
 import ListImport from './ListImport';
 import { canRefreshList } from '../services/listSources';
 import { PlayerSlot, PlayerSlots } from './PlayerSlots';
+import { chooseFaceItem } from './slotItems';
 import PortraitPicker from './PortraitPicker';
 import { Badge, Button, Card, Icon } from '../ui';
 
@@ -151,7 +152,7 @@ export function PlayerRoster({ room, players, active, statuses, tone, badgeFor, 
               key={p.id}
               player={p}
               dim={!here}
-              onChooseFace={p.id === room.myPlayerId && canChoose ? () => setChoosing(true) : undefined}
+              menu={p.id === room.myPlayerId && canChoose ? [chooseFaceItem(p, () => setChoosing(true))] : null}
               corner={p.id === room.hostId && (
                 <span className="grid h-9 w-9 place-items-center border-2 border-ink bg-surface text-lg text-pop-amber">
                   <Icon name="crown" label="Host" />

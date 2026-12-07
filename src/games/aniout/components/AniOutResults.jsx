@@ -1,7 +1,7 @@
 import ResultsLayout, { Awards, Splash, Standings } from '../../../shared/components/Results';
 import { StartBar } from '../../../shared/components/SetupLayout';
 import PlayerFace from '../../../shared/components/PlayerFace';
-import { Avatar, Button, Card, CardRow, Mark } from '../../../shared/ui';
+import { Avatar, Button, Card, CardRow, Mark, useShowMore } from '../../../shared/ui';
 import { splitPodium } from '../../../shared/utils/podium';
 import { useRecordResult } from '../../../shared/hooks/useRecordResult';
 import { fromRanked } from '../../../shared/utils/history';
@@ -63,11 +63,12 @@ export default function AniOutResults({
 // who saw it. The connections are the game, and totals alone forget them.
 function Recap({ log, deal, players }) {
   const lines = (log ?? []).filter(Boolean);
+  const { isHidden, toggle } = useShowMore(lines.length, 3, { noun: deal?.mode === 'groups' ? 'boards' : 'rounds' });
   if (!lines.length || !deal?.sets?.length) return null;
   const nameOf = (id) => players.find((p) => p.id === id)?.name ?? 'Someone';
   return (
     <Card title={deal.mode === 'groups' ? 'The boards' : 'The rounds'} padding="sm" className="mb-6">
-      {lines.map((l) => {
+      {lines.map((l, n) => {
         const set = deal.sets[l.round];
         if (!set) return null;
         // A board has no one face: its row leads with the groups' links.
@@ -75,7 +76,7 @@ function Recap({ log, deal, players }) {
         const odd = board ? null : set.cards.find((c) => c.key === set.odd);
         const nobody = !l.got.length;
         return (
-          <CardRow key={l.round}>
+          <CardRow key={l.round} hidden={isHidden(n)}>
             {!board && <Avatar src={odd?.imageUrl} alt="" size="sm" />}
             <span className="min-w-0 flex-1">
               <span className="block text-sm text-fg-helper [overflow-wrap:anywhere]">
@@ -97,6 +98,7 @@ function Recap({ log, deal, players }) {
           </CardRow>
         );
       })}
+      {toggle}
     </Card>
   );
 }

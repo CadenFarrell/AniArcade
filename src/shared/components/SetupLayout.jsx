@@ -45,8 +45,10 @@ export function GameBanner({ game, tagline, aside }) {
   const title = splitTitle(game.title);
   return (
     <header
-      className={`mb-6 flex flex-wrap items-center gap-x-6 gap-y-3 border-2 border-ink px-5 py-4 text-paper
-        shadow-pop sm:px-7 ${accentBg(game.accent)}`}
+      // Slimmer on a phone, where every row of banner is a row of setup pushed
+      // down; the desktop keeps the full header.
+      className={`mb-4 flex flex-wrap items-center gap-x-6 gap-y-3 border-2 border-ink px-5 py-3 text-paper
+        shadow-pop sm:mb-6 sm:px-7 sm:py-4 ${accentBg(game.accent)}`}
     >
       {/* min-w-48, not min-w-0: the title has to keep its room, so a lobby's
           room code wraps under it on a phone instead of squeezing in beside it
@@ -59,7 +61,7 @@ export function GameBanner({ game, tagline, aside }) {
           <span className="sr-only">{game.title}</span>
           <span aria-hidden="true" className="flex items-baseline gap-2">
             {title.prefix && <span className="text-sm tracking-[0.35em]">{title.prefix}</span>}
-            <span className="text-4xl tracking-wide sm:text-5xl">{title.word}</span>
+            <span className="text-3xl tracking-wide sm:text-5xl">{title.word}</span>
           </span>
         </h1>
         {tagline && <p className="mt-1.5 text-sm leading-snug">{tagline}</p>}

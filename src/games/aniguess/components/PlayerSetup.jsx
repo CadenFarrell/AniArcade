@@ -4,7 +4,8 @@ import { useWins } from '../../../shared/hooks/useWins';
 import { useGamePrefs } from '../../../shared/hooks/useGamePrefs';
 import { normalizeTitle } from '../../../shared/utils/ranking';
 import { withoutShows } from '../../../shared/utils/showFilter';
-import { AddPlayerSlot, PlayerSlot, PlayerSlots, SlotAction } from '../../../shared/components/PlayerSlots';
+import { PlayerSlot, PlayerSlots } from '../../../shared/components/PlayerSlots';
+import { chooseFaceItem, removeItem } from '../../../shared/components/slotItems';
 import PortraitPicker from '../../../shared/components/PortraitPicker';
 import ProfilePicker from '../../../shared/components/ProfilePicker';
 import SetupLayout, { StartBar } from '../../../shared/components/SetupLayout';
@@ -42,7 +43,11 @@ function SortableSlot({ player, isYou, onRemove, onGoToList, onChooseFace }) {
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       player={player}
-      onChooseFace={onChooseFace}
+      menu={[
+        chooseFaceItem(player, onChooseFace),
+        { text: 'Edit list', label: `Edit ${player.name}'s list`, icon: 'pencil', onClick: () => onGoToList(player) },
+        removeItem(player, () => onRemove(player.id)),
+      ]}
       corner={(
         <span
           {...attributes}
@@ -60,16 +65,6 @@ function SortableSlot({ player, isYou, onRemove, onGoToList, onChooseFace }) {
           <Badge tone={totalCharacters > 0 ? 'lime' : 'amber'}>
             {totalCharacters > 0 ? `${totalCharacters} chars` : 'No chars'}
           </Badge>
-        </>
-      )}
-      actions={(
-        <>
-          <SlotAction label={`Edit ${player.name}'s list`} onClick={() => onGoToList(player)}>
-            <Icon name="pencil" />
-          </SlotAction>
-          <SlotAction label={`Remove ${player.name}`} tone="danger" onClick={() => onRemove(player.id)}>
-            <Icon name="cross" />
-          </SlotAction>
         </>
       )}
     />
@@ -157,11 +152,11 @@ export default function PlayerSetup({ onStartGame, onGoToList, players, onPlayer
             {/* A picker, not a name box: everyone on this couch is already saved
                 on the device, and retyping their name was one typo away from
                 seating a brand-new empty profile that looked like theirs.
-                Importing a list is per-seat (the pencil) — it has to work for
+                Importing a list is per-seat (Edit list, behind the face) — it has to work for
                 someone already seated, which a name box never could. */}
             <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
               <SortableContext items={players.map((p) => p.id)} strategy={rectSortingStrategy}>
-                <PlayerSlots count={players.length} players={players}>
+                <PlayerSlots count={players.length} players={players} onAdd={() => setShowPicker(true)}>
                   {players.map((p) => (
                     <SortableSlot
                       key={p.id}
@@ -172,7 +167,6 @@ export default function PlayerSetup({ onStartGame, onGoToList, players, onPlayer
                       onChooseFace={() => setChoosing(p)}
                     />
                   ))}
-                  <AddPlayerSlot onClick={() => setShowPicker(true)} />
                 </PlayerSlots>
               </SortableContext>
             </DndContext>

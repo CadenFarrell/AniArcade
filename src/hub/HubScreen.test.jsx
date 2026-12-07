@@ -467,7 +467,7 @@ describe('how to play and feedback', () => {
 // that plays solo seats only the main profile.
 describe('auto-seating', () => {
   const byId = (id) => games.find((g) => g.id === id);
-  const seats = () => screen.getAllByRole('button', { name: /^remove /i }).length;
+  const seats = () => screen.getAllByRole('button', { name: /^options for /i }).length;
   const openLocal = async (user, game) => {
     await user.click(await findTile(game));
     await user.click(await screen.findByRole('button', { name: /play on this device/i }));
@@ -502,7 +502,7 @@ describe('auto-seating', () => {
     renderArcade(<HubScreen />);
 
     await openLocal(user, byId('anitag'));
-    expect(screen.getAllByRole('button', { name: /^remove /i }).map((b) => b.getAttribute('aria-label')))
-      .toEqual(['Remove Caden', 'Remove Ren', 'Remove Mio', 'Remove Ayu']);
+    expect(screen.getAllByRole('button', { name: /^options for /i }).map((b) => b.getAttribute('aria-label')))
+      .toEqual(['Options for Caden', 'Options for Ren', 'Options for Mio', 'Options for Ayu']);
   });
 });

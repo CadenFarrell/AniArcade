@@ -3,7 +3,7 @@ import { StartBar } from '../../../shared/components/SetupLayout';
 import { useRecordResult } from '../../../shared/hooks/useRecordResult';
 import { fromRanked } from '../../../shared/utils/history';
 import { splitPodium } from '../../../shared/utils/podium';
-import { Avatar, Button, Card, CardRow, Mark } from '../../../shared/ui';
+import { Avatar, Button, Card, CardRow, Mark, useShowMore } from '../../../shared/ui';
 import { sketchAwards, standings } from '../rules';
 import descriptor from '../index';
 
@@ -47,13 +47,14 @@ export default function AniSketchResults({ game, players, departedIds = [], onPl
 // Every turn: the character, who drew them, and how many named them.
 function Recap({ log, players }) {
   const nameOf = (id) => players.find((p) => p.id === id)?.name ?? 'Someone';
+  const { isHidden, toggle } = useShowMore(log.length, 3, { noun: 'drawings' });
   if (!log.length) return null;
   return (
     <Card title="The drawings" padding="sm" className="mb-6">
-      {log.map((l) => {
+      {log.map((l, n) => {
         const named = Object.keys(l.got ?? {});
         return (
-          <CardRow key={l.turn}>
+          <CardRow key={l.turn} hidden={isHidden(n)}>
             <Avatar src={l.character?.imageUrl} alt="" size="sm" />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm text-fg-helper">Drawn by {nameOf(l.drawer)}</span>
@@ -68,6 +69,7 @@ function Recap({ log, players }) {
           </CardRow>
         );
       })}
+      {toggle}
     </Card>
   );
 }

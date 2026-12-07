@@ -1,3 +1,4 @@
+import MoreSettings from '../../../shared/components/MoreSettings';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
 import ShowPicker from '../../../shared/components/ShowPicker';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
@@ -35,11 +36,16 @@ export default function AniNameSettings({ values, onChange, onReset, players = [
           {SECONDS_OPTIONS.map((s) => <option key={s} value={String(s)}>{s} seconds</option>)}
         </Select>
       </Field>
-      <SettingHelp className="mb-2" more="The clock is the same whatever the bid, so a big bid is a race. Typing on a phone is slower than saying it, so a minute is a fair start.">
+      <SettingHelp className="mb-4" more="The clock is the same whatever the bid, so a big bid is a race. Typing on a phone is slower than saying it, so a minute is a fair start.">
         How long the top bidder has to type their answers.
       </SettingHelp>
 
-      <ShowPicker players={players} showsOff={values.showsOff} onChange={(v) => onChange('showsOff', v)} />
+      {/* Which shows fold away (Caden, 2026-12-01: each card shows the two or
+          three options people change, so a setup screen is not seconds of
+          scrolling). */}
+      <MoreSettings>
+        <ShowPicker players={players} showsOff={values.showsOff} onChange={(v) => onChange('showsOff', v)} className="" />
+      </MoreSettings>
 
       {host && (
         <p className="mt-4 text-sm text-fg-subtle">You&apos;re the host — your settings apply to everyone.</p>

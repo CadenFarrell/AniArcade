@@ -1,6 +1,7 @@
 import PlayerRow from '../../../shared/components/PlayerRow';
 import RoundHeader from '../../../shared/components/RoundHeader';
 import ResultImpact from '../../../shared/components/ResultImpact';
+import { StartBar } from '../../../shared/components/SetupLayout';
 import { Backdrop, Button, Card, Screen } from '../../../shared/ui';
 import { currentSet } from '../rules';
 import CardGrid from './CardGrid';
@@ -62,9 +63,11 @@ export default function OutRound({
   } else if (revealed) {
     panel = (
       <Reveal set={set} game={game} deal={deal} players={players} youId={youId} canAccept={canAccept} onAccept={onAccept}>
-        <Button variant="primary" size="lg" fullWidth onClick={onNext}>
-          {lastRound ? 'See results' : `Next ${unit.toLowerCase()}`}
-        </Button>
+        <StartBar width="md" ready status={lastRound ? `That was the last ${unit.toLowerCase()}.` : `Next: a new ${groups ? 'board' : 'set of faces'}.`}>
+          <Button variant="primary" size="lg" onClick={onNext}>
+            {lastRound ? 'See results' : `Next ${unit.toLowerCase()}`}
+          </Button>
+        </StartBar>
       </Reveal>
     );
   } else if (handoff) {
@@ -111,7 +114,9 @@ export default function OutRound({
     <>
       <Backdrop />
       <ResultImpact result={impact} eventKey={impact ? roundKey : null} />
-      <Screen width="md">
+      {/* A pick, a sort and the reveal pin their buttons in a StartBar; pb-36
+          clears it. */}
+      <Screen width="md" className={set && (revealed || (!handoff && pickerId)) ? 'pb-36!' : ''}>
         <PlayerRow
           players={players}
           youId={youId}

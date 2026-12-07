@@ -16,3 +16,4 @@ export { default as TimerBar } from './TimerBar';
 export { default as Wordmark } from './Wordmark';
 export { Checkbox, Field, Input, Label, Select, Textarea } from './Field';
 export { default as SheetSection } from './SheetSection';
+export { useShowMore } from './ShowMore';

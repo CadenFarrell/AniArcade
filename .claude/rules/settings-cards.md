@@ -69,12 +69,25 @@ above its picker and is left as it is.
 sentence (what it does) as `children`, the argument for it as `more`. Hand-placed paragraphs
 had made cards three times taller in prose than controls, at three drifting weights.
 
-**Options most tables never change fold under "More settings"** (`MoreSettings.jsx`), inside
-their own card. **A warning never goes inside a fold** — a banner about a hidden setting is a
-problem with no visible cause, so banners sit after it. The open state is one arcade-wide key,
-`aniarcade_more_settings` (not in `PRESERVED_KEYS`). Folded controls are `hidden`, so a test or
-bot opens the fold first: `openMoreSettings(user)` in `shared/testing/arcade.jsx`, which opens
-only closed folds, because the remembered state carries between tests.
+**Each card shows the two or three options tables actually change; the rest fold under "More
+settings"** (`MoreSettings.jsx`, inside their own card; Caden, 2026-12-01, after setups took
+seconds of scrolling on a phone). Up front is the length, the game's mode or clock, and a
+one-device play style (talk mode, typed words); folded is everything else, **the Shows block
+included** (the picker and the game's shared switch) wherever it is not the card's subject —
+AniTune's "The song pool", AniQuiz's "What clues are about" and AniTurf keep it showing, and
+AniRank's tier lists show their lone `SharedSwitch`. A one-line count that explains the pool
+(AniWave's "n cards to draw from") stays outside, so the number points at the fold. The host
+note goes after the fold. **A warning never goes inside a fold** — a banner about a hidden
+setting is a problem with no visible cause, so banners sit after it, and the setup screens'
+own short-pool banners name a folded fix in words.
+
+**The fold starts closed on every screen and is not remembered.** It used to be one arcade-wide
+key, `aniarcade_more_settings`: opened once for one game, every setup screen opened with every
+option showing. The stale key is never read. Folded controls are `hidden`, so a test opens the
+fold first with `openMoreSettings(user)` (`shared/testing/arcade.jsx`, which opens only closed
+folds), and a bot's `fixBlocked` returns `openFold(snap)` (`playtest/core/generic.js`, which
+reads the toggle's `expanded` from the snapshot and presses only a shut one) when the control
+it wants is not on screen.
 
 **`DetailToggle` goes on every card with something to reveal, and only those** — a card of
 truncated notes whose control is somewhere off-screen is a feature nobody finds. The preference

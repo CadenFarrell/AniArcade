@@ -42,20 +42,6 @@ export default function AniFakeSettings({ values, onChange, poolEntries, local, 
           confused with clue rounds below, which are laps inside one. */}
       <MatchLengthSetting id="anifake-rounds" value={rounds} defaultRounds={DEFAULT_MATCH_ROUNDS} onChange={onChange} />
 
-      <Field label="Clue rounds" htmlFor="anifake-laps" className="mb-2">
-        <NumberInput
-          id="anifake-laps"
-          ariaLabel="Clue rounds"
-          min={1}
-          max={MAX_CLUE_ROUNDS}
-          value={laps}
-          onChange={(v) => onChange('laps', v)}
-        />
-      </Field>
-      <SettingHelp className="mb-5" more={SETTING_HELP.laps.more}>
-        {SETTING_HELP.laps.short}
-      </SettingHelp>
-
       <Field label="Clue clock" htmlFor="anifake-clue-seconds" className="mb-2">
         <Select
           id="anifake-clue-seconds"
@@ -72,38 +58,7 @@ export default function AniFakeSettings({ values, onChange, poolEntries, local, 
         {SETTING_HELP.clueSeconds.short}
       </SettingHelp>
 
-      <Checkbox
-        label="Card check before the clues"
-        checked={allowRedeal}
-        onChange={(e) => onChange('allowRedeal', e.target.checked)}
-        className="mb-2"
-      />
-      {/* "A re-deal changes the character and not the role" is deliberately
-          public — it is what stops anyone trying to veto their way out of being
-          the fake — but the host choosing whether to offer the phase is not
-          when the table needs to hear it. It is said in full where a player is
-          actually looking at a card: CardCheck.jsx and SecretReveal.jsx. */}
-      <SettingHelp indent className={local ? 'mb-5' : ''} more={SETTING_HELP.allowRedeal.more}>
-        {SETTING_HELP.allowRedeal.short}
-      </SettingHelp>
-
-      <ShowPicker
-        players={players}
-        showsOff={values.showsOff}
-        onChange={(v) => onChange('showsOff', v)}
-        shared={{
-          label: 'Shared characters only',
-          checked: sharedOnly,
-          onChange: (v) => onChange('sharedOnly', v),
-          help: SETTING_HELP.sharedOnly.short,
-          more: SETTING_HELP.sharedOnly.more,
-        }}
-        onlyShows={sharedOnly && players.length > 1
-          ? showsWithCharacters(players, eligibleCharacters(players, { sharedOnly: true }).map((c) => c.id))
-          : null}
-      />
-
-      {local ? (
+      {local && (
         <>
           <Checkbox
             label="Talk it out"
@@ -111,19 +66,62 @@ export default function AniFakeSettings({ values, onChange, poolEntries, local, 
             onChange={(e) => onChange('talkMode', e.target.checked)}
             className="mb-2"
           />
-          <SettingHelp indent more={SETTING_HELP.talkMode.more}>
+          <SettingHelp indent className="mb-4" more={SETTING_HELP.talkMode.more}>
             {SETTING_HELP.talkMode.short}
           </SettingHelp>
         </>
-      ) : (
-        <p className="mt-4 text-sm text-fg-subtle">
-          You&apos;re the host — your settings apply to everyone.
-        </p>
       )}
 
-      {/* Which characters can be dealt — set once at most tables. Clue rounds,
-          the card check and talk mode stay up front. */}
+      {/* The match length, the clue clock and talk mode stay up front (Caden,
+          2026-12-01: each card shows the two or three options people change,
+          so a setup screen is not seconds of scrolling). Clue rounds, the card
+          check, which shows and how well known fold. */}
       <MoreSettings>
+        <Field label="Clue rounds" htmlFor="anifake-laps" className="mb-2">
+          <NumberInput
+            id="anifake-laps"
+            ariaLabel="Clue rounds"
+            min={1}
+            max={MAX_CLUE_ROUNDS}
+            value={laps}
+            onChange={(v) => onChange('laps', v)}
+          />
+        </Field>
+        <SettingHelp className="mb-5" more={SETTING_HELP.laps.more}>
+          {SETTING_HELP.laps.short}
+        </SettingHelp>
+
+        <Checkbox
+          label="Card check before the clues"
+          checked={allowRedeal}
+          onChange={(e) => onChange('allowRedeal', e.target.checked)}
+          className="mb-2"
+        />
+        {/* "A re-deal changes the character and not the role" is deliberately
+            public — it is what stops anyone trying to veto their way out of being
+            the fake — but the host choosing whether to offer the phase is not
+            when the table needs to hear it. It is said in full where a player is
+            actually looking at a card: CardCheck.jsx and SecretReveal.jsx. */}
+        <SettingHelp indent className="mb-5" more={SETTING_HELP.allowRedeal.more}>
+          {SETTING_HELP.allowRedeal.short}
+        </SettingHelp>
+
+        <ShowPicker
+          players={players}
+          showsOff={values.showsOff}
+          onChange={(v) => onChange('showsOff', v)}
+          shared={{
+            label: 'Shared characters only',
+            checked: sharedOnly,
+            onChange: (v) => onChange('sharedOnly', v),
+            help: SETTING_HELP.sharedOnly.short,
+            more: SETTING_HELP.sharedOnly.more,
+          }}
+          onlyShows={sharedOnly && players.length > 1
+            ? showsWithCharacters(players, eligibleCharacters(players, { sharedOnly: true }).map((c) => c.id))
+            : null}
+        />
+
         {/* htmlFor/id: Field draws a <label> but only ties it to the control
             when told which one, and an untied select reads as "combo box". */}
         <Field label="How well known" htmlFor="anifake-fame">
@@ -140,6 +138,12 @@ export default function AniFakeSettings({ values, onChange, poolEntries, local, 
           {getFame(fame).blurb}
         </SettingHelp>
       </MoreSettings>
+
+      {!local && (
+        <p className="mt-4 text-sm text-fg-subtle">
+          You&apos;re the host — your settings apply to everyone.
+        </p>
+      )}
 
       {/* After the fold, never inside it: a warning about a folded-away
           setting would be a problem with no visible cause. */}

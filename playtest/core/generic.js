@@ -29,6 +29,16 @@ export const fill = (c, text, why) => (c ? { fill: c.id, name: c.name, text, why
 export const choose = (c, value, why) => (c ? { select: c.id, name: c.name, value, why } : null);
 export const wait = (ms, why) => ({ wait: ms, why });
 
+// A setting a fixBlocked wants is often folded under a settings card's "More
+// settings" (shared/components/MoreSettings.jsx, closed on every screen), and a
+// folded control is hidden, so it is not in the snapshot at all. This opens a
+// shut fold — never an open one, which a second press would close again — and
+// the strategy finds its control on the next screen.
+export const openFold = (snap) => {
+  const fold = snap.controls.find((c) => /^more settings/i.test(bare(c.name)) && c.expanded === false && !c.disabled);
+  return fold ? click(fold, 'open more settings') : null;
+};
+
 // Never pressed by the fallback. These leave the game, destroy data, or open
 // an editor the bot would wander around in forever; a strategy (or a chaos
 // event) presses them on purpose when it means to.
@@ -41,7 +51,7 @@ const DENY_START = [
   'hub', 'quit', 'leave', '←', 'back$', 'go back', 'reset', 'delete', 'remove', 'sign out',
   'cancel', 'edit', 'rename', 'import', 'refresh', 'manage', 'restore', '✕', '×', 'clear',
   'exit', 'new game', 'play again', 'change', 'create', 'join', 'my lists', 'list manager',
-  'swap', 'replace', 'custom', 'add player', 'set as main', 'more detail', 'ⓘ', 'show detail',
+  'swap', 'replace', 'custom', 'add player', 'options for', 'set as main', 'more detail', 'ⓘ', 'show detail',
   'hide detail', 'play online', 'peek', 'skip', 'give up', 'report', 'copy', 'share', 'new profile',
   'all-time leaderboard', 'close', 'sound on', 'sound off', 'credits', 'back to lobby',
   // The profile picker's create paths and the first-visit welcome: device

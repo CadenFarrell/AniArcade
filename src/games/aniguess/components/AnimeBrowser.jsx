@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { filterAnimeList } from '../utils/characterPool';
-import { Avatar, Button, GhostButton, Icon, Input } from '../../../shared/ui';
+import { Avatar, Button, GhostButton, Icon, Input, useShowMore } from '../../../shared/ui';
 
 // Expandable anime list for hand-picking a character. Local assignment and
 // online assignment had near-identical copies of this — the only real
@@ -32,6 +32,13 @@ function Poster({ src }) {
   );
 }
 
+// How long the browse gets before "Show all", and how many search matches open
+// by themselves. A list of 60 shows, or a search for "a" that opened every
+// match's whole cast, was a long way down to the one character wanted; the
+// rest are a tap away.
+const SHOWS_BEFORE_FOLD = 12;
+const SEARCH_OPEN = 3;
+
 export default function AnimeBrowser({
   animeList,
   guesserName,
@@ -46,6 +53,11 @@ export default function AnimeBrowser({
 
   const searching = query.trim().length > 0;
   const shown = useMemo(() => filterAnimeList(animeList, query), [animeList, query]);
+  // A search lists every match (the closed ones are one row each), so only the
+  // plain browse folds.
+  const { isHidden, toggle } = useShowMore(searching ? 0 : shown.length, SHOWS_BEFORE_FOLD, { noun: 'shows' });
+  // The first few matches open on their own; the rest are the usual accordion.
+  const autoOpen = (i) => searching && i < SEARCH_OPEN;
 
   return (
     <>
@@ -84,12 +96,12 @@ export default function AnimeBrowser({
         </p>
       )}
 
-      {shown.map((anime) => (
-        <div key={anime.id} className="mb-4">
-          {/* While searching every result is already open, so the header drops
+      {shown.map((anime, i) => (
+        <div key={anime.id} className="mb-4" hidden={isHidden(i)}>
+          {/* A search's first matches are already open, so their header drops
               the chevron and stops being a button rather than sitting there as
               a control that visibly does nothing. */}
-          {searching ? (
+          {autoOpen(i) ? (
             <div className="flex w-full items-center gap-3 rounded-pop-sm border-2 border-line-strong bg-surface px-5 py-3 text-left text-lg text-fg-strong">
               <Poster src={anime.coverImageUrl} />
               <span className="min-w-0">
@@ -115,7 +127,7 @@ export default function AnimeBrowser({
             </button>
           )}
 
-          {(searching || expandedAnime === anime.id) && (
+          {(autoOpen(i) || expandedAnime === anime.id) && (
             <div className="mt-3 space-y-3 pl-2">
               {anime.characters.map((char) => (
                 <div key={char.id} className="card-pop flex items-center gap-4 p-4">
@@ -147,6 +159,7 @@ export default function AnimeBrowser({
           )}
         </div>
       ))}
+      {toggle}
     </>
   );
 }

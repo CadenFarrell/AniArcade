@@ -1,3 +1,4 @@
+import MoreSettings from '../../../shared/components/MoreSettings';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
 import ShowPicker from '../../../shared/components/ShowPicker';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
@@ -66,33 +67,38 @@ export default function WavelengthSettings({
               ))}
             </div>
           </Field>
-          <SettingHelp className="mb-5" more={SETTING_HELP.cardPool.more}>
+          <SettingHelp className="mb-2" more={SETTING_HELP.cardPool.more}>
             {SETTING_HELP.cardPool.short}
           </SettingHelp>
 
-          <ShowPicker
-            players={players}
-            showsOff={values.showsOff}
-            onChange={(v) => onChange('showsOff', v)}
-            shared={{
-              label: 'Shared cards only',
-              checked: sharedOnly,
-              onChange: (v) => onChange('sharedOnly', v),
-              help: sharedHelp.short,
-              more: sharedHelp.more,
-            }}
-            onlyShows={sharedOnly && players.length > 1 ? sharedCardShows(players, cardPool) : null}
-            className="mb-3"
-          />
-
-          {/* The count itself, not only the warning: a mode can be perfectly
-              playable and still narrow a small shared list more than anyone
-              expected, and seeing the number is what makes the shared-only
-              checkbox above it legible. */}
-          <p className={`text-sm text-fg-helper ${online ? 'mb-5' : ''}`}>
+          {/* The count itself, not only the warning, and outside the fold: a
+              mode can be perfectly playable and still narrow a small shared
+              list more than anyone expected, and the number is what tells a
+              table to look under More settings at the shared switch. */}
+          <p className="text-sm text-fg-helper">
             {eligible} {noun} to draw from
             {sharedOnly && playerCount > 1 && ' (shared by everyone)'}
           </p>
+
+          {/* Which shows, and the shared switch, fold away (Caden, 2026-12-01:
+              each card shows the options people change). The setup screen's
+              own banners, outside the card, say when the pool runs short. */}
+          <MoreSettings className={online ? 'mb-5' : ''}>
+            <ShowPicker
+              players={players}
+              showsOff={values.showsOff}
+              onChange={(v) => onChange('showsOff', v)}
+              shared={{
+                label: 'Shared cards only',
+                checked: sharedOnly,
+                onChange: (v) => onChange('sharedOnly', v),
+                help: sharedHelp.short,
+                more: sharedHelp.more,
+              }}
+              onlyShows={sharedOnly && players.length > 1 ? sharedCardShows(players, cardPool) : null}
+              className=""
+            />
+          </MoreSettings>
         </>
       )}
 

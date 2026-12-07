@@ -4,7 +4,7 @@
 // a random number of nudges one way, then Lock it in — spread enough that
 // reveals score everything from a bullseye to a miss.
 import { makeStrategy } from './base.js';
-import { find, findAll, click, fill, wait, has } from '../core/generic.js';
+import { find, findAll, click, fill, wait, has, openFold } from '../core/generic.js';
 
 export default makeStrategy({
   players: [2, 6],
@@ -21,6 +21,8 @@ export default makeStrategy({
   fixBlocked(snap) {
     const shared = find(snap, /shared cards only/i, { role: 'checkbox' });
     if (shared?.checked && has(snap, /turn off “shared cards only”/i)) return click(shared, 'turn off shared-only');
+    // The switch is folded under More settings; the banner names it in words.
+    if (!shared && has(snap, /turn off “shared cards only”/i)) return openFold(snap);
     const typed = find(snap, /^typed clue/i);
     if (typed && has(snap, /needs \d+|needs a list/i)) return click(typed, 'switch to typed clues');
     return null;

@@ -5,7 +5,7 @@ import { useRecordResult } from '../../../shared/hooks/useRecordResult';
 import { fromRanked } from '../../../shared/utils/history';
 import { splitPodium } from '../../../shared/utils/podium';
 import { teamOf } from '../../../shared/utils/teams';
-import { Avatar, Badge, Button, Card } from '../../../shared/ui';
+import { Avatar, Badge, Button, Card, useShowMore } from '../../../shared/ui';
 import { KANA } from '../../../shared/ui/kanaText';
 import { chainAwards, isTeamShape, standings, winningTeams } from '../rules';
 import descriptor from '../index';
@@ -87,8 +87,10 @@ export default function AniChainResults({ game, players, departedIds = [], onPla
 }
 
 // Every turn, one line: the character, how it ended and in how many words.
+// The first five show until "Show all", since a long game is a dozen turns.
 function Recap({ game, players }) {
   const nameOf = (id) => players.find((p) => p.id === id)?.name ?? 'Someone';
+  const { isHidden, toggle } = useShowMore(game.log.length, 5, { noun: 'turns' });
   if (!game.log.length) return null;
   return (
     <Card title="Every turn" padding="sm" className="mb-6">
@@ -100,7 +102,7 @@ function Recap({ game, players }) {
                 : 'Void';
           return (
             // The log only grows, and a turn's place in it is its identity.
-            <li key={i} className="flex items-center gap-3 border-b border-line px-2 py-2 last:border-0">
+            <li key={i} hidden={isHidden(i)} className="flex items-center gap-3 border-b border-line px-2 py-2 last:border-0">
               <Avatar src={e.character?.imageUrl} alt="" size="sm" />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-display text-base font-bold uppercase tracking-wide text-fg-strong">
@@ -116,6 +118,7 @@ function Recap({ game, players }) {
           );
         })}
       </ol>
+      {toggle}
     </Card>
   );
 }

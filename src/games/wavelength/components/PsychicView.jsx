@@ -8,6 +8,7 @@ import ClueCard from './ClueCard';
 import Dial from './Dial';
 import SpectrumPicker from './SpectrumPicker';
 import RoundHeader from '../../../shared/components/RoundHeader';
+import { StartBar } from '../../../shared/components/SetupLayout';
 
 // The psychic's turn: choose the spectrum, then say something about the target.
 //
@@ -38,6 +39,10 @@ import RoundHeader from '../../../shared/components/RoundHeader';
 // device from the roster every member already holds, every query is local, and
 // only the card they finally play is published — the same property SpectrumPicker
 // has, and for the same reason it is stated out loud there.
+//
+// The submit is pinned to the bottom in a StartBar, one button whose words
+// follow the mode. Under the dial card and the card search it sat a screen
+// below the fold on a phone. The Screen carries `pb-36!` to clear it.
 export default function PsychicView({
   mode = 'text', target, hand = [], cards = [], cardPool = 'characters',
   excludeId = null, roundNumber, totalRounds, onSubmit, seats = null,
@@ -125,8 +130,21 @@ export default function PsychicView({
     });
   };
 
+  let action;
+  let status;
+  if (mode === 'readroom') {
+    action = 'Lock in my answer';
+    status = ready ? 'Ready. Lock it in.' : 'Drag the dial to where you think it belongs.';
+  } else if (mode === 'cards') {
+    action = chosen ? `Play ${chosen.title}` : 'Pick a card';
+    status = chosen ? 'This is the card the table will place.' : 'Find a card that sits near the target.';
+  } else {
+    action = 'Give the clue';
+    status = ready ? 'Ready. Give the clue.' : 'Type a clue for the target.';
+  }
+
   return (
-    <Screen>
+    <Screen className="pb-36!">
       {header}
 
       {mode === 'readroom' ? (
@@ -139,9 +157,6 @@ export default function PsychicView({
             <ClueCard card={subject} size="lg" className="mb-6" />
             <Dial spectrum={spectrum} value={placement} onChange={setPlacement} />
           </Card>
-          <Button variant="primary" size="xl" fullWidth disabled={!ready} onClick={submit}>
-            Lock in my answer
-          </Button>
         </>
       ) : (
         <>
@@ -219,9 +234,6 @@ export default function PsychicView({
                   </>
                 )}
               </Card>
-              <Button variant="primary" size="xl" fullWidth disabled={!ready} onClick={submit}>
-                {chosen ? `Play ${chosen.title}` : 'Pick a card'}
-              </Button>
             </>
           ) : (
             <>
@@ -245,13 +257,15 @@ export default function PsychicView({
                   {clue.length}/{MAX_CLUE_LEN}
                 </p>
               </Card>
-              <Button variant="primary" size="xl" fullWidth disabled={!ready} onClick={submit}>
-                Give the clue
-              </Button>
             </>
           )}
         </>
       )}
+      <StartBar width="md" ready={ready} status={status}>
+        <Button variant="primary" size="lg" disabled={!ready} onClick={submit}>
+          {action}
+        </Button>
+      </StartBar>
     </Screen>
   );
 }

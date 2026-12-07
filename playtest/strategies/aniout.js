@@ -20,7 +20,7 @@
 // do the rest belong?", or "Group <L> reason" on a board — which the bot fills
 // with a word and moves on; it never presses the reveal's Accept / Undo.
 import { makeStrategy } from './base.js';
-import { find, findAll, click, fill } from '../core/generic.js';
+import { find, findAll, click, fill, has, openFold } from '../core/generic.js';
 
 // An empty box, by its exact name (a filled one carries its text as `value`).
 const emptyBox = (snap, pattern) => snap.controls.find((c) => c.role === 'textbox' && pattern.test(c.name) && !c.value && !c.disabled);
@@ -36,16 +36,15 @@ export default makeStrategy({
     reasonStyle: ['choose', 'type'],
     sharedOnly: [false, true],
   },
-  // A shared-only pool or a big grid can come up short of the rounds; the
-  // banner says what to do, and the bot does the first things it offers. The
-  // checkbox lives in the "More settings" fold, whose closed controls are
-  // hidden (not in the snapshot), so the fold opens first.
+  // A big grid can come up short of the rounds; the banner says what to do,
+  // and the bot does the first things it offers. "Characters per round" lives
+  // in the "More settings" fold, whose closed controls are hidden (not in the
+  // snapshot), so the fold opens first. ("Shared characters first" is a lean
+  // that never blocks a start, so there is nothing to turn off.)
   fixBlocked(snap) {
-    const shared = find(snap, /shared characters only/i, { role: 'checkbox' });
-    if (shared?.checked) return click(shared, 'turn off shared-only');
-    if (!shared && /shared characters only/i.test(snap.text)) {
-      const fold = find(snap, /more settings/i);
-      if (fold) return click(fold, 'open more settings');
+    if (has(snap, /characters per round/i)) {
+      const open = openFold(snap);
+      if (open) return open;
     }
     const cards = find(snap, /^characters per round$/i, { role: 'spinbutton' })
       ?? find(snap, /^characters per round$/i);

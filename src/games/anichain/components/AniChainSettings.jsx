@@ -49,15 +49,6 @@ export default function AniChainSettings({ values, onChange, onReset, players = 
       </Field>
       <SettingHelp className="mb-5" more={help.more}>{help.text}</SettingHelp>
 
-      <Field label="Word cap" htmlFor="anichain-cap" className="mb-2">
-        <Select id="anichain-cap" value={String(values.cap)} onChange={(e) => onChange('cap', Number(e.target.value))}>
-          {CAP_OPTIONS.map((n) => <option key={n} value={String(n)}>{n} words</option>)}
-        </Select>
-      </Field>
-      <SettingHelp className="mb-5" more="A right guess after word 1 is worth the cap, one less for every word after it. A short cap is a sprint; a long one leaves room for the sentence to wander off and come back.">
-        The longest a sentence can get before the turn is over.
-      </SettingHelp>
-
       {local && (
         <>
           <Field label="Words" htmlFor="anichain-words" className="mb-2">
@@ -70,17 +61,6 @@ export default function AniChainSettings({ values, onChange, onReset, players = 
               ? 'The givers type each word, and the sentence builds up on screen.'
               : 'The givers say each word out loud, and the phone counts them.'}
           </SettingHelp>
-
-          <Field label="Word clock" htmlFor="anichain-clock" className="mb-2">
-            <Select id="anichain-clock" value={String(values.wordClock)} onChange={(e) => onChange('wordClock', Number(e.target.value))}>
-              {WORD_CLOCK_OPTIONS.map((o) => <option key={o.value} value={String(o.value)}>{o.label}</option>)}
-            </Select>
-          </Field>
-          <SettingHelp className="mb-5" more="A word not given in time is lost: it still counts toward the cap, and the other giver goes next. The word’s time starts again after the givers peek or the table checks who got it.">
-            {values.words === 'typed'
-              ? 'How long each giver has to type a word and add it.'
-              : 'How long each giver has to say a word and press Next word.'}
-          </SettingHelp>
         </>
       )}
 
@@ -89,17 +69,41 @@ export default function AniChainSettings({ values, onChange, onReset, players = 
           {ROUNDS_OPTIONS.map((n) => <option key={n} value={String(n)}>{n} rounds</option>)}
         </Select>
       </Field>
-      <SettingHelp className="mb-2" more="In team pairs a round is both teams’ turns, so it takes twice as long.">
+      <SettingHelp className="mb-4" more="In team pairs a round is both teams’ turns, so it takes twice as long.">
         One character a round.
       </SettingHelp>
 
-      <ShowPicker players={players} showsOff={values.showsOff} onChange={(v) => onChange('showsOff', v)} />
-
-      {host && (
-        <p className="mt-4 text-sm text-fg-subtle">You&apos;re the host — your settings apply to everyone.</p>
-      )}
-
+      {/* The table shape, typed or spoken words and the length stay up front
+          (Caden, 2026-12-01: each card shows the options people change, so a
+          setup screen is not seconds of scrolling); the cap, the clock, which
+          shows and who can be dealt fold. */}
       <MoreSettings>
+        <Field label="Word cap" htmlFor="anichain-cap" className="mb-2">
+          <Select id="anichain-cap" value={String(values.cap)} onChange={(e) => onChange('cap', Number(e.target.value))}>
+            {CAP_OPTIONS.map((n) => <option key={n} value={String(n)}>{n} words</option>)}
+          </Select>
+        </Field>
+        <SettingHelp className="mb-5" more="A right guess after word 1 is worth the cap, one less for every word after it. A short cap is a sprint; a long one leaves room for the sentence to wander off and come back.">
+          The longest a sentence can get before the turn is over.
+        </SettingHelp>
+
+        {local && (
+          <>
+            <Field label="Word clock" htmlFor="anichain-clock" className="mb-2">
+              <Select id="anichain-clock" value={String(values.wordClock)} onChange={(e) => onChange('wordClock', Number(e.target.value))}>
+                {WORD_CLOCK_OPTIONS.map((o) => <option key={o.value} value={String(o.value)}>{o.label}</option>)}
+              </Select>
+            </Field>
+            <SettingHelp className="mb-5" more="A word not given in time is lost: it still counts toward the cap, and the other giver goes next. The word’s time starts again after the givers peek or the table checks who got it.">
+              {values.words === 'typed'
+                ? 'How long each giver has to type a word and add it.'
+                : 'How long each giver has to say a word and press Next word.'}
+            </SettingHelp>
+          </>
+        )}
+
+        <ShowPicker players={players} showsOff={values.showsOff} onChange={(v) => onChange('showsOff', v)} />
+
         <Field label="Characters" htmlFor="anichain-pool" className="mb-2">
           <Select id="anichain-pool" value={values.pool} onChange={(e) => onChange('pool', e.target.value)}>
             {POOL_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -109,6 +113,10 @@ export default function AniChainSettings({ values, onChange, onReset, players = 
           Who the secret character can be.
         </SettingHelp>
       </MoreSettings>
+
+      {host && (
+        <p className="mt-4 text-sm text-fg-subtle">You&apos;re the host — your settings apply to everyone.</p>
+      )}
 
       <SettingsFooter values={shown} defaults={DEFAULT_PREFS} onReset={onReset} />
     </Card>

@@ -21,12 +21,13 @@ import { arcadeAction, genericAction, settingsTweak, startButton, find } from '.
 export const reproCommand = (gameId, seed, layer = 'local') =>
   `npm run playtest -- --layer ${layer} --game ${gameId} --seed ${seed}`;
 
-// Who is seated on a setup screen. Every seat in the arcade carries a
-// "Remove <name>" control, which is the reliable signal: jsdom's textContent
+// Who is seated on a setup screen. Every seat on a local setup screen is an
+// "Options for <name>" button (the face, whose options hold "Remove <name>"),
+// which is the reliable signal: jsdom's textContent
 // runs adjacent elements together ("CadenYou20 shows"), so a word-boundary
 // search of the text misses exactly the main player.
 function seatedNames(snap, nameRes) {
-  const removable = nameRes.filter(([n]) => snap.controls.some((c) => c.name === `Remove ${n}`)).map(([n]) => n);
+  const removable = nameRes.filter(([n]) => snap.controls.some((c) => c.name === `Options for ${n}` || c.name === `Remove ${n}`)).map(([n]) => n);
   return removable.length ? removable : nameRes.filter(([, re]) => re.test(snap.text)).map(([n]) => n);
 }
 

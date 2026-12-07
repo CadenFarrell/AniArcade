@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { StartBar } from '../../../shared/components/SetupLayout';
 import { Button, Input } from '../../../shared/ui';
 import { MAX_REASON_LEN } from '../rules';
 import CardGrid from './CardGrid';
@@ -16,6 +17,10 @@ import CardGrid from './CardGrid';
 //
 // Words the bots and tests press: a character radio (by name), a reason radio
 // ("Reason: All …") or the "Why do the rest belong?" box, "Lock in".
+//
+// "Lock in" is pinned to the bottom in a StartBar, whose status line says what
+// is still missing. Under the grid and four reasons it sat a full phone screen
+// below the cards it locks. OutRound's Screen carries `pb-36!` to clear it.
 export default function PickPanel({ set, reasonsOn, onLock }) {
   const [card, setCard] = useState(null);
   const [reason, setReason] = useState(null);
@@ -75,9 +80,17 @@ export default function PickPanel({ set, reasonsOn, onLock }) {
           )}
         </section>
       )}
-      <Button variant="primary" size="lg" fullWidth disabled={!complete} onClick={lock}>
-        Lock in
-      </Button>
+      <StartBar width="md" status={statusOf(card != null, reasonsOn, typed, complete)} ready={complete}>
+        <Button variant="primary" size="lg" disabled={!complete} onClick={lock}>
+          Lock in
+        </Button>
+      </StartBar>
     </>
   );
+}
+
+function statusOf(picked, reasonsOn, typed, complete) {
+  if (!picked) return 'Pick who’s out.';
+  if (!complete) return typed ? 'Now type why the rest belong.' : 'Now pick why the rest belong.';
+  return 'Ready. Lock it in.';
 }

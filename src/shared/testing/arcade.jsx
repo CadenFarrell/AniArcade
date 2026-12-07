@@ -78,9 +78,10 @@ export function seedProfiles(profiles, activeId = profiles[0]?.id) {
 }
 
 // Opens every "More settings" fold on screen (shared/components/MoreSettings)
-// that is closed. Only the closed ones: the fold remembers its state in
-// localStorage, so a test that clicked it open leaves the next test's fold
-// already open, and a blind click would shut it.
+// that is closed. Only the closed ones: a fold stays open for as long as its
+// screen does (it is no longer remembered across screens), so a test that
+// calls this twice on one screen, or after opening one by hand, would shut it
+// with a blind click.
 export async function openMoreSettings(user) {
   for (const fold of screen.queryAllByRole('button', { name: /more settings/i })) {
     if (fold.getAttribute('aria-expanded') !== 'true') await user.click(fold);

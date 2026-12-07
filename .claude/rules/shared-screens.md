@@ -50,7 +50,17 @@ character leaves it with whoever sat first, and the other slot says "Taken by <n
 - A local setup screen must swap the updated profile into its seated copies (`LocalRoster`'s
   `onUpdate`): those copies are what Start hands the game.
 - Clearing back to Automatic DELETES the key — RTDB rejects a write carrying `undefined`.
-- The slots keep the accessible names "Add player", "Remove <name>", "Import <name>'s list".
+- **Layout (Caden, 2026-12-01):** two across with a wide 3:2 face, "Add player" as a button in
+  the Players heading (`onAdd`), and every per-player control behind a tap on the face
+  (`PlayerSlot`'s `menu`): "Options for <name>" opens a panel over the slot holding "Change
+  character", "Import list" (AniGuess: "Edit list") and "Remove". Square slots scrolled, and three
+  across piled chips on small faces. A slot with ONE item (your own seat in a lobby) makes the
+  face that button. The crown and AniGuess's drag grip stay on the face as `corner`, since they
+  say something rather than do it. Shared items are `slotItems.js` (`chooseFaceItem`,
+  `removeItem`), apart so the component file exports only components.
+- The accessible names stay "Add player", "Remove <name>", "Import <name>'s list", "Choose
+  <name>'s character", now behind "Options for <name>" — a test or bot opens the face first
+  (`chooseOnSetup` in `PortraitPicker.test.jsx`; the fallback bot never presses "options for").
 
 **Every results screen is `Results.jsx`:** the screen's title ("Final Scores", "Reveal") is the
 first heading with the game's name a line above it — the playtest strategies tell a results

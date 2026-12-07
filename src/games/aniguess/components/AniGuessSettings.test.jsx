@@ -49,10 +49,10 @@ describe('AniGuessSettings', () => {
   it('reports each option as one key and value', async () => {
     const user = userEvent.setup();
     const onChange = mount({ local: false });
+    // Both live under the fold (shared/components/MoreSettings).
+    await openMoreSettings(user);
     await user.click(screen.getByRole('checkbox', { name: /shared shows only/i }));
     expect(onChange).toHaveBeenLastCalledWith('sharedShowsOnly', !DEFAULT_PREFS.sharedShowsOnly);
-    // The randomizer lives under the fold (shared/components/MoreSettings).
-    await openMoreSettings(user);
     await user.click(screen.getByRole('checkbox', { name: /anime-first/i }));
     expect(onChange).toHaveBeenLastCalledWith('twoStepRandom', !DEFAULT_PREFS.twoStepRandom);
   });

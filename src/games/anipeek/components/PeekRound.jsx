@@ -2,6 +2,7 @@ import PlayerRow from '../../../shared/components/PlayerRow';
 import RoundHeader from '../../../shared/components/RoundHeader';
 import ResultImpact from '../../../shared/components/ResultImpact';
 import { ChoiceEntry, TypedEntry } from '../../../shared/components/AnswerEntry';
+import { StartBar } from '../../../shared/components/SetupLayout';
 import { Backdrop, Button, Card, Screen } from '../../../shared/ui';
 import { CHOICE, budgetLeft, currentCard, missCost, pointsFor } from '../rules';
 import PeekBoard from './PeekBoard';
@@ -21,6 +22,11 @@ import RevealCard from './RevealCard';
 // The board sits straight under the heading on every phase, and the controls
 // under it: a phone holds the portrait and the bid together without a scroll
 // on most screens, and the portrait is what everyone is looking at.
+//
+// "Name them" and the reveal's "Next round" are pinned to the bottom in a
+// StartBar. Under the 2:3 board and the hint cards, they sat below the fold
+// on a phone and on a short laptop window. The Screen carries `pb-36!` while a
+// bar shows.
 export default function PeekRound({
   game, deal, players, departedIds = [], youId = null, canActAs, suggestions = [],
   onBid, onPass, onUncover, onHint, onNameNow, onAnswer, onSkip, onNext,
@@ -75,14 +81,15 @@ export default function PeekRound({
       <>
         <HintCards game={game} deal={deal} card={card} canBuy={mine} onBuy={(kind) => onHint(bidder, kind)} />
         {mine ? (
-          <>
-            <p className="mb-3 text-center text-sm text-fg-helper">
-              Tap a tile to uncover it{deal.hintsOn ? ', or buy a hint card' : ''}. Name them whenever you&apos;re sure.
-            </p>
-            <Button variant="primary" size="lg" fullWidth onClick={() => onNameNow(bidder)}>
+          <StartBar
+            width="md"
+            ready
+            status={`Tap a tile to uncover it${deal.hintsOn ? ', or buy a hint card' : ''}. Name them whenever you’re sure.`}
+          >
+            <Button variant="primary" size="lg" onClick={() => onNameNow(bidder)}>
               Name them
             </Button>
-          </>
+          </StartBar>
         ) : waiting(`${nameOf(bidder)} is peeking…`)}
       </>
     );
@@ -115,11 +122,12 @@ export default function PeekRound({
     panel = (
       <>
         <HintCards game={game} deal={deal} card={card} canBuy={false} showAll />
-        <RevealCard card={card} result={result} who={who}>
-          <Button variant="primary" size="lg" fullWidth onClick={onNext}>
+        <RevealCard card={card} result={result} who={who} />
+        <StartBar width="md" ready status={lastRound ? 'That was the last round.' : 'Next: a new portrait.'}>
+          <Button variant="primary" size="lg" onClick={onNext}>
             {lastRound ? 'See results' : 'Next round'}
           </Button>
-        </RevealCard>
+        </StartBar>
       </>
     );
   }
@@ -132,12 +140,13 @@ export default function PeekRound({
 
   const canPick = phase === 'peeking' && canActAs(bidder) && left >= 1;
   const canSkip = ['bidding', 'peeking'].includes(phase) && game.uncovered.length === 0;
+  const pinned = phase === 'revealed' || (phase === 'peeking' && canActAs(bidder));
 
   return (
     <>
       <Backdrop />
       <ResultImpact result={impact} eventKey={impact ? roundKey : null} />
-      <Screen width="md">
+      <Screen width="md" className={pinned ? 'pb-36!' : ''}>
         <PlayerRow
           players={players}
           activeId={phase === 'bidding' ? game.turnId : bidder}

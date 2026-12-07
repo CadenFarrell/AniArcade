@@ -2,6 +2,7 @@ import PlayerRow from '../../../shared/components/PlayerRow';
 import RoundHeader from '../../../shared/components/RoundHeader';
 import ResultImpact from '../../../shared/components/ResultImpact';
 import Handoff from '../../../shared/components/Handoff';
+import { StartBar } from '../../../shared/components/SetupLayout';
 import { Backdrop, Button, Card, Screen, TimerBar } from '../../../shared/ui';
 import { answersFor, categoryText } from '../answers';
 import { canJudge, currentCategory, judgesFor, missPoints, rightCount } from '../rules';
@@ -117,9 +118,13 @@ export default function NameRound({
   } else {
     panel = (
       <Reveal game={game} cat={cat} index={index} who={who}>
-        <Button variant="primary" size="lg" fullWidth onClick={onNext}>
-          {lastRound ? 'See results' : 'Next round'}
-        </Button>
+        {/* Pinned: under every answer and the "you could have said" list, the
+            button sat a long scroll down. The Screen's pb-36 clears it. */}
+        <StartBar width="md" ready status={lastRound ? 'That was the last round.' : 'Next: a new category.'}>
+          <Button variant="primary" size="lg" onClick={onNext}>
+            {lastRound ? 'See results' : 'Next round'}
+          </Button>
+        </StartBar>
       </Reveal>
     );
   }
@@ -134,7 +139,7 @@ export default function NameRound({
     <>
       <Backdrop />
       <ResultImpact result={impact} eventKey={impact ? roundKey : null} />
-      <Screen width="md">
+      <Screen width="md" className={phase === 'revealed' ? 'pb-36!' : ''}>
         <PlayerRow
           players={players}
           activeId={phase === 'bidding' ? game.turnId : bidder}
@@ -184,7 +189,7 @@ function Reveal({ game, cat, index, who, children }) {
       <Card padding="lg" className="mb-4 text-center">
         <p className="text-lg text-fg-body">{line}</p>
       </Card>
-      <AnswerList answers={game.answers} />
+      <AnswerList answers={game.answers} fold />
       {known.length > 0 && (
         <section className="mb-5" aria-labelledby="aniname-known">
           <h3 id="aniname-known" className="mb-2 font-display text-sm font-bold uppercase tracking-[0.2em] text-fg-helper">

@@ -1,5 +1,4 @@
 import { useId, useState } from 'react';
-import { storage } from '../services/storage';
 import { Icon } from '../ui';
 
 // The fold under a settings card: the options most tables never touch, one tap
@@ -8,15 +7,15 @@ import { Icon } from '../ui';
 // never changed — and folding them keeps the decisions people actually make
 // (rounds, the timer, the mode) visible without deleting anything.
 //
-// Remembered, arcade-wide, under its own key — the same call as
-// aniarcade_setting_detail (HelpDetailProvider) and for the same reasons: it
-// belongs to no game, and somebody who opened it for AniTune wants it open in
-// AniQuiz too. Read once per mount; each fold writes when toggled.
+// Starts CLOSED on every screen, and is not remembered (Caden, 2026-12-01).
+// It used to be one arcade-wide key, aniarcade_more_settings: open it once for
+// one game and every setup screen in the arcade opened with every option
+// showing, which is most of why setups scrolled for seconds on a phone. The
+// stale key is simply never read again.
 //
 // Warnings never go inside a fold. A banner about a setting that is folded away
 // would be a problem the player cannot see the cause of, so every card keeps
 // its banners outside, after the fold.
-const MORE_KEY = 'aniarcade_more_settings';
 
 // `about` names the fold for a screen reader, and only matters where one screen
 // has two (AniQuiz's and AniTune's two settings cards): two buttons both called
@@ -24,14 +23,10 @@ const MORE_KEY = 'aniarcade_more_settings';
 // after the visible words, so the spoken name still starts with them — and
 // `openMoreSettings`' /more settings/ still finds every fold.
 export default function MoreSettings({ children, about = '', className = '' }) {
-  const [open, setOpen] = useState(() => storage.getItem(MORE_KEY) === true);
+  const [open, setOpen] = useState(false);
   const id = useId();
 
-  const toggle = () => {
-    const next = !open;
-    setOpen(next);
-    storage.setItem(MORE_KEY, next);
-  };
+  const toggle = () => setOpen((o) => !o);
 
   return (
     <div className={`mt-2 border-t-2 border-line pt-3 ${className}`}>

@@ -44,25 +44,6 @@ export default function AniGuessSettings({ values, onChange, local, onReset, pla
     <Card title="Settings" action={<DetailToggle />} padding="lg" className="mb-6">
       <MatchLengthSetting id="aniguess-rounds" value={rounds} defaultRounds={DEFAULT_MATCH_ROUNDS} onChange={onChange} />
 
-      {/* "At least one other player", not "everyone": that is what
-          getAssignableAnimeList checks, and it is all a round needs — one
-          person who can answer about the show. */}
-      <ShowPicker
-        players={players}
-        showsOff={values.showsOff}
-        onChange={(v) => onChange('showsOff', v)}
-        shared={{
-          label: 'Shared shows only',
-          checked: sharedShowsOnly,
-          onChange: (v) => onChange('sharedShowsOnly', v),
-          help: 'Characters only come from shows at least one other player has too.',
-          more: 'Off, your character can come from a show only you have watched, and the table has to answer questions about someone they may never have seen.',
-        }}
-        onlyShows={sharedShowsOnly && players.length > 1
-          ? showKeysOf(players.flatMap((p) => getAssignableAnimeList(p, players, true).map((a) => a.title)))
-          : null}
-      />
-
       <Checkbox
         label="Enable Timer"
         checked={timerEnabled}
@@ -110,9 +91,32 @@ export default function AniGuessSettings({ values, onChange, local, onReset, pla
         </>
       )}
 
-      {/* How characters are drawn and how places pay — set once at most
-          tables. Shared shows, the timer and talk mode stay up front. */}
+      {/* Which shows, how characters are drawn and how places pay — set once
+          at most tables (Caden, 2026-12-01: each card shows the two or three
+          options people change, so a setup screen is not seconds of
+          scrolling). The length, the timer and talk mode stay up front. The
+          setup screen's own banner, outside the card, says when the shared
+          setting leaves somebody nothing to be dealt. */}
       <MoreSettings>
+        {/* "At least one other player", not "everyone": that is what
+            getAssignableAnimeList checks, and it is all a round needs — one
+            person who can answer about the show. */}
+        <ShowPicker
+          players={players}
+          showsOff={values.showsOff}
+          onChange={(v) => onChange('showsOff', v)}
+          shared={{
+            label: 'Shared shows only',
+            checked: sharedShowsOnly,
+            onChange: (v) => onChange('sharedShowsOnly', v),
+            help: 'Characters only come from shows at least one other player has too.',
+            more: 'Off, your character can come from a show only you have watched, and the table has to answer questions about someone they may never have seen.',
+          }}
+          onlyShows={sharedShowsOnly && players.length > 1
+            ? showKeysOf(players.flatMap((p) => getAssignableAnimeList(p, players, true).map((a) => a.title)))
+            : null}
+        />
+
         <Checkbox
           label="Anime-first randomizer"
           checked={twoStepRandom}

@@ -1,7 +1,7 @@
 import ResultsLayout, { Awards, Splash, Standings } from '../../../shared/components/Results';
 import { StartBar } from '../../../shared/components/SetupLayout';
 import PlayerFace from '../../../shared/components/PlayerFace';
-import { Badge, Button, Card, CardRow } from '../../../shared/ui';
+import { Badge, Button, Card, CardRow, useShowMore } from '../../../shared/ui';
 import { sessionAwards } from '../rules';
 import { computeRankedPlayers } from '../../../shared/utils/ranking';
 import { splitPodium } from '../../../shared/utils/podium';
@@ -17,6 +17,8 @@ export default function WavelengthResults({
   playAgainLabel = 'Play again', backLabel = 'Change settings',
 }) {
   const lines = log.filter(Boolean);
+  // The first three rounds show until "Show all" (shared/ui/ShowMore.jsx).
+  const recap = useShowMore(lines.length, 3, { noun: 'rounds' });
   const playerOf = (id) => players.find((p) => p.id === id) ?? null;
   const ranked = computeRankedPlayers(players, totalScores);
   const { winners, rest, stamp, kana } = splitPodium(ranked);
@@ -52,11 +54,11 @@ export default function WavelengthResults({
           and a final screen of totals alone forgets every one of them. */}
       {lines.length > 0 && (
         <Card title="The rounds" padding="sm" className="mb-6">
-          {lines.map((l) => {
+          {lines.map((l, n) => {
             const psychic = playerOf(l.psychicId);
             const best = playerOf(l.bestId);
             return (
-              <CardRow key={l.round}>
+              <CardRow key={l.round} hidden={recap.isHidden(n)}>
                 <PlayerFace player={psychic ?? { id: l.psychicId, name: '?' }} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm text-fg-helper">
@@ -75,6 +77,7 @@ export default function WavelengthResults({
               </CardRow>
             );
           })}
+          {recap.toggle}
         </Card>
       )}
     </ResultsLayout>

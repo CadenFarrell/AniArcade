@@ -36,8 +36,15 @@ const ben = {
 };
 
 const stored = (id) => JSON.parse(localStorage.getItem('aniguess_profiles'))[id];
+// A setup slot's face is the "Options for <name>" button (its options open
+// over the slot); a lobby's own seat, with one option, is that option itself.
 const faceOf = (name) =>
-  screen.getByRole('button', { name: `Choose ${name}'s character` }).querySelector('img')?.getAttribute('src');
+  screen.getByRole('button', { name: new RegExp(`^(Options for ${name}|Choose ${name}'s character)$`) })
+    .querySelector('img')?.getAttribute('src');
+const chooseOnSetup = async (user, name) => {
+  await user.click(screen.getByRole('button', { name: `Options for ${name}` }));
+  await user.click(screen.getByRole('button', { name: `Choose ${name}'s character` }));
+};
 
 // A setup screen in miniature: seated COPIES in state, swapped on update, the
 // way every LocalGame's setup holds them.
@@ -51,7 +58,7 @@ function Setup({ initial, report = () => {} }) {
       players={players}
       activeId="ann"
       onAdd={() => {}}
-      onRemove={() => {}}
+      onRemove={(id) => setPlayers((prev) => prev.filter((x) => x.id !== id))}
       onUpdate={(p) => setPlayers((prev) => prev.map((x) => (x.id === p.id ? p : x)))}
     />
   );
@@ -68,6 +75,36 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+describe("a seat's options", () => {
+  // Every per-seat control sits behind the face (2026-12-01): nothing is laid
+  // over the portrait until it is tapped, and the controls keep the names the
+  // bots and tests have always pressed.
+  it('are hidden until the face is tapped, and Escape puts them away again', async () => {
+    const user = userEvent.setup();
+    renderArcade(<Setup initial={[ann, ben]} />);
+    expect(screen.queryByRole('button', { name: 'Remove Ann' })).toBeNull();
+
+    const face = screen.getByRole('button', { name: 'Options for Ann' });
+    await user.click(face);
+    expect(face.getAttribute('aria-expanded')).toBe('true');
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: "Choose Ann's character" }));
+    expect(screen.queryByRole('button', { name: 'Remove Ben' })).toBeNull();
+
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('button', { name: 'Remove Ann' })).toBeNull();
+    expect(document.activeElement).toBe(face);
+  });
+
+  it('remove the player from the table', async () => {
+    const user = userEvent.setup();
+    renderArcade(<Setup initial={[ann, ben]} />);
+    await user.click(screen.getByRole('button', { name: 'Options for Ben' }));
+    await user.click(screen.getByRole('button', { name: 'Remove Ben' }));
+    expect(screen.queryByRole('button', { name: 'Options for Ben' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Options for Ann' })).toBeTruthy();
+  });
+});
+
 describe('choosing a character on a setup screen', () => {
   it('saves it to the profile and to the seated copy Start will use', async () => {
     const user = userEvent.setup();
@@ -75,7 +112,7 @@ describe('choosing a character on a setup screen', () => {
     renderArcade(<Setup initial={[ann, ben]} report={report} />);
     expect(faceOf('Ann')).toBe('https://img.test/Makima.jpg');
 
-    await user.click(screen.getByRole('button', { name: "Choose Ann's character" }));
+    await chooseOnSetup(user, 'Ann');
     await user.click(screen.getByRole('button', { name: 'Power, from Chainsaw Man' }));
 
     expect(faceOf('Ann')).toBe('https://img.test/Power.jpg');
@@ -88,9 +125,9 @@ describe('choosing a character on a setup screen', () => {
     const user = userEvent.setup();
     renderArcade(<Setup initial={[ann, ben]} />);
 
-    await user.click(screen.getByRole('button', { name: "Choose Ann's character" }));
+    await chooseOnSetup(user, 'Ann');
     await user.click(screen.getByRole('button', { name: 'Power, from Chainsaw Man' }));
-    await user.click(screen.getByRole('button', { name: "Choose Ben's character" }));
+    await chooseOnSetup(user, 'Ben');
     await user.click(screen.getByRole('button', { name: 'Power, from Chainsaw Man' }));
 
     expect(faceOf('Ann')).toBe('https://img.test/Power.jpg');
@@ -104,7 +141,7 @@ describe('choosing a character on a setup screen', () => {
     renderArcade(<Setup initial={[{ ...ann, portraitKey: 'power' }]} />);
     expect(faceOf('Ann')).toBe('https://img.test/Power.jpg');
 
-    await user.click(screen.getByRole('button', { name: "Choose Ann's character" }));
+    await chooseOnSetup(user, 'Ann');
     const auto = screen.getByRole('button', { name: 'Automatic character' });
     expect(auto.getAttribute('aria-pressed')).toBe('false');
     await user.click(auto);

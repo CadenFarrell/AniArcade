@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { StartBar } from '../../../shared/components/SetupLayout';
 import { Button, GhostButton, Input } from '../../../shared/ui';
 import { MAX_REASON_LEN } from '../rules';
 import { Face } from './CardGrid';
@@ -31,6 +32,10 @@ const sigOf = (keys) => [...keys].sort().join('|');
  * Words the bots and tests press: a character (by name, a toggle), "Make
  * group", "Undo group <L>", "Group <L> reason: …" (or the "Group <L> reason"
  * box), "Lock in".
+ *
+ * "Make group" and "Lock in" are pinned to the bottom in a StartBar: sixteen
+ * faces is a long grid on a phone, and the button that takes the four you just
+ * tapped sat under all of it. OutRound's Screen carries `pb-36!` to clear it.
  */
 export default function SortBoard({ set, reasonsOn, onLock }) {
   const n = set.groups.length;
@@ -164,23 +169,31 @@ export default function SortBoard({ set, reasonsOn, onLock }) {
               );
             })}
           </div>
-          <Button variant="secondary" size="lg" fullWidth disabled={picked.length !== size} onClick={makeGroup} className="mb-3">
-            {picked.length === size ? 'Make group' : `Make group (${picked.length}/${size})`}
-          </Button>
         </>
       )}
 
-      <Button
-        variant="primary"
-        size="lg"
-        fullWidth
-        disabled={!complete}
-        onClick={() => onLock(typed
-          ? { groups: rows, reasons: [], reasonTexts: rows.map((g) => texts[sigOf(g)] ?? '') }
-          : { groups: rows, reasons: reasonsOn ? rows.map((g) => reasons[sigOf(g)]) : [] })}
+      <StartBar
+        width="md"
+        ready={complete}
+        status={rows.length < n
+          ? `${made.length} of ${n} groups made. Tap ${size} that go together.`
+          : complete ? 'All sorted. Lock it in.' : `Now ${typed ? 'type' : 'pick'} what joins each group.`}
       >
-        Lock in
-      </Button>
+        {!lastMakesItself && left.length > 0 && (
+          <Button variant="secondary" disabled={picked.length !== size} onClick={makeGroup}>
+            {picked.length === size ? 'Make group' : `Make group (${picked.length}/${size})`}
+          </Button>
+        )}
+        <Button
+          variant="primary"
+          disabled={!complete}
+          onClick={() => onLock(typed
+            ? { groups: rows, reasons: [], reasonTexts: rows.map((g) => texts[sigOf(g)] ?? '') }
+            : { groups: rows, reasons: reasonsOn ? rows.map((g) => reasons[sigOf(g)]) : [] })}
+        >
+          Lock in
+        </Button>
+      </StartBar>
     </>
   );
 }

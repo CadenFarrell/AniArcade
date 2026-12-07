@@ -14,7 +14,7 @@
 // after one look, so a run is not every turn's whole clock. Locally a random
 // guesser is credited, so every scoring branch is reached.
 import { makeStrategy } from './base.js';
-import { find, findAll, click, fill, wait } from '../core/generic.js';
+import { find, findAll, click, fill, wait, openFold } from '../core/generic.js';
 import { FIXTURE_PROFILES } from '../core/scenarios.js';
 
 const NAMES = [...new Set((Array.isArray(FIXTURE_PROFILES) ? FIXTURE_PROFILES : Object.values(FIXTURE_PROFILES))
@@ -44,7 +44,9 @@ export default makeStrategy({
     if (laps && Number(laps.value) > 1) return { fill: laps.id, name: laps.name, text: '1', why: 'once round the table' };
     const choices = find(snap, /^characters to choose from$/i, { role: 'spinbutton' }) ?? find(snap, /^characters to choose from$/i);
     if (choices && Number(choices.value) > 2) return { fill: choices.id, name: choices.name, text: '2', why: 'fewer to choose from' };
-    return null;
+    // The offer's size is under More settings: open it (only while shut, or a
+    // second press would hide it again) and look again next screen.
+    return choices ? null : openFold(snap);
   },
   onBlocked: () => ({ expected: true }),
 

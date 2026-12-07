@@ -1,7 +1,7 @@
 import ResultsLayout, { Awards, Splash, Standings } from '../../../shared/components/Results';
 import { StartBar } from '../../../shared/components/SetupLayout';
 import PlayerFace from '../../../shared/components/PlayerFace';
-import { Button, Card, CardRow, Mark } from '../../../shared/ui';
+import { Button, Card, CardRow, Mark, useShowMore } from '../../../shared/ui';
 import { computeRankedPlayers } from '../../../shared/utils/ranking';
 import { splitPodium } from '../../../shared/utils/podium';
 import { useRecordResult } from '../../../shared/hooks/useRecordResult';
@@ -62,6 +62,7 @@ export default function AniFakeFinal({
 // logged (an old room mid-deploy) simply leave the character out.
 function MatchRecap({ log, players }) {
   const lines = (log ?? []).filter(Boolean);
+  const { isHidden, toggle } = useShowMore(lines.length, 3, { noun: 'rounds' });
   if (!lines.length) return null;
   const nameOf = (id) => players.find((p) => p.id === id)?.name ?? 'Someone';
   return (
@@ -75,7 +76,7 @@ function MatchRecap({ log, players }) {
           // "Round 1 · the character was J…" cut off the one fact the line is
           // for (browser playtest, 2026-11-04). Only the player's name, which
           // is short and also on the face beside it, may truncate.
-          <CardRow key={i}>
+          <CardRow key={i} hidden={isHidden(i)}>
             <PlayerFace player={fake} />
             <span className="min-w-0 flex-1">
               <span className="block break-words text-sm text-fg-helper">
@@ -93,6 +94,7 @@ function MatchRecap({ log, players }) {
           </CardRow>
         );
       })}
+      {toggle}
     </Card>
   );
 }

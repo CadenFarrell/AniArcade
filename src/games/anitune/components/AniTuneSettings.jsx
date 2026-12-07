@@ -190,53 +190,57 @@ export default function AniTuneSettings({ players, values, onChange, disabled = 
           </Field>
         )}
 
-        {/* Every mode, timed or not: the ladder follows the music. */}
-        <Checkbox
-          label="Hints"
-          checked={Boolean(values.hints)}
-          disabled={disabled}
-          onChange={(e) => onChange('hints', e.target.checked)}
-          className="mb-2"
-        />
-        <SettingHelp
-          indent
-          className="mb-5"
-          more="Never the song's title. In a timed game, answering before a hint already pays more, through the speed bonus."
-        >
-          While nobody has it: the theme&apos;s number and year a third of the way in, then whose lists it is on.
-        </SettingHelp>
+        {/* The hint ladder, how one device plays it and the clip — the
+            length, the clock and lives stay up front (Caden, 2026-12-01: each
+            card shows the options people change, so setup is not seconds of
+            scrolling). */}
+        <MoreSettings about="the round">
+          {/* Every mode, timed or not: the ladder follows the music. */}
+          <Checkbox
+            label="Hints"
+            checked={Boolean(values.hints)}
+            disabled={disabled}
+            onChange={(e) => onChange('hints', e.target.checked)}
+            className="mb-2"
+          />
+          <SettingHelp
+            indent
+            className="mb-5"
+            more="Never the song's title. In a timed game, answering before a hint already pays more, through the speed bonus."
+          >
+            While nobody has it: the theme&apos;s number and year a third of the way in, then whose lists it is on.
+          </SettingHelp>
 
-        {local && (players?.length ?? 0) > 1 && (values.mode === RACE ? (
-          <>
-            <Field label="On one device" htmlFor="anitune-local-race" className="mb-2">
-              <Select
-                id="anitune-local-race"
-                value={values.localRace}
-                disabled={disabled}
-                onChange={(e) => onChange('localRace', e.target.value)}
-              >
-                {LOCAL_RACE_STYLES.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
-              </Select>
-            </Field>
-            <SettingHelp className="mb-5">{LOCAL_RACE_STYLES.find((o) => o.id === values.localRace)?.blurb}</SettingHelp>
-          </>
-        ) : (
-          <>
-            <Field label="On one device" htmlFor="anitune-local-entry" className="mb-2">
-              <Select
-                id="anitune-local-entry"
-                value={values.localEntry}
-                disabled={disabled}
-                onChange={(e) => onChange('localEntry', e.target.value)}
-              >
-                {LOCAL_ENTRY_STYLES.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
-              </Select>
-            </Field>
-            <SettingHelp className="mb-5">{LOCAL_ENTRY_STYLES.find((o) => o.id === values.localEntry)?.blurb}</SettingHelp>
-          </>
-        ))}
+          {local && (players?.length ?? 0) > 1 && (values.mode === RACE ? (
+            <>
+              <Field label="On one device" htmlFor="anitune-local-race" className="mb-2">
+                <Select
+                  id="anitune-local-race"
+                  value={values.localRace}
+                  disabled={disabled}
+                  onChange={(e) => onChange('localRace', e.target.value)}
+                >
+                  {LOCAL_RACE_STYLES.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+                </Select>
+              </Field>
+              <SettingHelp className="mb-5">{LOCAL_RACE_STYLES.find((o) => o.id === values.localRace)?.blurb}</SettingHelp>
+            </>
+          ) : (
+            <>
+              <Field label="On one device" htmlFor="anitune-local-entry" className="mb-2">
+                <Select
+                  id="anitune-local-entry"
+                  value={values.localEntry}
+                  disabled={disabled}
+                  onChange={(e) => onChange('localEntry', e.target.value)}
+                >
+                  {LOCAL_ENTRY_STYLES.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+                </Select>
+              </Field>
+              <SettingHelp className="mb-5">{LOCAL_ENTRY_STYLES.find((o) => o.id === values.localEntry)?.blurb}</SettingHelp>
+            </>
+          ))}
 
-        <MoreSettings about="the clip">
           <div className="flex flex-col gap-4 sm:flex-row">
             <Field label="Clip starts" htmlFor="anitune-sample-point" className="flex-1">
               <Select

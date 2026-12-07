@@ -1,3 +1,4 @@
+import MoreSettings from '../../../shared/components/MoreSettings';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
 import ShowPicker from '../../../shared/components/ShowPicker';
@@ -54,6 +55,7 @@ export default function AniPeekSettings({ values, onChange, onReset, players = [
       />
       <SettingHelp
         indent
+        className="mb-4"
         more="Each one tells you something about the character's show — its studio, the year it first aired, its format and what it was adapted from. A fact nobody's list or the fact pack has is shown, switched off, so you know what you are missing."
       >
         {values.hints
@@ -61,21 +63,28 @@ export default function AniPeekSettings({ values, onChange, onReset, players = [
           : 'Pictures only — the bid buys tiles and nothing else.'}
       </SettingHelp>
 
-      <ShowPicker
-        players={players}
-        showsOff={values.showsOff}
-        onChange={(v) => onChange('showsOff', v)}
-        shared={{
-          label: 'Shared characters only',
-          checked: values.sharedOnly,
-          onChange: (v) => onChange('sharedOnly', v),
-          help: 'Only deal characters on every player’s list.',
-          more: 'Off, a character only one of you has seen can come up, and they have the edge on it. The deal leans toward characters more of you know either way.',
-        }}
-        onlyShows={values.sharedOnly && players.length > 1
-          ? showsWithCharacters(players, portraitPool(players, { sharedOnly: true }).map((c) => c.entry.id))
-          : null}
-      />
+      {/* Which shows fold away (Caden, 2026-12-01: each card shows the two or
+          three options people change, so a setup screen is not seconds of
+          scrolling). The setup screen's own banner says when the shared
+          switch leaves too few. */}
+      <MoreSettings>
+        <ShowPicker
+          players={players}
+          showsOff={values.showsOff}
+          onChange={(v) => onChange('showsOff', v)}
+          shared={{
+            label: 'Shared characters only',
+            checked: values.sharedOnly,
+            onChange: (v) => onChange('sharedOnly', v),
+            help: 'Only deal characters on every player’s list.',
+            more: 'Off, a character only one of you has seen can come up, and they have the edge on it. The deal leans toward characters more of you know either way.',
+          }}
+          onlyShows={values.sharedOnly && players.length > 1
+            ? showsWithCharacters(players, portraitPool(players, { sharedOnly: true }).map((c) => c.entry.id))
+            : null}
+          className=""
+        />
+      </MoreSettings>
 
       {host && (
         <p className="mt-4 text-sm text-fg-subtle">You&apos;re the host — your settings apply to everyone.</p>

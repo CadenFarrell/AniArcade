@@ -58,7 +58,11 @@ export function NextGamePicker({ room }) {
         Pick another game and everyone here moves with you. No new code to share.
       </p>
       {error && <Banner tone="danger" className="mb-4">{error}</Banner>}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {/* Three across on a phone, in short buttons: two across at min-h-16 was
+          seven rows of the whole arcade under the recap, the longest part of a
+          final screen. Dense rather than folded behind "Show all": every game
+          stays one tap away, and the bots press whichever the chain names. */}
+      <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3">
         {choices.map((game) => {
           const title = splitTitle(game.title);
           return (
@@ -70,12 +74,12 @@ export function NextGamePicker({ room }) {
               // Named in words, for the playtest bots and a screen reader alike;
               // the split title is drawn for eyes only, as on the hub's tiles.
               aria-label={`Play ${game.title} next`}
-              className={`btn-pop focus-pop flex min-h-16 flex-col justify-center border-ink px-3 py-2 text-left
+              className={`btn-pop focus-pop flex min-h-12 flex-col justify-center border-ink px-2 py-1.5 text-left sm:min-h-16 sm:px-3 sm:py-2
                 uppercase leading-none text-paper disabled:opacity-60 ${accentBg(game.accent)}`}
             >
               <span aria-hidden="true">
-                {title.prefix && <span className="block text-[11px] tracking-[0.3em]">{title.prefix}</span>}
-                <span className="block text-xl tracking-wide">
+                {title.prefix && <span className="block text-[10px] tracking-[0.3em] sm:text-[11px]">{title.prefix}</span>}
+                <span className="block text-lg tracking-wide sm:text-xl">
                   {busy === game.id ? 'Opening…' : title.word}
                 </span>
               </span>

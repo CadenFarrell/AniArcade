@@ -13,7 +13,7 @@
 // The bot cannot see the picture, so it answers at random: misses pay the
 // rest of the table, which exercises both scoring paths every game.
 import { makeStrategy } from './base.js';
-import { find, findAll, click, fill } from '../core/generic.js';
+import { find, findAll, click, fill, openFold } from '../core/generic.js';
 
 // rules.js's MAX_BID (5×7 tiles, minus one). Copied, not imported: the browser
 // layer loads strategies in plain Node, where rules.js's extensionless imports
@@ -33,7 +33,8 @@ export default makeStrategy({
   fixBlocked(snap) {
     const shared = find(snap, /shared characters only/i, { role: 'checkbox' });
     if (shared?.checked) return click(shared, 'turn off shared-only');
-    return null;
+    // Folded under More settings: open it, and look again next screen.
+    return shared ? null : openFold(snap);
   },
   onBlocked: () => ({ expected: true }),
 

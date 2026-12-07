@@ -1,3 +1,4 @@
+import MoreSettings from '../../../shared/components/MoreSettings';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
 import ShowPicker, { SharedSwitch } from '../../../shared/components/ShowPicker';
 import { showsWithCharacters } from '../../../shared/utils/showFilter';
@@ -57,18 +58,8 @@ export default function AniRankSettings({
   return (
     <Card title="Settings" action={<DetailToggle />} padding="lg" className="mb-6">
       {/* A tier list ignores the show pick (it takes every eligible card), so
-          there the switch stands alone; a round draws them as one Shows block. */}
-      {tiering ? (
-        <SharedSwitch shared={shared} className="mb-1" />
-      ) : (
-        <ShowPicker
-          players={players}
-          showsOff={values.showsOff}
-          onChange={(v) => onChange('showsOff', v)}
-          shared={shared}
-          onlyShows={sharedOnly && axis && players.length > 1 ? sharedDeckShows(players, axis) : null}
-        />
-      )}
+          there the switch stands alone, and is the whole card. */}
+      {tiering && <SharedSwitch shared={shared} className="mb-1" />}
 
       {!tiering && (
         <MatchLengthSetting id="anirank-rounds" value={rounds} defaultRounds={DEFAULT_MATCH_ROUNDS} onChange={onChange} />
@@ -103,9 +94,24 @@ export default function AniRankSettings({
             onChange={(e) => onChange('scoring', e.target.checked)}
             className="mb-2"
           />
-          <SettingHelp indent more={SETTING_HELP.scoring.more}>
+          <SettingHelp indent className="mb-4" more={SETTING_HELP.scoring.more}>
             {SETTING_HELP.scoring.short}
           </SettingHelp>
+
+          {/* A round draws the pick and the shared switch as one Shows block,
+              folded (Caden, 2026-12-01: each card shows the options people
+              change — the length, blind and scoring). The setup screen's own
+              banner says when the shared deck runs short. */}
+          <MoreSettings>
+            <ShowPicker
+              players={players}
+              showsOff={values.showsOff}
+              onChange={(v) => onChange('showsOff', v)}
+              shared={shared}
+              onlyShows={sharedOnly && axis && players.length > 1 ? sharedDeckShows(players, axis) : null}
+              className=""
+            />
+          </MoreSettings>
         </>
       )}
 

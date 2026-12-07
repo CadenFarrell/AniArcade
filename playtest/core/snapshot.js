@@ -133,6 +133,9 @@ export function snapshotDom(opts = {}) {
     }
     if (el.getAttribute('aria-pressed') != null) c.pressed = el.getAttribute('aria-pressed') === 'true';
     if (el.getAttribute('aria-selected') != null) c.selected = el.getAttribute('aria-selected') === 'true';
+    // A fold's toggle (More settings): a strategy opens one only while it is shut,
+    // since pressing it again would hide what it came for.
+    if (el.getAttribute('aria-expanded') != null) c.expanded = el.getAttribute('aria-expanded') === 'true';
     controls.push(c);
   }
 

@@ -9,7 +9,7 @@
 // in. Tier formats (tiers, ranked) sort the WHOLE list into rows and have no
 // answer key, so they end on the compare screen rather than a scoreboard.
 import { makeStrategy } from './base.js';
-import { find, findAll, click, has, DENY } from '../core/generic.js';
+import { find, findAll, click, has, DENY, openFold } from '../core/generic.js';
 
 const SLOT = /slot \d+/i;
 const BOARD_CHROME = /slot|lock in|quit|hub|fill every|^←/i;
@@ -121,7 +121,9 @@ export default makeStrategy({
   // refuses; a player widens the pool, and failing that the refusal stands.
   fixBlocked(snap) {
     const shared = find(snap, /shared shows only/i, { role: 'checkbox' });
-    return shared?.checked ? click(shared, 'turn off shared-only') : null;
+    if (shared?.checked) return click(shared, 'turn off shared-only');
+    // A round's Shows block is folded under More settings: open it first.
+    return shared ? null : openFold(snap);
   },
   onBlocked: () => ({ expected: true }),
   // Online, the tier formats compare lists already built in LOCAL play, which

@@ -3,7 +3,7 @@ import { StartBar } from '../../../shared/components/SetupLayout';
 import { useRecordResult } from '../../../shared/hooks/useRecordResult';
 import { fromRanked } from '../../../shared/utils/history';
 import { splitPodium } from '../../../shared/utils/podium';
-import { Avatar, Button, Card } from '../../../shared/ui';
+import { Avatar, Button, Card, useShowMore } from '../../../shared/ui';
 import { roleOf } from '../roles';
 import { draftAwards, standings, winnersOf } from '../rules';
 import descriptor from '../index';
@@ -65,13 +65,18 @@ export default function AniDraftResults({ game, players, departedIds = [], onPla
 
 // Every round: each role, the pick that won it and by whom, and under it what
 // every other team put up for it, since the losing picks are half the argument.
+//
+// Each round is a card of five roles, so only the first shows until "Show
+// all": three of them stacked under the standings and awards were the longest
+// scroll on any results screen.
 function Recap({ game, players }) {
   const nameOf = (id) => players.find((p) => p.id === id)?.name ?? 'Someone';
+  const { isHidden, toggle } = useShowMore(game.log.length, 1, { noun: 'rounds' });
   if (!game.log.length) return null;
   return (
     <>
-      {game.log.map((entry) => (
-        <Card key={entry.round} title={`Round ${entry.round + 1}`} padding="sm" className="mb-6">
+      {game.log.map((entry, n) => (
+        <Card key={entry.round} title={`Round ${entry.round + 1}`} padding="sm" className="mb-6" hidden={isHidden(n)}>
           <ol>
             {entry.roles.map((roleId, i) => {
               const won = winnersOf(entry.tally[i], game.order);
@@ -108,6 +113,7 @@ function Recap({ game, players }) {
           </ol>
         </Card>
       ))}
+      {toggle && <div className="-mt-3 mb-6">{toggle}</div>}
     </>
   );
 }

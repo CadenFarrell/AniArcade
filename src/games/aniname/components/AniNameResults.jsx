@@ -1,7 +1,7 @@
 import ResultsLayout, { Awards, Splash, Standings } from '../../../shared/components/Results';
 import PlayerFace from '../../../shared/components/PlayerFace';
 import { StartBar } from '../../../shared/components/SetupLayout';
-import { Button, Card, CardRow, Mark } from '../../../shared/ui';
+import { Button, Card, CardRow, Mark, useShowMore } from '../../../shared/ui';
 import { categoryText } from '../answers';
 import { splitPodium } from '../../../shared/utils/podium';
 import { useRecordResult } from '../../../shared/hooks/useRecordResult';
@@ -55,15 +55,16 @@ export default function AniNameResults({
 // how far they got. The bids are the game's story, and totals alone forget it.
 function Recap({ log, deal, players }) {
   const lines = (log ?? []).filter(Boolean);
+  const { isHidden, toggle } = useShowMore(lines.length, 3, { noun: 'rounds' });
   if (!lines.length) return null;
   const nameOf = (id) => players.find((p) => p.id === id)?.name ?? 'Someone';
   return (
     <Card title="The rounds" padding="sm" className="mb-6">
-      {lines.map((l) => {
+      {lines.map((l, n) => {
         const cat = deal?.cats?.[l.round];
         const bidder = players.find((p) => p.id === l.by) ?? (l.by ? { id: l.by, name: nameOf(l.by) } : null);
         return (
-          <CardRow key={l.round}>
+          <CardRow key={l.round} hidden={isHidden(n)}>
             {bidder && <PlayerFace player={bidder} />}
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm text-fg-helper">{cat ? categoryText(cat) : `Round ${l.round + 1}`}</span>
@@ -76,6 +77,7 @@ function Recap({ log, deal, players }) {
           </CardRow>
         );
       })}
+      {toggle}
     </Card>
   );
 }

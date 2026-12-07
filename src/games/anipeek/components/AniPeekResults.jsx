@@ -1,6 +1,6 @@
 import ResultsLayout, { Awards, Splash, Standings } from '../../../shared/components/Results';
 import { StartBar } from '../../../shared/components/SetupLayout';
-import { Avatar, Button, Card, CardRow, Mark } from '../../../shared/ui';
+import { Avatar, Button, Card, CardRow, Mark, useShowMore } from '../../../shared/ui';
 import { splitPodium } from '../../../shared/utils/podium';
 import { useRecordResult } from '../../../shared/hooks/useRecordResult';
 import { fromRanked } from '../../../shared/utils/history';
@@ -54,6 +54,7 @@ export default function AniPeekResults({
 // screen of totals made them vanish the moment the last one was named.
 function Recap({ log, deal, players }) {
   const lines = (log ?? []).filter(Boolean);
+  const { isHidden, toggle } = useShowMore(lines.length, 3, { noun: 'portraits' });
   if (!lines.length || !deal?.cards?.length) return null;
   const nameOf = (id) => players.find((p) => p.id === id)?.name ?? 'Someone';
   return (
@@ -66,7 +67,7 @@ function Recap({ log, deal, players }) {
         else how = `${nameOf(l.by)} bid ${l.bid} · used ${l.tiles} tile${l.tiles === 1 ? '' : 's'}${l.hints ? `, ${l.hints} hint${l.hints === 1 ? '' : 's'}` : ''}`;
         return (
           // The log only grows, and a round's place in it is its identity.
-          <CardRow key={i}>
+          <CardRow key={i} hidden={isHidden(i)}>
             <Avatar src={card?.imageUrl} alt="" size="md" />
             <span className="min-w-0 flex-1">
               <span className="block truncate font-display text-lg font-extrabold text-fg-strong">{card?.name ?? 'Unknown'}</span>
@@ -77,6 +78,7 @@ function Recap({ log, deal, players }) {
           </CardRow>
         );
       })}
+      {toggle}
     </Card>
   );
 }

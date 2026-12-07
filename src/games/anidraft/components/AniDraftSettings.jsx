@@ -59,19 +59,18 @@ export default function AniDraftSettings({ values, onChange, onReset, players = 
               {CLOCK_OPTIONS.map((o) => <option key={o.value} value={String(o.value)}>{o.label}</option>)}
             </Select>
           </Field>
-          <SettingHelp className="mb-2" more="When it runs out, the first card left on the board goes into the picker’s first empty role.">
+          <SettingHelp className="mb-4" more="When it runs out, the first card left on the board goes into the picker’s first empty role.">
             How long each pick may take.
           </SettingHelp>
         </>
       )}
 
-      <ShowPicker players={players} showsOff={values.showsOff} onChange={(v) => onChange('showsOff', v)} />
-
-      {host && (
-        <p className="mt-4 text-sm text-fg-subtle">You&apos;re the host — your settings apply to everyone.</p>
-      )}
-
+      {/* The length, the roles and the clock stay up front (Caden,
+          2026-12-01: each card shows the options people change); which shows
+          and who can turn up fold. */}
       <MoreSettings>
+        <ShowPicker players={players} showsOff={values.showsOff} onChange={(v) => onChange('showsOff', v)} />
+
         <Field label="Characters" htmlFor="anidraft-pool" className="mb-2">
           <Select id="anidraft-pool" value={values.pool} onChange={(e) => onChange('pool', e.target.value)}>
             {POOL_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -81,6 +80,10 @@ export default function AniDraftSettings({ values, onChange, onReset, players = 
           Who can turn up on the board.
         </SettingHelp>
       </MoreSettings>
+
+      {host && (
+        <p className="mt-4 text-sm text-fg-subtle">You&apos;re the host — your settings apply to everyone.</p>
+      )}
 
       <SettingsFooter values={shown} defaults={DEFAULT_PREFS} onReset={onReset} />
     </Card>

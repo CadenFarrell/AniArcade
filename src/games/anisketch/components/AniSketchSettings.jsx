@@ -41,29 +41,31 @@ export default function AniSketchSettings({ values, playerCount, onChange, onRes
           })}
         </div>
       </div>
-      <SettingHelp className="mb-5" more={`A right guess scores up to ${GUESS_MAX}, less the longer the clock has run (never under ${GUESS_MIN}), and the drawer scores ${DRAWER_PER_GUESSER} for everyone who names it.`}>
+      <SettingHelp className="mb-4" more={`A right guess scores up to ${GUESS_MAX}, less the longer the clock has run (never under ${GUESS_MIN}), and the drawer scores ${DRAWER_PER_GUESSER} for everyone who names it.`}>
         How long each drawing has.
       </SettingHelp>
 
-      <Field label="Characters to choose from" htmlFor="anisketch-choices" className="mb-2">
-        <NumberInput
-          id="anisketch-choices"
-          ariaLabel="Characters to choose from"
-          min={CHOICES_RANGE.min}
-          max={CHOICES_RANGE.max}
-          value={values.choices}
-          onChange={(v) => onChange('choices', v)}
-        />
-      </Field>
-      <SettingHelp className="mb-5" more="All of them off the drawer’s own list, so they know who they are drawing. A character drawn once does not come round again this game.">
-        The drawer picks one to draw.
-      </SettingHelp>
-
-      <ShowPicker players={players} showsOff={values.showsOff} onChange={(v) => onChange('showsOff', v)} />
-
-      {host && <p className="mt-4 text-sm text-fg-subtle">You&apos;re the host — your settings apply to everyone.</p>}
-
+      {/* How long the game runs and how long a drawing has stay up front
+          (Caden, 2026-12-01: each card shows the options people change, so a
+          setup screen is not seconds of scrolling); the offer and which shows
+          fold. */}
       <MoreSettings>
+        <Field label="Characters to choose from" htmlFor="anisketch-choices" className="mb-2">
+          <NumberInput
+            id="anisketch-choices"
+            ariaLabel="Characters to choose from"
+            min={CHOICES_RANGE.min}
+            max={CHOICES_RANGE.max}
+            value={values.choices}
+            onChange={(v) => onChange('choices', v)}
+          />
+        </Field>
+        <SettingHelp className="mb-5" more="All of them off the drawer’s own list, so they know who they are drawing. A character drawn once does not come round again this game.">
+          The drawer picks one to draw.
+        </SettingHelp>
+
+        <ShowPicker players={players} showsOff={values.showsOff} onChange={(v) => onChange('showsOff', v)} />
+
         <Checkbox
           label="Characters others know first"
           checked={values.sharedFirst}
@@ -74,6 +76,8 @@ export default function AniSketchSettings({ values, playerCount, onChange, onRes
           Offer characters someone else at the table also has on their list.
         </SettingHelp>
       </MoreSettings>
+
+      {host && <p className="mt-4 text-sm text-fg-subtle">You&apos;re the host — your settings apply to everyone.</p>}
 
       <SettingsFooter values={values} defaults={DEFAULT_PREFS} onReset={onReset} />
     </Card>

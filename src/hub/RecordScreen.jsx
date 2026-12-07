@@ -6,7 +6,7 @@ import { seedFromHistory } from '../shared/utils/achievements';
 import { recordDetail } from '../shared/utils/history';
 import { portraitFor } from '../shared/utils/portrait';
 import { splitTitle } from '../shared/utils/splitTitle';
-import { Button, Card, Screen } from '../shared/ui';
+import { Button, Card, Screen, useShowMore } from '../shared/ui';
 import { accentBg } from '../shared/ui/accents';
 import { RecordCollection, RecordMilestones } from './RecordAchievements';
 import RecordLine from './RecordLine';
@@ -46,6 +46,9 @@ export default function RecordScreen({ profile, games, onBack, backLabel }) {
   const [tab, setTab] = useState('overview');
   const base = useId();
   const record = recordDetail(history[profile.id] ?? [], games.map((g) => g.id));
+  // Head to head lists everyone this profile has played; the five most
+  // played-with show until "Show all".
+  const rivals = useShowMore(record.rivals.length, 5, { noun: 'friends' });
   const gameOf = (id) => games.find((g) => g.id === id);
   // The header's totals are LIFETIME, from the achievements' counters: history
   // keeps a profile's newest 200 games, so its own count stops at 200.
@@ -144,8 +147,8 @@ export default function RecordScreen({ profile, games, onBack, backLabel }) {
           {record.rivals.length > 0 && (
             <Card title="Head to head">
               <ul>
-                {record.rivals.map((r) => (
-                  <li key={r.key} className="flex items-center gap-3 border-b border-line py-2 last:border-0">
+                {record.rivals.map((r, n) => (
+                  <li key={r.key} hidden={rivals.isHidden(n)} className="flex items-center gap-3 border-b border-line py-2 last:border-0">
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-display font-bold uppercase tracking-wide text-fg-strong">
                         {r.name}
@@ -168,6 +171,7 @@ export default function RecordScreen({ profile, games, onBack, backLabel }) {
                   </li>
                 ))}
               </ul>
+              {rivals.toggle}
             </Card>
           )}
         </>

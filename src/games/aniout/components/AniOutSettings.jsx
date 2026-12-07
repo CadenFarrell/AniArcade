@@ -120,20 +120,6 @@ export default function AniOutSettings({
           <SettingHelp className="mb-5" more="No two rounds in a row are about the same kind of connection, and no character is the odd one out twice in a game.">
             One set of characters a round.
           </SettingHelp>
-
-          <Field label="Characters per round" htmlFor="aniout-cards" className="mb-2">
-            <NumberInput
-              id="aniout-cards"
-              ariaLabel="Characters per round"
-              min={CARDS_RANGE.min}
-              max={CARDS_RANGE.max}
-              value={values.cards}
-              onChange={(v) => onChange('cards', v)}
-            />
-          </Field>
-          <SettingHelp className="mb-5" more="More characters make a lucky guess less likely, but every extra one is another chance for a second odd one out, so big rounds are harder to find in a small list.">
-            All but one of them share the connection.
-          </SettingHelp>
         </>
       )}
 
@@ -145,6 +131,7 @@ export default function AniOutSettings({
       />
       <SettingHelp
         indent
+        className={values.reasons ? '' : 'mb-4'}
         more={groups
           ? 'A reason only pays beside a right group. The two wrong reasons on offer are true of some characters on the board — never of a whole group.'
           : 'The reason only pays beside a right pick, so it rewards knowing why over a lucky tap. The three wrong reasons are true of some of the characters — never all of the five.'}
@@ -153,7 +140,7 @@ export default function AniOutSettings({
       </SettingHelp>
 
       {values.reasons && (
-        <div className="mb-5 mt-3 pl-8">
+        <div className="mb-4 mt-3 pl-8">
           <Choice label="How you give the reason" options={STYLES} value={values.reasonStyle} onPick={(v) => onChange('reasonStyle', v)} />
           <SettingHelp more="Picking from a list can be worked out by elimination. Typed, the app checks for the key word — the studio, the year, the show, the voice actor — and anyone else can accept a near miss at the reveal.">
             {values.reasonStyle === 'type' ? 'Type why, in your own words.' : 'Choose why from four sentences.'}
@@ -161,22 +148,40 @@ export default function AniOutSettings({
         </div>
       )}
 
-      <Field label="Your own boards" className="mb-2 mt-5">
-        <Choice label="Your own boards" options={SOURCES} value={values.customBoards} onPick={(v) => onChange('customBoards', v)} />
-      </Field>
-      <SettingHelp more="Build boards under “Your boards” below. Whoever made a board sits that round out, since they know the answer. Online, each player’s boards come from their own phone.">
-        {boardsLine(values.customBoards, boardCount, noun)}
-      </SettingHelp>
-
-      {values.customBoards !== 'only' && (
-        <ShowPicker players={players} showsOff={values.showsOff} onChange={(v) => onChange('showsOff', v)} />
-      )}
-
-      {host && (
-        <p className="mt-4 text-sm text-fg-subtle">You&apos;re the host — your settings apply to everyone.</p>
-      )}
-
+      {/* The game, its length and the reason stay up front (Caden, 2026-12-01:
+          each card shows the options people change, so a setup screen is not
+          seconds of scrolling). The grid size, your own boards, which shows and
+          the shared lean fold; ShortBanner names a folded fix in words. */}
       <MoreSettings>
+        {!groups && (
+          <>
+            <Field label="Characters per round" htmlFor="aniout-cards" className="mb-2">
+              <NumberInput
+                id="aniout-cards"
+                ariaLabel="Characters per round"
+                min={CARDS_RANGE.min}
+                max={CARDS_RANGE.max}
+                value={values.cards}
+                onChange={(v) => onChange('cards', v)}
+              />
+            </Field>
+            <SettingHelp className="mb-5" more="More characters make a lucky guess less likely, but every extra one is another chance for a second odd one out, so big rounds are harder to find in a small list.">
+              All but one of them share the connection.
+            </SettingHelp>
+          </>
+        )}
+
+        <Field label="Your own boards" className="mb-2">
+          <Choice label="Your own boards" options={SOURCES} value={values.customBoards} onPick={(v) => onChange('customBoards', v)} />
+        </Field>
+        <SettingHelp className="mb-5" more="Build boards under “Your boards” below. Whoever made a board sits that round out, since they know the answer. Online, each player’s boards come from their own phone.">
+          {boardsLine(values.customBoards, boardCount, noun)}
+        </SettingHelp>
+
+        {values.customBoards !== 'only' && (
+          <ShowPicker players={players} showsOff={values.showsOff} onChange={(v) => onChange('showsOff', v)} />
+        )}
+
         <Checkbox
           label="Shared characters first"
           checked={values.sharedOnly}
@@ -190,6 +195,10 @@ export default function AniOutSettings({
           Deal only characters on every player&apos;s list when there are enough.
         </SettingHelp>
       </MoreSettings>
+
+      {host && (
+        <p className="mt-4 text-sm text-fg-subtle">You&apos;re the host — your settings apply to everyone.</p>
+      )}
 
       <SettingsFooter values={values} defaults={DEFAULT_PREFS} onReset={onReset} />
     </Card>

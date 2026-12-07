@@ -5,7 +5,7 @@ import { hasLives, rankLives, roundAwards } from '../rules';
 import ResultsLayout, { Awards, Splash, Standings } from '../../../shared/components/Results';
 import { StartBar } from '../../../shared/components/SetupLayout';
 import { splitPodium } from '../../../shared/utils/podium';
-import { Avatar, Badge, Button, Card, CardRow, Icon } from '../../../shared/ui';
+import { Avatar, Badge, Button, Card, CardRow, Icon, useShowMore } from '../../../shared/ui';
 import descriptor from '../index';
 import { useRecordResult } from '../../../shared/hooks/useRecordResult';
 import { fromRanked } from '../../../shared/utils/history';
@@ -27,6 +27,9 @@ export default function AniTuneResults({
   departedIds = [], onPlayAgain, onBack,
 }) {
   const played = round.slice(0, playedCount ?? round.length);
+  // The setlist shows its first five until "Show all": a 20-song round listed
+  // in full was the tallest thing on the screen.
+  const setlist = useShowMore(played.length, 5, { noun: 'songs' });
   const lastManStanding = hasLives(mode);
 
   // Lives ranks by survival first and points only between players who went out
@@ -116,7 +119,7 @@ export default function AniTuneResults({
       {played.length > 0 && (
         <Card title={`The ${played.length} song${played.length === 1 ? '' : 's'}`} padding="sm" className="mb-6">
           {played.map((q, i) => (
-            <CardRow key={`${q.id}:${i}`} className="text-left">
+            <CardRow key={`${q.id}:${i}`} className="text-left" hidden={setlist.isHidden(i)}>
               <span className="w-6 flex-shrink-0 text-sm tabular-nums text-fg-subtle">{i + 1}</span>
               {q.coverImageUrl
                 ? <Avatar src={q.coverImageUrl} alt="" size="sm" className="flex-shrink-0" />
@@ -131,6 +134,7 @@ export default function AniTuneResults({
               </span>
             </CardRow>
           ))}
+          {setlist.toggle}
         </Card>
       )}
     </ResultsLayout>

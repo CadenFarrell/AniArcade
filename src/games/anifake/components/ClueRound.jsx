@@ -17,6 +17,7 @@ import {
 import RoundHeader from '../../../shared/components/RoundHeader';
 import PlayerRow from '../../../shared/components/PlayerRow';
 import LocalClock from '../../../shared/components/LocalClock';
+import { StartBar } from '../../../shared/components/SetupLayout';
 
 // The clue lap, both locally and online. One screen for both because the only
 // difference is who is allowed to type: locally the device passes and whoever
@@ -26,6 +27,12 @@ import LocalClock from '../../../shared/components/LocalClock';
 // Turn order is the game. Going later means more clues to work from — and a
 // blind fake who spoke first would have nothing at all to go on — so this is
 // deliberately NOT AniRank's everyone-commits-at-once cursor.
+//
+// The speaker's box and "Say it" (or talk mode's "Said it") are pinned to the
+// bottom in a StartBar. Under the header, the clock, the card and a clue log
+// that grows every turn, they had slid a screen or more below the fold by the
+// second lap: the one control the speaker needs was the one they had to scroll
+// to. The Screen carries `pb-36!` to clear the bar.
 export default function ClueRound({
   clues = [],
   players = [],
@@ -69,7 +76,7 @@ export default function ClueRound({
   return (
     <>
       <Backdrop />
-      <Screen width="md">
+      <Screen width="md" className={isMyTurn ? 'pb-36!' : ''}>
         {/* The tab is how far round the table the turn has got in talk mode —
             nothing is recorded there, so it is the only progress signal — and
             the clue round otherwise, hidden at one round, where "1 of 1" is
@@ -125,46 +132,38 @@ export default function ClueRound({
             <p className="mt-2 text-fg-helper">
               Everyone heard it — tap when you&apos;re done and the turn moves on.
             </p>
-            <Button
-              variant="success"
-              size="xl"
-              fullWidth
-              className="mt-6"
-              onClick={onPass}
-            >
-              Said it
-            </Button>
+            <StartBar width="md" status="Said it? The turn moves on." ready>
+              <Button variant="success" size="lg" onClick={onPass}>
+                Said it
+              </Button>
+            </StartBar>
           </Card>
         ) : isMyTurn ? (
-          <Card padding="lg" className="border-pop-teal">
-            <p className="mb-3 font-display text-lg font-extrabold text-fg-strong">
-              {local ? `${speaker?.name ?? ''}, your clue` : 'Your clue'}
-            </p>
-            <Input
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter') send(); }}
-              placeholder={wordLimit === 1 ? 'One word…' : `Up to ${wordLimit} words…`}
-              maxLength={24}
-              autoFocus
-              aria-label="Your clue"
-            />
-            {overLimit && (
-              <p className="mt-2 text-base text-pop-red">
+          <StartBar
+            width="md"
+            ready={canSend}
+            status={overLimit ? (
+              <span className="text-pop-red">
                 {wordLimit === 1 ? 'One word only.' : `${wordLimit} words at most.`} That&apos;s {words}.
-              </p>
+              </span>
+            ) : local ? `${speaker?.name ?? ''}, your clue` : 'Your clue'}
+            field={(
+              <Input
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') send(); }}
+                placeholder={wordLimit === 1 ? 'One word…' : `Up to ${wordLimit} words…`}
+                maxLength={24}
+                autoFocus
+                aria-label="Your clue"
+                className="py-2"
+              />
             )}
-            <Button
-              variant="primary"
-              size="lg"
-              fullWidth
-              className="mt-4"
-              onClick={send}
-              disabled={!canSend}
-            >
+          >
+            <Button variant="primary" size="lg" onClick={send} disabled={!canSend}>
               Say it
             </Button>
-          </Card>
+          </StartBar>
         ) : (
           <Card padding="lg" className="text-center">
             <p className="font-display text-lg font-extrabold text-fg-strong">
