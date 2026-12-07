@@ -25,18 +25,22 @@ import { useHelpDetail } from '../context/helpDetailContext';
  */
 export default function SettingHelp({ indent = false, more, className = '', children }) {
   const { detail } = useHelpDetail();
+  // A note can be Detail-only (no children): a picker whose options carry their
+  // own hints needs no line under them, only the argument. With Detail off it
+  // takes no space at all, margin included, so the controls close up.
+  if (!children && !(more && detail)) return null;
 
   return (
     // ml-10 lines the note up with a Checkbox's label, clearing the 7-unit box
     // plus its 3-unit gap. A note under a Field (which has no box) takes no
     // indent — hence the prop rather than baking it in.
     <div className={`${indent ? 'ml-10' : ''} ${className}`}>
-      <p className="text-sm text-fg-helper">{children}</p>
+      {children && <p className="text-sm text-fg-helper">{children}</p>}
       {/* Rendered in flow rather than as an overlay, the way every other
           disclosure in the app does it (see Combobox's note on why popovers were
           rejected): the card growing downward is the correct behaviour when the
           player has just asked for more to read. */}
-      {more && detail && <p className="mt-1.5 text-sm text-fg-subtle">{more}</p>}
+      {more && detail && <p className={`${children ? 'mt-1.5' : ''} text-sm text-fg-subtle`}>{more}</p>}
     </div>
   );
 }

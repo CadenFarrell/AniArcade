@@ -19,8 +19,10 @@ export const SETTING_HELP = {
            clauses rather than longer goes. Who opens moves round the table each time.`,
   },
 
+  // No `short` here or on categoryPool: each box already says what it does in
+  // its own hint (OptionRow), so a line under the pair only said it again
+  // (Caden, 2026-12-06). The Detail note is the whole of their help.
   categorySource: {
-    short: 'Whether the rest of the table picks your category or it is dealt at random.',
     // The thing people ask first, said plainly: the round itself is identical
     // either way. Only where the clause comes from differs.
     more: `The table picks: before the round, each of you looks away in turn while
@@ -45,7 +47,6 @@ export const SETTING_HELP = {
   },
 
   categoryPool: {
-    short: 'Whether this session is about characters or about shows.',
     more: `One pool for the whole table, not one per player. You cannot see your own
            category, so the prompt telling you what to name is the only clue you get about
            it — and when the table picks, it tells them what kind of category to pick.`,

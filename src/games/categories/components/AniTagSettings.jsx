@@ -41,42 +41,46 @@ export default function AniTagSettings({
   return (
     <>
       <Card title="The game" action={<DetailToggle />} padding="lg" className="mb-6">
-        {/* First, because the hint under each option is the fastest way to
-            explain a game somebody has not played — both say the round itself
-            is the same, which is the thing to learn. */}
-        <Field label="Who picks categories" className="mb-2">
-          <div className="flex flex-col gap-2">
-            {CATEGORY_SOURCES.map((s) => (
-              <OptionRow
-                key={s}
-                active={categorySource === s}
-                onClick={() => onChange('categorySource', s)}
-                title={SOURCE_LABELS[s].label}
-                hint={SOURCE_LABELS[s].blurb}
-              />
-            ))}
-          </div>
-        </Field>
-        <SettingHelp className="mb-5" more={SETTING_HELP.categorySource.more}>
-          {SETTING_HELP.categorySource.short}
-        </SettingHelp>
+        {/* First, because the hint inside each option is the fastest way to
+            explain a game somebody has not played. Both pairs sit side by side
+            with one-line hints, and the only note under either is the Detail
+            one (Caden, 2026-12-06: stacked, with a line under each pair
+            repeating its boxes, this card ran twice as tall as any other
+            game's). The wrapper carries the gap, since with Detail off the note
+            renders nothing. */}
+        <div className="mb-5">
+          <Field label="Who picks categories">
+            <div className="grid grid-cols-2 gap-2">
+              {CATEGORY_SOURCES.map((s) => (
+                <OptionRow
+                  key={s}
+                  active={categorySource === s}
+                  onClick={() => onChange('categorySource', s)}
+                  title={SOURCE_LABELS[s].label}
+                  hint={SOURCE_LABELS[s].blurb}
+                />
+              ))}
+            </div>
+          </Field>
+          <SettingHelp className="mt-2" more={SETTING_HELP.categorySource.more} />
+        </div>
 
-        <Field label="Categories about" className="mb-2">
-          <div className="grid grid-cols-2 gap-2">
-            {CATEGORY_POOLS.map((p) => (
-              <OptionRow
-                key={p}
-                active={categoryPool === p}
-                onClick={() => onChange('categoryPool', p)}
-                title={POOL_LABELS[p].label}
-                hint={`Name a ${POOL_LABELS[p].noun} at a time`}
-              />
-            ))}
-          </div>
-        </Field>
-        <SettingHelp className="mb-5" more={SETTING_HELP.categoryPool.more}>
-          {SETTING_HELP.categoryPool.short}
-        </SettingHelp>
+        <div className="mb-5">
+          <Field label="Categories about">
+            <div className="grid grid-cols-2 gap-2">
+              {CATEGORY_POOLS.map((p) => (
+                <OptionRow
+                  key={p}
+                  active={categoryPool === p}
+                  onClick={() => onChange('categoryPool', p)}
+                  title={POOL_LABELS[p].label}
+                  hint={`Name a ${POOL_LABELS[p].noun} at a time`}
+                />
+              ))}
+            </div>
+          </Field>
+          <SettingHelp className="mt-2" more={SETTING_HELP.categoryPool.more} />
+        </div>
 
         {/* Up front rather than folded: it decides how hard the game is, and a
             table that found "Never shuts up" impossible should be able to see

@@ -100,7 +100,8 @@ describe('the screens agree with the modules they read from', () => {
   it('writes help for every remembered option', () => {
     for (const key of Object.keys(DEFAULT_PREFS)) {
       expect(SETTING_HELP[key], key).toBeTruthy();
-      expect(SETTING_HELP[key].short, key).toBeTruthy();
+      // A picker whose boxes carry their own hints has only the Detail note.
+      expect(SETTING_HELP[key].short || SETTING_HELP[key].more, key).toBeTruthy();
     }
   });
 });

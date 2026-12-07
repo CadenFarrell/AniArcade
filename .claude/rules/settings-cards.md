@@ -67,7 +67,10 @@ above its picker and is left as it is.
 
 **A note has two tiers and `SettingHelp.jsx` is the only place either is styled:** the first
 sentence (what it does) as `children`, the argument for it as `more`. Hand-placed paragraphs
-had made cards three times taller in prose than controls, at three drifting weights.
+had made cards three times taller in prose than controls, at three drifting weights. A picker
+whose boxes carry their own hints (AniTag's two `OptionRow` pairs) takes a Detail-only note,
+`more` with no children, which renders nothing until Detail is on; a line repeating the boxes
+is what had made AniTag's card twice any other's height (Caden, 2026-12-06).
 
 **Each card shows the two or three options tables actually change; the rest fold under "More
 settings"** (`MoreSettings.jsx`, inside their own card; Caden, 2026-12-01, after setups took

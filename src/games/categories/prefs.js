@@ -69,17 +69,20 @@ export const DEFAULT_PREFS = {
 export { CATEGORY_SOURCES };
 
 // What each source is called on screen, and the one line that says how it
-// differs. Both blurbs say the same second half on purpose: once the round
-// starts the game is identical, and that is the thing a player coming from the
-// removed "pick your own" needs to read.
+// differs. Only how it differs: the two boxes sit side by side, half a phone
+// card wide (Caden, 2026-12-06, after AniTag's card ran twice as tall as any
+// other game's). Each blurb used to repeat "One judge answers, and you work out
+// your own" — true, and the thing a player coming from the removed "pick your
+// own" needs, but said twice at full width it cost the card a hundred pixels.
+// It now lives once, in SETTING_HELP.categorySource's Detail note.
 export const SOURCE_LABELS = {
   table: {
     label: 'The table picks',
-    blurb: 'Everyone else picks your category while you look away. One judge answers, and you work out your own.',
+    blurb: 'The others choose it while you look away.',
   },
   random: {
     label: 'Dealt at random',
-    blurb: 'You are handed a random category you cannot see. One judge answers, and you work out your own.',
+    blurb: 'The game deals it. Nobody chooses.',
   },
 };
 
