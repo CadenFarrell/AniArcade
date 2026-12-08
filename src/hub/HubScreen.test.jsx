@@ -66,9 +66,10 @@ afterEach(() => {
 
 // A tile's accessible name carries its blurb too, run together with the title
 // ("…questions.AniGuessGuess the…" — jsdom applies no CSS, so both blurb homes
-// are in the tree), so no word boundary can find it. A substring can.
-const tileFor = (game) =>
-  screen.getByRole('button', { name: (name) => name.includes(game.title) });
+// are in the tree), so no word boundary can find it. A substring can — less the
+// tile's corner pin, named "Pin AniGuess" (pinnedGames.js).
+const isTile = (game) => (name) => name.includes(game.title) && !name.startsWith('Pin ');
+const tileFor = (game) => screen.getByRole('button', { name: isTile(game) });
 // Leaving a game runs the panel wipe (useWipe.js), which swaps the screen a
 // beat after the press rather than in the same render — hence find, not get.
 //
@@ -76,7 +77,7 @@ const tileFor = (game) =>
 // screen under it either), so a test that presses again must wait for it to end.
 const afterWipe = () => waitFor(() => expect(document.querySelector('[data-wipe]')).toBeNull());
 const findTile = async (game) => {
-  const tile = await screen.findByRole('button', { name: (name) => name.includes(game.title) });
+  const tile = await screen.findByRole('button', { name: isTile(game) });
   await afterWipe();
   return tile;
 };
@@ -90,7 +91,7 @@ describe('title screen', () => {
   it('greets a fresh tab and opens the hub on Press start', async () => {
     const user = userEvent.setup();
     renderArcade(<HubScreen />, { showTitle: true });
-    expect(screen.queryByRole('button', { name: (n) => n.includes(games[0].title) })).toBeNull();
+    expect(screen.queryByRole('button', { name: isTile(games[0]) })).toBeNull();
 
     await user.click(screen.getByRole('button', { name: /press start/i }));
     expect(await findTile(games[0])).toBeTruthy();
@@ -240,7 +241,7 @@ describe('hub', () => {
     const user = userEvent.setup();
     renderArcade(<HubScreen />, { showTitle: true });
     const boardHeight = () =>
-      tileFor(games[0]).parentElement.style.getPropertyValue('--caption-h');
+      tileFor(games[0]).closest('[data-tile]').parentElement.style.getPropertyValue('--caption-h');
 
     await user.click(screen.getByRole('button', { name: /press start/i }));
     await findTile(games[0]);
@@ -250,6 +251,35 @@ describe('hub', () => {
     await user.click(await screen.findByRole('button', { name: '← Hub' }));
     await findTile(games[0]);
     expect(boardHeight()).toMatch(/^[1-9]\d*px$/);
+  });
+
+  // Pinning (pinnedGames.js): pinned games lead the board in MENU order, the
+  // choice outlives a reload, and the pin keeps the focus as its tile moves.
+  it('pins a game to the front, remembers it, and keeps the focus on the pin', async () => {
+    const user = userEvent.setup();
+    const [late, later] = [games[games.length - 1], games[games.length - 2]];
+    const order = () => [...document.querySelectorAll('[data-tile]')].map((t) => t.dataset.tile);
+    const pin = (game) => screen.getByRole('button', { name: `Pin ${game.title}` });
+    const view = renderArcade(<HubScreen />);
+
+    expect(pin(late).getAttribute('aria-pressed')).toBe('false');
+    await user.click(pin(late));
+    await user.click(pin(later));
+    expect(order().slice(0, 2)).toEqual([later.id, late.id]);
+    expect(pin(late).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('status').textContent).toBe(`${later.title} pinned to the front`);
+
+    // Unpinning moves the tile itself back down; the pin must keep the focus.
+    await user.click(pin(later));
+    expect(order()[0]).toBe(late.id);
+    expect(order()[order().length - 1]).toBe(later.id);
+    expect(document.activeElement).toBe(pin(later));
+    expect(screen.getByRole('status').textContent).toBe(`${later.title} unpinned`);
+
+    view.unmount();
+    renderArcade(<HubScreen />);
+    expect(order()[0]).toBe(late.id);
+    expect(pin(late).getAttribute('aria-pressed')).toBe('true');
   });
 });
 

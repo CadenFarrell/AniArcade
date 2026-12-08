@@ -130,6 +130,29 @@ repeats the tile's game-ink block and split title at banner size (the accent cla
 `shared/ui/accents.js` and the split is `shared/utils/splitTitle.js`, shared by both so they
 cannot drift). Change one, check the other.
 
+## Pinned games
+
+**A player can pin games to the front of the board, and that is the only reordering there is**
+(2026-12-08, settled with Caden). Free drag-to-rearrange was turned down: the menu's order is
+curated (the games that matter most first, which is what a newcomer handed the phone should
+meet), a drag fights a phone's scroll and needs a keyboard path of its own, and every new game
+would need a slot in everyone's saved order. `pinnedGames.js` keeps one list of ids per
+DEVICE (`aniarcade_pinned_games`, not in `PRESERVED_KEYS`), because the board is shared at a
+game night; `pinnedFirst` puts pinned games first in MENU order, then the rest, so a new game
+arrives unpinned in its place and the roster `boardLayout.js` counts never changes.
+
+**The pin is a button beside the tile, never inside it** (a button in a button is invalid and
+reads as one control): each tile is a `data-tile` wrapper holding the tile and, top-right of
+the panel, a 32px chip shown at rest (a phone has no hover). Pinned is the chip's FILL, ink
+with a paper glyph against paper with an ink rule, plus `aria-pressed`. Its name is "Pin
+<title>", which contains the title, so `HubScreen.test.jsx`'s `isTile` and the bots'
+tile-finder skip names starting "Pin ", and `generic.js` denies `pin ` outright. A pin moves
+its tile, so `pinGame` refocuses the pin wherever it landed (React MOVES keyed nodes, and an
+unpinned tile is the one moved, losing focus), scrolls it into view (`nearest`), and says
+what happened in an `sr-only` status line. The portrait draw runs in board order, so a small
+list fills the pinned tiles first; a pin between draws leaves each face on its game. The
+record keeps menu order.
+
 ## The record: a trophy in the bar
 
 The hub page is the games and nothing else; everything else sits in the top bar's corners. The

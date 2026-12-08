@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { games } from './registry';
 // A plain import, on purpose. Loaded on demand it saved 0.75 KB of the entry,
 // but Rolldown then split shared/ui into a second chunk the page preloads:
@@ -11,6 +11,7 @@ import RecordButton from './RecordButton';
 import TitleScreen from './TitleScreen';
 import { readWelcomeSeen } from './welcomeSeen';
 import { boardColumns } from './boardLayout';
+import { pinnedFirst, readPinnedGames, togglePinned, writePinnedGames } from './pinnedGames';
 import { drawTileCharacters } from './tileCharacters';
 import { splitTitle } from '../shared/utils/splitTitle';
 import { useUniformCaptions } from './useUniformCaptions';
@@ -29,6 +30,7 @@ import { useAutoRefreshList } from '../shared/hooks/useAutoRefreshList';
 import { refreshNotice } from '../shared/utils/listRefresh';
 import { setGameOpen } from '../shared/services/musicState';
 import { playSound } from '../shared/services/sound';
+import { prefersStill } from '../shared/utils/motion';
 import { preloadGames } from '../shared/utils/lazyGame';
 import {
   CreditsModal, FeedbackModal, HUB_VIEWS, HowToSheet, ListManager, PrivacyModal, ProfilePicker, RecordScreen,
@@ -140,7 +142,12 @@ function HowToButton({ onClick }) {
 // `captioned` is the BOARD's answer, not this tile's: the caption hangs half
 // into the tile body, so a tile with one pushes its title down — and if only
 // some tiles did, a small list would leave the titles in a row at two heights.
-function GameCard({ game, character, captioned, onPick, className = '' }) {
+//
+// `pinned`/`onPin`: the corner pin (pinnedGames.js). It is a button of its own
+// BESIDE the tile, never inside it — a button in a button is invalid HTML and
+// leaves a screen reader with one control where there are two — so the
+// wrapper carries the board's width and is what the pin is placed against.
+function GameCard({ game, character, captioned, onPick, pinned, onPin, className = '' }) {
   const ink = accentBg(game.accent);
   // A portrait URL that fails (a dead link in an old import, the CDN down)
   // falls back to the bare panel rather than a broken-image box. Remembered by
@@ -150,150 +157,178 @@ function GameCard({ game, character, captioned, onPick, className = '' }) {
   const title = splitTitle(game.title);
 
   return (
-    <button
-      onClick={() => onPick(game.id)}
-      disabled={!game.available}
-      // p-0 because the panel bleeds to the tile's edge, and overflow-hidden is
-      // what clips it back to rounded-pop. That clips descendants only, so
-      // focus-pop's ring and btn-pop's shadow — both on this element — survive.
-      className={`btn-pop focus-pop group flex flex-col overflow-hidden bg-surface p-0 text-left
-        ${game.available ? 'border-ink' : 'border-line-strong'} ${className}`}
-    >
-      {/* The panel: a character from YOUR list (tileCharacters.js), drawn
-          fresh each visit, so no two players' boards look alike. Greyscale
-          and multiplied over the panel, so seven different studios' art sits
-          together as one page of screentone and its darks stay ink.
-          Greyscale + faded still marks a game as unavailable, which the
-          portrait already is, so that costs nothing. No profile, or a list
-          too small to fill the board, leaves a bare speed-lines panel — never
-          a stand-in picture, never the same face twice.
+    <div data-tile={game.id} className={`relative flex ${className}`}>
+      <button
+        onClick={() => onPick(game.id)}
+        disabled={!game.available}
+        // p-0 because the panel bleeds to the tile's edge, and overflow-hidden is
+        // what clips it back to rounded-pop. That clips descendants only, so
+        // focus-pop's ring and btn-pop's shadow — both on this element — survive.
+        className={`btn-pop focus-pop group flex w-full flex-col overflow-hidden bg-surface p-0 text-left
+          ${game.available ? 'border-ink' : 'border-line-strong'}`}
+      >
+        {/* The panel: a character from YOUR list (tileCharacters.js), drawn
+            fresh each visit, so no two players' boards look alike. Greyscale
+            and multiplied over the panel, so seven different studios' art sits
+            together as one page of screentone and its darks stay ink.
+            Greyscale + faded still marks a game as unavailable, which the
+            portrait already is, so that costs nothing. No profile, or a list
+            too small to fill the board, leaves a bare speed-lines panel — never
+            a stand-in picture, never the same face twice.
 
-          Square, not 4:3: AniList portraits are 2:3, so a wide panel could only
-          ever show a face cut off at the chin. Square shows head and shoulders
-          and still keeps the board above a laptop's fold. */}
-      <span className="relative w-full">
-        <span
-          aria-hidden="true"
-          className={`relative isolate block aspect-square w-full overflow-hidden border-b-2 border-ink
-            bg-surface-2 ${game.available ? '' : 'grayscale opacity-50'}`}
-        >
-          <span
-            className={`absolute inset-0 opacity-0 transition-opacity duration-200
-              group-hover:opacity-35 group-focus-visible:opacity-35 ${ink}`}
-          />
-          {shown ? (
-            <img
-              src={shown.imageUrl}
-              alt=""
-              decoding="async"
-              referrerPolicy="no-referrer"
-              onError={() => setBroken(shown.imageUrl)}
-              // A 2:3 portrait in a square shows its top two thirds, framed a
-              // little below the top edge so the hair is not cut. No lazy
-              // loading: the board is the first thing the hub paints and
-              // these are its pictures.
-              className="absolute inset-0 h-full w-full object-cover object-[50%_15%] grayscale contrast-125
-                mix-blend-multiply"
-            />
-          ) : (
-            <span className="speed-lines absolute inset-0 opacity-20" />
-          )}
-        </span>
-
-        {/* The pointer half of the blurb — see blurb-overlay in index.css.
-            A sibling of the panel rather than a child of it, because the panel
-            is aria-hidden and nesting the text inside would drop it out of the
-            button's accessible name.
-
-            Ink with paper type: a caption box laid over the panel, and the one
-            pairing that reads over every game's art. */}
-        {game.available && (
-          <span
-            className="blurb-overlay absolute inset-0 flex items-center justify-center
-              bg-ink/92 px-2.5 py-1.5 font-sans text-xs font-normal normal-case leading-4
-              tracking-normal text-paper
-              group-hover:opacity-100 group-focus-visible:opacity-100"
-          >
-            {game.blurb}
-          </span>
-        )}
-
-        {/* Who it is and where from: a manga narration box, paper with an ink
-            rule, hung across the panel's bottom edge — half on the picture,
-            half on the tile body — so it covers shoulders at most, never a
-            face.
-            It steps aside while the blurb is up. Decoration like the panel it
-            labels, hence aria-hidden: the tile's name is the game. btn-pop sets
-            everything in display caps, so the show line opts back out.
-
-            Names WRAP, never truncate — "More Than a Married Couple, But Not
-            Lovers" on a 136px tile was an ellipsis players could not read past.
-            So the box's foot is pinned a fixed distance into the body (the
-            translate below, matched by the bar's pt-6) and a long name grows
-            it UPWARD over the picture's lower part, never down into the game
-            title. overflow-wrap:anywhere breaks a single word too long for the
-            line rather than letting it run out of the box. */}
-        {shown && (
+            Square, not 4:3: AniList portraits are 2:3, so a wide panel could only
+            ever show a face cut off at the chin. Square shows head and shoulders
+            and still keeps the board above a laptop's fold. */}
+        <span className="relative w-full">
           <span
             aria-hidden="true"
-            className="absolute right-1.5 bottom-0 left-1.5 z-10 translate-y-[1.125rem]
-              border border-ink bg-surface px-1.5 py-0.5 text-left [overflow-wrap:anywhere]
-              transition-opacity duration-200 group-hover:opacity-0 group-focus-visible:opacity-0"
+            className={`relative isolate block aspect-square w-full overflow-hidden border-b-2 border-ink
+              bg-surface-2 ${game.available ? '' : 'grayscale opacity-50'}`}
           >
-            {/* Full tile width and the board's shared height (useUniformCaptions),
-                so every box on the board is the same size whatever it holds. */}
-            <span data-caption-body="" className="block min-h-[var(--caption-h,0px)]">
-              <span className="block font-display text-[10px] font-bold uppercase leading-tight tracking-wide text-fg-strong">
-                {shown.name}
-              </span>
-              {shown.show && (
-                <span className="block font-sans text-[9px] font-normal normal-case leading-tight tracking-normal text-fg-helper">
-                  {shown.show}
-                </span>
-              )}
-            </span>
+            <span
+              className={`absolute inset-0 opacity-0 transition-opacity duration-200
+                group-hover:opacity-35 group-focus-visible:opacity-35 ${ink}`}
+            />
+            {shown ? (
+              <img
+                src={shown.imageUrl}
+                alt=""
+                decoding="async"
+                referrerPolicy="no-referrer"
+                onError={() => setBroken(shown.imageUrl)}
+                // A 2:3 portrait in a square shows its top two thirds, framed a
+                // little below the top edge so the hair is not cut. No lazy
+                // loading: the board is the first thing the hub paints and
+                // these are its pictures.
+                className="absolute inset-0 h-full w-full object-cover object-[50%_15%] grayscale contrast-125
+                  mix-blend-multiply"
+              />
+            ) : (
+              <span className="speed-lines absolute inset-0 opacity-20" />
+            )}
           </span>
-        )}
-      </span>
 
-      {/* The title bar: solid game ink with paper type, the accent contract's
-          fill-plus-paper pairing (see Styling in the root CLAUDE.md). A game not
-          yet available keeps the plain surface, so colour still means "ready". */}
-      <span
-        className={`flex w-full flex-1 flex-col px-2.5 pb-2.5 ${captioned ? 'pt-6' : 'pt-2'}
-          ${game.available ? `${ink} text-paper` : 'bg-surface-2 text-fg-subtle'}`}
-      >
-        {/* The split title is drawn for eyes only; the button is named by the
-            whole word, so a screen reader hears "AniGuess", not "Ani, Guess". */}
-        <span className="sr-only">{game.title}</span>
-        <span aria-hidden="true" className="font-display font-bold uppercase leading-none">
-          {/* Full paper, not dimmed: at 11px an opacity-80 prefix fell under
-              4.5:1 on the lighter inks (axe, in the playtest's browser layer).
-              Size and tracking already make it the quiet half of the title. */}
-          {title.prefix && (
-            <span className="block text-[11px] tracking-[0.3em]">{title.prefix}</span>
+          {/* The pointer half of the blurb — see blurb-overlay in index.css.
+              A sibling of the panel rather than a child of it, because the panel
+              is aria-hidden and nesting the text inside would drop it out of the
+              button's accessible name.
+
+              Ink with paper type: a caption box laid over the panel, and the one
+              pairing that reads over every game's art. */}
+          {game.available && (
+            <span
+              className="blurb-overlay absolute inset-0 flex items-center justify-center
+                bg-ink/92 px-2.5 py-1.5 font-sans text-xs font-normal normal-case leading-4
+                tracking-normal text-paper
+                group-hover:opacity-100 group-focus-visible:opacity-100"
+            >
+              {game.blurb}
+            </span>
           )}
-          <span className="block text-2xl tracking-wide">{title.word}</span>
+
+          {/* Who it is and where from: a manga narration box, paper with an ink
+              rule, hung across the panel's bottom edge — half on the picture,
+              half on the tile body — so it covers shoulders at most, never a
+              face.
+              It steps aside while the blurb is up. Decoration like the panel it
+              labels, hence aria-hidden: the tile's name is the game. btn-pop sets
+              everything in display caps, so the show line opts back out.
+
+              Names WRAP, never truncate — "More Than a Married Couple, But Not
+              Lovers" on a 136px tile was an ellipsis players could not read past.
+              So the box's foot is pinned a fixed distance into the body (the
+              translate below, matched by the bar's pt-6) and a long name grows
+              it UPWARD over the picture's lower part, never down into the game
+              title. overflow-wrap:anywhere breaks a single word too long for the
+              line rather than letting it run out of the box. */}
+          {shown && (
+            <span
+              aria-hidden="true"
+              className="absolute right-1.5 bottom-0 left-1.5 z-10 translate-y-[1.125rem]
+                border border-ink bg-surface px-1.5 py-0.5 text-left [overflow-wrap:anywhere]
+                transition-opacity duration-200 group-hover:opacity-0 group-focus-visible:opacity-0"
+            >
+              {/* Full tile width and the board's shared height (useUniformCaptions),
+                  so every box on the board is the same size whatever it holds. */}
+              <span data-caption-body="" className="block min-h-[var(--caption-h,0px)]">
+                <span className="block font-display text-[10px] font-bold uppercase leading-tight tracking-wide text-fg-strong">
+                  {shown.name}
+                </span>
+                {shown.show && (
+                  <span className="block font-sans text-[9px] font-normal normal-case leading-tight tracking-normal text-fg-helper">
+                    {shown.show}
+                  </span>
+                )}
+              </span>
+            </span>
+          )}
         </span>
-        {/* The touch half of the blurb — see blurb-inline in index.css. No
-            reserved height: on a pointer this node is not displayed at all, so
-            the tile is shorter there and the overlay above does the work.
-            btn-pop makes everything inside display-bold, so body copy has to
-            opt back out. */}
-        {game.available ? (
-          <span
-            className="blurb-inline mt-1 line-clamp-2 font-sans text-xs font-normal
-              normal-case leading-4 tracking-normal text-paper"
-          >
-            {game.blurb}
+
+        {/* The title bar: solid game ink with paper type, the accent contract's
+            fill-plus-paper pairing (see Styling in the root CLAUDE.md). A game not
+            yet available keeps the plain surface, so colour still means "ready". */}
+        <span
+          className={`flex w-full flex-1 flex-col px-2.5 pb-2.5 ${captioned ? 'pt-6' : 'pt-2'}
+            ${game.available ? `${ink} text-paper` : 'bg-surface-2 text-fg-subtle'}`}
+        >
+          {/* The split title is drawn for eyes only; the button is named by the
+              whole word, so a screen reader hears "AniGuess", not "Ani, Guess". */}
+          <span className="sr-only">{game.title}</span>
+          <span aria-hidden="true" className="font-display font-bold uppercase leading-none">
+            {/* Full paper, not dimmed: at 11px an opacity-80 prefix fell under
+                4.5:1 on the lighter inks (axe, in the playtest's browser layer).
+                Size and tracking already make it the quiet half of the title. */}
+            {title.prefix && (
+              <span className="block text-[11px] tracking-[0.3em]">{title.prefix}</span>
+            )}
+            <span className="block text-2xl tracking-wide">{title.word}</span>
           </span>
-        ) : (
-          <span className="mt-1.5">
-            <Badge className="hatch [--hatch:var(--color-line)]">Soon</Badge>
-          </span>
-        )}
-      </span>
-    </button>
+          {/* The touch half of the blurb — see blurb-inline in index.css. No
+              reserved height: on a pointer this node is not displayed at all, so
+              the tile is shorter there and the overlay above does the work.
+              btn-pop makes everything inside display-bold, so body copy has to
+              opt back out. */}
+          {game.available ? (
+            <span
+              className="blurb-inline mt-1 line-clamp-2 font-sans text-xs font-normal
+                normal-case leading-4 tracking-normal text-paper"
+            >
+              {game.blurb}
+            </span>
+          ) : (
+            <span className="mt-1.5">
+              <Badge className="hatch [--hatch:var(--color-line)]">Soon</Badge>
+            </span>
+          )}
+        </span>
+      </button>
+
+      {/* The pin: top-right of the panel, shown at rest because a phone has no
+          hover to reveal it with. Pinned is the FILL — solid ink, paper glyph —
+          against a paper chip with an ink rule, so the state is never colour
+          alone, and aria-pressed says it to a screen reader. Its name carries the
+          game because thirteen buttons called "Pin" are no use read as a list;
+          that name contains the title, which is why the tests and the bots that
+          find a tile by its title skip a name starting "Pin " (HubScreen.test.jsx,
+          playtest/core/generic.js). After the tile in the DOM, so tab order is
+          tile then its pin, and z-10 keeps it over the tile's hover blurb.
+          No pin on a game that is not available: there is nothing to put first. */}
+      {game.available && (
+        <button
+          type="button"
+          data-pin={game.id}
+          aria-pressed={pinned}
+          aria-label={`Pin ${game.title}`}
+          title={pinned ? 'Unpin' : 'Pin to the front'}
+          onClick={() => onPin(game.id)}
+          className={`focus-pop absolute top-1.5 right-1.5 z-10 grid h-8 w-8 place-items-center
+            rounded-pop-sm border-2 border-ink text-base transition-colors
+            ${pinned ? 'bg-ink text-paper' : 'bg-surface text-fg-icon hover:text-fg-strong'}`}
+        >
+          <Icon name="pin" />
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -386,11 +421,18 @@ export default function HubScreen() {
   // opening — never reshuffles the board under the pointer. The profile check
   // is React's "adjust state while rendering" pattern, not an effect, so the
   // new board paints in the same frame as the new profile.
-  const [tiles, setTiles] = useState(() => drawTileCharacters(activeProfile, GAME_IDS));
+  //
+  // Drawn in the BOARD's order (pins first), because a list too small to fill
+  // every tile fills from the front: the pinned games are the ones the player
+  // looks at. A pin tapped between draws leaves each face on its game.
+  const [pins, setPins] = useState(readPinnedGames);
+  const board = useMemo(() => pinnedFirst(games, pins), [pins]);
+  const boardIds = () => board.map((g) => g.id);
+  const [tiles, setTiles] = useState(() => drawTileCharacters(activeProfile, boardIds()));
   const [tilesFor, setTilesFor] = useState(activeProfile);
   if (tilesFor !== activeProfile) {
     setTilesFor(activeProfile);
-    setTiles(drawTileCharacters(activeProfile, GAME_IDS));
+    setTiles(drawTileCharacters(activeProfile, boardIds()));
   }
   const captioned = Object.values(tiles).some(Boolean);
   const boardRef = useUniformCaptions([tiles]);
@@ -447,8 +489,36 @@ export default function HubScreen() {
     setGameId(null);
     setInvite(null);
     setHowToFor(null);
-    setTiles(drawTileCharacters(activeProfile, GAME_IDS));
+    setTiles(drawTileCharacters(activeProfile, boardIds()));
   });
+
+  // A pin moves its tile: to the front, or back to its menu place. Two things
+  // follow it there. Focus — React reorders keyed tiles by MOVING DOM nodes,
+  // and a moved node that held focus loses it (an unpin moves the tile itself),
+  // which drops a keyboard player at the top of the page; so the pin is
+  // focused again wherever it landed. And the view — on a phone the tile can
+  // jump several rows out of sight, so it is scrolled to, just enough to show
+  // it (`nearest`), instantly under reduced motion. `pinNote` is the same news
+  // for a screen reader, which hears nothing of a tile moving.
+  const [pinMoved, setPinMoved] = useState(null);
+  const [pinNote, setPinNote] = useState('');
+  const pinGame = (id) => {
+    const next = togglePinned(pins, id);
+    setPins(next);
+    writePinnedGames(next);
+    setPinMoved({ id });
+    const title = games.find((g) => g.id === id)?.title ?? id;
+    setPinNote(next.includes(id) ? `${title} pinned to the front` : `${title} unpinned`);
+  };
+  useLayoutEffect(() => {
+    if (!pinMoved) return;
+    const el = document.querySelector(`[data-pin="${pinMoved.id}"]`);
+    if (!el) return;
+    if (document.activeElement !== el) el.focus({ preventScroll: true });
+    el.closest('[data-tile]')?.scrollIntoView?.({ block: 'nearest', behavior: prefersStill() ? 'auto' : 'smooth' });
+    // pinMoved is a fresh object each tap, so the same game pinned and
+    // unpinned runs this both times.
+  }, [pinMoved]);
 
   const active = games.find((g) => g.id === gameId);
   // The rules sheet's opener, for the top bar and the cover's own button
@@ -605,6 +675,10 @@ export default function HubScreen() {
             </p>
           )}
 
+          {/* What a pin just did, for a screen reader (pinGame). Mounted with
+              the board and empty until a tap, so it announces changes only. */}
+          <p role="status" className="sr-only">{pinNote}</p>
+
           {/* The board: as many across as boardLayout.js picks for this
               roster at each width (2 on a phone, up to 7 on a wide desktop), so
               it reads at a glance instead of running off the bottom.
@@ -626,13 +700,15 @@ export default function HubScreen() {
               lg:[--cols:var(--cols-lg)] xl:[--cols:var(--cols-xl)]
               max-w-[calc(var(--cols)*11.5rem_+_(var(--cols)_-_1)*var(--gap))]"
           >
-            {games.map((game) => (
+            {board.map((game) => (
               <GameCard
                 key={game.id}
                 game={game}
                 character={tiles[game.id]}
                 captioned={captioned}
                 onPick={openGame}
+                pinned={pins.includes(game.id)}
+                onPin={pinGame}
                 className="shrink-0 grow-0 w-[calc((100%_-_(var(--cols)_-_1)*var(--gap))/var(--cols)_-_0.1px)]"
               />
             ))}

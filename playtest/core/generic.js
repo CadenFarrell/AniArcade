@@ -81,6 +81,9 @@ const DENY_START = [
   // took the focus off AniWave's show search, which shut its options and left
   // "Pick a card" disabled, a 40-press loop (2026-12-07).
   'music on', 'music off', 'background music', 'music$',
+  // The hub tiles' corner pins ("Pin AniGuess", src/hub/pinnedGames.js): they
+  // only reorder the menu, and the board's order is the next run's start.
+  'pin ',
 ];
 // A name ending in a disclosure triangle opens or closes a panel and never
 // moves a game on; pressed at random it is the commonest way to look busy. And
@@ -195,7 +198,10 @@ export function arcadeAction(snap, ctx) {
 
   // On the hub (no phase yet, or back from a chaos exit): open this game.
   if (!memory.phase) {
-    const tile = snap.controls.find((c) => c.role === 'button' && !c.disabled && c.name.includes(game.title));
+    // Not "Pin <title>": every tile wears a corner pin named for its game
+    // (src/hub/pinnedGames.js), and pinning only reorders the board.
+    const tile = snap.controls.find((c) => c.role === 'button' && !c.disabled
+      && c.name.includes(game.title) && !c.name.startsWith('Pin '));
     if (tile) return click(tile, 'open game tile');
   }
 
