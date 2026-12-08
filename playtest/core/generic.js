@@ -69,6 +69,18 @@ const DENY_START = [
   // final results puts a champion screen over the whole table, and its way
   // back takes it down again. Neither is a step in a game.
   'end the night', 'keep the night going',
+  // A recap's fold (shared/ui/ShowMore.jsx: "Show all rounds (3 more)" / "Show
+  // fewer"): this device's view, never a step. A guest's fallback, idling on
+  // the final screen until the host got there, opened it, and the online
+  // "every device agrees" tally then read the guests' full round list against
+  // the host's folded one: four desyncs that were only a fold (2026-12-06).
+  'show all', 'show fewer',
+  // The top bar's music switch and its panel (shared/components/MusicButton.jsx:
+  // "Music on. Music settings", the "Background music" switch, the "Music"
+  // volume). Device housekeeping like 'sound on'. Pressed at random, the panel
+  // took the focus off AniWave's show search, which shut its options and left
+  // "Pick a card" disabled, a 40-press loop (2026-12-07).
+  'music on', 'music off', 'background music', 'music$',
 ];
 // A name ending in a disclosure triangle opens or closes a panel and never
 // moves a game on; pressed at random it is the commonest way to look busy. And
