@@ -17,9 +17,20 @@ it says how a run works and what each failure kind means.
 
 ## 1. Run the layers
 
-Default `--layer all`, or what the args asked for. Narrow with `--game <id>`.
+Default `npm run playtest:changed`, or what the args asked for (a game, a layer,
+or "full", which is `--layer all`). `--changed` plays each layer only on the
+games its changes since that layer's last green full sweep reach
+(`playtest/core/changed.js`, baseline in `playtest-report/baseline.json`), and
+skips a layer nothing reaches: a one-game change is minutes, not two hours.
+Shared code still reaches every game.
+
+Before a long run, check free RAM. Under ~6 GB, ask Caden to close apps first:
+Claude Code kills idle background shells when memory runs short, and twice
+killed a whole `--layer all`. Don't pass `--workers 1` when there is room, since
+run.js picks the count itself, and one worker doubled the browser layer.
 
 ```bash
+npm run playtest -- --changed                                # default: every layer, only what changed
 npm run playtest -- --layer local [--game X] [--runs 20]   # jsdom, ~3–4 min for all games
 npm run playtest -- --layer online [--game X] [--runs 3]   # emulator; minutes, grace-window waits
 npm run playtest -- --layer browser [--game X] [--runs 2]  # Playwright: phone, desktop, drag, online

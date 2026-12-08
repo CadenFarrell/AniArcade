@@ -74,6 +74,13 @@ export function shardGames(games, layer, spec = process.env.PLAYTEST_SHARD) {
   return games.filter((g) => shardOf[g.id] === shard.index);
 }
 
+// PLAYTEST_GAME as a set of ids: one game ("anitag") or several
+// ("aniwave,anitag", what --changed passes). null means every game.
+export function onlyGames(spec = process.env.PLAYTEST_GAME) {
+  const ids = String(spec ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  return ids.length ? new Set(ids) : null;
+}
+
 // The heap after a run, in MB, recorded on the run so a slice whose memory
 // keeps climbing shows in the report rather than only as a crash.
 export const heapMB = () => Math.round(process.memoryUsage().heapUsed / 1024 / 1024);

@@ -29,7 +29,7 @@ import { drawStroke } from './core/draw.js';
 import { respondAnimeThemes, isAnimeThemes } from './fakes/animethemes.js';
 import { installMediaStubs } from './fakes/media.js';
 import { writeLayerReport } from './report.js';
-import { shardGames, heapMB } from './core/shard.js';
+import { shardGames, heapMB, onlyGames } from './core/shard.js';
 
 // vitest loads .env.local, which points at PRODUCTION Firebase. Local play is
 // the unconfigured build, exactly as in HubScreen.test.jsx.
@@ -52,6 +52,7 @@ vi.mock('../src/shared/utils/lazyGame', async (importOriginal) => ({
 }));
 
 const ONLY_GAME = process.env.PLAYTEST_GAME || null;
+const ONLY = onlyGames(ONLY_GAME);
 const ONLY_SEED = process.env.PLAYTEST_SEED ? Number(process.env.PLAYTEST_SEED) : null;
 const RUNS = Number(process.env.PLAYTEST_RUNS || 20);
 // PLAYTEST_DEBUG=1 logs every action; =screens adds each screen's text and controls.
@@ -215,9 +216,9 @@ async function runOne(game, strategy, seed) {
   }
 }
 
-// One game asked for by name plays here whatever the shard; otherwise this
-// process plays its slice of the registry (core/shard.js, set by run.js).
-const selected = ONLY_GAME ? games.filter((g) => g.id === ONLY_GAME) : shardGames(games, 'local');
+// The games asked for (--game, or --changed's list) or every game; then this
+// process plays its slice of them (core/shard.js; one game is never split).
+const selected = shardGames(ONLY ? games.filter((g) => ONLY.has(g.id)) : games, 'local');
 
 describe.each(selected.map((g) => [g.id, g]))('%s', (id, game) => {
   const strategy = strategies[id];

@@ -10,6 +10,9 @@
 //   npm run playtest -- --layer browser --workers 1   …in less memory (automatic under 4 GB free)
 //   npm run playtest -- --shards 2                    local/online games split over 2 processes (automatic by free RAM)
 //   npm run playtest -- --layer all                   local, online, browser, then the report
+//   npm run playtest -- --changed                     every layer, but only the games each one's
+//                                                     changes since its last green full sweep reach
+//                                                     (core/changed.js; npm run playtest:changed)
 //
 // Flags rather than env vars because env-var prefixes (`PLAYTEST_GAME=x npm …`)
 // are a POSIX-shell feature and this repo is developed in PowerShell. This file
@@ -22,6 +25,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import net from 'node:net';
 import os from 'node:os';
 import { buildReport, REPORT_DIR } from './report.js';
+import { changedGames, gameFolders, headSha, writeBaseline } from './core/changed.js';
 
 const args = process.argv.slice(2);
 const flag = (name) => {
@@ -31,7 +35,10 @@ const flag = (name) => {
   return v && !v.startsWith('--') ? v : 'true';
 };
 
-const layer = flag('layer') ?? 'local';
+// --changed picks games per layer from the diff; an explicit --game or --seed
+// is a replay and wins. It covers every layer unless --layer narrows it.
+const CHANGED = args.includes('--changed') && !flag('game') && !flag('seed');
+const layer = flag('layer') ?? (CHANGED ? 'all' : 'local');
 // Set when run.js has re-entered itself under `emulators:exec` (see online()):
 // the outer process owns the report and the summary line.
 const INSIDE_EMULATOR = args.includes('--inside-emulator');
@@ -92,10 +99,14 @@ const SHARD_COST = { local: 1 * GB, online: 1 * GB };
 const RESERVE = 2 * GB;
 const MAX_SHARDS = 3;
 function shardCount(name) {
-  // One game is one process: there is nothing to split.
-  if (env.PLAYTEST_GAME) return 1;
+  // One game is one process: there is nothing to split. Several (--changed's
+  // list) split like the whole registry does.
+  if (env.PLAYTEST_GAME && !env.PLAYTEST_GAME.includes(',')) return 1;
   if (env.PLAYTEST_SHARDS) return Math.max(1, Math.floor(Number(env.PLAYTEST_SHARDS)) || 1);
-  const n = Math.max(1, Math.min(MAX_SHARDS, Math.floor((os.freemem() - RESERVE) / SHARD_COST[name])));
+  // Never more processes than games: an empty shard is a vitest file with no
+  // tests, which vitest exits on as a failure.
+  const games = env.PLAYTEST_GAME ? env.PLAYTEST_GAME.split(',').length : Infinity;
+  const n = Math.max(1, Math.min(MAX_SHARDS, games, Math.floor((os.freemem() - RESERVE) / SHARD_COST[name])));
   console.log(`${freeGB()} GB of RAM free: ${name} games split over ${n} process${n === 1 ? '' : 'es'} (--shards N to override).`);
   return n;
 }
@@ -263,8 +274,30 @@ for (const l of order) {
     status = (await layers[l]()) || status;
     continue;
   }
-  console.log(`\n▶ playtest: ${l}\n`);
-  status = (await measured(l, layers[l])) || status;
+  // The commit this layer is about to vouch for, read before it plays: a
+  // commit landing mid-run is not what was played.
+  const sha = headSha();
+  if (CHANGED) {
+    const { games, since } = changedGames(l);
+    const total = Object.keys(gameFolders()).length;
+    if (games && !games.length) {
+      console.log(`\n▷ playtest: ${l} — nothing changed since ${since.slice(0, 7)} reaches this layer; skipped.`);
+      continue;
+    }
+    if (games && games.length < total) env.PLAYTEST_GAME = games.join(',');
+    else delete env.PLAYTEST_GAME;
+    console.log(`\n▶ playtest: ${l} — ${since ? `changes since ${since.slice(0, 7)}` : 'no green full sweep on record yet'}: `
+      + `${env.PLAYTEST_GAME ? env.PLAYTEST_GAME.replace(/,/g, ', ') : `all ${total} games`}\n`);
+  } else {
+    console.log(`\n▶ playtest: ${l}\n`);
+  }
+  const code = await measured(l, layers[l]);
+  status = code || status;
+  // A green sweep of every game, or a green --changed run (which played
+  // everything the diff reached), moves the layer's baseline to this commit.
+  // A failure leaves it where it was, so the next --changed plays it all again,
+  // and so does a shortened sweep (--runs): fewer seeds vouch for less.
+  if (!code && !flag('runs') && (CHANGED || (!flag('game') && !flag('seed')))) writeBaseline(l, sha);
 }
 if (!INSIDE_EMULATOR) {
   buildReport();

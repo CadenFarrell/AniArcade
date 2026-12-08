@@ -7,21 +7,31 @@
 // failures, so problems the app already has do not turn every run red.
 import { test, expect } from '@playwright/test';
 import { GAMES, seedContext, routeNetwork, pageAdapter, auditor, writeRun } from './harness.js';
+import { onlyGames } from '../core/shard.js';
 import { playGame } from '../core/driver.js';
 import { scenarioFor, profilesFor } from '../core/scenarios.js';
 import { makeRng } from '../core/rng.js';
 import { strategies } from '../strategies/index.js';
 
-const ONLY_GAME = process.env.PLAYTEST_GAME || null;
+const ONLY = onlyGames();
 const ONLY_SEED = process.env.PLAYTEST_SEED ? Number(process.env.PLAYTEST_SEED) : null;
 const RUNS = Number(process.env.PLAYTEST_BROWSER_RUNS || 2);
 const seeds = ONLY_SEED != null ? [ONLY_SEED] : Array.from({ length: RUNS }, (_, i) => i + 1);
+// Each screen size plays half the seeds, the phone the odd ones and the desktop
+// the even: at the default 2 runs, seed 1 on a phone and seed 2 on a laptop.
+// Both seeds' settings still get played in real Chrome, and the jsdom layer's 20
+// seeds a game cover the mix. Playing both seeds at both sizes was 59 of the
+// browser layer's 74 minutes (2026-12-07, one worker) and mostly re-saw the same
+// screens. A replay (--seed) plays at both sizes.
+const SIZE_PARITY = { phone: 1, desktop: 0 };
+const playsHere = (project, seed) => ONLY_SEED != null || !(project in SIZE_PARITY) || seed % 2 === SIZE_PARITY[project];
 // One audit per screen per game per viewport across every seed in this worker.
 const seen = new Set();
 
-for (const game of GAMES.filter((g) => !ONLY_GAME || g.id === ONLY_GAME)) {
+for (const game of GAMES.filter((g) => !ONLY || ONLY.has(g.id))) {
   for (const seed of seeds) {
     test(`${game.id} seed ${seed}`, async ({ page, context }, info) => {
+      test.skip(!playsHere(info.project.name, seed), 'the other screen size plays this seed');
       const strategy = strategies[game.id];
       expect(strategy, `no playtest strategy for ${game.id}`).toBeTruthy();
       const scenario = scenarioFor(game, strategy, seed);

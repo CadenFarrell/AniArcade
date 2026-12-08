@@ -9,13 +9,14 @@
 import { test, expect } from '@playwright/test';
 import net from 'node:net';
 import { GAMES, seedContext, routeNetwork, pageAdapter, auditor, writeRun } from './harness.js';
+import { onlyGames } from '../core/shard.js';
 import { REPORT_DIR } from '../report.js';
 import { playTable } from '../core/table.js';
 import { scenarioFor, profilesFor, FIXTURE_PROFILES } from '../core/scenarios.js';
 import { makeRng } from '../core/rng.js';
 import { strategies } from '../strategies/index.js';
 
-const ONLY_GAME = process.env.PLAYTEST_GAME || null;
+const ONLY = onlyGames();
 const seen = new Set();
 
 const emulatorUp = () => new Promise((resolve) => {
@@ -29,10 +30,10 @@ const emulatorUp = () => new Promise((resolve) => {
 // land in AniTag's lobby, seated together, with nobody typing a code. Both
 // games need no list, so the chain tests the handoff and nothing else.
 const CHAIN = { aniwave: 'anitag' };
-const cases = GAMES.filter((g) => !ONLY_GAME || g.id === ONLY_GAME)
+const cases = GAMES.filter((g) => !ONLY || ONLY.has(g.id))
   .map((g) => ({ game: g, seed: 1, chaos: null, chainTo: CHAIN[g.id] ?? null }));
 // The departure case, on the game whose readiness gates are the most numerous.
-if (!ONLY_GAME || ONLY_GAME === 'anifake') {
+if (!ONLY || ONLY.has('anifake')) {
   cases.push({ game: GAMES.find((g) => g.id === 'anifake'), seed: 2, chaos: { kind: 'crash', who: 'guest', at: 8 } });
 }
 

@@ -26,7 +26,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { goOffline } from 'firebase/database';
 import { games } from '../src/hub/registry';
 import { firebaseDevice, disposeDevice, memStorage, FIREBASE_MODULE, STORAGE_MODULE } from '../smoke/harness.js';
-import { shardGames, heapMB } from './core/shard.js';
+import { shardGames, heapMB, onlyGames } from './core/shard.js';
 import { snapshotDom } from './core/snapshot.js';
 import { playTable } from './core/table.js';
 import { scenarioFor, profilesFor } from './core/scenarios.js';
@@ -38,6 +38,7 @@ import { installMediaStubs } from './fakes/media.js';
 import { writeLayerReport } from './report.js';
 
 const ONLY_GAME = process.env.PLAYTEST_GAME || null;
+const ONLY = onlyGames(ONLY_GAME);
 const ONLY_SEED = process.env.PLAYTEST_SEED ? Number(process.env.PLAYTEST_SEED) : null;
 const RUNS = Number(process.env.PLAYTEST_RUNS || 3);
 const DEBUG = process.env.PLAYTEST_DEBUG === 'screens' ? 'screens' : Boolean(process.env.PLAYTEST_DEBUG);
@@ -210,9 +211,9 @@ async function runOne(game, strategy, seed) {
   }
 }
 
-// One game asked for by name plays here whatever the shard; otherwise this
-// process plays its slice of the registry (core/shard.js, set by run.js).
-const selected = ONLY_GAME ? games.filter((g) => g.id === ONLY_GAME) : shardGames(games, 'online');
+// The games asked for (--game, or --changed's list) or every game; then this
+// process plays its slice of them (core/shard.js; one game is never split).
+const selected = shardGames(ONLY ? games.filter((g) => ONLY.has(g.id)) : games, 'online');
 
 describe.each(selected.map((g) => [g.id, g]))('%s online', (id, game) => {
   const strategy = strategies[id];
