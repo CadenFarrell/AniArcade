@@ -7,8 +7,9 @@ presence, settings, profiles, styling).
 **Never read `famousLines.js` or `clues.js` whole** (~120 KB and ~80 KB, about 30k and 20k
 tokens). `node scripts/famous-lines.js` gives the count, the lines-per-show shape and any
 duplicate; `--show <title>` lists one show's lines, and `--missing 40` lists the most popular
-pack shows that have none, which is where a new batch starts. The entry rules and fields are
-the file's first ~85 lines (`Read` with `limit`). Add a show's lines after its own `// ── Show ──`
+pack shows that have none, which is where a new batch starts; `--unchecked` lists the lines no
+source confirms yet. `node scripts/check-lines.js` checks every line against subtitles and
+Wikiquote (below). The entry rules and fields are the file's first ~100 lines (`Read` with `limit`). Add a show's lines after its own `// ── Show ──`
 block (Grep for it) or as a new block at the end, and let `famousLines.test.js` judge them.
 
 ## AniQuiz: the fact pack's game
@@ -161,14 +162,37 @@ sites carry goes in as fans word it. The lines added that way (commits "fifth ba
 the ones to revisit first if better sources turn up.
 
 **The subtitle archive settles wording** (2026-11-10). SubArchivist (`subs.yakuaru.com`, robots.txt
-allows all) holds whole-series subtitle text, mostly Crunchyroll's, with speakers; a book exports
-as one plain-text file (`/books/<slug>/export/plaintext`), and it rate-limits hard (429 with
-Retry-After; large books take minutes). Every line added since then is in it word for word, and the
-looser-bar lines it covers were checked against it: reworded to it where it says the same thing,
-replaced or dropped where it does not (it caught invented fan quotes such as Nao's "I'm not
-jealous, I'm just territorial"). Its absence is not proof: it is one translation, so a famous dub
-line (Attack on Titan's "grim reminder") stays. Many shows are not in it (no Death Note, Toradora,
-Violet Evergarden, One-Punch Man), and the looser-bar lines from those are still unchecked.
+allows all) holds whole-series subtitle text, mostly Crunchyroll's, with speakers. Every line added
+since then is in it word for word, and it caught invented fan quotes such as Nao's "I'm not
+jealous, I'm just territorial". Its absence is not proof: it is one translation, so a famous dub
+line (Attack on Titan's "grim reminder") stays.
+
+**`scripts/check-lines.js` checks every line, and `src` records the result** (2026-12-08, the
+user's call: an unconfirmed line is kept and marked, never dropped). Three sources, in order:
+SubArchivist (each series downloaded once as plain text, `/books/<slug>/export/plaintext`, and
+searched locally; its own search takes 7–11 s a query and misses wrapped lines; a long-runner's
+whole-book export answers 500, so One Piece, Gintama and Conan go a chapter at a time; book titles
+that fold differently are in `BOOK_ALIASES`), then Wikiquote (MediaWiki API phrase search, the
+page must be the show's), then OpenSubtitles (the user's own free account from environment
+variables, about 20 downloads a day, only for the films pinned in `OPENSUBS_TARGETS`: a guessed
+episode wastes a download). Per source a line is `exact`, `close` (the words around the blank
+match and the ending differs: `found` is what the source says), `decoy` (the source's ending IS
+a decoy), `similar` (another translation), `absent` or `no-show`. It reports a speaker who is
+not `by` (a shortened label such as "Ar" or "Kage" counts as the same person). Results and
+cache live in `.lines-cache/`; `--offline` re-reads them, `--list <verdict>` prints the lines,
+`--write` moves an `unchecked`/`quotesites` line to the source that now confirms it.
+The first pass (2026-12-08): 148 lines `subs`, 63 `wikiquote`, 103 `quotesites` (in the list
+before the looser bar, no machine source; mostly dub wordings and older translations), 116
+`unchecked` (looser-bar lines no source has). 159 of those 219 are from shows SubArchivist
+lacks (Bleach, Cowboy Bebop, Code Geass, JoJo, most Ghibli films; Wikiquote covers some of their
+lines but not these); the 40 that are `absent` from a show it has are mostly dub wordings
+("Believe it!", "grim reminder"). 23 lines were reworded to the subtitles, keeping the old wording as an `alt`
+("Be proud. You were strong", alt "You are strong"); one decoy was a real continuation and
+was replaced (Fire Force's "Ashes", the prayer's next words); three speakers came off (To
+Your Eternity's two lines are the unnamed boy of episode 1, not Fushi; Heiter says "what
+Himmel the Hero would've done" before Frieren does). Not used, and why: OPUS's OpenSubtitles
+corpus (unreachable, tens of GB), the kitsunekko mirror and Jimaku (Japanese only), the Hugging
+Face AnimeSubs and Anim400K sets (gated).
 
 **Close wordings get leeway, never a slash** (2026-11-09, at the user's request: they know it
 as "Infinite Void", officially "Unlimited Void"). A line's `alt` lists the other sourced

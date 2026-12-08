@@ -1,0 +1,719 @@
+// Checks every Famous Line (src/games/aniquiz/famousLines.js) against outside
+// sources, so "is this really what they say, and who says it?" has an answer
+// a person can open and read instead of Claude's memory. It writes its cache
+// and report under .lines-cache/ (gitignored), and touches the repo only with
+// --write.
+//
+//   node scripts/check-lines.js                 run every stage, fetching what the cache lacks
+//   node scripts/check-lines.js --offline       the same from the cache alone (a miss is "not checked")
+//   node scripts/check-lines.js --stage subs    one stage: subs | wikiquote | opensubs
+//   node scripts/check-lines.js --show Naruto   only one show's lines (pack fold)
+//   node scripts/check-lines.js --list close    print every line with that verdict in full
+//                                               (also: decoy, similar, absent, speaker, none)
+//   node scripts/check-lines.js --write         also set `src` in famousLines.js on every
+//                                               unconfirmed line a source now confirms
+//
+// A reworded line is a new line to the cache (its searches are by its text),
+// so after rewording run it once online before trusting --offline.
+//
+// The sources, in the order a line is tried, and why each one is trusted:
+//
+//   subs       SubArchivist (subs.yakuaru.com): whole-series subtitle text,
+//              mostly Crunchyroll's, with a speaker on most cues. Each series
+//              downloads ONCE as plain text (`/books/<slug>/export/plaintext`,
+//              about a second for a 24-episode show) and every check after
+//              that is local. Its own phrase search was tried first and
+//              dropped: 7–11 seconds a query, and an exact phrase misses a
+//              line that wraps or spells an apostrophe the other way.
+//              robots.txt allows everything; it answers 429 with Retry-After
+//              when hit fast, and a client with no browser User-Agent gets 520.
+//   wikiquote  en.wikiquote.org through the MediaWiki API: episode-cited
+//              quotes, often with the speaker in bold. A phrase search finds
+//              the page; the page must be about the line's show.
+//   opensubs   OpenSubtitles' REST API, for films and episodes the other two
+//              lack. Needs the user's own free account, from environment
+//              variables only (OPENSUBTITLES_API_KEY, _USERNAME, _PASSWORD) —
+//              never .env.local, which is production Firebase. Downloads are
+//              capped per day (a free account: 20 when this was written), so
+//              the stage spends at most OPENSUBS_DAILY of them a run and keeps
+//              the count in the cache; search is not counted. It only looks
+//              where OPENSUBS_TARGETS points: a guessed episode is a download
+//              spent on a file that cannot hold the line.
+//
+// A verdict per source per line:
+//
+//   exact      the whole line, or the line with one of its `alt` endings, is there.
+//   close      the words around the blank are there and the ending differs:
+//              `found` is what the source says. Reword the line to it, or
+//              keep the line's wording as an `alt` if a source has that too.
+//   decoy      what the source says in the blank IS one of the line's decoys:
+//              a second right answer marked wrong. Replace that decoy.
+//   similar    no anchor matched, but one stretch of dialogue holds most of
+//              the line's words: a different translation of it, to read.
+//   absent     the source has the show and not the line.
+//   no-show    the source does not have the show at all.
+//
+// `speaker` is reported beside a hit when the source names one, and
+// `speakerMismatch` when it is not the line's `by` / `pack` / `aka` (one shared
+// name word counts as the same person: "Light" is "Light Yagami").
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { FAMOUS_LINES } from '../src/games/aniquiz/famousLines.js';
+import { franchiseTitleKey } from '../src/shared/utils/franchise.js';
+
+const CACHE_DIR = '.lines-cache';
+const args = process.argv.slice(2);
+const flag = (name) => {
+  const i = args.indexOf(name);
+  return i === -1 ? null : (args[i + 1] ?? '');
+};
+const OFFLINE = args.includes('--offline');
+const STAGE = flag('--stage');
+const ONLY_SHOW = flag('--show');
+const LIST = flag('--list');
+const runs = (stage) => STAGE === null || STAGE === stage;
+
+// SubArchivist turns a client away without a browser-like User-Agent. Wikimedia
+// asks for a descriptive one instead; both are generic on purpose.
+const BROWSER_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
+const SCRIPT_UA = 'AniArcadeLineCheck/1.0 (quote verification script for a hobby quiz)';
+
+// ── Fetching, cached and paced ──────────────────────────────────────────────
+
+mkdirSync(path.join(CACHE_DIR, 'http'), { recursive: true });
+const cachePath = (key) => path.join(CACHE_DIR, 'http', `${createHash('sha1').update(key).digest('hex')}.json`);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// One clock per host, so a slow site is never hammered and a fast one is not
+// held up by it.
+const lastHit = new Map();
+const GAP_MS = { 'subs.yakuaru.com': 1500, 'en.wikiquote.org': 1500, 'api.opensubtitles.com': 1100 };
+
+/**
+ * GETs a URL through the cache. A cached answer is returned whatever its age:
+ * the sources change slowly and a re-run must not re-spend anything. Offline,
+ * a miss is null. Only a 200 is cached, so a 429 or an outage is retried next
+ * run rather than remembered as "absent".
+ */
+async function fetchText(url, { headers = {} } = {}) {
+  const file = cachePath(url);
+  if (existsSync(file)) return JSON.parse(readFileSync(file, 'utf8')).body;
+  if (OFFLINE) return null;
+  const host = new URL(url).host;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const wait = (lastHit.get(host) ?? 0) + (GAP_MS[host] ?? 1000) - Date.now();
+    if (wait > 0) await sleep(wait);
+    lastHit.set(host, Date.now());
+    let res;
+    try {
+      res = await fetch(url, { headers, signal: AbortSignal.timeout(600_000) });
+    } catch (err) {
+      console.error(`  network error on ${url}: ${err.message}; retrying`);
+      await sleep(5000 * (attempt + 1));
+      continue;
+    }
+    if ([429, 502, 503, 504, 520, 522, 524].includes(res.status)) {
+      const after = Number(res.headers.get('retry-after'));
+      const ms = Number.isFinite(after) && after > 0 ? after * 1000 : 10000 * (attempt + 1);
+      console.error(`  ${res.status} from ${host}; waiting ${Math.round(ms / 1000)}s`);
+      await sleep(ms);
+      continue;
+    }
+    const text = await res.text();
+    if (!res.ok) {
+      console.error(`  ${res.status} on ${url}`);
+      return null;
+    }
+    writeFileSync(file, JSON.stringify({ url, body: text }));
+    return text;
+  }
+  console.error(`  gave up on ${url}`);
+  return null;
+}
+
+// ── Text ────────────────────────────────────────────────────────────────────
+
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', hellip: '…', mdash: '—', ndash: '–', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”' };
+const decode = (s) => s
+  .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+  .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+  .replace(/&([a-z]+);/gi, (m, n) => ENTITIES[n.toLowerCase()] ?? m);
+
+/**
+ * The comparison fold: case, accents, and every punctuation mark gone, and an
+ * apostrophe dropped rather than spaced ("That’s" → "thats"), because subtitle
+ * files mix ’ and ' freely. Long vowels are left alone ("Ōtani" folds to
+ * "otani", "Ootani" stays "ootani"): a name rarely sits in the blank, and
+ * folding "oo" would merge real words.
+ */
+const fold = (s) => decode(s)
+  .normalize('NFKD').replace(/[̀-ͯ]/g, '')
+  .toLowerCase()
+  .replace(/[’‘'`]/g, '')
+  .replace(/[^\p{L}\p{N}]+/gu, ' ')
+  .trim();
+const wordsOf = (s) => fold(s).split(' ').filter(Boolean);
+
+// Words too common to say a stretch of dialogue is THIS line. Folded, so
+// "don't" is "dont".
+const STOP = new Set(('a an the i im ive ill id you youre youll your me my mine we were our us he hes him his she shes her '
+  + 'it its they theyre them their is am are was be been being to of in on at for with and or but if so that thats this '
+  + 'what whats who not no do does did dont doesnt didnt will wont can cant just all have has had as by from up out there '
+  + 'here then than now get got gonna wanna one some any how why when where').split(' '));
+const contentWords = (s) => [...new Set(wordsOf(s).filter((w) => w.length > 2 && !STOP.has(w)))];
+
+/** A line split at its one [blank]: the words before, the blank, the words after. */
+function parts(entry) {
+  const m = /^(.*)\[([^\]]+)\](.*)$/s.exec(entry.line);
+  return { lead: m[1], ending: m[2], tail: m[3], plain: entry.line.replace(/[[\]]/g, '') };
+}
+
+/** Every way the line can be written out in full: its own ending, then each `alt`. */
+const fullForms = (entry) => {
+  const { lead, ending, tail } = parts(entry);
+  return [ending, ...(entry.alt ?? [])].map((e) => fold(`${lead} ${e} ${tail}`));
+};
+
+// ── Matching ────────────────────────────────────────────────────────────────
+
+/**
+ * A source's dialogue as one searchable string. Cues are `{ text, speaker?,
+ * where? }` — a subtitle cue, or one quote. They are joined because a subtitle
+ * splits a sentence across cues as often as not; `starts` maps a position in
+ * `joined` back to its cue, which is where the speaker and episode come from.
+ */
+function corpus(cues) {
+  let joined = ' ';
+  const starts = [];
+  const kept = [];
+  for (const cue of cues) {
+    const f = fold(cue.text);
+    if (!f) continue;
+    starts.push(joined.length);
+    kept.push({ ...cue, words: null, f });
+    joined += `${f} `;
+  }
+  return { joined, starts, cues: kept };
+}
+
+const cueIndex = (c, pos) => {
+  let lo = 0;
+  let hi = c.starts.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (c.starts[mid] <= pos) lo = mid;
+    else hi = mid - 1;
+  }
+  return lo;
+};
+const hitAt = (c, from, to) => {
+  const a = cueIndex(c, from);
+  const b = Math.min(cueIndex(c, to), a + 3);
+  const cue = c.cues[a];
+  return {
+    speaker: cue.speaker ?? null,
+    where: cue.where ?? null,
+    context: c.cues.slice(a, b + 1).map((x) => x.text).join(' / '),
+  };
+};
+
+/**
+ * Looks for one line in a corpus. Returns a verdict object, or null when
+ * nothing of the line is there. Order: the whole line; then the words beside
+ * the blank, reading what fills it; then any short stretch holding most of
+ * the line's words.
+ */
+function matchLine(entry, c) {
+  for (const full of fullForms(entry)) {
+    const at = c.joined.indexOf(` ${full} `);
+    if (at !== -1) return { verdict: 'exact', ...hitAt(c, at + 1, at + full.length) };
+  }
+
+  const { lead, ending, tail, plain } = parts(entry);
+  const leadWs = wordsOf(lead);
+  const tailWs = wordsOf(tail);
+  const endWs = wordsOf(ending);
+  const decoys = entry.decoys.map(wordsOf);
+  // An anchor is a sighting of the line by itself when it is five words or
+  // more, or the line's whole lead-in of three or more ("The springtime of").
+  // A shorter one ("I will make it", "Art is") is everywhere, so it only
+  // counts when what follows shares a word with the real ending.
+  const tries = [];
+  if (leadWs.length >= 2) tries.push({ anchor: leadWs.slice(-6), after: true, whole: leadWs.length <= 6 });
+  if (tailWs.length >= 2) tries.push({ anchor: tailWs.slice(0, 6), after: false, whole: tailWs.length <= 6 });
+  if (leadWs.length >= 4) tries.push({ anchor: leadWs.slice(-4), after: true, whole: false });
+  for (const { anchor: aw, after, whole } of tries) {
+    const anchor = ` ${aw.join(' ')} `;
+    const free = aw.length >= 5 || (whole && aw.length >= 3);
+    let best = null;
+    for (let at = c.joined.indexOf(anchor); at !== -1; at = c.joined.indexOf(anchor, at + 1)) {
+      const foundWs = after
+        ? c.joined.slice(at + anchor.length).split(' ').slice(0, endWs.length + 2)
+        : c.joined.slice(0, at).trim().split(' ').slice(-(endWs.length + 2));
+      // Shared stop words ("a", "no") say nothing about the ending.
+      const overlap = endWs.filter((w) => !STOP.has(w) && foundWs.includes(w)).length;
+      if (!free && overlap === 0) continue;
+      if (!best || overlap > best.overlap) best = { at, foundWs, overlap };
+    }
+    if (!best) continue;
+    const fw = best.foundWs;
+    const isDecoy = decoys.some((dw) => (after
+      ? dw.every((w, i) => fw[i] === w)
+      : dw.every((w, i) => fw[fw.length - dw.length + i] === w)));
+    return {
+      verdict: isDecoy ? 'decoy' : 'close',
+      found: fw.join(' '),
+      ...hitAt(c, best.at + 1, best.at + anchor.length),
+    };
+  }
+
+  // A different translation: a window of up to three cues holding at least
+  // three quarters of the line's content words (and at least three of them).
+  const want = contentWords(plain);
+  if (want.length < 3) return null;
+  let best = null;
+  for (let i = 0; i < c.cues.length; i++) {
+    const cue = c.cues[i];
+    cue.words ??= new Set(cue.f.split(' '));
+    if (!want.some((w) => cue.words.has(w))) continue;
+    const seen = new Set();
+    for (let j = i; j < Math.min(i + 3, c.cues.length); j++) {
+      c.cues[j].words ??= new Set(c.cues[j].f.split(' '));
+      for (const w of want) if (c.cues[j].words.has(w)) seen.add(w);
+    }
+    const score = seen.size / want.length;
+    if (seen.size >= 3 && score >= 0.75 && (!best || score > best.score)) best = { i, score };
+  }
+  if (!best) return null;
+  return { verdict: 'similar', score: Math.round(best.score * 100) / 100, ...hitAt(c, c.starts[best.i], c.starts[Math.min(best.i + 2, c.cues.length - 1)]) };
+}
+
+/**
+ * True when a source's speaker name is the line's speaker: one shared name
+ * word, or a label that is the start of one of the speaker's names. Subtitle
+ * files label speakers however their typesetter did — "Ar" for Armin, "Kage",
+ * "aya", "(Flashback) K" — so a shortened label is the same person, not a
+ * disagreement.
+ */
+function sameSpeaker(entry, name) {
+  if (!name || !entry.by) return true;
+  const theirs = wordsOf(name).filter((w) => w !== 'flashback' && w !== 'voice' && w !== 'vo');
+  const ours = [entry.by, entry.pack, ...(entry.aka ?? [])].filter(Boolean).flatMap(wordsOf);
+  return theirs.some((t) => ours.some((w) => w === t || (t.length >= 1 && w.startsWith(t) && t.length < w.length && t.length <= 4)));
+}
+
+// ── Stage: SubArchivist ─────────────────────────────────────────────────────
+
+const SA = 'https://subs.yakuaru.com';
+// Book slugs whose title does not fold to the pack's spelling of the same
+// show, mapped to the pack title. Filled from a run's "no-show" list by
+// reading the archive's book list by hand.
+const BOOK_ALIASES = {
+  drstone: 'Dr. STONE',
+  'frieren-beyond-journeys-end': 'Frieren: Beyond Journey’s End',
+  'konosuba-gods-blessing-on-this-wonderful-world': "KONOSUBA -God's blessing on this wonderful world!",
+  'hells-paradise': 'Hell’s Paradise',
+  'the-saga-of-tanya-the-evil': 'Saga of Tanya the Evil',
+  'case-closed-detective-conan': 'Detective Conan',
+  'fruits-basket-2019': 'Fruits Basket (2019)',
+  // The 2024 remake: it follows the 2008 series' script closely, and a line
+  // it words differently comes back "close", to be read.
+  'spice-and-wolf-merchant-meets-the-wise-wolf': 'Spice and Wolf',
+};
+
+async function saBooks() {
+  const books = [];
+  for (let page = 1; page < 200; page++) {
+    const html = await fetchText(`${SA}/books?page=${page}`, { headers: { 'User-Agent': BROWSER_UA } });
+    if (!html) break;
+    const found = [...html.matchAll(/<a href="https:\/\/subs\.yakuaru\.com\/books\/([^"/]+)"[\s\S]*?entity-list-item-name[^>]*>([^<]+)</g)]
+      .map((m) => ({ slug: m[1], title: decode(m[2]).trim() }));
+    const fresh = found.filter((b) => !books.some((x) => x.slug === b.slug));
+    if (!fresh.length) break;
+    books.push(...fresh);
+  }
+  return books;
+}
+
+/** The archive's books for a line's show and its `also` shows. */
+function booksFor(entry, books) {
+  const keys = [entry.show, ...(entry.also ?? [])].map(franchiseTitleKey);
+  return books.filter((b) => {
+    const k = franchiseTitleKey(BOOK_ALIASES[b.slug] ?? b.title);
+    return keys.some((key) => k === key || k.startsWith(`${key} `));
+  }).map((b) => b.slug);
+}
+
+/**
+ * A book's plain-text export as cues. Its shape, per episode:
+ *
+ *   E1 - The Journey's End        the episode's heading
+ *   Source: Crunchyroll           …credits…
+ *   SIGN    Beyond Journey's End  on-screen text, never dialogue
+ *   [01:59] Himmel                a cue: time and speaker ("---" when unknown)
+ *       Frieren.                  its text, indented, one row per subtitle line
+ */
+function bookCues(text) {
+  const cues = [];
+  let heading = null;
+  let where = null;
+  let cur = null;
+  const flush = () => {
+    if (cur?.text) cues.push(cur);
+    cur = null;
+  };
+  for (const raw of text.split(/\r?\n/)) {
+    const cue = /^\[(\d+:\d+(?::\d+)?)\]\s*(.*)$/.exec(raw);
+    if (cue) {
+      flush();
+      const speaker = cue[2].trim();
+      cur = { speaker: speaker && speaker !== '---' && !speaker.startsWith('[') ? speaker : null, text: '', where };
+    } else if (/^\s{2,}\S/.test(raw)) {
+      // Some files kept their ASS line breaks as a literal "\n" or "\N".
+      if (cur) cur.text = `${cur.text} ${raw.trim().replace(/\\[nN]/g, ' ')}`.trim();
+    } else {
+      flush();
+      if (raw.startsWith('Source:')) where = heading;
+      else if (raw.trim() && !raw.startsWith('SIGN')) heading = raw.trim();
+    }
+  }
+  flush();
+  return cues;
+}
+
+const bookCorpora = new Map();
+async function bookCorpus(slug) {
+  if (bookCorpora.has(slug)) return bookCorpora.get(slug);
+  const headers = { 'User-Agent': BROWSER_UA };
+  let text = await fetchText(`${SA}/books/${slug}/export/plaintext`, { headers });
+  if (!text) {
+    // A long-runner's whole-book export fails server-side (One Piece answers
+    // 500), but each chapter — a season or arc — exports on its own.
+    const page = await fetchText(`${SA}/books/${slug}`, { headers });
+    const chapters = [...new Set([...(page ?? '').matchAll(/href="(https:\/\/subs\.yakuaru\.com\/books\/[^"/]+\/chapter\/[^"/]+)"/g)].map((m) => m[1]))];
+    const parts = [];
+    for (const ch of chapters) parts.push(await fetchText(`${ch}/export/plaintext`, { headers }));
+    text = parts.filter(Boolean).join('\n') || null;
+  }
+  const c = text ? corpus(bookCues(text)) : null;
+  // Lines come grouped by show, so the last few books are all that is reused.
+  if (bookCorpora.size >= 4) bookCorpora.delete(bookCorpora.keys().next().value);
+  bookCorpora.set(slug, c);
+  return c;
+}
+
+const RANK = { exact: 0, decoy: 1, close: 2, similar: 3 };
+async function checkSubs(entry, books) {
+  const slugs = booksFor(entry, books);
+  if (!slugs.length) return { verdict: 'no-show' };
+  let best = null;
+  let read = 0;
+  for (const slug of slugs) {
+    const c = await bookCorpus(slug);
+    if (!c) continue;
+    read += 1;
+    const m = matchLine(entry, c);
+    if (m && (!best || RANK[m.verdict] < RANK[best.verdict])) best = { ...m, url: `${SA}/books/${slug}` };
+  }
+  if (!read) return { verdict: 'unread', books: slugs };
+  return best ?? { verdict: 'absent', books: slugs };
+}
+
+// ── Stage: Wikiquote ────────────────────────────────────────────────────────
+
+const WQ = 'https://en.wikiquote.org/w/api.php';
+const wqHeaders = { 'User-Agent': SCRIPT_UA };
+
+/** Wikitext as cues: one per bullet row, the speaker from a bold name before a colon. */
+function wqCues(wikitext) {
+  const cues = [];
+  for (const raw of wikitext.split('\n')) {
+    if (!/^[*:#]/.test(raw)) continue;
+    let s = raw.replace(/^[*:#]+\s*/, '');
+    // "'''Light''': text" or "'''Light:''' text". A quote whose speaker is on
+    // a sub-bullet of its own gets no speaker: too loose to compare.
+    const sp = /^'''([^']+?):?'''\s*:?\s*/.exec(s);
+    let speaker = null;
+    if (sp) {
+      speaker = sp[1].trim();
+      s = s.slice(sp[0].length);
+    }
+    const text = s
+      .replace(/<ref[\s\S]*?(<\/ref>|\/>)/g, ' ')
+      .replace(/\{\{[^{}]*\}\}/g, ' ')
+      .replace(/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/g, '$1')
+      .replace(/\[https?:\S+\s*([^\]]*)\]/g, '$1')
+      .replace(/'{2,}/g, '')
+      .replace(/<[^>]+>/g, ' ');
+    cues.push({ speaker, text });
+  }
+  return cues;
+}
+
+/** Phrases to search Wikiquote with: the words around the blank, then the line's start and end. */
+function wqPhrases(entry) {
+  const { lead, ending, tail, plain } = parts(entry);
+  const strip = (s) => s.replace(/[“”"[\]]/g, ' ').trim().split(/\s+/).filter(Boolean);
+  const around = [...strip(lead).slice(-3), ...strip(ending), ...strip(tail).slice(0, 2)].slice(0, 7);
+  const all = strip(plain);
+  const out = [around.join(' '), all.slice(0, 7).join(' '), all.slice(-7).join(' ')];
+  return [...new Set(out.filter((p) => p.split(' ').length >= 2))];
+}
+
+async function wqSearch(phrase) {
+  const url = `${WQ}?action=query&list=search&format=json&formatversion=2&srlimit=10&srsearch=${encodeURIComponent(`"${phrase}"`)}`;
+  const text = await fetchText(url, { headers: wqHeaders });
+  if (!text) return [];
+  try {
+    return JSON.parse(text).query.search.map((r) => r.title);
+  } catch {
+    return [];
+  }
+}
+
+/** A Wikiquote page is about the line's show when its title folds to it (or begins with it). */
+function aboutShow(entry, title) {
+  const t = franchiseTitleKey(title.replace(/\s*\((?:anime|manga|film|TV series|\d{4} film)\)$/i, ''));
+  return [entry.show, ...(entry.also ?? [])].map(franchiseTitleKey)
+    .some((k) => t === k || t.startsWith(`${k} `) || k.startsWith(`${t} `));
+}
+
+async function checkWikiquote(entry) {
+  const titles = new Set();
+  for (const p of wqPhrases(entry)) {
+    for (const t of await wqSearch(p)) if (aboutShow(entry, t)) titles.add(t);
+    if (titles.size) break;
+  }
+  if (!titles.size) return { verdict: 'absent' };
+  let best = null;
+  for (const title of titles) {
+    const url = `${WQ}?action=parse&format=json&formatversion=2&prop=wikitext&page=${encodeURIComponent(title)}`;
+    const text = await fetchText(url, { headers: wqHeaders });
+    let wikitext;
+    try {
+      wikitext = JSON.parse(text).parse.wikitext;
+    } catch {
+      continue;
+    }
+    const m = matchLine(entry, corpus(wqCues(wikitext)));
+    if (m && (!best || RANK[m.verdict] < RANK[best.verdict])) {
+      best = { ...m, url: `https://en.wikiquote.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}` };
+    }
+  }
+  return best ?? { verdict: 'absent' };
+}
+
+// ── Stage: OpenSubtitles ────────────────────────────────────────────────────
+
+const OS = 'https://api.opensubtitles.com/api/v1';
+const OPENSUBS_DAILY = Number(process.env.OPENSUBS_DAILY ?? 20);
+const budgetFile = path.join(CACHE_DIR, 'opensubs-budget.json');
+const today = new Date().toISOString().slice(0, 10);
+const readBudget = () => {
+  const b = existsSync(budgetFile) ? JSON.parse(readFileSync(budgetFile, 'utf8')) : {};
+  return b.day === today ? b : { day: today, used: 0 };
+};
+let osToken = null;
+
+function osHeaders(json = false) {
+  return {
+    'Api-Key': process.env.OPENSUBTITLES_API_KEY,
+    'User-Agent': 'AniArcadeLineCheck v1.0',
+    Accept: 'application/json',
+    ...(json ? { 'Content-Type': 'application/json' } : {}),
+    ...(osToken ? { Authorization: `Bearer ${osToken}` } : {}),
+  };
+}
+
+async function osLogin() {
+  if (osToken) return osToken;
+  const res = await fetch(`${OS}/login`, {
+    method: 'POST',
+    headers: osHeaders(true),
+    body: JSON.stringify({ username: process.env.OPENSUBTITLES_USERNAME, password: process.env.OPENSUBTITLES_PASSWORD }),
+  });
+  if (!res.ok) throw new Error(`OpenSubtitles login failed: ${res.status} ${await res.text()}`);
+  osToken = (await res.json()).token;
+  return osToken;
+}
+
+/** SRT text as cues (no speakers: SRT has none). */
+const srtCues = (srt) => srt.replace(/\r/g, '').split(/\n\n+/).map((block) => {
+  const rows = block.split('\n').filter((l) => l && !/^\d+$/.test(l) && !/-->/.test(l));
+  return { speaker: null, text: rows.join(' ').replace(/<[^>]+>|\{[^}]*\}/g, ' ') };
+}).filter((c) => c.text.trim());
+
+/**
+ * One subtitle file for a film or an episode, by title search. `target` is
+ * `{ query, year?, season?, episode? }`; the first English result that is not
+ * machine- or AI-translated is taken. The downloaded file is cached under its
+ * own file id, so the daily budget is never spent on it twice.
+ */
+async function osSubtitle(target) {
+  const params = new URLSearchParams({ query: target.query, languages: 'en', type: target.episode ? 'episode' : 'movie' });
+  if (target.year) params.set('year', String(target.year));
+  if (target.season) params.set('season_number', String(target.season));
+  if (target.episode) params.set('episode_number', String(target.episode));
+  const search = OFFLINE && !existsSync(cachePath(`${OS}/subtitles?${params}`))
+    ? null
+    : await fetchText(`${OS}/subtitles?${params}`, { headers: osHeaders() });
+  if (!search) return null;
+  const pick = JSON.parse(search).data?.find((d) => !d.attributes.machine_translated && !d.attributes.ai_translated);
+  const fileId = pick?.attributes.files?.[0]?.file_id;
+  if (!fileId) return null;
+  const title = pick.attributes.feature_details?.title ?? target.query;
+  const key = cachePath(`opensubs-file:${fileId}`);
+  if (existsSync(key)) return { srt: JSON.parse(readFileSync(key, 'utf8')).body, title };
+  if (OFFLINE) return null;
+  const budget = readBudget();
+  if (budget.used >= OPENSUBS_DAILY) return { exhausted: true };
+  await osLogin();
+  const res = await fetch(`${OS}/download`, { method: 'POST', headers: osHeaders(true), body: JSON.stringify({ file_id: fileId }) });
+  budget.used += 1;
+  if (!res.ok) {
+    writeFileSync(budgetFile, JSON.stringify(budget));
+    console.error(`  OpenSubtitles download ${res.status}: ${await res.text()}`);
+    return null;
+  }
+  const { link, remaining } = await res.json();
+  // The server's own count wins: it knows downloads made from other clients.
+  if (Number.isFinite(remaining) && remaining <= 0) budget.used = OPENSUBS_DAILY;
+  writeFileSync(budgetFile, JSON.stringify(budget));
+  const srt = await (await fetch(link)).text();
+  writeFileSync(key, JSON.stringify({ url: `opensubs-file:${fileId}`, body: srt }));
+  return { srt, title };
+}
+
+// Where stage c looks, keyed by the line's text folded (or, for a film, the
+// show's franchiseTitleKey). Only what a person has pinned: a line's episode
+// is rarely on file, and a guessed one spends a download on a file that
+// cannot hold the line. A film is { query, year }; an episode adds season and
+// episode.
+const OPENSUBS_TARGETS = {
+  // The films whose lines no free source confirmed (2026-12-08): one download each.
+  'your name.': { query: 'Your Name', year: 2016 },
+  'spirited away': { query: 'Spirited Away', year: 2001 },
+  'princess mononoke': { query: 'Princess Mononoke', year: 1997 },
+  'howl‘s moving castle': { query: "Howl's Moving Castle", year: 2004 },
+  'grave of the fireflies': { query: 'Grave of the Fireflies', year: 1988 },
+  '5 centimeters per second': { query: '5 Centimeters per Second', year: 2007 },
+  paprika: { query: 'Paprika', year: 2006 },
+  'weathering with you': { query: 'Weathering with You', year: 2019 },
+  'i want to eat your pancreas': { query: 'I Want to Eat Your Pancreas', year: 2018 },
+  'a silent voice': { query: 'A Silent Voice', year: 2016 },
+  'the garden of words': { query: 'The Garden of Words', year: 2013 },
+  'perfect blue': { query: 'Perfect Blue', year: 1997 },
+};
+
+async function checkOpensubs(entry) {
+  const target = OPENSUBS_TARGETS[fold(parts(entry).plain)] ?? OPENSUBS_TARGETS[franchiseTitleKey(entry.show)];
+  if (!target) return null;
+  const got = await osSubtitle(target);
+  if (!got) return { verdict: 'absent' };
+  if (got.exhausted) return { verdict: 'budget' };
+  const m = matchLine(entry, corpus(srtCues(got.srt)));
+  return m ? { ...m, url: `opensubtitles: ${got.title}` } : { verdict: 'absent' };
+}
+
+// ── Run ─────────────────────────────────────────────────────────────────────
+
+const lines = ONLY_SHOW
+  ? FAMOUS_LINES.filter((e) => franchiseTitleKey(e.show) === franchiseTitleKey(ONLY_SHOW))
+  : FAMOUS_LINES;
+const reportFile = path.join(CACHE_DIR, 'report.json');
+const previous = existsSync(reportFile) ? JSON.parse(readFileSync(reportFile, 'utf8')) : {};
+const report = { ...previous };
+const idOf = (e) => fold(parts(e).plain);
+const SOURCES = ['subs', 'wikiquote', 'opensubs'];
+// Offline too, the stage needs the key: its searches are cached under the
+// request, and a run without an account never made any.
+const useOpensubs = runs('opensubs') && Boolean(process.env.OPENSUBTITLES_API_KEY && process.env.OPENSUBTITLES_USERNAME);
+if (STAGE === 'opensubs' && !useOpensubs) console.error('OpenSubtitles: set OPENSUBTITLES_API_KEY, _USERNAME and _PASSWORD first.');
+
+const books = runs('subs') ? await saBooks() : [];
+if (runs('subs')) console.error(`SubArchivist: ${books.length} series`);
+
+let n = 0;
+for (const entry of lines) {
+  n += 1;
+  const id = idOf(entry);
+  // A re-run keeps the stages it does not run from the last report, but the
+  // line's own fields always come from the file as it is now.
+  const row = { ...(previous[id] ?? {}), show: entry.show, by: entry.by ?? null, line: entry.line };
+  if (n % 25 === 0) console.error(`${n}/${lines.length} ${entry.show}`);
+  if (runs('subs')) row.subs = await checkSubs(entry, books);
+  const settled = () => SOURCES.some((s) => row[s]?.verdict === 'exact');
+  if (runs('wikiquote') && (STAGE === 'wikiquote' || !settled())) row.wikiquote = await checkWikiquote(entry);
+  if (useOpensubs && (STAGE === 'opensubs' || !settled())) {
+    const os = await checkOpensubs(entry);
+    if (os) row.opensubs = os;
+    else delete row.opensubs;
+  }
+  for (const s of SOURCES) {
+    const r = row[s];
+    if (!r) continue;
+    if (r.speaker && !sameSpeaker(entry, r.speaker)) r.speakerMismatch = true;
+    else delete r.speakerMismatch;
+  }
+  row.confirmedBy = SOURCES.find((s) => row[s]?.verdict === 'exact') ?? null;
+  report[id] = row;
+}
+writeFileSync(reportFile, JSON.stringify(report, null, 2));
+
+// --write: record what this run confirmed in famousLines.js's `src`. Only an
+// unconfirmed line moves (unchecked / quotesites → the source that has it); a
+// confirmed one never changes back, because a source missing a line now (an
+// outage, a cache cleared) is not evidence against it.
+if (args.includes('--write') && !ONLY_SHOW) {
+  const file = 'src/games/aniquiz/famousLines.js';
+  let i = 0;
+  let moved = 0;
+  const text = readFileSync(file, 'utf8').replace(/^( {4}src: ')([a-z]+)(',)$/gm, (m, pre, src, post) => {
+    const entry = FAMOUS_LINES[i++];
+    const confirmedBy = report[idOf(entry)]?.confirmedBy;
+    if (!confirmedBy || (src !== 'unchecked' && src !== 'quotesites')) return m;
+    moved += 1;
+    return `${pre}${confirmedBy}${post}`;
+  });
+  if (i !== FAMOUS_LINES.length) throw new Error(`found ${i} src fields for ${FAMOUS_LINES.length} lines; nothing written`);
+  writeFileSync(file, text);
+  console.log(`  --write: ${moved} line(s) now confirmed`);
+}
+
+// ── Summary ─────────────────────────────────────────────────────────────────
+
+const rows = lines.map((e) => report[idOf(e)]);
+const tally = (s) => {
+  const t = {};
+  for (const r of rows) if (r[s]) t[r[s].verdict] = (t[r[s].verdict] ?? 0) + 1;
+  return Object.entries(t).map(([k, v]) => `${k} ${v}`).join(', ') || 'not run';
+};
+console.log(`${rows.length} lines`);
+for (const s of SOURCES) console.log(`  ${s.padEnd(9)} ${tally(s)}`);
+const confirmed = {};
+for (const r of rows) confirmed[r.confirmedBy ?? 'none'] = (confirmed[r.confirmedBy ?? 'none'] ?? 0) + 1;
+console.log(`  confirmed ${Object.entries(confirmed).map(([k, v]) => `${k} ${v}`).join(', ')}`);
+console.log(`  speaker differs on ${rows.filter((r) => SOURCES.some((s) => r[s]?.speakerMismatch)).length}`);
+
+const describe = (r, s) => {
+  const v = r[s];
+  return [
+    `- ${r.show}${r.by ? ` (${r.by})` : ''}: ${r.line}`,
+    `    ${s}: ${v.verdict}${v.found ? ` → "${v.found}"` : ''}${v.speaker ? ` [${v.speaker}]` : ''}${v.where ? ` · ${v.where}` : ''}`,
+    v.context ? `    ${v.context}` : null,
+    v.url ? `    ${v.url}` : null,
+  ].filter(Boolean).join('\n');
+};
+if (LIST === 'none') {
+  for (const r of rows.filter((x) => !x.confirmedBy)) {
+    console.log(`- ${r.show}: ${r.line}  (${SOURCES.map((s) => `${s} ${r[s]?.verdict ?? '-'}`).join(', ')})`);
+  }
+} else if (LIST) {
+  for (const r of rows) {
+    for (const s of SOURCES) {
+      const v = r[s];
+      if (v && (LIST === 'speaker' ? v.speakerMismatch : v.verdict === LIST)) console.log(describe(r, s));
+    }
+  }
+}

@@ -7,6 +7,8 @@
 //   node scripts/famous-lines.js --counts      the same with every show's count (~4 KB)
 //   node scripts/famous-lines.js --missing 40  the 40 most popular pack shows with no line
 //   node scripts/famous-lines.js --show Naruto every line of one show (pack fold, so any spelling)
+//   node scripts/famous-lines.js --unchecked   the lines no source confirms yet (src unchecked or
+//                                              quotesites), by show: where a checking pass starts
 //
 // The duplicate check folds case, punctuation and the [blank] brackets, which
 // is how two batches have entered the same line in different typography.
@@ -35,13 +37,20 @@ for (const entry of FAMOUS_LINES) {
 const show = flag('--show');
 const missing = flag('--missing');
 
-if (show !== null) {
+if (args.includes('--unchecked')) {
+  for (const { title, lines } of byShow.values()) {
+    const open = lines.filter((e) => e.src === 'unchecked' || e.src === 'quotesites');
+    if (!open.length) continue;
+    console.log(`${title}:`);
+    for (const e of open) console.log(`- [${e.src}] ${e.by ?? '(no speaker)'}: ${e.line}`);
+  }
+} else if (show !== null) {
   const hit = byShow.get(franchiseTitleKey(show));
   if (!hit) {
     console.log(`No lines for "${show}".`);
   } else {
     console.log(`${hit.title}: ${hit.lines.length} line(s)`);
-    for (const e of hit.lines) console.log(`- [fame ${e.fame}] ${e.by}: ${e.line}`);
+    for (const e of hit.lines) console.log(`- [fame ${e.fame}, ${e.src}] ${e.by}: ${e.line}`);
   }
 } else if (missing !== null) {
   // index.json's `current` names the live pack file, as it does for the app.
@@ -55,6 +64,9 @@ if (show !== null) {
   for (const [, s] of unlined) console.log(`- ${s.title} (popularity ${s.popularity ?? '?'})`);
 } else {
   console.log(`${FAMOUS_LINES.length} lines across ${byShow.size} shows`);
+  const bySrc = new Map();
+  for (const e of FAMOUS_LINES) bySrc.set(e.src, (bySrc.get(e.src) ?? 0) + 1);
+  console.log(`confirmed by: ${[...bySrc].map(([k, v]) => `${k} ${v}`).join(', ')}`);
   const counts = [...byShow.values()].sort((a, b) => b.lines.length - a.lines.length);
   if (args.includes('--counts')) {
     console.log(counts.map((s) => `${s.title} ${s.lines.length}`).join(' · '));

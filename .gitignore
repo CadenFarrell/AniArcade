@@ -35,6 +35,9 @@ dist-ssr
 
 .facts-cache/
 
+# scripts/check-lines.js: cached subtitle and quote pages, and its report
+.lines-cache/
+
 # Playtest bot output (npm run playtest)
 playtest-report/
 dist-playtest/

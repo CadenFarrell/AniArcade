@@ -4,7 +4,7 @@ import { indexPack, resolveShowKey, subjectKeyForCharacter, subjectKeyForShow } 
 import {
   CHOICES, TOPICS, buildContext, candidatesFor, dealBoard, dealQuiz, foldAnswer, isCorrect, poolSummary, withChoices,
 } from './clues';
-import { FAMOUS_LINES } from './famousLines';
+import { FAMOUS_LINES, LINE_SOURCES } from './famousLines';
 
 // Famous Lines: the hand-written list (famousLines.js) and the three clue
 // shapes clues.js makes from it. The first half holds the list to its own
@@ -46,6 +46,9 @@ describe('the list', () => {
     expect(l.decoys).toHaveLength(CHOICES - 1);
     expect(new Set(folds).size).toBe(CHOICES + alts.length);
     expect([1, 2, 3]).toContain(l.fame);
+    // Where its wording was confirmed (scripts/check-lines.js), so the lines
+    // still to check are a filter, not an archaeology of git history.
+    expect(LINE_SOURCES).toContain(l.src);
     // A speaker the pack lists is spelt the pack's way: the options are the
     // show's pack cast, so any other spelling would put them beside themselves.
     if (l.by) {

@@ -82,6 +82,20 @@
 //   noShow   true when the line gives its own show away ("Pikachu, I choose
 //            you!"). clues.js also catches a title word or the speaker's name
 //            in the line by itself; this is for the tells it cannot see.
+//   src      where the line's wording was confirmed, one of LINE_SOURCES.
+//            `node scripts/check-lines.js` checks every line against the
+//            outside sources and is what sets the first three:
+//              subs        word for word in SubArchivist's subtitles
+//              wikiquote   word for word on the show's Wikiquote page
+//              opensubs    word for word in an OpenSubtitles file
+//              quotesites  in the list before the looser bar (2026-11-10),
+//                          when two quote sites had to agree; no machine
+//                          source has it (a dub line, mostly)
+//              unchecked   added under the looser bar, and no source has it
+//                          yet: the first lines to revisit
+//            A new line is run through the checker before it goes in.
+export const LINE_SOURCES = ['subs', 'wikiquote', 'opensubs', 'quotesites', 'unchecked'];
+
 export const FAMOUS_LINES = [
   // ── Naruto ──
   {
@@ -89,9 +103,10 @@ export const FAMOUS_LINES = [
     by: 'Naruto Uzumaki',
     aka: ['Naruto'],
     line: 'I never give up. I never go back on my word. That’s [my ninja way]!',
-    alt: ['my nindo, my ninja way'],
+    alt: ['my nindo, my ninja way', 'my Way of the Ninja'],
     decoys: ['the will of fire', 'what makes a Hokage', 'the promise of a lifetime'],
     fame: 1,
+    src: 'wikiquote',
   },
   {
     show: 'Naruto',
@@ -100,6 +115,7 @@ export const FAMOUS_LINES = [
     line: 'I’m gonna be Hokage someday. [Believe it]!',
     decoys: ['Just you watch', 'Mark my words', 'You’ll see'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'Naruto',
@@ -108,6 +124,7 @@ export const FAMOUS_LINES = [
     line: 'In the ninja world, those who break the rules are scum, but those who abandon their friends are [worse than scum].',
     decoys: ['no ninja at all', 'already dead to me', 'the lowest of all'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'Naruto',
@@ -116,6 +133,7 @@ export const FAMOUS_LINES = [
     line: 'Things I like and things I hate? [I don’t feel like telling you that].',
     decoys: ['Reading and losing', 'Too many to count', 'You’ll find out soon enough'],
     fame: 2,
+    src: 'wikiquote',
   },
   {
     show: 'Naruto',
@@ -124,6 +142,7 @@ export const FAMOUS_LINES = [
     line: 'What I have is not a dream, because I will make it [a reality].',
     decoys: ['my revenge', 'my mission', 'a promise'],
     fame: 2,
+    src: 'wikiquote',
   },
   {
     show: 'Naruto',
@@ -131,6 +150,7 @@ export const FAMOUS_LINES = [
     line: 'A dropout will beat a genius [through hard work]!',
     decoys: ['with a single punch', 'when the genius gets lazy', 'once in a lifetime'],
     fame: 2,
+    src: 'quotesites',
   },
   {
     show: 'Naruto',
@@ -139,6 +159,7 @@ export const FAMOUS_LINES = [
     line: 'What a [drag].',
     decoys: ['pain', 'bore', 'mess'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'Naruto',
@@ -146,6 +167,7 @@ export const FAMOUS_LINES = [
     line: 'Feel pain. Contemplate pain. Accept pain. [Know pain].',
     decoys: ['Become pain', 'Share pain', 'Fear pain'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'Naruto',
@@ -154,21 +176,26 @@ export const FAMOUS_LINES = [
     line: 'The springtime of [youth] has yet to fade away!',
     decoys: ['life', 'love', 'friendship'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'Naruto',
     by: 'Kakashi Hatake',
     aka: ['Kakashi'],
     line: 'A ninja must see [underneath the underneath].',
-    decoys: ['through every illusion', 'with more than his eyes', 'the enemy before the enemy sees him'],
+    alt: ['through deception'],
+    decoys: ['three moves ahead', 'with more than his eyes', 'the enemy before the enemy sees him'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'Naruto',
     by: 'Haku',
-    line: 'When a person has something precious that they want to protect, then [they become genuinely strong].',
+    line: 'When a person has something precious they want to protect… that’s when [they can truly become strong].',
+    alt: ['they become genuinely strong'],
     decoys: ['they can never lose', 'they become afraid', 'they stop being a tool'],
     fame: 2,
+    src: 'subs',
   },
   {
     show: 'Naruto',
@@ -177,6 +204,7 @@ export const FAMOUS_LINES = [
     line: 'Inside every ninja of the Hidden Leaf Village burns [the Will of Fire].',
     decoys: ['the spirit of youth', 'the pride of the clan', 'the Hokage’s promise'],
     fame: 1,
+    src: 'wikiquote',
   },
   {
     show: 'Naruto',
@@ -184,6 +212,7 @@ export const FAMOUS_LINES = [
     line: 'Please be my girlfriend! [I vow to protect you with my life]!',
     decoys: ['I’ll train every day for you', 'I’ll beat Neji for you', 'The springtime of youth demands it'],
     fame: 2,
+    src: 'wikiquote',
   },
   {
     show: 'Naruto',
@@ -191,6 +220,7 @@ export const FAMOUS_LINES = [
     line: 'Art is [an explosion]!',
     decoys: ['eternal', 'patience', 'a lie'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'Naruto',
@@ -198,6 +228,7 @@ export const FAMOUS_LINES = [
     line: 'The best way to defuse a troublesome situation is by smiling, even if it’s only [a fake smile].',
     decoys: ['for a moment', 'at your enemy', 'to yourself'],
     fame: 2,
+    src: 'quotesites',
   },
   {
     show: 'Naruto',
@@ -206,6 +237,7 @@ export const FAMOUS_LINES = [
     line: 'Forgive me, Sasuke. [This is the last time].',
     decoys: ['I had no choice', 'Live on', 'I was always watching'],
     fame: 1,
+    src: 'subs',
   },
 
   // ── ONE PIECE ──
@@ -216,6 +248,7 @@ export const FAMOUS_LINES = [
     line: 'I’m gonna be [King of the Pirates]!',
     decoys: ['the strongest man in the world', 'a Marine admiral', 'the world’s greatest swordsman'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'ONE PIECE',
@@ -224,6 +257,7 @@ export const FAMOUS_LINES = [
     line: 'My swords aim to be [the world’s greatest]. I refuse to lose to anyone who calls himself a swordsman.',
     decoys: ['feared by every pirate', 'sharper than the sea', 'the last thing you see'],
     fame: 1,
+    src: 'wikiquote',
   },
   {
     show: 'ONE PIECE',
@@ -232,14 +266,16 @@ export const FAMOUS_LINES = [
     line: 'My treasure? If you want it, I’ll let you have it. Look for it! I left all of it at [that place]!',
     decoys: ['the bottom of the sea', 'the end of the world', 'the top of the Red Line'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'ONE PIECE',
     by: 'Shanks',
-    line: 'This arm? I bet it on [the new era].',
-    alt: ['the new age', 'the next generation'],
+    line: 'This arm? I bet it on [a new era].',
+    alt: ['the new era', 'the new age', 'the next generation'],
     decoys: ['my crew', 'the One Piece', 'a game of dice'],
     fame: 2,
+    src: 'unchecked',
   },
   {
     show: 'ONE PIECE',
@@ -248,6 +284,7 @@ export const FAMOUS_LINES = [
     line: 'I don’t want to conquer anything. I just think the guy with the most freedom on this whole ocean is [the Pirate King]!',
     decoys: ['the strongest man alive', 'the one who finds the treasure', 'the luckiest man in the world'],
     fame: 2,
+    src: 'quotesites',
   },
   {
     show: 'ONE PIECE',
@@ -256,6 +293,7 @@ export const FAMOUS_LINES = [
     line: 'I decided long ago that I’m gonna be King of the Pirates. If I have to die fighting for that... [then I die]!',
     decoys: ['I’ll just get back up', 'that’s a promise', 'Shanks will understand'],
     fame: 2,
+    src: 'wikiquote',
   },
   {
     show: 'ONE PIECE',
@@ -264,6 +302,7 @@ export const FAMOUS_LINES = [
     line: 'Scars on the back are [a swordsman’s shame].',
     decoys: ['proof of a long journey', 'a captain’s burden', 'nothing to fear'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'ONE PIECE',
@@ -272,6 +311,7 @@ export const FAMOUS_LINES = [
     line: 'People can say whatever they want about me, but I’ve never done a single thing in my life [that I regret].',
     decoys: ['without my swords', 'for money', 'halfway'],
     fame: 2,
+    src: 'wikiquote',
   },
   {
     show: 'ONE PIECE',
@@ -279,6 +319,7 @@ export const FAMOUS_LINES = [
     line: 'Guns aren’t for threats, [they’re for actions].',
     decoys: ['they’re for cowards', 'they’re for show', 'they’re for protecting friends'],
     fame: 2,
+    src: 'quotesites',
   },
   {
     show: 'ONE PIECE',
@@ -287,6 +328,7 @@ export const FAMOUS_LINES = [
     line: 'A man... dies when [people forget him].',
     decoys: ['his heart stops', 'his dream ends', 'he stops fighting'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'ONE PIECE',
@@ -295,6 +337,7 @@ export const FAMOUS_LINES = [
     line: 'The One Piece... [is real]!',
     decoys: ['is a lie', 'is mine', 'is gone'],
     fame: 1,
+    src: 'subs',
   },
 
   // ── Attack on Titan ──
@@ -305,6 +348,7 @@ export const FAMOUS_LINES = [
     line: 'If you win, you live. If you lose, you die. If you don’t fight, [you can’t win]!',
     decoys: ['you’re already dead', 'you never lose', 'you can’t live'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'Attack on Titan',
@@ -313,6 +357,7 @@ export const FAMOUS_LINES = [
     line: 'The only thing we’re allowed to believe is that we [won’t regret the choice we made].',
     decoys: ['will live to see the walls fall', 'are stronger than the Titans', 'made the only choice we had'],
     fame: 2,
+    src: 'quotesites',
   },
   {
     show: 'Attack on Titan',
@@ -322,18 +367,21 @@ export const FAMOUS_LINES = [
     alt: ['can change nothing', 'can never hope to change anything'],
     decoys: ['can never protect anything', 'will never be free', 'has already lost'],
     fame: 2,
+    src: 'subs',
   },
   {
     show: 'Attack on Titan',
     line: 'On that day, humanity received a grim reminder. We lived in fear of the Titans and were disgraced to live [in these cages we called walls].',
     decoys: ['as cattle waiting for slaughter', 'without ever seeing the sea', 'in the shadow of our own fear'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'Attack on Titan',
     line: 'Dedicate your [hearts]!',
     decoys: ['swords', 'lives', 'wings'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'Attack on Titan',
@@ -342,6 +390,7 @@ export const FAMOUS_LINES = [
     line: 'My Titan is the [Armored] Titan, and his is the Colossal Titan.',
     decoys: ['Female', 'Beast', 'Cart'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'Attack on Titan',
@@ -350,6 +399,7 @@ export const FAMOUS_LINES = [
     line: 'Give up on your dreams and [die].',
     decoys: ['live', 'rest', 'run'],
     fame: 1,
+    src: 'quotesites',
   },
 
   // ── Demon Slayer ──
@@ -360,6 +410,7 @@ export const FAMOUS_LINES = [
     line: 'Please tell me how I can turn Nezuko [back into a human]!',
     decoys: ['into a Demon Slayer', 'safely home', 'away from the sun'],
     fame: 1,
+    src: 'quotesites',
     noShow: true,
   },
   {
@@ -369,6 +420,7 @@ export const FAMOUS_LINES = [
     line: 'Thunder Breathing, First Form: [Thunderclap and Flash]!',
     decoys: ['Rice Spirit', 'Heat Lightning', 'Distant Thunder'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'Demon Slayer: Kimetsu no Yaiba',
@@ -377,6 +429,7 @@ export const FAMOUS_LINES = [
     line: 'Water Breathing, Eleventh Form: [Dead Calm].',
     decoys: ['Constant Flux', 'Whirlpool', 'Waterfall Basin'],
     fame: 2,
+    src: 'subs',
   },
   {
     show: 'Demon Slayer: Kimetsu no Yaiba',
@@ -385,13 +438,16 @@ export const FAMOUS_LINES = [
     line: 'Don’t enter into someone else’s heart [without permission]!',
     decoys: ['and break it', 'in their sleep', 'to steal their dreams'],
     fame: 2,
+    src: 'quotesites',
   },
   {
     show: 'Demon Slayer: Kimetsu no Yaiba',
     by: 'Enmu',
-    line: 'Good morning. [You should have stayed asleep].',
+    line: 'Good morning. [You could’ve stayed asleep].',
+    alt: ['You should have stayed asleep'],
     decoys: ['Did you sleep well', 'The train is mine', 'Breakfast is served'],
     fame: 2,
+    src: 'subs',
   },
   {
     show: 'Demon Slayer: Kimetsu no Yaiba',
@@ -400,6 +456,7 @@ export const FAMOUS_LINES = [
     line: 'No matter how weak or unworthy you feel... [keep your heart burning], grit your teeth and move forward.',
     decoys: ['protect the weak', 'sharpen your blade', 'never look back'],
     fame: 1,
+    src: 'wikiquote',
   },
 
   // ── JUJUTSU KAISEN ──
@@ -410,6 +467,7 @@ export const FAMOUS_LINES = [
     line: 'Throughout heaven and earth, I alone am [the honored one].',
     decoys: ['the strongest', 'the chosen one', 'the last sorcerer'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'JUJUTSU KAISEN',
@@ -419,6 +477,7 @@ export const FAMOUS_LINES = [
     alt: ['Infinite Void'],
     decoys: ['Malevolent Shrine', 'Chimera Shadow Garden', 'Coffin of the Iron Mountain'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'JUJUTSU KAISEN',
@@ -427,6 +486,7 @@ export const FAMOUS_LINES = [
     line: 'What kind of [girls] do you like?',
     decoys: ['food', 'fights', 'music'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'JUJUTSU KAISEN',
@@ -435,14 +495,17 @@ export const FAMOUS_LINES = [
     line: 'Don’t worry. [I’m the strongest].',
     decoys: ['It’s only a curse', 'I never miss', 'You’re not dead yet'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'JUJUTSU KAISEN',
     by: 'Sukuna',
     aka: ['Ryomen Sukuna'],
-    line: 'Be proud. [You are strong].',
+    line: 'Be proud. [You were strong].',
+    alt: ['You are strong'],
     decoys: ['You are weak', 'You are mine', 'You are forgiven'],
     fame: 1,
+    src: 'subs',
   },
 
   // ── Death Note ──
@@ -453,6 +516,7 @@ export const FAMOUS_LINES = [
     line: 'I’ll take a potato chip... [and eat it]!',
     decoys: ['and crush it', 'and write it down', 'and win'],
     fame: 1,
+    src: 'wikiquote',
   },
   {
     show: 'Death Note',
@@ -462,6 +526,7 @@ export const FAMOUS_LINES = [
     alt: ['the new world'],
     decoys: ['death', 'justice', 'the Shinigami'],
     fame: 1,
+    src: 'wikiquote',
   },
   {
     show: 'Death Note',
@@ -470,6 +535,7 @@ export const FAMOUS_LINES = [
     alt: ['much fun'],
     decoys: ['boring', 'fragile', 'predictable'],
     fame: 1,
+    src: 'wikiquote',
   },
   {
     show: 'Death Note',
@@ -478,6 +544,7 @@ export const FAMOUS_LINES = [
     line: 'I am [justice]! I protect the innocent and those who fear evil.',
     decoys: ['the law', 'the hero', 'salvation'],
     fame: 1,
+    src: 'wikiquote',
   },
   {
     show: 'Death Note',
@@ -485,6 +552,7 @@ export const FAMOUS_LINES = [
     line: 'You’re asking me why? I did it ’cause [I was bored].',
     decoys: ['I was hungry', 'it was fate', 'I lost a bet'],
     fame: 1,
+    src: 'wikiquote',
   },
   {
     show: 'Death Note',
@@ -493,6 +561,7 @@ export const FAMOUS_LINES = [
     line: 'L, do you know [gods of death love apples]?',
     decoys: ['what a Shinigami looks like', 'how many rules the notebook has', 'who Kira really is'],
     fame: 1,
+    src: 'wikiquote',
   },
   {
     show: 'Death Note',
@@ -501,6 +570,7 @@ export const FAMOUS_LINES = [
     line: 'Kira is childish and he hates losing... I am also childish and [I hate to lose].',
     decoys: ['I love sweets', 'I never sleep', 'I’m never wrong'],
     fame: 2,
+    src: 'wikiquote',
   },
   {
     show: 'Death Note',
@@ -509,6 +579,7 @@ export const FAMOUS_LINES = [
     line: 'That’s right, [I am Kira].',
     decoys: ['I am L', 'I’m innocent', 'I am the second L'],
     fame: 1,
+    src: 'quotesites',
   },
 
   // ── My Hero Academia ──
@@ -520,6 +591,7 @@ export const FAMOUS_LINES = [
     line: 'It’s fine now. Why? Because [I am here]!',
     decoys: ['I’m a hero', 'you’re safe', 'we go beyond'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'My Hero Academia',
@@ -529,6 +601,7 @@ export const FAMOUS_LINES = [
     line: 'Go beyond! [Plus Ultra]!',
     decoys: ['Never give up', 'Smash it', 'One For All'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'My Hero Academia',
@@ -538,6 +611,7 @@ export const FAMOUS_LINES = [
     line: 'Young man... you can [become a hero].',
     decoys: ['become the strongest', 'save them all', 'stand on your own'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'My Hero Academia',
@@ -546,6 +620,7 @@ export const FAMOUS_LINES = [
     line: 'It was [a logical ruse].',
     decoys: ['a test of nerve', 'a clerical error', 'a final warning'],
     fame: 2,
+    src: 'quotesites',
   },
 
   // ── Hunter x Hunter (2011) ──
@@ -557,6 +632,7 @@ export const FAMOUS_LINES = [
     alt: ['rubber and chewing gum'],
     decoys: ['steel and silk', 'glue and rope', 'candy and string'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'Hunter x Hunter (2011)',
@@ -565,6 +641,7 @@ export const FAMOUS_LINES = [
     line: 'You should enjoy the little detours to the fullest. Because that’s where you’ll find [the things more important than what you want].',
     decoys: ['the treasure you were really after', 'the friends who will carry you', 'the strength you didn’t know you had'],
     fame: 2,
+    src: 'quotesites',
   },
   {
     show: 'Hunter x Hunter (2011)',
@@ -573,6 +650,7 @@ export const FAMOUS_LINES = [
     line: 'You know nothing of [the bottomless malice within the human heart].',
     decoys: ['the true strength of Nen', 'the weight of a prayer', 'the gratitude in these palms'],
     fame: 2,
+    src: 'quotesites',
   },
   {
     show: 'Hunter x Hunter (2011)',
@@ -580,6 +658,7 @@ export const FAMOUS_LINES = [
     line: 'Will you say [my name] one last time?',
     decoys: ['goodbye', 'you’ll stay', 'that you forgive me'],
     fame: 2,
+    src: 'quotesites',
   },
 
   // ── One-Punch Man ──
@@ -589,6 +668,7 @@ export const FAMOUS_LINES = [
     line: 'I’m just a guy who’s a hero [for fun].',
     decoys: ['for money', 'on weekends', 'by accident'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'One-Punch Man',
@@ -596,6 +676,7 @@ export const FAMOUS_LINES = [
     line: '100 push-ups, 100 sit-ups, 100 squats, and a [10-kilometer run]. Every single day!',
     decoys: ['100-kilometer run', '10-kilometer swim', '1-kilometer sprint'],
     fame: 1,
+    src: 'quotesites',
   },
 
   // ── Tokyo Ghoul ──
@@ -606,12 +687,14 @@ export const FAMOUS_LINES = [
     line: 'If you were to write a story with me in the lead role, it would certainly be... [a tragedy].',
     decoys: ['a comedy', 'a love story', 'a mystery'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'Tokyo Ghoul',
     line: 'What’s 1000 [minus 7]?',
     decoys: ['minus 13', 'divided by 7', 'times 7'],
     fame: 1,
+    src: 'quotesites',
   },
 
   // ── Fullmetal Alchemist ──
@@ -621,6 +704,7 @@ export const FAMOUS_LINES = [
     line: 'Humankind cannot gain anything without first giving something in return. To obtain, something of [equal value must be lost].',
     decoys: ['greater value must be given', 'your own soul must be paid', 'the same weight must be returned'],
     fame: 1,
+    src: 'wikiquote',
   },
   {
     show: 'Fullmetal Alchemist: Brotherhood',
@@ -629,6 +713,7 @@ export const FAMOUS_LINES = [
     line: 'A lesson without pain is [meaningless].',
     decoys: ['no lesson at all', 'soon forgotten', 'a gift'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'Fullmetal Alchemist: Brotherhood',
@@ -638,6 +723,7 @@ export const FAMOUS_LINES = [
     line: 'Stand up and walk. Keep moving forward. You’ve got [two good legs].',
     decoys: ['a whole life ahead of you', 'people waiting for you', 'nothing left to lose'],
     fame: 2,
+    src: 'wikiquote',
   },
   {
     show: 'Fullmetal Alchemist: Brotherhood',
@@ -646,6 +732,7 @@ export const FAMOUS_LINES = [
     line: 'Don’t call me [little]!',
     decoys: ['Fullmetal', 'kid', 'Edward'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'Fullmetal Alchemist: Brotherhood',
@@ -654,6 +741,7 @@ export const FAMOUS_LINES = [
     line: 'Keep moving, whatever it takes. Even if the way ahead lies through [a river of mud].',
     decoys: ['a sea of fire', 'a field of graves', 'a wall of soldiers'],
     fame: 2,
+    src: 'wikiquote',
   },
   {
     show: 'Fullmetal Alchemist: Brotherhood',
@@ -662,12 +750,14 @@ export const FAMOUS_LINES = [
     line: 'Nah, me and God... [we don’t get along too well].',
     decoys: ['we’ve never met', 'we made a deal', 'we’re even'],
     fame: 2,
+    src: 'quotesites',
   },
   {
     show: 'Fullmetal Alchemist: Brotherhood',
     line: 'Nothing is [impossible], alright?',
     decoys: ['free', 'forever', 'mine'],
     fame: 2,
+    src: 'wikiquote',
   },
 
   // ── Your Name. ──
@@ -679,6 +769,7 @@ export const FAMOUS_LINES = [
     alt: ['a handsome boy in the city'],
     decoys: ['a famous idol in Tokyo', 'a cat in the big city', 'anyone but a shrine maiden'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'Your Name.',
@@ -687,6 +778,7 @@ export const FAMOUS_LINES = [
     line: 'Tying thread is musubi. [Connecting people] is musubi.',
     decoys: ['Falling in love', 'Dreaming', 'Braiding cords'],
     fame: 2,
+    src: 'quotesites',
   },
   {
     show: 'Your Name.',
@@ -695,6 +787,7 @@ export const FAMOUS_LINES = [
     line: 'Treasure the experience. [Dreams fade away after you wake up].',
     decoys: ['Every thread comes undone', 'The gods are always watching', 'Your body remembers what you forget'],
     fame: 2,
+    src: 'quotesites',
   },
 
   // ── HAIKYU!! ──
@@ -705,6 +798,7 @@ export const FAMOUS_LINES = [
     line: 'As long as I’m here, [you’re invincible].',
     decoys: ['you’ll never fall', 'we can’t lose', 'the ball will always find you'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'HAIKYU!!',
@@ -713,6 +807,7 @@ export const FAMOUS_LINES = [
     line: 'We’re like the blood in our veins. We must [flow without stopping].',
     decoys: ['never stop running', 'protect the heart', 'stay warm'],
     fame: 2,
+    src: 'quotesites',
   },
   {
     show: 'HAIKYU!!',
@@ -721,6 +816,7 @@ export const FAMOUS_LINES = [
     line: 'The view from the top... [it’s a view I could never see on my own].',
     decoys: ['it’s where the Little Giant stood', 'it’s worth every jump', 'it’s mine now'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── Kaguya-sama: Love is War ──
@@ -731,6 +827,7 @@ export const FAMOUS_LINES = [
     line: 'Oh my... [how cute].',
     decoys: ['how pathetic', 'how bold', 'how foolish'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'Kaguya-sama: Love is War',
@@ -739,12 +836,14 @@ export const FAMOUS_LINES = [
     line: 'It’s no fair to have girls’ talk without me! Please leave an issue like that to [Love Detective Chika]!',
     decoys: ['the Student Council', 'President Shirogane', 'Kaguya-san'],
     fame: 2,
+    src: 'subs',
   },
   {
     show: 'Kaguya-sama: Love is War',
     line: 'Love is war! [The person who falls in love loses]!',
     decoys: ['The one who confesses wins', 'Only the clever survive', 'Pride comes before the fall'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── Dr. STONE ──
@@ -755,6 +854,7 @@ export const FAMOUS_LINES = [
     line: 'This is [exhilarating]!',
     decoys: ['elementary', 'unbelievable', 'a breakthrough'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'Dr. STONE',
@@ -764,6 +864,7 @@ export const FAMOUS_LINES = [
     alt: ['10 billion percent'],
     decoys: ['a hundred percent', 'a million percent', 'ninety-nine percent'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'Dr. STONE',
@@ -772,6 +873,7 @@ export const FAMOUS_LINES = [
     line: 'Science is just the name for the steady, [pain-in-the-ass effort] that goes into doing it.',
     decoys: ['spark of genius', 'ten billion percent', 'leap of faith'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── Violet Evergarden ──
@@ -782,6 +884,7 @@ export const FAMOUS_LINES = [
     line: 'I want to know what [‘I love you’] means.',
     decoys: ['‘goodbye’', '‘thank you’', '‘freedom’'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'Violet Evergarden',
@@ -790,6 +893,7 @@ export const FAMOUS_LINES = [
     line: 'I will travel anywhere to meet your request. [Auto Memory Doll] Violet Evergarden, at your service.',
     decoys: ['Postal Courier', 'Royal Scribe', 'Ghostwriter'],
     fame: 1,
+    src: 'quotesites',
   },
 
   // ── Vinland Saga ──
@@ -801,6 +905,7 @@ export const FAMOUS_LINES = [
     alt: ['no one it’s okay to hurt'],
     decoys: ['no one you can’t forgive', 'no war worth fighting', 'no one stronger than you'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'Vinland Saga',
@@ -809,6 +914,7 @@ export const FAMOUS_LINES = [
     line: 'I have [no enemies].',
     decoys: ['nothing left', 'no regrets', 'no home'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'Vinland Saga',
@@ -817,6 +923,7 @@ export const FAMOUS_LINES = [
     line: 'A true warrior [doesn’t need a sword].',
     decoys: ['never runs from a fight', 'fights for his king', 'is never afraid'],
     fame: 3,
+    src: 'subs',
   },
 
   // ── No Game, No Life ──
@@ -826,12 +933,14 @@ export const FAMOUS_LINES = [
     line: 'Blank [never loses].',
     decoys: ['never quits', 'never plays fair', 'never forgives'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'No Game, No Life',
     line: 'On my oath to the covenant: [Aschente]!',
     decoys: ['Disboard', 'Checkmate', 'Ixseed'],
     fame: 1,
+    src: 'unchecked',
   },
 
   // ── Code Geass ──
@@ -842,6 +951,7 @@ export const FAMOUS_LINES = [
     line: 'The only ones who should kill are those who [are prepared to be killed].',
     decoys: ['have nothing left to lose', 'have already died once', 'fight for justice'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'Code Geass: Lelouch of the Rebellion',
@@ -850,6 +960,7 @@ export const FAMOUS_LINES = [
     line: 'If the king does not lead, [how can he expect his subordinates to follow]?',
     decoys: ['who will protect the throne', 'he is no king at all', 'the kingdom will fall'],
     fame: 2,
+    src: 'quotesites',
   },
   {
     show: 'Code Geass: Lelouch of the Rebellion',
@@ -858,6 +969,7 @@ export const FAMOUS_LINES = [
     line: 'I, Lelouch vi Britannia, command you! Now, all of you... [die]!',
     decoys: ['kneel', 'obey', 'run'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'Code Geass: Lelouch of the Rebellion',
@@ -866,6 +978,7 @@ export const FAMOUS_LINES = [
     line: 'You can’t change the world [without getting your hands dirty].',
     decoys: ['with words alone', 'by standing still', 'without a little help'],
     fame: 2,
+    src: 'quotesites',
   },
   {
     show: 'Code Geass: Lelouch of the Rebellion',
@@ -874,6 +987,7 @@ export const FAMOUS_LINES = [
     line: 'I am... [Zero].',
     decoys: ['the Black Knight', 'Britannia', 'your enemy'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'Code Geass: Lelouch of the Rebellion',
@@ -882,6 +996,7 @@ export const FAMOUS_LINES = [
     line: 'A victory won through dishonest means [is no victory at all].',
     decoys: ['is still a victory', 'is a debt to be repaid', 'shames the knight who wins it'],
     fame: 2,
+    src: 'quotesites',
   },
 
   // ── Neon Genesis Evangelion ──
@@ -892,6 +1007,7 @@ export const FAMOUS_LINES = [
     line: 'I mustn’t run away. I mustn’t run away. [I mustn’t run away].',
     decoys: ['I have to pilot it', 'I don’t want to die', 'I’m not a coward'],
     fame: 1,
+    src: 'wikiquote',
   },
   {
     show: 'Neon Genesis Evangelion',
@@ -900,6 +1016,7 @@ export const FAMOUS_LINES = [
     line: 'Sometimes you need a little wishful thinking [to keep on living].',
     decoys: ['to pilot an Eva', 'to get through the night', 'to fall asleep'],
     fame: 2,
+    src: 'wikiquote',
   },
   {
     show: 'Neon Genesis Evangelion',
@@ -908,15 +1025,18 @@ export const FAMOUS_LINES = [
     line: 'Why don’t you just [try smiling]?',
     decoys: ['say thank you', 'go home', 'ask for help'],
     fame: 2,
+    src: 'wikiquote',
   },
 
   // ── Frieren ──
   {
     show: 'Frieren: Beyond Journey’s End',
-    by: 'Frieren',
-    line: 'Because that’s what Himmel the Hero [would have done].',
+    // Heiter says it first (E2) and Frieren takes it up (E17): no "who said it?".
+    line: 'It’s what Himmel the Hero [would’ve done].',
+    alt: ['would have done'],
     decoys: ['would never forgive', 'always told me to do', 'is still watching'],
     fame: 1,
+    src: 'subs',
     noShow: true,
   },
   {
@@ -925,6 +1045,7 @@ export const FAMOUS_LINES = [
     line: 'To live is to be [known and remembered by others].',
     decoys: ['always on a journey', 'to leave something behind', 'kind to everyone'],
     fame: 2,
+    src: 'subs',
   },
   {
     show: 'Frieren: Beyond Journey’s End',
@@ -932,6 +1053,7 @@ export const FAMOUS_LINES = [
     line: 'You showed me a spell to create [a field of flowers].',
     decoys: ['a sea of stars', 'a rain of light', 'a ring of fire'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── JoJo's Bizarre Adventure ──
@@ -942,6 +1064,7 @@ export const FAMOUS_LINES = [
     line: 'Your first wasn’t JoJo! It was me, [Dio]!',
     decoys: ['Jotaro', 'Joseph', 'Kira'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'JoJo\'s Bizarre Adventure (TV)',
@@ -951,6 +1074,7 @@ export const FAMOUS_LINES = [
     alt: ['breads you have eaten in your life'],
     decoys: ['people you’ve stepped on to get here', 'times you’ve cried', 'stars there are in the sky'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'JoJo\'s Bizarre Adventure (TV)',
@@ -959,6 +1083,7 @@ export const FAMOUS_LINES = [
     line: 'Yare yare [daze].',
     decoys: ['dana', 'desu', 'zoi'],
     fame: 1,
+    src: 'wikiquote',
   },
   {
     show: 'JoJo\'s Bizarre Adventure (TV)',
@@ -967,6 +1092,7 @@ export const FAMOUS_LINES = [
     line: 'The Joestar family’s secret technique... [run away]!',
     decoys: ['Hamon Overdrive', 'the Ripple', 'never give up'],
     fame: 2,
+    src: 'quotesites',
   },
   {
     show: 'JoJo\'s Bizarre Adventure (TV)',
@@ -975,6 +1101,7 @@ export const FAMOUS_LINES = [
     line: 'I, Giorno Giovanna, have [a dream].',
     decoys: ['a plan', 'no regrets', 'a debt to repay'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'JoJo\'s Bizarre Adventure (TV)',
@@ -983,6 +1110,7 @@ export const FAMOUS_LINES = [
     line: 'Za Warudo! [Toki yo tomare]!',
     decoys: ['Muda muda muda', 'Wryyyy', 'Ora ora ora'],
     fame: 1,
+    src: 'quotesites',
   },
 
   // ── Cowboy Bebop ──
@@ -993,12 +1121,14 @@ export const FAMOUS_LINES = [
     line: 'Whatever happens, [happens].',
     decoys: ['I’ll deal with it', 'we’ll see', 'it was meant to be'],
     fame: 1,
+    src: 'wikiquote',
   },
   {
     show: 'Cowboy Bebop',
     line: 'See you, [space cowboy]...',
     decoys: ['Spike Spiegel', 'star traveler', 'Bebop'],
     fame: 1,
+    src: 'wikiquote',
   },
   {
     show: 'Cowboy Bebop',
@@ -1007,6 +1137,7 @@ export const FAMOUS_LINES = [
     line: 'I’m not going there to die. I’m going to find out [if I’m really alive].',
     decoys: ['who I really am', 'if she’s still waiting', 'what I left behind'],
     fame: 2,
+    src: 'quotesites',
   },
   {
     show: 'Cowboy Bebop',
@@ -1015,6 +1146,7 @@ export const FAMOUS_LINES = [
     line: 'You know the first rule of combat? [Shoot them before they shoot you].',
     decoys: ['Never trust a partner', 'Always know your exit', 'Don’t fight fair'],
     fame: 3,
+    src: 'wikiquote',
   },
   {
     show: 'Cowboy Bebop',
@@ -1023,12 +1155,14 @@ export const FAMOUS_LINES = [
     line: 'Most things get better [when I kick them]...',
     decoys: ['after a drink', 'when I ignore them', 'with a little luck'],
     fame: 2,
+    src: 'wikiquote',
   },
   {
     show: 'Cowboy Bebop',
     line: 'You’re gonna [carry that weight].',
     decoys: ['pay for this', 'miss me', 'need a bigger ship'],
     fame: 2,
+    src: 'quotesites',
   },
   {
     show: 'Cowboy Bebop',
@@ -1037,6 +1171,7 @@ export const FAMOUS_LINES = [
     line: 'I hate kids and pets. [They’re all a royal pain in the butt]!',
     decoys: ['They never leave you alone', 'They eat all the food', 'They always find me'],
     fame: 2,
+    src: 'wikiquote',
   },
 
   // ── Gurren Lagann ──
@@ -1046,6 +1181,7 @@ export const FAMOUS_LINES = [
     line: 'Don’t believe in yourself. Believe in me! Believe in the me [who believes in you]!',
     decoys: ['who never gives up', 'who pierces the heavens', 'who fights beside you'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'Gurren Lagann',
@@ -1053,6 +1189,7 @@ export const FAMOUS_LINES = [
     line: 'Your drill is the drill that will [pierce the heavens]!',
     decoys: ['break the earth', 'save the world', 'dig to the core'],
     fame: 1,
+    src: 'wikiquote',
   },
   {
     show: 'Gurren Lagann',
@@ -1060,6 +1197,7 @@ export const FAMOUS_LINES = [
     line: 'Who the hell do you think [I am]?!',
     decoys: ['you’re talking to', 'you’re messing with', 'you’re dealing with'],
     fame: 1,
+    src: 'wikiquote',
   },
   {
     show: 'Gurren Lagann',
@@ -1067,6 +1205,7 @@ export const FAMOUS_LINES = [
     line: 'Go beyond the impossible and [kick reason to the curb]!',
     decoys: ['never look back', 'believe in yourself', 'take the heavens by force'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'Gurren Lagann',
@@ -1074,6 +1213,7 @@ export const FAMOUS_LINES = [
     line: 'If you’re gonna dig, [dig to the heavens].',
     decoys: ['dig deep', 'dig with your heart', 'dig for your friends'],
     fame: 2,
+    src: 'quotesites',
   },
   {
     show: 'Gurren Lagann',
@@ -1082,6 +1222,7 @@ export const FAMOUS_LINES = [
     line: 'When you screw it in, give it [a hard manly twist].',
     decoys: ['everything you’ve got', 'a gentle touch', 'one more turn'],
     fame: 2,
+    src: 'wikiquote',
   },
 
   // ── Kill la Kill ──
@@ -1092,6 +1233,7 @@ export const FAMOUS_LINES = [
     line: 'Fear is freedom! Subjugation is liberation! Contradiction is [truth]!',
     decoys: ['strength', 'order', 'life'],
     fame: 2,
+    src: 'quotesites',
   },
   {
     show: 'Kill la Kill',
@@ -1100,6 +1242,7 @@ export const FAMOUS_LINES = [
     line: 'I’ll take my own path [no matter what anyone else says].',
     decoys: ['and wear what I want', 'till I find my father’s killer', 'even if it kills me'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── Bleach ──
@@ -1110,6 +1253,7 @@ export const FAMOUS_LINES = [
     line: 'Bankai: [Tensa Zangetsu]!',
     decoys: ['Senbonzakura Kageyoshi', 'Daiguren Hyorinmaru', 'Hihio Zabimaru'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'Bleach',
@@ -1118,6 +1262,7 @@ export const FAMOUS_LINES = [
     line: 'I’m not fighting because I think I can win, [I’m fighting because I must win].',
     decoys: ['I’m fighting because I like it', 'I’m fighting because Rukia asked', 'I’m fighting because I’m bored'],
     fame: 2,
+    src: 'quotesites',
   },
   {
     show: 'Bleach',
@@ -1126,6 +1271,7 @@ export const FAMOUS_LINES = [
     line: 'No matter how strong a defense, [a stronger offense will always shatter it].',
     decoys: ['pride is stronger still', 'a captain never falls', 'it will crack in time'],
     fame: 3,
+    src: 'wikiquote',
   },
   {
     show: 'Bleach',
@@ -1134,6 +1280,7 @@ export const FAMOUS_LINES = [
     line: 'There’s no way I, a mere handsome and sexy shopkeeper, could possibly [have bankai]!',
     decoys: ['be a captain', 'fight a Hollow', 'run a business'],
     fame: 2,
+    src: 'wikiquote',
   },
   {
     show: 'Bleach',
@@ -1142,6 +1289,7 @@ export const FAMOUS_LINES = [
     line: 'All things in the universe, turn to ashes, [Ryūjin Jakka]!',
     decoys: ['Senbonzakura', 'Hyōrinmaru', 'Benihime'],
     fame: 2,
+    src: 'wikiquote',
   },
   {
     show: 'Bleach',
@@ -1150,6 +1298,7 @@ export const FAMOUS_LINES = [
     line: 'A miracle only happens once, huh? So [what do you call this]?',
     decoys: ['why am I still standing', 'let’s make it twice', 'I’ll make my own'],
     fame: 2,
+    src: 'wikiquote',
   },
   {
     show: 'Bleach',
@@ -1158,6 +1307,7 @@ export const FAMOUS_LINES = [
     line: 'Become strong not just for your own sake, but [for your friends].',
     decoys: ['for your pride', 'for Soul Society', 'for the ones who came before'],
     fame: 2,
+    src: 'wikiquote',
   },
   {
     show: 'Bleach',
@@ -1166,6 +1316,7 @@ export const FAMOUS_LINES = [
     line: 'Admiration is the state [furthest away from understanding].',
     decoys: ['closest to worship', 'of a fool', 'every captain envies'],
     fame: 2,
+    src: 'wikiquote',
   },
 
   // ── Black Clover ──
@@ -1175,6 +1326,7 @@ export const FAMOUS_LINES = [
     line: 'Not giving up... is [my magic]!',
     decoys: ['my strength', 'my destiny', 'my promise'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'Black Clover',
@@ -1182,6 +1334,7 @@ export const FAMOUS_LINES = [
     line: 'I’m gonna become [the Wizard King]!',
     decoys: ['a Magic Knight captain', 'the strongest swordsman', 'a royal knight'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'Black Clover',
@@ -1190,6 +1343,7 @@ export const FAMOUS_LINES = [
     line: 'Surpass your limits. [Right here, right now]!',
     decoys: ['No matter the cost', 'Or die trying', 'For the Black Bulls'],
     fame: 1,
+    src: 'subs',
   },
 
   // ── Fairy Tail ──
@@ -1200,6 +1354,7 @@ export const FAMOUS_LINES = [
     line: 'I’m all [fired up]!',
     decoys: ['worn out', 'warmed up', 'burned out'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'Fairy Tail',
@@ -1208,6 +1363,7 @@ export const FAMOUS_LINES = [
     line: 'Spirits aren’t shields! [I fight alongside them]! That’s my style!',
     decoys: ['They’re my power', 'I just borrow them', 'They obey the keys'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── KONOSUBA ──
@@ -1217,6 +1373,7 @@ export const FAMOUS_LINES = [
     line: 'My name is Megumin, the greatest archwizard of [the Crimson Demons]!',
     decoys: ['the Axis Order', 'the Demon King’s army', 'the town of Axel'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'KONOSUBA -God\'s blessing on this wonderful world!',
@@ -1226,6 +1383,7 @@ export const FAMOUS_LINES = [
     alt: ['deliver a dropkick to'],
     decoys: ['steal from', 'spare', 'lecture'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'KONOSUBA -God\'s blessing on this wonderful world!',
@@ -1233,6 +1391,7 @@ export const FAMOUS_LINES = [
     line: '[Explosion]!',
     decoys: ['Inferno', 'Lightning Strike', 'Freeze Gust'],
     fame: 3,
+    src: 'subs',
   },
 
   // ── Black Butler ──
@@ -1243,6 +1402,7 @@ export const FAMOUS_LINES = [
     line: 'I’m simply [one hell of a butler].',
     decoys: ['an ordinary servant', 'your humble steward', 'the young master’s shadow'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'Black Butler',
@@ -1251,6 +1411,7 @@ export const FAMOUS_LINES = [
     line: 'We have no need for the past. All we need are [the present and the future].',
     decoys: ['revenge and nothing more', 'Sebastian and the contract', 'the Queen’s orders'],
     fame: 1,
+    src: 'unchecked',
   },
   {
     show: 'Black Butler',
@@ -1259,6 +1420,7 @@ export const FAMOUS_LINES = [
     line: 'Yes, [my lord].',
     decoys: ['my lady', 'Your Majesty', 'master'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── The Eminence in Shadow ──
@@ -1269,6 +1431,7 @@ export const FAMOUS_LINES = [
     line: 'I... am... [atomic].',
     decoys: ['Shadow', 'the end', 'darkness'],
     fame: 1,
+    src: 'quotesites',
   },
 
   // ── Gintama ──
@@ -1279,6 +1442,7 @@ export const FAMOUS_LINES = [
     line: 'It’s not Zura, it’s [Katsura]!',
     decoys: ['Captain Katsura', 'Elizabeth', 'the Joui Patriot'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'Gintama',
@@ -1287,14 +1451,17 @@ export const FAMOUS_LINES = [
     line: 'This is Gintama! And [I’m the main character]!',
     decoys: ['I’m the strongest', 'this is my house', 'nobody gets to cancel it'],
     fame: 2,
+    src: 'quotesites',
   },
   {
     show: 'Gintama',
     by: 'Gintoki Sakata',
     aka: ['Gintoki', 'Gin-san'],
-    line: 'A samurai doesn’t need a reason [to do what’s right].',
-    decoys: ['to draw his sword', 'to eat sweets', 'to skip work'],
+    line: 'Samurai don’t need a reason [to act].',
+    alt: ['to do what’s right'],
+    decoys: ['to lie', 'to eat sweets', 'to skip work'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── Komi Can't Communicate ──
@@ -1306,6 +1473,7 @@ export const FAMOUS_LINES = [
     alt: ['100 friends'],
     decoys: ['one true friend', 'a thousand friends', 'it through a whole conversation'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'Komi Can’t Communicate',
@@ -1314,6 +1482,7 @@ export const FAMOUS_LINES = [
     line: 'Okay, then, I’ll be your first friend. And [I’ll help you get 99 more].',
     decoys: ['I won’t tell anyone', 'I’ll talk for you', 'I’ll sit next to you'],
     fame: 1,
+    src: 'unchecked',
   },
 
   // ── Hyouka ──
@@ -1324,6 +1493,7 @@ export const FAMOUS_LINES = [
     line: 'If I don’t have to do it, I won’t. If I have to do it, [I’ll make it quick].',
     decoys: ['I’ll do it tomorrow', 'someone else will', 'I’ll do it right'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'Hyouka',
@@ -1332,6 +1502,7 @@ export const FAMOUS_LINES = [
     line: 'Watashi, [ki ni narimasu]!',
     decoys: ['ki ni shimasen', 'wakarimasen', 'ganbarimasu'],
     fame: 2,
+    src: 'quotesites',
   },
 
   // ── My Teen Romantic Comedy SNAFU ──
@@ -1342,6 +1513,7 @@ export const FAMOUS_LINES = [
     line: 'Youth is a lie. [It is evil].',
     decoys: ['It is a game', 'It is a crime', 'It is wasted on the young'],
     fame: 2,
+    src: 'quotesites',
   },
   {
     show: 'My Teen Romantic Comedy SNAFU',
@@ -1350,6 +1522,7 @@ export const FAMOUS_LINES = [
     line: 'I want something [genuine].',
     decoys: ['simple', 'quiet', 'to be left alone'],
     fame: 1,
+    src: 'unchecked',
   },
 
   // ── The Melancholy of Haruhi Suzumiya ──
@@ -1361,6 +1534,7 @@ export const FAMOUS_LINES = [
     alt: ['come see me'],
     decoys: ['step forward', 'I’ll find you', 'speak up now'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'The Melancholy of Haruhi Suzumiya',
@@ -1369,6 +1543,7 @@ export const FAMOUS_LINES = [
     line: 'That’s [classified information].',
     decoys: ['a time paradox', 'a long story', 'against the rules'],
     fame: 1,
+    src: 'quotesites',
   },
 
   // ── Bakemonogatari ──
@@ -1379,6 +1554,7 @@ export const FAMOUS_LINES = [
     line: 'I don’t know everything. [I just know what I know].',
     decoys: ['I just pretend to', 'I only know about you', 'Nobody does'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'Bakemonogatari',
@@ -1387,6 +1563,7 @@ export const FAMOUS_LINES = [
     line: 'Shitsurei, [kamimashita].',
     decoys: ['wasuremashita', 'makemashita', 'mayoimashita'],
     fame: 2,
+    src: 'quotesites',
   },
 
   // ── Puella Magi Madoka Magica ──
@@ -1397,6 +1574,7 @@ export const FAMOUS_LINES = [
     line: 'Make a contract with me and [become a magical girl]!',
     decoys: ['save the world', 'live forever', 'never be lonely again'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'Puella Magi Madoka Magica',
@@ -1405,6 +1583,7 @@ export const FAMOUS_LINES = [
     line: 'I’m not afraid of anything anymore. Because... [I’m not alone anymore]!',
     decoys: ['I’m a magical girl', 'I made a contract', 'I have nothing left to lose'],
     fame: 2,
+    src: 'quotesites',
   },
   {
     show: 'Puella Magi Madoka Magica',
@@ -1413,6 +1592,7 @@ export const FAMOUS_LINES = [
     line: 'Kindness sometimes leads to [even greater tragedy].',
     decoys: ['a contract with Kyubey', 'regret', 'a broken promise'],
     fame: 2,
+    src: 'wikiquote',
   },
 
   // ── Fate/stay night ──
@@ -1422,6 +1602,7 @@ export const FAMOUS_LINES = [
     line: 'I am the bone of [my sword].',
     decoys: ['my blade', 'the earth', 'my soul'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'Fate/stay night',
@@ -1431,6 +1612,7 @@ export const FAMOUS_LINES = [
     line: 'I ask of you, are you [my Master]?',
     decoys: ['my enemy', 'a Servant', 'the one I seek'],
     fame: 1,
+    src: 'wikiquote',
   },
 
   // ── Steins;Gate ──
@@ -1442,6 +1624,7 @@ export const FAMOUS_LINES = [
     alt: ['El Psy Congroo'],
     decoys: ['Operation Skuld', 'Tutturu', 'Mwahahaha'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'Steins;Gate',
@@ -1450,6 +1633,7 @@ export const FAMOUS_LINES = [
     line: '[Tutturu]~! Mayushii desu!',
     decoys: ['Okarin', 'Nyan nyan', 'El Psy'],
     fame: 1,
+    src: 'unchecked',
   },
   {
     show: 'Steins;Gate',
@@ -1458,6 +1642,7 @@ export const FAMOUS_LINES = [
     line: 'The world only needs [one mad scientist]!',
     decoys: ['one time machine', 'one lab', 'one lab assistant'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── Kuroko's Basketball ──
@@ -1468,6 +1653,7 @@ export const FAMOUS_LINES = [
     line: 'I am a shadow. But the stronger the light, [the darker the shadow].',
     decoys: ['the brighter the court', 'the harder I fall', 'the less they see me'],
     fame: 2,
+    src: 'quotesites',
   },
   {
     show: 'Kuroko\'s Basketball',
@@ -1476,6 +1662,7 @@ export const FAMOUS_LINES = [
     line: 'The only one who can beat me is [me].',
     decoys: ['Kuroko', 'Akashi', 'nobody'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── Hajime no Ippo ──
@@ -1486,6 +1673,7 @@ export const FAMOUS_LINES = [
     line: 'What does it mean to be [strong]?',
     decoys: ['a champion', 'free', 'a man'],
     fame: 2,
+    src: 'quotesites',
   },
 
   // ── Pokémon ──
@@ -1494,6 +1682,7 @@ export const FAMOUS_LINES = [
     line: 'Prepare for trouble! And make it [double]!',
     decoys: ['triple', 'quick', 'worse'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'Pokémon',
@@ -1502,6 +1691,7 @@ export const FAMOUS_LINES = [
     line: 'Pikachu, [I choose you]!',
     decoys: ['come back', 'let’s go home', 'use Thunderbolt'],
     fame: 1,
+    src: 'quotesites',
     noShow: true,
   },
   {
@@ -1509,6 +1699,7 @@ export const FAMOUS_LINES = [
     line: 'Looks like Team Rocket’s [blasting off again]!',
     decoys: ['in trouble again', 'going down in flames', 'out of here'],
     fame: 1,
+    src: 'quotesites',
   },
 
   // ── Dragon Ball ──
@@ -1518,6 +1709,7 @@ export const FAMOUS_LINES = [
     line: 'It’s over [nine thousand]!',
     decoys: ['ten thousand', 'a million', 'a hundred thousand'],
     fame: 1,
+    src: 'wikiquote',
   },
 
   // ── Sailor Moon ──
@@ -1528,6 +1720,7 @@ export const FAMOUS_LINES = [
     line: 'In the name of the Moon, [I’ll punish you]!',
     decoys: ['I’ll protect you', 'you’re finished', 'I’ll heal you'],
     fame: 1,
+    src: 'quotesites',
   },
 
   // ── Detective Conan ──
@@ -1538,6 +1731,7 @@ export const FAMOUS_LINES = [
     line: 'There is always only [one truth]!',
     decoys: ['one culprit', 'one way out', 'one witness'],
     fame: 1,
+    src: 'subs',
   },
 
   // ── InuYasha ──
@@ -1548,6 +1742,7 @@ export const FAMOUS_LINES = [
     line: '[Sit], boy!',
     decoys: ['Stay', 'Heel', 'Down'],
     fame: 1,
+    src: 'wikiquote',
   },
 
   // ── Trigun ──
@@ -1558,6 +1753,7 @@ export const FAMOUS_LINES = [
     line: 'This world is made of... love and [peace]!',
     decoys: ['war', 'money', 'donuts'],
     fame: 1,
+    src: 'wikiquote',
   },
   {
     show: 'Trigun',
@@ -1566,6 +1762,7 @@ export const FAMOUS_LINES = [
     line: 'Dangerous toys are fun, but [you could get hurt]!',
     decoys: ['they’re not for kids', 'mine is better', 'I’d rather have donuts'],
     fame: 2,
+    src: 'wikiquote',
   },
   {
     show: 'Trigun',
@@ -1574,6 +1771,7 @@ export const FAMOUS_LINES = [
     line: 'I’m a man of God [for God’s sake]!',
     decoys: ['with a cross to bear', 'and a man of the gun', 'not a saint'],
     fame: 2,
+    src: 'quotesites',
   },
   {
     show: 'Trigun',
@@ -1582,12 +1780,14 @@ export const FAMOUS_LINES = [
     line: 'You should never get between people and [their pudding].',
     decoys: ['their money', 'their dreams', 'their guns'],
     fame: 3,
+    src: 'wikiquote',
   },
   {
     show: 'Trigun',
     line: 'If you keep saving butterflies, [spiders will starve to death]!',
     decoys: ['you’ll never save yourself', 'the humans will win', 'Rem will never come back'],
     fame: 1,
+    src: 'unchecked',
   },
 
   // ── Spice and Wolf ──
@@ -1598,6 +1798,7 @@ export const FAMOUS_LINES = [
     alt: ['the Wise Wolf'],
     decoys: ['the Moon Hunter', 'the Silver Fang', 'the Wolf Queen'],
     fame: 2,
+    src: 'quotesites',
   },
 
   // ── Serial Experiments Lain ──
@@ -1609,6 +1810,7 @@ export const FAMOUS_LINES = [
     alt: ['everyone is always connected'],
     decoys: ['you’re never alone', 'the Wired follows', 'someone is watching'],
     fame: 2,
+    src: 'quotesites',
   },
 
   // ── Ghost in the Shell ──
@@ -1619,6 +1821,7 @@ export const FAMOUS_LINES = [
     line: 'And where does the newborn go from here? The net is [vast and infinite].',
     decoys: ['dark and cold', 'silent and empty', 'a sea of souls'],
     fame: 2,
+    src: 'wikiquote',
   },
 
   // ── Studio Ghibli and the films ──
@@ -1628,6 +1831,7 @@ export const FAMOUS_LINES = [
     line: 'Once you’ve met someone, you never really forget them. It just takes a while for [your memories to return].',
     decoys: ['you to remember their name', 'the feeling to fade', 'them to find you again'],
     fame: 2,
+    src: 'quotesites',
   },
   {
     show: 'Spirited Away',
@@ -1636,6 +1840,7 @@ export const FAMOUS_LINES = [
     line: 'I’m not leaving [till you give me a job]!',
     decoys: ['without my parents', 'until you say my name', 'without Haku'],
     fame: 2,
+    src: 'wikiquote',
   },
   {
     show: 'Princess Mononoke',
@@ -1643,6 +1848,7 @@ export const FAMOUS_LINES = [
     line: 'To see with eyes [unclouded by hate].',
     decoys: ['that can see the forest spirits', 'wide open', 'of a child'],
     fame: 2,
+    src: 'wikiquote',
   },
   {
     show: 'Princess Mononoke',
@@ -1650,6 +1856,7 @@ export const FAMOUS_LINES = [
     line: 'So you say you’re under a curse? Well so what. [So’s the whole damn world].',
     decoys: ['Pay me first', 'Eat your soup', 'Curses wear off'],
     fame: 2,
+    src: 'quotesites',
   },
   {
     show: 'Princess Mononoke',
@@ -1658,6 +1865,7 @@ export const FAMOUS_LINES = [
     line: 'Cut off a wolf’s head and [it still has the power to bite].',
     decoys: ['the forest will be ours', 'the pack will scatter', 'the gods will fall'],
     fame: 2,
+    src: 'wikiquote',
   },
   {
     show: 'Howl‘s Moving Castle',
@@ -1665,6 +1873,7 @@ export const FAMOUS_LINES = [
     line: 'I see no point in living if [I can’t be beautiful].',
     decoys: ['I can’t fly', 'I can’t be free', 'I can’t love'],
     fame: 2,
+    src: 'quotesites',
   },
   {
     show: 'Howl‘s Moving Castle',
@@ -1672,6 +1881,7 @@ export const FAMOUS_LINES = [
     line: 'I don’t cook! I’m a scary and powerful [fire demon]!',
     decoys: ['wizard', 'dragon', 'witch'],
     fame: 2,
+    src: 'quotesites',
   },
   {
     show: 'Ponyo',
@@ -1679,6 +1889,7 @@ export const FAMOUS_LINES = [
     line: 'Ponyo loves [Sosuke]!',
     decoys: ['the sea', 'goldfish', 'the moon'],
     fame: 1,
+    src: 'wikiquote',
   },
   {
     show: 'Grave of the Fireflies',
@@ -1686,6 +1897,7 @@ export const FAMOUS_LINES = [
     line: 'September 21st, 1945... that was [the night I died].',
     decoys: ['the night the war ended', 'the last night I saw her', 'the night the city burned'],
     fame: 2,
+    src: 'quotesites',
   },
   {
     show: 'Grave of the Fireflies',
@@ -1693,6 +1905,7 @@ export const FAMOUS_LINES = [
     line: 'Why do fireflies [have to die so soon]?',
     decoys: ['glow at night', 'come to the shelter', 'like the river'],
     fame: 2,
+    src: 'unchecked',
     noShow: true,
   },
   {
@@ -1702,12 +1915,14 @@ export const FAMOUS_LINES = [
     line: 'They say the speed at which cherry blossom petals fall is [five centimeters per second].',
     decoys: ['ten meters per minute', 'one inch per second', 'the speed of a heartbeat'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'The Girl Who Leapt Through Time',
     line: 'Time waits for [no one].',
     decoys: ['the brave', 'those who wait', 'tomorrow'],
     fame: 2,
+    src: 'wikiquote',
   },
 
   // ── Chainsaw Man ──
@@ -1717,6 +1932,7 @@ export const FAMOUS_LINES = [
     line: 'I expect ‘yes’ or [‘woof’] for answers.',
     decoys: ['‘meow’', '‘sir’', '‘of course’'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'Chainsaw Man',
@@ -1724,6 +1940,7 @@ export const FAMOUS_LINES = [
     line: 'Gonna put [jam] on my bread, and share it with you.',
     decoys: ['butter', 'honey', 'peanut butter'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'Chainsaw Man',
@@ -1731,15 +1948,17 @@ export const FAMOUS_LINES = [
     line: 'Prostrate yourselves, humans! For [I am Power]!',
     decoys: ['I am the Blood Fiend', 'I am your queen', 'I hunger for blood'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── Re:ZERO -Starting Life in Another World- ──
   {
     show: 'Re:ZERO -Starting Life in Another World-',
     by: 'Rem',
-    line: 'Let’s start from here. From square one... no, [from zero]!',
+    line: 'Let’s start here, from square one. No... [from zero]!',
     decoys: ['from tomorrow', 'from the mansion', 'with Emilia-sama'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'Re:ZERO -Starting Life in Another World-',
@@ -1747,12 +1966,14 @@ export const FAMOUS_LINES = [
     line: 'It’s more satisfying to hear a single [“thank you”] than a lot of “sorry”s.',
     decoys: ['“I love you”', '“good job”', '“welcome back”'],
     fame: 2,
+    src: 'subs',
   },
   {
     show: 'Re:ZERO -Starting Life in Another World-',
     line: 'My brain [trembles]...',
     decoys: ['burns', 'aches', 'sings'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── Mob Psycho 100 ──
@@ -1763,6 +1984,7 @@ export const FAMOUS_LINES = [
     line: 'When things go south, it’s okay to [run away]!',
     decoys: ['give up', 'lose', 'fight dirty'],
     fame: 2,
+    src: 'subs',
   },
   {
     show: 'Mob Psycho 100',
@@ -1771,6 +1993,7 @@ export const FAMOUS_LINES = [
     line: 'You should never accept money [you feel you haven’t earned].',
     decoys: ['from a spirit', 'from a minor', 'without a receipt'],
     fame: 2,
+    src: 'subs',
   },
   {
     show: 'Mob Psycho 100',
@@ -1779,6 +2002,7 @@ export const FAMOUS_LINES = [
     line: '[Salt Splash]!',
     decoys: ['Spirit Punch', 'Holy Water Mist', 'Banishing Kick'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── Samurai Champloo ──
@@ -1788,6 +2012,7 @@ export const FAMOUS_LINES = [
     line: 'If living means bowing down to the likes of you bastards, [I’d rather die on my feet with my head held high].',
     decoys: ['I’ll take my chances', 'count me out', 'I’ll cut you all down'],
     fame: 2,
+    src: 'wikiquote',
   },
   {
     show: 'Samurai Champloo',
@@ -1795,6 +2020,7 @@ export const FAMOUS_LINES = [
     line: 'You can’t fight the current, [you have to flow with it].',
     decoys: ['you have to cut through it', 'you have to wait it out', 'it will take you anyway'],
     fame: 3,
+    src: 'wikiquote',
   },
 
   // ── Soul Eater ──
@@ -1805,6 +2031,7 @@ export const FAMOUS_LINES = [
     line: 'Symmetry is what makes [the world beautiful].',
     decoys: ['a Reaper strong', 'a soul whole', 'a weapon perfect'],
     fame: 2,
+    src: 'wikiquote',
   },
   {
     show: 'Soul Eater',
@@ -1813,6 +2040,7 @@ export const FAMOUS_LINES = [
     line: 'I’m the man who will [surpass God]!',
     decoys: ['become a Death Scythe', 'defeat the Kishin', 'be the strongest meister'],
     fame: 1,
+    src: 'quotesites',
   },
 
   // ── Hellsing ──
@@ -1822,6 +2050,7 @@ export const FAMOUS_LINES = [
     line: 'Beautiful night, isn’t it, Police Girl? It’s especially beautiful, of course, [if you’re a bloodsucker].',
     decoys: ['under a full moon', 'when someone dies', 'if you work for Hellsing'],
     fame: 2,
+    src: 'quotesites',
   },
 
   // ── Akira ──
@@ -1832,12 +2061,15 @@ export const FAMOUS_LINES = [
     line: 'That’s [Mister Kaneda] to you, punk!',
     decoys: ['Captain Kaneda', 'Lord Kaneda', 'Doctor Kaneda'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'Akira',
-    line: 'My job isn’t to believe or disbelieve. It is [to act or not act]!',
+    line: 'My job isn’t to believe or disbelieve. It’s [to act or not to act].',
+    alt: ['to act or not act'],
     decoys: ['to protect Neo-Tokyo', 'to follow orders', 'to stop Akira'],
     fame: 1,
+    src: 'subs',
   },
 
   // ── Toradora! ──
@@ -1848,6 +2080,7 @@ export const FAMOUS_LINES = [
     line: 'Maybe that’s why the world keeps it hidden from everyone. If it’s hard to get, [that makes it even more special].',
     decoys: ['nobody really wants it', 'you have to fight for it', 'it’s probably not real'],
     fame: 2,
+    src: 'quotesites',
   },
   {
     show: 'Toradora!',
@@ -1856,6 +2089,7 @@ export const FAMOUS_LINES = [
     line: 'In this world there’s this thing [that no one’s ever seen].',
     decoys: ['that everyone wants', 'that never changes', 'that only tigers know'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── Yu Yu Hakusho: Ghostfiles ──
@@ -1865,6 +2099,7 @@ export const FAMOUS_LINES = [
     line: 'I have the power of the Black Dragon, because [now I am the dragon]!',
     decoys: ['I was born in darkness', 'my Jagan Eye wills it', 'I fear nothing'],
     fame: 3,
+    src: 'quotesites',
   },
 
   // ── Assassination Classroom ──
@@ -1875,6 +2110,7 @@ export const FAMOUS_LINES = [
     line: 'It would be nice if you could [kill me before graduation].',
     decoys: ['graduate with honors', 'beat me on a test', 'call me by my name'],
     fame: 2,
+    src: 'quotesites',
   },
   {
     show: 'Assassination Classroom',
@@ -1883,6 +2119,7 @@ export const FAMOUS_LINES = [
     line: 'An assassin who neglects to sharpen his blade [is no assassin at all].',
     decoys: ['will never graduate', 'deserves to fail', 'is just a student'],
     fame: 2,
+    src: 'subs',
   },
   {
     show: 'Assassination Classroom',
@@ -1890,15 +2127,17 @@ export const FAMOUS_LINES = [
     line: 'Otherwise... you’ll never be able to kill me at my max speed of [Mach 20].',
     decoys: ['Mach 10', 'Mach 5', 'the speed of light'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── DARLING in the FRANXX ──
   {
     show: 'DARLING in the FRANXX',
     by: 'Zero Two',
-    line: 'I [found you], my darling!',
-    decoys: ['lost you', 'chose you', 'warned you'],
+    line: '[Found you], my darling.',
+    decoys: ['Lost you', 'Chose you', 'Warned you'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'DARLING in the FRANXX',
@@ -1906,14 +2145,16 @@ export const FAMOUS_LINES = [
     line: 'From this day forward, you are now [my darling]!',
     decoys: ['my partner', 'my pilot', 'my prey'],
     fame: 2,
+    src: 'unchecked',
   },
   {
     show: 'DARLING in the FRANXX',
     by: 'Zero Two',
     aka: ['002'],
-    line: 'Wow, your taste makes my heart race. [The taste of danger].',
+    line: 'Wow, your taste makes my heart race. It bites and lingers... [The taste of danger].',
     decoys: ['The taste of honey', 'The taste of a human', 'The taste of my darling'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── SPY x FAMILY ──
@@ -1924,6 +2165,7 @@ export const FAMOUS_LINES = [
     line: 'I’m Anya. I’ve always been [Papa’s daughter].',
     decoys: ['Mama’s favorite', 'a good girl', 'top of my class'],
     fame: 2,
+    src: 'quotesites',
   },
   {
     show: 'SPY x FAMILY',
@@ -1933,6 +2175,7 @@ export const FAMOUS_LINES = [
     alt: ['waku waku'],
     decoys: ['so scared', 'so hungry', 'so confused'],
     fame: 2,
+    src: 'subs',
   },
   {
     show: 'SPY x FAMILY',
@@ -1942,6 +2185,7 @@ export const FAMOUS_LINES = [
     alt: ['that was the whole reason I became a spy'],
     decoys: ['That’s what Operation Strix is for', 'That’s what Westalis wants', 'That’s what a father does'],
     fame: 2,
+    src: 'subs',
   },
   {
     show: 'SPY x FAMILY',
@@ -1951,6 +2195,7 @@ export const FAMOUS_LINES = [
     alt: ['let’s help each other'],
     decoys: ['let us keep our secrets', 'I will protect this family', 'the mission comes first'],
     fame: 1,
+    src: 'subs',
   },
 
   // ── The Disastrous Life of Saiki K. ──
@@ -1961,6 +2206,7 @@ export const FAMOUS_LINES = [
     line: 'Good [grief].',
     decoys: ['riddance', 'gracious', 'luck'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'The Disastrous Life of Saiki K.',
@@ -1969,6 +2215,7 @@ export const FAMOUS_LINES = [
     line: 'Yo, [partner]!',
     decoys: ['boss', 'loser', 'nerd'],
     fame: 1,
+    src: 'unchecked',
   },
 
   // ── Made in Abyss ──
@@ -1978,12 +2225,14 @@ export const FAMOUS_LINES = [
     line: 'I want to become a White Whistle as soon as I can... and [catch up with my mother]!',
     decoys: ['find a relic worth a fortune', 'beat every Red Whistle', 'see the bottom with Reg'],
     fame: 2,
+    src: 'wikiquote',
   },
   {
     show: 'Made in Abyss',
     line: 'Longing seizes people more powerfully than poison and [more deeply than illness].',
     decoys: ['more surely than death', 'more swiftly than the curse', 'more gently than sleep'],
     fame: 2,
+    src: 'wikiquote',
   },
   {
     show: 'Made in Abyss',
@@ -1991,6 +2240,7 @@ export const FAMOUS_LINES = [
     line: 'I am Bondrewd. Delver of the Abyss. [The Lord of Dawn], as some people call me.',
     decoys: ['The Lord of Dusk', 'The Keeper of Orth', 'The Sovereign of the Deep'],
     fame: 3,
+    src: 'wikiquote',
   },
   {
     show: 'Made in Abyss',
@@ -1998,6 +2248,7 @@ export const FAMOUS_LINES = [
     line: 'Riko... I’m going with you... [To the bottom of the Abyss].',
     decoys: ['To the surface', 'Wherever your mother is', 'To the Sea of Corpses'],
     fame: 1,
+    src: 'unchecked',
     noShow: true,
   },
 
@@ -2009,6 +2260,7 @@ export const FAMOUS_LINES = [
     line: 'Nothing can happen till [you swing the bat].',
     decoys: ['you plug in the guitar', 'the robot comes out', 'you grow up'],
     fame: 2,
+    src: 'wikiquote',
   },
   {
     show: 'FLCL',
@@ -2017,6 +2269,7 @@ export const FAMOUS_LINES = [
     line: 'Nothing amazing happens here. [Everything is ordinary].',
     decoys: ['The iron is hot', 'Nobody ever leaves', 'It’s all Medical Mechanica'],
     fame: 2,
+    src: 'wikiquote',
   },
 
   // ── Berserk ──
@@ -2026,6 +2279,7 @@ export const FAMOUS_LINES = [
     line: 'A dream... It’s something you do for yourself, [not for others].',
     decoys: ['not for a king', 'not for gold', 'not for glory'],
     fame: 2,
+    src: 'wikiquote',
   },
 
   // ── Paprika ──
@@ -2035,6 +2289,7 @@ export const FAMOUS_LINES = [
     line: 'And now, boys and girls, [it’s show time]!',
     decoys: ['dream on', 'wake up', 'it’s parade time'],
     fame: 2,
+    src: 'quotesites',
   },
 
   // ── Another ──
@@ -2042,9 +2297,10 @@ export const FAMOUS_LINES = [
     show: 'Another',
     by: 'Mei Misaki',
     aka: ['Mei'],
-    line: 'That’s so cute. Did you think I was [a ghost]?',
+    line: 'Did you think I was [a ghost]?',
     decoys: ['a doll', 'a transfer student', 'your classmate'],
     fame: 2,
+    src: 'subs',
   },
   {
     show: 'Another',
@@ -2053,6 +2309,7 @@ export const FAMOUS_LINES = [
     line: '...Mei. [Mei Misaki].',
     decoys: ['Mei Akazawa', 'Mei Mochizuki', 'Mei Sakaki'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── Darker than Black ──
@@ -2062,6 +2319,7 @@ export const FAMOUS_LINES = [
     line: 'Contractors are liars. [I’m no different].',
     decoys: ['They pay in blood', 'Trust no one', 'So are humans'],
     fame: 2,
+    src: 'quotesites',
   },
 
   // ── OSHI NO KO ──
@@ -2072,6 +2330,7 @@ export const FAMOUS_LINES = [
     line: 'Idols sparkle through the magic of lies. Lies are [the most exquisite love]!',
     decoys: ['the only truth', 'an idol’s armor', 'what fans want'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'OSHI NO KO',
@@ -2080,6 +2339,7 @@ export const FAMOUS_LINES = [
     line: 'Ruby, Aqua... I love you. Ah... [I finally said it].',
     decoys: ['it was all a lie', 'I’m so sorry', 'I want to live'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── The Seven Deadly Sins ──
@@ -2089,6 +2349,7 @@ export const FAMOUS_LINES = [
     line: 'Who [decided] that?',
     decoys: ['said', 'asked for', 'believes'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'The Seven Deadly Sins',
@@ -2096,6 +2357,7 @@ export const FAMOUS_LINES = [
     line: 'I will get stronger for [what I must protect now].',
     decoys: ['the Holy Knights', 'my own sake', 'the next fight'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── Akame ga Kill! ──
@@ -2105,6 +2367,7 @@ export const FAMOUS_LINES = [
     line: 'The weak are destined to lie beneath [the boots of the strong].',
     decoys: ['the feet of the Empire', 'the snows of the north', 'the shadow of the throne'],
     fame: 2,
+    src: 'quotesites',
   },
   {
     show: 'Akame ga Kill!',
@@ -2112,6 +2375,7 @@ export const FAMOUS_LINES = [
     line: 'Panicking [leads to an early grave].',
     decoys: ['is for the weak', 'won’t save you', 'makes the hunt fun'],
     fame: 2,
+    src: 'unchecked',
   },
   {
     show: 'Akame ga Kill!',
@@ -2119,6 +2383,7 @@ export const FAMOUS_LINES = [
     line: 'If I can’t even save one girl, how will I save [an entire village]?',
     decoys: ['the Empire', 'Night Raid', 'myself'],
     fame: 1,
+    src: 'unchecked',
   },
 
   // ── Weathering With You ──
@@ -2129,6 +2394,7 @@ export const FAMOUS_LINES = [
     line: 'I want you more than [any blue sky]!',
     decoys: ['the sun itself', 'this whole city', 'any summer'],
     fame: 2,
+    src: 'quotesites',
   },
   {
     show: 'Weathering With You',
@@ -2137,6 +2403,7 @@ export const FAMOUS_LINES = [
     line: 'The weather can stay [crazy]!',
     decoys: ['cold', 'this way', 'gray'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── I Want to Eat Your Pancreas ──
@@ -2145,6 +2412,7 @@ export const FAMOUS_LINES = [
     line: 'I want to eat [your pancreas].',
     decoys: ['your heart', 'your cooking', 'with you tonight'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'I Want to Eat Your Pancreas',
@@ -2153,6 +2421,7 @@ export const FAMOUS_LINES = [
     line: 'Living means [having bonds with others].',
     decoys: ['doing what you want', 'being remembered', 'never giving up'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── Classroom of the Elite ──
@@ -2160,9 +2429,10 @@ export const FAMOUS_LINES = [
     show: 'Classroom of the Elite',
     by: 'Kiyotaka Ayanokouji',
     aka: ['Ayanokouji', 'Ayanokoji', 'Kiyotaka Ayanokoji'],
-    line: 'I’ve never once thought of you as an ally. All people are nothing but [tools].',
+    line: 'I’ve never once thought of you as an ally. Not you. Not Kushida. Not Hirata. All people are nothing but [tools].',
     decoys: ['strangers', 'obstacles', 'liars'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'Classroom of the Elite',
@@ -2171,6 +2441,7 @@ export const FAMOUS_LINES = [
     line: 'In this world, [winning is everything].',
     decoys: ['talent is everything', 'nobody can be trusted', 'the strong make the rules'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── Monster ──
@@ -2181,6 +2452,7 @@ export const FAMOUS_LINES = [
     line: 'The only thing humans are equal in is [death].',
     decoys: ['fear', 'sin', 'loneliness'],
     fame: 1,
+    src: 'quotesites',
   },
   {
     show: 'Monster',
@@ -2189,6 +2461,7 @@ export const FAMOUS_LINES = [
     line: 'Hatred is born when [people gather together].',
     decoys: ['a name is lost', 'the strong rule', 'love is denied'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── Sword Art Online ──
@@ -2196,9 +2469,10 @@ export const FAMOUS_LINES = [
     show: 'Sword Art Online',
     by: 'Kazuto Kirigaya',
     aka: ['Kirito'],
-    line: 'Everybody can fight. It’s just a choice of [whether you should].',
+    line: 'Everyone can fight. It’s just a choice of [whether you should]!',
     decoys: ['who you fight for', 'when to stop', 'how you lose'],
     fame: 2,
+    src: 'subs',
   },
   {
     show: 'Sword Art Online',
@@ -2207,6 +2481,7 @@ export const FAMOUS_LINES = [
     line: '[Starburst Stream]!',
     decoys: ['Vorpal Strike', 'Sonic Leap', 'Horizontal Square'],
     fame: 3,
+    src: 'subs',
   },
 
   // ── A Silent Voice ──
@@ -2217,6 +2492,7 @@ export const FAMOUS_LINES = [
     line: 'I wanted to tell you... [that I’m sorry]. For everything.',
     decoys: ['that I missed you', 'that I’m leaving', 'that it wasn’t me'],
     fame: 2,
+    src: 'unchecked',
   },
   {
     show: 'A Silent Voice',
@@ -2225,6 +2501,7 @@ export const FAMOUS_LINES = [
     line: 'I haven’t [changed at all] since back then.',
     decoys: ['spoken to anyone', 'forgiven myself', 'looked anyone in the eye'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── Rascal Does Not Dream of Bunny Girl Senpai ──
@@ -2232,9 +2509,10 @@ export const FAMOUS_LINES = [
     show: 'Rascal Does Not Dream of Bunny Girl Senpai',
     by: 'Mai Sakurajima',
     aka: ['Mai'],
-    line: 'If you’re lying, I’ll make you eat Pocky [through your nose].',
+    line: 'If you’re lying to me, I’ll make you eat Pocky [through your nose].',
     decoys: ['for a whole week', 'off the floor', 'until you cry'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'Rascal Does Not Dream of Bunny Girl Senpai',
@@ -2243,6 +2521,7 @@ export const FAMOUS_LINES = [
     line: 'Even if the whole world hated me, I could keep living if [that person needed me].',
     decoys: ['Mai-san remembered me', 'Kaede smiled at me', 'nobody could see me'],
     fame: 2,
+    src: 'subs',
   },
   {
     show: 'Rascal Does Not Dream of Bunny Girl Senpai',
@@ -2251,6 +2530,7 @@ export const FAMOUS_LINES = [
     line: 'To Mai Sakurajima-senpai, in class 3-1... I’m [in love with you], Sakurajima-senpai!',
     decoys: ['not going to forget you', 'sorry for everything', 'waiting for you'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── The Rising of the Shield Hero ──
@@ -2261,6 +2541,7 @@ export const FAMOUS_LINES = [
     line: 'I’ll fight [an entire country] if I must!',
     decoys: ['the other three heroes', 'the Waves alone', 'the church itself'],
     fame: 2,
+    src: 'unchecked',
   },
   {
     show: 'The Rising of the Shield Hero',
@@ -2269,6 +2550,7 @@ export const FAMOUS_LINES = [
     line: 'I’ve gained [more important things] thanks to becoming the Shield Hero.',
     decoys: ['more enemies than friends', 'nothing but debt', 'the right to revenge'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── Blue Exorcist ──
@@ -2279,6 +2561,7 @@ export const FAMOUS_LINES = [
     line: 'I’ll become an exorcist and [kick Satan’s ass]!',
     decoys: ['protect my brother', 'save the True Cross Academy', 'prove I’m human'],
     fame: 1,
+    src: 'unchecked',
   },
   {
     show: 'Blue Exorcist',
@@ -2287,6 +2570,7 @@ export const FAMOUS_LINES = [
     line: 'Don’t just mindlessly [judge people as you please]!',
     decoys: ['follow orders', 'swing your sword', 'trust a demon'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── Kakegurui ──
@@ -2297,6 +2581,7 @@ export const FAMOUS_LINES = [
     line: 'I want to gamble [more and more]!',
     decoys: ['with my life', 'against the council', 'one last time'],
     fame: 2,
+    src: 'unchecked',
   },
   {
     show: 'Kakegurui',
@@ -2305,6 +2590,7 @@ export const FAMOUS_LINES = [
     line: 'I dislike situations where I know for sure if I’m going to win or lose. Because [it’s not really gambling].',
     decoys: ['it’s already over', 'the stakes are too low', 'there’s no risk to my life'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── ERASED ──
@@ -2315,6 +2601,7 @@ export const FAMOUS_LINES = [
     line: 'I call the phenomenon [“Revival”].',
     decoys: ['“Rewind”', '“Replay”', '“Return”'],
     fame: 2,
+    src: 'subs',
   },
   {
     show: 'ERASED',
@@ -2323,6 +2610,7 @@ export const FAMOUS_LINES = [
     line: '“Believing” is really [a term of hope of wanting to believe].',
     decoys: ['just another word for giving up', 'something only children can do', 'the same as knowing'],
     fame: 3,
+    src: 'subs',
   },
   {
     show: 'ERASED',
@@ -2331,6 +2619,7 @@ export const FAMOUS_LINES = [
     line: '[Are you stupid]?',
     decoys: ['Are you lost', 'Are you following me', 'Are you okay'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── Your lie in April ──
@@ -2341,6 +2630,7 @@ export const FAMOUS_LINES = [
     line: 'Whether you’re sad, you’re a mess, or you’ve hit rock bottom, [you still have to play]!',
     decoys: ['you still have to smile', 'the music won’t wait', 'spring will come again'],
     fame: 2,
+    src: 'unchecked',
   },
   {
     show: 'Your lie in April',
@@ -2349,6 +2639,7 @@ export const FAMOUS_LINES = [
     line: 'Music is [freedom].',
     decoys: ['a battle', 'a lie', 'forever'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── The Promised Neverland ──
@@ -2358,6 +2649,7 @@ export const FAMOUS_LINES = [
     line: 'Even if it’s impossible, I want to [escape with everyone].',
     decoys: ['see the outside world', 'protect Norman', 'find our real parents'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'The Promised Neverland',
@@ -2365,12 +2657,14 @@ export const FAMOUS_LINES = [
     line: 'You haven’t actually [given up], have you?',
     decoys: ['told Mom', 'left the house', 'forgotten Norman'],
     fame: 2,
+    src: 'subs',
   },
   {
     show: 'The Promised Neverland',
     line: 'Run... And run... And survive. Then [destroy this damned world we live in]!',
     decoys: ['never come back to this farm', 'find the one who wrote the books', 'save the other farms'],
     fame: 1,
+    src: 'subs',
   },
 
   // ── Horimiya ──
@@ -2378,9 +2672,10 @@ export const FAMOUS_LINES = [
     show: 'Horimiya',
     by: 'Izumi Miyamura',
     aka: ['Miyamura'],
-    line: 'I don’t think there’s a person in this world [you can’t eventually be friends with].',
+    line: 'I don’t think there’s a person in the world [you can’t eventually be friends with].',
     decoys: ['who’s truly alone', 'who doesn’t hide something', 'worth hating forever'],
     fame: 2,
+    src: 'subs',
   },
   {
     show: 'Horimiya',
@@ -2389,6 +2684,7 @@ export const FAMOUS_LINES = [
     line: 'Everyone has a side of them [they don’t want anyone to know about].',
     decoys: ['that only family sees', 'they’re proud of', 'that comes out at night'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── Noragami ──
@@ -2398,6 +2694,7 @@ export const FAMOUS_LINES = [
     line: 'I want to become someone who can [make people happy]!',
     decoys: ['build my own shrine', 'never be forgotten', 'cut ties for good'],
     fame: 2,
+    src: 'unchecked',
   },
   {
     show: 'Noragami',
@@ -2405,6 +2702,7 @@ export const FAMOUS_LINES = [
     line: 'It’s okay, because [I’m sure we’ll meet again].',
     decoys: ['I’m a god', 'you paid five yen', 'nobody will remember'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── Parasyte -the maxim- ──
@@ -2414,6 +2712,7 @@ export const FAMOUS_LINES = [
     line: 'Upon researching the concept of demons, I believe that, among all life, [humans are the closest thing to it].',
     decoys: ['parasites are the furthest from it', 'none deserve the name', 'only you could become one'],
     fame: 2,
+    src: 'unchecked',
   },
   {
     show: 'Parasyte -the maxim-',
@@ -2422,6 +2721,7 @@ export const FAMOUS_LINES = [
     line: 'You shouldn’t mouth off [when you don’t know shit].',
     decoys: ['to a parasite', 'with your mouth full', 'about my mother'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── Death Parade ──
@@ -2431,6 +2731,7 @@ export const FAMOUS_LINES = [
     line: 'Life is always full of [unfairness].',
     decoys: ['surprises', 'regret', 'choices'],
     fame: 2,
+    src: 'unchecked',
   },
   {
     show: 'Death Parade',
@@ -2438,6 +2739,7 @@ export const FAMOUS_LINES = [
     line: 'I am not human, [but I feel].',
     decoys: ['and I never will be', 'but I judge', 'so I cannot lie'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── That Time I Got Reincarnated as a Slime ──
@@ -2445,9 +2747,11 @@ export const FAMOUS_LINES = [
     show: 'That Time I Got Reincarnated as a Slime',
     by: 'Rimuru Tempest',
     aka: ['Rimuru'],
-    line: 'I may have underestimated you, but [not as much as you underestimated me].',
+    line: 'I may have underestimated you, but [you underestimated me far more].',
+    alt: ['not as much as you underestimated me'],
     decoys: ['I won’t make that mistake twice', 'you overestimated yourself', 'a slime never forgets'],
     fame: 2,
+    src: 'subs',
   },
   {
     show: 'That Time I Got Reincarnated as a Slime',
@@ -2456,6 +2760,7 @@ export const FAMOUS_LINES = [
     line: 'What?! A mere slime proposes friendship with me, [the feared Storm Dragon]?!',
     decoys: ['the King of Monsters', 'the Demon Lord', 'the sealed Wind God'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── Mushoku Tensei: Jobless Reincarnation ──
@@ -2466,6 +2771,7 @@ export const FAMOUS_LINES = [
     line: 'There’s only one thing I need to do. [Train as much as I can] while I grow up.',
     decoys: ['Stay out of trouble', 'Find a good teacher', 'Never leave this house'],
     fame: 3,
+    src: 'unchecked',
   },
   {
     show: 'Mushoku Tensei: Jobless Reincarnation',
@@ -2474,6 +2780,7 @@ export const FAMOUS_LINES = [
     line: 'I shouldn’t discount the possibility [that I’m unique].',
     decoys: ['that this is a dream', 'that I’m already dead', 'that magic is real'],
     fame: 3,
+    src: 'unchecked',
   },
 
   // ── Tokyo Revengers ──
@@ -2481,9 +2788,10 @@ export const FAMOUS_LINES = [
     show: 'Tokyo Revengers',
     by: 'Manjirou Sano',
     aka: ['Mikey', 'Manjiro Sano'],
-    line: 'Put one finger on my Street Hawk and [I’ll kill you].',
+    line: 'Lay one finger on my precious Street Hawk, and [I’ll kill you].',
     decoys: ['you’re out of Toman', 'you buy me a new one', 'Draken pays for it'],
     fame: 2,
+    src: 'subs',
   },
   {
     show: 'Tokyo Revengers',
@@ -2492,12 +2800,14 @@ export const FAMOUS_LINES = [
     line: 'You don’t have to bow your head. Just have [a heart that cares for others].',
     decoys: ['the guts to fight', 'respect for Mikey', 'a reason to win'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'Tokyo Revengers',
     line: 'Please save everyone... Our [crybaby hero].',
     decoys: ['time leaper', 'Toman captain', 'first friend'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── PSYCHO-PASS ──
@@ -2508,6 +2818,7 @@ export const FAMOUS_LINES = [
     line: 'I think the only time people really have value is when [they act according to their own will].',
     decoys: ['the Sibyl System measures them', 'they are afraid', 'they stop thinking'],
     fame: 2,
+    src: 'unchecked',
   },
   {
     show: 'PSYCHO-PASS',
@@ -2516,6 +2827,7 @@ export const FAMOUS_LINES = [
     line: 'I wonder what sort of criteria you use to [divide people into good and evil].',
     decoys: ['decide who lives', 'measure a soul', 'trust the Sibyl System'],
     fame: 2,
+    src: 'unchecked',
   },
   {
     show: 'PSYCHO-PASS',
@@ -2524,6 +2836,7 @@ export const FAMOUS_LINES = [
     line: 'The law doesn’t protect people. [People protect the law].',
     decoys: ['The Sibyl System does', 'The Dominator does', 'Enforcers do'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── Miss Kobayashi's Dragon Maid ──
@@ -2533,13 +2846,15 @@ export const FAMOUS_LINES = [
     line: 'Living here with you [is my life now].',
     decoys: ['is only temporary', 'is a dragon’s duty', 'beats any other world'],
     fame: 2,
+    src: 'subs',
   },
   {
     show: 'Miss Kobayashi\'s Dragon Maid',
     by: 'Tohru',
-    line: 'I was raised to repay all favours, even if owed to [foolish, inferior humans]!',
+    line: 'I was raised to repay all favors, even if owed to [foolish, inferior humans]!',
     decoys: ['my sworn enemies', 'the gods themselves', 'Kobayashi-san’s boss'],
     fame: 2,
+    src: 'subs',
   },
   {
     show: 'Miss Kobayashi\'s Dragon Maid',
@@ -2547,6 +2862,7 @@ export const FAMOUS_LINES = [
     line: 'Most people don’t try to become adults, [they just can’t stay children any longer].',
     decoys: ['they just get older', 'they just get jobs', 'they just stop dreaming'],
     fame: 1,
+    src: 'subs',
   },
 
   // ── BLUE LOCK ──
@@ -2557,14 +2873,17 @@ export const FAMOUS_LINES = [
     line: 'You will not become the greatest strikers in the world, unless you have [the ego to match].',
     decoys: ['the team behind you', 'the talent to back it up', 'a reason to win'],
     fame: 2,
+    src: 'unchecked',
   },
   {
     show: 'BLUE LOCK',
     by: 'Yoichi Isagi',
     aka: ['Isagi'],
-    line: 'I want to win with [my own goal]!',
+    line: 'I want to win with [my goal]!',
+    alt: ['my own goal'],
     decoys: ['my teammates', 'Bachira', 'a perfect pass'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── Solo Leveling ──
@@ -2575,6 +2894,7 @@ export const FAMOUS_LINES = [
     line: '[Arise].',
     decoys: ['Kneel', 'Obey', 'Begone'],
     fame: 1,
+    src: 'unchecked',
   },
   {
     show: 'Solo Leveling',
@@ -2583,6 +2903,7 @@ export const FAMOUS_LINES = [
     line: 'If I don’t kill, I will be killed. [I can’t run away anymore].',
     decoys: ['I have to level up', 'That’s what the System wants', 'That’s how hunters live'],
     fame: 2,
+    src: 'unchecked',
   },
   {
     show: 'Solo Leveling',
@@ -2591,6 +2912,7 @@ export const FAMOUS_LINES = [
     line: 'I’m saying you should get ready [to become hunted].',
     decoys: ['to kneel', 'to run', 'for the dungeon break'],
     fame: 1,
+    src: 'unchecked',
   },
 
   // ── Angel Beats! ──
@@ -2601,6 +2923,7 @@ export const FAMOUS_LINES = [
     line: 'We have no choice but to accept [the one and only life we’re given].',
     decoys: ['Angel’s rules', 'whatever God decides', 'that we’re already dead'],
     fame: 2,
+    src: 'unchecked',
   },
   {
     show: 'Angel Beats!',
@@ -2609,6 +2932,7 @@ export const FAMOUS_LINES = [
     line: 'Messing around at night together... [This calls for punishment].',
     decoys: ['That’s against the rules', 'Have some mapo tofu', 'Go back to class'],
     fame: 2,
+    src: 'unchecked',
   },
   {
     show: 'Angel Beats!',
@@ -2617,6 +2941,7 @@ export const FAMOUS_LINES = [
     line: 'If I can meet you again, against the 6 billion to 1 odds, and even if your body can’t move, [I’ll marry you].',
     decoys: ['I’ll carry you', 'I’ll play baseball with you', 'I’ll stay with you here'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── The Future Diary ──
@@ -2627,6 +2952,7 @@ export const FAMOUS_LINES = [
     line: 'I’m crazy!? What’s crazy is [this world that refuses to let me be with you]!',
     decoys: ['the diary that wrote it', 'every other diary holder', 'a god who plays games'],
     fame: 1,
+    src: 'unchecked',
   },
   {
     show: 'The Future Diary',
@@ -2635,6 +2961,7 @@ export const FAMOUS_LINES = [
     line: 'Maybe the future is bad. But [there’s a future beyond that], right?',
     decoys: ['the diary can be wrong', 'I’ll change it for you', 'we’ll face it together'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── Anohana: The Flower We Saw That Day ──
@@ -2645,14 +2972,17 @@ export const FAMOUS_LINES = [
     line: 'I love you, [Jintan].',
     decoys: ['Yukiatsu', 'Poppo', 'Anaru'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'Anohana: The Flower We Saw That Day',
     by: 'Jinta Yadomi',
     aka: ['Jinta', 'Jintan'],
-    line: 'Everyone’s changed... That’s not it. [The one who’s changed the most]... is me.',
-    decoys: ['The one who ran away', 'The one Menma chose', 'The one who stayed behind'],
+    line: 'Everyone’s changed. Still... I’m probably [the one that’s changed the most].',
+    alt: ['the one who’s changed the most'],
+    decoys: ['the one who ran away', 'the one Menma chose', 'the one who stayed behind'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── Cyberpunk: Edgerunners ──
@@ -2663,6 +2993,7 @@ export const FAMOUS_LINES = [
     line: 'You don’t make a name as a cyberpunk by how you live. You’re remembered [by how you die].',
     decoys: ['by the chrome you wear', 'by who you take down', 'by the eddies you leave'],
     fame: 1,
+    src: 'unchecked',
   },
   {
     show: 'Cyberpunk: Edgerunners',
@@ -2671,6 +3002,7 @@ export const FAMOUS_LINES = [
     line: 'I made it to [the top of the tower], Lucy.',
     decoys: ['the Moon', 'Arasaka', 'the end of the line'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── DAN DA DAN ──
@@ -2681,6 +3013,7 @@ export const FAMOUS_LINES = [
     line: 'Okarun, [see you tomorrow]!',
     decoys: ['don’t be late', 'thanks for today', 'stay away from tunnels'],
     fame: 1,
+    src: 'subs',
     noShow: true,
   },
   {
@@ -2691,14 +3024,16 @@ export const FAMOUS_LINES = [
     alt: ['balls'],
     decoys: ['glasses', 'soul', 'phone'],
     fame: 1,
+    src: 'unchecked',
   },
 
   // ── Fire Force ──
   {
     show: 'Fire Force',
-    line: 'The flame is the soul’s breath. The black smoke is the soul’s release. [Látom].',
-    decoys: ['Ignis', 'Sol', 'Ashes'],
+    line: 'Ashes thou wert and art. May thy soul... return to the great flame of fire. [Látom].',
+    decoys: ['Ignis', 'Sol', 'Amen'],
     fame: 2,
+    src: 'subs',
   },
   {
     show: 'Fire Force',
@@ -2707,6 +3042,7 @@ export const FAMOUS_LINES = [
     line: 'I swore that I’d become a hero! [I will save everything]!',
     decoys: ['I will find my brother', 'I will beat Burns', 'I will never run'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── The Quintessential Quintuplets ──
@@ -2717,6 +3053,7 @@ export const FAMOUS_LINES = [
     line: 'Love? That is the stupidest, [furthest removed act from academics].',
     decoys: ['biggest waste of study time', 'most expensive habit there is', 'least logical thing a student can do'],
     fame: 2,
+    src: 'unchecked',
   },
   {
     show: 'The Quintessential Quintuplets',
@@ -2725,6 +3062,7 @@ export const FAMOUS_LINES = [
     line: 'Please take [responsibility].',
     decoys: ['a break', 'my hand', 'notes'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── Bungo Stray Dogs ──
@@ -2735,14 +3073,16 @@ export const FAMOUS_LINES = [
     line: 'You can’t do a [double suicide] alone...',
     decoys: ['duet', 'heist', 'stakeout'],
     fame: 2,
+    src: 'subs',
   },
   {
     show: 'Bungo Stray Dogs',
     by: 'Atsushi Nakajima',
     aka: ['Atsushi'],
-    line: 'This ends now, [Akutagawa].',
-    decoys: ['Dazai', 'Port Mafia', 'Mori'],
+    line: 'Akutagawa, [this ends now].',
+    decoys: ['stand aside', 'tell me why', 'I’ll protect them'],
     fame: 1,
+    src: 'subs',
   },
 
   // ── Tower of God ──
@@ -2752,6 +3092,7 @@ export const FAMOUS_LINES = [
     line: 'I want to [see the stars].',
     decoys: ['go home', 'be free', 'find my mother'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'Tower of God',
@@ -2760,6 +3101,7 @@ export const FAMOUS_LINES = [
     line: 'What’s more important is not to be controlled by their rules. You impose [your own rules].',
     decoys: ['your own test', 'your own price', 'your own team'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── Hell’s Paradise ──
@@ -2769,6 +3111,7 @@ export const FAMOUS_LINES = [
     line: 'I am [hollow]!',
     decoys: ['immortal', 'a shinobi', 'a monster'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'Hell’s Paradise',
@@ -2776,6 +3119,7 @@ export const FAMOUS_LINES = [
     line: 'Why [can’t I die]?',
     decoys: ['can’t I go home', 'won’t she wait', 'am I still here'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── Wotakoi: Love is Hard for Otaku ──
@@ -2786,6 +3130,7 @@ export const FAMOUS_LINES = [
     line: 'If we dated, I would help you [grind for materials or levels] whenever you wanted.',
     decoys: ['carry your bags at every con', 'read every doujin you like', 'never touch your consoles'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── Overlord ──
@@ -2797,6 +3142,7 @@ export const FAMOUS_LINES = [
     line: 'Let’s show them [the power of Nazarick]!',
     decoys: ['the fear of death', 'what a guild can do', 'the might of the undead'],
     fame: 2,
+    src: 'unchecked',
   },
   {
     show: 'Overlord',
@@ -2806,6 +3152,7 @@ export const FAMOUS_LINES = [
     line: 'Death by sword. Death by broken bones. Death by crushing. There’s not much difference, right? [You die at the end].',
     decoys: ['Pick the one you like', 'It’s all the same pain', 'Nazarick will decide'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── The Irregular at Magic High School ──
@@ -2816,6 +3163,7 @@ export const FAMOUS_LINES = [
     line: 'As expected of [Onii-sama].',
     decoys: ['Senpai', 'Sensei', 'Ojou-sama'],
     fame: 1,
+    src: 'unchecked',
   },
 
   // ── Durarara!! ──
@@ -2826,6 +3174,7 @@ export const FAMOUS_LINES = [
     line: 'I love [humans]!',
     decoys: ['chaos', 'information', 'myself'],
     fame: 1,
+    src: 'wikiquote',
   },
   {
     show: 'Durarara!!',
@@ -2834,6 +3183,7 @@ export const FAMOUS_LINES = [
     line: 'This world is so entertaining because [it doesn’t do anyone’s bidding]!',
     decoys: ['humans are so predictable', 'Shizu-chan is in it', 'nobody knows who I am'],
     fame: 1,
+    src: 'unchecked',
   },
 
   // ── GOBLIN SLAYER ──
@@ -2843,6 +3193,7 @@ export const FAMOUS_LINES = [
     line: 'I’m not saving the world. I just [kill goblins].',
     decoys: ['take the gold', 'protect this town', 'follow the guild'],
     fame: 1,
+    src: 'unchecked',
   },
   {
     show: 'GOBLIN SLAYER',
@@ -2850,12 +3201,14 @@ export const FAMOUS_LINES = [
     line: 'There isn’t a single reason [to let them live].',
     decoys: ['to fear them', 'to go easy', 'to wait for help'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'GOBLIN SLAYER',
     line: 'Did you know... that if you envy others, [you become a goblin]?',
     decoys: ['you lose yourself', 'you never grow up', 'the gods turn away'],
     fame: 1,
+    src: 'subs',
   },
 
   // ── Black Lagoon ──
@@ -2867,6 +3220,7 @@ export const FAMOUS_LINES = [
     alt: ['you’ll end up wasting it'],
     decoys: ['someone takes it from you', 'you’re already dead', 'the bullets win'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── Clannad ──
@@ -2877,6 +3231,7 @@ export const FAMOUS_LINES = [
     line: 'Even so, can you go on [loving this place]?',
     decoys: ['walking up this hill', 'waiting for me', 'believing in miracles'],
     fame: 1,
+    src: 'wikiquote',
   },
   {
     show: 'Clannad',
@@ -2885,6 +3240,7 @@ export const FAMOUS_LINES = [
     line: 'The world is beautiful, even when it’s filled with [sadness and tears].',
     decoys: ['strangers', 'endless rain', 'broken promises'],
     fame: 1,
+    src: 'unchecked',
   },
 
   // ── Kaiju No. 8 ──
@@ -2895,6 +3251,7 @@ export const FAMOUS_LINES = [
     line: 'When that time comes, [I’ll always be by your side]!',
     decoys: ['I’ll clean up after you', 'I’ll be a kaiju', 'I’ll be your captain'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── DON'T TOY WITH ME, MISS NAGATORO ──
@@ -2905,6 +3262,7 @@ export const FAMOUS_LINES = [
     line: 'Senpai is just fine as [just Senpai].',
     decoys: ['my toy', 'a creep', 'anyone else'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── BEASTARS ──
@@ -2914,6 +3272,7 @@ export const FAMOUS_LINES = [
     line: 'I’m beginning to understand it now, [the reason I was born a wolf].',
     decoys: ['why the herbivores fear us', 'what Haru really wants', 'how to stay hidden'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── Date A Live ──
@@ -2924,6 +3283,7 @@ export const FAMOUS_LINES = [
     line: 'Now, let our [date] begin.',
     decoys: ['game', 'duel', 'lesson'],
     fame: 1,
+    src: 'subs',
   },
 
   // ── Ouran High School Host Club ──
@@ -2934,6 +3294,7 @@ export const FAMOUS_LINES = [
     line: 'The Ouran Host Club [will be waiting for you].',
     decoys: ['is closed for today', 'only takes the rich', 'will repay your debt'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── MASHLE: MAGIC AND MUSCLES ──
@@ -2944,6 +3305,7 @@ export const FAMOUS_LINES = [
     line: 'Seven limited [cream puffs], please.',
     decoys: ['muffins', 'eclairs', 'donuts'],
     fame: 1,
+    src: 'subs',
   },
 
   // ── Nisekoi ──
@@ -2952,6 +3314,7 @@ export const FAMOUS_LINES = [
     line: '[Zawsze] in love.',
     decoys: ['Falling', 'Fooling', 'Never'],
     fame: 1,
+    src: 'unchecked',
   },
 
   // ── TONIKAWA: Over The Moon For You ──
@@ -2962,6 +3325,7 @@ export const FAMOUS_LINES = [
     line: 'I’ll go out with you if [you marry me].',
     decoys: ['you pass your exams', 'you catch me', 'you buy me dinner'],
     fame: 1,
+    src: 'unchecked',
   },
 
   // ── Terror in Resonance ──
@@ -2971,6 +3335,7 @@ export const FAMOUS_LINES = [
     line: 'Remember us... remember... [that we lived].',
     decoys: ['what they did', 'the bombs', 'our names'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── Plastic Memories ──
@@ -2980,6 +3345,7 @@ export const FAMOUS_LINES = [
     line: 'Memories do not always soften with time, sometimes [some grow edges like knives].',
     decoys: ['they fade into nothing', 'they’re all we have left', 'they belong to someone else'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── The Garden of Words ──
@@ -2990,15 +3356,17 @@ export const FAMOUS_LINES = [
     line: 'A faint clap of thunder. Clouded skies. Perhaps rain will come. If so, [will you stay here with me]?',
     decoys: ['will you walk me home', 'I will make you shoes', 'I will wait for you'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── Fruits Basket (2019) ──
   {
     show: 'Fruits Basket (2019)',
-    line: 'What do you think comes of snow when it melts? [Spring comes]!',
+    line: 'What comes of snow when it melts? [Spring comes].',
     alt: ['It becomes spring'],
     decoys: ['It becomes water', 'It becomes a river', 'It becomes the sea'],
     fame: 1,
+    src: 'unchecked',
   },
 
   // ── Elfen Lied ──
@@ -3008,6 +3376,7 @@ export const FAMOUS_LINES = [
     line: 'Warmth, love, and affection. [These are the things I have taken away from you].',
     decoys: ['These are what make us human', 'These are what you lost', 'These are what I could never give'],
     fame: 2,
+    src: 'wikiquote',
   },
 
   // ── Call of the Night ──
@@ -3018,6 +3387,7 @@ export const FAMOUS_LINES = [
     line: 'Stay up until [you’re satisfied with your day], kid.',
     decoys: ['the sun comes up', 'you find a vampire', 'you can’t stand it'],
     fame: 1,
+    src: 'unchecked',
   },
 
   // ── K-ON! ──
@@ -3028,6 +3398,7 @@ export const FAMOUS_LINES = [
     line: '[Fun things] are fun.',
     decoys: ['Cute things', 'Sweet things', 'Loud things'],
     fame: 1,
+    src: 'unchecked',
   },
 
   // ── Welcome to the N-H-K ──
@@ -3038,6 +3409,7 @@ export const FAMOUS_LINES = [
     line: 'It’s [a conspiracy] of the NHK!',
     decoys: ['the fault', 'a program', 'the secret'],
     fame: 1,
+    src: 'unchecked',
   },
 
   // ── Danganronpa: The Animation ──
@@ -3048,6 +3420,7 @@ export const FAMOUS_LINES = [
     alt: ['Puhuhuhu'],
     decoys: ['Muhahaha', 'Nyahaha', 'Kukuku'],
     fame: 1,
+    src: 'unchecked',
   },
   {
     show: 'Danganronpa: The Animation',
@@ -3056,6 +3429,7 @@ export const FAMOUS_LINES = [
     line: 'Wherever there is hope, [there is most definitely despair].',
     decoys: ['Monokuma is watching', 'there is always a traitor', 'someone has to die'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── Yuri!!! on ICE ──
@@ -3066,6 +3440,7 @@ export const FAMOUS_LINES = [
     line: 'I’m not going to go easy on you, though. [That’s just how I show my love].',
     decoys: ['That’s what a coach is for', 'You’re my student now', 'Gold is all that counts'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── Delicious in Dungeon ──
@@ -3076,6 +3451,7 @@ export const FAMOUS_LINES = [
     line: 'I’m sick and tired of [eating monsters]!',
     decoys: ['this dungeon', 'Laios’s plans', 'walking'],
     fame: 1,
+    src: 'unchecked',
   },
 
   // ── SAKAMOTO DAYS ──
@@ -3084,6 +3460,7 @@ export const FAMOUS_LINES = [
     line: '[No killing]. That’s the rule of the Sakamoto household.',
     decoys: ['No lying', 'No gambling', 'No sweets'],
     fame: 1,
+    src: 'unchecked',
   },
 
   // ── Lycoris Recoil ──
@@ -3094,6 +3471,7 @@ export const FAMOUS_LINES = [
     line: 'What I want to do always gets [top priority]!',
     decoys: ['done last', 'turned into a mission', 'checked with Mika first'],
     fame: 1,
+    src: 'subs',
   },
 
   // ── Perfect Blue ──
@@ -3104,6 +3482,7 @@ export const FAMOUS_LINES = [
     line: 'Excuse me. [Who are you]?',
     decoys: ['Where am I', 'Is this real', 'What day is it'],
     fame: 1,
+    src: 'unchecked',
   },
 
   // ── Cells at Work! ──
@@ -3113,6 +3492,7 @@ export const FAMOUS_LINES = [
     line: '[Anone], anone!',
     decoys: ['Ano', 'Nee', 'Hai'],
     fame: 1,
+    src: 'unchecked',
   },
   {
     show: 'Cells at Work!',
@@ -3121,12 +3501,14 @@ export const FAMOUS_LINES = [
     line: '[Die], germ!',
     decoys: ['Halt', 'Begone', 'Surrender'],
     fame: 2,
+    src: 'unchecked',
   },
   {
     show: 'Cells at Work!',
     line: 'Inside the human body... roughly [37.2 trillion] cells are working hard every day.',
     decoys: ['60 trillion', '100 billion', '3.7 million'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── Beyond the Boundary ──
@@ -3137,6 +3519,7 @@ export const FAMOUS_LINES = [
     line: 'It’s because everyone is alone, senpai. Everyone is [all alone].',
     decoys: ['a monster', 'a stranger', 'afraid'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── Angels of Death ──
@@ -3147,6 +3530,7 @@ export const FAMOUS_LINES = [
     line: 'Please... [kill me].',
     decoys: ['save me', 'forgive me', 'leave me'],
     fame: 1,
+    src: 'unchecked',
   },
 
   // ── Toilet-bound Hanako-kun ──
@@ -3155,6 +3539,7 @@ export const FAMOUS_LINES = [
     line: 'Hanako-san, Hanako-san, [are you there]?',
     decoys: ['grant my wish', 'come out and play', 'are you watching'],
     fame: 1,
+    src: 'unchecked',
   },
 
   // ── Maid-Sama! ──
@@ -3165,6 +3550,7 @@ export const FAMOUS_LINES = [
     line: 'Usui, you [perverted outer space alien]!',
     decoys: ['stuck-up rich boy', 'lazy good-for-nothing', 'shameless stalker'],
     fame: 1,
+    src: 'unchecked',
   },
 
   // ── High School DxD ──
@@ -3175,6 +3561,7 @@ export const FAMOUS_LINES = [
     line: 'I’m going to become [the Harem King]!',
     decoys: ['the Red Dragon Emperor', 'a High-Class Devil', 'Rias’s knight'],
     fame: 1,
+    src: 'quotesites',
   },
 
   // ── Yona of the Dawn ──
@@ -3184,6 +3571,7 @@ export const FAMOUS_LINES = [
     line: 'Drawing a bow means taking and losing lives. My father hated pain. But, Father, if I do not take lives, [I cannot live].',
     decoys: ['I cannot protect them', 'I am no princess', 'they will take mine'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── Magi: The Labyrinth of Magic ──
@@ -3193,6 +3581,7 @@ export const FAMOUS_LINES = [
     line: 'If you keep lying like that, no one, not even yourself, [will believe you anymore].',
     decoys: ['can save you', 'will remember who you were', 'will follow you'],
     fame: 2,
+    src: 'unchecked',
   },
   {
     show: 'Magi: The Labyrinth of Magic',
@@ -3200,6 +3589,7 @@ export const FAMOUS_LINES = [
     line: 'I will not hesitate anymore. I’ll reach my destination, [no matter where it is].',
     decoys: ['and find my homeland', 'with Alibaba', 'for Aladdin'],
     fame: 1,
+    src: 'unchecked',
   },
 
   // ── March comes in like a lion ──
@@ -3210,6 +3600,7 @@ export const FAMOUS_LINES = [
     line: 'I don’t want to [lose].',
     decoys: ['win', 'play', 'go home'],
     fame: 2,
+    src: 'unchecked',
   },
   {
     show: 'March comes in like a lion',
@@ -3218,6 +3609,7 @@ export const FAMOUS_LINES = [
     line: 'Becoming a pro is like [jumping onto a moving train that doesn’t stop].',
     decoys: ['climbing a mountain alone', 'playing shogi in the dark', 'leaving home for good'],
     fame: 1,
+    src: 'unchecked',
   },
 
   // ── Monthly Girls' Nozaki-kun ──
@@ -3228,6 +3620,7 @@ export const FAMOUS_LINES = [
     line: 'I’m your [fan]!',
     decoys: ['friend', 'classmate', 'assistant'],
     fame: 1,
+    src: 'unchecked',
   },
 
   // ── Guilty Crown ──
@@ -3238,6 +3631,7 @@ export const FAMOUS_LINES = [
     line: 'The right to use my friends as a weapon, that is [the sinful crown I shall adorn].',
     decoys: ['the power of the King', 'the Void I was given', 'what makes me a king'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── The Ancient Magus' Bride ──
@@ -3249,6 +3643,7 @@ export const FAMOUS_LINES = [
     alt: ['you’re here now'],
     decoys: ['you’re a Sleigh Beggy', 'you belong to me', 'you were sold'],
     fame: 1,
+    src: 'subs',
   },
 
   // ── Log Horizon ──
@@ -3258,12 +3653,14 @@ export const FAMOUS_LINES = [
     line: 'Being strong on your own [is meaningless].',
     decoys: ['is lonely', 'is the goal', 'wins nothing'],
     fame: 2,
+    src: 'unchecked',
   },
   {
     show: 'Log Horizon',
     line: 'Living your life to the fullest ’til the moment of your death, [this is the rule to live by in any world].',
     decoys: ['is what the Round Table stands for', 'is how an Adventurer plays', 'is all a guild can ask'],
     fame: 1,
+    src: 'unchecked',
   },
 
   // ── SK8 the Infinity ──
@@ -3274,6 +3671,7 @@ export const FAMOUS_LINES = [
     line: 'No limits, only possibility. [Skating is infinite].',
     decoys: ['S is waiting', 'Skating is freedom', 'Let’s ride'],
     fame: 1,
+    src: 'unchecked',
   },
   {
     show: 'SK8 the Infinity',
@@ -3282,6 +3680,7 @@ export const FAMOUS_LINES = [
     line: 'Skating is a lot more fun when [you skate together with someone else].',
     decoys: ['you win at S', 'you build your own board', 'nobody is watching'],
     fame: 1,
+    src: 'unchecked',
   },
 
   // ── Blue Spring Ride ──
@@ -3292,6 +3691,7 @@ export const FAMOUS_LINES = [
     line: 'The feeling of not wanting to lose, everyone has it. If you find it unfair, [you’ll have to work harder yourself].',
     decoys: ['you’ll have to let go', 'it isn’t love', 'you’ve already lost'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── Kiznaiver ──
@@ -3302,6 +3702,7 @@ export const FAMOUS_LINES = [
     line: 'I’m not perfect, I hurt people, but [when I say sorry I mean it].',
     decoys: ['I can’t feel it', 'I’ll share the pain', 'I never mean to'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── The Case Study of Vanitas ──
@@ -3311,6 +3712,7 @@ export const FAMOUS_LINES = [
     line: 'I will do as I please. I will use the methods I choose. It matters not what you people want! [I will save the vampires].',
     decoys: ['I will find the Book of Vanitas', 'I will have my revenge', 'I will end the curse-bearers'],
     fame: 2,
+    src: 'subs',
   },
   {
     show: 'The Case Study of Vanitas',
@@ -3319,6 +3721,7 @@ export const FAMOUS_LINES = [
     alt: ['a monster'],
     decoys: ['a vampire', 'one liar', 'a doctor'],
     fame: 1,
+    src: 'subs',
   },
 
   // ── The Pet Girl of Sakurasou ──
@@ -3329,6 +3732,7 @@ export const FAMOUS_LINES = [
     line: 'It’s more interesting when [the future’s uncertain].',
     decoys: ['Sorata is watching', 'there’s Baumkuchen', 'nobody knows me'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── Golden Time ──
@@ -3339,6 +3743,7 @@ export const FAMOUS_LINES = [
     line: 'I don’t want to waste a single second or meter. From your first step and second of the day, [I want to be with you].',
     decoys: ['I want you to remember me', 'I’ll be watching', 'you belong to me'],
     fame: 2,
+    src: 'unchecked',
   },
   {
     show: 'Golden Time',
@@ -3347,6 +3752,7 @@ export const FAMOUS_LINES = [
     line: 'I may be unreliable, and I may not be able to do anything, but I’m here. [I’ll always be with you].',
     decoys: ['I remember everything', 'I’m not leaving Tokyo', 'I’m still Banri'],
     fame: 1,
+    src: 'unchecked',
   },
 
   // ── Charlotte ──
@@ -3357,6 +3763,7 @@ export const FAMOUS_LINES = [
     line: 'I will go plunder the ability of every wielder [all over the world], and save them.',
     decoys: ['at the academy', 'in Japan', 'before they break out'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── The Devil is a Part-Timer! ──
@@ -3367,6 +3774,7 @@ export const FAMOUS_LINES = [
     line: 'Hear me, Emilia: I shall become [a regular employee] in this world!',
     decoys: ['the ruler', 'the shift manager', 'a hero'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── My Dress-Up Darling ──
@@ -3377,6 +3785,7 @@ export const FAMOUS_LINES = [
     line: 'I couldn’t believe something so [beautiful] could exist in this world.',
     decoys: ['cute', 'perfect', 'delicate'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'My Dress-Up Darling',
@@ -3385,6 +3794,7 @@ export const FAMOUS_LINES = [
     line: 'You need to speak up about how you’re feeling, [for your own sake].',
     decoys: ['before it’s too late', 'even if it’s weird', 'no matter who’s listening'],
     fame: 1,
+    src: 'subs',
   },
 
   // ── Food Wars! ──
@@ -3396,6 +3806,7 @@ export const FAMOUS_LINES = [
     alt: ['Glad you liked it', 'It wasn’t much', 'Osomatsu'],
     decoys: ['Bon appétit', 'Eat up', 'Itadakimasu'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── Love, Chunibyo & Other Delusions ──
@@ -3406,6 +3817,7 @@ export const FAMOUS_LINES = [
     line: 'Explode, reality! Shatter, synapse! [Vanishment, this world]!',
     decoys: ['Awaken, Wicked Eye', 'Behold, the Unseen Horizon', 'Return, Dark Flame Master'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── Devilman Crybaby ──
@@ -3416,6 +3828,7 @@ export const FAMOUS_LINES = [
     line: 'When I run forward, maybe [something behind me will change].',
     decoys: ['I can outrun the demons', 'Akira will catch up', 'I won’t have to look back'],
     fame: 1,
+    src: 'unchecked',
   },
   {
     show: 'Devilman Crybaby',
@@ -3424,22 +3837,25 @@ export const FAMOUS_LINES = [
     line: 'Demons exist, and [one could be right next to you].',
     decoys: ['they want this world back', 'they feed on fear', 'they were here first'],
     fame: 1,
+    src: 'unchecked',
   },
 
   // ── To Your Eternity ──
   {
     show: 'To Your Eternity',
-    by: 'Fushi',
+    // The unnamed boy of episode 1, before Fushi speaks at all.
     line: 'You gotta use your strength [while you still have it].',
     decoys: ['to protect the ones you love', 'or the Nokker will take it', 'before it uses you'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'To Your Eternity',
-    by: 'Fushi',
+    // The unnamed boy of episode 1, as above.
     line: 'I want to meet all sorts of people and [feel all sorts of things].',
     decoys: ['learn all their names', 'protect every one of them', 'take all their forms'],
     fame: 1,
+    src: 'subs',
   },
 
   // ── BANANA FISH ──
@@ -3450,6 +3866,7 @@ export const FAMOUS_LINES = [
     line: 'If I’m going to die anyway, [at least I’ll die trying].',
     decoys: ['I want to be with Ash', 'I’ll go back to Japan', 'let it be in New York'],
     fame: 1,
+    src: 'unchecked',
   },
 
   // ── Nichijou - My Ordinary Life ──
@@ -3460,6 +3877,7 @@ export const FAMOUS_LINES = [
     line: 'I don’t have any [special features].',
     decoys: ['wind-up keys', 'robot parts', 'friends at school'],
     fame: 1,
+    src: 'unchecked',
   },
 
   // ── Suzume ──
@@ -3471,6 +3889,7 @@ export const FAMOUS_LINES = [
     alt: ['I’m off'],
     decoys: ['Tadaima', 'Itadakimasu', 'Oyasumi'],
     fame: 1,
+    src: 'subs',
   },
 
   // ── The God of High School ──
@@ -3481,6 +3900,7 @@ export const FAMOUS_LINES = [
     line: 'A dream means nothing, if you don’t [grab it with your own hands]!',
     decoys: ['fight for it every day', 'share it with your friends', 'win the tournament'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'The God of High School',
@@ -3489,6 +3909,7 @@ export const FAMOUS_LINES = [
     line: 'The stronger our opponents are, [the more fun it’ll be]!',
     decoys: ['the harder I’ll train', 'the faster I’ll win', 'the more I’ll learn'],
     fame: 1,
+    src: 'subs',
   },
 
   // ── WONDER EGG PRIORITY ──
@@ -3499,6 +3920,7 @@ export const FAMOUS_LINES = [
     line: 'I’m not like you. [I love myself].',
     decoys: ['I don’t need friends', 'I don’t cry', 'I’m not afraid'],
     fame: 1,
+    src: 'unchecked',
   },
 
   // ── The Misfit of Demon King Academy: History’s Strongest Demon King Reincarnates and Goes to School with His Descendants ──
@@ -3509,6 +3931,7 @@ export const FAMOUS_LINES = [
     line: 'Save those tears for later. If you want to [do right by your mother], I’ll create an opportunity for you now.',
     decoys: ['finish this fight', 'stand up and walk', 'bow to the Demon King'],
     fame: 1,
+    src: 'unchecked',
   },
   {
     show: 'The Misfit of Demon King Academy: History’s Strongest Demon King Reincarnates and Goes to School with His Descendants',
@@ -3517,6 +3940,7 @@ export const FAMOUS_LINES = [
     line: 'But even during times of hellish suffering, isn’t [caring for one another] what families do?',
     decoys: ['fighting side by side', 'forgiving everything', 'eating dinner together'],
     fame: 1,
+    src: 'unchecked',
   },
 
   // ── 86 EIGHTY-SIX ──
@@ -3527,6 +3951,7 @@ export const FAMOUS_LINES = [
     line: 'The news you see every morning isn’t true. [People are dying]!',
     decoys: ['The war is lost', 'The drones are people', 'The Legion are winning'],
     fame: 2,
+    src: 'subs',
   },
   {
     show: '86 EIGHTY-SIX',
@@ -3535,6 +3960,7 @@ export const FAMOUS_LINES = [
     line: 'I remember them. Because [I have to take them with me].',
     decoys: ['I can hear their voices', 'I promised I would', 'nobody else will'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── Is It Wrong to Try to Pick Up Girls in a Dungeon? ──
@@ -3543,6 +3969,7 @@ export const FAMOUS_LINES = [
     line: 'I am [Ganesha]!',
     decoys: ['Hestia', 'Loki', 'Freya'],
     fame: 2,
+    src: 'subs',
   },
   {
     show: 'Is It Wrong to Try to Pick Up Girls in a Dungeon?',
@@ -3551,6 +3978,7 @@ export const FAMOUS_LINES = [
     line: 'I wanted to save you because you’re you. I didn’t want you to leave, because you’re you. [I can’t find another reason].',
     decoys: ['That’s what a hero does', 'The goddess told me to', 'You’re part of our Familia'],
     fame: 1,
+    src: 'subs',
   },
 
   // ── Zom 100: Bucket List of the Dead ──
@@ -3561,6 +3989,7 @@ export const FAMOUS_LINES = [
     line: 'Starting today... I don’t have to [go to work] anymore?',
     decoys: ['see my boss', 'wake up early', 'wear a tie'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── BOCCHI THE ROCK! ──
@@ -3571,6 +4000,7 @@ export const FAMOUS_LINES = [
     line: 'Show me [Bocchi-chan’s rock]!',
     decoys: ['your guitar solo', 'what Guitar Hero can do', 'the Kessoku Band'],
     fame: 2,
+    src: 'unchecked',
     noShow: true,
   },
 
@@ -3582,6 +4012,7 @@ export const FAMOUS_LINES = [
     line: 'I’ll [exterminate every last vampire]!',
     decoys: ['get Mika back', 'become a Moon Demon', 'join the Demon Army'],
     fame: 1,
+    src: 'unchecked',
   },
 
   // ── Vivy -Fluorite Eye's Song- ──
@@ -3591,6 +4022,7 @@ export const FAMOUS_LINES = [
     line: 'My mission is to [make everyone happy by singing].',
     decoys: ['stop the war against humans', 'protect Matsumoto', 'reach the Main Stage'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── Golden Kamuy ──
@@ -3601,6 +4033,7 @@ export const FAMOUS_LINES = [
     line: 'We’re alive, so of course [we get hungry].',
     decoys: ['we get hurt', 'we have to hunt', 'we keep walking'],
     fame: 1,
+    src: 'subs',
   },
   {
     show: 'Golden Kamuy',
@@ -3609,6 +4042,7 @@ export const FAMOUS_LINES = [
     line: 'The weak get eaten. [That’s the same everywhere], right?',
     decoys: ['That’s how the war was', 'That’s the Ainu way', 'That’s what gold does'],
     fame: 1,
+    src: 'subs',
   },
 
   // ── World Trigger ──
@@ -3619,6 +4053,7 @@ export const FAMOUS_LINES = [
     line: 'Rules make the world work. [They don’t protect you].',
     decoys: ['Border wrote them all', 'They break all the time', 'Neighbors don’t follow them'],
     fame: 1,
+    src: 'subs',
   },
 
   // ── Record of Ragnarok ──
@@ -3628,12 +4063,14 @@ export const FAMOUS_LINES = [
     line: 'Is there any man that needs a reason [to protect his own children]?',
     decoys: ['to fight a god', 'to defy heaven', 'to throw a punch'],
     fame: 2,
+    src: 'unchecked',
   },
   {
     show: 'Record of Ragnarok',
     line: 'If you lose your sword, then hit with your fists! If you lose your fists, then [bite with your teeth]!',
     decoys: ['pray to the gods', 'fight with your will', 'use your head'],
     fame: 1,
+    src: 'unchecked',
   },
 
   // ── The Apothecary Diaries ──
@@ -3643,6 +4080,7 @@ export const FAMOUS_LINES = [
     line: 'About what kind of [poison] I would use to die.',
     decoys: ['herb', 'knife', 'medicine'],
     fame: 2,
+    src: 'subs',
   },
   {
     show: 'The Apothecary Diaries',
@@ -3650,6 +4088,7 @@ export const FAMOUS_LINES = [
     line: 'I guess I’m the only one that enjoys [eating poison].',
     decoys: ['being a food taster', 'working in the rear palace', 'Master Jinshi’s company'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── Rent-a-Girlfriend ──
@@ -3660,6 +4099,7 @@ export const FAMOUS_LINES = [
     line: 'She may be a rental, but Mizuhara is... [the best girlfriend anyone could ask for]!',
     decoys: ['way out of my league', 'my grandma’s favourite person', 'just doing her job'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── Saga of Tanya the Evil ──
@@ -3670,6 +4110,7 @@ export const FAMOUS_LINES = [
     line: 'Damn you, [Being X].',
     decoys: ['General Zettour', 'the Republic', 'Lieutenant Weiss'],
     fame: 2,
+    src: 'subs',
   },
   {
     show: 'Saga of Tanya the Evil',
@@ -3678,6 +4119,7 @@ export const FAMOUS_LINES = [
     line: 'Safe, rear-echelon deployments... [How I love you]!',
     decoys: ['Where did you go', 'You were a lie', 'How I miss you'],
     fame: 1,
+    src: 'subs',
   },
 
   // ── Masamune-kun's Revenge ──
@@ -3688,6 +4130,7 @@ export const FAMOUS_LINES = [
     line: 'I’m going to make Adagaki Aki fall for me, and then [dump her on the spot].',
     decoys: ['tell her who I really am', 'never speak to her again', 'make her my girlfriend for real'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── Arifureta: From Commonplace to World's Strongest ──
@@ -3698,6 +4141,7 @@ export const FAMOUS_LINES = [
     line: 'I want to survive and go home... [Everything between me and home is my enemy]!',
     decoys: ['Nothing else matters to me', 'I’ll take whatever power I need', 'This Labyrinth won’t stop me'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── Ranking of Kings ──
@@ -3707,6 +4151,7 @@ export const FAMOUS_LINES = [
     line: 'It’s not fake! Someday, Bojji is gonna be [a real-life king]!',
     decoys: ['the strongest swordsman', 'my best friend forever', 'taller than his father'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── Steins;Gate 0 ──
@@ -3717,6 +4162,7 @@ export const FAMOUS_LINES = [
     line: 'But... I love [Hououin Kyouma] even more!',
     decoys: ['Kurisu-san', 'the lab', 'Upa'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── Blood Blockade Battlefront ──
@@ -3727,6 +4173,7 @@ export const FAMOUS_LINES = [
     line: 'The human spirit can never truly... [be defeated]!',
     decoys: ['be explained', 'be bought', 'be sealed away'],
     fame: 1,
+    src: 'subs',
   },
 
   // ── Shikimori's Not Just a Cutie ──
@@ -3737,6 +4184,7 @@ export const FAMOUS_LINES = [
     line: 'My girlfriend is super cute, but sometimes she’s... [incredibly cool].',
     decoys: ['incredibly scary', 'a total klutz', 'way too jealous'],
     fame: 2,
+    src: 'unchecked',
   },
 
   // ── Alya Sometimes Hides Her Feelings in Russian ──
@@ -3747,6 +4195,7 @@ export const FAMOUS_LINES = [
     line: 'This cute Russian girl next to me fawns over me exclusively in Russian, and [I know]!',
     decoys: ['she thinks I’m asleep', 'nobody else notices', 'she knows I know'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── How NOT to Summon a Demon Lord ──
@@ -3756,6 +4205,7 @@ export const FAMOUS_LINES = [
     line: 'I am Diablo, [the Demon Lord from another world]!',
     decoys: ['the strongest summoner alive', 'master of Cross Reverie', 'the one who conquers Faltra'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── The World's Finest Assassin Gets Reincarnated in Another World as an Aristocrat ──
@@ -3766,6 +4216,7 @@ export const FAMOUS_LINES = [
     line: 'Do you want me to save the world, or do you want me to [kill the Hero]?',
     decoys: ['become the Hero', 'kill the Demon Lord', 'protect the Hero'],
     fame: 1,
+    src: 'subs',
   },
 
   // ── My Love Story with Yamada-kun at Lv999 ──
@@ -3776,6 +4227,7 @@ export const FAMOUS_LINES = [
     line: 'This is why I can’t stand [gamer guys]!',
     decoys: ['college guys', 'pretty boys', 'younger guys'],
     fame: 2,
+    src: 'subs',
   },
 
   // ── Gachiakuta ──
@@ -3784,6 +4236,7 @@ export const FAMOUS_LINES = [
     line: 'Send the filth to [the Pit]!',
     decoys: ['the river', 'the furnace', 'the sky'],
     fame: 1,
+    src: 'subs',
   },
 
   // ── given ──
@@ -3794,5 +4247,6 @@ export const FAMOUS_LINES = [
     line: 'You see, I... had someone I [really, truly loved].',
     decoys: ['never got to thank', 'played guitar with', 'promised to sing for'],
     fame: 2,
+    src: 'subs',
   },
 ];
