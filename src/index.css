@@ -160,6 +160,12 @@
      ΔE 12 from lime: on the board SKETCH and TAG read as one game. Pinker and
      brighter than crimson (wrong), so a rose block is not read as a miss. */
   --color-pop-rose: #b80064; /* AniSketch                4.95 / 6.14 */
+  /* Rust: a burnt orange-brown, the colour of old film stock, picked like rose
+     by CIELAB distance within the inks' own lightness and chroma — amber (ΔE
+     22.3), team red (22.4) and umber (22.5) are its nearest, all further than
+     magenta's own nearest (20). Redder and darker than amber (scores), so a
+     rust block is not read as a score; oranger and lighter than umber. */
+  --color-pop-rust: #7e3300; /* AniFrame                 6.75 / 8.38 */
 
   /* AniTurf's two teams. Their own role, not pop-red and pop-blue: those mean
      wrong and asking, and a claimed square is neither. Kept a hue apart from

@@ -1,24 +1,22 @@
 // Pure helpers for turning players' anime lists into a pool of AniTune
 // questions. No network and no imports beyond title normalisation, so the
 // filtering rules can be exercised directly.
-import { franchiseTitleKey } from '../../../shared/utils/franchise';
-import { distinctiveWords } from './titleMatch';
-import { normalizeTitle } from '../../../shared/utils/ranking';
-import { withoutShows } from '../../../shared/utils/showFilter';
+//
+// Which shows are eligible, and which other shows a guess could be confused
+// with, is not AniTune's alone: it moved to shared/showGuess/showPool.js when
+// AniFrame needed the same answers, and is re-exported here so AniTune's
+// callers and tests keep one import site. What stays is the audio half.
 import { shuffle } from '../../../shared/utils/random';
-import { filterByPopularity, DEFAULT_POPULARITY_ID } from './popularity';
+import { lookalikeIndex, releaseYear } from '../../../shared/showGuess/showPool';
+
+export {
+  YEAR_MIN, YEAR_MAX, yearRangeIsOpen, eligibleEntries, getEligibleAnimeList, eligibleCount, hasSharedAnime,
+  lookalikeIndex,
+} from '../../../shared/showGuess/showPool';
 
 // Re-exported so this module's own callers and tests keep one import site;
 // the implementation moved to shared/ when AniRank needed it too.
 export { shuffle };
-
-// The bounds of the release-year dial. Sentinels rather than nulls so the two
-// setup screens can drive it with a pair of plain NumberInputs, and so "the
-// range is untouched" is a comparison anyone can make (see yearRangeIsOpen).
-// The floor is below the oldest thing AnimeThemes carries; the ceiling is far
-// enough out that it never needs revisiting.
-export const YEAR_MIN = 1960;
-export const YEAR_MAX = 2100;
 
 // Where in a song a clip starts, as a fraction of the playable range. Both clip
 // players map fraction -> seconds the same way, so this is the only place the
@@ -40,107 +38,6 @@ function sampleFraction(samplePoint, rng) {
   return 0.2 + rng() * 0.5;
 }
 
-// AniList stores a FuzzyDate; the 1900 floor rejects its placeholder dates, not
-// genuinely old anime. Same rule anirank/axes.js's release-year axis uses — and
-// the same reason: a stat that is absent has to read as "not eligible", never as
-// a silent zero.
-function releaseYear(anime) {
-  const year = Number(anime?.startDate?.year);
-  return Number.isFinite(year) && year > 1900 ? year : null;
-}
-
-// Whether the year dial is doing anything. Load-bearing rather than tidy: while
-// the range is untouched, shows with no stored date must stay in the pool, and
-// the moment it is narrowed they cannot be judged and have to go. Deciding that
-// by "is the filter on" instead of per-show keeps a pre-stats profile playable.
-export function yearRangeIsOpen(from, to) {
-  return (from ?? YEAR_MIN) <= YEAR_MIN && (to ?? YEAR_MAX) >= YEAR_MAX;
-}
-
-/**
- * The anime eligible to be asked about, each with the players who own it.
- *
- * sharedSongsOnly is deliberately stricter than AniGuess's sharedShowsOnly.
- * There, one player is the guesser and the rest answer questions, so a show
- * only needs *one other* player to know it. Here everyone hears the same clip
- * and guesses at once, so a show is only fair if *every* player has it —
- * otherwise someone is guaranteed to be guessing blind.
- *
- * With the toggle off, the pool is the union of everyone's lists.
- * Either way entries are deduped by normalised title, since the same show can
- * appear in several players' lists under slightly different spellings.
- *
- * `owners` was always computed here and thrown away at the return. It is the
- * reveal's "whose list did this come from" line — AMQ calls it rig — and it is
- * the cheapest social hook in the game, so it now comes out with the anime.
- *
- * `showsOff` is the table's pick of shows to leave out (shared/utils/
- * showFilter.js), taken off each list first — the players stay, so "shared"
- * still means every one of them.
- */
-export function eligibleEntries(players, {
-  sharedSongsOnly = true,
-  popularity = DEFAULT_POPULARITY_ID,
-  yearFrom = YEAR_MIN,
-  yearTo = YEAR_MAX,
-  showsOff = [],
-} = {}) {
-  if (!players?.length) return [];
-
-  const byTitle = new Map();
-  for (const player of withoutShows(players, showsOff)) {
-    for (const anime of player.animeList || []) {
-      const key = normalizeTitle(anime.title);
-      if (!key) continue;
-      if (!byTitle.has(key)) byTitle.set(key, { anime, owners: new Set() });
-      byTitle.get(key).owners.add(player.id);
-    }
-  }
-
-  const entries = [...byTitle.values()];
-  let kept = sharedSongsOnly
-    ? entries.filter((e) => e.owners.size === players.length)
-    : entries;
-
-  if (!yearRangeIsOpen(yearFrom, yearTo)) {
-    kept = kept.filter((e) => {
-      const year = releaseYear(e.anime);
-      return year != null && year >= (yearFrom ?? YEAR_MIN) && year <= (yearTo ?? YEAR_MAX);
-    });
-  }
-
-  // filterByPopularity ranks the anime themselves, so hand it those and map the
-  // survivors back. It returns its input untouched when the pool cannot answer
-  // the popularity question at all, which is what keeps a pre-stats profile from
-  // playing a round of nothing.
-  const animeKept = new Set(filterByPopularity(kept.map((e) => e.anime), popularity));
-  return kept
-    .filter((e) => animeKept.has(e.anime))
-    .map((e) => ({ anime: e.anime, owners: [...e.owners] }));
-}
-
-// The same pool without the ownership, for every caller that only wants a count
-// or a list. Defined in terms of eligibleEntries so the two can never disagree
-// about what "eligible" means.
-export function getEligibleAnimeList(players, options = {}) {
-  return eligibleEntries(players, options).map((e) => e.anime);
-}
-
-// The "N shows in play" readout both setup screens print. A settings object is a
-// valid options object — the pool keys are named identically on purpose — so
-// this is deliberately thin; it exists so the two screens cannot count
-// differently from each other or from what prepareQuestions will deal.
-export function eligibleCount(players, settings) {
-  return eligibleEntries(players, settings ?? {}).length;
-}
-
-// True when a shared-songs game is actually playable — the UI needs this to
-// explain why Start is disabled, the same way PlayerSetup does for AniGuess.
-// Deliberately asks only the shared-lists question: a Start button greyed out by
-// the popularity dial should say so in the dial's own words, not here.
-export function hasSharedAnime(players) {
-  return getEligibleAnimeList(players, { sharedSongsOnly: true }).length > 0;
-}
 
 /**
  * Picks the audio to use for one theme.
@@ -284,45 +181,4 @@ export function pickRound(questions, {
     clipFraction: sampleFraction(samplePoint, rng),
     lookalikes: lookalikesFor(q),
   }));
-}
-
-// At most this many lookalike names per song. Stamped onto every dealt
-// question and copied into the room, so it stays a handful of strings.
-const MAX_LOOKALIKES = 12;
-
-/**
- * → (question) => the names of OTHER shows in the pool that share a distinctive
- * word with it (titleMatch.isCorrectTitleGuess's `lookalikes`).
- *
- * A partial guess ("death") is an answer only if it picks out one show; the
- * matcher cannot see the pool, so the deal hands each question the few names
- * it could be confused with. "Other" is by franchise (franchiseTitleKey), so a
- * second season is never a lookalike of the first — any season of the right
- * show is the right answer.
- */
-export function lookalikeIndex(pool = []) {
-  const shows = new Map();
-  for (const q of pool) {
-    if (!q?.slug || shows.has(q.slug)) continue;
-    const names = [q.animeTitle, q.displayTitle].filter(Boolean);
-    shows.set(q.slug, {
-      names: [...new Set(names)],
-      keys: new Set(names.map((n) => franchiseTitleKey(n))),
-      words: new Set(names.flatMap((n) => distinctiveWords(n))),
-    });
-  }
-  return (question) => {
-    const self = shows.get(question.slug)
-      ?? { keys: new Set([question.animeTitle, question.displayTitle].filter(Boolean).map((n) => franchiseTitleKey(n))) };
-    const words = new Set([question.animeTitle, question.displayTitle].filter(Boolean).flatMap((n) => distinctiveWords(n)));
-    const out = [];
-    for (const [slug, show] of shows) {
-      if (slug === question.slug) continue;
-      if ([...show.keys].some((k) => self.keys.has(k))) continue;
-      if (![...show.words].some((w) => words.has(w))) continue;
-      for (const n of show.names) if (!out.includes(n)) out.push(n);
-      if (out.length >= MAX_LOOKALIKES) break;
-    }
-    return out.slice(0, MAX_LOOKALIKES);
-  };
 }

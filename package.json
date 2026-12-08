@@ -15,6 +15,7 @@
     "generate": "node generateProfiles.js",
     "generate:facts": "node generateFacts.js",
     "generate:casts": "node generateCasts.js",
+    "generate:stills": "node generateStills.js",
     "playtest": "node playtest/run.js",
     "playtest:online": "node playtest/run.js --layer online",
     "playtest:all": "node playtest/run.js --layer all",

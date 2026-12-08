@@ -7,21 +7,22 @@ import { countShows } from '../../shared/utils/profileStats';
 import { formatPoints } from '../../shared/utils/deadline';
 import OnlineLobby from './components/OnlineLobby';
 import SyncedClipPlayer from './components/SyncedClipPlayer';
-import OnlineRaceRound from './components/OnlineRaceRound';
-import OnlineSimultaneousRound from './components/OnlineSimultaneousRound';
-import QuestionReveal from './components/QuestionReveal';
+import OnlineRaceRound from '../../shared/showGuess/OnlineRaceRound';
+import OnlineSimultaneousRound from '../../shared/showGuess/OnlineSimultaneousRound';
+import QuestionReveal from '../../shared/showGuess/QuestionReveal';
+import SongDetails from './components/SongDetails';
 import AniTuneResults from './components/AniTuneResults';
 import WaitingScreen from '../../shared/components/WaitingScreen';
 import RoomShell from '../../shared/components/RoomShell';
 import { Backdrop, Badge, GhostButton, HubButton, Icon, Screen, TimerBar } from '../../shared/ui';
-import Lives from './components/Lives';
+import Lives from '../../shared/showGuess/Lives';
 import { useSoundCue } from '../../shared/hooks/useSoundCue';
 import PlayerRow from '../../shared/components/PlayerRow';
 import RoundHeader from '../../shared/components/RoundHeader';
 import SongHints from './components/SongHints';
 import { songMultiplier } from './rules';
 import { usePrimedAudio } from './hooks/usePrimedAudio';
-import { listSuggestionPool } from './utils/titleMatch';
+import { listSuggestionPool } from '../../shared/showGuess/titleMatch';
 
 // The online view-router — the Firebase-backed counterpart to AniTuneRound's local
 // orchestration. Modelled on src/games/aniguess/OnlineGame.jsx: a shell() wraps
@@ -313,6 +314,7 @@ export default function OnlineGame({ onBack, onExit }) {
           {revealed && (
             <QuestionReveal
               question={question}
+              details={<SongDetails question={question} />}
               mode={game.mode}
               players={room.players}
               answers={game.answers}

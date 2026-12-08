@@ -9,6 +9,16 @@ build on (rules.js, online rooms, presence, settings, profiles, styling) is in t
 `games/anitune/` (id `anitune`) plays an opening or ending from the table's lists, and
 players name the show. Three modes (`modes.js`, all over one `rules.js`):
 
+**The round is shared with AniFrame** (name the show from a frame), in
+`src/shared/showGuess/`: the rules (`rules.js`, which `anitune/rules.js` re-exports beside
+AniTune's own `roundAwards`), `titleMatch.js`, `popularity.js`, the pool half of the deal
+(`showPool.js`), the local hook (`useShowGuessRound.js`), the room (`useShowGuessRoom.js`,
+which `hooks/useAniTuneRoom.js` configures with this game's deal) and the round screens. What
+a screen calls the prompt ("song", "clip") is a `words` prop (`showGuess/words.js`), and a
+reveal's song lines are AniTune's `SongDetails`. Paths below that name `utils/titleMatch.js`,
+`utils/popularity.js` or `hooks/useAniTuneRound.js` mean those shared files. A change to the
+round changes both games: run both games' tests, playtests and smoke tests.
+
 - **Race** (`RACE`): first right answer takes the song. A buzz pauses the clip and the buzz
   window. A wrong answer locks that player out of this song, and the rest resume with exactly
   the time they had left (`pausedRemainingMs`).

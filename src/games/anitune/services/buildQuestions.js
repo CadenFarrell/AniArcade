@@ -11,7 +11,7 @@ import {
   eligibleEntries, buildQuestionPool, pickRound, pickAudioForTheme,
   DEFAULT_SAMPLE_POINT, YEAR_MIN, YEAR_MAX,
 } from '../utils/questionPool';
-import { DEFAULT_POPULARITY_ID } from '../utils/popularity';
+import { DEFAULT_POPULARITY_ID } from '../../../shared/showGuess/popularity';
 
 // Themes change rarely, so cache them per slug and skip the round trip on
 // later games. Separate from the resolution cache: that one maps titles to

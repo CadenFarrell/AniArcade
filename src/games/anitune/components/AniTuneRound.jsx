@@ -1,24 +1,26 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import ClipPlayer from './ClipPlayer';
-import RaceRound from './RaceRound';
-import SpokenRace from './SpokenRace';
+import RaceRound from '../../../shared/showGuess/RaceRound';
+import SpokenRace from '../../../shared/showGuess/SpokenRace';
 import SongHints from './SongHints';
 import SelfReport from '../../../shared/components/SelfReport';
-import SimultaneousRound from './SimultaneousRound';
-import QuestionReveal from './QuestionReveal';
-import { useAniTuneRound } from '../hooks/useAniTuneRound';
+import SimultaneousRound from '../../../shared/showGuess/SimultaneousRound';
+import QuestionReveal from '../../../shared/showGuess/QuestionReveal';
+import SongDetails from './SongDetails';
+import { themeAndYear } from '../utils/labels';
+import { useShowGuessRound } from '../../../shared/showGuess/useShowGuessRound';
 import { isRace, hasLives, isEliminated, songMultiplier, livePlayerIds, lostOn } from '../rules';
 import { usePrimedAudio } from '../hooks/usePrimedAudio';
 import { formatPoints } from '../../../shared/utils/deadline';
 import { Backdrop, Badge, Button, GhostButton, Screen, TimerBar } from '../../../shared/ui';
-import Lives from './Lives';
+import Lives from '../../../shared/showGuess/Lives';
 import { useSoundCue } from '../../../shared/hooks/useSoundCue';
 import { useConfirm } from '../../../shared/hooks/useConfirm';
 import PlayerRow from '../../../shared/components/PlayerRow';
 import RoundHeader from '../../../shared/components/RoundHeader';
 
 // Orchestrates one round: scoreboard, clip, and whichever mode's input area is
-// in play. All the game logic lives in ../rules.js via useAniTuneRound — this
+// in play. All the game logic lives in ../rules.js via useShowGuessRound — this
 // component only decides what to render for the current phase.
 //
 // onBackToSetup re-deals with the same players. Leaving the game entirely is not
@@ -36,7 +38,7 @@ export default function AniTuneRound({
     state, activeId, isLastQuestion, clock, setQuestion, openWindow,
     buzz, resolveBuzz, giveUp, startGuessing, beginEntry, submitAnswer, advance,
     claimSpoken, awardSpoken, selfReport, skipSong,
-  } = useAniTuneRound(players, mode, round.length, settings, initialState);
+  } = useShowGuessRound(players, mode, round.length, settings, initialState);
   // One <audio> for the whole round (hooks/usePrimedAudio): once a phone has
   // played song 1, every later song can start without a tap.
   const sharedAudio = usePrimedAudio();
@@ -207,6 +209,7 @@ export default function AniTuneRound({
             lockedOut={state.lockedOut}
             buzzedBy={state.buzzedBy}
             question={question}
+            detail={themeAndYear(question)}
             clipDone={clipDone}
             onClaim={claimSpoken}
             onAward={awardSpoken}
@@ -278,6 +281,7 @@ export default function AniTuneRound({
         {revealed && (
           <QuestionReveal
             question={question}
+            details={<SongDetails question={question} />}
             mode={mode}
             players={players}
             answers={state.answers}

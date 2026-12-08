@@ -4,6 +4,7 @@
       "Read(./seedProfiles.js)",
       "Read(./public/facts/pack-*.json)",
       "Read(./public/casts/**)",
+      "Read(./public/stills/**)",
       "Read(./package-lock.json)",
       "Read(./.anilist-cache/**)",
       "Read(./.facts-cache/**)",

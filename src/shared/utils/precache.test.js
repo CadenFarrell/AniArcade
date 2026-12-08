@@ -13,6 +13,8 @@ describe('precacheList', () => {
     'facts/pack-v4.json',
     'casts/index.json',
     'casts/v1/30.json',
+    'stills/index.json',
+    'stills/v1/16498.json',
     'fonts/oswald-latin.woff2',
     'sounds/tap.mp3',
     'music/florist-v1.mp3',
@@ -48,6 +50,7 @@ describe('precacheList', () => {
 
   it('leaves the cast pack to the network', () => {
     expect(precacheList(build, 'pack-v5.json').filter((u) => u.startsWith('/casts/'))).toEqual([]);
+    expect(precacheList(build, 'pack-v5.json').filter((u) => u.startsWith('/stills/'))).toEqual([]);
   });
 
   it('stores only the pack the index names', () => {

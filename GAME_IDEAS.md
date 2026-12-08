@@ -1,7 +1,8 @@
 # AniArcade — game ideas not built yet
 
-Context for the new chat: AniArcade (this repo) has 14 games — AniGuess, AniTune, AniRank,
-AniFake, AniWave, AniTag, AniQuiz, AniTurf, AniPeek, AniOut, AniName, AniChain, AniDraft, AniSketch. Every game has
+Context for the new chat: AniArcade (this repo) has 15 games — AniGuess, AniTune, AniRank,
+AniFake, AniWave, AniTag, AniQuiz, AniTurf, AniPeek, AniOut, AniName, AniChain, AniDraft, AniSketch,
+AniFrame. Every game has
 a local (pass-and-play) and an online (Firebase room) mode, a rules sheet, a playtest bot
 strategy and a smoke test. Read CLAUDE.md first. Things that shape any new game:
 
@@ -10,11 +11,13 @@ strategy and a smoke test. Read CLAUDE.md first. Things that shape any new game:
   role Main/Supporting, gender, portrait, short description, favourites). The fact pack
   (public/facts/) adds ~1000 popular shows: tags, staff, theme songs, Japanese voice
   actors, main/supporting casts. There are NO quotes, synopses or hair/power data anywhere.
-- Big tile words already taken: GUESS TUNE RANK FAKE WAVE TAG QUIZ TURF PEEK OUT NAME CHAIN DRAFT SKETCH.
-- All 14 accent inks are taken (the newest is rose, AniSketch's); a new game needs a new
+- Big tile words already taken: GUESS TUNE RANK FAKE WAVE TAG QUIZ TURF PEEK OUT NAME CHAIN DRAFT SKETCH FRAME.
+- All 15 accent inks are taken (the newest is rust, AniFrame's); a new game needs a new
   decorative colour token in src/index.css (+ accents.js, Badge, Wordmark, Lobby,
   OnlineIdentityCard maps). Each token's comment carries its two contrast ratios.
 - No third-party network in local play; anything new (e.g. quotes) ships as a static file.
+  The exceptions so far are AniTune's songs and AniFrame's episode stills (Crunchyroll's
+  images, listed on AniList as `streamingEpisodes[].thumbnail`, ~64% of the catalog).
 - Reusable pieces added with AniChain: a shared Red/Blue team split and teams card
   (shared/utils/teams.js, shared/components/teams/ — the crown is optional), and a
   partial-name guess matcher (shared/utils/nameMatch.js: "Kakashi" counts, "Uchiha" doesn't
@@ -71,6 +74,41 @@ pad, strokes in their own room node in chunks. Notes in src/games/anisketch/CLAU
 Sort 16 characters into 4 hidden groups of 4, each joined by something no other card on the
 board has; every board sorts exactly one way. A mode on AniOut's settings card. Notes in
 src/games/aniout/CLAUDE.md.
+
+## Built: AniFrame (Caden's idea 3, 2026-12-08)
+Name the anime from one frame of a random episode, which zooms out in four steps over the
+answer window. AniTune's three modes, sharing its round in src/shared/showGuess/; frames from
+the table's lists or any popular show; first season only unless "Later seasons too". Notes in
+src/games/aniframe/CLAUDE.md.
+
+## Caden's other ideas (2026-12-08), with what each would take
+Brought with AniFrame; none is built. Feasibility as assessed that day:
+- **Dub the line.** A clip with an iconic voice line plays, then plays again while a player
+  records their own take over it. The arcade has no anime clips (AnimeThemes is openings and
+  endings only, no dialogue) and no hosting for user audio on the free tier. Doable without
+  clips: show a famous line (aniquiz/famousLines.js) and record each player with the phone's
+  mic for the table to hear back on one device, never uploaded.
+- **Secret numbers.** A character beside five numbers that each mean something about them
+  (age, height, episode count, birthday…); guess all five before your lives run out. Needs
+  per-character numbers the arcade does not have (profiles hold role, gender, favourites);
+  AniList has age, birthday and height for some characters, so it would mean a new field in
+  the fact or cast pack and a fallback for the many characters with none.
+- **Dodge the judge.** A category, a judge's secret pick, and everyone else tries NOT to pick
+  the same character; matching the judge costs a life. Every piece exists (AniName's
+  categories, the character pools, Lives), so it is the quickest of the eight to build.
+- **The column.** A column of linked words with only first letters showing, each connected to
+  the one before; players race their columns in alternating turns and may spend a turn on an
+  extra letter. Needs a chain generator over the data's links (character → show → studio →
+  show → voice actor), which is the hard part.
+- **Silhouette.** Name the character from a blacked-out outline. Portraits are rectangles with
+  backgrounds, so a silhouette needs a cut-out (a segmentation model run offline over the
+  portraits), shipped as static images.
+- **Guess the moment.** Each player picks an iconic moment and the table asks questions to
+  work out each one. Close to AniGuess's ask-and-answer loop over moments instead of
+  characters; there is no moment data, so players would describe their own.
+- **Shout over the music.** Answer survey-style questions with what most people picked while
+  loud music plays over the question. "Most people" needs survey data the arcade lacks (the
+  table's own answers could stand in), and the noise would have to be on-device audio only.
 
 ## Also considered
 - Higher or lower on show stats: skipped because AniRank already ranks by facts.

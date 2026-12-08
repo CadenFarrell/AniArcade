@@ -18,7 +18,6 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, configure, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { readFile, readdir } from 'node:fs/promises';
 import { games } from '../src/hub/registry';
 import { snapshotDom } from './core/snapshot.js';
 import { playGame } from './core/driver.js';
@@ -28,6 +27,7 @@ import { strategies } from './strategies/index.js';
 import { drawStroke } from './core/draw.js';
 import { respondAnimeThemes, isAnimeThemes } from './fakes/animethemes.js';
 import { installMediaStubs } from './fakes/media.js';
+import { loadStaticPacks, respondStatic } from './fakes/staticPacks.js';
 import { writeLayerReport } from './report.js';
 import { shardGames, heapMB, onlyGames } from './core/shard.js';
 
@@ -70,15 +70,13 @@ const HARNESS_NOISE = /not wrapped in act|testing environment is not configured 
 // or a wait action moves it, so the wrapper just runs the callback.
 configure({ asyncWrapper: async (cb) => cb() });
 
-const facts = new Map();
+let packs = new Map();
 const records = [];
 
 beforeAll(async () => {
-  // The pack is the one network request local play makes (see the root
-  // CLAUDE.md). Held in memory rather than read per fetch, so a fetch resolves
-  // in a microtask: a real disk read would land at an arbitrary point between
-  // two bot steps and the run would stop being a pure function of its seed.
-  for (const f of await readdir('public/facts')) facts.set(f, await readFile(`public/facts/${f}`));
+  // The site's own packs are the network requests local play makes (see the
+  // root CLAUDE.md), held in memory (fakes/staticPacks.js says why).
+  packs = await loadStaticPacks();
   // Every game's code compiled once up front, HubScreen.test.jsx's reason —
   // later runs re-EVALUATE it (see freshApp) but never re-transform it.
   await Promise.all(games.map((g) => g.Component.preload()));
@@ -188,11 +186,8 @@ async function runOne(game, strategy, seed) {
   installMediaStubs();
   vi.stubGlobal('fetch', vi.fn(async (url, init) => {
     const path = String(url?.url ?? url);
-    const at = path.indexOf('/facts/');
-    if (at !== -1) {
-      const body = facts.get(path.slice(at + 7).split(/[?#]/)[0]);
-      return body ? new Response(body, { status: 200 }) : new Response('missing', { status: 404 });
-    }
+    const own = respondStatic(packs, path);
+    if (own) return own;
     if (isAnimeThemes(path)) return respondAnimeThemes(path, init);
     // Local play touches no third-party network (root CLAUDE.md). A request
     // here is a bug, and failing the fetch alone would let a caller that

@@ -126,11 +126,18 @@ describe('addNightLine: one line per game', () => {
 // game is checked the day it is added.
 describe('every game replays through a lobby the night knows', () => {
   const hooks = import.meta.glob('../../games/*/hooks/*.js', { query: '?raw', import: 'default', eager: true });
+  // A room shared between games lives in shared/: AniTune and AniFrame
+  // configure shared/showGuess's room, so each game whose hook wraps a shared
+  // room is credited with that room's replay.
+  const sharedRooms = import.meta.glob('../showGuess/use*Room.js', { query: '?raw', import: 'default', eager: true });
+  const replayView = (src) => src.slice(src.indexOf('const returnToLobby = ')).match(/view: '([^']+)'/)?.[1] ?? null;
   const replays = Object.entries(hooks)
-    .filter(([file, src]) => !file.includes('.test.') && /const returnToLobby = /.test(src))
-    .map(([file, src]) => {
-      const body = src.slice(src.indexOf('const returnToLobby = '));
-      return [file.split('/games/')[1], body.match(/view: '([^']+)'/)?.[1] ?? null];
+    .filter(([file]) => !file.includes('.test.'))
+    .flatMap(([file, src]) => {
+      const game = file.split('/games/')[1];
+      if (/const returnToLobby = /.test(src)) return [[game, replayView(src)]];
+      const shared = Object.entries(sharedRooms).find(([path]) => src.includes(path.split('/').pop().replace(/\.js$/, '')));
+      return shared && /const returnToLobby = /.test(shared[1]) ? [[game, replayView(shared[1])]] : [];
     });
 
   it('finds every online game', () => {

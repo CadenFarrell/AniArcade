@@ -41,13 +41,14 @@ beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
   // A network call from a local screen is a bug (see CLAUDE.md: with no
-  // Firebase config, local play touches no network at all) — with ONE
-  // exception: the fact pack, which is a static file the app serves itself
-  // and which the quiz must load to have any questions. Serve that from
-  // public/ on disk, so the real loader runs; fail everything else loudly.
+  // Firebase config, local play touches no network at all) — with TWO
+  // exceptions, both static files the app serves itself: the fact pack, which
+  // the quiz must load to have any questions, and AniFrame's stills pack, whose
+  // index its setup counts shows with. Serve them from public/ on disk, so the
+  // real loaders run; fail everything else loudly.
   vi.stubGlobal('fetch', vi.fn(async (url) => {
     const path = String(url);
-    const at = path.indexOf('/facts/');
+    const at = path.search(/\/(facts|stills)\//);
     if (at === -1) throw new Error(`unexpected fetch: ${path}`);
     const file = path.slice(at + 1).split(/[?#]/)[0];
     return new Response(await readFile(`public/${file}`), { status: 200 });
@@ -305,7 +306,7 @@ describe.each(games.map((g) => [g.title, g]))('%s', (_title, game) => {
       expect(errors).toEqual([]);
       // Asserted, not left to the stub's throw: a caller that swallows a failed
       // fetch would otherwise hide the request from this test entirely.
-      for (const [url] of fetch.mock.calls) expect(String(url)).toContain('/facts/');
+      for (const [url] of fetch.mock.calls) expect(String(url)).toMatch(/\/(facts|stills)\//);
     });
   }
 

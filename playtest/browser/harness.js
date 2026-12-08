@@ -67,7 +67,9 @@ export async function routeNetwork(context, { origin, offsite, allow = [] }) {
       return route.fulfill({ status: json ? 200 : 404, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'x-ratelimit-limit': '600' }, body: JSON.stringify(json ?? {}) });
     }
     if (isThemeAudio(url)) return route.fulfill({ status: 200, contentType: 'audio/wav', body: WAV });
-    if (/anilistcdn|s4\.anilist\.co|img\.anili\.st/.test(url)) return route.fulfill({ status: 200, contentType: 'image/png', body: PNG });
+    // Portraits, and AniFrame's episode stills (Crunchyroll's CDN): the app's
+    // own <img> loads of another site, answered with a tiny picture.
+    if (/anilistcdn|s4\.anilist\.co|img\.anili\.st|img1\.ak\.crunchyroll\.com/.test(url)) return route.fulfill({ status: 200, contentType: 'image/png', body: PNG });
     offsite.push(`unexpected network request: ${url}`);
     return route.abort();
   });

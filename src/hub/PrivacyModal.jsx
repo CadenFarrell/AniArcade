@@ -23,7 +23,9 @@ import { KANA } from '../shared/ui/kanaText';
 //                                re-fetches a username list every
 //                                AUTO_REFRESH_MS (6h) while the hub is open.
 //                                Portraits are AniList's CDN;
-//                                AniTune's songs are AnimeThemes
+//                                AniTune's songs are AnimeThemes;
+//                                AniFrame's episode stills are
+//                                Crunchyroll's CDN (public/stills/ names them)
 //   playing online               the room copies each player's profile into
 //                                rooms/{code} (.claude/rules/online-rooms.md);
 //                                the last one out deletes it, and the next room
@@ -59,7 +61,8 @@ export default function PrivacyModal({ onClose }) {
           shows you finish there turn up here.
         </li>
         <li className="text-fg-body">
-          Portraits load from AniList, and AniTune’s songs from AnimeThemes.
+          Portraits load from AniList, AniTune’s songs from AnimeThemes, and AniFrame’s episode stills
+          from Crunchyroll.
         </li>
       </Section>
 

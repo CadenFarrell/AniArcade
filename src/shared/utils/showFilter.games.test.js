@@ -5,7 +5,7 @@
 // function would otherwise pass every test it has.
 import { describe, it, expect } from 'vitest';
 import { showKey } from './showFilter';
-import { eligibleEntries } from '../../games/anitune/utils/questionPool';
+import { eligibleEntries } from '../showGuess/showPool';
 import { eligibleItems } from '../../games/anirank/utils/deck';
 import { eligibleCharacters } from '../../games/anifake/utils/pool';
 import { showKeysFor } from '../../games/aniquiz/utils/pool';

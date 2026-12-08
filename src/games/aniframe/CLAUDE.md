@@ -1,0 +1,126 @@
+# AniFrame — design notes
+
+Loaded when Claude works on files in this folder. The cross-game architecture these notes
+build on (rules.js, online rooms, presence, settings, profiles, styling) is in the root
+`CLAUDE.md`.
+
+## The game
+
+`games/aniframe/` (id `aniframe`) shows one frame from a random episode of a show, and players
+name the show. The frame opens as a tight crop and zooms out in four steps over the answer
+window, until the whole shot shows. It was Caden's idea 3 of eight (2026-12-08; the rest are in
+`GAME_IDEAS.md`), and the spec round settled these:
+- the zoom-out reveal;
+- AniTune's three modes;
+- a pool setting that defaults to the table's lists;
+- typed answers.
+
+**The round is AniTune's, shared rather than copied.** Race, Everyone guesses and Last one
+standing, the one-device styles, scoring, lives, the title matcher and the room all live in
+`src/shared/showGuess/` (`rules.js`, `useShowGuessRound.js`, `useShowGuessRoom.js`, the round
+screens). `rules.js` here re-exports them beside what is AniFrame's own: the zoom and
+`frameAwards`. AniTune's notes (`src/games/anitune/CLAUDE.md`) explain the round, its clock and
+its grading, and hold for this game unchanged. **A change in `shared/showGuess/` changes both
+games**: run both games' tests, playtests and smoke tests. What a screen calls the prompt is a
+`words` prop (`words.js`), and the reveal's lines under the title are `FrameDetails`.
+
+## The zoom (`rules.js`)
+
+`ZOOM_STEPS` holds four scales (4×, 2.5×, 1.6×, 1×), starting at 0%, 30%, 55% and 80% of the window.
+
+**The steps are the speed bonus made visible, not a second scoring rule.** Scoring is
+AniTune's: 1 point plus up to 1 for speed, ×2 on the last frame. An earlier answer already pays
+more; the crop shows the table what "earlier" was worth.
+
+- **Steps, not a smooth zoom.** A picture that is always moving is a picture nobody can study,
+  and a step is a moment the table notices ("it's wider now").
+- **`windowFraction(state, now)` reads the window off the rules' own fields**
+  (`windowStartAt`, `windowMs`, `deadlineAt`). So the crop a player sees and the speed they are
+  scored on are one clock, and online every device derives the same step.
+- **A race buzz freezes the zoom** (`pausedRemainingMs`), the same way it pauses everyone's
+  clock. Otherwise a buzz would show the rest of the table more of the frame.
+- **The crop is a CSS `scale` about a focal point** (`cropFor`: transform-origin, so the point
+  stays put and the widening reads as the camera pulling back). The point is drawn at the deal,
+  from the middle 60% of the frame, and stored on the question, so every device and a resumed
+  game crop the same spot. The scale is on the `<img>` inside an `overflow-hidden` box, never
+  on `Screen`.
+- **Always timed.** The window drives the zoom, so there is no untimed setting. The shared
+  rules default `timed` to OFF, so both callers pass `timed: true`: local in
+  `LocalGame.jsx`, online in the lobby's `startGame`.
+
+Pass the device: each player's window opens when the device reaches them (`beginEntry`), and the
+frame stays covered between hands, so everyone meets it at its tightest crop. In "Say it out
+loud" nobody is timed: the frame widens on a clock of its own from the moment it loads.
+
+## The frames: the stills pack
+
+The frames are AniList's `streamingEpisodes[].thumbnail`: real 640×360 episode frames on
+Crunchyroll's CDN, about 64% of the catalog's franchises. `generateStills.js`
+(`npm run generate:stills`) walks the same catalog and franchise grouping as the fact pack. It
+writes `public/stills/` (shape in `shared/utils/stillsFormat.js`):
+- `index.json`, the manifest, fetched no-store;
+- `vN/index.json`, every show with its titles, year, popularity and cover;
+- `vN/<anilistId>.json`, one per show, with up to 12 first-season frames and up to 12 from
+  later seasons.
+
+`services/stillsPack.js` loads the index and only the shows dealt. Failures resolve to
+nothing and are forgotten, so the next try retries.
+
+- **Spoiler guard:** by default frames come only from a franchise's first season, never from
+  its last two episodes (when it has six or more). Later seasons are behind "Later seasons too"
+  (`laterSeasons`). This matters most in the "Any popular show" pool, where players see shows
+  they never watched.
+- **A third-party host in local play**, approved with the plan. It is the third exception in
+  the root `CLAUDE.md` "Network", after AniTune's songs and the list refresh. Each frame is a
+  plain `<img referrerPolicy="no-referrer">`, never a `fetch`, so the hub test's `fetch` stub
+  never sees one. The privacy note and the credits name Crunchyroll.
+- The service worker skips `stills/` (`precache.js`): only this game reads the pack, and its
+  images are another site's, so it never plays offline.
+- The generator HEAD-checks one frame at each end of every season and drops dead links.
+  Regenerating refreshes them; a frame that died since still shows the "didn't load" panel
+  with a way past it.
+
+## The deal (`deal.js`, `services/dealFrames.js`)
+
+- **"Our lists"** is AniTune's pool exactly (`eligibleEntries`: shared only, popularity, years,
+  the shows left out), joined to the pack by `franchiseTitleKey` through its aliases. The answer
+  is the player's own list title, with the pack's other title as the alternate the matcher
+  accepts.
+- **"Any popular show"** is the whole pack, filtered by the same popularity and year dials. The
+  show picker is hidden there, since it picks from the lists. Owners are still named, so a
+  show that happens to be on someone's list still gets an award line.
+- **One frame per show per game.** The order is shuffled, with `preferFresh` on recent deals.
+  A show whose file fails, or holds nothing the spoiler setting allows, is replaced by the next
+  show in the order.
+- **The guess box suggests the whole pack and every list title** (`suggestionPool`), never only
+  the dealt answers, which would make it a ten-way multiple choice. Online, every device loads
+  the index itself, so none of it rides the room.
+
+## Online
+
+`hooks/useAniFrameRoom.js` is the shared room with this game's key and deal. **The round,
+answers included, sits in `state/`**: every phone must load the same image URL. That is
+AniTune's stated concession, made for the same reason.
+
+The frame's sync in `OnlineGame.jsx`, which replaced AniTune's clip sync:
+1. Each phone loads the frame, covered, and reports ready: on load, on error, or after
+   `READY_TIMEOUT_MS` (8s). One dead connection must not hold the frame back from everyone.
+2. Once the active roster is ready, one phone stamps the shared start `COUNTDOWN_MS` ahead.
+   The field keeps AniTune's name, `clipStartAt`.
+3. At that instant, every phone uncovers the frame and the window opens. The step comes from
+   the room's server-corrected clock.
+
+A phone whose frame failed still plays: the room's clock offers it "Nobody got it" along with
+everyone else.
+
+## Screens and words
+
+The headings, buttons and box are the shared ones, and the bots and tests press them:
+- "Buzz <name>", "<name> said it first", "Lock in"
+- the "Which anime is this?" box
+- "Show the answer", "Done"
+- "Next frame →", "See results →", "Final Scores"
+
+The recap card is "The N frames". The accent is the decorative `--color-pop-rust` (index.css),
+picked as the hue furthest in CIELAB from the fourteen before it that still meets both contrast
+ratios.

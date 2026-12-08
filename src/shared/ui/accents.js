@@ -18,6 +18,7 @@ export const ACCENT_BG = {
   violet: 'bg-pop-violet',
   magenta: 'bg-pop-magenta',
   rose: 'bg-pop-rose',
+  rust: 'bg-pop-rust',
 };
 
 export const accentBg = (accent) => ACCENT_BG[accent] ?? ACCENT_BG.pink;
@@ -41,6 +42,7 @@ export const ACCENT_VAR = {
   violet: 'var(--color-pop-violet)',
   magenta: 'var(--color-pop-magenta)',
   rose: 'var(--color-pop-rose)',
+  rust: 'var(--color-pop-rust)',
 };
 
 export const accentVar = (accent) => ACCENT_VAR[accent] ?? ACCENT_VAR.pink;

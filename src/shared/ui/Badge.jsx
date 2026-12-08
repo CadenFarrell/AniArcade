@@ -21,6 +21,7 @@ const TONES = {
   violet: 'bg-pop-violet text-paper border-pop-violet',
   magenta: 'bg-pop-magenta text-paper border-pop-magenta',
   rose: 'bg-pop-rose text-paper border-pop-rose',
+  rust: 'bg-pop-rust text-paper border-pop-rust',
   'team-red': 'bg-team-red text-paper border-team-red',
   'team-blue': 'bg-team-blue text-paper border-team-blue',
 };

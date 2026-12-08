@@ -1,5 +1,5 @@
 import { RACE } from './rules';
-import { DEFAULT_POPULARITY_ID } from './utils/popularity';
+import { DEFAULT_POPULARITY_ID } from '../../shared/showGuess/popularity';
 import { DEFAULT_SAMPLE_POINT, YEAR_MIN, YEAR_MAX } from './utils/questionPool';
 
 // Every option AniTune remembers between sessions, at its literal default.

@@ -22,7 +22,6 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { readFile, readdir } from 'node:fs/promises';
 import { goOffline } from 'firebase/database';
 import { games } from '../src/hub/registry';
 import { firebaseDevice, disposeDevice, memStorage, FIREBASE_MODULE, STORAGE_MODULE } from '../smoke/harness.js';
@@ -35,6 +34,7 @@ import { strategies } from './strategies/index.js';
 import { drawStroke } from './core/draw.js';
 import { respondAnimeThemes, isAnimeThemes } from './fakes/animethemes.js';
 import { installMediaStubs } from './fakes/media.js';
+import { loadStaticPacks, respondStatic } from './fakes/staticPacks.js';
 import { writeLayerReport } from './report.js';
 
 const ONLY_GAME = process.env.PLAYTEST_GAME || null;
@@ -48,13 +48,13 @@ const HARNESS_NOISE = /not wrapped in act|testing environment is not configured 
 // The SDK's own chatter about the emulator connection is not an app bug.
 const FIREBASE_NOISE = /@firebase|FIREBASE WARNING|emulator/i;
 
-const facts = new Map();
+let packs = new Map();
 const records = [];
 let realFetch;
 let seq = 0;
 
 beforeAll(async () => {
-  for (const f of await readdir('public/facts')) facts.set(f, await readFile(`public/facts/${f}`));
+  packs = await loadStaticPacks();
   realFetch = globalThis.fetch;
 }, 60_000);
 afterAll(() => writeLayerReport('online', records, { only: ONLY_GAME, seeds }));
@@ -63,11 +63,8 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); docume
 function stubNetwork(offsite) {
   vi.stubGlobal('fetch', vi.fn(async (url, init) => {
     const path = String(url?.url ?? url);
-    const at = path.indexOf('/facts/');
-    if (at !== -1) {
-      const body = facts.get(path.slice(at + 7).split(/[?#]/)[0]);
-      return body ? new Response(body, { status: 200 }) : new Response('missing', { status: 404 });
-    }
+    const own = respondStatic(packs, path);
+    if (own) return own;
     if (isAnimeThemes(path)) return respondAnimeThemes(path, init);
     // The auth emulator is reached over fetch; the database over a socket.
     if (/127\.0\.0\.1:(9099|9000)|localhost:(9099|9000)/.test(path)) return realFetch(url, init);

@@ -16,6 +16,9 @@
 //                       import — which needs AniList for the list itself, so it
 //                       never runs offline and storing casts for it would cost
 //                       every visitor the download for nothing
+//   stills/             AniFrame's stills pack: only that game reads it, and
+//                       its frames are another site's images, so it never
+//                       plays offline anyway
 //   music/              the background music, megabytes of it: streamed by an
 //                       <audio> element and kept by the HTTP cache (firebase.json
 //                       serves it immutable), so a phone downloads a track
@@ -24,7 +27,7 @@
 //   sw.js               the worker itself — the browser fetches it on its own
 //                       schedule, and a cached copy would pin it forever
 
-const SKIP = [/^og\.png$/, /\.map$/, /^sw\.js$/, /^casts\//, /^music\//];
+const SKIP = [/^og\.png$/, /\.map$/, /^sw\.js$/, /^casts\//, /^stills\//, /^music\//];
 const PACK = /^facts\/pack-[^/]+\.json$/;
 
 /**

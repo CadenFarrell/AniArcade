@@ -1,0 +1,291 @@
+import { useEffect, useMemo, useState } from 'react';
+import FrameView from './FrameView';
+import FrameDetails from './FrameDetails';
+import RaceRound from '../../../shared/showGuess/RaceRound';
+import SpokenRace from '../../../shared/showGuess/SpokenRace';
+import SimultaneousRound from '../../../shared/showGuess/SimultaneousRound';
+import QuestionReveal from '../../../shared/showGuess/QuestionReveal';
+import Lives from '../../../shared/showGuess/Lives';
+import { useShowGuessRound } from '../../../shared/showGuess/useShowGuessRound';
+import SelfReport from '../../../shared/components/SelfReport';
+import PlayerRow from '../../../shared/components/PlayerRow';
+import RoundHeader from '../../../shared/components/RoundHeader';
+import {
+  isRace, hasLives, isEliminated, songMultiplier, livePlayerIds, lostOn, windowFraction, zoomStep, ZOOM_STEPS,
+} from '../rules';
+import { FRAME_WORDS } from '../words';
+import { formatPoints } from '../../../shared/utils/deadline';
+import { useDeadline } from '../../../shared/hooks/useDeadline';
+import { useSoundCue } from '../../../shared/hooks/useSoundCue';
+import { useConfirm } from '../../../shared/hooks/useConfirm';
+import { Backdrop, Button, GhostButton, Screen, TimerBar } from '../../../shared/ui';
+
+// The last step is the whole frame; from then on "Nobody got it" is offered.
+const WHOLE = ZOOM_STEPS[ZOOM_STEPS.length - 1].at;
+
+// One local round: the scoreboard, the frame, and whichever mode's input is in
+// play. The round's logic is the shared rules (via useShowGuessRound) — this
+// only decides what to draw for the phase, and how far the frame has zoomed.
+//
+// How far it has zoomed is the answer window's own clock (rules.windowFraction),
+// so the crop a player sees and the speed they are scored on cannot disagree:
+//   - Race: the window opens the moment the frame is on screen, for everyone.
+//   - Pass the device: each player's window opens when the device reaches
+//     them, and the frame stays covered in between — so everyone meets it at
+//     its tightest crop, and nobody watches it widen over another's shoulder.
+//   - Say it out loud: no window (nobody is timed); the frame widens on a
+//     clock of its own from the moment it loads, until the table checks.
+export default function AniFrameRound({
+  round, players, questions, mode, settings = {},
+  initialState = null, onProgress, onFinish, onBackToSetup,
+  localRace = 'buzz', localEntry = 'private',
+}) {
+  const {
+    state, activeId, isLastQuestion, clock, setQuestion, openWindow,
+    buzz, resolveBuzz, giveUp, startGuessing, beginEntry, submitAnswer, advance,
+    claimSpoken, awardSpoken, selfReport, skipSong,
+  } = useShowGuessRound(players, mode, round.length, settings, initialState);
+  const { ask, dialog } = useConfirm();
+  const windowMs = (settings.guessSeconds ?? 20) * 1000;
+
+  const question = round[state.index];
+  const revealed = state.phase === 'revealed';
+  const race = isRace(mode);
+  const lastManStanding = hasLives(mode);
+  const aloud = !race && localEntry === 'aloud' && players.length > 1;
+  const privateEntry = !race && !aloud;
+  const doubled = songMultiplier(state) > 1;
+
+  useEffect(() => { onProgress?.(state); }, [state, onProgress]);
+  useEffect(() => { setQuestion(question); }, [question, setQuestion]);
+
+  // Which frame has loaded or failed on this device, by index, so each resets
+  // with the next question without an effect.
+  const [loadedIndex, setLoadedIndex] = useState(-1);
+  const [failedIndex, setFailedIndex] = useState(-1);
+  const loaded = loadedIndex === state.index;
+  const failed = failedIndex === state.index;
+  // Out loud: when this frame started widening, and whether the table has
+  // asked to see the answer.
+  const [aloudStart, setAloudStart] = useState({ index: -1, at: null });
+  const [checkingFor, setCheckingFor] = useState(-1);
+  const aloudAt = aloudStart.index === state.index ? aloudStart.at : null;
+  const aloudClock = useDeadline(aloud && aloudAt != null ? aloudAt + windowMs : null, { windowMs });
+
+  // "Now" as the round's own ticking clock reads it (useDeadline re-reads the
+  // time every 100ms while a deadline runs), never Date.now() in render.
+  const fraction = aloud
+    ? (aloudAt != null ? aloudClock.fraction : 0)
+    : windowFraction(state, state.deadlineAt != null ? state.deadlineAt - clock.remainingMs : 0);
+  const step = aloud && checkingFor === state.index ? ZOOM_STEPS.length - 1 : zoomStep(fraction);
+  const wholeShown = failed || (fraction != null && fraction >= WHOLE);
+
+  // On the one shared device the table hears a race miss.
+  const outCount = state.lockedOut?.length ?? 0;
+  useSoundCue('wrong', race && outCount ? `${state.index}:${outCount}` : null);
+
+  // Warm the next frame while this one is played: a 50 KB image is quick, but
+  // not instant on a phone, and the zoom should start with the picture.
+  useEffect(() => {
+    const next = round[state.index + 1];
+    if (!next?.stillUrl) return;
+    const img = new Image();
+    img.referrerPolicy = 'no-referrer';
+    img.src = next.stillUrl;
+  }, [state.index, round]);
+
+  const onFrameLoad = () => {
+    setLoadedIndex(state.index);
+    // The race window opens with the picture, not with the deal: timing a
+    // frame that is still loading would score patience.
+    openWindow();
+    if (aloud) setAloudStart({ index: state.index, at: Date.now() });
+  };
+
+  const next = () => {
+    if (advance()) {
+      onFinish({
+        scores: state.scores,
+        lives: state.lives,
+        eliminated: state.eliminated,
+        eliminatedAt: state.eliminatedAt ?? {},
+        log: state.log ?? [],
+        // Lives can finish early: the frames after this were dealt, never shown.
+        playedCount: state.index + 1,
+      });
+    }
+  };
+
+  const ranked = useMemo(
+    () => [...players].sort((a, b) => (state.scores[b.id] || 0) - (state.scores[a.id] || 0)),
+    [players, state.scores]
+  );
+
+  if (!question) return null;
+
+  // Covered between hands in pass-the-device, and before the first hand-over.
+  const hidden = privateEntry && !revealed && state.phase !== 'entry';
+  const current = players.find((p) => p.id === state.entryOrder?.[state.entryIndex]);
+
+  return (
+    <>
+      <Backdrop />
+      <Screen width="md">
+        <PlayerRow
+          players={ranked}
+          activeId={activeId}
+          label="Scores"
+          dimIds={lastManStanding ? ranked.filter((p) => isEliminated(state, p.id)).map((p) => p.id) : []}
+          score={(p) => formatPoints(state.scores[p.id] || 0)}
+          status={lastManStanding ? (p) => (
+            <Lives count={isEliminated(state, p.id) ? 0 : state.lives?.[p.id]} className="text-pop-red" />
+          ) : undefined}
+        />
+
+        <RoundHeader
+          title={race ? (localRace === 'shout' ? 'Shout it' : 'Buzz in') : lastManStanding ? 'Last one standing' : 'Everyone guesses'}
+          tag={`Frame ${state.index + 1}/${round.length}`}
+          hint={doubled ? 'Final frame: double points' : undefined}
+        />
+
+        <FrameView
+          key={question.id}
+          question={question}
+          step={step}
+          revealed={revealed}
+          hidden={hidden}
+          hiddenNote={state.phase === 'handoff' && current ? `Hidden until ${current.name} has the device` : 'Hidden until your turn'}
+          onLoad={onFrameLoad}
+          onError={() => setFailedIndex(state.index)}
+        />
+
+        {!revealed && state.deadlineAt != null && (
+          <TimerBar
+            className="mt-4"
+            secondsLeft={clock.secondsLeft}
+            fraction={clock.fraction}
+            label={state.phase === 'buzzed' ? 'Time to answer' : 'Time to guess'}
+          />
+        )}
+
+        {!revealed && race && localRace === 'shout' && (
+          <SpokenRace
+            players={players}
+            lockedOut={state.lockedOut}
+            buzzedBy={state.buzzedBy}
+            question={question}
+            detail={question.year ? String(question.year) : null}
+            clipDone={wholeShown}
+            onClaim={claimSpoken}
+            onAward={awardSpoken}
+            onGiveUp={giveUp}
+            words={FRAME_WORDS}
+          />
+        )}
+
+        {!revealed && race && localRace !== 'shout' && (
+          <RaceRound
+            players={players}
+            questions={questions}
+            lockedOut={state.lockedOut}
+            buzzedBy={state.buzzedBy}
+            clipDone={wholeShown}
+            // No buzzing a frame nobody can see yet.
+            clipStarted={loaded || failed}
+            onBuzz={buzz}
+            onAnswer={(guess) => resolveBuzz(question, guess)}
+            onGiveUp={giveUp}
+            words={FRAME_WORDS}
+          />
+        )}
+
+        {!revealed && aloud && (
+          checkingFor === state.index ? (
+            <div className="mt-6">
+              <div className="relative mb-6 border-[3px] border-ink bg-surface px-5 pt-8 pb-5 text-center shadow-pop-sm">
+                <span className="absolute -top-[3px] -left-[3px] border-[3px] border-ink bg-ink px-2.5 py-1 font-display text-xs font-bold uppercase tracking-[0.15em] text-paper">
+                  The answer
+                </span>
+                <p className="font-display text-3xl font-bold uppercase tracking-wide text-fg-strong [overflow-wrap:anywhere]">
+                  {question.animeTitle}
+                </p>
+              </div>
+              <SelfReport
+                key={state.index}
+                players={players.filter((p) => livePlayerIds(state, players.map((x) => x.id)).includes(p.id))}
+                onDone={selfReport}
+              />
+            </div>
+          ) : (
+            <div className="mt-6">
+              <p className="mb-4 text-center text-base text-fg-body">
+                Everyone say which anime it is — then check together.
+              </p>
+              <Button variant="primary" size="lg" fullWidth onClick={() => setCheckingFor(state.index)}>
+                Show the answer
+              </Button>
+            </div>
+          )
+        )}
+
+        {!revealed && privateEntry && (
+          <SimultaneousRound
+            players={players}
+            questions={questions}
+            phase={state.phase}
+            entryOrder={state.entryOrder}
+            entryIndex={state.entryIndex}
+            answers={state.answers}
+            lives={lastManStanding ? state.lives : null}
+            eliminated={state.eliminated}
+            onStartGuessing={startGuessing}
+            onReady={beginEntry}
+            onSubmit={(text) => submitAnswer(question, text)}
+            words={FRAME_WORDS}
+          />
+        )}
+
+        {/* A frame this device could not load: the race has its own "Nobody
+            got it" once the frame counts as shown; everyone else needs a way
+            past a picture nobody can see, and it charges nobody a life. */}
+        {!revealed && failed && !race && (
+          <div className="mt-4 text-center">
+            <GhostButton onClick={skipSong}>Skip this frame</GhostButton>
+          </div>
+        )}
+
+        {revealed && (
+          <QuestionReveal
+            question={question}
+            details={<FrameDetails question={question} />}
+            mode={mode}
+            players={players}
+            answers={state.answers}
+            windowMs={state.windowMs}
+            lives={lastManStanding ? state.lives : null}
+            lostIds={lostOn(state, state.index)}
+            eliminated={state.eliminated}
+            multiplier={songMultiplier(state)}
+            onNext={next}
+            nextLabel={isLastQuestion ? 'See results →' : 'Next frame →'}
+          />
+        )}
+
+        <div className="mt-6 text-center">
+          <GhostButton
+            onClick={() => ask({
+              kind: 'pause',
+              title: 'Back to setup?',
+              message: 'This game ends, and its scores are lost.',
+              confirmLabel: 'Back to setup',
+              onConfirm: onBackToSetup,
+            })}
+          >
+            ← Back to setup
+          </GhostButton>
+        </div>
+      </Screen>
+      {dialog}
+    </>
+  );
+}

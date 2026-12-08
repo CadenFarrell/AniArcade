@@ -24,6 +24,7 @@ npm run test:smoke    # online hooks vs the Firebase emulator (starts and stops 
 npm run generate      # regenerate seedProfiles.js from AniList (Node script)
 npm run generate:facts # regenerate the fact pack in public/facts/ (Node script)
 npm run generate:casts # regenerate the cast pack in public/casts/ (Node script, a few minutes)
+npm run generate:stills # regenerate AniFrame's episode stills in public/stills/ (Node script)
 npm run size          # the hub's startup budget, over dist/ (run npm run build first)
 npm run knip          # unused files, exports and dependencies, across app, bots and scripts
 ```
@@ -228,13 +229,14 @@ The external clients document their own limits and quirks in their headers: AniL
 
 **Local play touches no third-party network** (no `.env.local` → `firebaseEnabled` false,
 `ensureInitialized()` never called). Keep it that way. It requests only same-origin static files
-(`/facts/`, `/casts/`, fonts, `/art/`, `/sounds/`), plus the player's OWN imported portraits
-from AniList's CDN as `<img>` tags. Two exceptions: AniTune, whose songs come from
-AnimeThemes even on one device (`src/games/anitune/CLAUDE.md`), and the hub's background list
-refresh, which re-reads a list imported BY USERNAME from its own site every six hours while the
+(`/facts/`, `/casts/`, `/stills/`, fonts, `/art/`, `/sounds/`), plus the player's OWN imported
+portraits from AniList's CDN as `<img>` tags. Three exceptions: AniTune, whose songs come from
+AnimeThemes even on one device (`src/games/anitune/CLAUDE.md`); AniFrame, whose episode stills
+are Crunchyroll's images, loaded as `<img referrerPolicy="no-referrer">` (`src/games/aniframe/CLAUDE.md`);
+and the hub's background list refresh, which re-reads a list imported BY USERNAME from its own site every six hours while the
 hub is open (`useAutoRefreshList`, `.claude/rules/list-import.md`) — a profile with no saved
 account sends nothing. `hub/HubScreen.test.jsx` pins this: its `fetch` stub fails
-every URL except `/facts/`.
+every URL except `/facts/` and `/stills/`.
 
 ### Offline: the service worker
 
@@ -266,7 +268,8 @@ the shell and sound are in `.claude/rules/styling-assets.md`):
 
 `seedProfiles.js` (from `npm run generate`; a console seed script, not an app module),
 `public/facts/pack-*.json`, `public/casts/` (from `npm run generate:casts`; shape in
-`shared/utils/castPackFormat.js`), `package-lock.json`, `.anilist-cache/` and `.facts-cache/` are
+`shared/utils/castPackFormat.js`), `public/stills/` (from `npm run generate:stills`; shape in
+`shared/utils/stillsFormat.js`), `package-lock.json`, `.anilist-cache/` and `.facts-cache/` are
 generated blobs of up to 1.7 MB with no architectural information. `.claude/settings.json`
 denies reading them and `.ignore` keeps them out of repo-wide Grep/Glob; to look up one key,
 `grep` the file by path from the shell. Never hand-edit them. For the pack's shape read

@@ -8,7 +8,7 @@ import {
 import {
   POPULARITY_LEVELS, getPopularityLevel, hasPopularitySignal, hasAnyPopularityData,
   MIN_POPULARITY_POOL,
-} from '../utils/popularity';
+} from '../../../shared/showGuess/popularity';
 import MoreSettings from '../../../shared/components/MoreSettings';
 import ShowPicker from '../../../shared/components/ShowPicker';
 import { showKeysOf } from '../../../shared/utils/showFilter';

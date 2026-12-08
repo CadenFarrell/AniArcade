@@ -17,14 +17,21 @@ export default function CreditsModal({ onClose }) {
           carries the short form, so nobody has to open this to learn it. */}
       <p className="mb-5 text-sm text-fg-body">
         AniArcade is a fan project. It is not affiliated with or endorsed by any anime studio or
-        publisher, or by AniList, MyAnimeList, Kitsu or AnimeThemes. Characters, titles and songs
-        belong to their owners.
+        publisher, or by AniList, MyAnimeList, Kitsu, AnimeThemes or Crunchyroll. Characters, titles,
+        songs and episode stills belong to their owners.
       </p>
 
       <Section title="Game tiles">
         <li className="text-fg-body">
           The characters on the game tiles come from your own anime list, drawn fresh each visit.
           Portraits are loaded from AniList and belong to their creators.
+        </li>
+      </Section>
+
+      <Section title="Episode stills">
+        <li className="text-fg-body">
+          AniFrame’s frames are episode stills listed on AniList and loaded from Crunchyroll. They belong
+          to their creators.
         </li>
       </Section>
 

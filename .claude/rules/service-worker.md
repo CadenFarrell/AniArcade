@@ -18,7 +18,8 @@ page, the fact pack `index.json` names (no other), fonts, prints, sounds and ico
 the record page and privacy note as chunks of their own) —
 not `og.png`, not the background music (`music/`: streamed and HTTP-cached, see
 `styling-assets.md`), and not the cast pack (`casts/`: megabytes only an import reads, and an import
-needs AniList, so never offline). The version hashes every stored file's bytes, because `public/` names are not
+needs AniList, so never offline), nor the stills pack (`stills/`: only AniFrame reads it, and its
+frames are Crunchyroll's images, so it never plays offline). The version hashes every stored file's bytes, because `public/` names are not
 content-hashed and a re-encoded sound must still ship.
 
 - **A deploy downloads only the files whose bytes changed.** `PRECACHE` is url → content hash

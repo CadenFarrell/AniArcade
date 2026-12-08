@@ -81,6 +81,38 @@ export function installMediaStubs() {
   define('duration', { get() { return DURATION; } });
   define('readyState', { get() { return st(this).ready; } });
   define('paused', { get() { return st(this).startedAt == null; } });
+
+  installImageStubs();
+}
+
+// Images, for AniFrame: jsdom never loads an <img>, so neither `load` nor
+// `error` ever fires, and a frame that waits for its picture would wait
+// forever. Setting a src fires `load` a microtask later (or `error` for a src
+// containing "broken"), with no fake time needed, as the audio above does.
+// React sets an <img>'s src with setAttribute; the property is covered too.
+function installImageStubs() {
+  if (typeof HTMLImageElement === 'undefined') return;
+  const P = HTMLImageElement.prototype;
+  const settle = (img, src) => queueMicrotask(() => {
+    if (!src || img.getAttribute('src') !== src) return;
+    img.dispatchEvent(new Event(/broken/.test(src) ? 'error' : 'load'));
+  });
+  const setAttribute = Element.prototype.setAttribute;
+  Object.defineProperty(P, 'setAttribute', {
+    configurable: true,
+    value(name, value) {
+      setAttribute.call(this, name, value);
+      if (String(name).toLowerCase() === 'src') settle(this, String(value));
+    },
+  });
+  const srcDesc = Object.getOwnPropertyDescriptor(P, 'src');
+  if (srcDesc?.set) {
+    Object.defineProperty(P, 'src', {
+      configurable: true,
+      get: srcDesc.get,
+      set(v) { srcDesc.set.call(this, v); settle(this, this.getAttribute('src')); },
+    });
+  }
 }
 
 // A silent mono WAV, built in memory for the browser layer's audio route, long

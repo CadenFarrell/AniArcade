@@ -3,7 +3,7 @@ import * as rules from '../rules';
 import { getAxis, isOpinion } from '../axes';
 
 // Local (single-device) persistence for one AniRank round. Mirrors
-// src/games/anitune/hooks/useAniTuneRound.js: all the actual game logic lives in
+// src/shared/showGuess/useShowGuessRound.js: all the actual game logic lives in
 // the pure module, this only decides where the state is kept.
 //
 // The hot-seat rotation is the one thing that exists only here — online, every

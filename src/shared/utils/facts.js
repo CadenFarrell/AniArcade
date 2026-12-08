@@ -211,7 +211,7 @@ export function pickCredit(edges, field) {
 // number are a title; an entry that is only "Episode 8", or whose title is a
 // bare number, names nothing, and two sites listing the same episode count once.
 
-const EPISODE_TITLE = /^episode\s+(\d+)\s*[-–—:]\s*(.+)$/i;
+export const EPISODE_TITLE_PATTERN = /^episode\s+(\d+)\s*[-–—:]\s*(.+)$/i;
 // Per show. A season has a dozen to hundreds of episodes and the pack is one
 // file every AniQuiz host downloads, so it keeps the first and the last — the
 // two a viewer is likeliest to remember — and six spread between.
@@ -221,7 +221,7 @@ export const EPISODES_PER_SHOW = 8;
 export function episodeTitlesFrom(streamingEpisodes) {
   const byNumber = new Map();
   for (const e of Array.isArray(streamingEpisodes) ? streamingEpisodes : []) {
-    const m = typeof e?.title === 'string' ? EPISODE_TITLE.exec(e.title.trim()) : null;
+    const m = typeof e?.title === 'string' ? EPISODE_TITLE_PATTERN.exec(e.title.trim()) : null;
     if (!m) continue;
     const n = Number(m[1]);
     const title = m[2].trim();
