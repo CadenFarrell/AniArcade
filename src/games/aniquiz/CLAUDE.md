@@ -8,8 +8,8 @@ presence, settings, profiles, styling).
 tokens). `node scripts/famous-lines.js` gives the count, the lines-per-show shape and any
 duplicate; `--show <title>` lists one show's lines, and `--missing 40` lists the most popular
 pack shows that have none, which is where a new batch starts; `--unchecked` lists the lines no
-source confirms yet. `node scripts/check-lines.js` checks every line against subtitles and
-Wikiquote (below). The entry rules and fields are the file's first ~100 lines (`Read` with `limit`). Add a show's lines after its own `// ── Show ──`
+source confirms yet. `node scripts/check-lines.js` checks every line against subtitles,
+Wikiquote and Fandom wikis (below). The entry rules and fields are the file's first ~100 lines (`Read` with `limit`). Add a show's lines after its own `// ── Show ──`
 block (Grep for it) or as a new block at the end, and let `famousLines.test.js` judge them.
 
 ## AniQuiz: the fact pack's game
@@ -141,8 +141,9 @@ arcade uses has quotes. Outside ones were looked at (2026-11-10) and not used: A
 AnimeQuotes set (10k Japanese lines scraped from AnimeMotivation, no show column) — every line
 from either would still need checking, so they save nothing. The checking sources that work:
 Wikiquote's anime pages (episode-cited; `Category:Anime` lists which exist — most newer shows
-have none), then two independent quote sites agreeing. Fandom wikis refuse automated reads
-(402), and their BreezeWiki mirror sits behind bot protection. So `famousLines.js` is a
+have none), then two independent quote sites agreeing. Fandom's web pages refuse automated reads
+(402), but every Fandom wiki's MediaWiki API (`<wiki>.fandom.com/api.php`) answers a script with
+its own User-Agent (found 2026-12-09; `scripts/check-lines.js` uses it). So `famousLines.js` is a
 hand-curated list (430 lines, 200 shows),
 bundled in AniQuiz's lazy chunk rather than shipped beside the pack: it is small, only this game
 parses it, and a correction is an ordinary deploy. The file header holds its rules — spoilers
@@ -193,6 +194,29 @@ Your Eternity's two lines are the unnamed boy of episode 1, not Fushi; Heiter sa
 Himmel the Hero would've done" before Frieren does). Not used, and why: OPUS's OpenSubtitles
 corpus (unreachable, tens of GB), the kitsunekko mirror and Jimaku (Japanese only), the Hugging
 Face AnimeSubs and Anim400K sets (gated).
+
+**A fourth source, each show's Fandom wiki** (2026-12-09), runs after Wikiquote for lines still
+unconfirmed: the wiki's API phrase search, then the matched pages read for what they present as
+SPOKEN — quote templates, "Name: line" rows, transcripts, quoted stretches of prose — never a
+plot summary's paraphrase, and never a manga chapter, game, character-song, gallery, poll or arc
+page (`NOT_ANIME_PAGE`/`NOT_ANIME_CATEGORY`: the first run matched all of those). A line of four
+words or fewer counts only as the start of a quote. The wiki per show is hand-kept
+(`FANDOM_WIKIS`, each confirmed by its siteinfo): Fandom's cross-wiki search is behind
+Cloudflare, Wikidata's Fandom ID is on almost no anime, and guessing by first word found "Demon
+Wiki". It confirmed 33 lines, gives the episode page for most (which an OpenSubtitles episode
+check needs), and caught a speaker: "You can't change the world without getting your hands
+dirty" is Diethard's, not Lelouch's.
+
+**Sub and dub both count, and a table can leave unconfirmed lines out** (the user's calls,
+2026-12-09). A line can carry `ver` ('sub'/'dub', when the source says: SubArchivist is always
+the sub, an "English Dub Transcript" page the dub) and an `other` — the other translation's
+wording, `{ line, ver, src, decoys? }`, only when a source confirms it. The clue shows `line`
+(the better-known wording) and accepts `other`'s ending like an `alt`. Prefs'
+`unconfirmedLines` (default on; "Unconfirmed famous lines", folded under Categories) decides
+whether `quotesites`/`unchecked` lines are dealt: off, `famousLinesFor` keeps confirmed lines,
+deals a line whose `other` is confirmed in that wording (keeping the line's subject, so
+`recent.js` still knows it), and drops the rest. It reaches `buildDeal` and `usePoolReport`,
+never room state. After this pass: 250 lines over 126 of 200 shows with the setting off.
 
 **Close wordings get leeway, never a slash** (2026-11-09, at the user's request: they know it
 as "Infinite Void", officially "Unlimited Void"). A line's `alt` lists the other sourced

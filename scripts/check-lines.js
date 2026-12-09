@@ -6,7 +6,7 @@
 //
 //   node scripts/check-lines.js                 run every stage, fetching what the cache lacks
 //   node scripts/check-lines.js --offline       the same from the cache alone (a miss is "not checked")
-//   node scripts/check-lines.js --stage subs    one stage: subs | wikiquote | opensubs
+//   node scripts/check-lines.js --stage subs    one stage: subs | wikiquote | fandom | opensubs
 //   node scripts/check-lines.js --show Naruto   only one show's lines (pack fold)
 //   node scripts/check-lines.js --list close    print every line with that verdict in full
 //                                               (also: decoy, similar, absent, speaker, none)
@@ -30,7 +30,10 @@
 //   wikiquote  en.wikiquote.org through the MediaWiki API: episode-cited
 //              quotes, often with the speaker in bold. A phrase search finds
 //              the page; the page must be about the line's show.
-//   opensubs   OpenSubtitles' REST API, for films and episodes the other two
+//   fandom     the show's own Fandom wiki (FANDOM_WIKIS), for lines the first
+//              two did not confirm: episode pages' quote sections and a few
+//              transcripts. Its hit names the page, usually the episode.
+//   opensubs  OpenSubtitles' REST API, for films and episodes the other two
 //              lack. Needs the user's own free account, from environment
 //              variables only (OPENSUBTITLES_API_KEY, _USERNAME, _PASSWORD) —
 //              never .env.local, which is production Firebase. Downloads are
@@ -504,6 +507,271 @@ async function checkWikiquote(entry) {
   return best ?? { verdict: 'absent' };
 }
 
+// ── Stage: Fandom ───────────────────────────────────────────────────────────
+//
+// Each show's own Fandom wiki, through the MediaWiki API every Fandom wiki
+// serves at /api.php. Episode pages carry a "Quotes" section, character pages
+// a quote box, and a few wikis whole transcripts (Code Geass), so a phrase
+// search there finds the line AND the episode it is from, which is what an
+// OpenSubtitles episode check needs. Fan-written like Wikiquote, and trusted
+// the same way: a line counts only word for word.
+//
+// The wiki per show is hand-kept, because Fandom's cross-wiki search sits
+// behind a Cloudflare challenge and Wikidata's "Fandom wiki ID" (P4073) is on
+// almost no anime. Every entry was confirmed to exist by its siteinfo
+// (2026-12-09); a guess by the show's first word is how "Demon Wiki" and "Blue
+// Wiki" turned up, so no entry is a guess. A show missing here has no wiki
+// that could be found (Toradora!, Assassination Classroom, Saiki K., The
+// Quintessential Quintuplets, March comes in like a lion, Nozaki-kun,
+// Shikimori, the Shinkai films but Your Name and Weathering).
+
+const FANDOM_WIKIS = Object.fromEntries(Object.entries({
+  'Naruto': 'naruto',
+  'ONE PIECE': 'onepiece',
+  'Attack on Titan': 'attackontitan',
+  'Demon Slayer: Kimetsu no Yaiba': 'kimetsu-no-yaiba',
+  'JUJUTSU KAISEN': 'jujutsu-kaisen',
+  'Death Note': 'deathnote',
+  'My Hero Academia': 'myheroacademia',
+  'Hunter x Hunter (2011)': 'hunterxhunter',
+  'One-Punch Man': 'onepunchman',
+  'Tokyo Ghoul': 'tokyoghoul',
+  'Fullmetal Alchemist: Brotherhood': 'fma',
+  'Your Name.': 'kiminonawa',
+  'HAIKYU!!': 'haikyuu',
+  'Violet Evergarden': 'violet-evergarden',
+  'Vinland Saga': 'vinlandsaga',
+  'No Game, No Life': 'no-game-no-life',
+  'Code Geass: Lelouch of the Rebellion': 'codegeass',
+  "JoJo's Bizarre Adventure (TV)": 'jojo',
+  'Cowboy Bebop': 'cowboybebop',
+  'Gurren Lagann': 'gurrenlagann',
+  'Kill la Kill': 'kill-la-kill',
+  'Bleach': 'bleach',
+  "KONOSUBA -God's blessing on this wonderful world!": 'konosuba',
+  'Black Butler': 'kuroshitsuji',
+  'The Eminence in Shadow': 'the-eminence-in-shadow',
+  'Gintama': 'gintama',
+  'Komi Can’t Communicate': 'komisan',
+  'My Teen Romantic Comedy SNAFU': 'oregairu',
+  'The Melancholy of Haruhi Suzumiya': 'haruhi',
+  'Bakemonogatari': 'bakemonogatari',
+  'Puella Magi Madoka Magica': 'madoka',
+  'Fate/stay night': 'typemoon',
+  'Steins;Gate': 'steins-gate',
+  "Kuroko's Basketball": 'kurokonobasuke',
+  'Hajime no Ippo: The Fighting!': 'ippo',
+  'Pokémon': 'pokemon',
+  'Sailor Moon': 'sailormoon',
+  'Trigun': 'trigun',
+  'Spice and Wolf': 'spiceandwolf',
+  'Serial Experiments Lain': 'lain',
+  'Spirited Away': 'ghibli',
+  'Princess Mononoke': 'ghibli',
+  'Howl‘s Moving Castle': 'ghibli',
+  'Grave of the Fireflies': 'ghibli',
+  'Soul Eater': 'souleater',
+  'Hellsing': 'hellsing',
+  'Yu Yu Hakusho: Ghostfiles': 'yuyuhakusho',
+  'DARLING in the FRANXX': 'darling-in-the-franxx',
+  'SPY x FAMILY': 'spy-x-family',
+  'Made in Abyss': 'madeinabyss',
+  'Darker than Black': 'darkerthanblack',
+  'OSHI NO KO': 'oshinoko',
+  'The Seven Deadly Sins': 'nanatsu-no-taizai',
+  'Akame ga Kill!': 'akamegakill',
+  'Weathering With You': 'weatheringwithyou',
+  'I Want to Eat Your Pancreas': 'i-want-to-eat-your-pancreas',
+  'Monster': 'monster',
+  'A Silent Voice': 'koenokatachi',
+  'The Rising of the Shield Hero': 'shield-hero',
+  'Blue Exorcist': 'aonoexorcist',
+  'Kakegurui': 'kakegurui',
+  'Your lie in April': 'shigatsu-wa-kimi-no-uso',
+  'Noragami': 'noragami',
+  'Parasyte -the maxim-': 'parasyte',
+  'Death Parade': 'death-parade',
+  'Mushoku Tensei: Jobless Reincarnation': 'mushokutensei',
+  'PSYCHO-PASS': 'psychopass',
+  'BLUE LOCK': 'bluelock',
+  'Solo Leveling': 'solo-leveling',
+  'Angel Beats!': 'angelbeats',
+  'The Future Diary': 'futurediary',
+  'Cyberpunk: Edgerunners': 'cyberpunk',
+  'DAN DA DAN': 'dandadan',
+  'Wotakoi: Love is Hard for Otaku': 'wotakoi',
+  'Overlord': 'overlord',
+  'The Irregular at Magic High School': 'mahouka-koukou-no-rettousei',
+  'Durarara!!': 'durarara',
+  'GOBLIN SLAYER': 'goblin-slayer',
+  'Clannad': 'clannad',
+  'Kaiju No. 8': 'kaiju-no-8',
+  "DON'T TOY WITH ME, MISS NAGATORO": 'nagatoro',
+  'BEASTARS': 'beastars',
+  'Ouran High School Host Club': 'ouran',
+  'Nisekoi': 'nisekoi',
+  'TONIKAWA: Over The Moon For You': 'tonikaku-kawaii',
+  'Terror in Resonance': 'zankyounoterror',
+  'Plastic Memories': 'plastic-memories',
+  'Fruits Basket (2019)': 'fruitsbasket',
+  'Call of the Night': 'call-of-the-night',
+  'K-ON!': 'k-on',
+  'Welcome to the N-H-K': 'welcometothenhk',
+  'Danganronpa: The Animation': 'danganronpa',
+  'Yuri!!! on ICE': 'yurionice',
+  'Delicious in Dungeon': 'delicious-in-dungeon',
+  'SAKAMOTO DAYS': 'sakamoto-days',
+  'Perfect Blue': 'satoshikon',
+  'Paprika': 'satoshikon',
+  'Cells at Work!': 'cellsatwork',
+  'Beyond the Boundary': 'beyond-the-boundary',
+  'Angels of Death': 'satsuriku-no-tenshi',
+  'Toilet-bound Hanako-kun': 'hanako-kun',
+  'Maid-Sama!': 'kaichouwamaidsama',
+  'High School DxD': 'highschooldxd',
+  'Magi: The Labyrinth of Magic': 'magi',
+  'Guilty Crown': 'guiltycrown',
+  'Log Horizon': 'log-horizon',
+  'SK8 the Infinity': 'sk8theinfinity',
+  'Blue Spring Ride': 'ao-haru-ride',
+  'Kiznaiver': 'kiznaiver',
+  'The Pet Girl of Sakurasou': 'sakurasou',
+  'Golden Time': 'goldentime',
+  'Love, Chunibyo & Other Delusions': 'chunibyo',
+  'Devilman Crybaby': 'devilman',
+  'BANANA FISH': 'banana-fish',
+  'Nichijou - My Ordinary Life': 'nichijou',
+  'WONDER EGG PRIORITY': 'wonder-egg-priority',
+  'The Misfit of Demon King Academy: History’s Strongest Demon King Reincarnates and Goes to School with His Descendants': 'maou-gakuin',
+  'BOCCHI THE ROCK!': 'bocchi-the-rock',
+  'Seraph of the End: Vampire Reign': 'owarinoseraph',
+  "Vivy -Fluorite Eye's Song-": 'vivy-fluorite-eyes-song',
+  'Record of Ragnarok': 'record-of-ragnarok',
+  'Hyouka': 'hyouka',
+  'Gintama.': 'gintama',
+}).map(([show, wiki]) => [franchiseTitleKey(show), wiki]));
+
+const fandomHeaders = { 'User-Agent': SCRIPT_UA };
+
+/**
+ * Splits a wikitext's templates out, innermost first. A quote template
+ * ({{Quote|text|speaker|…}}, {{Cquote}}, {{Quotation|quote=…|speaker=…}}, the
+ * names differ by wiki) becomes a "'''Speaker''': text" row of its own, the
+ * shape the cue reader already knows; every other template is dropped.
+ */
+function unTemplate(wikitext) {
+  let s = wikitext.replace(/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/g, '$1');
+  for (let guard = 0; guard < 50 && s.includes('{{'); guard++) {
+    const next = s.replace(/\{\{([^{}]*)\}\}/g, (_, body) => {
+      const [name, ...params] = body.split('|');
+      if (!/quot/i.test(name)) return ' ';
+      const named = {};
+      const positional = [];
+      for (const p of params) {
+        const eq = /^\s*([a-z0-9 _-]+?)\s*=([\s\S]*)$/i.exec(p);
+        if (eq) named[eq[1].toLowerCase()] = eq[2].trim();
+        else positional.push(p.trim());
+      }
+      const text = named.quote ?? named.text ?? named['1'] ?? positional[0] ?? '';
+      const speaker = named.speaker ?? named.character ?? named.char ?? named.by ?? named.author ?? named['2'] ?? positional[1] ?? '';
+      const who = speaker.replace(/<[^>]+>|'{2,}/g, '').split(/[,(]/)[0].trim();
+      return `\n${who ? `'''${who}''': ` : ''}${text.replace(/\n+/g, ' ')}\n`;
+    });
+    if (next === s) break;
+    s = next;
+  }
+  return s;
+}
+
+/**
+ * A Fandom page as cues — only what the page presents as SPOKEN: a quote
+ * template, a "'''Name''': text" or transcript "Name: text" row, or a stretch
+ * in quotation marks inside prose. A plot summary's paraphrase is not a
+ * source for wording, and the first run proved it: Code Geass's episode
+ * summary says Diethard tells Kallen "that you can't change the world without
+ * getting your hands dirty", in the narrator's words.
+ */
+function fandomCues(wikitext) {
+  const cues = [];
+  for (const raw of unTemplate(wikitext).split('\n')) {
+    let s = raw.replace(/^[*:#;]+\s*/, '').trim();
+    if (!s || /^(==|\{\||\|[-}]?|!|\[\[(File|Category|Image):)/i.test(s)) continue;
+    let speaker = null;
+    const sp = /^'''([^']+?):?'''\s*:?\s*/.exec(s) ?? /^([A-Z][\w.'’ -]{1,30}):\s+/.exec(s);
+    if (sp) {
+      speaker = sp[1].trim();
+      s = s.slice(sp[0].length);
+    }
+    const text = s
+      .replace(/<ref[\s\S]*?(<\/ref>|\/>)/g, ' ')
+      .replace(/\[https?:\S+\s*([^\]]*)\]/g, '$1')
+      .replace(/'{2,}/g, '')
+      .replace(/<[^>]+>/g, ' ');
+    if (sp) {
+      cues.push({ speaker, text });
+      continue;
+    }
+    for (const q of text.matchAll(/["“]([^"“”]{6,}?)["”]/g)) cues.push({ speaker: null, text: q[1] });
+  }
+  return cues;
+}
+
+// A line of four words or fewer ("I am... Zero") turns up inside longer
+// quotes that are not it ("Yes, I am Zero, the man who leads…"), so on a wiki
+// it counts only as the start of what is quoted.
+function shortLineHolds(entry, m) {
+  const plain = fold(parts(entry).plain);
+  if (plain.split(' ').length > 4) return true;
+  return fullForms(entry).some((f) => fold(m.context).startsWith(f)) || fold(m.context).startsWith(plain);
+}
+
+// Narrow on purpose: an episode can be called "…Game…" or "…Song…", and a
+// character's page sits in "Manga characters" while quoting the anime.
+const NOT_ANIME_PAGE = /\b(chapter|volume|image gallery|character song|popularity polls?)\b|\((manga|game|video game|novel|light novel)\)|\barc$/i;
+const NOT_ANIME_CATEGORY = /\[\[Category:\s*((manga|light[ _]novel)[ _])?(chapters?|volumes?|video[ _]games?|games?|novels?|character[ _]songs?|albums?|story[ _]arcs?)\s*(\||\]\])/i;
+
+const fandomWiki = (entry) => [entry.show, ...(entry.also ?? [])]
+  .map((t) => FANDOM_WIKIS[franchiseTitleKey(t)]).find(Boolean) ?? null;
+
+async function checkFandom(entry) {
+  const wiki = fandomWiki(entry);
+  if (!wiki) return { verdict: 'no-show' };
+  const api = `https://${wiki}.fandom.com/api.php`;
+  const titles = new Set();
+  for (const p of wqPhrases(entry)) {
+    const url = `${api}?action=query&list=search&srwhat=text&format=json&formatversion=2&srlimit=6&srsearch=${encodeURIComponent(`"${p}"`)}`;
+    const text = await fetchText(url, { headers: fandomHeaders });
+    try {
+      for (const r of JSON.parse(text).query.search) titles.add(r.title);
+    } catch { /* an error page: no titles */ }
+    if (titles.size) break;
+  }
+  if (!titles.size) return { verdict: 'absent' };
+  let best = null;
+  for (const title of [...titles].slice(0, 6)) {
+    const url = `${api}?action=parse&format=json&formatversion=2&prop=wikitext&redirects=1&page=${encodeURIComponent(title)}`;
+    const text = await fetchText(url, { headers: fandomHeaders });
+    let wikitext;
+    try {
+      wikitext = JSON.parse(text).parse.wikitext;
+    } catch {
+      continue;
+    }
+    // A wiki covers the manga, games and songs too, and only the anime counts
+    // (famousLines.js's "only lines spoken in an anime"). The first run's
+    // review caught a manga chapter (Death Note's "Answer", Vinland Saga's
+    // "Chapter 7"), a character song, a game page and an image caption.
+    if (NOT_ANIME_PAGE.test(title) || NOT_ANIME_CATEGORY.test(wikitext)) continue;
+    let m = matchLine(entry, corpus(fandomCues(wikitext)));
+    if (m?.verdict === 'exact' && !shortLineHolds(entry, m)) m = { ...m, verdict: 'similar', note: 'short line inside a longer quote' };
+    if (m && (!best || RANK[m.verdict] < RANK[best.verdict])) {
+      best = { ...m, where: title, url: `https://${wiki}.fandom.com/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}` };
+    }
+    if (best?.verdict === 'exact') break;
+  }
+  return best ?? { verdict: 'absent' };
+}
+
 // ── Stage: OpenSubtitles ────────────────────────────────────────────────────
 
 const OS = 'https://api.opensubtitles.com/api/v1';
@@ -625,7 +893,7 @@ const reportFile = path.join(CACHE_DIR, 'report.json');
 const previous = existsSync(reportFile) ? JSON.parse(readFileSync(reportFile, 'utf8')) : {};
 const report = { ...previous };
 const idOf = (e) => fold(parts(e).plain);
-const SOURCES = ['subs', 'wikiquote', 'opensubs'];
+const SOURCES = ['subs', 'wikiquote', 'fandom', 'opensubs'];
 // Offline too, the stage needs the key: its searches are cached under the
 // request, and a run without an account never made any.
 const useOpensubs = runs('opensubs') && Boolean(process.env.OPENSUBTITLES_API_KEY && process.env.OPENSUBTITLES_USERNAME);
@@ -634,17 +902,33 @@ if (STAGE === 'opensubs' && !useOpensubs) console.error('OpenSubtitles: set OPEN
 const books = runs('subs') ? await saBooks() : [];
 if (runs('subs')) console.error(`SubArchivist: ${books.length} series`);
 
+// A line's `other` wording (the other translation) is checked as a line of its
+// own, with the same speaker and show, so its `src` is a verdict too. Its row
+// says `other: true`; the summary and --write count only the lines themselves.
+const otherOf = (e) => ({ ...e, line: e.other.line, alt: [], other: undefined });
+const checks = [
+  ...lines.map((entry) => ({ entry, other: false })),
+  ...lines.filter((e) => e.other).map((e) => ({ entry: otherOf(e), other: true })),
+];
+
 let n = 0;
-for (const entry of lines) {
+for (const { entry, other } of checks) {
   n += 1;
   const id = idOf(entry);
   // A re-run keeps the stages it does not run from the last report, but the
   // line's own fields always come from the file as it is now.
-  const row = { ...(previous[id] ?? {}), show: entry.show, by: entry.by ?? null, line: entry.line };
-  if (n % 25 === 0) console.error(`${n}/${lines.length} ${entry.show}`);
+  const row = { ...(previous[id] ?? {}), show: entry.show, by: entry.by ?? null, line: entry.line, other };
+  if (n % 25 === 0) console.error(`${n}/${checks.length} ${entry.show}`);
   if (runs('subs')) row.subs = await checkSubs(entry, books);
   const settled = () => SOURCES.some((s) => row[s]?.verdict === 'exact');
   if (runs('wikiquote') && (STAGE === 'wikiquote' || !settled())) row.wikiquote = await checkWikiquote(entry);
+  // Only for what is still unconfirmed, even run alone: a hundred wikis'
+  // searches for lines a subtitle already settled would buy nothing.
+  // Its own last verdict is dropped first, or it would count as settling itself.
+  if (runs('fandom')) {
+    delete row.fandom;
+    if (!settled()) row.fandom = await checkFandom(entry);
+  }
   if (useOpensubs && (STAGE === 'opensubs' || !settled())) {
     const os = await checkOpensubs(entry);
     if (os) row.opensubs = os;
@@ -695,6 +979,14 @@ const confirmed = {};
 for (const r of rows) confirmed[r.confirmedBy ?? 'none'] = (confirmed[r.confirmedBy ?? 'none'] ?? 0) + 1;
 console.log(`  confirmed ${Object.entries(confirmed).map(([k, v]) => `${k} ${v}`).join(', ')}`);
 console.log(`  speaker differs on ${rows.filter((r) => SOURCES.some((s) => r[s]?.speakerMismatch)).length}`);
+// An `other` wording is in the file only once a source has it, so every one
+// that is not confirmed here is a mistake to fix, and is named.
+const others = lines.filter((e) => e.other).map((e) => ({ e, r: report[idOf(otherOf(e))] }));
+if (others.length) {
+  const bad = others.filter(({ e, r }) => r?.confirmedBy !== e.other.src);
+  console.log(`  other wordings ${others.length}, ${others.length - bad.length} confirmed by the source they name`);
+  for (const { e, r } of bad) console.log(`    ! ${e.show}: ${e.other.line} (says ${e.other.src}, found ${r?.confirmedBy ?? 'none'})`);
+}
 
 const describe = (r, s) => {
   const v = r[s];

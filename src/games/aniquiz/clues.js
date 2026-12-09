@@ -25,7 +25,7 @@ import { subjectKeyForShow, subjectKeyForCharacter, resolveShowKey } from '../..
 import { shuffle } from '../../shared/utils/random';
 import { FORMAT_NOUNS, SEASON_LABELS, SOURCE_LABELS } from '../../shared/utils/mediaLabels';
 import { COLOUR_LABELS, LOOK_TRAITS, acceptedFor, clearlyNot, colourKey, nearColours } from '../../shared/utils/looks';
-import { FAMOUS_LINES } from './famousLines';
+import { CONFIRMED_SOURCES, FAMOUS_LINES } from './famousLines';
 
 export const ROWS = 5;
 // Board rows, top to bottom. Row 0 is the easiest band of its column.
@@ -1365,6 +1365,38 @@ function bothOrders(name) {
 // every deal and every pool report would otherwise redo it.
 const PREPARED_LINES = new WeakMap();
 
+// The lines a table's "Unconfirmed lines" setting deals (prefs'
+// `unconfirmedLines`). On, the whole list. Off, only wording a source confirms
+// (famousLines.js's CONFIRMED_SOURCES): a line whose own wording is not, but
+// whose `other` translation is, is dealt in that wording — with `other.decoys`
+// when its ending needs different wrong answers — and the rest stay out.
+// Memoized per list, because preparedLines memoizes on the list's identity and
+// a fresh array per deal would redo it every time.
+const CONFIRMED_ONLY = new WeakMap();
+
+export function famousLinesFor(unconfirmed = true, list = FAMOUS_LINES) {
+  if (unconfirmed || !Array.isArray(list)) return list;
+  if (CONFIRMED_ONLY.has(list)) return CONFIRMED_ONLY.get(list);
+  const sure = (src) => CONFIRMED_SOURCES.includes(src);
+  const out = [];
+  for (const l of list) {
+    if (sure(l?.src)) out.push(l);
+    else if (l?.other && sure(l.other.src)) {
+      out.push({
+        ...l,
+        line: l.other.line,
+        ver: l.other.ver,
+        src: l.other.src,
+        decoys: l.other.decoys ?? l.decoys,
+        other: undefined,
+        idLine: l.line,
+      });
+    }
+  }
+  CONFIRMED_ONLY.set(list, out);
+  return out;
+}
+
 function preparedLines(list, index) {
   if (!Array.isArray(list) || !index) return [];
   if (!PREPARED_LINES.has(list)) PREPARED_LINES.set(list, new WeakMap());
@@ -1380,8 +1412,14 @@ function preparedLines(list, index) {
     const ending = m[1];
     const full = raw.line.replace(BLANK, ending);
     // Stable across builds, so recent.js can recognise a line it dealt: the
-    // show and the line's own opening words.
-    const id = `${key}|${words(full).trim().split(' ').slice(0, 8).join(' ')}`;
+    // show and the line's own opening words — the file's `line`, even when the
+    // line is dealt in its `other` wording (famousLinesFor), so it stays one
+    // subject either way.
+    const idLine = String(raw.idLine ?? raw.line).replace(BLANK, '$1');
+    const id = `${key}|${words(idLine).trim().split(' ').slice(0, 8).join(' ')}`;
+    // The other translation's ending is accepted like an `alt` (the user's
+    // call: sub and dub lines both count) when it is a different ending.
+    const otherEnding = BLANK.exec(raw.other?.line ?? '')?.[1];
     out.push({
       subject: `line:${id}`,
       key,
@@ -1392,7 +1430,10 @@ function preparedLines(list, index) {
       full,
       stem: raw.line.replace(BLANK, '___'),
       ending,
-      alt: Array.isArray(raw.alt) ? raw.alt.filter((a) => typeof a === 'string' && a.trim()) : [],
+      alt: [...new Set([
+        ...(Array.isArray(raw.alt) ? raw.alt : []),
+        ...(otherEnding && foldLine(otherEnding) !== foldLine(ending) ? [otherEnding] : []),
+      ])].filter((a) => typeof a === 'string' && a.trim()),
       decoys: Array.isArray(raw.decoys) ? raw.decoys : [],
       fame: [1, 2, 3].includes(raw.fame) ? raw.fame : 2,
       noShow: Boolean(raw.noShow),

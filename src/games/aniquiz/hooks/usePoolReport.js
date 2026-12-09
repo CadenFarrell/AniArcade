@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { poolSummary } from '../clues';
+import { famousLinesFor, poolSummary } from '../clues';
 import { BOARD, TYPED } from '../rules';
 import { showKeysFor } from '../utils/pool';
 import { portraitsFrom } from '../utils/portraits';
@@ -16,8 +16,9 @@ export function usePoolReport(pack, players, values) {
     const summary = poolSummary(pack, keys, values.topicsOff, {
       choices: values.answerStyle !== TYPED,
       portraits: portraitsFrom(players),
+      lines: famousLinesFor(values.unconfirmedLines !== false),
     });
     const playable = values.format === BOARD ? summary.playableTopics >= 2 : summary.clues > 0;
     return { ...summary, playable };
-  }, [pack, players, values.pool, values.format, values.topicsOff, values.answerStyle, values.showsOff]);
+  }, [pack, players, values.pool, values.format, values.topicsOff, values.answerStyle, values.showsOff, values.unconfirmedLines]);
 }

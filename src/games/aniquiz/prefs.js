@@ -44,6 +44,13 @@ export const DEFAULT_PREFS = {
   // empty is every show. Stored OFF for topicsOff's reason. Only the host's
   // deal reads it.
   showsOff: [],
+  // Famous Lines whose wording no outside source has confirmed yet
+  // (famousLines.js's `src`). On by default, the user's call (2026-12-09):
+  // about half the lines, and every line of nearly a hundred shows, are not
+  // confirmed yet, and the topic needs coverage while the checking catches
+  // up. Off deals only sourced wording (clues.js's famousLinesFor). Only the
+  // host's deal reads it.
+  unconfirmedLines: true,
 };
 
 export const FORMATS = [

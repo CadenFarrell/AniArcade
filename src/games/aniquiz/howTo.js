@@ -47,7 +47,7 @@ export const HOW_TO = {
         ...ANSWER_STYLES.map((s) => `${s.label}: ${s.blurb}`),
         'Pool: clues from shows everyone has watched, from anyone’s list, or from every show the arcade knows. The last needs no list at all.',
         `Categories: switch whole topics on or off. ${offByDefault} are harder credits trivia and start switched off. ${choiceOnly} need multiple choice.`,
-        `${titleOf('lines')}: finish a famous line, or say who says it and in which show. Finishing one needs multiple choice, since translations word it differently; with typed answers you get the other two.`,
+        `${titleOf('lines')}: finish a famous line, or say who says it and in which show. Finishing one needs multiple choice, since translations word it differently; with typed answers you get the other two. A line counts in either its sub or its dub wording. ${DEFAULT_PREFS.unconfirmedLines ? 'Lines whose exact wording no subtitle or quote page has confirmed yet are in too; switch “Unconfirmed famous lines” off under Categories for only the confirmed ones.' : 'Only lines whose exact wording a subtitle or quote page confirms are dealt; switch “Unconfirmed famous lines” on under Categories for the rest.'}`,
         'Name That Character uses the portraits on your imported lists, so it needs at least one list.',
       ],
     },

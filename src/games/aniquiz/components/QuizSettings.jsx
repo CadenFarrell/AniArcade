@@ -283,6 +283,23 @@ function TopicSwitches({ values, onChange, report, disabled }) {
             );
           })}
         </div>
+
+        {/* Under the switches because it narrows one of them: Famous Lines'
+            count above moves with it. On by default (prefs.js says why). */}
+        <div className="mt-5">
+          <Checkbox
+            checked={values.unconfirmedLines !== false}
+            disabled={disabled || off.has('lines')}
+            onChange={(e) => onChange('unconfirmedLines', e.target.checked)}
+            label={<span className="font-bold text-fg-strong">Unconfirmed famous lines</span>}
+          />
+          <SettingHelp
+            className="mt-1"
+            more="Every line is checked against episode subtitles, Wikiquote and the show’s fan wiki. About half are confirmed word for word so far; the rest are worded the way fans quote them. Turn this off for only the confirmed wording."
+          >
+            Lines whose exact wording no source has confirmed yet.
+          </SettingHelp>
+        </div>
       </MoreSettings>
 
       {enabled === 0 && (
