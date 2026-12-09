@@ -894,9 +894,11 @@ const previous = existsSync(reportFile) ? JSON.parse(readFileSync(reportFile, 'u
 const report = { ...previous };
 const idOf = (e) => fold(parts(e).plain);
 const SOURCES = ['subs', 'wikiquote', 'fandom', 'opensubs'];
-// Offline too, the stage needs the key: its searches are cached under the
-// request, and a run without an account never made any.
-const useOpensubs = runs('opensubs') && Boolean(process.env.OPENSUBTITLES_API_KEY && process.env.OPENSUBTITLES_USERNAME);
+// Online it needs the account. Offline it does not: searches and files are
+// cached under URLs and file ids that carry no key, so a re-check after
+// rewording a line reads the files the user's own run already downloaded.
+const useOpensubs = runs('opensubs')
+  && (OFFLINE || Boolean(process.env.OPENSUBTITLES_API_KEY && process.env.OPENSUBTITLES_USERNAME));
 if (STAGE === 'opensubs' && !useOpensubs) console.error('OpenSubtitles: set OPENSUBTITLES_API_KEY, _USERNAME and _PASSWORD first.');
 
 const books = runs('subs') ? await saBooks() : [];

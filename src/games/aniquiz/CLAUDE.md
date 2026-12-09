@@ -218,6 +218,15 @@ deals a line whose `other` is confirmed in that wording (keeping the line's subj
 `recent.js` still knows it), and drops the rest. It reaches `buildDeal` and `usePoolReport`,
 never room state. After this pass: 250 lines over 126 of 200 shows with the setting off.
 
+**OpenSubtitles' first run** (2026-12-09, the user's own account, 12 downloads): the 12 pinned
+films. 6 lines confirmed word for word; Grave of the Fireflies' "September 21st" became the
+file's "September 21"; two sub wordings went in as `other` (Mononoke's "Even cut off, a wolf's
+head can still bite", 5 Centimeters' "It's five centimeters per second"). Some files are poor
+(Your Name's reads "mlusubi", Garden of Words' "Perhaps rain come"), so a miss in one file is not
+evidence against a line. `--offline` re-checks need no account: the cache keys carry no key.
+Totals: 250 lines confirmed and 7 more dealt in a confirmed `other` wording, so 257 lines over 129
+shows with the setting off.
+
 **Close wordings get leeway, never a slash** (2026-11-09, at the user's request: they know it
 as "Infinite Void", officially "Unlimited Void"). A line's `alt` lists the other sourced
 wordings of its ending. The option always shows the official wording alone — "Unlimited Void /

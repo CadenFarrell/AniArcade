@@ -843,7 +843,7 @@ export const FAMOUS_LINES = [
     line: 'Treasure the experience. [Dreams fade away after you wake up].',
     decoys: ['Every thread comes undone', 'The gods are always watching', 'Your body remembers what you forget'],
     fame: 2,
-    src: 'quotesites',
+    src: 'opensubs',
   },
 
   // ── HAIKYU!! ──
@@ -1948,6 +1948,7 @@ export const FAMOUS_LINES = [
     decoys: ['the forest will be ours', 'the pack will scatter', 'the gods will fall'],
     fame: 2,
     src: 'wikiquote',
+    other: { line: 'Even cut off, a wolf’s head [can still bite].', ver: 'sub', src: 'opensubs', decoys: ['will curse you', 'is still a god', 'stays silent'] },
   },
   {
     show: 'Howl‘s Moving Castle',
@@ -1955,7 +1956,7 @@ export const FAMOUS_LINES = [
     line: 'I see no point in living if [I can’t be beautiful].',
     decoys: ['I can’t fly', 'I can’t be free', 'I can’t love'],
     fame: 2,
-    src: 'quotesites',
+    src: 'opensubs',
   },
   {
     show: 'Howl‘s Moving Castle',
@@ -1963,7 +1964,7 @@ export const FAMOUS_LINES = [
     line: 'I don’t cook! I’m a scary and powerful [fire demon]!',
     decoys: ['wizard', 'dragon', 'witch'],
     fame: 2,
-    src: 'quotesites',
+    src: 'opensubs',
   },
   {
     show: 'Ponyo',
@@ -1976,10 +1977,10 @@ export const FAMOUS_LINES = [
   {
     show: 'Grave of the Fireflies',
     by: 'Seita',
-    line: 'September 21st, 1945... that was [the night I died].',
+    line: 'September 21, 1945... That was [the night I died].',
     decoys: ['the night the war ended', 'the last night I saw her', 'the night the city burned'],
     fame: 2,
-    src: 'quotesites',
+    src: 'opensubs',
   },
   {
     show: 'Grave of the Fireflies',
@@ -1998,6 +1999,7 @@ export const FAMOUS_LINES = [
     decoys: ['ten meters per minute', 'one inch per second', 'the speed of a heartbeat'],
     fame: 1,
     src: 'quotesites',
+    other: { line: 'The speed at which cherry blossoms fall. It’s [five centimeters per second].', ver: 'sub', src: 'opensubs' },
   },
   {
     show: 'The Girl Who Leapt Through Time',
@@ -2496,7 +2498,7 @@ export const FAMOUS_LINES = [
     line: 'I want you more than [any blue sky]!',
     decoys: ['the sun itself', 'this whole city', 'any summer'],
     fame: 2,
-    src: 'quotesites',
+    src: 'opensubs',
   },
   {
     show: 'Weathering With You',
@@ -2505,7 +2507,7 @@ export const FAMOUS_LINES = [
     line: 'The weather can stay [crazy]!',
     decoys: ['cold', 'this way', 'gray'],
     fame: 2,
-    src: 'unchecked',
+    src: 'opensubs',
   },
 
   // ── I Want to Eat Your Pancreas ──
