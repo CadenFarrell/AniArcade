@@ -175,8 +175,8 @@ searched locally; its own search takes 7–11 s a query and misses wrapped lines
 whole-book export answers 500, so One Piece, Gintama and Conan go a chapter at a time; book titles
 that fold differently are in `BOOK_ALIASES`), then Wikiquote (MediaWiki API phrase search, the
 page must be the show's), then OpenSubtitles (the user's own free account from environment
-variables, about 20 downloads a day, only for the films pinned in `OPENSUBS_TARGETS`: a guessed
-episode wastes a download). Per source a line is `exact`, `close` (the words around the blank
+variables, about 20 downloads a day, only where `OPENSUBS_TARGETS` (films) and `OPENSUBS_LINES`
+(one line's episode) point: a guessed episode wastes a download). Per source a line is `exact`, `close` (the words around the blank
 match and the ending differs: `found` is what the source says), `decoy` (the source's ending IS
 a decoy), `similar` (another translation), `absent` or `no-show`. It reports a speaker who is
 not `by` (a shortened label such as "Ar" or "Kage" counts as the same person). Results and
@@ -226,6 +226,34 @@ head can still bite", 5 Centimeters' "It's five centimeters per second"). Some f
 evidence against a line. `--offline` re-checks need no account: the cache keys carry no key.
 Totals: 250 lines confirmed and 7 more dealt in a confirmed `other` wording, so 257 lines over 129
 shows with the setting off.
+
+**The second pass** (2026-12-09). Three findings changed the checker:
+
+- **Read the show's own pages, not only search them.** A harvest of what the sources quote
+  (`--harvest`, `.lines-cache/harvest.md`) found lines already in the list sitting word for word
+  on the show's Wikiquote page or the speaker's Fandom page, which the phrase search had missed
+  (Darker than Black's "Contractors are liars", Aomine's "The only one who can beat me is me").
+  The Wikiquote stage now also reads the show's page by title, and the Fandom stage the
+  speaker's page and its `/Quotes`. Wikiquote also types "ǃ" (a letter) for "!", now folded.
+- **The harvest itself yields little.** For most of the 71 shows with no confirmed line the
+  wikis quote other things (manga-only lines, ability lists, trivia), so new lines from it are
+  not worth a person's time; it is kept as a tool.
+- **OpenSubtitles episodes** (`OPENSUBS_LINES`, one line pinned to an episode or a film's dub).
+  The first episode run wasted most downloads: a fan-sub file was taken over "EN_Dubtitles", and
+  the site's own episode numbers are sometimes wrong (an OVA filed as S1E2, a season-5 file as
+  S1E5). Now a dub target downloads only a file that looks like the dub (a name with "dub",
+  Funimation or CC, or a hearing-impaired file, which is transcribed from the audio), a release
+  name that names another episode or a special is skipped, a file that misses is remembered
+  (`opensubs-tried.json`) and the next run takes the next one (three a line), and a line another
+  source settled spends nothing. Dub wordings found: Roger's "You want my treasure? You can have
+  it!", Reiner's "I'm the Armored Titan. He's the Colossal.", Levi's "Give up on your dream and
+  charge to your death"; and on Wikiquote, Ed's "There's no such thing as a painless lesson" and
+  Kamina's "Believe in the Kamina who believes in you" (all `other`).
+- Four lines were reworded to their source (Kaneki's "If, for argument's sake…", Eiji's "die
+  anyways", Vivy's "with songs", Adam's "Does anyone need a reason…").
+
+After it: 272 lines confirmed in their own wording, 283 lines over 140 shows with the setting
+off.
 
 **Close wordings get leeway, never a slash** (2026-11-09, at the user's request: they know it
 as "Infinite Void", officially "Unlimited Void"). A line's `alt` lists the other sourced

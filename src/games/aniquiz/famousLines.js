@@ -203,7 +203,7 @@ export const FAMOUS_LINES = [
     line: 'The springtime of [youth] has yet to fade away!',
     decoys: ['life', 'love', 'friendship'],
     fame: 1,
-    src: 'quotesites',
+    src: 'fandom',
   },
   {
     show: 'Naruto',
@@ -299,6 +299,8 @@ export const FAMOUS_LINES = [
     decoys: ['the bottom of the sea', 'the end of the world', 'the top of the Red Line'],
     fame: 1,
     src: 'quotesites',
+    // The English dub's captions (OpenSubtitles, episode 1, 2026-12-09).
+    other: { line: 'You want my treasure? You can have it! I left everything I gathered together [in one place]. Now you just have to find it!', ver: 'dub', src: 'opensubs', decoys: ['at the bottom of the sea', 'at the end of the world', 'on the Red Line'] },
   },
   {
     show: 'ONE PIECE',
@@ -353,7 +355,7 @@ export const FAMOUS_LINES = [
     line: 'Guns aren’t for threats, [they’re for actions].',
     decoys: ['they’re for cowards', 'they’re for show', 'they’re for protecting friends'],
     fame: 2,
-    src: 'quotesites',
+    src: 'wikiquote',
   },
   {
     show: 'ONE PIECE',
@@ -435,6 +437,8 @@ export const FAMOUS_LINES = [
     decoys: ['Female', 'Beast', 'Cart'],
     fame: 1,
     src: 'quotesites',
+    // The English dub's captions (OpenSubtitles, season 2 episode 6, 2026-12-09).
+    other: { line: 'I’m the [Armored] Titan. He’s the Colossal.', ver: 'dub', src: 'opensubs' },
   },
   {
     show: 'Attack on Titan',
@@ -444,6 +448,8 @@ export const FAMOUS_LINES = [
     decoys: ['live', 'rest', 'run'],
     fame: 1,
     src: 'quotesites',
+    // The English dub's captions (OpenSubtitles, season 3 episode 16, 2026-12-09).
+    other: { line: 'Give up on your dream and [charge to your death].', ver: 'dub', src: 'opensubs', decoys: ['live to fight another day', 'lead them home', 'stay behind'] },
   },
 
   // ── Demon Slayer ──
@@ -485,7 +491,7 @@ export const FAMOUS_LINES = [
     line: 'Don’t enter into someone else’s heart [without permission]!',
     decoys: ['and break it', 'in their sleep', 'to steal their dreams'],
     fame: 2,
-    src: 'quotesites',
+    src: 'wikiquote',
   },
   {
     show: 'Demon Slayer: Kimetsu no Yaiba',
@@ -536,7 +542,7 @@ export const FAMOUS_LINES = [
     line: 'What kind of [girls] do you like?',
     decoys: ['food', 'fights', 'music'],
     fame: 1,
-    src: 'quotesites',
+    src: 'fandom',
     other: { line: 'What kind of [woman] is your type?', ver: 'sub', src: 'subs', decoys: ['food', 'fighter', 'music'] },
   },
   {
@@ -632,7 +638,7 @@ export const FAMOUS_LINES = [
     line: 'That’s right, [I am Kira].',
     decoys: ['I am L', 'I’m innocent', 'I am the second L'],
     fame: 1,
-    src: 'quotesites',
+    src: 'wikiquote',
   },
 
   // ── My Hero Academia ──
@@ -739,10 +745,10 @@ export const FAMOUS_LINES = [
     show: 'Tokyo Ghoul',
     by: 'Ken Kaneki',
     aka: ['Kaneki'],
-    line: 'If you were to write a story with me in the lead role, it would certainly be... [a tragedy].',
+    line: 'If, for argument’s sake, you were to write a story with me in the lead role, it would certainly be... [a tragedy].',
     decoys: ['a comedy', 'a love story', 'a mystery'],
     fame: 1,
-    src: 'quotesites',
+    src: 'fandom',
   },
   {
     show: 'Tokyo Ghoul',
@@ -769,6 +775,8 @@ export const FAMOUS_LINES = [
     decoys: ['no lesson at all', 'soon forgotten', 'a gift'],
     fame: 1,
     src: 'quotesites',
+    // The dub's closing narration, as Wikiquote quotes the final episode.
+    other: { line: 'There’s no such thing as [a painless lesson]. They just don’t exist.', ver: 'dub', src: 'wikiquote', decoys: ['a free lunch', 'a perfect plan', 'a second chance'] },
   },
   {
     show: 'Fullmetal Alchemist: Brotherhood',
@@ -806,7 +814,7 @@ export const FAMOUS_LINES = [
     line: 'Nah, me and God... [we don’t get along too well].',
     decoys: ['we’ve never met', 'we made a deal', 'we’re even'],
     fame: 2,
-    src: 'quotesites',
+    src: 'wikiquote',
   },
   {
     show: 'Fullmetal Alchemist: Brotherhood',
@@ -1232,7 +1240,7 @@ export const FAMOUS_LINES = [
     line: 'You’re gonna [carry that weight].',
     decoys: ['pay for this', 'miss me', 'need a bigger ship'],
     fame: 2,
-    src: 'quotesites',
+    src: 'wikiquote',
   },
   {
     show: 'Cowboy Bebop',
@@ -1252,6 +1260,8 @@ export const FAMOUS_LINES = [
     decoys: ['who never gives up', 'who pierces the heavens', 'who fights beside you'],
     fame: 1,
     src: 'quotesites',
+    // The dub names himself (Wikiquote; the Gurren Lagann wiki quotes it too).
+    other: { line: 'Don’t believe in yourself! Believe in me! Believe in the Kamina [who believes in you]!', ver: 'dub', src: 'wikiquote' },
   },
   {
     show: 'Gurren Lagann',
@@ -1332,7 +1342,7 @@ export const FAMOUS_LINES = [
     line: 'I’m not fighting because I think I can win, [I’m fighting because I must win].',
     decoys: ['I’m fighting because I like it', 'I’m fighting because Rukia asked', 'I’m fighting because I’m bored'],
     fame: 2,
-    src: 'quotesites',
+    src: 'wikiquote',
   },
   {
     show: 'Bleach',
@@ -1623,7 +1633,7 @@ export const FAMOUS_LINES = [
     line: 'That’s [classified information].',
     decoys: ['a time paradox', 'a long story', 'against the rules'],
     fame: 1,
-    src: 'quotesites',
+    src: 'wikiquote',
   },
 
   // ── Bakemonogatari ──
@@ -1663,7 +1673,7 @@ export const FAMOUS_LINES = [
     line: 'I’m not afraid of anything anymore. Because... [I’m not alone anymore]!',
     decoys: ['I’m a magical girl', 'I made a contract', 'I have nothing left to lose'],
     fame: 2,
-    src: 'quotesites',
+    src: 'wikiquote',
   },
   {
     show: 'Puella Magi Madoka Magica',
@@ -1743,7 +1753,7 @@ export const FAMOUS_LINES = [
     line: 'The only one who can beat me is [me].',
     decoys: ['Kuroko', 'Akashi', 'nobody'],
     fame: 2,
-    src: 'unchecked',
+    src: 'fandom',
   },
 
   // ── Hajime no Ippo ──
@@ -1853,7 +1863,7 @@ export const FAMOUS_LINES = [
     line: 'I’m a man of God [for God’s sake]!',
     decoys: ['with a cross to bear', 'and a man of the gun', 'not a saint'],
     fame: 2,
-    src: 'quotesites',
+    src: 'wikiquote',
   },
   {
     show: 'Trigun',
@@ -1938,7 +1948,7 @@ export const FAMOUS_LINES = [
     line: 'So you say you’re under a curse? Well so what. [So’s the whole damn world].',
     decoys: ['Pay me first', 'Eat your soup', 'Curses wear off'],
     fame: 2,
-    src: 'quotesites',
+    src: 'wikiquote',
   },
   {
     show: 'Princess Mononoke',
@@ -2143,7 +2153,7 @@ export const FAMOUS_LINES = [
     line: 'Beautiful night, isn’t it, Police Girl? It’s especially beautiful, of course, [if you’re a bloodsucker].',
     decoys: ['under a full moon', 'when someone dies', 'if you work for Hellsing'],
     fame: 2,
-    src: 'quotesites',
+    src: 'wikiquote',
   },
 
   // ── Akira ──
@@ -2391,7 +2401,7 @@ export const FAMOUS_LINES = [
     line: 'And now, boys and girls, [it’s show time]!',
     decoys: ['dream on', 'wake up', 'it’s parade time'],
     fame: 2,
-    src: 'quotesites',
+    src: 'wikiquote',
   },
 
   // ── Another ──
@@ -2423,7 +2433,7 @@ export const FAMOUS_LINES = [
     line: 'Contractors are liars. [I’m no different].',
     decoys: ['They pay in blood', 'Trust no one', 'So are humans'],
     fame: 2,
-    src: 'quotesites',
+    src: 'wikiquote',
   },
 
   // ── OSHI NO KO ──
@@ -3461,7 +3471,7 @@ export const FAMOUS_LINES = [
     line: '[Zawsze] in love.',
     decoys: ['Falling', 'Fooling', 'Never'],
     fame: 1,
-    src: 'unchecked',
+    src: 'fandom',
   },
 
   // ── TONIKAWA: Over The Moon For You ──
@@ -3679,7 +3689,7 @@ export const FAMOUS_LINES = [
     line: 'Please... [kill me].',
     decoys: ['save me', 'forgive me', 'leave me'],
     fame: 1,
-    src: 'unchecked',
+    src: 'fandom',
   },
 
   // ── Toilet-bound Hanako-kun ──
@@ -4023,10 +4033,10 @@ export const FAMOUS_LINES = [
     show: 'BANANA FISH',
     by: 'Eiji Okumura',
     aka: ['Eiji'],
-    line: 'If I’m going to die anyway, [at least I’ll die trying].',
+    line: 'If I’m going to die anyways, [at least I’ll die trying]!',
     decoys: ['I want to be with Ash', 'I’ll go back to Japan', 'let it be in New York'],
     fame: 1,
-    src: 'unchecked',
+    src: 'fandom',
   },
 
   // ── Nichijou - My Ordinary Life ──
@@ -4187,10 +4197,10 @@ export const FAMOUS_LINES = [
   {
     show: 'Vivy -Fluorite Eye\'s Song-',
     by: 'Vivy',
-    line: 'My mission is to [make everyone happy by singing].',
+    line: 'My mission is to [make everyone happy with songs].',
     decoys: ['stop the war against humans', 'protect Matsumoto', 'reach the Main Stage'],
     fame: 2,
-    src: 'unchecked',
+    src: 'fandom',
   },
 
   // ── Golden Kamuy ──
@@ -4231,10 +4241,10 @@ export const FAMOUS_LINES = [
   {
     show: 'Record of Ragnarok',
     by: 'Adam',
-    line: 'Is there any man that needs a reason [to protect his own children]?',
+    line: 'Does anyone need a reason [to protect their own children]?',
     decoys: ['to fight a god', 'to defy heaven', 'to throw a punch'],
     fame: 2,
-    src: 'unchecked',
+    src: 'fandom',
   },
   {
     show: 'Record of Ragnarok',

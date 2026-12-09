@@ -12,6 +12,8 @@
 //                                               (also: decoy, similar, absent, speaker, none)
 //   node scripts/check-lines.js --write         also set `src` in famousLines.js on every
 //                                               unconfirmed line a source now confirms
+//   node scripts/check-lines.js --harvest       collect what the sources quote for each show
+//                                               with no confirmed line (see "Harvest" below)
 //
 // A reworded line is a new line to the cache (its searches are by its text),
 // so after rewording run it once online before trusting --offline.
@@ -40,8 +42,9 @@
 //              capped per day (a free account: 20 when this was written), so
 //              the stage spends at most OPENSUBS_DAILY of them a run and keeps
 //              the count in the cache; search is not counted. It only looks
-//              where OPENSUBS_TARGETS points: a guessed episode is a download
-//              spent on a file that cannot hold the line.
+//              where OPENSUBS_TARGETS (films) and OPENSUBS_LINES (one line's
+//              episode, or a film's dub) point, and downloads only a file whose
+//              show and episode numbers are the target's.
 //
 // A verdict per source per line:
 //
@@ -151,6 +154,9 @@ const decode = (s) => s
  * folding "oo" would merge real words.
  */
 const fold = (s) => decode(s)
+  // "ǃ" (U+01C3) is a LETTER that looks like "!": Wikiquote's Demon Slayer
+  // page types it, and as a letter it glued itself to the word before.
+  .replace(/ǃ/g, '!')
   .normalize('NFKD').replace(/[̀-ͯ]/g, '')
   .toLowerCase()
   .replace(/[’‘'`]/g, '')
@@ -475,6 +481,17 @@ async function wqSearch(phrase) {
   }
 }
 
+/** The show's own Wikiquote pages (at most two), by a title search. */
+async function wqShowTitles(entry) {
+  const url = `${WQ}?action=query&list=search&format=json&formatversion=2&srlimit=10&srnamespace=0&srsearch=${encodeURIComponent(entry.show)}`;
+  const text = await fetchText(url, { headers: wqHeaders });
+  try {
+    return JSON.parse(text).query.search.map((r) => r.title).filter((t) => aboutShow(entry, t)).slice(0, 2);
+  } catch {
+    return [];
+  }
+}
+
 /** A Wikiquote page is about the line's show when its title folds to it (or begins with it). */
 function aboutShow(entry, title) {
   const t = franchiseTitleKey(title.replace(/\s*\((?:anime|manga|film|TV series|\d{4} film)\)$/i, ''));
@@ -488,6 +505,11 @@ async function checkWikiquote(entry) {
     for (const t of await wqSearch(p)) if (aboutShow(entry, t)) titles.add(t);
     if (titles.size) break;
   }
+  // The show's own page too, found by its title: a phrase search misses a
+  // line its index splits differently (the harvest, 2026-12-09, found Darker
+  // than Black's "Contractors are liars. I'm no different." on the show's page
+  // word for word, which the phrase search had not).
+  for (const t of await wqShowTitles(entry)) titles.add(t);
   if (!titles.size) return { verdict: 'absent' };
   let best = null;
   for (const title of titles) {
@@ -746,9 +768,14 @@ async function checkFandom(entry) {
     } catch { /* an error page: no titles */ }
     if (titles.size) break;
   }
-  if (!titles.size) return { verdict: 'absent' };
+  // The speaker's own page and its /Quotes subpage too: a character page's
+  // quote box is where a wiki keeps the lines it thinks are famous, and the
+  // phrase search can miss it (Kuroko's Aomine, found by the harvest).
+  const speakerPages = [entry.by, ...(entry.aka ?? [])].filter((n) => n && n.includes(' ')).flatMap((n) => [n, `${n}/Quotes`]);
+  const ordered = [...new Set([...[...titles].slice(0, 6), ...speakerPages])];
+  if (!ordered.length) return { verdict: 'absent' };
   let best = null;
-  for (const title of [...titles].slice(0, 6)) {
+  for (const title of ordered) {
     const url = `${api}?action=parse&format=json&formatversion=2&prop=wikitext&redirects=1&page=${encodeURIComponent(title)}`;
     const text = await fetchText(url, { headers: fandomHeaders });
     let wikitext;
@@ -814,10 +841,36 @@ const srtCues = (srt) => srt.replace(/\r/g, '').split(/\n\n+/).map((block) => {
 
 /**
  * One subtitle file for a film or an episode, by title search. `target` is
- * `{ query, year?, season?, episode? }`; the first English result that is not
- * machine- or AI-translated is taken. The downloaded file is cached under its
- * own file id, so the daily budget is never spent on it twice.
+ * `{ query, year?, season?, episode?, ver?, title? }`. Only English results
+ * that are not machine- or AI-translated count, and for an episode only a
+ * result whose show and episode numbers are the target's: a search for
+ * "Naruto" also answers with Shippuden, and a download is too scarce to spend
+ * on the wrong file. `ver: 'dub'` prefers a file made from the English dub
+ * (a release or comment naming the dub, Funimation or closed captions, or a
+ * hearing-impaired file, which is transcribed from the audio), because a
+ * dub's line is only in a dub's captions. A dub target downloads nothing
+ * that does not look like the dub: the first run (2026-12-09) took a
+ * fan-sub file for Attack on Titan's first episode while "EN_Dubtitles" sat
+ * two places down. A release name is also read for the episode it claims,
+ * because the site's own numbers are sometimes wrong (My Hero Academia's
+ * "S1E2" was an OVA). `skip` is file ids already read and found wanting.
+ * Nothing that fits is `{ miss: [what the search did find] }`, read from the
+ * cache to fix the target.
  */
+// "Dubtitles" are subtitles made from the dub's script. A hearing-impaired
+// file is transcribed from the audio, which for an English file is mostly the
+// dub (the first run's One Piece and Levi files, "[GOLD ROGER] You want my
+// treasure?"), so it counts, below an explicit name.
+const DUB_FILE = /dub|funimation|english[ ._-]?audio|\bcc\b|closed[ ._-]?captions?|\bsdh\b/i;
+const dubScore = (a) => (DUB_FILE.test(`${a.release ?? ''} ${a.comments ?? ''}`) ? 2 : a.hearing_impaired ? 1 : 0);
+/** False when a release name names a different episode, or a special. */
+function releaseFits(release, target) {
+  if (/\b(OVA|ONA|OAD|special|movie)\b/i.test(release ?? '')) return false;
+  const m = /\bS(\d{1,2})[ ._-]?E(\d{1,3})\b|\b(\d{1,2})x(\d{2,3})\b/i.exec(release ?? '');
+  if (!m) return true;
+  const [season, episode] = (m[1] ? [m[1], m[2]] : [m[3], m[4]]).map(Number);
+  return episode === target.episode && (!target.season || season === target.season);
+}
 async function osSubtitle(target) {
   const params = new URLSearchParams({ query: target.query, languages: 'en', type: target.episode ? 'episode' : 'movie' });
   if (target.year) params.set('year', String(target.year));
@@ -827,12 +880,37 @@ async function osSubtitle(target) {
     ? null
     : await fetchText(`${OS}/subtitles?${params}`, { headers: osHeaders() });
   if (!search) return null;
-  const pick = JSON.parse(search).data?.find((d) => !d.attributes.machine_translated && !d.attributes.ai_translated);
-  const fileId = pick?.attributes.files?.[0]?.file_id;
-  if (!fileId) return null;
-  const title = pick.attributes.feature_details?.title ?? target.query;
+  const data = JSON.parse(search).data ?? [];
+  const showOf = (d) => d.attributes.feature_details?.parent_title ?? d.attributes.feature_details?.title ?? '';
+  const wantShow = fold(target.title ?? target.query);
+  const fits = data.filter((d) => {
+    const a = d.attributes;
+    if (a.machine_translated || a.ai_translated || !a.files?.[0]?.file_id) return false;
+    if (!target.episode) return true;
+    const fd = a.feature_details ?? {};
+    return fold(showOf(d)).replace(/\b(19|20)\d\d\b/g, '').trim() === wantShow
+      && fd.episode_number === target.episode
+      && (!target.season || fd.season_number === target.season)
+      && releaseFits(a.release, target);
+  }).filter((d) => !(target.skip ?? []).includes(d.attributes.files[0].file_id)
+    && (target.ver !== 'dub' || dubScore(d.attributes) > 0));
+  const dubby = (d) => dubScore(d.attributes) > 0;
+  // Stable sort: the API's own order (relevance, then downloads) breaks ties.
+  if (target.ver === 'dub') fits.sort((a, b) => dubScore(b.attributes) - dubScore(a.attributes));
+  // `file` pins one file already read and known to hold the line.
+  const pick = (target.file && data.find((d) => d.attributes.files?.[0]?.file_id === target.file)) || fits[0];
+  if (!pick) {
+    return { miss: [...new Set(data.slice(0, 8).map((d) => `${showOf(d)} S${d.attributes.feature_details?.season_number ?? '?'}E${d.attributes.feature_details?.episode_number ?? '?'}`))] };
+  }
+  const fileId = pick.attributes.files[0].file_id;
+  const title = [
+    pick.attributes.feature_details?.title ?? target.query,
+    target.episode ? `S${target.season ?? '?'}E${target.episode}` : null,
+    pick.attributes.release ? `"${pick.attributes.release}"` : null,
+    target.ver === 'dub' ? (dubby(pick) ? 'dub file' : 'no dub file found') : null,
+  ].filter(Boolean).join(' · ');
   const key = cachePath(`opensubs-file:${fileId}`);
-  if (existsSync(key)) return { srt: JSON.parse(readFileSync(key, 'utf8')).body, title };
+  if (existsSync(key)) return { srt: JSON.parse(readFileSync(key, 'utf8')).body, title, fileId };
   if (OFFLINE) return null;
   const budget = readBudget();
   if (budget.used >= OPENSUBS_DAILY) return { exhausted: true };
@@ -850,7 +928,7 @@ async function osSubtitle(target) {
   writeFileSync(budgetFile, JSON.stringify(budget));
   const srt = await (await fetch(link)).text();
   writeFileSync(key, JSON.stringify({ url: `opensubs-file:${fileId}`, body: srt }));
-  return { srt, title };
+  return { srt, title, fileId };
 }
 
 // Where stage c looks, keyed by the line's text folded (or, for a film, the
@@ -874,14 +952,171 @@ const OPENSUBS_TARGETS = {
   'perfect blue': { query: 'Perfect Blue', year: 1997 },
 };
 
+// Lines pinned to one episode, or to a film's dub, by a folded stretch of the
+// line. The episode is where the line is first said, as best a person knows
+// it; the file decides: a wrong guess comes back "absent" and costs one
+// download, and a search that finds no file for that episode costs nothing
+// (verdict "search-miss", with what it did find). Added 2026-12-09 for the
+// best-known lines no free source confirmed, most of them the dub's wording.
+// A file that does not hold its line is remembered (opensubs-tried.json) and
+// the next run takes the next file that fits, up to OPENSUBS_TRIES a line: a
+// fan-sub filed under the dub, or a file of the wrong season, is common.
+// An `other` wording is pinned too, or its check would find no file.
+const OPENSUBS_TRIES = 3;
+const OPENSUBS_LINES = [
+  ['gonna be hokage someday believe it', { query: 'Naruto', season: 1, episode: 1, ver: 'dub' }],
+  ['you want my treasure you can have it', { query: 'One Piece', season: 1, episode: 1, ver: 'dub', file: 9565620 }],
+  ['give up on your dream and charge', { query: 'Attack on Titan', season: 3, episode: 16, ver: 'dub', file: 13066498 }],
+  ['im the armored titan hes the colossal', { query: 'Attack on Titan', season: 2, episode: 6, ver: 'dub', file: 8832979 }],
+  ['grim reminder', { query: 'Attack on Titan', season: 1, episode: 1, ver: 'dub' }],
+  ['young man you can become a hero', { query: 'My Hero Academia', season: 1, episode: 2, ver: 'dub' }],
+  ['it was a logical ruse', { query: 'My Hero Academia', season: 1, episode: 5, ver: 'dub' }],
+  ['one hell of a butler', { query: 'Black Butler', season: 1, episode: 1, ver: 'dub' }],
+  ['el psy kongroo', { query: 'Steins;Gate', season: 1, episode: 1, ver: 'dub' }],
+  ['prepare for trouble', { query: 'Pokémon', season: 1, episode: 2, ver: 'dub' }],
+  ['pikachu i choose you', { query: 'Pokémon', season: 1, episode: 1, ver: 'dub' }],
+  ['make a contract with me', { query: 'Puella Magi Madoka Magica', season: 1, episode: 1, ver: 'dub' }],
+  ['your first wasnt jojo', { query: "JoJo's Bizarre Adventure", season: 1, episode: 1, ver: 'dub' }],
+  ['whats 1000 minus 7', { query: 'Tokyo Ghoul', season: 1, episode: 12, ver: 'dub' }],
+  ['100 push ups 100 sit ups', { query: 'One Punch Man', season: 1, episode: 2, ver: 'dub' }],
+  ['once youve met someone you never really forget', { query: 'Spirited Away', year: 2001, ver: 'dub' }],
+  ['so you say youre under a curse', { query: 'Princess Mononoke', year: 1997, ver: 'dub' }],
+];
+
+const triedFile = path.join(CACHE_DIR, 'opensubs-tried.json');
+const tried = existsSync(triedFile) ? JSON.parse(readFileSync(triedFile, 'utf8')) : {};
+
 async function checkOpensubs(entry) {
-  const target = OPENSUBS_TARGETS[fold(parts(entry).plain)] ?? OPENSUBS_TARGETS[franchiseTitleKey(entry.show)];
+  const plain = fold(parts(entry).plain);
+  const pinned = OPENSUBS_LINES.find(([bit]) => plain.includes(bit));
+  const target = pinned?.[1] ?? OPENSUBS_TARGETS[plain] ?? OPENSUBS_TARGETS[franchiseTitleKey(entry.show)];
   if (!target) return null;
-  const got = await osSubtitle(target);
+  const skip = pinned ? (tried[pinned[0]] ?? []) : [];
+  if (skip.length >= OPENSUBS_TRIES) return { verdict: 'absent', note: `${skip.length} files tried` };
+  const got = await osSubtitle({ ...target, skip });
   if (!got) return { verdict: 'absent' };
+  if (got.miss) return { verdict: 'search-miss', found: got.miss.join('; ') };
   if (got.exhausted) return { verdict: 'budget' };
   const m = matchLine(entry, corpus(srtCues(got.srt)));
-  return m ? { ...m, url: `opensubtitles: ${got.title}` } : { verdict: 'absent' };
+  if (m) return { ...m, url: `opensubtitles: ${got.title}` };
+  if (pinned && !OFFLINE) {
+    tried[pinned[0]] = [...skip, got.fileId];
+    writeFileSync(triedFile, JSON.stringify(tried, null, 2));
+  }
+  return { verdict: 'absent', url: `opensubtitles: ${got.title}` };
+}
+
+// ── Harvest: lines taken FROM the sources ───────────────────────────────────
+//
+// The other direction. Checking a line Claude remembered fails whenever the
+// memory is a paraphrase, so for a show with no confirmed line at all this
+// collects what the sources themselves quote, word for word, for a person to
+// pick the iconic ones from. Nothing here judges fame; what it can say is how
+// many independent sources quote the same words, which is the best sign of a
+// line people remember, so that ranks first. A candidate the show's subtitles
+// also hold word for word is marked S, and goes in as `src: 'subs'`.
+//
+//   node scripts/check-lines.js --harvest            every show with no confirmed line
+//   node scripts/check-lines.js --harvest --show X   one show (any show, confirmed or not)
+//
+// Writes .lines-cache/harvest.md.
+
+async function wqPagesFor(entry) {
+  const out = [];
+  for (const title of await wqShowTitles(entry)) {
+    const page = await fetchText(`${WQ}?action=parse&format=json&formatversion=2&prop=wikitext&page=${encodeURIComponent(title)}`, { headers: wqHeaders });
+    try {
+      out.push({ cues: wqCues(JSON.parse(page).parse.wikitext), url: `https://en.wikiquote.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}` });
+    } catch { /* a missing page */ }
+  }
+  return out;
+}
+
+async function fandomPagesFor(entry, names) {
+  const wiki = fandomWiki(entry);
+  if (!wiki) return [];
+  const api = `https://${wiki}.fandom.com/api.php`;
+  const out = [];
+  for (const name of names) {
+    for (const title of [name, `${name}/Quotes`]) {
+      const page = await fetchText(`${api}?action=parse&format=json&formatversion=2&prop=wikitext&redirects=1&page=${encodeURIComponent(title)}`, { headers: fandomHeaders });
+      let wikitext;
+      try {
+        wikitext = JSON.parse(page).parse.wikitext;
+      } catch {
+        continue;
+      }
+      if (NOT_ANIME_PAGE.test(title) || NOT_ANIME_CATEGORY.test(wikitext)) continue;
+      out.push({ cues: fandomCues(wikitext), url: `https://${wiki}.fandom.com/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}` });
+    }
+  }
+  return out;
+}
+
+async function harvest() {
+  const { CONFIRMED_SOURCES } = await import('../src/games/aniquiz/famousLines.js');
+  const confirmed = (e) => CONFIRMED_SOURCES.includes(e.src) || CONFIRMED_SOURCES.includes(e.other?.src);
+  const byShow = new Map();
+  for (const e of FAMOUS_LINES) byShow.set(e.show, [...(byShow.get(e.show) ?? []), e]);
+  const shows = [...byShow].filter(([show, es]) => (ONLY_SHOW
+    ? franchiseTitleKey(show) === franchiseTitleKey(ONLY_SHOW)
+    : !es.some(confirmed)));
+  const books = await saBooks();
+  const md = [];
+  let n = 0;
+  for (const [show, es] of shows) {
+    n += 1;
+    console.error(`${n}/${shows.length} ${show}`);
+    const entry = { show, also: [...new Set(es.flatMap((e) => e.also ?? []))] };
+    const names = [...new Set(es.flatMap((e) => [e.by, ...(e.aka ?? [])]).filter((x) => x && x.includes(' ')))];
+    const sources = [
+      ...(await wqPagesFor(entry)).map((p) => ({ ...p, tag: 'W' })),
+      ...(await fandomPagesFor(entry, names)).map((p) => ({ ...p, tag: 'F' })),
+    ];
+    const subs = [];
+    for (const slug of booksFor(entry, books)) {
+      const c = await bookCorpus(slug);
+      if (c) subs.push(c);
+    }
+    const cands = new Map();
+    for (const { cues, url, tag } of sources) {
+      for (const cue of cues) {
+        const text = cue.text.replace(/\s+/g, ' ').trim();
+        const words = wordsOf(text).length;
+        // A wiki's prose quotes terms and titles as often as dialogue ("Kotenbu
+        // no Kuttaku"), so an unattributed stretch needs to be a sentence.
+        if (words < (cue.speaker ? 3 : 5) || words > 30) continue;
+        const key = fold(text);
+        const c = cands.get(key) ?? { text, speaker: cue.speaker, tags: new Set(), url };
+        c.tags.add(tag);
+        c.speaker ??= cue.speaker;
+        cands.set(key, c);
+      }
+    }
+    for (const [key, c] of cands) {
+      const hit = subs.find((s) => s.joined.includes(` ${key} `));
+      if (hit) {
+        c.tags.add('S');
+        c.where = hitAt(hit, hit.joined.indexOf(` ${key} `) + 1, hit.joined.indexOf(` ${key} `) + key.length).where;
+      }
+    }
+    const ours = names.flatMap(wordsOf);
+    const score = (c) => c.tags.size * 10 + (c.speaker ? 4 : 0)
+      + (c.speaker && wordsOf(c.speaker).some((w) => ours.includes(w)) ? 3 : 0) - wordsOf(c.text).length / 10;
+    const top = [...cands.values()].sort((a, b) => score(b) - score(a)).slice(0, 12);
+    md.push(`## ${show}  (${sources.length} pages, ${subs.length ? 'subtitles' : 'no subtitles'})`);
+    md.push(`now: ${es.map((e) => `${e.src}: ${e.line}`).join(' | ')}`);
+    for (const c of top) md.push(`- [${[...c.tags].sort().join('')}] ${c.speaker ? `${c.speaker}: ` : ''}${c.text}${c.where ? ` · ${c.where}` : ''}  <${c.url}>`);
+    if (!top.length) md.push('- (nothing quoted)');
+    md.push('');
+  }
+  writeFileSync(path.join(CACHE_DIR, 'harvest.md'), md.join('\n'));
+  console.log(`harvest: ${shows.length} shows → ${path.join(CACHE_DIR, 'harvest.md')}`);
+}
+
+if (args.includes('--harvest')) {
+  await harvest();
+  process.exit(0);
 }
 
 // ── Run ─────────────────────────────────────────────────────────────────────
@@ -931,7 +1166,9 @@ for (const { entry, other } of checks) {
     delete row.fandom;
     if (!settled()) row.fandom = await checkFandom(entry);
   }
-  if (useOpensubs && (STAGE === 'opensubs' || !settled())) {
+  // A line another source settled spends no download; one this stage already
+  // confirmed is re-read from its cached file, so its verdict stays.
+  if (useOpensubs && (!settled() || row.opensubs?.verdict === 'exact')) {
     const os = await checkOpensubs(entry);
     if (os) row.opensubs = os;
     else delete row.opensubs;
