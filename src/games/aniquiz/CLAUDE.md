@@ -253,7 +253,12 @@ shows with the setting off.
   anyways", Vivy's "with songs", Adam's "Does anyone need a reason…").
 
 After it: 272 lines confirmed in their own wording, 283 lines over 140 shows with the setting
-off.
+off. The next day's run (2026-12-10, 6 downloads) confirmed Spirited Away's "Once you've met
+someone…" from its dub and found no file it trusted for the TV episodes: no file of those
+episodes reads as the dub, and the ones that did were mislabelled (a later season's CC filed as
+MHA 1x05, Steel Ball Run as JoJo 1x01). Those pins now name one plain file each (a Netflix or
+Amazon retail rip; for "grim reminder", the 2013 HorribleSubs rip of Crunchyroll's first
+simulcast). 273 confirmed, 284 lines over 140 shows with the setting off.
 
 **Close wordings get leeway, never a slash** (2026-11-09, at the user's request: they know it
 as "Infinite Void", officially "Unlimited Void"). A line's `alt` lists the other sourced

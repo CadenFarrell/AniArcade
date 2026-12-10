@@ -962,23 +962,31 @@ const OPENSUBS_TARGETS = {
 // the next run takes the next file that fits, up to OPENSUBS_TRIES a line: a
 // fan-sub filed under the dub, or a file of the wrong season, is common.
 // An `other` wording is pinned too, or its check would find no file.
+// Most TV pins name a file (2026-12-10): no file of those episodes reads as the
+// dub, and the ones that did were mislabelled (a later season's CC filed as
+// MHA 1x05, Steel Ball Run as JoJo 1x01, Master Journeys as Pokémon 1x02), so
+// each pin is the plainest-labelled file of the right episode: a Netflix or
+// Amazon retail file (Pokémon's English is the dub, having no other), or for
+// "grim reminder" the 2013 HorribleSubs rip, which carries Crunchyroll's
+// first simulcast wording: today's Crunchyroll and the dub both say it
+// otherwise.
 const OPENSUBS_TRIES = 3;
 const OPENSUBS_LINES = [
-  ['gonna be hokage someday believe it', { query: 'Naruto', season: 1, episode: 1, ver: 'dub' }],
+  ['gonna be hokage someday believe it', { query: 'Naruto', season: 1, episode: 1, file: 8498073 }],
   ['you want my treasure you can have it', { query: 'One Piece', season: 1, episode: 1, ver: 'dub', file: 9565620 }],
   ['give up on your dream and charge', { query: 'Attack on Titan', season: 3, episode: 16, ver: 'dub', file: 13066498 }],
   ['im the armored titan hes the colossal', { query: 'Attack on Titan', season: 2, episode: 6, ver: 'dub', file: 8832979 }],
-  ['grim reminder', { query: 'Attack on Titan', season: 1, episode: 1, ver: 'dub' }],
-  ['young man you can become a hero', { query: 'My Hero Academia', season: 1, episode: 2, ver: 'dub' }],
+  ['grim reminder', { query: 'Attack on Titan', season: 1, episode: 1, file: 5082679 }],
+  ['young man you can become a hero', { query: 'My Hero Academia', season: 1, episode: 2, file: 9416025 }],
   ['it was a logical ruse', { query: 'My Hero Academia', season: 1, episode: 5, ver: 'dub' }],
-  ['one hell of a butler', { query: 'Black Butler', season: 1, episode: 1, ver: 'dub' }],
-  ['el psy kongroo', { query: 'Steins;Gate', season: 1, episode: 1, ver: 'dub' }],
-  ['prepare for trouble', { query: 'Pokémon', season: 1, episode: 2, ver: 'dub' }],
-  ['pikachu i choose you', { query: 'Pokémon', season: 1, episode: 1, ver: 'dub' }],
-  ['make a contract with me', { query: 'Puella Magi Madoka Magica', season: 1, episode: 1, ver: 'dub' }],
-  ['your first wasnt jojo', { query: "JoJo's Bizarre Adventure", season: 1, episode: 1, ver: 'dub' }],
-  ['whats 1000 minus 7', { query: 'Tokyo Ghoul', season: 1, episode: 12, ver: 'dub' }],
-  ['100 push ups 100 sit ups', { query: 'One Punch Man', season: 1, episode: 2, ver: 'dub' }],
+  ['one hell of a butler', { query: 'Black Butler', season: 1, episode: 1, file: 11504317 }],
+  ['el psy kongroo', { query: 'Steins;Gate', season: 1, episode: 1, file: 7247577 }],
+  ['prepare for trouble', { query: 'Pokémon', season: 1, episode: 2, file: 7511002 }],
+  ['pikachu i choose you', { query: 'Pokémon', season: 1, episode: 1, file: 5250122 }],
+  ['make a contract with me', { query: 'Puella Magi Madoka Magica', season: 1, episode: 1, file: 9240358 }],
+  ['your first wasnt jojo', { query: "JoJo's Bizarre Adventure", season: 1, episode: 1, file: 9342224 }],
+  ['whats 1000 minus 7', { query: 'Tokyo Ghoul', season: 1, episode: 12, file: 6913667 }],
+  ['100 push ups 100 sit ups', { query: 'One Punch Man', season: 1, episode: 2, file: 9444099 }],
   ['once youve met someone you never really forget', { query: 'Spirited Away', year: 2001, ver: 'dub' }],
   ['so you say youre under a curse', { query: 'Princess Mononoke', year: 1997, ver: 'dub' }],
 ];

@@ -1923,7 +1923,7 @@ export const FAMOUS_LINES = [
     line: 'Once you’ve met someone, you never really forget them. It just takes a while for [your memories to return].',
     decoys: ['you to remember their name', 'the feeling to fade', 'them to find you again'],
     fame: 2,
-    src: 'quotesites',
+    src: 'opensubs',
   },
   {
     show: 'Spirited Away',
