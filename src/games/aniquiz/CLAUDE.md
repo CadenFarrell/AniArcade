@@ -144,7 +144,7 @@ Wikiquote's anime pages (episode-cited; `Category:Anime` lists which exist — m
 have none), then two independent quote sites agreeing. Fandom's web pages refuse automated reads
 (402), but every Fandom wiki's MediaWiki API (`<wiki>.fandom.com/api.php`) answers a script with
 its own User-Agent (found 2026-12-09; `scripts/check-lines.js` uses it). So `famousLines.js` is a
-hand-curated list (398 lines, 192 shows),
+hand-curated list (406 lines, 194 shows),
 bundled in AniQuiz's lazy chunk rather than shipped beside the pack: it is small, only this game
 parses it, and a correction is an ordinary deploy. The file header holds its rules — spoilers
 allowed (since 2026-11-10: the user's call, a table is assumed to have finished the anime; it was
@@ -302,8 +302,14 @@ New lines from the transcripts (`--mine`, `.lines-cache/mine.md`): the catchphra
 sentence said alone in 3+ episodes) and the title signal (an episode named after a spoken line)
 turned up only songs, title cards and then ordinary dialogue, and 40 of the 58 target shows have
 no transcript, so nothing went in from them. `--mine wiki` runs the one signal that carries fame,
-a Wikiquote quote the transcript holds word for word, over every pack show; its first run was
-stopped by low memory at show 185 of 680 (its downloads are cached), so it is the next step.
+a Wikiquote quote the transcript holds word for word, over every pack show (316 of 680 have a
+transcript; a rerun is quick from the cache). Most of its hits are generic ("What do you
+mean?"), so it ranks rather than picks: 8 went in by hand (Death Note's rule, Utena's dueling
+chant, Maxwell's "dead Protestant", Crona's "I don't know how to deal with that", Conan on the
+detective who lets a culprit die, Urahara, Black☆Star, Lain's mother), each speaker from its
+Wikiquote section (the subtitles there carry no labels), all confirmed `exact`. Wikiquote
+quotes from scenes the list already holds (Clannad's opening) were skipped. 406 lines over 194
+shows.
 
 **Close wordings get leeway, never a slash** (2026-11-09, at the user's request: they know it
 as "Infinite Void", officially "Unlimited Void"). A line's `alt` lists the other sourced

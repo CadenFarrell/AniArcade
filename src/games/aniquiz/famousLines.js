@@ -578,6 +578,14 @@ export const FAMOUS_LINES = [
 
   // ── Death Note ──
   {
+    // Mined 2026-12-10: Wikiquote's quote, held word for word by the transcript (script, episode 1).
+    show: 'Death Note',
+    line: 'The human whose name is written in this note shall [die].',
+    decoys: ['be forgotten', 'lose their memories', 'belong to a Shinigami'],
+    fame: 1,
+    src: 'wikiquote',
+  },
+  {
     show: 'Death Note',
     by: 'Light Yagami',
     aka: ['Light'],
@@ -1334,6 +1342,16 @@ export const FAMOUS_LINES = [
 
   // ── Bleach ──
   {
+    // Mined 2026-12-10: Wikiquote's quote, held word for word by the transcript (script, episode 17).
+    show: 'Bleach',
+    by: 'Kisuke Urahara',
+    aka: ['Urahara'],
+    line: 'Don’t use others as a reason for [walking straight into death’s arms].',
+    decoys: ['giving up on your own strength', 'abandoning your own path', 'throwing your soul away'],
+    fame: 2,
+    src: 'wikiquote',
+  },
+  {
     show: 'Bleach',
     by: 'Ichigo Kurosaki',
     aka: ['Ichigo'],
@@ -1818,6 +1836,17 @@ export const FAMOUS_LINES = [
 
   // ── Detective Conan ──
   {
+    // Mined 2026-12-10: Wikiquote's quote, held word for word by the transcript (subtitles, episode 78).
+    show: 'Detective Conan',
+    by: 'Conan Edogawa',
+    aka: ['Conan'],
+    line: 'A detective who corners someone with logic, but lets them commit suicide... [is no different from a murderer].',
+    decoys: ['has failed at his job', 'is no detective at all', 'is nothing but a coward'],
+    fame: 2,
+    src: 'subs',
+    ver: 'sub',
+  },
+  {
     show: 'Detective Conan',
     by: 'Conan Edogawa',
     aka: ['Conan'],
@@ -1899,6 +1928,15 @@ export const FAMOUS_LINES = [
   },
 
   // ── Serial Experiments Lain ──
+  {
+    // Mined 2026-12-10: Wikiquote's quote, held word for word by the transcript (script, episode 5).
+    show: 'Serial Experiments Lain',
+    by: 'Miho Iwakura',
+    line: 'The body exists only to [verify one’s own existence].',
+    decoys: ['carry the soul into the Wired', 'keep the mind from drifting', 'give the Wired something to hold'],
+    fame: 2,
+    src: 'wikiquote',
+  },
   {
     show: 'Serial Experiments Lain',
     by: 'Lain Iwakura',
@@ -2133,6 +2171,25 @@ export const FAMOUS_LINES = [
 
   // ── Soul Eater ──
   {
+    // Mined 2026-12-10: Wikiquote's quote, held word for word by the transcript (script, episode 47).
+    show: 'Soul Eater',
+    by: 'Black☆Star',
+    aka: ['Black Star', 'BlackStar'],
+    line: 'As long as I don’t admit defeat, then [it’ll never be a loss]!',
+    decoys: ['no god can stop me', 'the stars will follow me', 'I’ll keep surpassing God'],
+    fame: 2,
+    src: 'wikiquote',
+  },
+  {
+    // Mined 2026-12-10: Wikiquote's quote, held word for word by the transcript (script, episode 20).
+    show: 'Soul Eater',
+    by: 'Crona',
+    line: 'I don’t know how to [deal with] that.',
+    decoys: ['talk to', 'get away from', 'live with'],
+    fame: 1,
+    src: 'wikiquote',
+  },
+  {
     show: 'Soul Eater',
     by: 'Death the Kid',
     aka: ['Kid'],
@@ -2159,6 +2216,32 @@ export const FAMOUS_LINES = [
     decoys: ['under a full moon', 'when someone dies', 'if you work for Hellsing'],
     fame: 2,
     src: 'wikiquote',
+  },
+
+  // ── Hellsing Ultimate ──
+  {
+    // Mined 2026-12-10: Wikiquote's quote, held word for word by the transcript (subtitles, episode 8).
+    show: 'Hellsing Ultimate',
+    by: 'Enrico Maxwell',
+    aka: ['Maxwell'],
+    line: 'The only good Protestant is [a dead Protestant]!',
+    decoys: ['a converted Protestant', 'a silent Protestant', 'one on its knees'],
+    fame: 2,
+    src: 'subs',
+    ver: 'sub',
+  },
+
+  // ── Revolutionary Girl Utena ──
+  {
+    // Mined 2026-12-10: Wikiquote's quote, held word for word by the transcript (subtitles, episode 2).
+    show: 'Revolutionary Girl Utena',
+    by: 'Anthy Himemiya',
+    aka: ['Anthy'],
+    line: 'Rose of the noble castle. Power of [Dios] that sleeps within me. Heed your master and come forth!',
+    decoys: ['the Prince', 'the Rose Bride', 'the End of the World'],
+    fame: 1,
+    src: 'subs',
+    ver: 'sub',
   },
 
   // ── Akira ──
