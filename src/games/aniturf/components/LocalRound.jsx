@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Handoff from '../../../shared/components/Handoff';
+import { StartBar } from '../../../shared/components/SetupLayout';
 import ResultImpact from '../../../shared/components/ResultImpact';
 import RoundHeader from '../../../shared/components/RoundHeader';
 import { Backdrop, Button, Screen } from '../../../shared/ui';
@@ -90,7 +91,9 @@ export default function LocalRound({ setup, players, onFinish }) {
     if (game.phase === 'over') {
       const s = TEAM_STYLE[game.winner];
       return (
-        <Screen width="md">
+        // "See results" is pinned: under the board it started at 852px of an
+        // 800px laptop window (playtest 2026-12-10), the guessing screen's story.
+        <Screen width="md" className="pb-36!">
           <RoundHeader
             title={`${s.name} wins`}
             tag="Game over"
@@ -101,20 +104,21 @@ export default function LocalRound({ setup, players, onFinish }) {
           <TurfBoard board={game.board} marks={game.marks} />
           {/* Both keys go to the results with the game — they are secrets
               no more, and where the routes really ran is the recap. */}
-          <Button
-            variant="primary"
-            size="lg"
-            fullWidth
-            onClick={() => onFinish({
-              ...game,
-              reveal: {
-                red: { footing: keys.red, traps: planted.red },
-                blue: { footing: keys.blue, traps: planted.blue },
-              },
-            })}
-          >
-            See results
-          </Button>
+          <StartBar width="md" ready status="Both keys are on the next screen.">
+            <Button
+              variant="primary"
+              size="lg"
+              onClick={() => onFinish({
+                ...game,
+                reveal: {
+                  red: { footing: keys.red, traps: planted.red },
+                  blue: { footing: keys.blue, traps: planted.blue },
+                },
+              })}
+            >
+              See results
+            </Button>
+          </StartBar>
         </Screen>
       );
     }

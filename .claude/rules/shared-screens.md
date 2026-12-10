@@ -107,7 +107,7 @@ and `usePlayerPortrait(player)` looks one up by id, so a player wears one charac
 
 | piece | is |
 | --- | --- |
-| `Handoff` | pass the device: the next player's portrait panel, name slab, the game's own button words |
+| `Handoff` | pass the device: the next player's portrait panel, name slab, the game's own button words; `compact` (face square beside the slab) where it sits inside a round screen (AniName, AniOut), or its button falls under the fold |
 | `PlayerRow` | the table as a row of faces, NOW (purple, whose-turn) on the active one, score and a status mark under each |
 | `RoundHeader` | the round's heading in display caps, an ink tab ("Turn 3", "Song 2/10"), a hint, the clock inside it |
 | `ResultImpact` | a right/wrong landing: speed lines and a ✓/✗ block for 750ms, plus its sound |

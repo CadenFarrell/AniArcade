@@ -86,6 +86,12 @@ gone. After a tile is open it is refused: the table has seen part of THIS pictur
 spare left, the round is void. jsdom never fires `load` or `error`, so nothing gates on the
 image loading; the tiles are live as soon as the round is.
 
+**The board gives way to the button where one sits under it** (`PeekBoard`'s `fit`, 2026-12-10):
+while bidding and naming, its width is capped by `100dvh - --peek-chrome`, AniFrame's
+`FrameView` pattern, because on a Pixel 7 "Bid N" started at 891px and "Lock in" at 828px of
+839. Peeking and the reveal pin their button in a `StartBar` and keep the full board. Retune
+`FIT_CHROME` if what sits around the board changes.
+
 A tile that comes off while the board is on screen leaves a GHOST that lifts away (`tile-lift`,
 aria-hidden, never a button), and at the reveal every tile still covered lifts off in a cascade
 over the picture, which is already there with its name. Both are decoration over a board that is

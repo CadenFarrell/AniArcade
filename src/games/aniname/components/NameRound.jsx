@@ -76,6 +76,7 @@ export default function NameRound({
     panel = (
       <Handoff
         className="mb-4"
+        compact
         player={players.find((p) => p.id === bidder)}
         note={`${bid.n} to name. The clock starts when you press it.`}
         cta="Start my clock"

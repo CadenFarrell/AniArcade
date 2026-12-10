@@ -38,6 +38,9 @@ export default function LocalRound({ players, deal, onPlayAgain, onBack }) {
       pickerId={needsHandoff ? null : current}
       handoff={needsHandoff ? (
         <Handoff
+          // Compact: drawn under the round's scores and heading, the full
+          // panel put "I'm <name> — ready" at 805px of an 800px laptop window.
+          compact
           player={player}
           note={deal.mode === 'groups' ? 'Sorts stay hidden until everyone is in.' : 'Picks stay hidden until everyone is in.'}
           cta={`I'm ${player?.name ?? 'next'} — ready`}

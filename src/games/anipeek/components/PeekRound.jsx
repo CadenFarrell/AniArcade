@@ -141,6 +141,12 @@ export default function PeekRound({
   const canPick = phase === 'peeking' && canActAs(bidder) && left >= 1;
   const canSkip = ['bidding', 'peeking'].includes(phase) && game.uncovered.length === 0;
   const pinned = phase === 'revealed' || (phase === 'peeking' && canActAs(bidder));
+  // Where the phase's button sits under the board rather than in a StartBar,
+  // the board gives way to it (PeekBoard's FIT_CHROME). Only on the screen
+  // that holds the button: a watcher's "Waiting for…" card is short.
+  let fit = null;
+  if (phase === 'bidding' && canActAs(game.turnId)) fit = 'bidding';
+  else if (phase === 'answering' && canActAs(bidder)) fit = deal?.hintsOn ? 'answeringHints' : 'answering';
 
   return (
     <>
@@ -169,6 +175,7 @@ export default function PeekRound({
           revealAll={phase === 'revealed'}
           onPick={canPick ? (tile) => onUncover(bidder, tile) : null}
           onSkip={canSkip ? onSkip : null}
+          fit={fit}
         />
         {panel}
       </Screen>

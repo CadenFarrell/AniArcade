@@ -5,6 +5,7 @@ import descriptor from './index';
 import RoomShell from '../../shared/components/RoomShell';
 import ResultImpact from '../../shared/components/ResultImpact';
 import RoundHeader from '../../shared/components/RoundHeader';
+import { StartBar } from '../../shared/components/SetupLayout';
 import WaitingScreen from '../../shared/components/WaitingScreen';
 import { countCharacters } from '../../shared/utils/profileStats';
 import { useSoundCue } from '../../shared/hooks/useSoundCue';
@@ -134,7 +135,7 @@ export default function OnlineGame({ onBack, onExit }) {
     return shell(
       <>
         <Backdrop />
-        <Screen width="md">
+        <Screen width="md" className="pb-36!">
           {impact}
           <RoundHeader
             title={`${s.name} wins`}
@@ -144,7 +145,10 @@ export default function OnlineGame({ onBack, onExit }) {
                 : `${s.name} crossed the board ${s.goal}.`}
           />
           <TurfBoard board={game.board} marks={game.marks} keyView={keyView} />
-          <Button variant="primary" size="lg" fullWidth onClick={room.finishGame}>See results</Button>
+          {/* Pinned, as on one device: under the board it sat below a laptop's fold. */}
+          <StartBar width="md" ready status="Both keys are on the next screen.">
+            <Button variant="primary" size="lg" onClick={room.finishGame}>See results</Button>
+          </StartBar>
         </Screen>
       </>,
     );

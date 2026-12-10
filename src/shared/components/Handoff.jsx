@@ -18,8 +18,14 @@ import Portrait from './Portrait';
 // `kicker` is the line above the panel ("Pass the device", or AniGuess's "Look
 // away" when the device stays put and one person turns round instead). The
 // button keeps each game's own words — the playtest bots press it by them.
+//
+// `compact` sets the face as a square beside the name slab instead of a 4:3
+// panel over it, for a handoff drawn INSIDE a round screen, under its scores,
+// heading and prompt: AniName's "Start my clock" started at 930px of a Pixel
+// 7's 839 with the full panel (playtest 2026-12-10). The face and the slab still
+// say whose go it is; a handoff that is the whole screen keeps the full panel.
 export default function Handoff({
-  player, kicker = 'Pass the device', note = 'Everyone else, look away.', cta, onReady, className = '',
+  player, kicker = 'Pass the device', note = 'Everyone else, look away.', cta, onReady, className = '', compact = false,
 }) {
   const portrait = usePlayerPortrait(player);
   const name = player?.name ?? 'the next player';
@@ -31,16 +37,20 @@ export default function Handoff({
         {kicker}
         <Kana className="text-[11px] tracking-[0.12em] text-fg-subtle">{KANA.pass}</Kana>
       </h2>
-      <div className="relative mb-5 border-[3px] border-ink bg-surface shadow-pop">
-        <div aria-hidden="true" className="relative isolate aspect-[4/3] overflow-hidden bg-surface-2">
-          <Portrait portrait={portrait} name={name} initialClass="text-8xl" />
+      <div className={`relative mb-5 border-[3px] border-ink bg-surface shadow-pop ${compact ? 'flex' : ''}`}>
+        <div
+          aria-hidden="true"
+          className={`relative isolate overflow-hidden bg-surface-2 ${compact ? 'aspect-square w-28 shrink-0 border-r-[3px] border-ink' : 'aspect-[4/3]'}`}
+        >
+          <Portrait portrait={portrait} name={name} initialClass={compact ? 'text-5xl' : 'text-8xl'} />
           <span className="halftone pointer-events-none absolute inset-y-0 right-0 w-1/3 opacity-25" />
         </div>
         {/* The name slab: ink across the panel's foot, the way a manga sets a
             character's name card over their first panel. */}
         <p
-          className="border-t-[3px] border-ink bg-ink px-4 py-2.5 font-display text-4xl font-bold uppercase
-            leading-none tracking-wide text-paper [overflow-wrap:anywhere] sm:text-5xl"
+          className={`bg-ink px-4 py-2.5 font-display text-4xl font-bold uppercase leading-none tracking-wide
+            text-paper [overflow-wrap:anywhere] sm:text-5xl
+            ${compact ? 'flex min-w-0 flex-1 items-center' : 'border-t-[3px] border-ink'}`}
         >
           {name}
         </p>

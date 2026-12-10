@@ -85,7 +85,9 @@ export default function MusicButton() {
               value={Math.round(prefs.volume * 100)}
               disabled={!prefs.on}
               onChange={(e) => setMusicPrefs({ volume: Number(e.target.value) / 100 })}
-              className="focus-pop w-full accent-ink disabled:opacity-40"
+              // h-6: Chrome's default range box is 16px tall, under WCAG 2.5.8's
+              // 24px target (the playtest's target-size finding on every game).
+              className="focus-pop h-6 w-full accent-ink disabled:opacity-40"
             />
           </label>
           <p className="mt-3 text-xs text-fg-subtle">

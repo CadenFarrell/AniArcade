@@ -1,6 +1,7 @@
 import { Badge, Banner, Button, Card, CardRow, GhostButton, Screen } from '../../../shared/ui';
 import { useSoundCue } from '../../../shared/hooks/useSoundCue';
 import { useCountUp } from '../../../shared/hooks/useCountUp';
+import { StartBar } from '../../../shared/components/SetupLayout';
 import ClueCard from './ClueCard';
 import Dial from './Dial';
 import PlayerFace from '../../../shared/components/PlayerFace';
@@ -72,8 +73,13 @@ export default function RevealScreen({
     short: shorts[i],
   }));
 
+  // The advance is pinned to the bottom in a StartBar, PsychicView's way: under
+  // the dial and the round's rows it started at 1120px on a Pixel 7's 839
+  // with six at the table (playtest 2026-12-10), so the table scrolled to move on.
+  const advancing = !waitingFor;
+
   return (
-    <Screen>
+    <Screen className={advancing ? 'pb-36!' : ''}>
       <h2 className="mb-6 font-display text-2xl font-extrabold text-fg-strong">
         {abandoned ? 'Round abandoned' : 'Reveal'}
       </h2>
@@ -166,15 +172,19 @@ export default function RevealScreen({
         <p className="text-center text-base text-fg-helper">{waitingFor}</p>
       )}
 
-      {!waitingFor && (isFinalRound ? (
-        <Button variant="success" size="xl" fullWidth onClick={onResults}>
-          Final scores
-        </Button>
-      ) : (
-        <Button variant="primary" size="xl" fullWidth onClick={onNext}>
-          Next round
-        </Button>
-      ))}
+      {advancing && (
+        <StartBar width="md" ready status={isFinalRound ? 'That was the last round.' : 'Next: a new psychic.'}>
+          {isFinalRound ? (
+            <Button variant="success" size="lg" onClick={onResults}>
+              Final scores
+            </Button>
+          ) : (
+            <Button variant="primary" size="lg" onClick={onNext}>
+              Next round
+            </Button>
+          )}
+        </StartBar>
+      )}
 
       {onQuit && (
         <div className="mt-6 text-center">

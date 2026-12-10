@@ -9,6 +9,28 @@ import { useSoundCue } from '../../../shared/hooks/useSoundCue';
 // on the 16-tile board at 45ms a tile (~0.7s), however fine the board gets.
 const CASCADE_MS = Math.round((45 * 16) / TILES);
 
+// The board's width, capped by the viewport's height less --peek-chrome (what
+// sits above and below it in that phase), so the phase's own button stays on
+// screen. AniFrame's FrameView does the same for its frame, and the board stays 2:3
+// by narrowing. Measured by the browser bots on a Pixel 7 (412x839, what Chrome
+// leaves of a phone), playtest 2026-12-10, where the 240px-wide board ran:
+// - bidding: "Bid N" at 891-956px, under the bid card's heading, stepper and
+//   worth line. Nothing is uncovered yet, so the board only has to show its
+//   grid: 38rem leaves it ~230px tall.
+// - answering: "Lock in" at 828-893px, with "<name>, who is it?" and the box.
+//   34rem. Bought hint cards sit there too, so with hints on, 42rem.
+// Peeking and the reveal pin their button in a StartBar and keep the full
+// board, since the tiles are what the bidder presses and the reveal is the payoff.
+// FLOOR_PX keeps each of the five columns a 30px target on a landscape phone,
+// which scrolls.
+const FLOOR_PX = 150;
+const FIT_CHROME = {
+  bidding: '[--peek-chrome:38rem]',
+  answering: '[--peek-chrome:34rem]',
+  answeringHints: '[--peek-chrome:42rem]',
+};
+const FIT_WIDTH = `min(100%, max(${FLOOR_PX}px, calc((100dvh - var(--peek-chrome)) * 2 / 3)))`;
+
 // The portrait under its tiles — every screen of a round draws this one board.
 //
 // The picture is full colour, unlike the arcade's greyscale player faces
@@ -31,7 +53,10 @@ const CASCADE_MS = Math.round((45 * 16) / TILES);
 // A portrait that fails to load (a dead CDN link, a device offline — the
 // service worker never caches another origin) leaves every tile covered and
 // says so, with `onSkip` when a fresh card is still allowed.
-export default function PeekBoard({ imageUrl, name, uncovered = [], revealAll = false, onPick = null, onSkip = null }) {
+//
+// `fit` (a FIT_CHROME key) caps the board by the viewport's height; off, it
+// takes its column's width up to the max-w.
+export default function PeekBoard({ imageUrl, name, uncovered = [], revealAll = false, onPick = null, onSkip = null, fit = null }) {
   const [broken, setBroken] = useState(false);
   // Reset when the card changes without a remount (a skip, the next round) —
   // setState during render, Avatar.jsx's pattern, so a broken picture cannot
@@ -87,8 +112,9 @@ export default function PeekBoard({ imageUrl, name, uncovered = [], revealAll = 
 
   return (
     <figure
-      className="relative mx-auto mb-5 aspect-[2/3] w-full max-w-[15rem] overflow-hidden border-[3px] border-ink
-        bg-surface-2 shadow-pop sm:max-w-[17rem]"
+      className={`relative mx-auto mb-5 aspect-[2/3] w-full max-w-[15rem] overflow-hidden border-[3px] border-ink
+        bg-surface-2 shadow-pop sm:max-w-[17rem] ${fit ? FIT_CHROME[fit] : ''}`}
+      style={fit ? { width: FIT_WIDTH } : undefined}
     >
       {!failed && (
         <img

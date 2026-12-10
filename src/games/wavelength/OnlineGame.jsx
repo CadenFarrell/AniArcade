@@ -148,7 +148,10 @@ export default function OnlineGame({ onBack, onExit }) {
       fullWidth
       // Names them, because this is the one control that decides for someone
       // else. "Reveal now" with no list reads as ending your own wait. Ink, not
-      // crimson: it destroys nothing, it only stops waiting.
+      // crimson: it destroys nothing, it only stops waiting. It is only drawn
+      // while someone is still dialling, so `waitingOn` is never empty here;
+      // the name also keeps it apart from the confirm's own "Reveal now",
+      // which axe read as two controls of one name while the dialog was open.
       onClick={() => ask({
         title: 'Reveal now?',
         message: waitingOn ? `${waitingOn} has not dialled and will score nothing.` : null,
@@ -158,7 +161,7 @@ export default function OnlineGame({ onBack, onExit }) {
         onConfirm: () => room.revealNow(),
       })}
     >
-      Reveal now
+      Reveal without {waitingOn}
     </Button>
   ) : null;
 
