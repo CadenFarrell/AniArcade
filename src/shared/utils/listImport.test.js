@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  COMPLETED, CURRENT, kitsuSlugFrom, listSourceOf, mapKitsuLibrary, mapMalProxy, parseMalExport,
+  COMPLETED, CURRENT, friendlyImportError, kitsuSlugFrom, listSourceOf, mapKitsuLibrary, mapMalProxy, parseMalExport,
 } from './listImport';
 
 // Trimmed from a real MyAnimeList export: the same tags, CDATA and statuses.
@@ -139,5 +139,25 @@ describe('listSourceOf', () => {
   it('ignores a source naming a site that does not exist', () => {
     expect(listSourceOf({ listSource: { site: 'myspace' }, anilistUsername: 'Cade' }))
       .toEqual({ site: 'anilist', username: 'Cade' });
+  });
+});
+
+describe('friendlyImportError', () => {
+  it('says a private AniList list is private, and what to do', () => {
+    const { message } = friendlyImportError('AniList error: Private User', { username: ' Mia ' });
+    expect(message).toMatch(/“Mia” keeps their AniList list private/);
+    expect(message).toMatch(/list file/);
+  });
+
+  it('words a dropped connection and a rate limit for a person, keeping the raw text where it guesses', () => {
+    expect(friendlyImportError('AniList request failed: Failed to fetch'))
+      .toEqual({ message: expect.stringMatching(/Couldn’t reach AniList/), detail: 'AniList request failed: Failed to fetch' });
+    expect(friendlyImportError('AniList request failed after retries').message).toMatch(/busy/);
+    expect(friendlyImportError('AniList error: HTTP 500').detail).toBe('AniList error: HTTP 500');
+  });
+
+  it('passes messages that are already worded for a person through', () => {
+    expect(friendlyImportError('AniList user "x" not found.')).toEqual({ message: 'AniList user "x" not found.', detail: null });
+    expect(friendlyImportError('').message).toMatch(/try again/);
   });
 });

@@ -4,7 +4,7 @@ import { buildImportedAnime } from '../services/importGroups';
 import { fetchListEntries, LIST_SITES, malProxyEnabled, siteLabel } from '../services/listSources';
 import { requestPersistentStorage } from '../services/storage';
 import { groupIntoFranchises } from '../utils/franchise';
-import { kitsuSlugFrom, listSourceOf } from '../utils/listImport';
+import { friendlyImportError, kitsuSlugFrom, listSourceOf } from '../utils/listImport';
 import {
   applyImportedAnime,
   holdImportOpen,
@@ -696,7 +696,15 @@ export default function ListImport({ profile, onClose, onImported, autoRefresh =
       {step === 'error' && (
         <div className="py-6 text-center">
           <div className="mb-4 text-5xl text-pop-red"><Icon name="warning" /></div>
-          <p className="mb-6 font-display font-extrabold text-pop-red">{errorMessage}</p>
+          {(() => {
+            const { message, detail } = friendlyImportError(errorMessage, { username: usesFile ? '' : username });
+            return (
+              <>
+                <p className={`font-display font-extrabold text-pop-red ${detail ? 'mb-2' : 'mb-6'}`}>{message}</p>
+                {detail && <p className="mb-6 break-words text-xs text-fg-subtle">{detail}</p>}
+              </>
+            );
+          })()}
           {/* MAL by username rides on a proxy; when that is unreachable the
               export file still works, so offer it rather than a retry loop. */}
           {offerFile && (

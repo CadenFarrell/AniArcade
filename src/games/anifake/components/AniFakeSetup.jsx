@@ -97,6 +97,7 @@ export default function AniFakeSetup({ onStart, error, onBack }) {
           <>
             <LocalRoster
               players={players}
+              minPlayers={MIN_PLAYERS}
               activeId={activeId}
               onAdd={() => setShowPicker(true)}
               onImport={setImportTarget}
@@ -121,7 +122,7 @@ export default function AniFakeSetup({ onStart, error, onBack }) {
                      one — found ${eligible}.`}
                 {sharedOnly && players.length > 1
                   ? ' Turn off “Shared characters only”, or import more lists.'
-                  : ' Import a bigger list with the link button on a player.'}
+                  : ' Import a bigger list: tap a player’s face, then Import list.'}
               </Banner>
             )}
 

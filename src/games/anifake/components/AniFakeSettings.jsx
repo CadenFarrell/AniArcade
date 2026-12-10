@@ -158,7 +158,7 @@ export default function AniFakeSettings({ values, onChange, poolEntries, local, 
             : `No popularity data on these lists, so “${fameLabel}” has nothing to
                go on.`}
           {' '}The deal falls back to picking a lead. Popularity arrived after these lists
-          were imported — open the link button beside a player and re-import the shows
+          were imported — tap a player’s face, choose Import list and re-import the shows
           marked “Missing details” to fill it in.
         </Banner>
       )}

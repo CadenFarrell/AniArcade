@@ -52,6 +52,7 @@ export default function PeekSetup({ pack, onStart, onBack, error }) {
           <>
             <LocalRoster
               players={players}
+              minPlayers={MIN_PLAYERS}
               activeId={activeId}
               onAdd={() => setShowPicker(true)}
               onImport={setImportTarget}
@@ -63,7 +64,7 @@ export default function PeekSetup({ pack, onStart, onBack, error }) {
                 {settings.rounds} rounds need {settings.rounds} characters with portraits, and these lists hold {available}.
                 {settings.sharedOnly
                   ? ' Turn off “Shared characters only”, play fewer rounds, or import more lists.'
-                  : ' Play fewer rounds, or import a list with the link button on a player.'}
+                  : ' Play fewer rounds, or import a bigger list: tap a player’s face, then Import list.'}
               </Banner>
             )}
             {error && <Banner tone="danger" className="mb-4">{error}</Banner>}

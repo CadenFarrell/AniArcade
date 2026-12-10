@@ -1,6 +1,7 @@
 import { createContext, forwardRef, useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useProfileStore } from '../context/profileContext';
 import { portraitFor, portraitsFor } from '../utils/portrait';
+import { soloGamesLine } from '../utils/soloGames';
 import { Badge, Button, Card, Icon } from '../ui';
 import Portrait from './Portrait';
 import { chooseFaceItem, removeItem } from './slotItems';
@@ -225,9 +226,14 @@ const showsBadge = (p) => {
  *
  * `onImport` is optional — AniTag reads nobody's list, so it offers no import
  * and passes `badgeFor={null}` for no list badge either.
+ *
+ * `minPlayers`, from a game that needs a crowd: with one player seated, the
+ * roster names the games that play solo (utils/soloGames.js), so a new player
+ * alone with the arcade is pointed somewhere instead of at "Needs 3 players".
  */
 export function LocalRoster({
   players, activeId, onAdd, onRemove, onImport, onUpdate, disabled = false, badgeFor = showsBadge,
+  minPlayers = 1,
 }) {
   // Whose character is being chosen. Any seat, not just yours: every profile
   // at a couch game is saved on this device.
@@ -240,11 +246,13 @@ export function LocalRoster({
         players={players}
         onAdd={onAdd}
         addDisabled={disabled}
-        footer={players.length === 0 && (
+        footer={players.length === 0 ? (
           <p className="mt-3 text-sm text-fg-subtle">
-            Nobody seated yet — set your main profile from the top bar at the hub, or add a
-            player. Profiles and anime lists are shared with every game.
+            Nobody seated yet — press Add player above. Profiles and anime lists are
+            shared with every game.
           </p>
+        ) : players.length === 1 && minPlayers > 1 && (
+          <p className="mt-3 text-sm text-fg-subtle">{soloGamesLine()}</p>
         )}
       >
         {players.map((p) => (

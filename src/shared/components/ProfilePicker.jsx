@@ -50,6 +50,10 @@ export default function ProfilePicker({
   // Any profile, not just the main one — every profile seated at a local game
   // on this device is recorded, so a friend's record lives here too.
   onOpenRecord,
+  // { code, title } when an invite link brought a player with no profile here
+  // (RoomSetup). The picker is then the one thing between them and a friend's
+  // room, and "Your profiles … pass-and-play" told them nothing about that.
+  invite = null,
 }) {
   const {
     profiles, activeId, selectProfile, createProfile, ensureProfile, saveProfile, removeProfile,
@@ -97,7 +101,7 @@ export default function ProfilePicker({
     ask({
       title: `Delete ${row.name}?`,
       message: row.characters > 0
-        ? `Their ${row.shows} show${row.shows === 1 ? '' : 's'} and ${row.characters} characters will be gone, and re-importing takes a couple of minutes.`
+        ? `Their ${row.shows} show${row.shows === 1 ? '' : 's'} and ${row.characters} characters will be gone from this device until the list is imported again.`
         : null,
       confirmLabel: `Delete ${row.name}`,
       cancelLabel: 'Keep',
@@ -249,7 +253,7 @@ export default function ProfilePicker({
       <Modal onClose={onClose} width="sm">
         <div className="mb-2 flex items-center justify-between">
           <h2 className="font-display text-2xl font-extrabold text-fg-strong">
-            {adding ? 'Add a player' : 'Your profiles'}
+            {adding ? 'Add a player' : invite ? `Join room ${invite.code}` : 'Your profiles'}
           </h2>
           <button
             onClick={onClose}
@@ -265,7 +269,9 @@ export default function ProfilePicker({
         <p className="mb-6 text-sm text-fg-helper">
           {adding
             ? 'Anyone saved on this device. Adding someone here won’t change your main profile.'
-            : 'Your main profile is who you are in online games. The rest stay saved on this device for pass-and-play.'}
+            : invite
+              ? `Pick who you’ll be${invite.title ? ` in ${invite.title}` : ''} — bring your anime list, or just a name to join now. It’s who you are in every online game.`
+              : 'Your main profile is who you are in online games. The rest stay saved on this device for pass-and-play.'}
         </p>
 
         {rows.length === 0 && !creating && (

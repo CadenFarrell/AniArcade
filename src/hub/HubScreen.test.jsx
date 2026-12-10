@@ -117,7 +117,7 @@ describe('hub', () => {
 
   it('asks a first-time player to set up a profile', () => {
     renderArcade(<HubScreen />);
-    expect(screen.getByText(/no profile yet/i)).toBeTruthy();
+    expect(screen.getByText(/no list yet/i)).toBeTruthy();
   });
 
   it('welcomes a device with no profiles, once', async () => {
@@ -130,7 +130,7 @@ describe('hub', () => {
     cleanup();
     renderArcade(<HubScreen />);
     expect(screen.queryByRole('heading', { name: 'Welcome to AniArcade' })).toBeNull();
-    expect(screen.getByText(/no profile yet/i)).toBeTruthy();
+    expect(screen.getByText(/no list yet/i)).toBeTruthy();
   });
 
   it('takes a new player straight to an import that makes their profile', async () => {
@@ -154,7 +154,7 @@ describe('hub', () => {
   it('does not nag a player who already has one', () => {
     seedProfiles([makeProfile('Caden')]);
     renderArcade(<HubScreen />);
-    expect(screen.queryByText(/no profile yet/i)).toBeNull();
+    expect(screen.queryByText(/no list yet/i)).toBeNull();
   });
 
   // The tiles wear characters from the MAIN profile's list — a different one

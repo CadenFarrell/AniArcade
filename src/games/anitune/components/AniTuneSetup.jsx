@@ -88,7 +88,7 @@ export default function AniTuneSetup({ onStart, preparing, progress, error, onBa
       )}
       {!everyoneHasShows && players.length > 0 && (
         <Banner tone="warning" className="mb-4">
-          Everyone needs an anime list — tap the link button on a player to import theirs.
+          Everyone needs an anime list — tap a player’s face, then Import list.
         </Banner>
       )}
       {error && <Banner tone="danger" className="mb-4">{error}</Banner>}

@@ -667,11 +667,18 @@ export default function HubScreen() {
           <Hero />
 
           {/* The only thing left of the old full-width profile card. It points at
-              the bar once and then never appears again. */}
+              the bar once and then never appears again. It is also all a player
+              who answered the welcome's "Not now" ever hears again (that dialog
+              never returns), so it says what works without a list rather than
+              leave them to find out game by game. AniWave's text clues and
+              AniTag need none by default (wavelength/prefs.js says why that
+              default is kept); AniQuiz's "everything" pool and AniFrame's "Any
+              popular show" are a setting away. */}
           {!activeProfile && (
             <p className="mb-5 text-sm text-fg-body">
-              No profile yet — press <span className="font-bold">Set profile</span> up top to bring
-              your anime list.
+              No list yet? AniWave and AniTag play without one, and AniQuiz and AniFrame have
+              a no-list setting. For the rest, press <span className="font-bold">Set profile</span> up
+              top to bring your anime list.
             </p>
           )}
 

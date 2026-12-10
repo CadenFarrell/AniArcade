@@ -146,9 +146,13 @@ export default function RoomSetup({ room, onBack, tone = 'purple', stat = () => 
 
         {!profile && (
           <Card className="mb-6 text-center">
+            {/* With an invite, say which room: a friend who tapped a link has
+                never seen this screen and is waiting to be let in, not choosing
+                a setting. */}
             <p className="mb-4 text-fg-body">
-              Set your main profile before joining a room — it&apos;s the name and anime
-              list you bring to every online game.
+              {inviteCode
+                ? <>Pick who you are to join room <strong className="tracking-widest">{inviteCode}</strong> — bring your anime list, or just a name to join now.</>
+                : <>Set your main profile before joining a room — it&apos;s the name and anime list you bring to every online game.</>}
             </p>
             <Button variant="primary" size="lg" fullWidth onClick={() => setShowPicker(true)}>
               Choose profile
@@ -211,6 +215,7 @@ export default function RoomSetup({ room, onBack, tone = 'purple', stat = () => 
 
         {showPicker && (
           <ProfilePicker
+            invite={inviteCode ? { code: inviteCode, title: game?.title } : null}
             onClose={() => setShowPicker(false)}
             // No ListManager route from inside a game — the import dialog is
             // the one that matters here, and it is already wired up below.

@@ -163,3 +163,41 @@ export function listSourceOf(profile) {
   }
   return { site: 'anilist', username: profile?.anilistUsername ?? '' };
 }
+
+// ── what a failed import says ─────────────────────────────────────────────
+
+/**
+ * The words a failed import shows, from the error it threw: `{ message, detail }`.
+ *
+ * Mapped here, at the screen, rather than in `anilistClient.js`, because the
+ * fact and cast generators share that client and print its messages as they
+ * are. A first-time player met the client's own wording — "AniList error:
+ * Private User", "AniList request failed: Failed to fetch" — which says
+ * neither what went wrong nor what to do. Each mapped message says both.
+ *
+ * `detail` keeps the raw text, small, where the plain line is a guess at the
+ * cause, so a screenshot in a bug report still carries it. Everything this
+ * does not recognise (an unknown user, MyAnimeList's and Kitsu's messages,
+ * which listSources.js already words for a person) passes through untouched.
+ */
+export function friendlyImportError(raw, { username = '' } = {}) {
+  const text = String(raw ?? '');
+  const who = username.trim() ? `“${username.trim()}”` : 'That account';
+  if (/^AniList request failed after retries/i.test(text)) {
+    return { message: 'AniList is busy right now — wait a minute and try again.', detail: null };
+  }
+  if (/^AniList request failed:/i.test(text)) {
+    return { message: 'Couldn’t reach AniList — check your connection and try again.', detail: text };
+  }
+  // AniList answers a private profile with the GraphQL error "Private User".
+  if (/^AniList error:.*private/i.test(text)) {
+    return {
+      message: `${who} keeps their AniList list private — make it public in AniList’s settings, or import a list file instead.`,
+      detail: null,
+    };
+  }
+  if (/^AniList error:/i.test(text)) {
+    return { message: 'AniList couldn’t answer that — try again in a moment.', detail: text };
+  }
+  return { message: text || 'Something went wrong — try again.', detail: null };
+}

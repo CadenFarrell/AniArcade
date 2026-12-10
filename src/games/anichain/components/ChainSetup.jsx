@@ -55,6 +55,7 @@ export default function ChainSetup({ pack, onStart, onBack, error }) {
           <>
             <LocalRoster
               players={players}
+              minPlayers={MIN_PLAYERS.pair}
               activeId={activeId}
               onAdd={() => setShowPicker(true)}
               onImport={setImportTarget}
@@ -71,7 +72,7 @@ export default function ChainSetup({ pack, onStart, onBack, error }) {
             )}
             {players.length >= MIN_PLAYERS[settings.shape] && poolSize < 3 && (
               <Banner tone="warning" className="mb-4">
-                These lists hold too few characters for a game. Import a bigger list with the link button on a player
+                These lists hold too few characters for a game. Import a bigger list (tap a player’s face, then Import list)
                 {settings.pool === 'main' ? ', or let anyone on the lists come up (More settings).' : '.'}
               </Banner>
             )}

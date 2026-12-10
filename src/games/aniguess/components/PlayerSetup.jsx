@@ -12,6 +12,7 @@ import SetupLayout, { StartBar } from '../../../shared/components/SetupLayout';
 import AniGuessSettings from './AniGuessSettings';
 import { DEFAULT_PREFS } from '../prefs';
 import { MIN_PLAYERS } from '../rules';
+import { soloGamesLine } from '../../../shared/utils/soloGames';
 import descriptor from '../index';
 import { Badge, Banner, Button, CardRow, Icon, Modal } from '../../../shared/ui';
 import { useConfirm } from '../../../shared/hooks/useConfirm';
@@ -109,9 +110,14 @@ export default function PlayerSetup({ onStartGame, onGoToList, players, onPlayer
 
   // Counted over the lists the show pick leaves, which is what can be dealt.
   const dealable = withoutShows(players, settings.showsOff);
-  const allHaveChars = dealable.every(
-    (p) => p.animeList.reduce((s, a) => s + a.characters.length, 0) > 0
-  );
+  const charCount = (p) => p.animeList.reduce((s, a) => s + a.characters.length, 0);
+  const allHaveChars = dealable.every((p) => charCount(p) > 0);
+  // Name the seat that blocks the start, and how to fix it: a first-time guest
+  // seated as "just a name" read "Every player needs at least one character"
+  // as a rule about the game, not about them. A list whose shows are all
+  // turned off in the show picker is the other way to have none.
+  const lacking = dealable.find((p) => charCount(p) === 0);
+  const lackingHasList = lacking && charCount(players.find((p) => p.id === lacking.id)) > 0;
   const hasSharedAnime = dealable.length < 2 || dealable.some((p, i) =>
     dealable.some((other, j) => i !== j &&
       p.animeList.some(a => other.animeList.some(o => normalizeTitle(o.title) === normalizeTitle(a.title))))
@@ -119,7 +125,9 @@ export default function PlayerSetup({ onStartGame, onGoToList, players, onPlayer
   const canStart = players.length >= MIN_PLAYERS && allHaveChars && (!sharedShowsOnly || hasSharedAnime);
 
   const status = players.length < MIN_PLAYERS ? `Add at least ${MIN_PLAYERS} players to start.`
-    : !allHaveChars ? 'Every player needs at least one character.'
+    : !allHaveChars ? (lackingHasList
+      ? `None of ${lacking.name}’s shows are in play — change the show pick.`
+      : `${lacking.name} has no anime list yet — tap their face, then Edit list.`)
       : sharedShowsOnly && !hasSharedAnime ? 'No two players share a show.'
         : `${players.length} players · drag to set the turn order`;
 
@@ -156,7 +164,14 @@ export default function PlayerSetup({ onStartGame, onGoToList, players, onPlayer
                 someone already seated, which a name box never could. */}
             <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
               <SortableContext items={players.map((p) => p.id)} strategy={rectSortingStrategy}>
-                <PlayerSlots count={players.length} players={players} onAdd={() => setShowPicker(true)}>
+                <PlayerSlots
+                  count={players.length}
+                  players={players}
+                  onAdd={() => setShowPicker(true)}
+                  footer={players.length === 1 && (
+                    <p className="mt-3 text-sm text-fg-subtle">{soloGamesLine()}</p>
+                  )}
+                >
                   {players.map((p) => (
                     <SortableSlot
                       key={p.id}

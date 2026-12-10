@@ -80,6 +80,7 @@ export default function AniTagSetup({ onStart, onBack }) {
                 and would quietly contradict the banner. */}
             <LocalRoster
               players={players}
+              minPlayers={MIN_PLAYERS}
               activeId={activeId}
               badgeFor={null}
               onAdd={() => setShowPicker(true)}

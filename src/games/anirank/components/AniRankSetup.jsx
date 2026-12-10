@@ -174,10 +174,10 @@ export default function AniRankSetup({ onStart, error, onBack }) {
               <Banner tone="warning" className="mb-4">
                 Need {need} {noun} to {tiering ? 'build a list' : 'fill a board'} — found {eligible}.
                 {resolved.kind === 'fact'
-                  ? ' Re-import a list with the link button on a player: this mode needs stats that older saved profiles don’t carry.'
+                  ? ' Re-import a list (tap a player’s face, then Import list): this mode needs stats that older saved profiles don’t carry.'
                   : sharedOnly && players.length > 1
                     ? ` Turn off “Shared ${noun} only”, or import more lists.`
-                    : ' Import a bigger list with the link button on a player.'}
+                    : ' Import a bigger list: tap a player’s face, then Import list.'}
               </Banner>
             )}
 

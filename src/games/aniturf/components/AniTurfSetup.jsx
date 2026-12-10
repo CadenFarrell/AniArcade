@@ -70,6 +70,7 @@ export default function AniTurfSetup({ onStart, onBack, error, initial = null })
           <>
             <LocalRoster
               players={players}
+              minPlayers={MIN_PLAYERS}
               activeId={activeId}
               onAdd={() => setShowPicker(true)}
               onImport={setImportTarget}
@@ -91,7 +92,7 @@ export default function AniTurfSetup({ onStart, onBack, error, initial = null })
             {players.length > 0 && !enoughChars && (
               <Banner tone="warning" className="mb-4">
                 The board needs {CELLS} characters and these lists hold {available}.
-                {settings.sharedOnly ? ' Turn off “Shared characters only”, or import more lists.' : ' Import a bigger list with the link button on a player.'}
+                {settings.sharedOnly ? ' Turn off “Shared characters only”, or import more lists.' : ' Import a bigger list: tap a player’s face, then Import list.'}
               </Banner>
             )}
             {error && <Banner tone="danger" className="mb-4">{error}</Banner>}

@@ -10,7 +10,7 @@ export default function ShortBanner({ settings, found, online = false }) {
   const fixes = [
     !groups && settings.cards > 5 && 'deal fewer characters per round',
     groups ? 'sort fewer boards' : 'play fewer rounds',
-    online ? 'or someone imports a bigger list' : 'or import a bigger list with the link button on a player',
+    online ? 'or someone imports a bigger list' : 'or import a bigger list: tap a player’s face, then Import list',
   ].filter(Boolean);
   return (
     <Banner tone="warning" className="mb-4">

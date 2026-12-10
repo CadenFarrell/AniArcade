@@ -116,6 +116,7 @@ export default function WavelengthSetup({ onStart, onBack }) {
                 banner above. */}
             <LocalRoster
               players={players}
+              minPlayers={MIN_PLAYERS}
               activeId={activeId}
               onAdd={() => setShowPicker(true)}
               onImport={needsCards ? setImportTarget : undefined}

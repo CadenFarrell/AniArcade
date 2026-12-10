@@ -55,6 +55,7 @@ export default function DraftSetup({ onStart, onBack }) {
           <>
             <LocalRoster
               players={players}
+              minPlayers={MIN_PLAYERS}
               activeId={activeId}
               onAdd={() => setShowPicker(true)}
               onImport={setImportTarget}
@@ -63,8 +64,8 @@ export default function DraftSetup({ onStart, onBack }) {
             />
             {short && (
               <Banner tone="warning" className="mb-4">
-                These lists hold too few characters for this many rounds. Import a bigger list with the link button on
-                a player, play fewer rounds{settings.pool === 'main' ? ', or let anyone on the lists come up (More settings)' : ''}.
+                These lists hold too few characters for this many rounds. Import a bigger list (tap a player’s face, then
+                Import list), play fewer rounds{settings.pool === 'main' ? ', or let anyone on the lists come up (More settings)' : ''}.
               </Banner>
             )}
           </>
