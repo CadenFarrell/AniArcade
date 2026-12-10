@@ -7,21 +7,23 @@ import { Backdrop, Screen } from '../../../shared/ui';
  * What every AniSketch turn screen sits in, on any device: the table as a row
  * of faces (the drawer under NOW), the turn's heading with its tab, and an
  * optional clock inside the header. `impact` lands a right/wrong
- * (ResultImpact) once per `impactKey`.
+ * (ResultImpact) once per `impactKey`. A live drawing turn passes `width="lg"`,
+ * the room its pad needs beside its controls from md up (PadLayout).
  *
  * The headings are what the bots and tests read: "Pick What to Draw",
  * "<name> Is Choosing", "Ready to Draw", "Draw!", "Guess the Drawing",
  * "It Was…", "Round Void".
  */
 export default function TurnFrame({
-  game, players, youId = null, departedIds = [], title, hint, clock = null, impact = null, impactKey = null, children,
+  game, players, youId = null, departedIds = [], title, hint, clock = null, impact = null, impactKey = null,
+  width = 'md', children,
 }) {
   const live = ['choosing', 'drawing'].includes(game.phase);
   return (
     <>
       <Backdrop />
       <ResultImpact result={impact} eventKey={impact ? impactKey : null} />
-      <Screen width="md">
+      <Screen width={width}>
         <PlayerRow
           players={players}
           youId={youId}

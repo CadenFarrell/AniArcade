@@ -1,6 +1,7 @@
 import { Button, Card, TimerBar } from '../../../shared/ui';
 import ChoosePanel from './ChoosePanel';
 import DrawingBoard from './DrawingBoard';
+import PadLayout from './PadLayout';
 import { GuessBar, GuessFeed } from './Guesses';
 import SketchCanvas from './SketchCanvas';
 import TurnFrame from './TurnFrame';
@@ -40,13 +41,19 @@ export default function OnlineRound({ room }) {
       return (
         <TurnFrame
           {...frameProps}
+          width="lg"
           title="Draw!"
           hint={room.character ? `Draw ${room.character.name}. No letters, no words.` : 'No letters, no words.'}
           clock={clock}
         >
-          <DrawingBoard key={game.turn} sketch={sketch} />
-          <GuessFeed game={game} players={players} youId={me} />
-          <Button variant="secondary" fullWidth onClick={room.giveUp}>Give up</Button>
+          <DrawingBoard key={game.turn} sketch={sketch}>
+            {/* Under the toolbar, not under the feed: the feed grows all turn
+                and pushed Give up off a phone's screen (SketchCanvas). */}
+            <div className="mb-3 flex justify-end">
+              <Button variant="secondary" size="sm" onClick={room.giveUp}>Give up</Button>
+            </div>
+            <GuessFeed game={game} players={players} youId={me} />
+          </DrawingBoard>
         </TurnFrame>
       );
     }
@@ -55,17 +62,19 @@ export default function OnlineRound({ room }) {
     return (
       <TurnFrame
         {...frameProps}
+        width="lg"
         title="Guess the Drawing"
         hint={`${drawerName} is drawing someone from their list. Type who.`}
         clock={clock}
         impact={mine ? 'correct' : null}
         impactKey={`${game.turn}`}
       >
-        <SketchCanvas strokes={sketch.strokes} label={`${drawerName}’s drawing`} className="mb-3" />
-        {mine
-          ? <p className="mb-4 text-center font-display text-lg font-bold uppercase text-fg-strong">You got it — +{mine.points}</p>
-          : <GuessBar onGuess={room.guess} waiting={waiting} />}
-        <GuessFeed game={game} players={players} youId={me} />
+        <PadLayout pad={<SketchCanvas strokes={sketch.strokes} label={`${drawerName}’s drawing`} fit className="mb-3" />}>
+          {mine
+            ? <p className="mb-4 text-center font-display text-lg font-bold uppercase text-fg-strong">You got it — +{mine.points}</p>
+            : <GuessBar onGuess={room.guess} waiting={waiting} />}
+          <GuessFeed game={game} players={players} youId={me} />
+        </PadLayout>
       </TurnFrame>
     );
   }

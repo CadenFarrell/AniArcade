@@ -17,6 +17,25 @@ const StrokePath = memo(
   (prev, next) => prev.c === next.c && prev.w === next.w && samePts(prev.pts, next.pts),
 );
 
+// The live pad's width, capped so the controls stay on screen. At full width
+// on a 412x915 phone the Draw! screen ran ~1,000px and the drawer scrolled
+// mid-turn to tap "<name> got it" (playtest 2026-12-07). The pad takes the
+// viewport's height less --pad-chrome, kept 4:3 by narrowing, so the stroke
+// space (VIEW) never changes — a narrower pad only draws the same numbers
+// smaller. Measured 2026-12-10 on the browser bots' screens:
+// - phone, stacked (PadLayout): ~380px above the pad (top bar, scores, header
+//   and clock), ~245px below it to the end of the first row of names (toolbar,
+//   Peek / Give up, "Who named it?"), plus slack: 40rem. Nearly full width on
+//   a 412x915 phone, the floor on the Pixel 7's 839.
+// - md and up, controls beside the pad: only the ~410px above it plus the
+//   page's foot: 27rem, ~490px wide on a 1280x800 laptop. The same 40rem there
+//   left a 260px pad in a 670px column.
+// FLOOR_PX keeps a landscape phone from a sliver of a pad; that view scrolls.
+// The two values are static class strings, so Tailwind sees them.
+const FLOOR_PX = 260;
+const FIT_CHROME = '[--pad-chrome:40rem] md:[--pad-chrome:27rem]';
+const FIT_WIDTH = `min(100%, max(${FLOOR_PX}px, calc((100dvh - var(--pad-chrome)) * 4 / 3)))`;
+
 /**
  * The drawing, as SVG rather than `<canvas>`: every stroke is a `<path>` in
  * one 4:3 coordinate space (sketch.js's VIEW), so it scales to any screen from
@@ -30,8 +49,13 @@ const StrokePath = memo(
  *
  * Drawing is pointer-only by nature; the picture is described by its label
  * ("Drawing, 12 strokes"), and every other control on the screen is a button.
+ *
+ * `fit` caps the pad to the viewport's height (FIT_WIDTH), for the live turn
+ * views; the reveal's copy leaves it off and stays full width.
  */
-export default function SketchCanvas({ strokes, ink = 0, size = 1, onBegin, onExtend, onEnd, label = 'Drawing', className = '' }) {
+export default function SketchCanvas({
+  strokes, ink = 0, size = 1, onBegin, onExtend, onEnd, label = 'Drawing', fit = false, className = '',
+}) {
   const box = useRef(null);
   const down = useRef(false);
   const drawing = Boolean(onBegin);
@@ -56,7 +80,10 @@ export default function SketchCanvas({ strokes, ink = 0, size = 1, onBegin, onEx
   } : {};
 
   return (
-    <div className={`border-2 border-ink bg-surface shadow-pop-sm ${className}`}>
+    <div
+      className={`border-2 border-ink bg-surface shadow-pop-sm ${fit ? `mx-auto ${FIT_CHROME}` : ''} ${className}`}
+      style={fit ? { width: FIT_WIDTH } : undefined}
+    >
       <svg
         ref={box}
         viewBox={`0 0 ${VIEW.w} ${VIEW.h}`}

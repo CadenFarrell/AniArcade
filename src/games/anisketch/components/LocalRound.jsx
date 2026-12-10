@@ -67,13 +67,18 @@ export default function LocalRound({ players, settings, onPlayAgain, onBack }) {
   if (game.phase === 'drawing') {
     const waiting = guessersLeft(game, ids);
     return frame({
+      width: 'lg',
       title: 'Draw!',
       hint: `${drawer?.name ?? 'The drawer'} draws, everyone shouts. No letters, no words.`,
       clock: <TimerBar secondsLeft={clock.secondsLeft} fraction={clock.fraction} label="Drawing time" />,
     }, (
-      <>
-        <DrawingBoard key={game.turn} sketch={sketch} />
-        <Peek name={character?.name} />
+      <DrawingBoard key={game.turn} sketch={sketch}>
+        {/* Peek and Give up share one thin row: each on its own full-width
+            row pushed "Who named it?" under a phone's fold (SketchCanvas). */}
+        <div className="mb-3 flex items-center gap-3">
+          <Peek name={character?.name} />
+          <Button variant="secondary" size="sm" className="ml-auto" onClick={round.giveUp}>Give up</Button>
+        </div>
         <section aria-labelledby="anisketch-got-heading" className="mb-4">
           <h3 id="anisketch-got-heading" className="mb-2 font-display text-sm font-bold uppercase tracking-[0.2em] text-fg-helper">
             Who named it?
@@ -84,8 +89,7 @@ export default function LocalRound({ players, settings, onPlayAgain, onBack }) {
             ))}
           </div>
         </section>
-        <Button variant="secondary" fullWidth onClick={round.giveUp}>Give up</Button>
-      </>
+      </DrawingBoard>
     ));
   }
 
@@ -113,9 +117,9 @@ function Peek({ name }) {
   }, [open]);
   if (!name) return null;
   return (
-    <div className="mb-4 flex items-center gap-3">
+    <div className="flex min-w-0 items-center gap-3">
       <Button variant="secondary" size="sm" onClick={() => setOpen(true)} disabled={open}>Peek</Button>
-      <span aria-live="polite" className="font-bold text-fg-strong">{open ? name : ''}</span>
+      <span aria-live="polite" className="truncate font-bold text-fg-strong">{open ? name : ''}</span>
     </div>
   );
 }

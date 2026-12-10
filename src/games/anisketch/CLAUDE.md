@@ -88,6 +88,16 @@ Draw"), sees the pick once more ("Ready to Draw"), turns the screen to the table
 "<name> got it", and the moment of the tap sets the points. "Peek" shows the name for two
 seconds on a screen the table can see, so it is a peek and not a label.
 
+**The live turn fits a phone without scrolling** (2026-12-10, from the 12-07 playtest, where
+the drawer scrolled mid-turn to reach "got it"): Peek and Give up share one small row under
+the toolbar (online, Give up sits there too, above the growing guess feed), and the live pad
+takes `SketchCanvas`'s `fit`, a width capped by `100dvh` minus the measured chrome
+(`--pad-chrome`) so it stays 4:3 and only draws smaller. From md up, `PadLayout` sets the
+controls (or the guess box and feed) in an 18rem column beside the pad, and the turn's
+`TurnFrame` widens to `lg`: a laptop window is short, and the phone's stacked cap shrank its pad
+to 260px. The reveal's copy is uncapped. Retune `--pad-chrome` if what sits above or below
+the pad changes.
+
 ## Words the bots and tests press
 
 `playtest/strategies/anisketch.js` and `AniSketchGame.test.jsx`: "I'm <name> — ready", "Draw
