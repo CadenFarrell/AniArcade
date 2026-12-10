@@ -30,6 +30,8 @@ export default function OnlineGameScreen({
   pendingAction,
   lastOutcome,
   sharedShowsOnly = true,
+  // "Any popular show": no peek and no list suggestions, as on GameScreen.
+  popular = false,
   // Final chances and the way out (FinalChances), as on the local screen.
   turnsLeft = null,
   onGiveUp = null,
@@ -46,8 +48,8 @@ export default function OnlineGameScreen({
   const [suggestions, setSuggestions] = useState([]);
 
   const allChars = useMemo(
-    () => guesser.animeList.flatMap((a) => a.characters.map((c) => ({ name: c.name, series: a.title, imageUrl: c.imageUrl }))),
-    [guesser.animeList]
+    () => (popular ? [] : guesser.animeList.flatMap((a) => a.characters.map((c) => ({ name: c.name, series: a.title, imageUrl: c.imageUrl })))),
+    [guesser.animeList, popular]
   );
 
   const peekList = useMemo(
@@ -98,8 +100,8 @@ export default function OnlineGameScreen({
       <FinalChances turnsLeft={turnsLeft} onGiveUp={mode === 'choose' && !waiting ? onGiveUp : null} />
 
       {/* The turn's two tools, side by side: neither is the turn itself. */}
-      <div className="mb-5 grid grid-cols-2 gap-3">
-        <PeekPanel peekList={peekList} hasPeeked={hasPeeked} onPeek={onPeek} className="h-full" />
+      <div className={`mb-5 grid gap-3 ${popular ? '' : 'grid-cols-2'}`}>
+        {!popular && <PeekPanel peekList={peekList} hasPeeked={hasPeeked} onPeek={onPeek} className="h-full" />}
         <WhoIsWhoPanel entries={whoIsWho} className="h-full" />
       </div>
 

@@ -138,6 +138,7 @@ function App({ onExit, onBack }) {
             sharedShowsOnly={gameSession.settings.sharedShowsOnly}
             showsOff={gameSession.settings.showsOff ?? []}
             twoStepRandom={gameSession.settings.twoStepRandom}
+            popular={gameSession.settings.pool === 'popular' ? gameSession.settings : null}
             onCharacterAssigned={handleCharacterAssigned}
             assignmentNumber={assignmentIndex + 1}
             totalPlayers={gameSession.players.length}
@@ -172,6 +173,7 @@ function App({ onExit, onBack }) {
             timerEnabled={gameSession.settings.timerEnabled}
             timerSeconds={gameSession.settings.timerSeconds}
             sharedShowsOnly={gameSession.settings.sharedShowsOnly ?? true}
+            popular={gameSession.settings.pool === 'popular'}
             talkMode={gameSession.settings.talkMode ?? false}
             turnsLeft={turnsLeft({ gameSession, lockedPositions, turnCounts })}
             onGiveUp={handleGiveUp}

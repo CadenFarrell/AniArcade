@@ -20,6 +20,10 @@ export default function OnlineLobby({ room }) {
   // `local`.
   const [settings, setSettings] = useState(() => ({
     rounds: prefs.rounds,
+    pool: prefs.pool,
+    popularity: prefs.popularity,
+    yearFrom: prefs.yearFrom,
+    yearTo: prefs.yearTo,
     timerEnabled: prefs.timerEnabled,
     timerSeconds: prefs.timerSeconds,
     sharedShowsOnly: prefs.sharedShowsOnly,
@@ -33,6 +37,10 @@ export default function OnlineLobby({ room }) {
   const applyDefaults = () => {
     setSettings({
       rounds: DEFAULT_PREFS.rounds,
+      pool: DEFAULT_PREFS.pool,
+      popularity: DEFAULT_PREFS.popularity,
+      yearFrom: DEFAULT_PREFS.yearFrom,
+      yearTo: DEFAULT_PREFS.yearTo,
       timerEnabled: DEFAULT_PREFS.timerEnabled,
       timerSeconds: DEFAULT_PREFS.timerSeconds,
       sharedShowsOnly: DEFAULT_PREFS.sharedShowsOnly,
@@ -65,7 +73,9 @@ export default function OnlineLobby({ room }) {
     dealable.some((other, j) => i !== j &&
       p.animeList.some((a) => other.animeList.some((o) => normalizeTitle(o.title) === normalizeTitle(a.title))))
   );
-  const canStart = active.length >= 2 && allHaveChars && (!sharedShowsOnly || hasSharedAnime);
+  // "Any popular show" deals from the packs, so nobody needs a list.
+  const popular = settings.pool === 'popular';
+  const canStart = active.length >= 2 && (popular || (allHaveChars && (!sharedShowsOnly || hasSharedAnime)));
 
   const handleStart = () => {
     savePrefs(settings);
@@ -81,7 +91,8 @@ export default function OnlineLobby({ room }) {
 
   const status = !room.isHost ? `Waiting for ${room.hostName || 'the host'} to start.`
     : active.length < 2 ? 'Waiting for more players to join.'
-      : !allHaveChars ? 'Every player needs at least one character.'
+      : popular ? `${active.length} players ready`
+      : !allHaveChars ? 'Every player needs at least one character — or play “Any popular show”.'
         : sharedShowsOnly && !hasSharedAnime ? 'No two players share a show.'
           : `${active.length} players ready`;
 
@@ -101,12 +112,13 @@ export default function OnlineLobby({ room }) {
             badgeFor={(p) => <ListBadge count={charCount(p)} unit="chars" empty="No chars" />}
           />
           <LobbyImport />
-          {room.isHost && active.length >= 2 && !allHaveChars && (
+          {room.isHost && !popular && active.length >= 2 && !allHaveChars && (
             <Banner tone="warning" className="mb-4">
-              Every player needs at least one character before you can start.
+              Every player needs at least one character — or switch Characters from to
+              &ldquo;Any popular show&rdquo;.
             </Banner>
           )}
-          {room.isHost && active.length >= 2 && allHaveChars && sharedShowsOnly && !hasSharedAnime && (
+          {room.isHost && !popular && active.length >= 2 && allHaveChars && sharedShowsOnly && !hasSharedAnime && (
             <Banner tone="warning" className="mb-4">
               No anime titles overlap between players — turn off &quot;Shared shows only&quot; or
               import matching titles.
@@ -116,7 +128,7 @@ export default function OnlineLobby({ room }) {
       )}
       right={room.isHost
         ? <AniGuessSettings values={settings} players={active} onChange={change} local={false} onReset={applyDefaults} />
-        : <HostWaitCard hostName={room.hostName} needsList />}
+        : <HostWaitCard hostName={room.hostName} needsList={!popular} />}
       start={(
         <StartBar status={status} ready={room.isHost && canStart}>
           {room.isHost && (

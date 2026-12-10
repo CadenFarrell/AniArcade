@@ -33,6 +33,7 @@ export const HOW_TO = {
     {
       title: 'Settings worth knowing',
       items: [
+        'Characters from: Our lists, or Any popular show: the main characters of well-known shows, watched or not, so nobody needs a list. Narrow it by how well known and by years.',
         'Choose shows: untick a show and none of its characters is dealt as a secret. Every show starts ticked, and the game remembers your picks.',
         'Shared shows only: your character comes only from a show at least one other player has watched, so someone can answer about it.',
         'Talk it out: ask questions out loud instead of typing them.',

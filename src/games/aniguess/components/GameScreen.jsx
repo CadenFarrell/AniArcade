@@ -32,6 +32,10 @@ export default function GameScreen({
   timerEnabled,
   timerSeconds,
   sharedShowsOnly = true,
+  // "Any popular show": the character was not dealt from anyone's list, so
+  // neither the peek at your list nor suggestions drawn from it would help —
+  // and a list of names that never holds the answer would mislead.
+  popular = false,
   // Local "talk it out": questions and guesses are spoken, and the table taps
   // the outcome. Nothing is typed, and the whole turn is one tap.
   talkMode = false,
@@ -46,10 +50,10 @@ export default function GameScreen({
   // Flattening every show's cast on each turn is wasted work in talk mode,
   // which never renders the suggestion list this feeds.
   const allChars = useMemo(
-    () => talkMode
+    () => talkMode || popular
       ? []
       : guesser.animeList.flatMap(a => a.characters.map(c => ({ name: c.name, series: a.title, imageUrl: c.imageUrl }))),
-    [guesser.animeList, talkMode]
+    [guesser.animeList, talkMode, popular]
   );
   const [mode, setMode] = useState('choose'); // choose | question | guess
   const [waitingForAnswer, setWaitingForAnswer] = useState(false);
@@ -252,8 +256,8 @@ export default function GameScreen({
       />
 
       {/* The turn's two tools, side by side: neither is the turn itself. */}
-      <div className="mb-5 grid grid-cols-2 gap-3">
-        <PeekPanel peekList={peekList} hasPeeked={hasPeeked} onPeek={onPeek} className="h-full" />
+      <div className={`mb-5 grid gap-3 ${popular ? '' : 'grid-cols-2'}`}>
+        {!popular && <PeekPanel peekList={peekList} hasPeeked={hasPeeked} onPeek={onPeek} className="h-full" />}
         <WhoIsWhoPanel entries={whoIsWho} gated className="h-full" />
       </div>
 

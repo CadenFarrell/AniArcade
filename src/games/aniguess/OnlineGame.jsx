@@ -265,6 +265,7 @@ export default function OnlineGame({ onBack, onExit }) {
         // RTDB drops an empty list, so a pick of none comes back absent.
         showsOff={room.gameSession.settings.showsOff ?? []}
         twoStepRandom={room.gameSession.settings.twoStepRandom}
+        popular={room.gameSession.settings.pool === 'popular' ? room.gameSession.settings : null}
         earlier={earlierCharacters(room.roundHistory, room.assignmentPlayer?.id)}
         currentProposal={room.currentProposal}
         myPlayerId={room.myPlayerId}
@@ -317,6 +318,7 @@ export default function OnlineGame({ onBack, onExit }) {
           pendingAction={room.pendingAction}
           lastOutcome={room.lastOutcome}
           sharedShowsOnly={room.gameSession.settings.sharedShowsOnly ?? true}
+          popular={room.gameSession.settings.pool === 'popular'}
           turnsLeft={room.turnsLeft}
           onGiveUp={() => room.submitPendingAction('giveup', '')}
           timerSeconds={room.gameSession.settings.timerEnabled ? room.gameSession.settings.timerSeconds : 0}

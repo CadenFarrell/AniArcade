@@ -70,4 +70,18 @@ describe('AniGuessSettings', () => {
     // it would change the defaults for the rest of the session.
     expect(DEFAULT_PREFS.pointsPerPosition).toEqual(before);
   });
+
+  it('offers "Any popular show", which swaps the list pickers for how well known and the years', async () => {
+    const user = userEvent.setup();
+    const onChange = mount({ local: true });
+    await user.selectOptions(screen.getByLabelText(/characters from/i), 'popular');
+    expect(onChange).toHaveBeenCalledWith('pool', 'popular');
+
+    cleanup();
+    mount({ local: true, values: { ...DEFAULT_PREFS, pool: 'popular' } });
+    await openMoreSettings(user);
+    expect(screen.getByLabelText(/how well known/i)).toBeTruthy();
+    expect(screen.getAllByLabelText(/earliest release year/i).length).toBeGreaterThan(0);
+    expect(screen.queryByRole('checkbox', { name: /shared shows only/i })).toBeNull();
+  });
 });

@@ -122,12 +122,15 @@ export default function PlayerSetup({ onStartGame, onGoToList, players, onPlayer
     dealable.some((other, j) => i !== j &&
       p.animeList.some(a => other.animeList.some(o => normalizeTitle(o.title) === normalizeTitle(a.title))))
   );
-  const canStart = players.length >= MIN_PLAYERS && allHaveChars && (!sharedShowsOnly || hasSharedAnime);
+  // "Any popular show" deals from the packs, so nobody needs a list.
+  const popular = settings.pool === 'popular';
+  const canStart = players.length >= MIN_PLAYERS && (popular || (allHaveChars && (!sharedShowsOnly || hasSharedAnime)));
 
   const status = players.length < MIN_PLAYERS ? `Add at least ${MIN_PLAYERS} players to start.`
+    : popular ? `${players.length} players · drag to set the turn order`
     : !allHaveChars ? (lackingHasList
       ? `None of ${lacking.name}’s shows are in play — change the show pick.`
-      : `${lacking.name} has no anime list yet — tap their face, then Edit list.`)
+      : `${lacking.name} has no anime list yet — tap their face, then Edit list, or play “Any popular show”.`)
       : sharedShowsOnly && !hasSharedAnime ? 'No two players share a show.'
         : `${players.length} players · drag to set the turn order`;
 
@@ -186,7 +189,7 @@ export default function PlayerSetup({ onStartGame, onGoToList, players, onPlayer
               </SortableContext>
             </DndContext>
 
-            {players.length >= MIN_PLAYERS && sharedShowsOnly && !hasSharedAnime && (
+            {!popular && players.length >= MIN_PLAYERS && sharedShowsOnly && !hasSharedAnime && (
               <Banner tone="warning" className="mb-5">
                 No two players share an anime title — uncheck &quot;Shared shows
                 only&quot; or add matching titles.

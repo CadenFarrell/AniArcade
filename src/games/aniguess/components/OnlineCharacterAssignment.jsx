@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { getAssignableAnimeList, pickRandomCharacter } from '../utils/characterPool';
 import AnimeBrowser from './AnimeBrowser';
+import { usePopularCast } from '../hooks/usePopularCast';
 import { Avatar, Button, Card, Icon, Screen, Wordmark } from '../../../shared/ui';
 
 const NO_SHARED_HELP = 'Turn off "Shared shows only" in the lobby, or make sure your lists overlap.';
+const NO_POPULAR_HELP = 'Couldn’t load the popular shows’ characters. Check the connection and try again.';
 
 // Online assignment. Unlike the local pass-and-play CharacterAssignment (one
 // device passed around), every non-assignee device shows this same screen and
@@ -15,11 +17,17 @@ const NO_SHARED_HELP = 'Turn off "Shared shows only" in the lobby, or make sure 
 // overwrites the slot), forcing everyone to re-approve.
 export default function OnlineCharacterAssignment({
   guesser, allPlayers, sharedShowsOnly = true, showsOff = [], twoStepRandom = false,
+  // The round's settings when it deals "Any popular show", else null — see
+  // CharacterAssignment. Each device here loads its own sample; the proposal
+  // carries the character itself, so the samples never have to agree.
+  popular = null,
   currentProposal, myPlayerId, onPropose, onToggleApproval, assignmentNumber, totalPlayers, earlier = [],
 }) {
   const [browseMode, setBrowseMode] = useState(false);
 
-  const filteredAnimeList = getAssignableAnimeList(guesser, allPlayers, sharedShowsOnly, showsOff);
+  const cast = usePopularCast(Boolean(popular), popular ?? {});
+  const loading = Boolean(popular) && cast === undefined;
+  const filteredAnimeList = popular ? cast ?? [] : getAssignableAnimeList(guesser, allPlayers, sharedShowsOnly, showsOff);
   const proposed = currentProposal?.character ?? null;
   const approvals = currentProposal?.approvals ?? {};
   const proposedBy = currentProposal?.by
@@ -53,23 +61,24 @@ export default function OnlineCharacterAssignment({
         Propose one together — everyone must approve before it locks in.
       </p>
 
-      {filteredAnimeList.length === 0 ? (
+      {loading ? (
+        <p className="text-center text-base text-fg-subtle">Loading characters…</p>
+      ) : filteredAnimeList.length === 0 ? (
         <div className="text-center">
           <div className="mb-5 text-6xl text-pop-amber"><Icon name="warning" /></div>
           <p className="text-lg text-fg-body">
-            {guesser.name} doesn&apos;t share any anime titles with the other players.{' '}
-            {NO_SHARED_HELP}
+            {popular ? NO_POPULAR_HELP : <>{guesser.name} doesn&apos;t share any anime titles with the other players.{' '}{NO_SHARED_HELP}</>}
           </p>
         </div>
       ) : browseMode ? (
         <AnimeBrowser
           animeList={filteredAnimeList}
           guesserName={guesser.name}
-          sharedShowsOnly={sharedShowsOnly}
+          sharedShowsOnly={!popular && sharedShowsOnly}
           actionLabel="Propose"
           onSelect={proposePick}
           onBack={() => setBrowseMode(false)}
-          emptyMessage={NO_SHARED_HELP}
+          emptyMessage={popular ? NO_POPULAR_HELP : NO_SHARED_HELP}
         />
       ) : proposed ? (
         <>

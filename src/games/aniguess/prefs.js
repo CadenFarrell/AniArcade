@@ -1,4 +1,6 @@
 import { DEFAULT_MATCH_ROUNDS } from './rules';
+import { DEFAULT_POPULARITY_ID } from '../../shared/showGuess/popularity';
+import { YEAR_MIN, YEAR_MAX } from '../../shared/showGuess/showPool';
 
 // Every option AniGuess remembers between sessions, at its literal default.
 //
@@ -14,6 +16,16 @@ export const DEFAULT_PREFS = {
   // A match of this many rounds, then the final leaderboard; 0 is endless. On
   // by default so a session ends on a winner (rules.DEFAULT_MATCH_ROUNDS).
   rounds: DEFAULT_MATCH_ROUNDS,
+  // Whose characters are dealt: 'lists' — each player's from their own list —
+  // or 'popular', the MAIN cast of the stills pack's well-known shows (shared/
+  // showGuess/popularPool.js; main cast settled with Caden, 2026-12-10, since
+  // the table has to know who a character is to answer about them). So a
+  // table with no lists can play. The three dials below apply to it alone;
+  // the shared switch and the show pick only to 'lists'.
+  pool: 'lists',
+  popularity: DEFAULT_POPULARITY_ID,
+  yearFrom: YEAR_MIN,
+  yearTo: YEAR_MAX,
   sharedShowsOnly: true,
   twoStepRandom: false,
   talkMode: false,

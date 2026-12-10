@@ -1,18 +1,26 @@
 import { useState } from 'react';
 import { getAssignableAnimeList, pickRandomCharacter } from '../utils/characterPool';
 import AnimeBrowser from './AnimeBrowser';
+import { usePopularCast } from '../hooks/usePopularCast';
 import { Avatar, Button, Card, Icon, Screen, Wordmark } from '../../../shared/ui';
 import Handoff from '../../../shared/components/Handoff';
 
 const NO_SHARED_HELP = "Go back and either add a matching anime title to each player's list, "
   + 'or turn off "Shared shows only" in Setup.';
+const NO_POPULAR_HELP = 'Couldn’t load the popular shows’ characters. Check the connection, then pick again.';
 
-export default function CharacterAssignment({ guesser, allPlayers, sharedShowsOnly = true, showsOff = [], twoStepRandom = false, onCharacterAssigned, assignmentNumber, totalPlayers, earlier = [] }) {
+// `popular` is the round's settings when it deals "Any popular show" (prefs
+// `pool`), else null: the characters then come from the packs
+// (hooks/usePopularCast), not from the assignee's list.
+export default function CharacterAssignment({ guesser, allPlayers, sharedShowsOnly = true, showsOff = [], twoStepRandom = false, popular = null, onCharacterAssigned, assignmentNumber, totalPlayers, earlier = [] }) {
   const [step, setStep] = useState('lookaway');
   const [selectedCharacter, setSelectedCharacter] = useState(null);
   const [browseMode, setBrowseMode] = useState(false);
 
-  const filteredAnimeList = getAssignableAnimeList(guesser, allPlayers, sharedShowsOnly, showsOff);
+  const cast = usePopularCast(Boolean(popular), popular ?? {});
+  const loading = Boolean(popular) && cast === undefined;
+  const filteredAnimeList = popular ? cast ?? [] : getAssignableAnimeList(guesser, allPlayers, sharedShowsOnly, showsOff);
+  const emptyHelp = popular ? NO_POPULAR_HELP : NO_SHARED_HELP;
 
   const pickRandom = () => {
     const character = pickRandomCharacter(filteredAnimeList, twoStepRandom, earlier);
@@ -62,13 +70,14 @@ export default function CharacterAssignment({ guesser, allPlayers, sharedShowsOn
             {guesser.name}
           </Wordmark>
           <div className="flex flex-col gap-5">
-            <Button variant="info" size="xl" fullWidth onClick={pickRandom}>
+            <Button variant="info" size="xl" fullWidth onClick={pickRandom} disabled={loading}>
               Pick Random
             </Button>
-            <Button variant="secondary" size="xl" fullWidth onClick={() => setBrowseMode(true)}>
+            <Button variant="secondary" size="xl" fullWidth onClick={() => setBrowseMode(true)} disabled={loading}>
               Pick Manually
             </Button>
           </div>
+          {loading && <p className="mt-4 text-base text-fg-subtle">Loading characters…</p>}
         </div>
       )}
 
@@ -76,11 +85,11 @@ export default function CharacterAssignment({ guesser, allPlayers, sharedShowsOn
         <AnimeBrowser
           animeList={filteredAnimeList}
           guesserName={guesser.name}
-          sharedShowsOnly={sharedShowsOnly}
+          sharedShowsOnly={!popular && sharedShowsOnly}
           actionLabel="Pick"
           onSelect={pickManual}
           onBack={() => setBrowseMode(false)}
-          emptyMessage={`No shared anime found between players. ${NO_SHARED_HELP}`}
+          emptyMessage={popular ? NO_POPULAR_HELP : `No shared anime found between players. ${NO_SHARED_HELP}`}
         />
       )}
 
@@ -88,11 +97,11 @@ export default function CharacterAssignment({ guesser, allPlayers, sharedShowsOn
         <div className="text-center">
           <div className="mb-5 text-6xl text-pop-amber"><Icon name="warning" /></div>
           <h2 className="mb-4 font-display text-3xl font-extrabold text-fg-strong">
-            No shared anime found
+            {popular ? 'No characters loaded' : 'No shared anime found'}
           </h2>
           <p className="mb-10 text-lg text-fg-body">
-            {guesser.name} doesn&apos;t share any anime titles with the other players.{' '}
-            {NO_SHARED_HELP}
+            {!popular && <>{guesser.name} doesn&apos;t share any anime titles with the other players.{' '}</>}
+            {emptyHelp}
           </p>
           <Button variant="neutral" size="lg" fullWidth onClick={() => setStep('assign')}>
             ← Back
