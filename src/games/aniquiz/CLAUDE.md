@@ -144,7 +144,7 @@ Wikiquote's anime pages (episode-cited; `Category:Anime` lists which exist — m
 have none), then two independent quote sites agreeing. Fandom's web pages refuse automated reads
 (402), but every Fandom wiki's MediaWiki API (`<wiki>.fandom.com/api.php`) answers a script with
 its own User-Agent (found 2026-12-09; `scripts/check-lines.js` uses it). So `famousLines.js` is a
-hand-curated list (430 lines, 200 shows),
+hand-curated list (398 lines, 192 shows),
 bundled in AniQuiz's lazy chunk rather than shipped beside the pack: it is small, only this game
 parses it, and a correction is an ordinary deploy. The file header holds its rules — spoilers
 allowed (since 2026-11-10: the user's call, a table is assumed to have finished the anime; it was
@@ -280,6 +280,30 @@ another translation (Hisoka's "Bungee Gum possesses…", Makishima's "I wonder j
 criteria…", Ai's "Lies are the ultimate form of love"); its 16 `similar` hits were not read.
 Lessons, for the next source: a WHOLE-SERIES source pays for itself in one run, and one file per
 guessed episode does not. 308 confirmed, 317 lines over 155 shows with the setting off.
+
+**The transcript-first pass** (2026-12-10, the user's call: stop adding sources, take the words
+FROM them). What five sources left unconfirmed (122 lines) was mostly a remembered paraphrase,
+and a paraphrase never matches however many sources are added. So `--resource` prints, for each
+unconfirmed line, the three stretches of the show's whole-series transcripts (SubArchivist and
+Springfield) nearest to it (`.lines-cache/resource.md`), and a reader takes the source's own
+words when a stretch is the same moment. `--grep <regex> --show X` finds the spelling a phrase
+search misses ("El Psy Congroo"). The ordinary check then proves each rewrite `exact`, so the
+reading is judgement and the wording is never anyone's memory. The user's calls: Claude reads
+and the user skims (`.lines-cache/resource-review.md`, one row a change); a line whose show HAS
+a transcript and nothing near it is dropped. A line kept despite no match: no transcript for the
+show (29), a romaji line an English transcript cannot hold ("Ki ni narimasu", "Za Warudo"), a
+line already dealt in a confirmed `other`, and Meruem's line, which the script interrupts
+("Will you call me… Yes?… by my name"). Result: 44 rewritten (43 confirmed word for word, one
+new `other`: the grim reminder's script wording), 32 dropped, 47 left unconfirmed; 398 lines over
+192 shows. Two checker fixes came out of it: a cue repeating the cue before it is an echo and
+is skipped (Saitama's "One hundred push-ups!" ×3 had split the line), and `--write` adds
+`ver: 'sub'` with `src: 'subs'`.
+New lines from the transcripts (`--mine`, `.lines-cache/mine.md`): the catchphrase signal (a
+sentence said alone in 3+ episodes) and the title signal (an episode named after a spoken line)
+turned up only songs, title cards and then ordinary dialogue, and 40 of the 58 target shows have
+no transcript, so nothing went in from them. `--mine wiki` runs the one signal that carries fame,
+a Wikiquote quote the transcript holds word for word, over every pack show; its first run was
+stopped by low memory at show 185 of 680 (its downloads are cached), so it is the next step.
 
 **Close wordings get leeway, never a slash** (2026-11-09, at the user's request: they know it
 as "Infinite Void", officially "Unlimited Void"). A line's `alt` lists the other sourced

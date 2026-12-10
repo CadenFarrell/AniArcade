@@ -14,6 +14,10 @@
 //                                               unconfirmed line a source now confirms
 //   node scripts/check-lines.js --harvest       collect what the sources quote for each show
 //                                               with no confirmed line (see "Harvest" below)
+//   node scripts/check-lines.js --resource      the transcript stretches nearest each unconfirmed
+//                                               line, to take the source's words from
+//   node scripts/check-lines.js --mine [N]      candidate new lines from the transcripts
+//                                               (see "Resource and mine" below)
 //
 // A reworded line is a new line to the cache (its searches are by its text),
 // so after rewording run it once online before trusting --offline.
@@ -202,6 +206,10 @@ function corpus(cues) {
   for (const cue of cues) {
     const f = fold(cue.text);
     if (!f) continue;
+    // A cue that repeats the one before it is an echo (a chant, a shout
+    // typeset once a voice): kept, it splits a line the show says once
+    // ("One hundred push-ups!" ×3 before "One hundred sit-ups!").
+    if (f === kept.at(-1)?.f) continue;
     starts.push(joined.length);
     kept.push({ ...cue, words: null, f });
     joined += `${f} `;
@@ -1292,6 +1300,302 @@ async function harvest() {
   console.log(`harvest: ${shows.length} shows → ${path.join(CACHE_DIR, 'harvest.md')}`);
 }
 
+// ── Resource and mine: the transcript supplies the words ────────────────────
+//
+// The third pass's lesson (2026-12-10): what five sources left unconfirmed is
+// mostly a remembered paraphrase, and a paraphrase never matches exactly
+// however many sources are added. So both modes turn the question round. The
+// whole-series transcripts (SubArchivist, Springfield! Springfield!) supply
+// the wording; a reader only judges which moment is the famous one, and the
+// ordinary check then proves the entry `exact`.
+//
+//   node scripts/check-lines.js --resource [--show X]
+//       for every unconfirmed line (unchecked / quotesites), the transcript
+//       stretches nearest to it → .lines-cache/resource.md. Take the source's
+//       words when a stretch is the same moment; drop the line when its show
+//       has a transcript and nothing is near.
+//   node scripts/check-lines.js --mine [N] [--show X]
+//       candidate NEW lines from the transcripts, for the shows with no
+//       confirmed line and the N most popular pack shows with none at all
+//       (default 40) → .lines-cache/mine.md. See mine() for the signals.
+//   node scripts/check-lines.js --mine wiki
+//       every pack show with a transcript, and only its Wikiquote quotes that
+//       the transcript holds word for word: the signal that carries fame.
+
+/** A line's or show's transcripts, as `{ c, tag, url }`: the subtitles first, then the scripts. */
+async function transcriptsFor(entry, books) {
+  const out = [];
+  for (const slug of booksFor(entry, books)) {
+    const c = await bookCorpus(slug);
+    if (c) out.push({ c, tag: 'subs', url: `${SA}/books/${slug}` });
+  }
+  for (const ref of ssSlugsFor(entry)) {
+    const c = await ssCorpus(ref);
+    const [kind, slug] = ref.split(':');
+    if (c) out.push({ c, tag: 'scripts', url: kind === 'movie' ? `${SS}/movie_script.php?movie=${slug}` : `${SS}/episode_scripts.php?tv-show=${slug}` });
+  }
+  return out;
+}
+
+const cueText = (x) => `${x.speaker ? `${x.speaker}: ` : ''}${x.text}`;
+function clip(text, want, room = 240) {
+  if (text.length <= room) return text;
+  const lower = text.toLowerCase();
+  const at = Math.min(...want.map((w) => lower.indexOf(w)).filter((i) => i !== -1), text.length);
+  const from = Math.max(0, Math.min(at - room / 3, text.length - room));
+  return `${from > 0 ? '…' : ''}${text.slice(from, from + room)}…`;
+}
+
+/**
+ * The k best three-cue windows for a line, by the share of its content words
+ * they hold — matchLine's "similar" test without its 0.75 floor, because a
+ * looser translation is exactly what this is for. A window the line's own
+ * speaker opens ranks a little higher; windows never overlap.
+ */
+function nearest(entry, c, k = 3) {
+  const want = contentWords(parts(entry).plain);
+  if (!want.length) return [];
+  const scored = [];
+  for (let i = 0; i < c.cues.length; i++) {
+    c.cues[i].words ??= new Set(c.cues[i].f.split(' '));
+    if (!want.some((w) => c.cues[i].words.has(w))) continue;
+    const seen = new Set();
+    for (let j = i; j < Math.min(i + 3, c.cues.length); j++) {
+      c.cues[j].words ??= new Set(c.cues[j].f.split(' '));
+      for (const w of want) if (c.cues[j].words.has(w)) seen.add(w);
+    }
+    if (seen.size < Math.min(2, want.length)) continue;
+    const own = c.cues[i].speaker && entry.by && sameSpeaker(entry, c.cues[i].speaker) ? 0.05 : 0;
+    scored.push({ i, share: seen.size / want.length, rank: seen.size / want.length + own });
+  }
+  scored.sort((a, b) => b.rank - a.rank);
+  const out = [];
+  for (const s of scored) {
+    if (out.some((o) => Math.abs(o.i - s.i) < 3)) continue;
+    out.push(s);
+    if (out.length === k) break;
+  }
+  return out.map(({ i, share }) => ({
+    share: Math.round(share * 100) / 100,
+    where: c.cues[i].where ?? null,
+    // One cue of lead-in, the window, and one after: enough to see the moment.
+    // Some scripts are a whole scene to a "cue", so a long one is cut to
+    // the stretch around the first of the line's words it holds.
+    text: c.cues.slice(Math.max(0, i - 1), i + 4).map((x) => clip(cueText(x), want)).join(' / '),
+  }));
+}
+
+async function resource() {
+  const open = FAMOUS_LINES.filter((e) => (e.src === 'unchecked' || e.src === 'quotesites')
+    && (!ONLY_SHOW || franchiseTitleKey(e.show) === franchiseTitleKey(ONLY_SHOW)));
+  const books = await saBooks();
+  const md = [];
+  let bare = 0;
+  for (const [n, e] of open.entries()) {
+    console.error(`${n + 1}/${open.length} ${e.show}`);
+    const ts = await transcriptsFor(e, books);
+    md.push(`## ${e.show} · ${e.by ?? '(no speaker)'} · ${e.src}${e.other ? ` (other: ${e.other.src})` : ''}`);
+    md.push(`line: ${e.line}`);
+    if (!ts.length) {
+      bare += 1;
+      md.push('- no transcript', '');
+      continue;
+    }
+    for (const { c, tag, url } of ts) {
+      md.push(`${tag} <${url}>`);
+      const m = matchLine(e, c);
+      if (m && m.verdict !== 'similar') {
+        md.push(`- ${m.verdict}${m.found ? ` → "${m.found}"` : ''} · ${m.where ?? '?'}: ${m.speaker ? `${m.speaker}: ` : ''}${m.context}`);
+      }
+      for (const h of nearest(e, c)) md.push(`- ${h.share} · ${h.where ?? '?'}: ${h.text}`);
+    }
+    md.push('');
+  }
+  writeFileSync(path.join(CACHE_DIR, 'resource.md'), md.join('\n'));
+  console.log(`resource: ${open.length} lines, ${bare} with no transcript → ${path.join(CACHE_DIR, 'resource.md')}`);
+}
+
+/**
+ * Candidate new lines from a show's transcripts. Nothing here knows fame; it
+ * collects the three signs of a line people remember that a transcript can
+ * show, strongest first:
+ *
+ *   W  a wiki quotes it (the show's Wikiquote page) and the transcript holds
+ *      it word for word: two independent records of the same words.
+ *   C  a catchphrase: the same sentence said in three or more episodes (with
+ *      SubArchivist's labels, mostly by one speaker). A sentence found this
+ *      way in three or more of the shows read is ordinary speech ("Thank you
+ *      very much"), not a catchphrase, and is dropped.
+ *   T  an episode named after a line that is spoken in that episode.
+ *
+ * A candidate keeps the transcript's own words and its speaker label; a
+ * scripts-only one has no speaker, and only a wiki can supply one.
+ */
+const sentencesOf = (text) => text.split(/(?<=[.!?…])\s+/).map((s) => s.trim()).filter(Boolean);
+
+// A subtitle file labels its on-screen text and songs as a "speaker".
+const NOT_SPOKEN = /^(\(flashback\) )?(sign|song|opening|ending|op|ed|insert|lyrics|title|preview|next episode|caption|text)\b/i;
+
+function catchphrases(c) {
+  const seen = new Map();
+  c.cues.forEach((cue, i) => {
+    if (cue.speaker && NOT_SPOKEN.test(cue.speaker)) return;
+    for (const s of sentencesOf(cue.text)) {
+      const f = fold(s);
+      const n = f.split(' ').length;
+      if (n < 3 || n > 14 || contentWords(s).length < 2) continue;
+      const row = seen.get(f) ?? { text: s, eps: new Set(), speakers: new Map(), at: [] };
+      row.eps.add(cue.where ?? '?');
+      row.at.push(i);
+      if (cue.speaker) row.speakers.set(cue.speaker, (row.speakers.get(cue.speaker) ?? 0) + 1);
+      seen.set(f, row);
+    }
+  });
+  const repeated = new Set([...seen].filter(([, r]) => r.eps.size >= 3).map(([f]) => f));
+  const isRepeated = (i) => i >= 0 && i < c.cues.length
+    && sentencesOf(c.cues[i].text).some((s) => repeated.has(fold(s)));
+  // The first run's lesson: what repeats across episodes is mostly the
+  // opening and ending songs, the "next time" preview and the disclaimer,
+  // all of which repeat as a BLOCK. A catchphrase is said on its own, so a
+  // sentence counts only where it mostly stands between unrepeated cues.
+  const alone = (r) => r.at.filter((i) => !isRepeated(i - 1) && !isRepeated(i + 1)).length;
+  return [...seen].filter(([f, r]) => repeated.has(f) && alone(r) >= Math.max(2, r.at.length / 2)).map(([f, r]) => {
+    const [speaker, said] = [...r.speakers].sort((a, b) => b[1] - a[1])[0] ?? [null, 0];
+    return { f, text: r.text, speaker, eps: r.eps.size, own: said };
+  });
+}
+
+function titleLines(c) {
+  const out = [];
+  const byEp = new Map();
+  for (const cue of c.cues) {
+    if (!cue.where) continue;
+    if (!byEp.has(cue.where)) byEp.set(cue.where, []);
+    byEp.get(cue.where).push(cue);
+  }
+  for (const [where, cues] of byEp) {
+    const title = /^E[\d.]+\s*-\s*(.+)$/.exec(where)?.[1];
+    if (!title || contentWords(title).length < 2) continue;
+    const f = fold(title);
+    // Spoken, not the title card: a labelled speaker who is not a sign, or
+    // an unlabelled cue that says more than the title.
+    const hit = cues.find((cue) => ` ${cue.f} `.includes(` ${f} `)
+      && (cue.speaker ? !NOT_SPOKEN.test(cue.speaker) : cue.f !== f && !/\bepisode\b/.test(cue.f)));
+    if (hit) out.push({ f, text: hit.text, speaker: hit.speaker ?? null, where });
+  }
+  return out;
+}
+
+async function mine() {
+  const { CONFIRMED_SOURCES } = await import('../src/games/aniquiz/famousLines.js');
+  const confirmed = (e) => CONFIRMED_SOURCES.includes(e.src) || CONFIRMED_SOURCES.includes(e.other?.src);
+  const byShow = new Map();
+  for (const e of FAMOUS_LINES) byShow.set(franchiseTitleKey(e.show), [...(byShow.get(franchiseTitleKey(e.show)) ?? []), e]);
+  const { current } = JSON.parse(readFileSync('public/facts/index.json', 'utf8'));
+  const pack = JSON.parse(readFileSync(`public/facts/${current}`, 'utf8'));
+  const flagged = flag('--mine');
+  const missingN = Number(flagged) || 40;
+  // `--mine wiki`: every pack show, and only the W signal. The first run
+  // (2026-12-10) found the catchphrase and title signals turn up ordinary
+  // dialogue ("Don't worry about it.") once songs and title cards are out:
+  // a transcript cannot say which line is famous, and a wiki's quote list
+  // can. So the strong signal is run wide instead of the weak ones narrow.
+  const wikiOnly = flagged === 'wiki';
+  const ours = new Set(FAMOUS_LINES.flatMap((e) => [e, e.other].filter(Boolean)).map((e) => fold(e.line.replace(/[[\]]/g, ''))));
+  let shows;
+  if (wikiOnly) {
+    shows = Object.values(pack.shows).map((s) => ({ show: s.title, es: byShow.get(franchiseTitleKey(s.title)) ?? [] }));
+  } else if (ONLY_SHOW) {
+    shows = [{ show: pack.shows[franchiseTitleKey(ONLY_SHOW)]?.title ?? ONLY_SHOW, es: byShow.get(franchiseTitleKey(ONLY_SHOW)) ?? [] }];
+  } else {
+    const unconfirmed = [...byShow.values()].filter((es) => !es.some(confirmed)).map((es) => ({ show: es[0].show, es }));
+    const unlined = Object.entries(pack.shows)
+      .filter(([key]) => !byShow.has(key))
+      .sort(([, a], [, b]) => (b.popularity ?? 0) - (a.popularity ?? 0))
+      .slice(0, missingN)
+      .map(([, s]) => ({ show: s.title, es: [] }));
+    shows = [...unconfirmed, ...unlined];
+  }
+  const books = await saBooks();
+  const found = [];
+  for (const [n, { show, es }] of shows.entries()) {
+    console.error(`${n + 1}/${shows.length} ${show}`);
+    const entry = { show, also: [...new Set(es.flatMap((e) => e.also ?? []))] };
+    const ts = await transcriptsFor(entry, books);
+    if (!ts.length) continue;
+    const cands = new Map();
+    const add = (f, c) => {
+      const had = cands.get(f);
+      if (!had) cands.set(f, { ...c, signs: new Set(c.signs) });
+      else {
+        for (const s of c.signs) had.signs.add(s);
+        had.speaker ??= c.speaker;
+        had.eps = Math.max(had.eps ?? 0, c.eps ?? 0);
+      }
+    };
+    for (const { c, tag } of wikiOnly ? [] : ts) {
+      for (const k of catchphrases(c)) add(k.f, { text: k.text, speaker: k.speaker, eps: k.eps, tag, signs: ['C'] });
+      for (const t of titleLines(c)) add(t.f, { text: t.text, speaker: t.speaker, where: t.where, tag, signs: ['T'] });
+    }
+    for (const { cues, url } of await wqPagesFor(entry)) {
+      for (const cue of cues) {
+        const text = cue.text.replace(/\s+/g, ' ').trim();
+        const f = fold(text);
+        if ([...ours].some((o) => o.includes(f) || f.includes(o))) continue;
+        const words = f.split(' ').length;
+        // A short wiki quote ("What is it?") is in every transcript.
+        if (words < (cue.speaker ? 4 : 6) || words > 30) continue;
+        const t = ts.find(({ c }) => c.joined.includes(` ${f} `));
+        if (!t) continue;
+        const at = t.c.joined.indexOf(` ${f} `) + 1;
+        const hit = hitAt(t.c, at, at + f.length);
+        add(f, { text, speaker: cue.speaker ?? hit.speaker, where: hit.where, tag: t.tag, url, signs: ['W'] });
+      }
+    }
+    found.push({ show, have: es, cands });
+  }
+  // Ordinary speech: a "catchphrase" several shows share.
+  const shows3 = new Map();
+  for (const { cands } of found) for (const f of cands.keys()) shows3.set(f, (shows3.get(f) ?? 0) + 1);
+  const md = [];
+  for (const { show, have, cands } of found) {
+    const score = (c) => (c.signs.has('W') ? 100 : 0) + (c.signs.has('T') ? 20 : 0)
+      + (c.signs.has('C') ? Math.min(c.eps, 30) : 0) + (c.speaker ? 5 : 0);
+    const top = [...cands].filter(([f, c]) => c.signs.has('W') || (shows3.get(f) ?? 0) < 3)
+      .map(([, c]) => c).sort((a, b) => score(b) - score(a)).slice(0, 10);
+    if (!top.length) continue;
+    md.push(`## ${show}${have.length ? ` (has ${have.length}, none confirmed)` : ''}`);
+    for (const c of top) {
+      md.push(`- [${[...c.signs].sort().join('')}${c.eps ? ` ${c.eps}ep` : ''} ${c.tag}] ${c.speaker ? `${c.speaker}: ` : ''}${c.text}${c.where ? ` · ${c.where}` : ''}`);
+    }
+    md.push('');
+  }
+  writeFileSync(path.join(CACHE_DIR, 'mine.md'), md.join('\n'));
+  console.log(`mine: ${shows.length} shows, ${found.length} with a transcript → ${path.join(CACHE_DIR, 'mine.md')}`);
+}
+
+if (args.includes('--resource')) {
+  await resource();
+  process.exit(0);
+}
+// --grep <regex> --show X: every cue of the show's transcripts whose folded text
+// matches, with its episode — for the other spelling a phrase search misses
+// ("El Psy Congroo"), read before a line is dropped.
+if (flag('--grep') !== null) {
+  const re = new RegExp(flag('--grep'), 'i');
+  for (const { c, tag } of await transcriptsFor({ show: ONLY_SHOW }, await saBooks())) {
+    c.cues.forEach((cue, i) => {
+      const m = re.exec(cue.f);
+      if (m) console.log(`${tag} · ${cue.where ?? '?'}: ${c.cues.slice(Math.max(0, i - 1), i + 3).map((x) => clip(cueText(x), [m[0].split(' ')[0]])).join(' / ')}`);
+    });
+  }
+  process.exit(0);
+}
+if (args.includes('--mine')) {
+  await mine();
+  process.exit(0);
+}
+
 if (args.includes('--harvest')) {
   await harvest();
   process.exit(0);
@@ -1381,7 +1685,9 @@ if (args.includes('--write') && !ONLY_SHOW) {
     const confirmedBy = report[idOf(entry)]?.confirmedBy;
     if (!confirmedBy || (src !== 'unchecked' && src !== 'quotesites')) return m;
     moved += 1;
-    return `${pre}${confirmedBy}${post}`;
+    // SubArchivist is Crunchyroll's subtitles, so a `subs` line is the sub
+    // (famousLines.test.js holds every one to it).
+    return `${pre}${confirmedBy}${post}${confirmedBy === 'subs' && !entry.ver ? "\n    ver: 'sub'," : ''}`;
   });
   if (i !== FAMOUS_LINES.length) throw new Error(`found ${i} src fields for ${FAMOUS_LINES.length} lines; nothing written`);
   writeFileSync(file, text);

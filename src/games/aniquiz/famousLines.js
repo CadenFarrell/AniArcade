@@ -36,6 +36,10 @@
 //   batch"). A subtitle archive now settles the exact words where it has
 //   the show (see the game's CLAUDE.md): lines added since are in it word for
 //   word, and the looser-bar lines it covers were reworded to it or replaced.
+//   Since 2026-12-10 the transcript supplies the words: a new line is taken
+//   word for word from a show's whole-series subtitles or script (and only
+//   its fame is judged by a person), and an unconfirmed line whose show has a
+//   transcript with nothing near it was dropped as a paraphrase.
 // - **Translations differ; the blank stays meaningful.** Sub and dub word
 //   things differently ("can never change anything" / "can change nothing").
 //   The line takes the official wording, and the blank stays on the ending
@@ -172,12 +176,16 @@ export const FAMOUS_LINES = [
     src: 'wikiquote',
   },
   {
+    // The transcript's wording (SubArchivist, episode 116, 2026-12-10); was "A dropout will beat a
+    // genius through hard work!".
     show: 'Naruto',
     by: 'Rock Lee',
-    line: 'A dropout will beat a genius [through hard work]!',
-    decoys: ['with a single punch', 'when the genius gets lazy', 'once in a lifetime'],
+    line: 'Even without any talent, I’ll surpass “genius” [by working hard].',
+    alt: ['through hard work'],
+    decoys: ['with a single punch', 'when the genius slips up', 'with youthful passion'],
     fame: 2,
-    src: 'quotesites',
+    src: 'subs',
+    ver: 'sub',
   },
   {
     show: 'Naruto',
@@ -255,12 +263,15 @@ export const FAMOUS_LINES = [
     ver: 'sub',
   },
   {
+    // The transcript's wording (SubArchivist, Shippuden episode 36, 2026-12-10); was "The best way
+    // to defuse a troublesome situation is by smiling, even if it’s only a fake smile.".
     show: 'Naruto',
     by: 'Sai',
-    line: 'The best way to defuse a troublesome situation is by smiling, even if it’s only [a fake smile].',
+    line: 'A smile is the best way to get through a tough situation. Even if it’s [a fake smile].',
     decoys: ['for a moment', 'at your enemy', 'to yourself'],
     fame: 2,
-    src: 'quotesites',
+    src: 'subs',
+    ver: 'sub',
   },
   {
     show: 'Naruto',
@@ -313,15 +324,6 @@ export const FAMOUS_LINES = [
     fame: 2,
     src: 'unchecked',
     other: { line: 'I bet it... on [a new era].', ver: 'sub', src: 'subs' },
-  },
-  {
-    show: 'ONE PIECE',
-    by: 'Luffy Monkey',
-    aka: ['Monkey D. Luffy', 'Luffy', 'Monkey D Luffy'],
-    line: 'I don’t want to conquer anything. I just think the guy with the most freedom on this whole ocean is [the Pirate King]!',
-    decoys: ['the strongest man alive', 'the one who finds the treasure', 'the luckiest man in the world'],
-    fame: 2,
-    src: 'quotesites',
   },
   {
     show: 'ONE PIECE',
@@ -397,13 +399,16 @@ export const FAMOUS_LINES = [
     },
   },
   {
+    // The transcript's wording (SubArchivist, episode 19, the same speech, 2026-12-10); was "The
+    // only thing we’re allowed to believe is that we won’t regret the choice we made.".
     show: 'Attack on Titan',
     by: 'Levi',
     aka: ['Levi Ackerman'],
-    line: 'The only thing we’re allowed to believe is that we [won’t regret the choice we made].',
-    decoys: ['will live to see the walls fall', 'are stronger than the Titans', 'made the only choice we had'],
-    fame: 2,
-    src: 'quotesites',
+    line: 'So choose for yourself [whichever decision you’ll regret least].',
+    decoys: ['whatever keeps you alive', 'whoever you trust more', 'whatever your orders say'],
+    fame: 1,
+    src: 'subs',
+    ver: 'sub',
   },
   {
     show: 'Attack on Titan',
@@ -417,11 +422,13 @@ export const FAMOUS_LINES = [
     ver: 'sub',
   },
   {
+    // The dub's narration stays the line; the other translation is the episode-1 script's.
     show: 'Attack on Titan',
     line: 'On that day, humanity received a grim reminder. We lived in fear of the Titans and were disgraced to live [in these cages we called walls].',
     decoys: ['as cattle waiting for slaughter', 'without ever seeing the sea', 'in the shadow of our own fear'],
     fame: 1,
     src: 'quotesites',
+    other: { ver: 'sub', line: 'Humanity was suddenly reminded that day of the terror of being at their mercy of the humiliation of being [trapped inside a cage].', src: 'scripts', decoys: ['hunted like animals', 'cast out of their homes', 'forgotten by the King'] },
   },
   {
     show: 'Attack on Titan',
@@ -667,23 +674,29 @@ export const FAMOUS_LINES = [
     ver: 'sub',
   },
   {
+    // The transcript's wording (SubArchivist, episodes 2 and 39, 2026-12-10); was "Young man... you
+    // can become a hero.".
     show: 'My Hero Academia',
     by: 'All Might',
     pack: 'Toshinori Yagi',
     aka: ['Toshinori Yagi'],
-    line: 'Young man... you can [become a hero].',
+    line: 'You can [become a hero].',
     decoys: ['become the strongest', 'save them all', 'stand on your own'],
     fame: 1,
-    src: 'quotesites',
+    src: 'subs',
+    ver: 'sub',
   },
   {
+    // The transcript's wording (SubArchivist, episode 6, 2026-12-10); was "It was a logical ruse.".
     show: 'My Hero Academia',
     by: 'Shouta Aizawa',
     aka: ['Aizawa', 'Shota Aizawa', 'Eraser Head'],
-    line: 'It was [a logical ruse].',
+    line: 'It was [a rational deception].',
+    alt: ['a logical ruse'],
     decoys: ['a test of nerve', 'a clerical error', 'a final warning'],
     fame: 2,
-    src: 'quotesites',
+    src: 'subs',
+    ver: 'sub',
   },
 
   // ── Hunter x Hunter (2011) ──
@@ -734,12 +747,15 @@ export const FAMOUS_LINES = [
     src: 'fandom',
   },
   {
+    // The transcript's wording (Springfield! Springfield!, episode 3, 2026-12-10); was "100
+    // push-ups, 100 sit-ups, 100 squats, and a 10-kilometer run. Every single day!".
     show: 'One-Punch Man',
     by: 'Saitama',
-    line: '100 push-ups, 100 sit-ups, 100 squats, and a [10-kilometer run]. Every single day!',
-    decoys: ['100-kilometer run', '10-kilometer swim', '1-kilometer sprint'],
+    line: 'One hundred push-ups! One hundred sit-ups! One hundred squats! Then a [ten kilometer run]. Every single day!',
+    alt: ['10-kilometer run'],
+    decoys: ['hundred kilometer run', 'ten kilometer swim', 'one kilometer sprint'],
     fame: 1,
-    src: 'quotesites',
+    src: 'scripts',
   },
 
   // ── Tokyo Ghoul ──
@@ -972,14 +988,17 @@ export const FAMOUS_LINES = [
 
   // ── Vinland Saga ──
   {
+    // The transcript's wording (SubArchivist, episode 2, 2026-12-10); was "You have no enemies. No
+    // one has any enemies. There is no one that you should hurt.".
     show: 'Vinland Saga',
     by: 'Thors Snorresson',
     aka: ['Thors'],
-    line: 'You have no enemies. No one has any enemies. There is [no one that you should hurt].',
-    alt: ['no one it’s okay to hurt'],
+    line: 'You don’t have any enemies. No one has any enemies. There’s [no one who it’s okay to hurt].',
+    alt: ['no one that you should hurt', 'no one it’s okay to hurt'],
     decoys: ['no one you can’t forgive', 'no war worth fighting', 'no one stronger than you'],
     fame: 1,
-    src: 'quotesites',
+    src: 'subs',
+    ver: 'sub',
   },
   {
     show: 'Vinland Saga',
@@ -1148,14 +1167,16 @@ export const FAMOUS_LINES = [
     other: { line: 'You thought your first kiss would be JoJo but it was I, [Dio].', ver: 'dub', src: 'opensubs' },
   },
   {
+    // The transcript's wording (Springfield! Springfield!, episode 5, 2026-12-10); was "Can you
+    // remember how many loaves of bread you’ve eaten in your entire life?".
     show: 'JoJo\'s Bizarre Adventure (TV)',
     by: 'Dio Brando',
     aka: ['Dio'],
-    line: 'Can you remember how many [loaves of bread you’ve eaten in your entire life]?',
-    alt: ['breads you have eaten in your life'],
-    decoys: ['people you’ve stepped on to get here', 'times you’ve cried', 'stars there are in the sky'],
+    line: 'Can you recall [every loaf of bread you’ve had in your life]?',
+    alt: ['how many loaves of bread you’ve eaten in your entire life', 'how many breads you have eaten in your life'],
+    decoys: ['every person you’ve stepped on to get here', 'every time you’ve cried', 'every star in the sky'],
     fame: 1,
-    src: 'quotesites',
+    src: 'scripts',
   },
   {
     show: 'JoJo\'s Bizarre Adventure (TV)',
@@ -1165,15 +1186,6 @@ export const FAMOUS_LINES = [
     decoys: ['dana', 'desu', 'zoi'],
     fame: 1,
     src: 'wikiquote',
-  },
-  {
-    show: 'JoJo\'s Bizarre Adventure (TV)',
-    by: 'Joseph Joestar',
-    aka: ['Joseph'],
-    line: 'The Joestar family’s secret technique... [run away]!',
-    decoys: ['Hamon Overdrive', 'the Ripple', 'never give up'],
-    fame: 2,
-    src: 'quotesites',
   },
   {
     show: 'JoJo\'s Bizarre Adventure (TV)',
@@ -1281,14 +1293,6 @@ export const FAMOUS_LINES = [
     decoys: ['you’re talking to', 'you’re messing with', 'you’re dealing with'],
     fame: 1,
     src: 'wikiquote',
-  },
-  {
-    show: 'Gurren Lagann',
-    by: 'Kamina',
-    line: 'Go beyond the impossible and [kick reason to the curb]!',
-    decoys: ['never look back', 'believe in yourself', 'take the heavens by force'],
-    fame: 1,
-    src: 'quotesites',
   },
   {
     show: 'Gurren Lagann',
@@ -1456,12 +1460,15 @@ export const FAMOUS_LINES = [
 
   // ── KONOSUBA ──
   {
+    // The transcript's wording (SubArchivist, episodes 3 and 6, 2026-12-10); was "My name is
+    // Megumin, the greatest archwizard of the Crimson Demons!".
     show: 'KONOSUBA -God\'s blessing on this wonderful world!',
     by: 'Megumin',
-    line: 'My name is Megumin, the greatest archwizard of [the Crimson Demons]!',
-    decoys: ['the Axis Order', 'the Demon King’s army', 'the town of Axel'],
+    line: 'My name is Megumin! I am a user of the finest magic crimson demons possess, and I command [explosion magic]!',
+    decoys: ['the forbidden arts', 'the power of lightning', 'an army of the undead'],
     fame: 1,
-    src: 'quotesites',
+    src: 'subs',
+    ver: 'sub',
   },
   {
     show: 'KONOSUBA -God\'s blessing on this wonderful world!',
@@ -1486,22 +1493,16 @@ export const FAMOUS_LINES = [
 
   // ── Black Butler ──
   {
+    // The transcript's wording (SubArchivist, episode 6, 2026-12-10); was "I’m simply one hell of a
+    // butler.".
     show: 'Black Butler',
     by: 'Sebastian Michaelis',
     aka: ['Sebastian'],
-    line: 'I’m simply [one hell of a butler].',
+    line: 'I am [one hell of a butler], after all.',
     decoys: ['an ordinary servant', 'your humble steward', 'the young master’s shadow'],
     fame: 1,
-    src: 'quotesites',
-  },
-  {
-    show: 'Black Butler',
-    by: 'Ciel Phantomhive',
-    aka: ['Ciel'],
-    line: 'We have no need for the past. All we need are [the present and the future].',
-    decoys: ['revenge and nothing more', 'Sebastian and the contract', 'the Queen’s orders'],
-    fame: 1,
-    src: 'unchecked',
+    src: 'subs',
+    ver: 'sub',
   },
   {
     show: 'Black Butler',
@@ -1537,13 +1538,16 @@ export const FAMOUS_LINES = [
     ver: 'sub',
   },
   {
+    // The transcript's wording (SubArchivist, episode 256, 2026-12-10); was "This is Gintama! And
+    // I’m the main character!".
     show: 'Gintama',
     by: 'Gintoki Sakata',
     aka: ['Gintoki', 'Gin-san'],
-    line: 'This is Gintama! And [I’m the main character]!',
-    decoys: ['I’m the strongest', 'this is my house', 'nobody gets to cancel it'],
+    line: 'The main character in Gintama is [every last idiot alive in this show]!',
+    decoys: ['the guy with the silver hair', 'whoever gets the most screen time', 'the one holding the wooden sword'],
     fame: 2,
-    src: 'quotesites',
+    src: 'subs',
+    ver: 'sub',
   },
   {
     show: 'Gintama',
@@ -1599,15 +1603,6 @@ export const FAMOUS_LINES = [
   },
 
   // ── My Teen Romantic Comedy SNAFU ──
-  {
-    show: 'My Teen Romantic Comedy SNAFU',
-    by: 'Hachiman Hikigaya',
-    aka: ['Hachiman', 'Hikigaya'],
-    line: 'Youth is a lie. [It is evil].',
-    decoys: ['It is a game', 'It is a crime', 'It is wasted on the young'],
-    fame: 2,
-    src: 'quotesites',
-  },
   {
     show: 'My Teen Romantic Comedy SNAFU',
     by: 'Hachiman Hikigaya',
@@ -1711,14 +1706,17 @@ export const FAMOUS_LINES = [
 
   // ── Steins;Gate ──
   {
+    // The transcript's wording (SubArchivist, episode 1, 2026-12-10); was "It is the choice of
+    // Steins Gate. El Psy Kongroo.".
     show: 'Steins;Gate',
     by: 'Rintarou Okabe',
     aka: ['Rintaro Okabe', 'Okabe', 'Hououin Kyouma', 'Kyouma Hououin'],
-    line: 'It is the choice of Steins Gate. [El Psy Kongroo].',
-    alt: ['El Psy Congroo'],
-    decoys: ['Operation Skuld', 'Tutturu', 'Mwahahaha'],
+    line: 'El Psy [Congroo].',
+    alt: ['Kongroo'],
+    decoys: ['Operation Skuld', 'Mwahahaha', 'Future Gadget'],
     fame: 1,
-    src: 'quotesites',
+    src: 'subs',
+    ver: 'sub',
   },
   {
     show: 'Steins;Gate',
@@ -1888,13 +1886,16 @@ export const FAMOUS_LINES = [
 
   // ── Spice and Wolf ──
   {
+    // The transcript's wording (SubArchivist, episode 2, 2026-12-10); was "I am Holo the
+    // Wisewolf!".
     show: 'Spice and Wolf',
     by: 'Holo',
-    line: 'I am Holo [the Wisewolf]!',
-    alt: ['the Wise Wolf'],
-    decoys: ['the Moon Hunter', 'the Silver Fang', 'the Wolf Queen'],
+    line: 'I am the [Wise Wolf] Holo!',
+    alt: ['Wisewolf'],
+    decoys: ['Moon Hunter', 'Silver Fang', 'Wolf Queen'],
     fame: 2,
-    src: 'quotesites',
+    src: 'subs',
+    ver: 'sub',
   },
 
   // ── Serial Experiments Lain ──
@@ -2183,22 +2184,28 @@ export const FAMOUS_LINES = [
 
   // ── Toradora! ──
   {
+    // The transcript's wording (Springfield! Springfield!, episode 1, 2026-12-10); was "Maybe
+    // that’s why the world keeps it hidden from everyone. If it’s hard to get, that makes it even
+    // more special.".
     show: 'Toradora!',
     by: 'Taiga Aisaka',
     aka: ['Taiga'],
-    line: 'Maybe that’s why the world keeps it hidden from everyone. If it’s hard to get, [that makes it even more special].',
-    decoys: ['nobody really wants it', 'you have to fight for it', 'it’s probably not real'],
+    line: 'That’s why the world has hidden it. To make sure that not just anyone [can get their hands on it].',
+    decoys: ['can find it by accident', 'can take it away', 'will ever go looking for it'],
     fame: 2,
-    src: 'quotesites',
+    src: 'scripts',
   },
   {
+    // The transcript's wording (Springfield! Springfield!, episode 1, 2026-12-10); was "In this
+    // world there’s this thing that no one’s ever seen.".
     show: 'Toradora!',
     by: 'Ryuuji Takasu',
     aka: ['Ryuuji', 'Ryuji Takasu'],
-    line: 'In this world there’s this thing [that no one’s ever seen].',
+    line: 'There’s something in this world [that nobody has seen yet].',
+    alt: ['that no one’s ever seen'],
     decoys: ['that everyone wants', 'that never changes', 'that only tigers know'],
     fame: 2,
-    src: 'unchecked',
+    src: 'scripts',
   },
 
   // ── Yu Yu Hakusho: Ghostfiles ──
@@ -2213,13 +2220,16 @@ export const FAMOUS_LINES = [
 
   // ── Assassination Classroom ──
   {
+    // The transcript's wording (SubArchivist, episode 1, 2026-12-10); was "It would be nice if you
+    // could kill me before graduation.".
     show: 'Assassination Classroom',
     by: 'Koro-sensei',
     aka: ['Korosensei', 'Koro sensei'],
-    line: 'It would be nice if you could [kill me before graduation].',
-    decoys: ['graduate with honors', 'beat me on a test', 'call me by my name'],
+    line: 'I do hope you can kill me—[before graduation], that is.',
+    decoys: ['before summer break', 'before the next exam', 'before I lose interest'],
     fame: 2,
-    src: 'quotesites',
+    src: 'subs',
+    ver: 'sub',
   },
   {
     show: 'Assassination Classroom',
@@ -2254,14 +2264,6 @@ export const FAMOUS_LINES = [
   {
     show: 'DARLING in the FRANXX',
     by: 'Zero Two',
-    line: 'From this day forward, you are now [my darling]!',
-    decoys: ['my partner', 'my pilot', 'my prey'],
-    fame: 2,
-    src: 'unchecked',
-  },
-  {
-    show: 'DARLING in the FRANXX',
-    by: 'Zero Two',
     aka: ['002'],
     line: 'Wow, your taste makes my heart race. It bites and lingers... [The taste of danger].',
     decoys: ['The taste of honey', 'The taste of a human', 'The taste of my darling'],
@@ -2271,15 +2273,6 @@ export const FAMOUS_LINES = [
   },
 
   // ── SPY x FAMILY ──
-  {
-    show: 'SPY x FAMILY',
-    by: 'Anya Forger',
-    aka: ['Anya'],
-    line: 'I’m Anya. I’ve always been [Papa’s daughter].',
-    decoys: ['Mama’s favorite', 'a good girl', 'top of my class'],
-    fame: 2,
-    src: 'quotesites',
-  },
   {
     show: 'SPY x FAMILY',
     by: 'Anya Forger',
@@ -2324,15 +2317,6 @@ export const FAMOUS_LINES = [
     fame: 1,
     src: 'scripts',
   },
-  {
-    show: 'The Disastrous Life of Saiki K.',
-    by: 'Riki Nendou',
-    aka: ['Nendou', 'Nendo'],
-    line: 'Yo, [partner]!',
-    decoys: ['boss', 'loser', 'nerd'],
-    fame: 1,
-    src: 'unchecked',
-  },
 
   // ── Made in Abyss ──
   {
@@ -2359,13 +2343,14 @@ export const FAMOUS_LINES = [
     src: 'wikiquote',
   },
   {
+    // The transcript's wording (Springfield! Springfield!, episode 3, 2026-12-10); was "Riko... I’m
+    // going with you... To the bottom of the Abyss.".
     show: 'Made in Abyss',
     by: 'Reg',
-    line: 'Riko... I’m going with you... [To the bottom of the Abyss].',
-    decoys: ['To the surface', 'Wherever your mother is', 'To the Sea of Corpses'],
+    line: 'Riko, I’m going all the way to [the bottom of the netherworld] along with you.',
+    decoys: ['the very first layer', 'wherever your mother went', 'the edge of the world'],
     fame: 1,
-    src: 'unchecked',
-    noShow: true,
+    src: 'scripts',
   },
 
   // ── FLCL ──
@@ -2469,32 +2454,8 @@ export const FAMOUS_LINES = [
     fame: 1,
     src: 'scripts',
   },
-  {
-    show: 'The Seven Deadly Sins',
-    by: 'Meliodas',
-    line: 'I will get stronger for [what I must protect now].',
-    decoys: ['the Holy Knights', 'my own sake', 'the next fight'],
-    fame: 2,
-    src: 'unchecked',
-  },
 
   // ── Akame ga Kill! ──
-  {
-    show: 'Akame ga Kill!',
-    by: 'Esdeath',
-    line: 'The weak are destined to lie beneath [the boots of the strong].',
-    decoys: ['the feet of the Empire', 'the snows of the north', 'the shadow of the throne'],
-    fame: 2,
-    src: 'quotesites',
-  },
-  {
-    show: 'Akame ga Kill!',
-    by: 'Esdeath',
-    line: 'Panicking [leads to an early grave].',
-    decoys: ['is for the weak', 'won’t save you', 'makes the hunt fun'],
-    fame: 2,
-    src: 'unchecked',
-  },
   {
     show: 'Akame ga Kill!',
     by: 'Tatsumi',
@@ -2575,13 +2536,15 @@ export const FAMOUS_LINES = [
     src: 'scripts',
   },
   {
+    // The transcript's wording (Springfield! Springfield!, episode 12, quoting him, 2026-12-10);
+    // was "Hatred is born when people gather together.".
     show: 'Monster',
     by: 'Johan Liebert',
     aka: ['Johan'],
-    line: 'Hatred is born when [people gather together].',
-    decoys: ['a name is lost', 'the strong rule', 'love is denied'],
+    line: 'Hatred is created [when people gather].',
+    decoys: ['when a name is lost', 'when the strong rule', 'when love is denied'],
     fame: 2,
-    src: 'unchecked',
+    src: 'scripts',
   },
 
   // ── Sword Art Online ──
@@ -2607,24 +2570,6 @@ export const FAMOUS_LINES = [
   },
 
   // ── A Silent Voice ──
-  {
-    show: 'A Silent Voice',
-    by: 'Shouya Ishida',
-    aka: ['Shoya Ishida', 'Shoya', 'Ishida'],
-    line: 'I wanted to tell you... [that I’m sorry]. For everything.',
-    decoys: ['that I missed you', 'that I’m leaving', 'that it wasn’t me'],
-    fame: 2,
-    src: 'unchecked',
-  },
-  {
-    show: 'A Silent Voice',
-    by: 'Shouya Ishida',
-    aka: ['Shoya Ishida', 'Shoya', 'Ishida'],
-    line: 'I haven’t [changed at all] since back then.',
-    decoys: ['spoken to anyone', 'forgiven myself', 'looked anyone in the eye'],
-    fame: 2,
-    src: 'unchecked',
-  },
 
   // ── Rascal Does Not Dream of Bunny Girl Senpai ──
   {
@@ -2660,13 +2605,16 @@ export const FAMOUS_LINES = [
 
   // ── The Rising of the Shield Hero ──
   {
+    // The transcript's wording (SubArchivist, episode 12, 2026-12-10); was "I’ll fight an entire
+    // country if I must!".
     show: 'The Rising of the Shield Hero',
     by: 'Naofumi Iwatani',
     aka: ['Naofumi'],
-    line: 'I’ll fight [an entire country] if I must!',
+    line: 'Even if I have to fight [an entire country]!',
     decoys: ['the other three heroes', 'the Waves alone', 'the church itself'],
     fame: 2,
-    src: 'unchecked',
+    src: 'subs',
+    ver: 'sub',
   },
   {
     show: 'The Rising of the Shield Hero',
@@ -2681,42 +2629,31 @@ export const FAMOUS_LINES = [
 
   // ── Blue Exorcist ──
   {
+    // The transcript's wording (SubArchivist, episode 5, 2026-12-10); was "I’ll become an exorcist
+    // and kick Satan’s ass!".
     show: 'Blue Exorcist',
     by: 'Rin Okumura',
     aka: ['Rin'],
-    line: 'I’ll become an exorcist and [kick Satan’s ass]!',
-    decoys: ['protect my brother', 'save the True Cross Academy', 'prove I’m human'],
+    line: 'I’m gonna [beat the shit out of Satan]!',
+    alt: ['kick Satan’s ass'],
+    decoys: ['protect my brother', 'save True Cross Academy', 'prove I’m human'],
     fame: 1,
-    src: 'unchecked',
-  },
-  {
-    show: 'Blue Exorcist',
-    by: 'Rin Okumura',
-    aka: ['Rin'],
-    line: 'Don’t just mindlessly [judge people as you please]!',
-    decoys: ['follow orders', 'swing your sword', 'trust a demon'],
-    fame: 2,
-    src: 'unchecked',
+    src: 'subs',
+    ver: 'sub',
   },
 
   // ── Kakegurui ──
   {
+    // The transcript's wording (Springfield! Springfield!, episode 1, 2026-12-10); was "I dislike
+    // situations where I know for sure if I’m going to win or lose. Because it’s not really
+    // gambling.".
     show: 'Kakegurui',
     by: 'Yumeko Jabami',
     aka: ['Yumeko'],
-    line: 'I want to gamble [more and more]!',
-    decoys: ['with my life', 'against the council', 'one last time'],
+    line: 'I dislike both contests that I’m sure to win and that I’m sure to lose. Because [neither of them are gambling].',
+    decoys: ['neither of them are any fun', 'the house always wins', 'there’s no risk to my life'],
     fame: 2,
-    src: 'unchecked',
-  },
-  {
-    show: 'Kakegurui',
-    by: 'Yumeko Jabami',
-    aka: ['Yumeko'],
-    line: 'I dislike situations where I know for sure if I’m going to win or lose. Because [it’s not really gambling].',
-    decoys: ['it’s already over', 'the stakes are too low', 'there’s no risk to my life'],
-    fame: 2,
-    src: 'unchecked',
+    src: 'scripts',
   },
 
   // ── ERASED ──
@@ -2822,22 +2759,6 @@ export const FAMOUS_LINES = [
   },
 
   // ── Noragami ──
-  {
-    show: 'Noragami',
-    by: 'Yato',
-    line: 'I want to become someone who can [make people happy]!',
-    decoys: ['build my own shrine', 'never be forgotten', 'cut ties for good'],
-    fame: 2,
-    src: 'unchecked',
-  },
-  {
-    show: 'Noragami',
-    by: 'Yato',
-    line: 'It’s okay, because [I’m sure we’ll meet again].',
-    decoys: ['I’m a god', 'you paid five yen', 'nobody will remember'],
-    fame: 2,
-    src: 'unchecked',
-  },
 
   // ── Parasyte -the maxim- ──
   {
@@ -2867,14 +2788,6 @@ export const FAMOUS_LINES = [
     fame: 2,
     src: 'fandom',
   },
-  {
-    show: 'Death Parade',
-    by: 'Decim',
-    line: 'I am not human, [but I feel].',
-    decoys: ['and I never will be', 'but I judge', 'so I cannot lie'],
-    fame: 2,
-    src: 'unchecked',
-  },
 
   // ── That Time I Got Reincarnated as a Slime ──
   {
@@ -2901,22 +2814,15 @@ export const FAMOUS_LINES = [
 
   // ── Mushoku Tensei: Jobless Reincarnation ──
   {
+    // The transcript's wording (Springfield! Springfield!, episode 1, 2026-12-10); was "There’s
+    // only one thing I need to do. Train as much as I can while I grow up.".
     show: 'Mushoku Tensei: Jobless Reincarnation',
     by: 'Rudeus Greyrat',
     aka: ['Rudeus'],
-    line: 'There’s only one thing I need to do. [Train as much as I can] while I grow up.',
-    decoys: ['Stay out of trouble', 'Find a good teacher', 'Never leave this house'],
+    line: 'There’s only one thing I can do. Before my growth period ends, [I should train myself as much as possible].',
+    decoys: ['I should find a good teacher', 'I should stay out of trouble', 'I should never leave this house'],
     fame: 3,
-    src: 'unchecked',
-  },
-  {
-    show: 'Mushoku Tensei: Jobless Reincarnation',
-    by: 'Rudeus Greyrat',
-    aka: ['Rudeus'],
-    line: 'I shouldn’t discount the possibility [that I’m unique].',
-    decoys: ['that this is a dream', 'that I’m already dead', 'that magic is real'],
-    fame: 3,
-    src: 'unchecked',
+    src: 'scripts',
   },
 
   // ── Tokyo Revengers ──
@@ -3009,13 +2915,16 @@ export const FAMOUS_LINES = [
 
   // ── BLUE LOCK ──
   {
+    // The transcript's wording (SubArchivist, episode 11, 2026-12-10); was "You will not become the
+    // greatest strikers in the world, unless you have the ego to match.".
     show: 'BLUE LOCK',
     by: 'Jinpachi Ego',
     aka: ['Ego'],
-    line: 'You will not become the greatest strikers in the world, unless you have [the ego to match].',
-    decoys: ['the team behind you', 'the talent to back it up', 'a reason to win'],
+    line: 'That hunger will become [the ego that changes the world].',
+    decoys: ['the fuel for your goals', 'the weapon that wins the World Cup', 'the striker inside you'],
     fame: 2,
-    src: 'unchecked',
+    src: 'subs',
+    ver: 'sub',
   },
   {
     show: 'BLUE LOCK',
@@ -3039,24 +2948,6 @@ export const FAMOUS_LINES = [
     fame: 1,
     src: 'fandom',
   },
-  {
-    show: 'Solo Leveling',
-    by: 'Jin-U Seong',
-    aka: ['Sung Jinwoo', 'Jinwoo'],
-    line: 'If I don’t kill, I will be killed. [I can’t run away anymore].',
-    decoys: ['I have to level up', 'That’s what the System wants', 'That’s how hunters live'],
-    fame: 2,
-    src: 'unchecked',
-  },
-  {
-    show: 'Solo Leveling',
-    by: 'Jin-U Seong',
-    aka: ['Sung Jinwoo', 'Jinwoo'],
-    line: 'I’m saying you should get ready [to become hunted].',
-    decoys: ['to kneel', 'to run', 'for the dungeon break'],
-    fame: 1,
-    src: 'unchecked',
-  },
 
   // ── Angel Beats! ──
   {
@@ -3069,13 +2960,15 @@ export const FAMOUS_LINES = [
     src: 'scripts',
   },
   {
+    // The transcript's wording (Springfield! Springfield!, episode 8, 2026-12-10); was "Messing
+    // around at night together... This calls for punishment.".
     show: 'Angel Beats!',
     by: 'Kanade Tachibana',
     aka: ['Kanade', 'Angel'],
-    line: 'Messing around at night together... [This calls for punishment].',
-    decoys: ['That’s against the rules', 'Have some mapo tofu', 'Go back to class'],
+    line: 'Everyone here is out playing around at night. Which means [I have to exact punishment].',
+    decoys: ['I have to report it', 'I have to make mapo tofu', 'I have to send you back to class'],
     fame: 2,
-    src: 'unchecked',
+    src: 'scripts',
   },
   {
     show: 'Angel Beats!',
@@ -3088,24 +2981,6 @@ export const FAMOUS_LINES = [
   },
 
   // ── The Future Diary ──
-  {
-    show: 'The Future Diary',
-    by: 'Yuno Gasai',
-    aka: ['Yuno'],
-    line: 'I’m crazy!? What’s crazy is [this world that refuses to let me be with you]!',
-    decoys: ['the diary that wrote it', 'every other diary holder', 'a god who plays games'],
-    fame: 1,
-    src: 'unchecked',
-  },
-  {
-    show: 'The Future Diary',
-    by: 'Yuno Gasai',
-    aka: ['Yuno'],
-    line: 'Maybe the future is bad. But [there’s a future beyond that], right?',
-    decoys: ['the diary can be wrong', 'I’ll change it for you', 'we’ll face it together'],
-    fame: 2,
-    src: 'unchecked',
-  },
 
   // ── Anohana: The Flower We Saw That Day ──
   {
@@ -3132,22 +3007,26 @@ export const FAMOUS_LINES = [
 
   // ── Cyberpunk: Edgerunners ──
   {
+    // The transcript's wording (Springfield! Springfield!, episode 4, 2026-12-10); was "You don’t
+    // make a name as a cyberpunk by how you live. You’re remembered by how you die.".
     show: 'Cyberpunk: Edgerunners',
     by: 'Lucy',
     aka: ['Lucyna Kushinada'],
-    line: 'You don’t make a name as a cyberpunk by how you live. You’re remembered [by how you die].',
+    line: 'Don’t make a name for yourself as a cyberpunk by how you live. Make a name [by how you die].',
     decoys: ['by the chrome you wear', 'by who you take down', 'by the eddies you leave'],
     fame: 1,
-    src: 'unchecked',
+    src: 'scripts',
   },
   {
+    // The transcript's wording (Springfield! Springfield!, episode 10, 2026-12-10); was "I made it
+    // to the top of the tower, Lucy.".
     show: 'Cyberpunk: Edgerunners',
     by: 'David Martinez',
     aka: ['David'],
-    line: 'I made it to [the top of the tower], Lucy.',
-    decoys: ['the Moon', 'Arasaka', 'the end of the line'],
+    line: 'Look, Mom. I’m here, [very top of Arasaka Tower].',
+    decoys: ['the edge of Night City', 'the end of the line', 'halfway to the Moon'],
     fame: 2,
-    src: 'unchecked',
+    src: 'scripts',
   },
 
   // ── DAN DA DAN ──
@@ -3195,22 +3074,16 @@ export const FAMOUS_LINES = [
 
   // ── The Quintessential Quintuplets ──
   {
+    // The transcript's wording (SubArchivist, episode 2, 2026-12-10); was "Love? That is the
+    // stupidest, furthest removed act from academics.".
     show: 'The Quintessential Quintuplets',
     by: 'Fuutarou Uesugi',
     aka: ['Fuutarou', 'Futaro Uesugi'],
-    line: 'Love? That is the stupidest, [furthest removed act from academics].',
-    decoys: ['biggest waste of study time', 'most expensive habit there is', 'least logical thing a student can do'],
+    line: 'Love... That is the most foolish act of all, [furthest removed from scholastic endeavors].',
+    decoys: ['the biggest waste of study time', 'the most expensive habit there is', 'the least logical thing a student can do'],
     fame: 2,
-    src: 'unchecked',
-  },
-  {
-    show: 'The Quintessential Quintuplets',
-    by: 'Itsuki Nakano',
-    aka: ['Itsuki'],
-    line: 'Please take [responsibility].',
-    decoys: ['a break', 'my hand', 'notes'],
-    fame: 2,
-    src: 'unchecked',
+    src: 'subs',
+    ver: 'sub',
   },
 
   // ── Bungo Stray Dogs ──
@@ -3289,14 +3162,17 @@ export const FAMOUS_LINES = [
 
   // ── Overlord ──
   {
+    // The transcript's wording (SubArchivist, episode 9, 2026-12-10); was "Let’s show them the
+    // power of Nazarick!".
     show: 'Overlord',
     by: 'Ainz Ooal Gown',
     pack: 'Momonga',
     aka: ['Ainz', 'Momonga'],
-    line: 'Let’s show them [the power of Nazarick]!',
+    line: 'Narberal Gamma! Show them [the power of Nazarick]!',
     decoys: ['the fear of death', 'what a guild can do', 'the might of the undead'],
     fame: 2,
-    src: 'unchecked',
+    src: 'subs',
+    ver: 'sub',
   },
   {
     show: 'Overlord',
@@ -3331,25 +3207,8 @@ export const FAMOUS_LINES = [
     fame: 1,
     src: 'wikiquote',
   },
-  {
-    show: 'Durarara!!',
-    by: 'Izaya Orihara',
-    aka: ['Izaya'],
-    line: 'This world is so entertaining because [it doesn’t do anyone’s bidding]!',
-    decoys: ['humans are so predictable', 'Shizu-chan is in it', 'nobody knows who I am'],
-    fame: 1,
-    src: 'unchecked',
-  },
 
   // ── GOBLIN SLAYER ──
-  {
-    show: 'GOBLIN SLAYER',
-    by: 'Goblin Slayer',
-    line: 'I’m not saving the world. I just [kill goblins].',
-    decoys: ['take the gold', 'protect this town', 'follow the guild'],
-    fame: 1,
-    src: 'unchecked',
-  },
   {
     show: 'GOBLIN SLAYER',
     by: 'Goblin Slayer',
@@ -3392,45 +3251,43 @@ export const FAMOUS_LINES = [
     src: 'wikiquote',
   },
   {
+    // The transcript's wording (Springfield! Springfield!, episode 14, 2026-12-10); was "The world
+    // is beautiful, even when it’s filled with sadness and tears.".
     show: 'Clannad',
     by: 'Kotomi Ichinose',
     aka: ['Kotomi'],
-    line: 'The world is beautiful, even when it’s filled with [sadness and tears].',
+    line: 'The world is beautiful. Even when they are filled with [sadness and tears], open your eyes.',
     decoys: ['strangers', 'endless rain', 'broken promises'],
     fame: 1,
-    src: 'unchecked',
+    src: 'scripts',
   },
 
   // ── Kaiju No. 8 ──
   {
+    // The transcript's wording (SubArchivist, episode 1, 2026-12-10); was "When that time comes,
+    // I’ll always be by your side!".
     show: 'Kaiju No. 8',
     by: 'Kafka Hibino',
     aka: ['Kafka'],
-    line: 'When that time comes, [I’ll always be by your side]!',
+    line: 'Whenever you get scared... [I’ll always be right by your side]!',
     decoys: ['I’ll clean up after you', 'I’ll be a kaiju', 'I’ll be your captain'],
     fame: 2,
-    src: 'unchecked',
+    src: 'subs',
+    ver: 'sub',
   },
 
   // ── DON'T TOY WITH ME, MISS NAGATORO ──
-  {
-    show: 'DON\'T TOY WITH ME, MISS NAGATORO',
-    by: 'Hayase Nagatoro',
-    aka: ['Nagatoro'],
-    line: 'Senpai is just fine as [just Senpai].',
-    decoys: ['my toy', 'a creep', 'anyone else'],
-    fame: 2,
-    src: 'unchecked',
-  },
 
   // ── BEASTARS ──
   {
+    // The transcript's wording (Springfield! Springfield!, season 2 episode 1, 2026-12-10); was
+    // "I’m beginning to understand it now, the reason I was born a wolf.".
     show: 'BEASTARS',
     by: 'Legoshi',
-    line: 'I’m beginning to understand it now, [the reason I was born a wolf].',
+    line: 'I’m starting to understand [the reason why I was born a wolf].',
     decoys: ['why the herbivores fear us', 'what Haru really wants', 'how to stay hidden'],
     fame: 2,
-    src: 'unchecked',
+    src: 'scripts',
   },
 
   // ── Date A Live ──
@@ -3480,13 +3337,16 @@ export const FAMOUS_LINES = [
 
   // ── TONIKAWA: Over The Moon For You ──
   {
+    // The transcript's wording (SubArchivist, episode 1, 2026-12-10); was "I’ll go out with you if
+    // you marry me.".
     show: 'TONIKAWA: Over The Moon For You',
     by: 'Tsukasa Yuzaki',
     aka: ['Tsukasa'],
-    line: 'I’ll go out with you if [you marry me].',
-    decoys: ['you pass your exams', 'you catch me', 'you buy me dinner'],
+    line: 'We can be together... [if you’ll marry me].',
+    decoys: ['if you pass your exams', 'if you catch me', 'if you buy me dinner'],
     fame: 1,
-    src: 'unchecked',
+    src: 'subs',
+    ver: 'sub',
   },
 
   // ── Terror in Resonance ──
@@ -3511,13 +3371,15 @@ export const FAMOUS_LINES = [
 
   // ── The Garden of Words ──
   {
+    // The transcript's wording (Springfield! Springfield!, the film, 2026-12-10); was "A faint clap
+    // of thunder. Clouded skies. Perhaps rain will come. If so, will you stay here with me?".
     show: 'The Garden of Words',
     by: 'Yukari Yukino',
     aka: ['Yukari'],
-    line: 'A faint clap of thunder. Clouded skies. Perhaps rain will come. If so, [will you stay here with me]?',
+    line: 'A faint clap of thunder. Clouded skies. Perhaps rain comes. If so, [will you stay here with me]?',
     decoys: ['will you walk me home', 'I will make you shoes', 'I will wait for you'],
     fame: 2,
-    src: 'unchecked',
+    src: 'scripts',
   },
 
   // ── Fruits Basket (2019) ──
@@ -3565,13 +3427,15 @@ export const FAMOUS_LINES = [
 
   // ── Welcome to the N-H-K ──
   {
+    // The transcript's wording (Springfield! Springfield!, episode 7, 2026-12-10); was "It’s a
+    // conspiracy of the NHK!".
     show: 'Welcome to the N-H-K',
     by: 'Tatsuhiro Satou',
     aka: ['Satou', 'Satou Tatsuhiro', 'Tatsuhiro Sato'],
-    line: 'It’s [a conspiracy] of the NHK!',
-    decoys: ['the fault', 'a program', 'the secret'],
+    line: 'This is [a conspiracy] plotted by the NHK!',
+    decoys: ['a TV program', 'a game', 'a prank'],
     fame: 1,
-    src: 'unchecked',
+    src: 'scripts',
   },
 
   // ── Danganronpa: The Animation ──
@@ -3617,13 +3481,6 @@ export const FAMOUS_LINES = [
   },
 
   // ── SAKAMOTO DAYS ──
-  {
-    show: 'SAKAMOTO DAYS',
-    line: '[No killing]. That’s the rule of the Sakamoto household.',
-    decoys: ['No lying', 'No gambling', 'No sweets'],
-    fame: 1,
-    src: 'unchecked',
-  },
 
   // ── Lycoris Recoil ──
   {
@@ -3638,15 +3495,6 @@ export const FAMOUS_LINES = [
   },
 
   // ── Perfect Blue ──
-  {
-    show: 'Perfect Blue',
-    by: 'Mima Kirigoe',
-    aka: ['Mima'],
-    line: 'Excuse me. [Who are you]?',
-    decoys: ['Where am I', 'Is this real', 'What day is it'],
-    fame: 1,
-    src: 'unchecked',
-  },
 
   // ── Cells at Work! ──
   {
@@ -3707,24 +3555,28 @@ export const FAMOUS_LINES = [
 
   // ── Maid-Sama! ──
   {
+    // The transcript's wording (Springfield! Springfield!, episode 7, 2026-12-10); was "Usui, you
+    // perverted outer space alien!".
     show: 'Maid-Sama!',
     by: 'Misaki Ayuzawa',
     aka: ['Misaki'],
-    line: 'Usui, you [perverted outer space alien]!',
+    line: 'He’s definitely some kind of [perverted alien]!',
     decoys: ['stuck-up rich boy', 'lazy good-for-nothing', 'shameless stalker'],
     fame: 1,
-    src: 'unchecked',
+    src: 'scripts',
   },
 
   // ── High School DxD ──
   {
+    // The transcript's wording (Springfield! Springfield!, episodes 1, 2 and 6, 2026-12-10); was
+    // "I’m going to become the Harem King!".
     show: 'High School DxD',
     by: 'Issei Hyoudou',
     aka: ['Issei', 'Issei Hyodo'],
-    line: 'I’m going to become [the Harem King]!',
+    line: 'I’m gonna be [king of the harems]!',
     decoys: ['the Red Dragon Emperor', 'a High-Class Devil', 'Rias’s knight'],
     fame: 1,
-    src: 'quotesites',
+    src: 'scripts',
   },
 
   // ── Yona of the Dawn ──
@@ -3788,15 +3640,6 @@ export const FAMOUS_LINES = [
   },
 
   // ── Guilty Crown ──
-  {
-    show: 'Guilty Crown',
-    by: 'Shuu Ouma',
-    aka: ['Shu Ouma', 'Shu'],
-    line: 'The right to use my friends as a weapon, that is [the sinful crown I shall adorn].',
-    decoys: ['the power of the King', 'the Void I was given', 'what makes me a king'],
-    fame: 2,
-    src: 'unchecked',
-  },
 
   // ── The Ancient Magus' Bride ──
   {
@@ -3819,13 +3662,6 @@ export const FAMOUS_LINES = [
     decoys: ['is lonely', 'is the goal', 'wins nothing'],
     fame: 2,
     src: 'scripts',
-  },
-  {
-    show: 'Log Horizon',
-    line: 'Living your life to the fullest ’til the moment of your death, [this is the rule to live by in any world].',
-    decoys: ['is what the Round Table stands for', 'is how an Adventurer plays', 'is all a guild can ask'],
-    fame: 1,
-    src: 'unchecked',
   },
 
   // ── SK8 the Infinity ──
@@ -3983,33 +3819,40 @@ export const FAMOUS_LINES = [
 
   // ── Love, Chunibyo & Other Delusions ──
   {
+    // The transcript's wording (Springfield! Springfield!, episode 9, 2026-12-10); was "Explode,
+    // reality! Shatter, synapse! Vanishment, this world!".
     show: 'Love, Chunibyo & Other Delusions',
     by: 'Rikka Takanashi',
     aka: ['Rikka'],
-    line: 'Explode, reality! Shatter, synapse! [Vanishment, this world]!',
+    line: 'Reality, be rent! Synapse, break! [Banishment, this world]!',
+    alt: ['Vanishment, this world'],
     decoys: ['Awaken, Wicked Eye', 'Behold, the Unseen Horizon', 'Return, Dark Flame Master'],
     fame: 2,
-    src: 'unchecked',
+    src: 'fandom',
   },
 
   // ── Devilman Crybaby ──
   {
+    // The transcript's wording (Springfield! Springfield!, episode 9, 2026-12-10); was "When I run
+    // forward, maybe something behind me will change.".
     show: 'Devilman Crybaby',
     by: 'Miki Makimura',
     aka: ['Miki'],
-    line: 'When I run forward, maybe [something behind me will change].',
+    line: 'If I go forward, I feel like [something will change].',
     decoys: ['I can outrun the demons', 'Akira will catch up', 'I won’t have to look back'],
     fame: 1,
-    src: 'unchecked',
+    src: 'scripts',
   },
   {
+    // The transcript's wording (Springfield! Springfield!, episode 6, 2026-12-10); was "Demons
+    // exist, and one could be right next to you.".
     show: 'Devilman Crybaby',
     by: 'Ryo Asuka',
     aka: ['Ryou Asuka', 'Ryo'],
-    line: 'Demons exist, and [one could be right next to you].',
-    decoys: ['they want this world back', 'they feed on fear', 'they were here first'],
+    line: 'The world will see that demons exist, and [an age of fearing that your neighbors are demons] will begin.',
+    decoys: ['an age of demons ruling the earth', 'a war between humans and demons', 'the end of mankind'],
     fame: 1,
-    src: 'unchecked',
+    src: 'scripts',
   },
 
   // ── To Your Eternity ──
@@ -4102,22 +3945,27 @@ export const FAMOUS_LINES = [
 
   // ── The Misfit of Demon King Academy: History’s Strongest Demon King Reincarnates and Goes to School with His Descendants ──
   {
+    // The transcript's wording (Springfield! Springfield!, episode 8, 2026-12-10); was "Save those
+    // tears for later. If you want to do right by your mother, I’ll create an opportunity for you
+    // now.".
     show: 'The Misfit of Demon King Academy: History’s Strongest Demon King Reincarnates and Goes to School with His Descendants',
     by: 'Anos Voldigoad',
     aka: ['Anos'],
-    line: 'Save those tears for later. If you want to [do right by your mother], I’ll create an opportunity for you now.',
-    decoys: ['finish this fight', 'stand up and walk', 'bow to the Demon King'],
+    line: 'Save those tears for later. I will make time for you [to honor your mother].',
+    decoys: ['to finish this fight', 'to stand up and walk', 'to bow to the Demon King'],
     fame: 1,
-    src: 'unchecked',
+    src: 'scripts',
   },
   {
+    // The transcript's wording (Springfield! Springfield!, episode 1, 2026-12-10); was "But even
+    // during times of hellish suffering, isn’t caring for one another what families do?".
     show: 'The Misfit of Demon King Academy: History’s Strongest Demon King Reincarnates and Goes to School with His Descendants',
     by: 'Anos Voldigoad',
     aka: ['Anos'],
-    line: 'But even during times of hellish suffering, isn’t [caring for one another] what families do?',
-    decoys: ['fighting side by side', 'forgiving everything', 'eating dinner together'],
+    line: 'Shouldn’t family [think of each other] even in the midst of hellish suffering?',
+    decoys: ['fight side by side', 'forgive everything', 'eat dinner together'],
     fame: 1,
-    src: 'unchecked',
+    src: 'scripts',
   },
 
   // ── 86 EIGHTY-SIX ──
@@ -4176,26 +4024,20 @@ export const FAMOUS_LINES = [
 
   // ── BOCCHI THE ROCK! ──
   {
+    // The transcript's wording (SubArchivist, episode 8, 2026-12-10); was "Show me Bocchi-chan’s
+    // rock!".
     show: 'BOCCHI THE ROCK!',
     by: 'Nijika Ijichi',
     aka: ['Nijika'],
-    line: 'Show me [Bocchi-chan’s rock]!',
+    line: 'So keep showing us more and more of [Bocchi-chan’s rock].',
     decoys: ['your guitar solo', 'what Guitar Hero can do', 'the Kessoku Band'],
     fame: 2,
-    src: 'unchecked',
+    src: 'subs',
+    ver: 'sub',
     noShow: true,
   },
 
   // ── Seraph of the End: Vampire Reign ──
-  {
-    show: 'Seraph of the End: Vampire Reign',
-    by: 'Yuuichirou Hyakuya',
-    aka: ['Yuichiro Hyakuya', 'Yu', 'Yuu'],
-    line: 'I’ll [exterminate every last vampire]!',
-    decoys: ['get Mika back', 'become a Moon Demon', 'join the Demon Army'],
-    fame: 1,
-    src: 'unchecked',
-  },
 
   // ── Vivy -Fluorite Eye's Song- ──
   {
@@ -4373,13 +4215,16 @@ export const FAMOUS_LINES = [
 
   // ── Shikimori's Not Just a Cutie ──
   {
+    // The transcript's wording (SubArchivist, episode 12, 2026-12-10); was "My girlfriend is super
+    // cute, but sometimes she’s... incredibly cool.".
     show: 'Shikimori\'s Not Just a Cutie',
     by: 'Yuuki Izumi',
     aka: ['Izumi', 'Yuu Izumi'],
-    line: 'My girlfriend is super cute, but sometimes she’s... [incredibly cool].',
+    line: 'My girlfriend is super cute, and also... [incredibly cool].',
     decoys: ['incredibly scary', 'a total klutz', 'way too jealous'],
     fame: 2,
-    src: 'unchecked',
+    src: 'subs',
+    ver: 'sub',
   },
 
   // ── Alya Sometimes Hides Her Feelings in Russian ──
