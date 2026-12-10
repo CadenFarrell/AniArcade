@@ -72,8 +72,10 @@ me to do, and is that obvious in two seconds? Is anything cramped, cut off,
 overlapping, or off the edge? Does the copy match what the game does?
 
 Use the findings list for what the measurements caught (`overflow-x`,
-`offscreen`, `target-size`, `clipped-text`, `axe:*`); use your eyes for what
-they cannot.
+`offscreen`, `target-size`, `clipped-text`, `below-fold`, `axe:*`); use your eyes for what
+they cannot. The shots are full-page, so they never show the fold: `below-fold`
+is the one that does, naming a screen whose main button (a full-width solid
+`Button`) starts under the viewport's height as the screen opens.
 
 Open Chrome only for something that needs live interaction a screenshot cannot
 show (an animation, a drag, a timer's feel). One tab, on the preview build the

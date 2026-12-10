@@ -113,6 +113,31 @@ function measureLayout() {
     if (el.clientWidth <= 1 || cs.position === 'absolute' && cs.clip !== 'auto') continue;
     if (el.scrollWidth > el.clientWidth + 2) out.push({ kind: 'clipped-text', message: `"${label(el)}" is cut off` });
   }
+  // The screen's main action under the fold, as the screen opens. The shots are
+  // full-page, so they cannot show it: Playwright grows the viewport to the
+  // page, and a sticky bottom bar lands at the end either way. Reviews measured
+  // it by hand (AniFrame's "Someone got it" at y=800 on an 800px laptop).
+  // A main action is Button's solid ink or pop-colour block at full width
+  // (Button draws `uppercase`), which is how every game draws the one press a
+  // screen is waiting for. Never a toggle: AniDraft's board cards are
+  // full-width pop blocks too, and a picked one turns ink (`aria-pressed`). Only
+  // a screen with NONE of them in view is reported: a results screen whose
+  // second block ("Next game") sits lower is fine. Nor is a screen with a
+  // combobox's suggestions open: the list pushes the submit down while the
+  // player types (AniPeek's "Lock in"), picking one closes it, and a phone's
+  // keyboard covers that half of the screen anyway.
+  const vh = window.innerHeight;
+  const typing = [...document.querySelectorAll('[role=listbox]')].some((el) => el.checkVisibility?.());
+  const y = window.scrollY;
+  window.scrollTo(0, 0);
+  const mains = [...document.querySelectorAll('.btn-pop.uppercase.w-full:not(:disabled):not([aria-pressed])')].filter((el) => el.checkVisibility?.()
+    && [...el.classList].some((c) => c === 'bg-ink' || c.startsWith('bg-pop-')));
+  const tops = mains.map((el) => [el, el.getBoundingClientRect().top]);
+  window.scrollTo(0, y);
+  if (!typing && tops.length && tops.every(([, top]) => top >= vh - 8)) {
+    const [el, top] = tops.reduce((a, b) => (b[1] < a[1] ? b : a));
+    out.push({ kind: 'below-fold', message: `"${label(el)}" starts at ${Math.round(top)}px in a ${vh}px viewport` });
+  }
   return out;
 }
 
