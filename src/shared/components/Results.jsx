@@ -1,4 +1,5 @@
-import { useContext, useMemo, useState } from 'react';
+import { useContext, useMemo, useState, useSyncExternalStore } from 'react';
+import { lastCrewPost, subscribeCrewPosts } from '../services/crew';
 import { accentBg } from '../ui/accents';
 import { useCalmScreen } from '../services/musicState';
 import { KANA } from '../ui/kanaText';
@@ -344,7 +345,72 @@ export function Awards({ awards = [], max, className = '' }) {
         </Card>
       )}
       <UnlockedCard className={className} />
+      <CrewLine className={className} />
     </>
+  );
+}
+
+// "A, B and C", for crew names.
+function andList(names) {
+  return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+}
+
+/**
+ * What this game put on the device's crew boards (services/crew.js's
+ * postCrewGame), once, under the Unlocked card. Posting used to be silent, and
+ * a board you never see move is one you forget you are on. Online it is one
+ * player ("+2 pts for Friday Crew"); at a local table every seated player is on
+ * the one line, a zero included, since a game played is counted too. Every crew
+ * is named, because the points are the same in each. No board is read for it,
+ * so it shows with no signal, and says then that it posts later.
+ *
+ * It lands with the Unlocked card's beat and makes no sound of its own: the
+ * chime is the unlock's, and the crew line is the screen's footnote, not a
+ * third reveal. A device in no crew posts nothing, so draws nothing.
+ */
+function CrewLine({ className }) {
+  const [since] = useState(() => Date.now());
+  const post = useSyncExternalStore(subscribeCrewPosts, lastCrewPost, lastCrewPost);
+  const staged = useContext(CeremonyContext);
+  if (!post || post.at < since) return null;
+  const crews = andList(post.crews);
+  const pts = (n) => (
+    <span className="font-display font-bold tabular-nums text-pop-amber">
+      +{n} <span className="text-sm text-fg-helper">{n === 1 ? 'pt' : 'pts'}</span>
+    </span>
+  );
+  return (
+    <div className={staged ? 'reveal-row' : ''} style={staged?.after(UNLOCK_BEAT_MS)}>
+      <Card padding="sm" className={`mb-6 flex items-start gap-3 ${className}`}>
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center border-2 border-ink bg-ink text-xl text-paper">
+          <Icon name="crew" />
+        </span>
+        <span className="min-w-0 flex-1 self-center">
+          {post.lines.length === 1 ? (
+            <span className="block text-fg-body">
+              {pts(post.lines[0].pts)} for <span className="font-bold text-fg-strong">{crews}</span>
+            </span>
+          ) : (
+            <>
+              <span className="block text-sm text-fg-helper">
+                For <span className="font-bold text-fg-strong">{crews}</span>
+              </span>
+              <span className="block text-fg-body">
+                {post.lines.map((l, i) => (
+                  <span key={l.name} className="whitespace-nowrap">
+                    {i > 0 && <span className="text-fg-helper"> · </span>}
+                    <span className="font-bold text-fg-strong">{l.name}</span> {pts(l.pts)}
+                  </span>
+                ))}
+              </span>
+            </>
+          )}
+          {post.queued && (
+            <span className="block text-sm text-fg-helper">Posts when you’re back online.</span>
+          )}
+        </span>
+      </Card>
+    </div>
   );
 }
 

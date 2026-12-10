@@ -8,9 +8,14 @@ import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../services/sound', () => ({ playCue: vi.fn() }));
+// The crew line's post flushes its outbox, which would import the real
+// (production) Firebase; a build with no database keeps every line queued.
+vi.mock('../services/firebase', () => ({ firebaseEnabled: false }));
 const { default: ResultsLayout, Awards, Splash, Standings } = await import('./Results');
 const { playCue } = await import('../services/sound');
 const { recordGameAchievements } = await import('../hooks/useAchievements');
+const { postCrewGame } = await import('../services/crew');
+const { storage } = await import('../services/storage');
 
 const game = { id: 'demo', title: 'AniDemo', accent: 'pink' };
 const players = [
@@ -192,5 +197,52 @@ describe('the Unlocked card', () => {
     expect(cues()).toEqual(['stamp']);
     act(() => vi.advanceTimersByTime(700));
     expect(cues()).toEqual(['stamp', 'unlock']);
+  });
+});
+
+// The crew line: what this game put on the device's crew boards, under the
+// Unlocked card. The post happens in the results screen's own effect, after
+// the line has mounted, as `unlock` does above.
+describe('the crew line', () => {
+  const table = [{ id: 'a', name: 'Ann' }, { id: 'b', name: 'Ben' }, { id: 'c', name: 'Cat' }];
+  const places = { a: 1, b: 2, c: 3 };
+  const joinCrews = (...names) => storage.setItem(
+    'aniarcade_crews',
+    names.map((name, i) => ({ code: ['FRDAY', 'WRKCR'][i], name })),
+  );
+  const post = (forIds) => act(() => postCrewGame({ game: 'aniquiz', table, winnerIds: ['a'], places, forIds }));
+  const finalScreen = () => render(
+    <ResultsLayout game={game} title="Final Scores" players={players}>
+      <Awards />
+    </ResultsLayout>,
+  );
+
+  it('online, gives this device’s player their points and the crew', () => {
+    joinCrews('Friday Crew');
+    const { container } = finalScreen();
+    post(['a']);
+    expect(container.textContent).toContain('+2 pts for Friday Crew');
+    expect(container.textContent).not.toMatch(/back online/);
+  });
+
+  it('at a local table, lists every seated player and names every crew', () => {
+    joinCrews('Friday Crew', 'Work Crew');
+    vi.stubGlobal('navigator', { ...navigator, onLine: false });
+    const { container } = finalScreen();
+    post(['a', 'b', 'c']);
+    expect(container.textContent).toContain('For Friday Crew and Work Crew');
+    expect(container.textContent).toMatch(/Ann \+2 pts.*Ben \+1 pt.*Cat \+0 pts/);
+    expect(container.textContent).toContain('Posts when you’re back online.');
+  });
+
+  it('draws nothing on a device in no crew, or for a game posted before it mounted', () => {
+    const { container, unmount } = finalScreen();
+    post(['a']);
+    expect(container.textContent).not.toMatch(/for /i);
+    unmount();
+    joinCrews('Friday Crew');
+    post(['a']);
+    const again = finalScreen();
+    expect(again.container.textContent).not.toContain('Friday Crew');
   });
 });

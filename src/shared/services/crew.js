@@ -174,6 +174,27 @@ export function flushCrewOutbox() {
   return flushing;
 }
 
+// The last game this device posted, for the final results screen's crew line
+// (Results.jsx's CrewLine): `{ at, crews: [name], lines: [{ name, pts }], queued }`.
+// Before it, posting was silent, and a crew board nobody sees move is easy to
+// forget you are on. Kept in memory and nowhere else: the line is about THIS
+// results screen, and the post happens in useRecordResult's effect, after the
+// line has mounted, which is why it is a store the line subscribes to rather
+// than a value it reads once (useAchievements' version counter, the same way).
+//
+// `queued` is navigator.onLine at posting time, the flush's own test for "do
+// not even try". A connection that says online and is not still reads as sent;
+// the outbox sends it later all the same, so the line is only ever early.
+let lastPost = null;
+const postListeners = new Set();
+
+export function subscribeCrewPosts(fn) {
+  postListeners.add(fn);
+  return () => postListeners.delete(fn);
+}
+
+export const lastCrewPost = () => lastPost;
+
 /**
  * A finished game, from useRecordResult: queues its lines for every crew this
  * device is in, then sends them. `forIds` are the players history just took a
@@ -182,8 +203,16 @@ export function flushCrewOutbox() {
 export function postCrewGame({ game, table, winnerIds, places, forIds }) {
   const crews = readCrews();
   if (!crews.length || !forIds?.length) return;
-  const lines = crewLinesForGame({ game, table, winnerIds, places, forIds, at: Date.now() });
+  const at = Date.now();
+  const lines = crewLinesForGame({ game, table, winnerIds, places, forIds, at });
   if (!lines.length) return;
   saveOutbox(queueCrewLines(readOutbox(), crews, lines));
+  lastPost = {
+    at,
+    crews: crews.map((c) => c.name),
+    lines: lines.map(({ name, pts }) => ({ name, pts })),
+    queued: globalThis.navigator?.onLine === false,
+  };
+  for (const fn of postListeners) fn();
   flushCrewOutbox();
 }

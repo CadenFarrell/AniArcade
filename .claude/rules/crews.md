@@ -87,6 +87,14 @@ device's Firebase and act as the wrong uid. That happened: an "outsider" read a 
   Join with no crew, and otherwise the board: a switcher when there are several, Share invite,
   the month stepper or All time, Refresh, and Leave.
 - **Reading.** The board reads once on open and on Refresh, and never subscribes.
+- **The crew line on final results.** `Results.jsx`'s `CrewLine`, under the Unlocked card in
+  `Awards`, says what this game posted: "+2 pts for Friday Crew" online, or every seated player
+  with their points at a local table (a zero included), naming every crew this device is in.
+  `postCrewGame` publishes the post to an in-memory store (`subscribeCrewPosts`/`lastCrewPost`)
+  because it runs in the results screen's effect, after the line has mounted; the line shows only
+  a post made since it mounted. It reads no board, so it shows offline too, adding "Posts when
+  you're back online" when `navigator.onLine` was false. It lands with the Unlocked card's beat
+  and has no sound of its own (settled with Caden 2026-12-10).
 - **Invite links.** `/?crew=CODE` (`inviteLink.js`'s `readCrewInvite`) opens the board past the
   title with the code filled in. Joining is still a press: from then on the device posts every
   game it finishes, which a stranger's link must not switch on by itself.
