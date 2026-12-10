@@ -83,9 +83,15 @@ export default function LocalRound({ players, settings, onPlayAgain, onBack }) {
           <h3 id="anisketch-got-heading" className="mb-2 font-display text-sm font-bold uppercase tracking-[0.2em] text-fg-helper">
             Who named it?
           </h3>
-          <div className="grid grid-cols-2 gap-2">
+          {/* Three across on a phone once three are guessing: two across put
+              a 4-player table's third name on a second row at the fold
+              (playtest 2026-12-10), and --pad-chrome counts one row. The
+              md column beside the pad (PadLayout) is too narrow for three. */}
+          <div className={`grid gap-2 md:grid-cols-2 ${waiting.length >= 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
             {waiting.map((id) => (
-              <Button key={id} variant="secondary" onClick={() => round.got(id)}>{`${nameOf(id)} got it`}</Button>
+              <Button key={id} variant="secondary" size={waiting.length >= 3 ? 'sm' : 'md'} onClick={() => round.got(id)}>
+                {`${nameOf(id)} got it`}
+              </Button>
             ))}
           </div>
         </section>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import FrameView from './FrameView';
+import FrameLayout from './FrameLayout';
 import FrameDetails from './FrameDetails';
 import RaceRound from '../../../shared/showGuess/RaceRound';
 import SpokenRace from '../../../shared/showGuess/SpokenRace';
@@ -130,7 +131,9 @@ export default function AniFrameRound({
   return (
     <>
       <Backdrop />
-      <Screen width="md">
+      {/* lg: from md up the frame and its controls sit side by side
+          (FrameLayout); on a phone the width changes nothing. */}
+      <Screen width="lg">
         <PlayerRow
           players={ranked}
           activeId={activeId}
@@ -148,137 +151,141 @@ export default function AniFrameRound({
           hint={doubled ? 'Final frame: double points' : undefined}
         />
 
-        <FrameView
-          key={question.id}
-          question={question}
-          step={step}
-          // Checking an out-loud frame is a reveal: the answer is on screen,
-          // and the zoom pips have nothing left to count.
-          revealed={revealed || (aloud && checkingFor === state.index)}
-          // Capped to the screen's height while there is a button under it to
-          // reach; the reveal keeps the whole width (FrameView's FIT_WIDTH).
-          fit={revealed ? null : aloud && checkingFor === state.index ? 'check' : 'live'}
-          hidden={hidden}
-          hiddenNote={state.phase === 'handoff' && current ? `Hidden until ${current.name} has the device` : 'Hidden until your turn'}
-          onLoad={onFrameLoad}
-          onError={() => setFailedIndex(state.index)}
-        />
+        <FrameLayout
+          frame={(
+            <FrameView
+              key={question.id}
+              question={question}
+              step={step}
+              // Checking an out-loud frame is a reveal: the answer is on screen,
+              // and the zoom pips have nothing left to count.
+              revealed={revealed || (aloud && checkingFor === state.index)}
+              // Capped to the screen's height by what surrounds it in this phase
+              // (FrameView's FIT_CHROME); a phone's reveal keeps the whole width.
+              fit={revealed ? 'reveal' : aloud && checkingFor === state.index ? 'check' : 'live'}
+              hidden={hidden}
+              hiddenNote={state.phase === 'handoff' && current ? `Hidden until ${current.name} has the device` : 'Hidden until your turn'}
+              onLoad={onFrameLoad}
+              onError={() => setFailedIndex(state.index)}
+            />
+          )}
+        >
+          {!revealed && state.deadlineAt != null && (
+            <TimerBar
+              className="mt-4"
+              secondsLeft={clock.secondsLeft}
+              fraction={clock.fraction}
+              label={state.phase === 'buzzed' ? 'Time to answer' : 'Time to guess'}
+            />
+          )}
 
-        {!revealed && state.deadlineAt != null && (
-          <TimerBar
-            className="mt-4"
-            secondsLeft={clock.secondsLeft}
-            fraction={clock.fraction}
-            label={state.phase === 'buzzed' ? 'Time to answer' : 'Time to guess'}
-          />
-        )}
+          {!revealed && race && localRace === 'shout' && (
+            <SpokenRace
+              players={players}
+              lockedOut={state.lockedOut}
+              buzzedBy={state.buzzedBy}
+              question={question}
+              detail={question.year ? String(question.year) : null}
+              clipDone={wholeShown}
+              onClaim={claimSpoken}
+              onAward={awardSpoken}
+              onGiveUp={giveUp}
+              words={FRAME_WORDS}
+            />
+          )}
 
-        {!revealed && race && localRace === 'shout' && (
-          <SpokenRace
-            players={players}
-            lockedOut={state.lockedOut}
-            buzzedBy={state.buzzedBy}
-            question={question}
-            detail={question.year ? String(question.year) : null}
-            clipDone={wholeShown}
-            onClaim={claimSpoken}
-            onAward={awardSpoken}
-            onGiveUp={giveUp}
-            words={FRAME_WORDS}
-          />
-        )}
+          {!revealed && race && localRace !== 'shout' && (
+            <RaceRound
+              players={players}
+              questions={questions}
+              lockedOut={state.lockedOut}
+              buzzedBy={state.buzzedBy}
+              clipDone={wholeShown}
+              // No buzzing a frame nobody can see yet.
+              clipStarted={loaded || failed}
+              onBuzz={buzz}
+              onAnswer={(guess) => resolveBuzz(question, guess)}
+              onGiveUp={giveUp}
+              words={FRAME_WORDS}
+            />
+          )}
 
-        {!revealed && race && localRace !== 'shout' && (
-          <RaceRound
-            players={players}
-            questions={questions}
-            lockedOut={state.lockedOut}
-            buzzedBy={state.buzzedBy}
-            clipDone={wholeShown}
-            // No buzzing a frame nobody can see yet.
-            clipStarted={loaded || failed}
-            onBuzz={buzz}
-            onAnswer={(guess) => resolveBuzz(question, guess)}
-            onGiveUp={giveUp}
-            words={FRAME_WORDS}
-          />
-        )}
+          {!revealed && aloud && (
+            checkingFor === state.index ? (
+              // The answer sits inside the "Who got it?" card rather than in a
+              // stamped card of its own above it: under a full-width 16:9 frame,
+              // the two cards pushed "Done" past a 412×915 phone's fold (the
+              // 2026-12-10 playtest), and the tick list is what the answer is for.
+              <div className="mt-5">
+                <SelfReport
+                  key={state.index}
+                  players={players.filter((p) => livePlayerIds(state, players.map((x) => x.id)).includes(p.id))}
+                  onDone={selfReport}
+                  hint={(
+                    <>
+                      <span className="mb-1 block font-display text-2xl font-bold uppercase tracking-wide text-fg-strong [overflow-wrap:anywhere]">
+                        {question.animeTitle}
+                      </span>
+                      Tick everyone who said it.
+                    </>
+                  )}
+                />
+              </div>
+            ) : (
+              <div className="mt-6">
+                <p className="mb-4 text-center text-base text-fg-body">
+                  Everyone say which anime it is — then check together.
+                </p>
+                <Button variant="primary" size="lg" fullWidth onClick={() => setCheckingFor(state.index)}>
+                  Show the answer
+                </Button>
+              </div>
+            )
+          )}
 
-        {!revealed && aloud && (
-          checkingFor === state.index ? (
-            // The answer sits inside the "Who got it?" card rather than in a
-            // stamped card of its own above it: under a full-width 16:9 frame,
-            // the two cards pushed "Done" past a 412×915 phone's fold (the
-            // 2026-12-10 playtest), and the tick list is what the answer is for.
-            <div className="mt-5">
-              <SelfReport
-                key={state.index}
-                players={players.filter((p) => livePlayerIds(state, players.map((x) => x.id)).includes(p.id))}
-                onDone={selfReport}
-                hint={(
-                  <>
-                    <span className="mb-1 block font-display text-2xl font-bold uppercase tracking-wide text-fg-strong [overflow-wrap:anywhere]">
-                      {question.animeTitle}
-                    </span>
-                    Tick everyone who said it.
-                  </>
-                )}
-              />
+          {!revealed && privateEntry && (
+            <SimultaneousRound
+              players={players}
+              questions={questions}
+              phase={state.phase}
+              entryOrder={state.entryOrder}
+              entryIndex={state.entryIndex}
+              answers={state.answers}
+              lives={lastManStanding ? state.lives : null}
+              eliminated={state.eliminated}
+              onStartGuessing={startGuessing}
+              onReady={beginEntry}
+              onSubmit={(text) => submitAnswer(question, text)}
+              words={FRAME_WORDS}
+            />
+          )}
+
+          {/* A frame this device could not load: the race has its own "Nobody
+              got it" once the frame counts as shown; everyone else needs a way
+              past a picture nobody can see, and it charges nobody a life. */}
+          {!revealed && failed && !race && (
+            <div className="mt-4 text-center">
+              <GhostButton onClick={skipSong}>Skip this frame</GhostButton>
             </div>
-          ) : (
-            <div className="mt-6">
-              <p className="mb-4 text-center text-base text-fg-body">
-                Everyone say which anime it is — then check together.
-              </p>
-              <Button variant="primary" size="lg" fullWidth onClick={() => setCheckingFor(state.index)}>
-                Show the answer
-              </Button>
-            </div>
-          )
-        )}
+          )}
 
-        {!revealed && privateEntry && (
-          <SimultaneousRound
-            players={players}
-            questions={questions}
-            phase={state.phase}
-            entryOrder={state.entryOrder}
-            entryIndex={state.entryIndex}
-            answers={state.answers}
-            lives={lastManStanding ? state.lives : null}
-            eliminated={state.eliminated}
-            onStartGuessing={startGuessing}
-            onReady={beginEntry}
-            onSubmit={(text) => submitAnswer(question, text)}
-            words={FRAME_WORDS}
-          />
-        )}
-
-        {/* A frame this device could not load: the race has its own "Nobody
-            got it" once the frame counts as shown; everyone else needs a way
-            past a picture nobody can see, and it charges nobody a life. */}
-        {!revealed && failed && !race && (
-          <div className="mt-4 text-center">
-            <GhostButton onClick={skipSong}>Skip this frame</GhostButton>
-          </div>
-        )}
-
-        {revealed && (
-          <QuestionReveal
-            question={question}
-            details={<FrameDetails question={question} />}
-            mode={mode}
-            players={players}
-            answers={state.answers}
-            windowMs={state.windowMs}
-            lives={lastManStanding ? state.lives : null}
-            lostIds={lostOn(state, state.index)}
-            eliminated={state.eliminated}
-            multiplier={songMultiplier(state)}
-            onNext={next}
-            nextLabel={isLastQuestion ? 'See results →' : 'Next frame →'}
-          />
-        )}
+          {revealed && (
+            <QuestionReveal
+              question={question}
+              details={<FrameDetails question={question} />}
+              mode={mode}
+              players={players}
+              answers={state.answers}
+              windowMs={state.windowMs}
+              lives={lastManStanding ? state.lives : null}
+              lostIds={lostOn(state, state.index)}
+              eliminated={state.eliminated}
+              multiplier={songMultiplier(state)}
+              onNext={next}
+              nextLabel={isLastQuestion ? 'See results →' : 'Next frame →'}
+            />
+          )}
+        </FrameLayout>
 
         <div className="mt-6 text-center">
           <GhostButton

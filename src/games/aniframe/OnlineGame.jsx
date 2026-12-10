@@ -12,6 +12,7 @@ import { countShows } from '../../shared/utils/profileStats';
 import { formatPoints } from '../../shared/utils/deadline';
 import OnlineLobby from './components/OnlineLobby';
 import FrameView from './components/FrameView';
+import FrameLayout from './components/FrameLayout';
 import FrameDetails from './components/FrameDetails';
 import AniFrameResults from './components/AniFrameResults';
 import OnlineRaceRound from '../../shared/showGuess/OnlineRaceRound';
@@ -188,7 +189,8 @@ export default function OnlineGame({ onBack, onExit }) {
     return shell(
       <>
         <Backdrop />
-        <Screen width="md">
+        {/* lg: frame and controls side by side from md up (FrameLayout). */}
+        <Screen width="lg">
           <PlayerRow
             players={ranked}
             activeId={g.buzzedBy ?? null}
@@ -211,82 +213,86 @@ export default function OnlineGame({ onBack, onExit }) {
             hint={songMultiplier(g) > 1 ? 'Final frame: double points' : undefined}
           />
 
-          <FrameView
-            key={question.id}
-            question={question}
-            step={step}
-            revealed={revealed}
-            fit={revealed ? null : 'live'}
-            hidden={!revealed && !uncovered}
-            hiddenNote={hiddenNote}
-            onLoad={() => { setFrameState({ index: g.index, state: 'loaded' }); sayReady(); }}
-            onError={() => { setFrameState({ index: g.index, state: 'failed' }); sayReady(); }}
-          />
+          <FrameLayout
+            frame={(
+              <FrameView
+                key={question.id}
+                question={question}
+                step={step}
+                revealed={revealed}
+                fit={revealed ? 'reveal' : 'live'}
+                hidden={!revealed && !uncovered}
+                hiddenNote={hiddenNote}
+                onLoad={() => { setFrameState({ index: g.index, state: 'loaded' }); sayReady(); }}
+                onError={() => { setFrameState({ index: g.index, state: 'failed' }); sayReady(); }}
+              />
+            )}
+          >
+            {/* Not under the "Get ready…" cover: the deadline already counts
+                the countdown, so the bar read 12s on a 10-second window. */}
+            {!revealed && uncovered && g.deadlineAt != null && (
+              <TimerBar
+                className="mt-4"
+                secondsLeft={room.clock.secondsLeft}
+                fraction={room.clock.fraction}
+                label={g.phase === 'buzzed' ? 'Time to answer' : 'Time to guess'}
+              />
+            )}
 
-          {/* Not under the "Get ready…" cover: the deadline already counts
-              the countdown, so the bar read 12s on a 10-second window. */}
-          {!revealed && uncovered && g.deadlineAt != null && (
-            <TimerBar
-              className="mt-4"
-              secondsLeft={room.clock.secondsLeft}
-              fraction={room.clock.fraction}
-              label={g.phase === 'buzzed' ? 'Time to answer' : 'Time to guess'}
-            />
-          )}
+            {!revealed && race && (
+              <OnlineRaceRound
+                players={room.activePlayers}
+                questions={suggestions}
+                question={question}
+                game={g}
+                myPlayerId={room.myPlayerId}
+                isMyBuzz={room.isMyBuzz}
+                clipStarted={uncovered}
+                clipDone={wholeShown || (frameFor === 'failed' && uncovered)}
+                onBuzz={room.buzz}
+                onAnswer={(guess) => room.resolveBuzz(question, guess)}
+                onGiveUp={room.giveUp}
+                words={FRAME_WORDS}
+              />
+            )}
 
-          {!revealed && race && (
-            <OnlineRaceRound
-              players={room.activePlayers}
-              questions={suggestions}
-              question={question}
-              game={g}
-              myPlayerId={room.myPlayerId}
-              isMyBuzz={room.isMyBuzz}
-              clipStarted={uncovered}
-              clipDone={wholeShown || (frameFor === 'failed' && uncovered)}
-              onBuzz={room.buzz}
-              onAnswer={(guess) => room.resolveBuzz(question, guess)}
-              onGiveUp={room.giveUp}
-              words={FRAME_WORDS}
-            />
-          )}
+            {!revealed && !race && (
+              <OnlineSimultaneousRound
+                players={room.activePlayers}
+                questions={suggestions}
+                question={question}
+                game={g}
+                myPlayerId={room.myPlayerId}
+                iHaveAnswered={room.iHaveAnswered}
+                iAmOut={room.iAmOut}
+                lives={lastManStanding ? g.lives : null}
+                eliminated={g.eliminated}
+                clipStarted={uncovered}
+                onSubmit={(text) => room.submitAnswer(question, text)}
+                // The host's alone, as AniTune's: it charges nobody a life.
+                onReveal={room.isHost ? room.revealNow : null}
+                words={FRAME_WORDS}
+              />
+            )}
 
-          {!revealed && !race && (
-            <OnlineSimultaneousRound
-              players={room.activePlayers}
-              questions={suggestions}
-              question={question}
-              game={g}
-              myPlayerId={room.myPlayerId}
-              iHaveAnswered={room.iHaveAnswered}
-              iAmOut={room.iAmOut}
-              lives={lastManStanding ? g.lives : null}
-              eliminated={g.eliminated}
-              clipStarted={uncovered}
-              onSubmit={(text) => room.submitAnswer(question, text)}
-              // The host's alone, as AniTune's: it charges nobody a life.
-              onReveal={room.isHost ? room.revealNow : null}
-              words={FRAME_WORDS}
-            />
-          )}
-
-          {revealed && (
-            <QuestionReveal
-              question={question}
-              details={<FrameDetails question={question} />}
-              mode={g.mode}
-              players={room.players}
-              answers={g.answers}
-              windowMs={g.windowMs}
-              lives={lastManStanding ? g.lives : null}
-              lostIds={lostOn(g, g.index)}
-              eliminated={g.eliminated}
-              multiplier={songMultiplier(g)}
-              myId={room.myPlayerId}
-              onNext={room.advance}
-              nextLabel={isLast ? 'See results →' : 'Next frame →'}
-            />
-          )}
+            {revealed && (
+              <QuestionReveal
+                question={question}
+                details={<FrameDetails question={question} />}
+                mode={g.mode}
+                players={room.players}
+                answers={g.answers}
+                windowMs={g.windowMs}
+                lives={lastManStanding ? g.lives : null}
+                lostIds={lostOn(g, g.index)}
+                eliminated={g.eliminated}
+                multiplier={songMultiplier(g)}
+                myId={room.myPlayerId}
+                onNext={room.advance}
+                nextLabel={isLast ? 'See results →' : 'Next frame →'}
+              />
+            )}
+          </FrameLayout>
         </Screen>
       </>
     );

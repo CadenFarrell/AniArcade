@@ -95,7 +95,8 @@ takes `SketchCanvas`'s `fit`, a width capped by `100dvh` minus the measured chro
 (`--pad-chrome`) so it stays 4:3 and only draws smaller. From md up, `PadLayout` sets the
 controls (or the guess box and feed) in an 18rem column beside the pad, and the turn's
 `TurnFrame` widens to `lg`: a laptop window is short, and the phone's stacked cap shrank its pad
-to 260px. The reveal's copy is uncapped. Retune `--pad-chrome` if what sits above or below
+to 260px. The reveal's copy is uncapped. On a phone, three or more guessers put the "<name> got
+it" buttons three across (small), so a 4-player table's names are one row and not two. Retune `--pad-chrome` if what sits above or below
 the pad changes.
 
 ## Words the bots and tests press

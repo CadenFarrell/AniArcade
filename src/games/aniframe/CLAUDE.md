@@ -115,16 +115,26 @@ everyone else.
 
 ## Fitting the screen
 
-**While there is a button under the frame, the panel is capped by the viewport's height**
-(`FrameView`'s `fit`, 2026-12-10). At full width a 1280×800 laptop pushed "Someone got it"
-under the fold, and a Pixel 7 (412×839) pushed the out-loud check's "Done" under it.
-- `live` (every unrevealed phase) subtracts 33rem. A phone keeps full width; a laptop's panel
-  is ~480px.
-- `check` ("Who got it?") subtracts 44rem.
-- The reveal is uncapped.
+(2026-12-10.) At full width a 1280×800 laptop pushed "Someone got it" under the fold, and a
+Pixel 7 (412×839) pushed the out-loud check's "Done" under it.
 
-Retune `--frame-chrome` if what sits above or below the frame changes. On a laptop, the
-buzzed "Wrong / Right" card still ends ~30px under an 800px window; the clock is paused there.
+- **From md up the controls sit beside the frame** (`FrameLayout`, a 20rem column, in a `lg`
+  `Screen`): the clock, the mode's buttons, the check and the reveal. So nothing scrolls, and
+  the frame keeps ~550px on a 1280px window instead of shrinking under its controls. Caden
+  picked this over a smaller stacked frame.
+- **The panel is capped by the viewport's height** (`FrameView`'s `fit`), by what surrounds
+  it in that phase:
+
+  | `fit` | phone | md and up |
+  | --- | --- | --- |
+  | `live` | 33rem | 22rem |
+  | `check` ("Who got it?") | 44rem | 22rem |
+  | `reveal` | uncapped | 22rem |
+
+  A phone keeps full width while guessing. Its reveal still scrolls with four players, which
+  is the payoff picture, past the clock.
+
+Retune `--frame-chrome` if what sits above or below the frame changes.
 
 ## Screens and words
 

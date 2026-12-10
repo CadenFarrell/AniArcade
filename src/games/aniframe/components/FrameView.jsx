@@ -9,19 +9,25 @@ import { Icon } from '../../../shared/ui';
 // check's "Done" 60px under it (playtest 2026-12-10). The same way AniSketch
 // caps its pad (SketchCanvas's FIT_WIDTH); the panel stays 16:9 by narrowing.
 // Measured on the browser bots' screens that day:
-// - live: ~335px above the panel on a phone with lives (top bar, scores,
-//   header), ~300 on a laptop; below it to the end of the mode's button,
-//   ~195 (pips, clock, a hint and one button row): 33rem. A phone keeps full
-//   width; the laptop's panel goes from 670px to ~480.
-// - check (out loud, "Who got it?"): the same above, plus the tick card, ~355
-//   with four players: 44rem. The answer is on screen by then, so the frame
-//   only needs to be recognisable, not studied.
-// The reveal is left uncapped: the whole shot is its payoff, and its player
-// list grows with the table, so no cap would hold it anyway.
+// - phone, live: ~335px above the panel with lives (top bar, scores, header);
+//   below it to the end of the mode's button, ~195 (pips, clock, a hint and
+//   one button row): 33rem. A Pixel 7 keeps full width.
+// - phone, check (out loud, "Who got it?"): the same above, plus the tick
+//   card, ~355 with four players: 44rem. The answer is on screen by then, so
+//   the frame only needs to be recognisable, not studied.
+// - phone, reveal: uncapped (0). The whole shot is its payoff, and its player
+//   list grows with the table, so no cap would hold it anyway.
+// - md and up, every phase: the controls sit BESIDE the frame (FrameLayout),
+//   so only the ~330px above it counts, plus a little foot: 22rem. On a
+//   1280x800 laptop the column's width is the limit, not the height.
 // FLOOR_PX keeps a landscape phone from a sliver; that view scrolls.
 // Static class strings, so Tailwind sees them.
 const FLOOR_PX = 240;
-const FIT_CHROME = { live: '[--frame-chrome:33rem]', check: '[--frame-chrome:44rem]' };
+const FIT_CHROME = {
+  live: '[--frame-chrome:33rem] md:[--frame-chrome:22rem]',
+  check: '[--frame-chrome:44rem] md:[--frame-chrome:22rem]',
+  reveal: '[--frame-chrome:0rem] md:[--frame-chrome:22rem]',
+};
 const FIT_WIDTH = `min(100%, max(${FLOOR_PX}px, calc((100dvh - var(--frame-chrome)) * 16 / 9)))`;
 
 /**
@@ -43,8 +49,8 @@ const FIT_WIDTH = `min(100%, max(${FLOOR_PX}px, calc((100dvh - var(--frame-chrom
  * screen — and `onError` says this device will never show it, so the caller
  * can still let the room go on.
  *
- * `fit` ('live' or 'check') caps the panel to the viewport's height
- * (FIT_WIDTH); leave it off for the reveal, which keeps the full width.
+ * `fit` ('live', 'check' or 'reveal') caps the panel to the viewport's height
+ * (FIT_WIDTH) by what surrounds it in that phase; off, it is full width.
  */
 export default function FrameView({ question, step = 0, revealed = false, hidden = false, hiddenNote, fit = null, onLoad, onError }) {
   // Keyed by the frame, so the next question starts unloaded without an effect.
