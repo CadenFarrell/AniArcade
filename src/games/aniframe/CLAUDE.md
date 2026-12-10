@@ -113,6 +113,19 @@ The frame's sync in `OnlineGame.jsx`, which replaced AniTune's clip sync:
 A phone whose frame failed still plays: the room's clock offers it "Nobody got it" along with
 everyone else.
 
+## Fitting the screen
+
+**While there is a button under the frame, the panel is capped by the viewport's height**
+(`FrameView`'s `fit`, 2026-12-10). At full width a 1280×800 laptop pushed "Someone got it"
+under the fold, and a Pixel 7 (412×839) pushed the out-loud check's "Done" under it.
+- `live` (every unrevealed phase) subtracts 33rem. A phone keeps full width; a laptop's panel
+  is ~480px.
+- `check` ("Who got it?") subtracts 44rem.
+- The reveal is uncapped.
+
+Retune `--frame-chrome` if what sits above or below the frame changes. On a laptop, the
+buzzed "Wrong / Right" card still ends ~30px under an 800px window; the clock is paused there.
+
 ## Screens and words
 
 The headings, buttons and box are the shared ones, and the bots and tests press them:

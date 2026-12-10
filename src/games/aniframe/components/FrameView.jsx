@@ -2,6 +2,28 @@ import { useState } from 'react';
 import { cropFor, ZOOM_STEPS } from '../rules';
 import { Icon } from '../../../shared/ui';
 
+// The panel's width, capped by the viewport's height less --frame-chrome (what
+// sits above and below it), so the round's own button stays on screen: at full
+// width a 1280x800 laptop put "Someone got it" at y=800, just under the fold,
+// and a Pixel 7 (412x839, what Chrome leaves of a phone) put the out-loud
+// check's "Done" 60px under it (playtest 2026-12-10). The same way AniSketch
+// caps its pad (SketchCanvas's FIT_WIDTH); the panel stays 16:9 by narrowing.
+// Measured on the browser bots' screens that day:
+// - live: ~335px above the panel on a phone with lives (top bar, scores,
+//   header), ~300 on a laptop; below it to the end of the mode's button,
+//   ~195 (pips, clock, a hint and one button row): 33rem. A phone keeps full
+//   width; the laptop's panel goes from 670px to ~480.
+// - check (out loud, "Who got it?"): the same above, plus the tick card, ~355
+//   with four players: 44rem. The answer is on screen by then, so the frame
+//   only needs to be recognisable, not studied.
+// The reveal is left uncapped: the whole shot is its payoff, and its player
+// list grows with the table, so no cap would hold it anyway.
+// FLOOR_PX keeps a landscape phone from a sliver; that view scrolls.
+// Static class strings, so Tailwind sees them.
+const FLOOR_PX = 240;
+const FIT_CHROME = { live: '[--frame-chrome:33rem]', check: '[--frame-chrome:44rem]' };
+const FIT_WIDTH = `min(100%, max(${FLOOR_PX}px, calc((100dvh - var(--frame-chrome)) * 16 / 9)))`;
+
 /**
  * The frame: one episode still in a 16:9 panel, magnified on the question's
  * focal point and widening by step (rules.ZOOM_STEPS). The parent decides the
@@ -20,8 +42,11 @@ import { Icon } from '../../../shared/ui';
  * it). `onLoad` is the moment the round may start timing — the frame is on
  * screen — and `onError` says this device will never show it, so the caller
  * can still let the room go on.
+ *
+ * `fit` ('live' or 'check') caps the panel to the viewport's height
+ * (FIT_WIDTH); leave it off for the reveal, which keeps the full width.
  */
-export default function FrameView({ question, step = 0, revealed = false, hidden = false, hiddenNote, onLoad, onError }) {
+export default function FrameView({ question, step = 0, revealed = false, hidden = false, hiddenNote, fit = null, onLoad, onError }) {
   // Keyed by the frame, so the next question starts unloaded without an effect.
   const [status, setStatus] = useState({ url: null, state: 'loading' });
   const state = status.url === question?.stillUrl ? status.state : 'loading';
@@ -29,8 +54,11 @@ export default function FrameView({ question, step = 0, revealed = false, hidden
   const { scale, origin } = cropFor(shown, question?.focus);
 
   return (
-    <div className="mt-4">
-      <div className="relative aspect-video w-full overflow-hidden border-[3px] border-ink bg-ink shadow-pop-sm">
+    <div className={`mt-4 ${fit ? FIT_CHROME[fit] : ''}`}>
+      <div
+        className={`relative aspect-video overflow-hidden border-[3px] border-ink bg-ink shadow-pop-sm ${fit ? 'mx-auto' : 'w-full'}`}
+        style={fit ? { width: FIT_WIDTH } : undefined}
+      >
         {question?.stillUrl && state !== 'failed' && (
           <img
             key={question.stillUrl}

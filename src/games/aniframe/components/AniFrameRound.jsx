@@ -155,6 +155,9 @@ export default function AniFrameRound({
           // Checking an out-loud frame is a reveal: the answer is on screen,
           // and the zoom pips have nothing left to count.
           revealed={revealed || (aloud && checkingFor === state.index)}
+          // Capped to the screen's height while there is a button under it to
+          // reach; the reveal keeps the whole width (FrameView's FIT_WIDTH).
+          fit={revealed ? null : aloud && checkingFor === state.index ? 'check' : 'live'}
           hidden={hidden}
           hiddenNote={state.phase === 'handoff' && current ? `Hidden until ${current.name} has the device` : 'Hidden until your turn'}
           onLoad={onFrameLoad}

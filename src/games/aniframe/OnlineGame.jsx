@@ -216,6 +216,7 @@ export default function OnlineGame({ onBack, onExit }) {
             question={question}
             step={step}
             revealed={revealed}
+            fit={revealed ? null : 'live'}
             hidden={!revealed && !uncovered}
             hiddenNote={hiddenNote}
             onLoad={() => { setFrameState({ index: g.index, state: 'loaded' }); sayReady(); }}
