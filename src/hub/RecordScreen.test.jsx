@@ -3,12 +3,13 @@
 // The full play record: the screen itself over a seeded history, and the two
 // ways into it from the hub — the top bar's trophy (the main profile) and a row of
 // the profile picker (anyone on this device), each with its own way back.
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import HubScreen from './HubScreen';
 import RecordScreen from './RecordScreen';
 import { games } from './registry';
+import { HUB_VIEWS } from './onDemand';
 import { HISTORY_KEY, addEntries, entriesForGame } from '../shared/utils/history';
 import { makeProfile, renderArcade, seedProfiles } from '../shared/testing/arcade';
 
@@ -42,6 +43,13 @@ function seedGames(n, wins) {
 }
 
 const afterWipe = () => waitFor(() => expect(document.querySelector('[data-wipe]')).toBeNull());
+
+// The profile picker loads on demand (onDemand.js), and its first import under
+// vitest transforms ListImport and everything behind it, which can outlast
+// findBy's one-second wait on a cold run: "Ayu's record" timed out twice on
+// 2026-12-10 and then passed in the full suite. Preloaded here as
+// HubScreen.test.jsx does, so the tests time the hub, not the compiler.
+beforeAll(() => Promise.all(HUB_VIEWS.map((v) => v.preload())), 60_000);
 
 beforeEach(() => {
   localStorage.clear();
