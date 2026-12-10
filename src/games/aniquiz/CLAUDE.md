@@ -144,7 +144,7 @@ Wikiquote's anime pages (episode-cited; `Category:Anime` lists which exist — m
 have none), then two independent quote sites agreeing. Fandom's web pages refuse automated reads
 (402), but every Fandom wiki's MediaWiki API (`<wiki>.fandom.com/api.php`) answers a script with
 its own User-Agent (found 2026-12-09; `scripts/check-lines.js` uses it). So `famousLines.js` is a
-hand-curated list (406 lines, 194 shows),
+hand-curated list (380 lines, 178 shows),
 bundled in AniQuiz's lazy chunk rather than shipped beside the pack: it is small, only this game
 parses it, and a correction is an ordinary deploy. The file header holds its rules — spoilers
 allowed (since 2026-11-10: the user's call, a table is assumed to have finished the anime; it was
@@ -316,6 +316,14 @@ on either wiki, a title search lands on the wrong page ("Orange" is *Orange Is t
 manga-only quotes (Seraph of the End's Guren) or lines nobody would recognise. A show missing
 from the list now mostly means no source quotes it, so more coverage would need a new kind of
 source, not another pass.
+Then the unconfirmed lines were settled (same day, the user's call on Claude's recommendation):
+26 dropped, kept only where the wording is a set phrase no paraphrase can drift from — romaji
+catchphrases and chants ("Za Warudo", "Aschente", "Tutturu", "Tensa Zangetsu", "Ki ni
+narimasu", "kamimashita", "Onii-sama", "Anone"), "I am the bone of my sword" and Pokémon's
+two dub catchphrases. 380 lines over 178 shows; `unconfirmedLines` now governs only those 11
+(and the lines whose `other` is confirmed). **No per-show cap**: Naruto's 16 lines beside 79
+one-line shows looked like crowding, but the deal picks a show before a clue (`drawByShow`,
+below), so a big show only adds variety across games — a cap would only lose lines.
 
 **Close wordings get leeway, never a slash** (2026-11-09, at the user's request: they know it
 as "Infinite Void", officially "Unlimited Void"). A line's `alt` lists the other sourced

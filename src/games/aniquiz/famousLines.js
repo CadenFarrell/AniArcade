@@ -736,14 +736,6 @@ export const FAMOUS_LINES = [
     fame: 2,
     src: 'fandom',
   },
-  {
-    show: 'Hunter x Hunter (2011)',
-    by: 'Meruem',
-    line: 'Will you say [my name] one last time?',
-    decoys: ['goodbye', 'you’ll stay', 'that you forgive me'],
-    fame: 2,
-    src: 'quotesites',
-  },
 
   // ── One-Punch Man ──
   {
@@ -860,15 +852,6 @@ export const FAMOUS_LINES = [
     decoys: ['a famous idol in Tokyo', 'a cat in the big city', 'anyone but a shrine maiden'],
     fame: 1,
     src: 'fandom',
-  },
-  {
-    show: 'Your Name.',
-    by: 'Hitoha Miyamizu',
-    aka: ['Hitoha'],
-    line: 'Tying thread is musubi. [Connecting people] is musubi.',
-    decoys: ['Falling in love', 'Dreaming', 'Braiding cords'],
-    fame: 2,
-    src: 'quotesites',
   },
   {
     show: 'Your Name.',
@@ -1579,37 +1562,7 @@ export const FAMOUS_LINES = [
     ver: 'sub',
   },
 
-  // ── Komi Can't Communicate ──
-  {
-    show: 'Komi Can’t Communicate',
-    by: 'Shouko Komi',
-    aka: ['Shoko Komi', 'Komi'],
-    line: 'My dream is to make [a hundred friends].',
-    alt: ['100 friends'],
-    decoys: ['one true friend', 'a thousand friends', 'it through a whole conversation'],
-    fame: 1,
-    src: 'quotesites',
-  },
-  {
-    show: 'Komi Can’t Communicate',
-    by: 'Hitohito Tadano',
-    aka: ['Tadano'],
-    line: 'Okay, then, I’ll be your first friend. And [I’ll help you get 99 more].',
-    decoys: ['I won’t tell anyone', 'I’ll talk for you', 'I’ll sit next to you'],
-    fame: 1,
-    src: 'unchecked',
-  },
-
   // ── Hyouka ──
-  {
-    show: 'Hyouka',
-    by: 'Houtarou Oreki',
-    aka: ['Oreki', 'Hotaro Oreki'],
-    line: 'If I don’t have to do it, I won’t. If I have to do it, [I’ll make it quick].',
-    decoys: ['I’ll do it tomorrow', 'someone else will', 'I’ll do it right'],
-    fame: 1,
-    src: 'quotesites',
-  },
   {
     show: 'Hyouka',
     by: 'Eru Chitanda',
@@ -1757,15 +1710,6 @@ export const FAMOUS_LINES = [
   },
 
   // ── Kuroko's Basketball ──
-  {
-    show: 'Kuroko\'s Basketball',
-    by: 'Tetsuya Kuroko',
-    aka: ['Kuroko'],
-    line: 'I am a shadow. But the stronger the light, [the darker the shadow].',
-    decoys: ['the brighter the court', 'the harder I fall', 'the less they see me'],
-    fame: 2,
-    src: 'quotesites',
-  },
   {
     show: 'Kuroko\'s Basketball',
     by: 'Daiki Aomine',
@@ -2291,16 +2235,6 @@ export const FAMOUS_LINES = [
     src: 'scripts',
   },
 
-  // ── Yu Yu Hakusho: Ghostfiles ──
-  {
-    show: 'Yu Yu Hakusho: Ghostfiles',
-    by: 'Hiei',
-    line: 'I have the power of the Black Dragon, because [now I am the dragon]!',
-    decoys: ['I was born in darkness', 'my Jagan Eye wills it', 'I fear nothing'],
-    fame: 3,
-    src: 'quotesites',
-  },
-
   // ── Assassination Classroom ──
   {
     // The transcript's wording (SubArchivist, episode 1, 2026-12-10); was "It would be nice if you
@@ -2652,8 +2586,6 @@ export const FAMOUS_LINES = [
     ver: 'sub',
   },
 
-  // ── A Silent Voice ──
-
   // ── Rascal Does Not Dream of Bunny Girl Senpai ──
   {
     show: 'Rascal Does Not Dream of Bunny Girl Senpai',
@@ -2840,8 +2772,6 @@ export const FAMOUS_LINES = [
     src: 'subs',
     ver: 'sub',
   },
-
-  // ── Noragami ──
 
   // ── Parasyte -the maxim- ──
   {
@@ -3062,8 +2992,6 @@ export const FAMOUS_LINES = [
     fame: 2,
     src: 'fandom',
   },
-
-  // ── The Future Diary ──
 
   // ── Anohana: The Flower We Saw That Day ──
   {
@@ -3359,8 +3287,6 @@ export const FAMOUS_LINES = [
     ver: 'sub',
   },
 
-  // ── DON'T TOY WITH ME, MISS NAGATORO ──
-
   // ── BEASTARS ──
   {
     // The transcript's wording (Springfield! Springfield!, season 2 episode 1, 2026-12-10); was
@@ -3442,16 +3368,6 @@ export const FAMOUS_LINES = [
     src: 'scripts',
   },
 
-  // ── Plastic Memories ──
-  {
-    show: 'Plastic Memories',
-    by: 'Isla',
-    line: 'Memories do not always soften with time, sometimes [some grow edges like knives].',
-    decoys: ['they fade into nothing', 'they’re all we have left', 'they belong to someone else'],
-    fame: 2,
-    src: 'unchecked',
-  },
-
   // ── The Garden of Words ──
   {
     // The transcript's wording (Springfield! Springfield!, the film, 2026-12-10); was "A faint clap
@@ -3497,17 +3413,6 @@ export const FAMOUS_LINES = [
     src: 'scripts',
   },
 
-  // ── K-ON! ──
-  {
-    show: 'K-ON!',
-    by: 'Yui Hirasawa',
-    aka: ['Yui'],
-    line: '[Fun things] are fun.',
-    decoys: ['Cute things', 'Sweet things', 'Loud things'],
-    fame: 1,
-    src: 'unchecked',
-  },
-
   // ── Welcome to the N-H-K ──
   {
     // The transcript's wording (Springfield! Springfield!, episode 7, 2026-12-10); was "It’s a
@@ -3531,26 +3436,6 @@ export const FAMOUS_LINES = [
     fame: 1,
     src: 'fandom',
   },
-  {
-    show: 'Danganronpa: The Animation',
-    by: 'Junko Enoshima',
-    aka: ['Junko'],
-    line: 'Wherever there is hope, [there is most definitely despair].',
-    decoys: ['Monokuma is watching', 'there is always a traitor', 'someone has to die'],
-    fame: 2,
-    src: 'unchecked',
-  },
-
-  // ── Yuri!!! on ICE ──
-  {
-    show: 'Yuri!!! on ICE',
-    by: 'Victor Nikiforov',
-    aka: ['Victor', 'Viktor Nikiforov', 'Viktor'],
-    line: 'I’m not going to go easy on you, though. [That’s just how I show my love].',
-    decoys: ['That’s what a coach is for', 'You’re my student now', 'Gold is all that counts'],
-    fame: 2,
-    src: 'unchecked',
-  },
 
   // ── Delicious in Dungeon ──
   {
@@ -3563,8 +3448,6 @@ export const FAMOUS_LINES = [
     src: 'scripts',
   },
 
-  // ── SAKAMOTO DAYS ──
-
   // ── Lycoris Recoil ──
   {
     show: 'Lycoris Recoil',
@@ -3576,8 +3459,6 @@ export const FAMOUS_LINES = [
     src: 'subs',
     ver: 'sub',
   },
-
-  // ── Perfect Blue ──
 
   // ── Cells at Work! ──
   {
@@ -3603,17 +3484,6 @@ export const FAMOUS_LINES = [
     decoys: ['60 trillion', '100 billion', '3.7 million'],
     fame: 2,
     src: 'scripts',
-  },
-
-  // ── Beyond the Boundary ──
-  {
-    show: 'Beyond the Boundary',
-    by: 'Mirai Kuriyama',
-    aka: ['Mirai'],
-    line: 'It’s because everyone is alone, senpai. Everyone is [all alone].',
-    decoys: ['a monster', 'a stranger', 'afraid'],
-    fame: 2,
-    src: 'unchecked',
   },
 
   // ── Angels of Death ──
@@ -3673,57 +3543,6 @@ export const FAMOUS_LINES = [
     ver: 'sub',
   },
 
-  // ── Magi: The Labyrinth of Magic ──
-  {
-    show: 'Magi: The Labyrinth of Magic',
-    by: 'Aladdin',
-    line: 'If you keep lying like that, no one, not even yourself, [will believe you anymore].',
-    decoys: ['can save you', 'will remember who you were', 'will follow you'],
-    fame: 2,
-    src: 'unchecked',
-  },
-  {
-    show: 'Magi: The Labyrinth of Magic',
-    by: 'Morgiana',
-    line: 'I will not hesitate anymore. I’ll reach my destination, [no matter where it is].',
-    decoys: ['and find my homeland', 'with Alibaba', 'for Aladdin'],
-    fame: 1,
-    src: 'unchecked',
-  },
-
-  // ── March comes in like a lion ──
-  {
-    show: 'March comes in like a lion',
-    by: 'Rei Kiriyama',
-    aka: ['Rei'],
-    line: 'I don’t want to [lose].',
-    decoys: ['win', 'play', 'go home'],
-    fame: 2,
-    src: 'unchecked',
-  },
-  {
-    show: 'March comes in like a lion',
-    by: 'Rei Kiriyama',
-    aka: ['Rei'],
-    line: 'Becoming a pro is like [jumping onto a moving train that doesn’t stop].',
-    decoys: ['climbing a mountain alone', 'playing shogi in the dark', 'leaving home for good'],
-    fame: 1,
-    src: 'unchecked',
-  },
-
-  // ── Monthly Girls' Nozaki-kun ──
-  {
-    show: 'Monthly Girls\' Nozaki-kun',
-    by: 'Chiyo Sakura',
-    aka: ['Chiyo', 'Sakura'],
-    line: 'I’m your [fan]!',
-    decoys: ['friend', 'classmate', 'assistant'],
-    fame: 1,
-    src: 'unchecked',
-  },
-
-  // ── Guilty Crown ──
-
   // ── The Ancient Magus' Bride ──
   {
     show: 'The Ancient Magus\' Bride',
@@ -3747,48 +3566,6 @@ export const FAMOUS_LINES = [
     src: 'scripts',
   },
 
-  // ── SK8 the Infinity ──
-  {
-    show: 'SK8 the Infinity',
-    by: 'Reki Kyan',
-    aka: ['Reki'],
-    line: 'No limits, only possibility. [Skating is infinite].',
-    decoys: ['S is waiting', 'Skating is freedom', 'Let’s ride'],
-    fame: 1,
-    src: 'unchecked',
-  },
-  {
-    show: 'SK8 the Infinity',
-    by: 'Reki Kyan',
-    aka: ['Reki'],
-    line: 'Skating is a lot more fun when [you skate together with someone else].',
-    decoys: ['you win at S', 'you build your own board', 'nobody is watching'],
-    fame: 1,
-    src: 'unchecked',
-  },
-
-  // ── Blue Spring Ride ──
-  {
-    show: 'Blue Spring Ride',
-    by: 'Shuuko Murao',
-    aka: ['Shuuko', 'Murao'],
-    line: 'The feeling of not wanting to lose, everyone has it. If you find it unfair, [you’ll have to work harder yourself].',
-    decoys: ['you’ll have to let go', 'it isn’t love', 'you’ve already lost'],
-    fame: 2,
-    src: 'unchecked',
-  },
-
-  // ── Kiznaiver ──
-  {
-    show: 'Kiznaiver',
-    by: 'Katsuhira Agata',
-    aka: ['Katsuhira'],
-    line: 'I’m not perfect, I hurt people, but [when I say sorry I mean it].',
-    decoys: ['I can’t feel it', 'I’ll share the pain', 'I never mean to'],
-    fame: 2,
-    src: 'unchecked',
-  },
-
   // ── The Case Study of Vanitas ──
   {
     show: 'The Case Study of Vanitas',
@@ -3808,37 +3585,6 @@ export const FAMOUS_LINES = [
     fame: 1,
     src: 'subs',
     ver: 'sub',
-  },
-
-  // ── The Pet Girl of Sakurasou ──
-  {
-    show: 'The Pet Girl of Sakurasou',
-    by: 'Mashiro Shiina',
-    aka: ['Mashiro'],
-    line: 'It’s more interesting when [the future’s uncertain].',
-    decoys: ['Sorata is watching', 'there’s Baumkuchen', 'nobody knows me'],
-    fame: 2,
-    src: 'unchecked',
-  },
-
-  // ── Golden Time ──
-  {
-    show: 'Golden Time',
-    by: 'Kouko Kaga',
-    aka: ['Kouko', 'Koko Kaga', 'Koko'],
-    line: 'I don’t want to waste a single second or meter. From your first step and second of the day, [I want to be with you].',
-    decoys: ['I want you to remember me', 'I’ll be watching', 'you belong to me'],
-    fame: 2,
-    src: 'unchecked',
-  },
-  {
-    show: 'Golden Time',
-    by: 'Banri Tada',
-    aka: ['Banri'],
-    line: 'I may be unreliable, and I may not be able to do anything, but I’m here. [I’ll always be with you].',
-    decoys: ['I remember everything', 'I’m not leaving Tokyo', 'I’m still Banri'],
-    fame: 1,
-    src: 'unchecked',
   },
 
   // ── Charlotte ──
@@ -3969,17 +3715,6 @@ export const FAMOUS_LINES = [
     src: 'fandom',
   },
 
-  // ── Nichijou - My Ordinary Life ──
-  {
-    show: 'Nichijou - My Ordinary Life',
-    by: 'Nano Shinonome',
-    aka: ['Nano'],
-    line: 'I don’t have any [special features].',
-    decoys: ['wind-up keys', 'robot parts', 'friends at school'],
-    fame: 1,
-    src: 'unchecked',
-  },
-
   // ── Suzume ──
   {
     show: 'Suzume',
@@ -4013,17 +3748,6 @@ export const FAMOUS_LINES = [
     fame: 1,
     src: 'subs',
     ver: 'sub',
-  },
-
-  // ── WONDER EGG PRIORITY ──
-  {
-    show: 'WONDER EGG PRIORITY',
-    by: 'Neiru Aonuma',
-    aka: ['Neiru'],
-    line: 'I’m not like you. [I love myself].',
-    decoys: ['I don’t need friends', 'I don’t cry', 'I’m not afraid'],
-    fame: 1,
-    src: 'unchecked',
   },
 
   // ── The Misfit of Demon King Academy: History’s Strongest Demon King Reincarnates and Goes to School with His Descendants ──
@@ -4119,8 +3843,6 @@ export const FAMOUS_LINES = [
     ver: 'sub',
     noShow: true,
   },
-
-  // ── Seraph of the End: Vampire Reign ──
 
   // ── Vivy -Fluorite Eye's Song- ──
   {
