@@ -9,7 +9,7 @@ import {
 import { buildCrewInviteUrl } from '../shared/utils/inviteLink';
 import { profileIdFromName } from '../shared/utils/profileStats';
 import {
-  Badge, Banner, Button, Card, Icon, Input, Label, Modal, PlaceMark, Screen, Select,
+  Badge, Banner, Button, Card, GhostButton, Icon, Input, Label, Modal, PlaceMark, Screen, Select,
 } from '../shared/ui';
 
 // The crew board (shared/utils/crew.js has the design): this device's crews,
@@ -197,7 +197,7 @@ function Standings({ rows, me }) {
   );
 }
 
-function CrewBoard({ crew, me, onLeft }) {
+function CrewBoard({ crew, me, onLeft, onAdd }) {
   const [state, setState] = useState({ status: 'loading', crew: null });
   const [allTime, setAllTime] = useState(false);
   // The month it is, fixed at open: a board left up across midnight on the
@@ -289,11 +289,21 @@ function CrewBoard({ crew, me, onLeft }) {
         on it or online.
       </p>
 
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Button variant="secondary" size="sm" onClick={load} disabled={state.status === 'loading'}>
           <Icon name="refresh" /> {state.status === 'loading' ? 'Refreshing…' : 'Refresh'}
         </Button>
-        <Button variant="secondary" size="sm" onClick={() => setLeaving(true)}>Leave crew</Button>
+        {/* Down here with the board's other housekeeping, not over its
+            header: a row of its own up top pushed the board down a whole
+            button on a phone (seen 2026-12-10). */}
+        <Button variant="secondary" size="sm" onClick={onAdd}>Add a crew</Button>
+        {/* Quiet and short, at the row's far end: done once, away from the
+            buttons used every visit. As a third block labelled "Leave crew" it
+            wrapped onto a line of its own on a 390px phone (2026-12-10). The
+            dialog it opens names the crew. */}
+        <GhostButton className="ml-auto" aria-label={`Leave ${name}`} onClick={() => setLeaving(true)}>
+          Leave
+        </GhostButton>
       </div>
 
       {leaving && (
@@ -348,20 +358,21 @@ export default function CrewScreen({ profileName = '', invited = null, onBack, b
         />
       ) : (
         <>
-          <div className="mb-5 flex items-end gap-3">
-            {crews.length > 1 && (
-              <span className="min-w-0 flex-1">
-                <Label htmlFor={switchId}>Crew</Label>
-                <Select id={switchId} value={code} onChange={(e) => setCode(e.target.value)}>
-                  {crews.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
-                </Select>
-              </span>
-            )}
-            <Button variant="secondary" size="sm" className={crews.length > 1 ? '' : 'ml-auto'} onClick={() => setAdding(true)}>
-              Add a crew
-            </Button>
-          </div>
-          <CrewBoard key={crew.code} crew={crew} me={profileName ? profileIdFromName(profileName) : null} onLeft={left} />
+          {crews.length > 1 && (
+            <div className="mb-5">
+              <Label htmlFor={switchId}>Crew</Label>
+              <Select id={switchId} value={code} onChange={(e) => setCode(e.target.value)}>
+                {crews.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
+              </Select>
+            </div>
+          )}
+          <CrewBoard
+            key={crew.code}
+            crew={crew}
+            me={profileName ? profileIdFromName(profileName) : null}
+            onLeft={left}
+            onAdd={() => setAdding(true)}
+          />
         </>
       )}
     </Screen>

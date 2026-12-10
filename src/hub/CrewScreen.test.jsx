@@ -129,7 +129,7 @@ describe('the crew board', () => {
     localStorage.setItem(CREWS_KEY, JSON.stringify([{ code: 'ABCDE', name: 'Gang' }]));
     render(<CrewScreen profileName="Caden" onBack={() => {}} />);
     await screen.findByText(/No games this month yet/);
-    await user.click(screen.getByRole('button', { name: 'Leave crew' }));
+    await user.click(screen.getByRole('button', { name: 'Leave Gang' }));
     const dialog = screen.getByRole('dialog');
     await user.click(within(dialog).getByRole('button', { name: 'Leave crew' }));
     expect(await screen.findByRole('button', { name: 'Start a crew' })).toBeTruthy();
