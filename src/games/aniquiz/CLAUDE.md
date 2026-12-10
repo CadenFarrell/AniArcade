@@ -259,6 +259,14 @@ episodes reads as the dub, and the ones that did were mislabelled (a later seaso
 MHA 1x05, Steel Ball Run as JoJo 1x01). Those pins now name one plain file each (a Netflix or
 Amazon retail rip; for "grim reminder", the 2013 HorribleSubs rip of Crunchyroll's first
 simulcast). 273 confirmed, 284 lines over 140 shows with the setting off.
+Those pinned files (11 downloads) gave three: Tokyo Ghoul's line now reads the Netflix file's
+"What's a thousand minus seven?", JoJo's dub "You thought your first kiss would be JoJo but it
+was I, Dio" and Madoka's sub "Form a contract with me…" went in as `other`. The rest missed:
+Naruto's dub episode 1 says "Believe it!" only after other words, "Pikachu, I choose you" and
+"Prepare for trouble" are not in the files of episodes 1 and 2, Netflix's "One-Punch Man 1x02"
+is episode 3, and the 2013 Attack on Titan file has no opening narration. 274 confirmed, 287
+lines over 140 shows with the setting off. One line at a time stops here: what is left needs
+a source that is not one file per guess.
 
 **Close wordings get leeway, never a slash** (2026-11-09, at the user's request: they know it
 as "Infinite Void", officially "Unlimited Void"). A line's `alt` lists the other sourced

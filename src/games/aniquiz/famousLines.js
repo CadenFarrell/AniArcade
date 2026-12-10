@@ -752,10 +752,10 @@ export const FAMOUS_LINES = [
   },
   {
     show: 'Tokyo Ghoul',
-    line: 'What’s 1000 [minus 7]?',
-    decoys: ['minus 13', 'divided by 7', 'times 7'],
+    line: 'What’s a thousand [minus seven]?',
+    decoys: ['minus thirteen', 'divided by seven', 'times seven'],
     fame: 1,
-    src: 'quotesites',
+    src: 'opensubs',
   },
 
   // ── Fullmetal Alchemist ──
@@ -1143,6 +1143,7 @@ export const FAMOUS_LINES = [
     decoys: ['Jotaro', 'Joseph', 'Kira'],
     fame: 1,
     src: 'quotesites',
+    other: { line: 'You thought your first kiss would be JoJo but it was I, [Dio].', ver: 'dub', src: 'opensubs' },
   },
   {
     show: 'JoJo\'s Bizarre Adventure (TV)',
@@ -1665,6 +1666,7 @@ export const FAMOUS_LINES = [
     decoys: ['save the world', 'live forever', 'never be lonely again'],
     fame: 1,
     src: 'quotesites',
+    other: { line: 'Form a contract with me and [become a magical girl]!', ver: 'sub', src: 'opensubs' },
   },
   {
     show: 'Puella Magi Madoka Magica',
