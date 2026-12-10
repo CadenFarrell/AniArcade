@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { splitPodium } from './podium';
+import { ptsLabel, splitPodium } from './podium';
 import { KANA } from '../ui/kanaText';
+
+describe('ptsLabel', () => {
+  it('is singular at exactly one point, signed or formatted, and plural otherwise', () => {
+    expect(ptsLabel(1)).toBe('1 pt');
+    expect(ptsLabel('1')).toBe('1 pt');
+    expect(ptsLabel('+1')).toBe('+1 pt');
+    expect(ptsLabel(0)).toBe('0 pts');
+    expect(ptsLabel('1.6')).toBe('1.6 pts');
+    expect(ptsLabel(12)).toBe('12 pts');
+  });
+});
 
 const row = (id, position) => ({ id, name: id, position });
 

@@ -31,7 +31,7 @@ export const HOW_TO = {
       items: [
         `A right answer is worth ${QUESTION_POINTS} point, plus up to one more for speed — so naming it from the tight crop pays most. Said-out-loud answers score the flat point.`,
         `The last frame of a game is worth ${FINAL_MULTIPLIER === 2 ? 'double' : `×${FINAL_MULTIPLIER}`}.`,
-        `In Last one standing everyone starts with ${DEFAULT_PREFS.startingLives} lives, and saying nothing costs a life too. The last player in wins.`,
+        `In Last one standing everyone starts with ${DEFAULT_PREFS.startingLives} lives, and saying nothing costs a life too. The last player in wins; players who go out on the same frame are split by points.`,
         'Otherwise the highest total wins.',
       ],
     },

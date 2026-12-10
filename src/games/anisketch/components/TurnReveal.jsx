@@ -1,6 +1,7 @@
 import { Card, Mark } from '../../../shared/ui';
 import { Portrait } from './ChoosePanel';
 import SketchCanvas from './SketchCanvas';
+import { drawerPoints } from '../rules';
 
 /**
  * The turn told back: the drawing beside who it was, then who named it and
@@ -51,6 +52,15 @@ export default function TurnReveal({ game, players, strokes, youId = null, child
                 <span className="w-10 text-right font-display font-bold text-pop-amber">+0</span>
               </li>
             ))}
+            {/* The drawer's share, last: it is what the guessers above earned
+                them, and leaving it off made the drawer's total jump unexplained. */}
+            {!game.void && (
+              <li className="flex items-center gap-2 py-2">
+                <span className="min-w-0 flex-1 font-bold text-fg-strong">{drawer}</span>
+                <span className="text-sm text-fg-helper">drew it · {got.length} named it</span>
+                <span className="w-10 text-right font-display font-bold text-pop-amber">+{drawerPoints(game)}</span>
+              </li>
+            )}
           </ul>
         )}
         {children}

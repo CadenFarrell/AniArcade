@@ -152,7 +152,9 @@ export default function AniFrameRound({
           key={question.id}
           question={question}
           step={step}
-          revealed={revealed}
+          // Checking an out-loud frame is a reveal: the answer is on screen,
+          // and the zoom pips have nothing left to count.
+          revealed={revealed || (aloud && checkingFor === state.index)}
           hidden={hidden}
           hiddenNote={state.phase === 'handoff' && current ? `Hidden until ${current.name} has the device` : 'Hidden until your turn'}
           onLoad={onFrameLoad}
@@ -201,19 +203,23 @@ export default function AniFrameRound({
 
         {!revealed && aloud && (
           checkingFor === state.index ? (
-            <div className="mt-6">
-              <div className="relative mb-6 border-[3px] border-ink bg-surface px-5 pt-8 pb-5 text-center shadow-pop-sm">
-                <span className="absolute -top-[3px] -left-[3px] border-[3px] border-ink bg-ink px-2.5 py-1 font-display text-xs font-bold uppercase tracking-[0.15em] text-paper">
-                  The answer
-                </span>
-                <p className="font-display text-3xl font-bold uppercase tracking-wide text-fg-strong [overflow-wrap:anywhere]">
-                  {question.animeTitle}
-                </p>
-              </div>
+            // The answer sits inside the "Who got it?" card rather than in a
+            // stamped card of its own above it: under a full-width 16:9 frame,
+            // the two cards pushed "Done" past a 412×915 phone's fold (the
+            // 2026-12-10 playtest), and the tick list is what the answer is for.
+            <div className="mt-5">
               <SelfReport
                 key={state.index}
                 players={players.filter((p) => livePlayerIds(state, players.map((x) => x.id)).includes(p.id))}
                 onDone={selfReport}
+                hint={(
+                  <>
+                    <span className="mb-1 block font-display text-2xl font-bold uppercase tracking-wide text-fg-strong [overflow-wrap:anywhere]">
+                      {question.animeTitle}
+                    </span>
+                    Tick everyone who said it.
+                  </>
+                )}
               />
             </div>
           ) : (

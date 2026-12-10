@@ -3,7 +3,7 @@ import { StartBar } from '../../../shared/components/SetupLayout';
 import { TEAM_STYLE } from '../../../shared/components/teams/teamStyle';
 import { useRecordResult } from '../../../shared/hooks/useRecordResult';
 import { fromRanked } from '../../../shared/utils/history';
-import { splitPodium } from '../../../shared/utils/podium';
+import { splitPodium, ptsLabel } from '../../../shared/utils/podium';
 import { teamOf } from '../../../shared/utils/teams';
 import { Avatar, Badge, Button, Card, useShowMore } from '../../../shared/ui';
 import { KANA } from '../../../shared/ui/kanaText';
@@ -37,10 +37,10 @@ export default function AniChainResults({ game, players, departedIds = [], onPla
       stamp={winTeams.length > 1 ? 'Draw' : 'Winner'}
       kana={KANA.winner}
       kicker={winTeams.length > 1 ? 'Both teams' : `${TEAM_STYLE[winTeams[0]].name} team`}
-      score={`${game.teamScores[winTeams[0]]} pts`}
+      score={ptsLabel(game.teamScores[winTeams[0]])}
     />
   ) : winners.length > 0 && (
-    <Splash players={winners} stamp={stamp} kana={kana} score={`${winners[0].total} pts`} />
+    <Splash players={winners} stamp={stamp} kana={kana} score={ptsLabel(winners[0].total)} />
   );
 
   return (

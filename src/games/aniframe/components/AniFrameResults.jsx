@@ -4,7 +4,7 @@ import { episodeLine } from '../labels';
 import { hasLives, rankLives, frameAwards } from '../rules';
 import ResultsLayout, { Awards, Splash, Standings } from '../../../shared/components/Results';
 import { StartBar } from '../../../shared/components/SetupLayout';
-import { splitPodium } from '../../../shared/utils/podium';
+import { splitPodium, ptsLabel } from '../../../shared/utils/podium';
 import { Avatar, Badge, Button, Card, CardRow, Icon, useShowMore } from '../../../shared/ui';
 import descriptor from '../index';
 import { useRecordResult } from '../../../shared/hooks/useRecordResult';
@@ -53,11 +53,16 @@ export default function AniFrameResults({
   // In Lives the survivor is the one in first place, so the podium already says it.
   useRecordResult(descriptor.id, players, winners.map((p) => p.id), fromRanked(ranked));
 
+  // An "Out" says on which frame: when the whole table goes out, the winners
+  // wore a bare "Out" too, and only the frame says why they still won.
   const livesBadge = (p) => {
     const out = eliminated.includes(p.id);
+    const at = eliminatedAt?.[p.id];
     return (
       <Badge tone={out ? 'red' : 'lime'}>
-        {out ? <><Icon name="skull" /> Out</> : <><Icon name="heart" /> {lives?.[p.id] ?? 0}</>}
+        {out
+          ? <><Icon name="skull" /> Out{Number.isFinite(at) ? ` · frame ${at + 1}` : ''}</>
+          : <><Icon name="heart" /> {lives?.[p.id] ?? 0}</>}
       </Badge>
     );
   };
@@ -72,7 +77,7 @@ export default function AniFrameResults({
       onBack={onBack}
       backLabel="← Back to setup"
       splash={winners.length > 0 && (
-        <Splash players={winners} stamp={stamp} kana={kana} score={`${formatPoints(winners[0].total)} pts`}>
+        <Splash players={winners} stamp={stamp} kana={kana} score={ptsLabel(formatPoints(winners[0].total))}>
           {lastManStanding && <div className="mt-1">{livesBadge(winners[0])}</div>}
         </Splash>
       )}
@@ -115,13 +120,28 @@ export default function AniFrameResults({
           {played.map((q, i) => (
             <CardRow key={`${q.id}:${i}`} className="text-left" hidden={recap.isHidden(i)}>
               <span className="w-6 flex-shrink-0 text-sm tabular-nums text-fg-subtle">{i + 1}</span>
-              {q.coverImageUrl
-                ? <Avatar src={q.coverImageUrl} alt="" size="sm" className="flex-shrink-0" />
-                : <span className="w-10 flex-shrink-0" />}
+              {/* The frame itself, whole: "the one with the bridge" is how a
+                  table remembers it, and the show's cover is a picture nobody
+                  saw this game. Same no-referrer load as FrameView. */}
+              {q.stillUrl
+                ? (
+                  <img
+                    src={q.stillUrl}
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    decoding="async"
+                    className="aspect-video w-16 flex-shrink-0 border-2 border-ink bg-ink object-cover"
+                  />
+                )
+                : q.coverImageUrl
+                  ? <Avatar src={q.coverImageUrl} alt="" size="sm" className="flex-shrink-0" />
+                  : <span className="w-10 flex-shrink-0" />}
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-display font-extrabold text-fg-strong">{q.animeTitle}</span>
                 <span className="block truncate text-sm text-fg-subtle">
-                  {[episodeLine(q), q.year].filter(Boolean).join(' · ') || '—'}
+                  {/* The year first: a long episode title truncates, and it
+                      took the year with it. */}
+                  {[q.year, episodeLine(q)].filter(Boolean).join(' · ') || '—'}
                 </span>
               </span>
             </CardRow>

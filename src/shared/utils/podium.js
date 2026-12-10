@@ -10,6 +10,15 @@ import { KANA } from '../ui/kanaText';
 //
 // A table of one is a quiz on your own (AniQuiz allows it), where "Winner"
 // over the only player reads as a joke at their expense.
+/**
+ * A score with its unit, singular at exactly one: "1 pt", "0 pts", "1.6 pts",
+ * "+1 pt". Takes a number or an already formatted one (formatPoints, a signed
+ * total), so every results screen says it one way; "1 pts" was on all of them.
+ */
+export function ptsLabel(value) {
+  return `${value} ${Number(value) === 1 ? 'pt' : 'pts'}`;
+}
+
 export function splitPodium(ranked = []) {
   const winners = ranked.filter((p) => p.position === 1);
   const rest = ranked.filter((p) => p.position !== 1);

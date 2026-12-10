@@ -2,7 +2,7 @@ import ResultsLayout, { Awards, Splash, Standings } from '../../../shared/compon
 import { StartBar } from '../../../shared/components/SetupLayout';
 import { useRecordResult } from '../../../shared/hooks/useRecordResult';
 import { fromRanked } from '../../../shared/utils/history';
-import { splitPodium } from '../../../shared/utils/podium';
+import { splitPodium, ptsLabel } from '../../../shared/utils/podium';
 import { Avatar, Button, Card, CardRow, Mark, useShowMore } from '../../../shared/ui';
 import { sketchAwards, standings } from '../rules';
 import descriptor from '../index';
@@ -25,7 +25,7 @@ export default function AniSketchResults({ game, players, departedIds = [], onPl
       // Local only; online "again" returns everyone to the lobby.
       onBack={onBack}
       backLabel="← Back to setup"
-      splash={winners.length > 0 && <Splash players={winners} stamp={stamp} kana={kana} score={`${top} pts`} />}
+      splash={winners.length > 0 && <Splash players={winners} stamp={stamp} kana={kana} score={ptsLabel(top)} />}
       bar={(
         // Null online for everyone but the host, who alone moves the room on.
         <StartBar

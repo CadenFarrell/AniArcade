@@ -4,7 +4,7 @@ import { themeAndYear, songCredit } from '../utils/labels';
 import { hasLives, rankLives, roundAwards } from '../rules';
 import ResultsLayout, { Awards, Splash, Standings } from '../../../shared/components/Results';
 import { StartBar } from '../../../shared/components/SetupLayout';
-import { splitPodium } from '../../../shared/utils/podium';
+import { splitPodium, ptsLabel } from '../../../shared/utils/podium';
 import { Avatar, Badge, Button, Card, CardRow, Icon, useShowMore } from '../../../shared/ui';
 import descriptor from '../index';
 import { useRecordResult } from '../../../shared/hooks/useRecordResult';
@@ -58,11 +58,16 @@ export default function AniTuneResults({
   // In Lives the survivor is the one in first place, so the podium already says it.
   useRecordResult(descriptor.id, players, winners.map((p) => p.id), fromRanked(ranked));
 
+  // An "Out" says on which song: when the whole table goes out, the winners
+  // wore a bare "Out" too, and only the song says why they still won.
   const livesBadge = (p) => {
     const out = eliminated.includes(p.id);
+    const at = eliminatedAt?.[p.id];
     return (
       <Badge tone={out ? 'red' : 'lime'}>
-        {out ? <><Icon name="skull" /> Out</> : <><Icon name="heart" /> {lives?.[p.id] ?? 0}</>}
+        {out
+          ? <><Icon name="skull" /> Out{Number.isFinite(at) ? ` · song ${at + 1}` : ''}</>
+          : <><Icon name="heart" /> {lives?.[p.id] ?? 0}</>}
       </Badge>
     );
   };
@@ -77,7 +82,7 @@ export default function AniTuneResults({
       onBack={onBack}
       backLabel="← Back to setup"
       splash={winners.length > 0 && (
-        <Splash players={winners} stamp={stamp} kana={kana} score={`${formatPoints(winners[0].total)} pts`}>
+        <Splash players={winners} stamp={stamp} kana={kana} score={ptsLabel(formatPoints(winners[0].total))}>
           {lastManStanding && <div className="mt-1">{livesBadge(winners[0])}</div>}
         </Splash>
       )}

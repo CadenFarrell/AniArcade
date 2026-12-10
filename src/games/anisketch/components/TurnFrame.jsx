@@ -2,6 +2,7 @@ import PlayerRow from '../../../shared/components/PlayerRow';
 import RoundHeader from '../../../shared/components/RoundHeader';
 import ResultImpact from '../../../shared/components/ResultImpact';
 import { Backdrop, Screen } from '../../../shared/ui';
+import { drawerPoints } from '../rules';
 
 /**
  * What every AniSketch turn screen sits in, on any device: the table as a row
@@ -35,6 +36,9 @@ export default function TurnFrame({
             if (departedIds.includes(p.id)) return <Tag>left</Tag>;
             if (p.id === game.drawer && live) return <Tag>drawing</Tag>;
             if (game.got?.[p.id]) return <Tag>+{game.got[p.id].points}</Tag>;
+            // The drawer's share is a score too: without it the row showed the
+            // guessers' "+10" and a drawer whose total rose by nothing visible.
+            if (p.id === game.drawer && drawerPoints(game) > 0) return <Tag>+{drawerPoints(game)}</Tag>;
             return null;
           }}
         />

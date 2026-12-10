@@ -31,6 +31,10 @@ const WAV = silentWav();
 // A 1×1 transparent PNG for AniList's image CDN: the fixture carries real
 // cover and portrait URLs, and the bots must not fetch them.
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
+// AniFrame's episode stills get a real wide picture instead: a transparent
+// pixel left the frame a black box in every screenshot, so nobody could see
+// whether the zoom-out reads. The app's own print stands in for the episode.
+const STILL = readFileSync(`${ROOT}/public/art/great-wave.webp`);
 
 /**
  * Seeds a context's localStorage before the app's first script runs, and
@@ -69,7 +73,8 @@ export async function routeNetwork(context, { origin, offsite, allow = [] }) {
     if (isThemeAudio(url)) return route.fulfill({ status: 200, contentType: 'audio/wav', body: WAV });
     // Portraits, and AniFrame's episode stills (Crunchyroll's CDN): the app's
     // own <img> loads of another site, answered with a tiny picture.
-    if (/anilistcdn|s4\.anilist\.co|img\.anili\.st|img1\.ak\.crunchyroll\.com/.test(url)) return route.fulfill({ status: 200, contentType: 'image/png', body: PNG });
+    if (/img1\.ak\.crunchyroll\.com/.test(url)) return route.fulfill({ status: 200, contentType: 'image/webp', body: STILL });
+    if (/anilistcdn|s4\.anilist\.co|img\.anili\.st/.test(url)) return route.fulfill({ status: 200, contentType: 'image/png', body: PNG });
     offsite.push(`unexpected network request: ${url}`);
     return route.abort();
   });

@@ -46,10 +46,15 @@ export default function FrameView({ question, step = 0, revealed = false, hidden
             style={{ transform: `scale(${scale})`, transformOrigin: origin }}
           />
         )}
+        {/* The speed lines are a layer of their own, under the words: the
+            utility's mask clears the middle of whatever carries it, children
+            included, so on the panel itself it erased the note and left a
+            black hole where "Get ready… 3" should be. */}
         {hidden && (
-          <div className="speed-lines absolute inset-0 flex flex-col items-center justify-center gap-2 bg-surface-2 p-4 text-center">
-            <span className="text-4xl text-fg-strong"><Icon name="eye-off" /></span>
-            <p className="font-display text-lg font-bold uppercase tracking-wide text-fg-strong">{hiddenNote ?? 'Frame hidden'}</p>
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-surface-2 p-4 text-center">
+            <div aria-hidden="true" className="speed-lines absolute inset-0 opacity-25" />
+            <span className="relative text-4xl text-fg-strong"><Icon name="eye-off" /></span>
+            <p className="relative font-display text-lg font-bold uppercase tracking-wide text-fg-strong">{hiddenNote ?? 'Frame hidden'}</p>
           </div>
         )}
         {!hidden && state === 'loading' && (
@@ -58,9 +63,10 @@ export default function FrameView({ question, step = 0, revealed = false, hidden
           </div>
         )}
         {!hidden && state === 'failed' && (
-          <div className="speed-lines absolute inset-0 flex flex-col items-center justify-center gap-1 bg-surface-2 p-4 text-center">
-            <p className="font-display text-lg font-bold uppercase tracking-wide text-fg-strong">This frame didn’t load</p>
-            <p className="text-sm text-fg-body">The rest of the table can still play it, or skip it below.</p>
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-surface-2 p-4 text-center">
+            <div aria-hidden="true" className="speed-lines absolute inset-0 opacity-25" />
+            <p className="relative font-display text-lg font-bold uppercase tracking-wide text-fg-strong">This frame didn’t load</p>
+            <p className="relative text-sm text-fg-body">The rest of the table can still play it, or skip it below.</p>
           </div>
         )}
       </div>

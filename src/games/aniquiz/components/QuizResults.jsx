@@ -1,7 +1,7 @@
 import ResultsLayout, { Awards, Splash, Standings } from '../../../shared/components/Results';
 import { StartBar } from '../../../shared/components/SetupLayout';
 import { Button } from '../../../shared/ui';
-import { splitPodium } from '../../../shared/utils/podium';
+import { splitPodium, ptsLabel } from '../../../shared/utils/podium';
 import { quizAwards, standings } from '../rules';
 import descriptor from '../index';
 import { useRecordResult } from '../../../shared/hooks/useRecordResult';
@@ -33,7 +33,7 @@ export default function QuizResults({
       onBack={onBack}
       backLabel="← Back to setup"
       splash={winners.length > 0 && (
-        <Splash players={winners} stamp={stamp} kana={kana} score={`${signed(top)} pts`} />
+        <Splash players={winners} stamp={stamp} kana={kana} score={ptsLabel(signed(top))} />
       )}
       bar={(
         // Null online for everyone but the host, who alone moves the room on.

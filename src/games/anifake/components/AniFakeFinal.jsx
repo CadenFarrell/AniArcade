@@ -3,7 +3,7 @@ import { StartBar } from '../../../shared/components/SetupLayout';
 import PlayerFace from '../../../shared/components/PlayerFace';
 import { Button, Card, CardRow, Mark, useShowMore } from '../../../shared/ui';
 import { computeRankedPlayers } from '../../../shared/utils/ranking';
-import { splitPodium } from '../../../shared/utils/podium';
+import { splitPodium, ptsLabel } from '../../../shared/utils/podium';
 import { useRecordResult } from '../../../shared/hooks/useRecordResult';
 import { fromRanked } from '../../../shared/utils/history';
 import { matchAwards } from '../rules';
@@ -40,7 +40,7 @@ export default function AniFakeFinal({
       onBack={onBack}
       backLabel="← Back to setup"
       splash={winners.length > 0 && (
-        <Splash players={winners} stamp={stamp} kana={kana} score={`${top} pts`} />
+        <Splash players={winners} stamp={stamp} kana={kana} score={ptsLabel(top)} />
       )}
       bar={(
         // Null online for everyone but the host, who alone moves the room on.
@@ -49,7 +49,7 @@ export default function AniFakeFinal({
         </StartBar>
       )}
     >
-      <Standings build ranked={rest} departedIds={departedIds} scoreClass="text-pop-teal" score={(p) => `${p.total} pts`} />
+      <Standings build ranked={rest} departedIds={departedIds} scoreClass="text-pop-teal" score={(p) => ptsLabel(p.total)} />
       <Awards awards={matchAwards(log, players)} />
       <MatchRecap log={log} players={players} />
     </ResultsLayout>

@@ -50,11 +50,13 @@ export default function SelfReport({ players, onDone, title = 'Who got it?', hin
           );
         })}
       </div>
+      {/* md, not lg: at lg "Nobody got it" wrapped to two lines in half a
+          phone's width and doubled the row's height. */}
       <div className="flex gap-3">
-        <Button variant="secondary" size="lg" fullWidth onClick={() => onDone([])}>
+        <Button variant="secondary" size="md" fullWidth onClick={() => onDone([])}>
           Nobody got it
         </Button>
-        <Button variant="primary" size="lg" fullWidth disabled={got.size === 0} onClick={() => onDone([...got])}>
+        <Button variant="primary" size="md" fullWidth disabled={got.size === 0} onClick={() => onDone([...got])}>
           Done
         </Button>
       </div>

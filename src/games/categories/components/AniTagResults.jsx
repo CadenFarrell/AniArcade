@@ -2,7 +2,7 @@ import ResultsLayout, { Awards, Splash, Standings } from '../../../shared/compon
 import { StartBar } from '../../../shared/components/SetupLayout';
 import { Button } from '../../../shared/ui';
 import { computeRankedPlayers } from '../../../shared/utils/ranking';
-import { splitPodium } from '../../../shared/utils/podium';
+import { splitPodium, ptsLabel } from '../../../shared/utils/podium';
 import descriptor from '../index';
 import { useRecordResult } from '../../../shared/hooks/useRecordResult';
 import { fromRanked } from '../../../shared/utils/history';
@@ -32,7 +32,7 @@ export default function AniTagResults({
       title="Final scores"
       players={players}
       splash={winners.length > 0 && (
-        <Splash players={winners} stamp={stamp} kana={kana} score={`${top} pts`} />
+        <Splash players={winners} stamp={stamp} kana={kana} score={ptsLabel(top)} />
       )}
       bar={(
         // Null online for everyone but the host — only they can move the room

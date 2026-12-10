@@ -222,7 +222,9 @@ export default function OnlineGame({ onBack, onExit }) {
             onError={() => { setFrameState({ index: g.index, state: 'failed' }); sayReady(); }}
           />
 
-          {!revealed && g.deadlineAt != null && (
+          {/* Not under the "Get ready…" cover: the deadline already counts
+              the countdown, so the bar read 12s on a 10-second window. */}
+          {!revealed && uncovered && g.deadlineAt != null && (
             <TimerBar
               className="mt-4"
               secondsLeft={room.clock.secondsLeft}

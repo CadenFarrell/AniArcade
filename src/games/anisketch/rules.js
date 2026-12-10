@@ -100,6 +100,9 @@ export function pointsAt(game, at) {
   return Math.max(GUESS_MIN, Math.ceil(GUESS_MAX * left));
 }
 
+/** What the drawer took this turn: their share of every right guess (credit, below). */
+export const drawerPoints = (game) => Object.keys(game.got ?? {}).length * DRAWER_PER_GUESSER;
+
 const secondsLeft = (game, at) => Math.max(0, Math.ceil((game.deadlineAt - at) / 1000));
 
 // One right guess: the guesser's points, the drawer's share, and the record.

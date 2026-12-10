@@ -2,7 +2,7 @@ import ResultsLayout, { Awards, Splash, Standings } from '../../../shared/compon
 import { StartBar } from '../../../shared/components/SetupLayout';
 import PlayerFace from '../../../shared/components/PlayerFace';
 import { Avatar, Button, Card, CardRow, Mark, useShowMore } from '../../../shared/ui';
-import { splitPodium } from '../../../shared/utils/podium';
+import { splitPodium, ptsLabel } from '../../../shared/utils/podium';
 import { useRecordResult } from '../../../shared/hooks/useRecordResult';
 import { fromRanked } from '../../../shared/utils/history';
 import { outAwards, standings } from '../rules';
@@ -28,7 +28,7 @@ export default function AniOutResults({
       onBack={onBack}
       backLabel="← Back to setup"
       splash={winners.length > 0 && (
-        <Splash players={winners} stamp={stamp} kana={kana} score={`${top} pts`} />
+        <Splash players={winners} stamp={stamp} kana={kana} score={ptsLabel(top)} />
       )}
       bar={(
         // Null online for everyone but the host, who alone moves the room on.

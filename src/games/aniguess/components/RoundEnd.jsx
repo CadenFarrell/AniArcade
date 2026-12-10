@@ -6,6 +6,7 @@ import { KANA } from '../../../shared/ui/kanaText';
 import { computeRankedPlayers } from '../../../shared/utils/ranking';
 import descriptor from '../index';
 import { isEndless, isFinalRound } from '../../../shared/utils/match';
+import { ptsLabel } from '../../../shared/utils/podium';
 
 // The stop between rounds, on the same frame as the final leaderboard: the
 // splash goes to this round's best — fewest turns to solve, everyone tied for it —
@@ -60,7 +61,7 @@ export default function RoundEnd({
           players={leaders}
           stamp={firsts.length > 1 ? 'Tied' : 'Round winner'}
           kana={KANA.round}
-          score={`+${firsts[0].points} pts`}
+          score={ptsLabel(`+${firsts[0].points}`)}
         >
           in {turns(firsts[0].turnsUsed)}
         </Splash>
@@ -90,7 +91,7 @@ export default function RoundEnd({
       <Standings
         title="This Round"
         ranked={thisRound}
-        score={(lp) => `+${lp.points} pts`}
+        score={(lp) => ptsLabel(`+${lp.points}`)}
         scoreClass="text-pop-lime"
         extra={(lp) => (
           <span className="min-w-0 shrink text-right text-sm text-fg-subtle">
@@ -105,7 +106,7 @@ export default function RoundEnd({
         title="Total Scores"
         ranked={ranked}
         departedIds={departedIds}
-        score={(p) => `${p.total} pts`}
+        score={(p) => ptsLabel(p.total)}
         scoreClass="text-pop-purple"
       />
     </ResultsLayout>
