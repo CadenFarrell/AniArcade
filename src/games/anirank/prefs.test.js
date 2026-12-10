@@ -15,13 +15,18 @@ describe('DEFAULT_PREFS', () => {
 
   it('covers every option the settings card can change', () => {
     expect(Object.keys(DEFAULT_PREFS).sort())
-      .toEqual(['axisId', 'blind', 'format', 'pace', 'rounds', 'scoring', 'sharedOnly', 'showsOff']);
+      .toEqual(['axisId', 'blind', 'format', 'pace', 'pool', 'rounds', 'scoring', 'sharedOnly', 'showsOff']);
   });
 
   // mergePrefs backfills a missing key on the next read, so this default reaches
   // every player who has ever saved a setting. 'round' is what they already had.
   it('defaults format to the round every existing player was playing', () => {
     expect(DEFAULT_PREFS.format).toBe('round');
+  });
+
+  // The same backfill: the table's own lists is what everyone already played.
+  it('defaults the pool to the table’s lists', () => {
+    expect(DEFAULT_PREFS.pool).toBe('lists');
   });
 });
 

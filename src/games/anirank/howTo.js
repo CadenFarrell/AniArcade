@@ -45,6 +45,7 @@ export const HOW_TO = {
     {
       title: 'Settings worth knowing',
       items: [
+        'Cards from: Our lists, or Any popular show: well-known shows and their main characters, watched or not, so nobody needs a list. Fact questions only (release date, AniList score, popularity, character popularity), since nobody chose those shows to have an opinion on.',
         'Choose shows: untick a show and nothing from it is in the deck (tier lists still use the whole list). Every show starts ticked, and the game remembers your picks.',
       ],
     },

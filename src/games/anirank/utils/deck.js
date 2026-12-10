@@ -15,6 +15,8 @@ import { characterNameKey, normalizeCharacter } from '../../../shared/utils/char
 import { franchiseTitleKey } from '../../../shared/utils/franchise';
 import { shuffle } from '../../../shared/utils/random';
 import { withoutShows } from '../../../shared/utils/showFilter';
+import { resolveShowKey } from '../../../shared/utils/facts';
+import { popularShows } from '../../../shared/showGuess/popularPool';
 import { BOARD_SIZE } from '../rules';
 import { getAxis } from '../axes';
 
@@ -155,11 +157,41 @@ export function opinionPoolCounts(players, { sharedOnly = true, showsOff = [] } 
  * the precedent for explaining it rather than disabling a button.
  */
 export function buildDeck(players, {
-  axis, size = BOARD_SIZE, sharedOnly = true, showsOff = [], rng = Math.random,
+  axis, size = BOARD_SIZE, sharedOnly = true, showsOff = [], items = null, rng = Math.random,
 } = {}) {
-  const candidates = eligibleItems(players, { axis, sharedOnly, showsOff });
+  // `items`: cards already worked out from somewhere other than the table's
+  // lists — the popular pool (popularItems) — dealt exactly as a list's are.
+  const candidates = items ?? eligibleItems(players, { axis, sharedOnly, showsOff });
   if (candidates.length < size) {
     return { deck: [], candidates: candidates.length, enough: false };
   }
   return { deck: shuffle(candidates, rng).slice(0, size), candidates: candidates.length, enough: true };
+}
+
+/**
+ * The popular pool's cards for an axis. `animeList` is the pool in a profile's
+ * own anime shape (services/popularDeck.js), so it goes through the very
+ * collapse a list does — one owner, nothing to share — and a card from it
+ * cannot differ from the same show's card off a list.
+ */
+export function popularItems(animeList, axis) {
+  return eligibleItems([{ id: 'popular', animeList: animeList ?? [] }], { axis, sharedOnly: false });
+}
+
+/**
+ * The popular pool's shows as list entries: the stills pack's index (title,
+ * cover, year, popularity) joined to the fact pack's AniList score by the same
+ * franchise fold both key on. `facts` may be null (not loaded, or not needed):
+ * every show then has no score, and the score mode has no cards — never a
+ * made-up zero.
+ */
+export function popularShowList(index, facts) {
+  return popularShows(index, {}).map((s) => ({
+    id: s.anilistId ? `anilist_anime_${s.anilistId}` : s.key,
+    title: s.title,
+    coverImageUrl: s.cover || '',
+    startDate: { year: s.year },
+    popularity: s.popularity,
+    averageScore: facts?.shows?.get(resolveShowKey(facts, s.key))?.averageScore ?? null,
+  }));
 }

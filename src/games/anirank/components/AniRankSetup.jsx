@@ -9,14 +9,17 @@ import AniRankSettings from './AniRankSettings';
 import AxisPicker from './AxisPicker';
 import FormatOption from './FormatOption';
 import { useCustomPrompts } from '../hooks/useCustomPrompts';
-import { eligibleItems, opinionPoolCounts } from '../utils/deck';
+import { eligibleItems, opinionPoolCounts, popularItems } from '../utils/deck';
 import { DEFAULT_PREFS, axisIdOf, resolveSavedAxis } from '../prefs';
-import { AXES, axisForPool, getAxis, isOpinion } from '../axes';
+import { AXES, axisForPool, axisForPopular, getAxis, isOpinion, popularAllows } from '../axes';
+import { usePopularShowList } from '../hooks/usePopularShowList';
+import { POOLS } from '../../../shared/showGuess/popularPool';
+import SettingHelp from '../../../shared/components/SettingHelp';
 import { BOARD_SIZE } from '../rules';
 import { LocalRoster } from '../../../shared/components/PlayerSlots';
 import SetupLayout, { StartBar } from '../../../shared/components/SetupLayout';
 import descriptor from '../index';
-import { Banner, Button, Card } from '../../../shared/ui';
+import { Banner, Button, Card, Field, Select } from '../../../shared/ui';
 
 // Local setup. Same shape as AniTuneSetup — the couch you last started any game
 // with is already seated (shared/utils/autoSeat.js; your main profile alone on a
@@ -34,6 +37,7 @@ export default function AniRankSetup({ onStart, error, onBack }) {
   // turning that back into a spec means looking it up among them.
   const { prompts, savePrompt, deletePrompt } = useCustomPrompts();
   const { prefs, savePrefs, resetPrefs } = useGamePrefs('anirank', DEFAULT_PREFS);
+  const [pool, setPool] = useState(prefs.pool);
   const [sharedOnly, setSharedOnly] = useState(prefs.sharedOnly);
   const [showsOff, setShowsOff] = useState(prefs.showsOff);
   // An axis SPEC, not an id — a string for a built-in, the stored prompt object
@@ -76,7 +80,19 @@ export default function AniRankSetup({ onStart, error, onBack }) {
     }
   };
 
+  // "Any popular show" plays fact rounds only (axes.js popularAllows): picking
+  // it moves an opinion or tier setup onto the nearest mode it can play, in
+  // the same Shows/Characters pool.
+  const handlePoolChange = (next) => {
+    setPool(next);
+    if (next === 'popular') {
+      setFormat('round');
+      if (!popularAllows(axis)) handleAxisChange(axisForPopular(axis));
+    }
+  };
+
   const applyDefaults = () => {
+    setPool(DEFAULT_PREFS.pool);
     setSharedOnly(DEFAULT_PREFS.sharedOnly);
     setShowsOff(DEFAULT_PREFS.showsOff);
     setScoring(DEFAULT_PREFS.scoring);
@@ -108,10 +124,13 @@ export default function AniRankSetup({ onStart, error, onBack }) {
 
   const resolved = getAxis(axis);
   const opinion = isOpinion(resolved);
-  const tiering = format !== 'round';
+  const popular = pool === 'popular';
+  const tiering = !popular && format !== 'round';
+  // The popular pool's shows, for the counts: loaded only once it is picked.
+  const popularList = usePopularShowList(popular);
   // The id, not the spec — persisting a custom prompt's object would freeze a
   // copy of something the player can still edit or delete. See resolveSavedAxis.
-  const remembered = { sharedOnly, showsOff, scoring, blind, format, rounds, pace, axisId: axisIdOf(axis) };
+  const remembered = { pool, sharedOnly, showsOff, scoring, blind, format, rounds, pace, axisId: axisIdOf(axis) };
 
   // Counted for every axis, not just the selected one, so the picker can show
   // which modes this table can actually play before anyone commits to one.
@@ -120,6 +139,14 @@ export default function AniRankSetup({ onStart, error, onBack }) {
   // characters — two pool counts cover every prompt a player has written, where
   // counting them one by one would be a fresh pass over every list per prompt.
   const counts = useMemo(() => {
+    // The popular pool counts the pack's shows. Its characters are a fresh
+    // sample of casts loaded at the deal, so that mode has no count to show
+    // up front (null: no badge, and Start is not held back by it).
+    if (popular) {
+      return Object.fromEntries(AXES.filter((a) => popularAllows(a.id)).map((a) => [
+        a.id, a.items === 'characters' || !popularList ? null : popularItems(popularList, a).length,
+      ]));
+    }
     // A tier list ignores the show pick (prefs.js), so its counts do too.
     const off = tiering ? [] : showsOff;
     const pools = opinionPoolCounts(players, { sharedOnly, showsOff: off });
@@ -129,13 +156,14 @@ export default function AniRankSetup({ onStart, error, onBack }) {
       ),
       ...Object.fromEntries(prompts.map((p) => [p.id, pools[p.items]])),
     };
-  }, [players, sharedOnly, showsOff, tiering, prompts]);
+  }, [players, sharedOnly, showsOff, tiering, prompts, popular, popularList]);
 
-  const eligible = counts[resolved.id] ?? 0;
+  // null: not countable yet (the popular pool loading, or its characters).
+  const eligible = popular ? counts[resolved.id] ?? null : counts[resolved.id] ?? 0;
   // A board needs ten cards; a tier list needs two, because it is not a round —
   // there is no deck to fill and nothing to guess at.
   const need = tiering ? 2 : BOARD_SIZE;
-  const enough = eligible >= need;
+  const enough = eligible == null || eligible >= need;
   const noun = resolved.items === 'characters' ? 'characters' : 'shows';
   // The subject is the answer key, so someone has to be guessing at them. A tier
   // list has no answer key at all, so one person is a full table.
@@ -145,8 +173,8 @@ export default function AniRankSetup({ onStart, error, onBack }) {
   const status = !enoughPlayers
     ? (players.length === 0 ? 'Seat at least one player.' : 'An opinion round needs a second player.')
     : !enough ? `Need ${need} ${noun} — found ${eligible}.`
-      : `${players.length} player${players.length === 1 ? '' : 's'} · ${eligible} ${eligible === 1 ? noun.replace(/s$/, '') : noun} to draw from${
-        sharedOnly && players.length > 1 ? ' (shared)' : ''}`;
+      : `${players.length} player${players.length === 1 ? '' : 's'}${eligible != null ? ` · ${eligible} ${eligible === 1 ? noun.replace(/s$/, '') : noun} to draw from` : ''}${
+        !popular && sharedOnly && players.length > 1 ? ' (shared)' : ''}`;
 
   return (
     <>
@@ -173,7 +201,9 @@ export default function AniRankSetup({ onStart, error, onBack }) {
             {players.length > 0 && !enough && (
               <Banner tone="warning" className="mb-4">
                 Need {need} {noun} to {tiering ? 'build a list' : 'fill a board'} — found {eligible}.
-                {resolved.kind === 'fact'
+                {popular
+                  ? ' Pick another mode.'
+                  : resolved.kind === 'fact'
                   ? ' Re-import a list (tap a player’s face, then Import list): this mode needs stats that older saved profiles don’t carry.'
                   : sharedOnly && players.length > 1
                     ? ` Turn off “Shared ${noun} only”, or import more lists.`
@@ -196,25 +226,41 @@ export default function AniRankSetup({ onStart, error, onBack }) {
             {/* Above the mode picker because it decides how much of the picker
                 applies: a tier list has no fact axes, no blind deal and no score. */}
             <Card title="Format" padding="lg" className="mb-6">
+              {/* First, because it decides what else applies: the popular pool
+                  is rounds of facts only. */}
+              <Field label="Cards from" htmlFor="anirank-pool" className="mb-2">
+                <Select id="anirank-pool" value={pool} onChange={(e) => handlePoolChange(e.target.value)}>
+                  {POOLS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+                </Select>
+              </Field>
+              <SettingHelp className="mb-4">
+                {popular
+                  ? 'Well-known shows and their main characters, watched or not. No list needed. Fact rounds only.'
+                  : POOLS.find((p) => p.id === pool)?.blurb}
+              </SettingHelp>
               <div className="flex flex-col gap-2">
                 <FormatOption
-                  active={format === 'round'}
+                  active={format === 'round' || popular}
                   onClick={() => handleFormatChange('round')}
                   title="Round of ten"
                   hint="Ten random cards, one board, scored against an answer key."
                 />
-                <FormatOption
-                  active={format === 'tiers'}
-                  onClick={() => handleFormatChange('tiers')}
-                  title="Tier list"
-                  hint={`Every ${noun.replace(/s$/, '')} you have, sorted into S–D rows. Saved and kept.`}
-                />
-                <FormatOption
-                  active={format === 'ranked'}
-                  onClick={() => handleFormatChange('ranked')}
-                  title="Full ranking"
-                  hint={`Every ${noun.replace(/s$/, '')} you have, in one strict order from 1 to N.`}
-                />
+                {!popular && (
+                  <>
+                    <FormatOption
+                      active={format === 'tiers'}
+                      onClick={() => handleFormatChange('tiers')}
+                      title="Tier list"
+                      hint={`Every ${noun.replace(/s$/, '')} you have, sorted into S–D rows. Saved and kept.`}
+                    />
+                    <FormatOption
+                      active={format === 'ranked'}
+                      onClick={() => handleFormatChange('ranked')}
+                      title="Full ranking"
+                      hint={`Every ${noun.replace(/s$/, '')} you have, in one strict order from 1 to N.`}
+                    />
+                  </>
+                )}
               </div>
             </Card>
 
@@ -223,6 +269,7 @@ export default function AniRankSetup({ onStart, error, onBack }) {
               onChange={handleAxisChange}
               counts={players.length ? counts : undefined}
               opinionOnly={tiering}
+              popularOnly={popular}
               minCount={need}
               prompts={prompts}
               onSavePrompt={savePrompt}
@@ -231,6 +278,7 @@ export default function AniRankSetup({ onStart, error, onBack }) {
 
             <AniRankSettings
               values={{ sharedOnly, showsOff, blind, scoring, rounds, pace }}
+              popular={popular}
               players={players}
               axis={axis}
               local
@@ -251,7 +299,7 @@ export default function AniRankSetup({ onStart, error, onBack }) {
               onClick={() => {
                 savePrefs(remembered);
                 remember(players);
-                onStart({ players, sharedOnly, showsOff, axis, scoring, blind, format, rounds, pace });
+                onStart({ players, pool, sharedOnly, showsOff, axis, scoring, blind, format: popular ? 'round' : format, rounds, pace });
               }}
               disabled={!canStart}
             >

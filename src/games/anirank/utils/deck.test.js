@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { eligibleItems, buildDeck, opinionPoolCounts } from './deck';
+import { eligibleItems, buildDeck, opinionPoolCounts, popularItems, popularShowList } from './deck';
+import { decodeIndex } from '../../../shared/utils/stillsFormat';
+import { indexPack } from '../../../shared/utils/facts';
 import { getAxis, normalizeCustomPrompt } from '../axes';
 
 const YEAR = getAxis('year');
@@ -289,5 +291,46 @@ describe('buildDeck', () => {
     expect(enough).toBe(true);
     expect(deck).toHaveLength(10);
     expect(deck.every((s) => s.value === null)).toBe(true);
+  });
+});
+
+describe('the popular pool', () => {
+  const index = decodeIndex({
+    shows: {
+      'attack on titan': [16498, 'Attack on Titan', 'Shingeki no Kyojin', 2013, 900000, 1, null],
+      mushishi: [457, 'Mushishi', null, 2005, 200000, 2, null],
+      'no year show': [99, 'No Year Show', null, null, 1000, 3, null],
+    },
+  });
+  const facts = indexPack({ version: 1, shows: { 'attack on titan': { averageScore: 84 } } });
+
+  it('joins the index to the fact pack’s score by franchise key', () => {
+    const list = popularShowList(index, facts);
+    expect(list.find((a) => a.title === 'Attack on Titan')).toMatchObject({
+      id: 'anilist_anime_16498', startDate: { year: 2013 }, popularity: 900000, averageScore: 84,
+    });
+    expect(list.find((a) => a.title === 'Mushishi').averageScore).toBeNull();
+  });
+
+  it('deals cards a list would, leaving out shows the axis has no number for', () => {
+    const list = popularShowList(index, facts);
+    expect(popularItems(list, YEAR).map((c) => c.title).sort()).toEqual(['Attack on Titan', 'Mushishi']);
+    expect(popularItems(list, RATED)).toEqual([expect.objectContaining({ title: 'Attack on Titan', value: 84 })]);
+    expect(popularItems(popularShowList(index, null), RATED)).toEqual([]);
+  });
+
+  it('makes character cards from a cast list', () => {
+    const cast = [anime('Attack on Titan', 2013, { characters: [char('Eren', 5000), char('Levi', 90000)] })];
+    expect(popularItems(cast, FAVOURITES).map((c) => [c.title, c.subtitle, c.value])).toEqual([
+      ['Eren', 'Attack on Titan', 5000], ['Levi', 'Attack on Titan', 90000],
+    ]);
+  });
+
+  it('buildDeck deals from the items it is handed, not the players’ lists', () => {
+    const items = Array.from({ length: 12 }, (_, i) => ({ id: `c${i}`, title: `C${i}`, value: i }));
+    const { deck, enough } = buildDeck([player('a', [])], { axis: YEAR, items });
+    expect(enough).toBe(true);
+    expect(deck).toHaveLength(10);
+    expect(deck.every((c) => items.includes(c))).toBe(true);
   });
 });

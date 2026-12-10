@@ -279,6 +279,30 @@ export function axisForPool(spec, items) {
 }
 
 /**
+ * The modes the "Any popular show" pool can play (prefs `pool: 'popular'`):
+ * facts only, settled with Caden (2026-12-10). An opinion round's answer key
+ * is the subject's own board, and in this pool nobody chose the shows, so the
+ * subject may never have seen half of them. Episode count and watch time are
+ * out too: the pack's numbers cover one season, where a list's are the whole
+ * franchise, so a long-runner would rank as short.
+ */
+const POPULAR_AXIS_IDS = new Set(['year', 'rated', 'popular', 'favourites']);
+
+export const popularAllows = (spec) => POPULAR_AXIS_IDS.has(getAxis(spec).id) && !isCustom(getAxis(spec));
+
+/**
+ * The mode to switch to when the table picks the popular pool: the one it was
+ * on if that one plays there, else the first popular mode in the SAME pool
+ * (axisForPool's reason — "Character popularity" must not flip the tab to
+ * shows). Returns a spec, like axisForPool.
+ */
+export function axisForPopular(spec) {
+  if (popularAllows(spec)) return spec;
+  const { items } = getAxis(spec);
+  return AXES.find((a) => a.items === items && POPULAR_AXIS_IDS.has(a.id))?.id ?? 'year';
+}
+
+/**
  * Does this mode need its ends spelled out under its name?
  *
  * Expressed as kind/custom rather than by sniffing the label for an arrow,

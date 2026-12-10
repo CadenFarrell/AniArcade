@@ -19,6 +19,11 @@ import { DEFAULT_MATCH_ROUNDS } from './rules';
 // opinion round into a fact one. Restoring a saved pair at mount is not that case
 // — the pair being restored is one the player actually started a game with.
 export const DEFAULT_PREFS = {
+  // Whose shows the cards come from: 'lists' — the table's own — or 'popular',
+  // the stills pack's well-known shows and their main cast (shared/showGuess/
+  // popularPool.js), so a table with no lists can play. Fact rounds only
+  // (axes.js popularAllows); a tier list is always the lists.
+  pool: 'lists',
   sharedOnly: true,
   // The shows the table left out of a round's deal (ShowPicker, shared/utils/
   // showFilter.js); empty is every show. Rounds only: a tier list is every

@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import {
   AXES, DEFAULT_AXIS_ID, MAX_END_LABEL_LEN, MAX_PROMPT_LEN,
-  axesOfKind, axisForPool, customAxis, getAxis, isCustom, itemKey, needsEndLabels,
-  normalizeCustomPrompt, promptFor,
+  axesOfKind, axisForPool, axisForPopular, customAxis, getAxis, isCustom, itemKey, needsEndLabels,
+  normalizeCustomPrompt, popularAllows, promptFor,
 } from './axes';
 import { trueOrder } from './rules';
 
@@ -315,5 +315,19 @@ describe('needsEndLabels', () => {
 
   it('is true for a custom prompt, whose label is a clause', () => {
     expect(needsEndLabels(customAxis({ text: 'steals your food' }))).toBe(true);
+  });
+});
+
+describe('the popular pool’s modes', () => {
+  it('plays facts only, and not the two lengths', () => {
+    expect(AXES.filter((a) => popularAllows(a.id)).map((a) => a.id).sort()).toEqual(['favourites', 'popular', 'rated', 'year']);
+    expect(popularAllows(normalizeCustomPrompt({ text: 'coolest', items: 'shows' }))).toBe(false);
+  });
+
+  it('moves to a playable mode in the same pool', () => {
+    expect(axisForPopular('rated')).toBe('rated');
+    expect(getAxis(axisForPopular('best')).items).toBe('shows');
+    expect(axisForPopular('fight')).toBe('favourites');
+    expect(axisForPopular('watchtime')).toBe('year');
   });
 });

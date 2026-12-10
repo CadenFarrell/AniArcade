@@ -8,13 +8,16 @@ import AniRankSettings from './AniRankSettings';
 import AxisPicker from './AxisPicker';
 import FormatOption from './FormatOption';
 import { useCustomPrompts } from '../hooks/useCustomPrompts';
-import { eligibleItems, opinionPoolCounts } from '../utils/deck';
+import { eligibleItems, opinionPoolCounts, popularItems } from '../utils/deck';
 import { DEFAULT_PREFS, axisIdOf, resolveSavedAxis } from '../prefs';
-import { AXES, getAxis } from '../axes';
+import { AXES, axisForPopular, getAxis, popularAllows } from '../axes';
+import { usePopularShowList } from '../hooks/usePopularShowList';
+import { POOLS } from '../../../shared/showGuess/popularPool';
+import SettingHelp from '../../../shared/components/SettingHelp';
 import { BOARD_SIZE } from '../rules';
 import SetupLayout, { StartBar } from '../../../shared/components/SetupLayout';
 import descriptor from '../index';
-import { Banner, Button, Card } from '../../../shared/ui';
+import { Banner, Button, Card, Field, Select } from '../../../shared/ui';
 
 // The online lobby. The room code, roster, list import and guest wait card are
 // shared/components/Lobby.jsx; what lives here is AniRank's own host-only
@@ -24,6 +27,7 @@ export default function OnlineLobby({ room }) {
   // back into a spec means looking it up among them. Same order as AniRankSetup.
   const { prompts, savePrompt, deletePrompt } = useCustomPrompts();
   const { prefs, savePrefs, resetPrefs } = useGamePrefs('anirank', DEFAULT_PREFS);
+  const [pool, setPool] = useState(prefs.pool);
   const [sharedOnly, setSharedOnly] = useState(prefs.sharedOnly);
   const [showsOff, setShowsOff] = useState(prefs.showsOff);
   // An axis SPEC — a string for a built-in, the stored prompt object for a
@@ -52,10 +56,20 @@ export default function OnlineLobby({ room }) {
   // nothing to act on here. Flipping into this half therefore restores whichever
   // tier format is remembered rather than picking one, so using the lobby never
   // silently rewrites a choice only the local builder can express.
-  const comparing = format !== 'round';
+  // "Any popular show" is rounds of facts only (axes.js popularAllows), as in
+  // AniRankSetup: picking it leaves the comparison and any opinion mode.
+  const popular = pool === 'popular';
+  const comparing = !popular && format !== 'round';
+  const handlePoolChange = (next) => {
+    setPool(next);
+    if (next === 'popular') {
+      setFormat('round');
+      if (!popularAllows(axis)) handleAxisChange(axisForPopular(axis));
+    }
+  };
   const savedTierFormat = prefs.format !== 'round' ? prefs.format : 'tiers';
 
-  const remembered = { sharedOnly, showsOff, scoring, blind, format, rounds, axisId: axisIdOf(axis) };
+  const remembered = { pool, sharedOnly, showsOff, scoring, blind, format, rounds, axisId: axisIdOf(axis) };
 
   // The settings card reports every change as (key, value); the axis-coupled
   // state stays here, because an axis change resets `blind`.
@@ -68,6 +82,7 @@ export default function OnlineLobby({ room }) {
   };
 
   const applyDefaults = () => {
+    setPool(DEFAULT_PREFS.pool);
     setSharedOnly(DEFAULT_PREFS.sharedOnly);
     setShowsOff(DEFAULT_PREFS.showsOff);
     setScoring(DEFAULT_PREFS.scoring);
@@ -100,7 +115,15 @@ export default function OnlineLobby({ room }) {
   // Counted for every axis so the picker can show which modes this room can
   // actually play — a fact axis reads 0 until someone re-imports their list.
   // Custom prompts share two pool counts; see the same memo in AniRankSetup.
+  // The popular pool's shows, for its counts (the host's device only).
+  const popularList = usePopularShowList(popular && room.isHost);
   const counts = useMemo(() => {
+    // As AniRankSetup: the pack's shows; its characters are sampled at the deal.
+    if (popular) {
+      return Object.fromEntries(AXES.filter((a) => popularAllows(a.id)).map((a) => [
+        a.id, a.items === 'characters' || !popularList ? null : popularItems(popularList, a).length,
+      ]));
+    }
     // Comparing tier lists ignores the show pick (prefs.js), so its counts do too.
     const off = comparing ? [] : showsOff;
     const pools = opinionPoolCounts(active, { sharedOnly, showsOff: off });
@@ -110,10 +133,11 @@ export default function OnlineLobby({ room }) {
       ),
       ...Object.fromEntries(prompts.map((p) => [p.id, pools[p.items]])),
     };
-  }, [active, sharedOnly, showsOff, comparing, prompts]);
+  }, [active, sharedOnly, showsOff, comparing, prompts, popular, popularList]);
 
-  const eligible = counts[resolved.id] ?? 0;
-  const enough = eligible >= BOARD_SIZE;
+  // null: not countable before the deal (the popular pool loading, or its characters).
+  const eligible = popular ? counts[resolved.id] ?? null : counts[resolved.id] ?? 0;
+  const enough = eligible == null || eligible >= BOARD_SIZE;
   // Comparing has no deck to fill and no answer key, so the only requirement is
   // somebody to compare with. It does not gate on anyone having a list either:
   // publishing happens after Start, and a lobby that refused to open because
@@ -121,14 +145,14 @@ export default function OnlineLobby({ room }) {
   // intends to build one.
   const canStart = comparing
     ? active.length >= 2
-    : active.length >= 2 && everyoneHasShows && enough;
+    : active.length >= 2 && (popular || everyoneHasShows) && enough;
 
   const status = !room.isHost ? `Waiting for ${room.hostName || 'the host'} to start.`
     : active.length < 2 ? 'Waiting for more players to join.'
       : comparing ? `${active.length} players · everyone picks a list to send after Start`
-        : !everyoneHasShows ? 'Every player needs an anime list.'
+        : !popular && !everyoneHasShows ? 'Every player needs an anime list — or play “Any popular show”.'
           : !enough ? `Need ${BOARD_SIZE} ${noun} — found ${eligible}.`
-            : `${active.length} players · ${eligible} ${noun} to draw from${sharedOnly ? ' (shared)' : ''}`;
+            : `${active.length} players${eligible != null ? ` · ${eligible} ${noun} to draw from` : ''}${!popular && sharedOnly ? ' (shared)' : ''}`;
 
   return (
     <SetupLayout
@@ -146,15 +170,15 @@ export default function OnlineLobby({ room }) {
             badgeFor={(p) => <ListBadge count={showCount(p)} />}
           />
           <LobbyImport />
-          {room.isHost && !comparing && active.length >= 2 && !everyoneHasShows && (
+          {room.isHost && !comparing && !popular && active.length >= 2 && !everyoneHasShows && (
             <Banner tone="warning" className="mb-4">
-              Every player needs an anime list before you can start.
+              Every player needs an anime list — or switch Cards from to &ldquo;Any popular show&rdquo;.
             </Banner>
           )}
-          {room.isHost && !comparing && active.length >= 2 && everyoneHasShows && !enough && (
+          {room.isHost && !comparing && active.length >= 2 && (popular || everyoneHasShows) && !enough && (
             <Banner tone="warning" className="mb-4">
               Need {BOARD_SIZE} {noun} to fill a board — found {eligible}.
-              {resolved.kind === 'fact'
+              {popular ? ' Pick another mode.' : resolved.kind === 'fact'
                 ? ' This mode needs AniList stats that older saved profiles don’t carry — everyone should refresh their list above.'
                 : sharedOnly ? ` Turn off “Shared ${noun} only”, or import matching titles.` : ''}
             </Banner>
@@ -162,12 +186,22 @@ export default function OnlineLobby({ room }) {
         </>
       )}
       right={!room.isHost ? (
-        <HostWaitCard hostName={room.hostName} needsList />
+        <HostWaitCard hostName={room.hostName} needsList={!popular} />
       ) : (
         <>
           {/* Above the mode picker because it decides how much of the picker
               applies — the same order and the same reason as AniRankSetup. */}
           <Card title="Format" padding="lg" className="mb-6">
+            <Field label="Cards from" htmlFor="anirank-pool" className="mb-2">
+              <Select id="anirank-pool" value={pool} onChange={(e) => handlePoolChange(e.target.value)}>
+                {POOLS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+              </Select>
+            </Field>
+            <SettingHelp className="mb-4">
+              {popular
+                ? 'Well-known shows and their main characters, watched or not. No list needed. Fact rounds only.'
+                : POOLS.find((p) => p.id === pool)?.blurb}
+            </SettingHelp>
             <div className="flex flex-col gap-2">
               <FormatOption
                 active={!comparing}
@@ -175,12 +209,14 @@ export default function OnlineLobby({ room }) {
                 title="Round of ten"
                 hint="Ten random cards, everyone ranks the same board, scored against an answer key."
               />
-              <FormatOption
-                active={comparing}
-                onClick={() => setFormat(savedTierFormat)}
-                title="Compare tier lists"
-                hint="Everyone sends a list they already built, and the room sees where you agree."
-              />
+              {!popular && (
+                <FormatOption
+                  active={comparing}
+                  onClick={() => setFormat(savedTierFormat)}
+                  title="Compare tier lists"
+                  hint="Everyone sends a list they already built, and the room sees where you agree."
+                />
+              )}
             </div>
           </Card>
 
@@ -205,6 +241,7 @@ export default function OnlineLobby({ room }) {
                 value={axis}
                 onChange={handleAxisChange}
                 counts={active.length ? counts : undefined}
+                popularOnly={popular}
                 prompts={prompts}
                 onSavePrompt={savePrompt}
                 onDeletePrompt={deletePrompt}
@@ -213,6 +250,7 @@ export default function OnlineLobby({ room }) {
                   always takes the round wording. */}
               <AniRankSettings
                 values={{ sharedOnly, showsOff, blind, scoring, rounds }}
+                popular={popular}
                 players={active}
                 axis={axis}
                 onChange={changeSetting}
@@ -233,7 +271,7 @@ export default function OnlineLobby({ room }) {
               size="lg"
               onClick={() => {
                 savePrefs(remembered);
-                const settings = { sharedOnly, showsOff, axis, scoring, blind, format, rounds };
+                const settings = { pool, sharedOnly, showsOff, axis, scoring, blind, format: popular ? 'round' : format, rounds };
                 if (comparing) room.startCompare(settings);
                 else room.startGame(settings);
               }}

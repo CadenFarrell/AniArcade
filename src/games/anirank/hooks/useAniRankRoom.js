@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef } from 'react';
 import { ref, set, runTransaction } from 'firebase/database';
 import { getFirebaseDb } from '../../../shared/services/firebase';
 import { useRoomCore } from '../../../shared/hooks/useRoomCore';
-import { buildDeck } from '../utils/deck';
+import { buildDeck, popularItems } from '../utils/deck';
+import { loadPopularList, POPULAR_LOAD_FAILED } from '../services/popularDeck';
 import { getAxis, isOpinion } from '../axes';
 import { normalizeList } from '../tiers';
 import * as rules from '../rules';
@@ -147,11 +148,21 @@ export function useAniRankRoom() {
     const dealtIn = rosterRef.current.active;
     const db = getFirebaseDb();
     const axis = settingsAxis(settings);
+    // The popular pool's cards come from this site's packs, loaded by the host
+    // at each deal (services/popularDeck.js); the deck then rides the room
+    // like any other, so no guest loads a pack.
+    let items = null;
+    if (settings.pool === 'popular') {
+      const list = await loadPopularList(axis);
+      if (!list) { setSyncError(POPULAR_LOAD_FAILED); return; }
+      items = popularItems(list, axis);
+    }
     const { deck, candidates, enough } = buildDeck(dealtIn, {
       axis,
       sharedOnly: settings.sharedOnly,
       // RTDB drops an empty list, so a stored pick of none comes back absent.
       showsOff: settings.showsOff ?? [],
+      items,
     });
     if (!enough) {
       const noun = axis.items === 'characters' ? 'characters' : 'shows';

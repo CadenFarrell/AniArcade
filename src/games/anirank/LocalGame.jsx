@@ -5,7 +5,8 @@ import AniRankResults from './components/AniRankResults';
 import AniRankFinal from './components/AniRankFinal';
 import { isFinalRound, matchLabel } from '../../shared/utils/match';
 import TierMode from './TierMode';
-import { buildDeck } from './utils/deck';
+import { buildDeck, popularItems } from './utils/deck';
+import { loadPopularList, POPULAR_LOAD_FAILED } from './services/popularDeck';
 import { getAxis, isOpinion } from './axes';
 import { applyRoundScores, roundLogEntry, subjectFor } from './rules';
 import { HubButton } from '../../shared/ui';
@@ -34,7 +35,7 @@ export default function LocalGame({ onExit, onBack }) {
 
   // `axis` is a spec — a built-in's id, or the whole definition of a prompt the
   // player wrote, which no lookup could recover. getAxis resolves either.
-  function start({ players, sharedOnly, showsOff = [], axis, scoring, blind, format = 'round', rounds = 0, pace = 'card' }, nextRound = 0) {
+  async function start({ players, pool = 'lists', sharedOnly, showsOff = [], axis, scoring, blind, format = 'round', rounds = 0, pace = 'card' }, nextRound = 0) {
     setError(null);
     // Round zero is the only way into a fresh sitting — the setup screen calls
     // start() with the default, "New ten" always passes roundIndex + 1 — so
@@ -53,7 +54,15 @@ export default function LocalGame({ onExit, onBack }) {
       return;
     }
 
-    const { deck, candidates, enough } = buildDeck(players, { axis: resolved, sharedOnly, showsOff });
+    // The popular pool's cards come from this site's packs, loaded per deal: a
+    // new round re-samples the characters too (services/popularDeck.js).
+    let items = null;
+    if (pool === 'popular') {
+      const list = await loadPopularList(resolved);
+      if (!list) { setError(POPULAR_LOAD_FAILED); return; }
+      items = popularItems(list, resolved);
+    }
+    const { deck, candidates, enough } = buildDeck(players, { axis: resolved, sharedOnly, showsOff, items });
     if (!enough) {
       // The setup screen already gates on this, so reaching here means the
       // roster changed under it — say the number rather than failing silently.
@@ -66,7 +75,7 @@ export default function LocalGame({ onExit, onBack }) {
       : null;
     // `blind` rides along in `game` so onPlayAgain, which re-passes the whole
     // object back into start(), deals the next ten the same way.
-    setGame({ players, deck, sharedOnly, showsOff, axis, scoring, blind, subjectId, rounds, pace });
+    setGame({ players, deck, pool, sharedOnly, showsOff, axis, scoring, blind, subjectId, rounds, pace });
     setRoundIndex(nextRound);
     setFinished(null);
     setView('round');

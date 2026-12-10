@@ -40,6 +40,9 @@ function sharedDeckShows(players, axis) {
 
 export default function AniRankSettings({
   values, onChange, noun, tiering = false, remembered, onReset, hostNote = false, players = [], axis = null,
+  // The "Any popular show" pool: no lists in play, so no show pick and no
+  // shared switch.
+  popular = false,
   // One device only: whether a blind round passes per card or per board.
   local = false, playerCount = 1,
 }) {
@@ -102,16 +105,18 @@ export default function AniRankSettings({
               folded (Caden, 2026-12-01: each card shows the options people
               change — the length, blind and scoring). The setup screen's own
               banner says when the shared deck runs short. */}
-          <MoreSettings>
-            <ShowPicker
-              players={players}
-              showsOff={values.showsOff}
-              onChange={(v) => onChange('showsOff', v)}
-              shared={shared}
-              onlyShows={sharedOnly && axis && players.length > 1 ? sharedDeckShows(players, axis) : null}
-              className=""
-            />
-          </MoreSettings>
+          {!popular && (
+            <MoreSettings>
+              <ShowPicker
+                players={players}
+                showsOff={values.showsOff}
+                onChange={(v) => onChange('showsOff', v)}
+                shared={shared}
+                onlyShows={sharedOnly && axis && players.length > 1 ? sharedDeckShows(players, axis) : null}
+                className=""
+              />
+            </MoreSettings>
+          )}
         </>
       )}
 

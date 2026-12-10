@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AXES, DEFAULT_AXIS_ID, axisForPool, getAxis, isOpinion, needsEndLabels } from '../axes';
+import { AXES, DEFAULT_AXIS_ID, axisForPool, getAxis, isOpinion, needsEndLabels, popularAllows } from '../axes';
 import PromptEditor from './PromptEditor';
 import { Badge, Button, Card, Icon } from '../../../shared/ui';
 
@@ -45,8 +45,12 @@ const inPool = (items) => (a) => a.items === items;
 // rather than a constant because the two halves of the game disagree: a round
 // has to fill ten slots, a tier list needs two. Hardcoding ten reddened the
 // badge on a perfectly playable tier list.
+//
+// `popularOnly` is the other way round, for the "Any popular show" pool: only
+// the fact modes that pool can answer (axes.js popularAllows), and no Opinion
+// box, since the subject may never have seen the shows.
 export default function AxisPicker({
-  value, onChange, disabled = false, counts, opinionOnly = false, minCount = 10,
+  value, onChange, disabled = false, counts, opinionOnly = false, popularOnly = false, minCount = 10,
   prompts = [], onSavePrompt, onDeletePrompt,
 }) {
   const selected = getAxis(value);
@@ -62,7 +66,7 @@ export default function AxisPicker({
   // axisId already implies the pool.
   const items = selected.items;
   const opinionAxes = OPINION_AXES.filter(inPool(items));
-  const factAxes = FACT_AXES.filter(inPool(items));
+  const factAxes = FACT_AXES.filter(inPool(items)).filter((a) => !popularOnly || popularAllows(a.id));
   const myPrompts = prompts.filter((p) => (p.items === 'characters' ? 'characters' : 'shows') === items);
 
   // Flipping the tab has to answer "you were on this mode, now you are in that
@@ -111,91 +115,93 @@ export default function AxisPicker({
         </PoolTab>
       </div>
 
-      <ModeBox
-        title="Opinion"
-        // One check for the whole box, precisely because a hydrated custom
-        // prompt IS an opinion axis — the same fact that puts the two halves
-        // together in here.
-        selectedLabel={isOpinion(selected) ? selected.label : null}
-        // Counted from the filtered lists, never hardcoded: the Facts box holds
-        // four show modes but only one character mode, so a fixed number lies on
-        // one of the two tabs.
-        emptyText={`None selected · ${myPrompts.length + opinionAxes.length} modes`}
-      >
-        <p className="mb-4 text-sm text-fg-helper">{OPINION_HINT}</p>
-
-        {myPrompts.length > 0 && (
-          <>
-            <SectionLabel>Yours</SectionLabel>
-            <div className="mb-4 flex flex-col gap-2">
-              {myPrompts.map((prompt) => {
-                const axis = getAxis(prompt);
-                return (
-                  <div key={axis.id} className="flex items-center gap-2">
-                    <div className="min-w-0 flex-1">
-                      <AxisButton
-                        axis={axis}
-                        active={axis.id === selected.id}
-                        disabled={disabled}
-                        count={counts?.[axis.id]}
-                        minCount={minCount}
-                        onClick={() => onChange(prompt)}
-                      />
-                    </div>
-                    <button
-                      type="button"
-                      disabled={disabled}
-                      aria-label={`Edit ${axis.label}`}
-                      onClick={() => setEditing(prompt)}
-                      className="focus-pop grid h-11 w-11 flex-shrink-0 place-items-center rounded-pop-sm
-                        text-lg hover:bg-wash disabled:opacity-30"
-                    >
-                      <Icon name="pencil" />
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          </>
-        )}
-
-        <SectionLabel>Recommended</SectionLabel>
-        <div className="mb-4 flex flex-col gap-2">
-          {opinionAxes.map((axis) => (
-            <AxisButton
-              key={axis.id}
-              axis={axis}
-              active={axis.id === selected.id}
-              disabled={disabled}
-              count={counts?.[axis.id]}
-              minCount={minCount}
-              onClick={() => onChange(axis.id)}
-            />
-          ))}
-        </div>
-
-        {/* Says what a custom prompt is exactly once — the first time you open
-            this box, when the button below it is the only thing you have not
-            seen before. */}
-        {myPrompts.length === 0 && (
-          <p className="mb-3 text-sm text-fg-helper">
-            Or rank by anything you can finish &ldquo;rank these {items === 'characters' ? 'characters' : 'shows'} by&hellip;&rdquo; with.
-          </p>
-        )}
-        {/* Seeded with the tab you are on, so writing a prompt from Characters
-            does not save a shows prompt that then vanishes from the list you are
-            looking at. PromptEditor reads `prompt?.items ?? 'shows'` and still
-            treats this as new, because there is no id. */}
-        <Button
-          variant="neutral"
-          size="md"
-          fullWidth
-          disabled={disabled}
-          onClick={() => setEditing({ items })}
+      {!popularOnly && (
+        <ModeBox
+          title="Opinion"
+          // One check for the whole box, precisely because a hydrated custom
+          // prompt IS an opinion axis — the same fact that puts the two halves
+          // together in here.
+          selectedLabel={isOpinion(selected) ? selected.label : null}
+          // Counted from the filtered lists, never hardcoded: the Facts box holds
+          // four show modes but only one character mode, so a fixed number lies on
+          // one of the two tabs.
+          emptyText={`None selected · ${myPrompts.length + opinionAxes.length} modes`}
         >
-          {myPrompts.length > 0 ? 'New prompt' : 'Write your own prompt'}
-        </Button>
-      </ModeBox>
+          <p className="mb-4 text-sm text-fg-helper">{OPINION_HINT}</p>
+
+          {myPrompts.length > 0 && (
+            <>
+              <SectionLabel>Yours</SectionLabel>
+              <div className="mb-4 flex flex-col gap-2">
+                {myPrompts.map((prompt) => {
+                  const axis = getAxis(prompt);
+                  return (
+                    <div key={axis.id} className="flex items-center gap-2">
+                      <div className="min-w-0 flex-1">
+                        <AxisButton
+                          axis={axis}
+                          active={axis.id === selected.id}
+                          disabled={disabled}
+                          count={counts?.[axis.id]}
+                          minCount={minCount}
+                          onClick={() => onChange(prompt)}
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        disabled={disabled}
+                        aria-label={`Edit ${axis.label}`}
+                        onClick={() => setEditing(prompt)}
+                        className="focus-pop grid h-11 w-11 flex-shrink-0 place-items-center rounded-pop-sm
+                          text-lg hover:bg-wash disabled:opacity-30"
+                      >
+                        <Icon name="pencil" />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </>
+          )}
+
+          <SectionLabel>Recommended</SectionLabel>
+          <div className="mb-4 flex flex-col gap-2">
+            {opinionAxes.map((axis) => (
+              <AxisButton
+                key={axis.id}
+                axis={axis}
+                active={axis.id === selected.id}
+                disabled={disabled}
+                count={counts?.[axis.id]}
+                minCount={minCount}
+                onClick={() => onChange(axis.id)}
+              />
+            ))}
+          </div>
+
+          {/* Says what a custom prompt is exactly once — the first time you open
+              this box, when the button below it is the only thing you have not
+              seen before. */}
+          {myPrompts.length === 0 && (
+            <p className="mb-3 text-sm text-fg-helper">
+              Or rank by anything you can finish &ldquo;rank these {items === 'characters' ? 'characters' : 'shows'} by&hellip;&rdquo; with.
+            </p>
+          )}
+          {/* Seeded with the tab you are on, so writing a prompt from Characters
+              does not save a shows prompt that then vanishes from the list you are
+              looking at. PromptEditor reads `prompt?.items ?? 'shows'` and still
+              treats this as new, because there is no id. */}
+          <Button
+            variant="neutral"
+            size="md"
+            fullWidth
+            disabled={disabled}
+            onClick={() => setEditing({ items })}
+          >
+            {myPrompts.length > 0 ? 'New prompt' : 'Write your own prompt'}
+          </Button>
+        </ModeBox>
+      )}
 
       {!opinionOnly && (
         <ModeBox

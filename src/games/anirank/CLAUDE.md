@@ -61,6 +61,25 @@ fact axis names a dimension and a custom prompt names a clause and neither says 
 arrow it is trusted to have. `minCount` is a prop for the same class of reason: the count
 badge reddens below what *this screen* needs, which is ten for a round and two for a tier list.
 
+## "Any popular show" (`pool: 'popular'`)
+
+Settled with Caden (2026-12-10): cards from the stills pack's well-known shows
+(`shared/showGuess/popularPool.js`, AniFrame's and AniTune's pool), so a table with no lists
+plays. **Fact rounds only** (`axes.js` `popularAllows`): an opinion round's key is the
+subject's board, and nobody chose these shows; episode count and watch time are out because
+the packs' numbers cover one season where a list's sum the franchise. Tier lists and the
+comparison stay lists-only. Picking the pool moves the axis through `axisForPopular`, which
+keeps the Shows/Characters tab for `axisForPool`'s reason.
+
+- **Show cards** are the index joined to the fact pack's `averageScore` by franchise key
+  (`utils/deck.js` `popularShowList`), in a profile's anime shape, so `popularItems` runs
+  them through the very `eligibleItems` collapse a list takes. No score is no card, never 0.
+- **Character cards** are the MAIN cast of a fresh sample of shows
+  (`shared/services/popularCast.js`), because each show's cast is one cast-pack file. So that
+  mode shows no count up front (`null` = no badge, Start not held), and each deal re-samples.
+- `services/popularDeck.js` loads at the deal: locally in `start`, online on the host in
+  `startGame`; the deck then rides the room as usual. Same-origin packs only.
+
 ## The match, seat pace and the reader bonus
 
 A round is now one stop in a match (`rounds`, `DEFAULT_MATCH_ROUNDS`; 0 is the old endless
