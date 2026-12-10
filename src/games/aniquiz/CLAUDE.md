@@ -309,7 +309,13 @@ chant, Maxwell's "dead Protestant", Crona's "I don't know how to deal with that"
 detective who lets a culprit die, Urahara, Black☆Star, Lain's mother), each speaker from its
 Wikiquote section (the subtitles there carry no labels), all confirmed `exact`. Wikiquote
 quotes from scenes the list already holds (Clannad's opening) were skipped. 406 lines over 194
-shows.
+shows. The last way in, Wikiquote and Fandom alone for the most popular shows with no line
+(`--harvest --missing 80`, same day), found nothing worth adding: 66 of the 80 have no page
+on either wiki, a title search lands on the wrong page ("Orange" is *Orange Is the New Black*,
+"Prison School" an essay on prisons, "NANA" one on feminism), and the rest are Fandom prose,
+manga-only quotes (Seraph of the End's Guren) or lines nobody would recognise. A show missing
+from the list now mostly means no source quotes it, so more coverage would need a new kind of
+source, not another pass.
 
 **Close wordings get leeway, never a slash** (2026-11-09, at the user's request: they know it
 as "Infinite Void", officially "Unlimited Void"). A line's `alt` lists the other sourced

@@ -1204,6 +1204,7 @@ async function checkScripts(entry) {
 //
 //   node scripts/check-lines.js --harvest            every show with no confirmed line
 //   node scripts/check-lines.js --harvest --show X   one show (any show, confirmed or not)
+//   node scripts/check-lines.js --harvest --missing [N]  the N most popular pack shows with no line (40)
 //
 // Writes .lines-cache/harvest.md.
 
@@ -1244,9 +1245,31 @@ async function harvest() {
   const confirmed = (e) => CONFIRMED_SOURCES.includes(e.src) || CONFIRMED_SOURCES.includes(e.other?.src);
   const byShow = new Map();
   for (const e of FAMOUS_LINES) byShow.set(e.show, [...(byShow.get(e.show) ?? []), e]);
-  const shows = [...byShow].filter(([show, es]) => (ONLY_SHOW
+  let shows = [...byShow].filter(([show, es]) => (ONLY_SHOW
     ? franchiseTitleKey(show) === franchiseTitleKey(ONLY_SHOW)
     : !es.some(confirmed)));
+  // `--missing [N]`: the N most popular pack shows with no line at all
+  // (2026-12-10). Wikiquote is a confirmed source in its own right, so for the
+  // 364 shows no transcript covers it is the one way in; the Fandom pages are
+  // looked up under the pack's main cast, since the list has no `by` for them.
+  const castNames = new Map();
+  if (args.includes('--missing')) {
+    const { current } = JSON.parse(readFileSync('public/facts/index.json', 'utf8'));
+    const pack = JSON.parse(readFileSync(`public/facts/${current}`, 'utf8'));
+    const have = new Set(FAMOUS_LINES.map((e) => franchiseTitleKey(e.show)));
+    shows = Object.entries(pack.shows)
+      .filter(([key]) => !have.has(key))
+      .sort(([, a], [, b]) => (b.popularity ?? 0) - (a.popularity ?? 0))
+      .slice(0, Number(flag('--missing')) || 40)
+      .map(([key, s]) => {
+        castNames.set(s.title, Object.values(pack.characters)
+          .filter((c) => c.appearsIn?.includes(key))
+          .sort((a, b) => (b.favourites ?? 0) - (a.favourites ?? 0))
+          .slice(0, 4)
+          .map((c) => c.name));
+        return [s.title, []];
+      });
+  }
   const books = await saBooks();
   const md = [];
   let n = 0;
@@ -1254,7 +1277,7 @@ async function harvest() {
     n += 1;
     console.error(`${n}/${shows.length} ${show}`);
     const entry = { show, also: [...new Set(es.flatMap((e) => e.also ?? []))] };
-    const names = [...new Set(es.flatMap((e) => [e.by, ...(e.aka ?? [])]).filter((x) => x && x.includes(' ')))];
+    const names = [...new Set([...es.flatMap((e) => [e.by, ...(e.aka ?? [])]), ...(castNames.get(show) ?? [])].filter((x) => x && x.includes(' ')))];
     const sources = [
       ...(await wqPagesFor(entry)).map((p) => ({ ...p, tag: 'W' })),
       ...(await fandomPagesFor(entry, names)).map((p) => ({ ...p, tag: 'F' })),
