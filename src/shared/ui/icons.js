@@ -162,6 +162,14 @@ export const ICONS = {
     f('M7 3.5h10v6a5 5 0 0 1-10 0zM10.75 14.25h2.5V18h-2.5zM7.5 18h9v2.5h-9z'),
     s('M7 5.5H4v1.5a3.5 3.5 0 0 0 3.5 3.5M17 5.5h3v1.5a3.5 3.5 0 0 1-3.5 3.5', 2),
   ],
+  // the crew board (hub/CrewButton.jsx): two people, one stepped behind the
+  // other, so it reads as a group rather than the profile pill's one person
+  crew: [
+    { tag: 'circle', paint: 'stroke', cx: 9, cy: 8, r: 3.25 },
+    s('M3 20.5c0-3.6 2.7-6.25 6-6.25s6 2.65 6 6.25'),
+    { tag: 'circle', paint: 'stroke', cx: 16.5, cy: 7, r: 2.6 },
+    s('M16 12.4c.2 0 .35-.02.5-.02 2.75 0 4.75 2.2 4.75 5.12'),
+  ],
   // a game pinned to the front of the hub's board (hub/pinnedGames.js): a solid
   // pushpin head over a stroked needle. Pinned or not is the BUTTON's fill
   // (ink with a paper glyph, or an outline), never a second glyph.

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildInviteUrl, readInvite, stripInvite } from './inviteLink';
+import { buildCrewInviteUrl, buildInviteUrl, readCrewInvite, readInvite, stripInvite } from './inviteLink';
 
 const IDS = ['aniguess', 'aniturf'];
 
@@ -28,5 +28,14 @@ describe('invite links', () => {
     expect(stripInvite('https://x.app/?game=aniguess&join=ABCDE&utm=chat')).toBe('https://x.app/?utm=chat');
     expect(stripInvite('https://x.app/?game=aniguess&join=ABCDE')).toBe('https://x.app/');
     expect(stripInvite('https://x.app/')).toBe(null);
+  });
+
+  it('round-trips a crew code, and strips it with the rest', () => {
+    const url = buildCrewInviteUrl('https://aniarcade.web.app/x', 'ABCDE');
+    expect(url).toBe('https://aniarcade.web.app/?crew=ABCDE');
+    expect(readCrewInvite(new URL(url).search)).toBe('ABCDE');
+    expect(readCrewInvite('?crew=abc23')).toBe('ABC23');
+    expect(readCrewInvite('?crew=ABC0E')).toBe(null);
+    expect(stripInvite('https://x.app/?crew=ABCDE&utm=chat')).toBe('https://x.app/?utm=chat');
   });
 });

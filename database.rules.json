@@ -73,6 +73,55 @@
         ".write": "auth != null && ((!data.exists() && $key === root.child('rooms/'+newData.val()+'/createdAt').val() + '_' + newData.val()) || (!newData.exists() && (!root.child('rooms/'+data.val()).exists() || $key < (now - 86400000) + '')))"
       }
     },
+    "crews": {
+      "$code": {
+        ".read": "auth != null && root.child('crews/'+$code+'/members/'+auth.uid).exists()",
+        "createdAt": {
+          ".write": "auth != null && !data.exists() && $code.matches(/^[A-HJ-NP-Z2-9]{5}$/)",
+          ".validate": "newData.isNumber()"
+        },
+        "name": {
+          ".write": "auth != null && root.child('crews/'+$code+'/members/'+auth.uid).exists()",
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 30"
+        },
+        "members": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('crews/'+$code+'/createdAt').exists()",
+            ".validate": "newData.val() === true"
+          }
+        },
+        "lines": {
+          "$id": {
+            ".write": "auth != null && !data.exists() && newData.exists() && root.child('crews/'+$code+'/members/'+auth.uid).exists()",
+            ".validate": "$id.matches(/^[a-z0-9]{1,12}-[a-z0-9]{12}$/) && newData.hasChildren(['at', 'game', 'name', 'pts', 'size', 'won'])",
+            "at": {
+              ".validate": "newData.isNumber() && newData.val() <= now + 60000 && newData.val() >= now - 2592000000"
+            },
+            "game": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+            },
+            "name": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+            },
+            "size": {
+              ".validate": "newData.isNumber() && newData.val() >= 2 && newData.val() <= 20"
+            },
+            "pts": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < newData.parent().child('size').val()"
+            },
+            "won": {
+              ".validate": "newData.isBoolean()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
     "rooms": {
       "$code": {
         ".write": "auth != null && !newData.exists() && (root.child('rooms/'+$code+'/memberUids/'+auth.uid).exists() || data.child('createdAt').val() < now - 86400000)",

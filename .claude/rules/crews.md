@@ -1,0 +1,93 @@
+---
+paths:
+  - "src/shared/utils/crew.js"
+  - "src/shared/services/crew.js"
+  - "src/hub/Crew*.jsx"
+  - "src/shared/hooks/useRecordResult.js"
+  - "database.rules.json"
+  - "smoke/crew.smoke.test.js"
+---
+
+# The crew board
+
+A standing table shared by a group of friends across their devices (friend-scale roadmap #4,
+built 2026-12-10). It sits between game night (`night.js`, which dies with its rooms) and play
+history (`history.js`, which never leaves the device). Settled with Caden:
+
+- **A crew is joined by code.** Each DEVICE joins, and a device can be in several crews.
+- **Every game the device records counts, local or online, on trust.** There are no accounts,
+  no referee and no admin, and nobody deletes a line.
+- **The board ranks by game night's scoring**: a point per player finished above (`nightPoints`).
+  Games played and wins show beside it.
+- **It shows this month by default**, with a stepper back through past months and an All time toggle.
+- **A crew counts from the day the device joins.** Nothing is backfilled from history.
+
+## Data
+
+```
+crews/{CODE}/
+  createdAt        claim, write-once; CODE is the room alphabet, 5 chars
+  name             1–30, any member writes
+  members/{uid}    true; a uid adds or removes ITSELF, and only where createdAt exists
+  lines/{key}      { at, game, name, pts, size, won }; create-only, members only
+```
+
+- **One line per PERSON per game, posted by the device that recorded that person.** That is
+  history's rule (`useRecordResult`'s scope): online each device has only its own player,
+  locally every seated player. So nothing is counted twice across devices, and a friend
+  whose phone never joined still counts at a local table on a crew device.
+  - The price is that the board never sees a game as one object. Nothing needs it to, because
+    standings are per person.
+- **Only `added` lines are posted.** These are the lines history actually took (`recordGame`), so
+  a results screen mounting twice posts once, as with achievements.
+- **A person is the folded name** (`profileIdFromName`), shown under their latest spelling.
+  Names are a field, never a key (`night.js`'s reason).
+- **The rules mirror every cap in `utils/crew.js`.** `pts < size`, `size` is 2–20, and `$other`
+  is refused at the crew and on each line.
+  - `at` is CLIENT time, bounded to the last 30 days and up to a minute ahead, because the
+    outbox sends late.
+  - The line key must match `lineKey`'s shape.
+- **There's no `.write` on `crews/{code}` itself**, so a crew is never deleted. A member reads
+  the whole crew; a non-member reads nothing, not even `createdAt`. That is why `createCrew`
+  claims a code with a plain `set` that a taken code refuses, never a transaction (a
+  transaction has to read).
+
+## The outbox
+
+Lines are never sent directly. `postCrewGame` queues them under `aniarcade_crew_outbox`
+(capped at 500, oldest dropped) with their crew key already made, then `flushCrewOutbox`
+sends them.
+
+- A refusal drops the line. That covers a resend of a line that landed, and a line the
+  rules will never take.
+- Anything else keeps it.
+- Offline, the flush does nothing, since an RTDB write with no connection neither resolves
+  nor rejects.
+- The hub flushes on mount and on the `online` event, and the board flushes before it reads.
+  So a local game played with no signal posts on a later visit.
+
+`aniarcade_crews` and the outbox are both in `PRESERVED_KEYS`.
+
+**A device in no crew loads nothing**: `postCrewGame` returns before the dynamic
+`import('./firebase')`. That is what keeps the root CLAUDE.md's "local play touches no network"
+true for everyone who never joins one.
+
+**The connection is cached per module instance** (one sign-in check a page). In
+`smoke/crew.smoke.test.js` each simulated device therefore connects right after its own
+`doMock`. Used for the first time after the next device's mock, it would import THAT
+device's Firebase and act as the wrong uid. That happened: an "outsider" read a crew.
+
+## Screens
+
+- **The button.** `CrewButton` is the bar's icon beside the trophy. It shows whenever the build has
+  a database (`services/crewsAvailable.js` reads `import.meta.env`, never the SDK; the hub imports
+  the crew service itself only on demand, for the startup budget), with or without a
+  profile, because a crew is the device's.
+- **The screen.** `CrewScreen` is an on-demand hub view (`onDemand.js`). It shows Start and
+  Join with no crew, and otherwise the board: a switcher when there are several, Share invite,
+  the month stepper or All time, Refresh, and Leave.
+- **Reading.** The board reads once on open and on Refresh, and never subscribes.
+- **Invite links.** `/?crew=CODE` (`inviteLink.js`'s `readCrewInvite`) opens the board past the
+  title with the code filled in. Joining is still a press: from then on the device posts every
+  game it finishes, which a stranger's link must not switch on by itself.
+- **The bots stay out.** The playtest bots deny `crew board`, so they never wander in.

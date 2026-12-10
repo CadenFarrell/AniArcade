@@ -22,6 +22,7 @@ import { lazyGame } from '../shared/utils/lazyGame';
 // cache with them. HubScreen.test.jsx preloads them in beforeAll, for the
 // reason it preloads the games.
 export const RecordScreen = lazyGame(() => import('./RecordScreen'));
+export const CrewScreen = lazyGame(() => import('./CrewScreen'));
 export const ProfilePicker = lazyGame(() => import('../shared/components/ProfilePicker'));
 export const ListManager = lazyGame(() => import('../shared/components/ListManager'));
 export const WelcomeModal = lazyGame(() => import('./WelcomeModal'));
@@ -32,5 +33,5 @@ export const FeedbackModal = lazyGame(() => import('../shared/components/Feedbac
 export const HowToSheet = lazyGame(() => import('../shared/components/HowToSheet'));
 
 export const HUB_VIEWS = [
-  RecordScreen, ProfilePicker, ListManager, WelcomeModal, CreditsModal, PrivacyModal, FeedbackModal, HowToSheet,
+  RecordScreen, CrewScreen, ProfilePicker, ListManager, WelcomeModal, CreditsModal, PrivacyModal, FeedbackModal, HowToSheet,
 ];

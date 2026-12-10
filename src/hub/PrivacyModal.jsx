@@ -30,6 +30,11 @@ import { KANA } from '../shared/ui/kanaText';
 //                                rooms/{code} (.claude/rules/online-rooms.md);
 //                                the last one out deletes it, and the next room
 //                                made sweeps any a day old (useRoomCore.js)
+//   crews                        services/crew.js: only on a device that joined
+//                                one; each finished game's player names, game,
+//                                points and win (utils/crew.js's
+//                                crewLinesForGame), readable by the crew's
+//                                members, never deleted (database.rules.json)
 //   crash reports and feedback   services/crashReport.js's buildCrashReport and
 //                                FeedbackModal's sendReport: those fields only
 //
@@ -71,6 +76,14 @@ export default function PrivacyModal({ onClose }) {
           A room holds each player’s name and list while you play, stored on Google Firebase under
           an anonymous id. It is deleted when the last player leaves. A room left behind is cleared
           once it is a day old.
+        </li>
+      </Section>
+
+      <Section title="Crews">
+        <li className="text-fg-body">
+          Only if this device joins a crew: every game it finishes from then on sends each player’s
+          name, the game, and how they placed to the crew board, where everyone in the crew can see
+          it. Leaving stops that; what was sent stays on the board.
         </li>
       </Section>
 

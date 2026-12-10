@@ -165,6 +165,14 @@ scope and the head-to-head: `.claude/rules/play-history.md`. **Achievements** (l
 milestones and award tallies, `aniarcade_achievements`) are written by that same call and by
 `Awards`, so no results screen does anything extra; same file.
 
+### Crew board
+
+A crew (`crews/{code}` in RTDB, joined by code per DEVICE) is a standing table friends share
+across devices: every game a crew device records, local or online, posts each recorded
+player's points (game night's scoring) through that same `useRecordResult` call, via an
+outbox so offline games post later. On trust, no admin, this month or all time. The design,
+the rules and the outbox: `.claude/rules/crews.md`.
+
 ### Crash reports, feedback, wake lock
 
 Crash reports and feedback are write-only RTDB nodes sent through `shared/services/reports.js`.
@@ -235,7 +243,9 @@ AnimeThemes even on one device (`src/games/anitune/CLAUDE.md`); AniFrame, whose 
 are Crunchyroll's images, loaded as `<img referrerPolicy="no-referrer">` (`src/games/aniframe/CLAUDE.md`);
 and the hub's background list refresh, which re-reads a list imported BY USERNAME from its own site every six hours while the
 hub is open (`useAutoRefreshList`, `.claude/rules/list-import.md`) — a profile with no saved
-account sends nothing. `hub/HubScreen.test.jsx` pins this: its `fetch` stub fails
+account sends nothing. The crew board is the fourth: a device that JOINED a crew posts each
+finished game, local ones included, to the arcade's own Firebase; a device in none loads
+nothing (`.claude/rules/crews.md`). `hub/HubScreen.test.jsx` pins this: its `fetch` stub fails
 every URL except `/facts/` and `/stills/`.
 
 ### Offline: the service worker

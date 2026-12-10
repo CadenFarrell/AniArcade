@@ -95,6 +95,9 @@ const DENY_START = [
 const DENY_ANYWHERE = [
   /add .* to this game/i, /^take .* out of/i, /import .*'s list/i, /[▸▾]$/, /^your record$/i, /'s record$/i,
   /^play .+ next$/i,
+  // The top bar's crew board (src/hub/CrewButton.jsx): a page with no game on
+  // it, whose Start and Join write to the database the build points at.
+  /^crew board$/i,
 ];
 const lead = /^[^\p{L}\p{N}←✕×ⓘ]+/u;
 

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useHistoryScope } from '../context/historyScopeContext';
+import { postCrewGame } from '../services/crew';
 import { storage } from '../services/storage';
 import { HISTORY_KEY, addEntries, entriesForGame, normalizeHistory } from '../utils/history';
 import { recordGameAchievements } from './useAchievements';
@@ -22,6 +23,10 @@ function recordGame(args) {
   // refresh on a results screen), and that is no new game there either.
   const added = Object.fromEntries(Object.entries(lines).filter(([id]) => after[id] !== before[id]));
   recordGameAchievements(added, before, Object.fromEntries(args.table.map((p) => [p.id, p.name])));
+  // The crew board (services/crew.js) takes the same lines, for the same
+  // reason: a duplicate history dropped is no new game on the board either.
+  // A device in no crew stops there, touching no network.
+  postCrewGame({ ...args, forIds: Object.keys(added) });
 }
 
 /**
