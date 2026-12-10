@@ -92,6 +92,8 @@
 //                          wiki (a quote box, a transcript, a quoted line;
 //                          never a plot summary's paraphrase)
 //              opensubs    word for word in an OpenSubtitles file
+//              scripts     word for word in a Springfield! Springfield!
+//                          episode or film script (from subtitles)
 //              quotesites  in the list before the looser bar (2026-11-10),
 //                          when two quote sites had to agree; no machine
 //                          source has it (a dub line, mostly)
@@ -115,8 +117,8 @@
 //            `other`'s ending is accepted and named on the reveal like an
 //            `alt`. With unconfirmed lines off, a line whose own wording is
 //            unconfirmed is dealt in its `other` wording instead.
-export const LINE_SOURCES = ['subs', 'wikiquote', 'fandom', 'opensubs', 'quotesites', 'unchecked'];
-export const CONFIRMED_SOURCES = ['subs', 'wikiquote', 'fandom', 'opensubs'];
+export const LINE_SOURCES = ['subs', 'wikiquote', 'fandom', 'opensubs', 'scripts', 'quotesites', 'unchecked'];
+export const CONFIRMED_SOURCES = ['subs', 'wikiquote', 'fandom', 'opensubs', 'scripts'];
 export const LINE_VERSIONS = ['sub', 'dub'];
 
 export const FAMOUS_LINES = [
@@ -295,10 +297,10 @@ export const FAMOUS_LINES = [
     show: 'ONE PIECE',
     by: 'Gol D. Roger',
     aka: ['Gol D Roger', 'Gold Roger'],
-    line: 'My treasure? If you want it, I’ll let you have it. Look for it! I left all of it at [that place]!',
+    line: 'If you want it, I’ll let you have it. Go look for it. I left all of it at [that place]!',
     decoys: ['the bottom of the sea', 'the end of the world', 'the top of the Red Line'],
     fame: 1,
-    src: 'quotesites',
+    src: 'scripts',
     // The English dub's captions (OpenSubtitles, episode 1, 2026-12-09).
     other: { line: 'You want my treasure? You can have it! I left everything I gathered together [in one place]. Now you just have to find it!', ver: 'dub', src: 'opensubs', decoys: ['at the bottom of the sea', 'at the end of the world', 'on the Red Line'] },
   },
@@ -689,11 +691,11 @@ export const FAMOUS_LINES = [
     show: 'Hunter x Hunter (2011)',
     by: 'Hisoka Morow',
     aka: ['Hisoka'],
-    line: 'Bungee Gum has the properties of both [rubber and gum].',
+    line: 'Bungee Gum possesses the properties of both [rubber and gum].',
     alt: ['rubber and chewing gum'],
     decoys: ['steel and silk', 'glue and rope', 'candy and string'],
     fame: 1,
-    src: 'quotesites',
+    src: 'scripts',
   },
   {
     show: 'Hunter x Hunter (2011)',
@@ -774,7 +776,7 @@ export const FAMOUS_LINES = [
     line: 'A lesson without pain is [meaningless].',
     decoys: ['no lesson at all', 'soon forgotten', 'a gift'],
     fame: 1,
-    src: 'quotesites',
+    src: 'scripts',
     // The dub's closing narration, as Wikiquote quotes the final episode.
     other: { line: 'There’s no such thing as [a painless lesson]. They just don’t exist.', ver: 'dub', src: 'wikiquote', decoys: ['a free lunch', 'a perfect plan', 'a second chance'] },
   },
@@ -956,7 +958,7 @@ export const FAMOUS_LINES = [
     line: 'I want to know what [‘I love you’] means.',
     decoys: ['‘goodbye’', '‘thank you’', '‘freedom’'],
     fame: 1,
-    src: 'quotesites',
+    src: 'scripts',
   },
   {
     show: 'Violet Evergarden',
@@ -965,7 +967,7 @@ export const FAMOUS_LINES = [
     line: 'I will travel anywhere to meet your request. [Auto Memory Doll] Violet Evergarden, at your service.',
     decoys: ['Postal Courier', 'Royal Scribe', 'Ghostwriter'],
     fame: 1,
-    src: 'quotesites',
+    src: 'scripts',
   },
 
   // ── Vinland Saga ──
@@ -1006,7 +1008,7 @@ export const FAMOUS_LINES = [
     line: 'Blank [never loses].',
     decoys: ['never quits', 'never plays fair', 'never forgives'],
     fame: 1,
-    src: 'quotesites',
+    src: 'scripts',
   },
   {
     show: 'No Game, No Life',
@@ -1257,10 +1259,10 @@ export const FAMOUS_LINES = [
   {
     show: 'Gurren Lagann',
     by: 'Kamina',
-    line: 'Don’t believe in yourself. Believe in me! Believe in the me [who believes in you]!',
-    decoys: ['who never gives up', 'who pierces the heavens', 'who fights beside you'],
+    line: 'Don’t believe in yourself. Believe in the me [that believes in you].',
+    decoys: ['that never gives up', 'that pierces the heavens', 'that fights beside you'],
     fame: 1,
-    src: 'quotesites',
+    src: 'scripts',
     // The dub names himself (Wikiquote; the Gurren Lagann wiki quotes it too).
     other: { line: 'Don’t believe in yourself! Believe in me! Believe in the Kamina [who believes in you]!', ver: 'dub', src: 'wikiquote' },
   },
@@ -1323,7 +1325,7 @@ export const FAMOUS_LINES = [
     line: 'I’ll take my own path [no matter what anyone else says].',
     decoys: ['and wear what I want', 'till I find my father’s killer', 'even if it kills me'],
     fame: 2,
-    src: 'unchecked',
+    src: 'scripts',
   },
 
   // ── Bleach ──
@@ -1625,7 +1627,7 @@ export const FAMOUS_LINES = [
     alt: ['come see me'],
     decoys: ['step forward', 'I’ll find you', 'speak up now'],
     fame: 1,
-    src: 'quotesites',
+    src: 'scripts',
   },
   {
     show: 'The Melancholy of Haruhi Suzumiya',
@@ -1665,7 +1667,7 @@ export const FAMOUS_LINES = [
     line: 'Make a contract with me and [become a magical girl]!',
     decoys: ['save the world', 'live forever', 'never be lonely again'],
     fame: 1,
-    src: 'quotesites',
+    src: 'scripts',
     other: { line: 'Form a contract with me and [become a magical girl]!', ver: 'sub', src: 'opensubs' },
   },
   {
@@ -1878,10 +1880,10 @@ export const FAMOUS_LINES = [
   },
   {
     show: 'Trigun',
-    line: 'If you keep saving butterflies, [spiders will starve to death]!',
-    decoys: ['you’ll never save yourself', 'the humans will win', 'Rem will never come back'],
+    line: 'If you keep saving butterflies, [the spiders will die]!',
+    decoys: ['you’ll never save yourself', 'the humans will win', 'nobody will be saved'],
     fame: 1,
-    src: 'unchecked',
+    src: 'scripts',
   },
 
   // ── Spice and Wolf ──
@@ -1904,7 +1906,7 @@ export const FAMOUS_LINES = [
     alt: ['everyone is always connected'],
     decoys: ['you’re never alone', 'the Wired follows', 'someone is watching'],
     fame: 2,
-    src: 'quotesites',
+    src: 'scripts',
   },
 
   // ── Ghost in the Shell ──
@@ -2142,10 +2144,10 @@ export const FAMOUS_LINES = [
     show: 'Soul Eater',
     by: 'Black☆Star',
     aka: ['Black Star', 'BlackStar'],
-    line: 'I’m the man who will [surpass God]!',
+    line: 'I am the man who will [overcome God].',
     decoys: ['become a Death Scythe', 'defeat the Kishin', 'be the strongest meister'],
     fame: 1,
-    src: 'quotesites',
+    src: 'scripts',
   },
 
   // ── Hellsing ──
@@ -2320,7 +2322,7 @@ export const FAMOUS_LINES = [
     line: 'Good [grief].',
     decoys: ['riddance', 'gracious', 'luck'],
     fame: 1,
-    src: 'quotesites',
+    src: 'scripts',
   },
   {
     show: 'The Disastrous Life of Saiki K.',
@@ -2443,10 +2445,10 @@ export const FAMOUS_LINES = [
     show: 'OSHI NO KO',
     by: 'Ai Hoshino',
     aka: ['Ai'],
-    line: 'Idols sparkle through the magic of lies. Lies are [the most exquisite love]!',
+    line: 'Idols are just an image. They’re creatures that shine with the magic of lies. Lies are [the ultimate form of love].',
     decoys: ['the only truth', 'an idol’s armor', 'what fans want'],
     fame: 1,
-    src: 'quotesites',
+    src: 'scripts',
   },
   {
     show: 'OSHI NO KO',
@@ -2455,7 +2457,7 @@ export const FAMOUS_LINES = [
     line: 'Ruby, Aqua... I love you. Ah... [I finally said it].',
     decoys: ['it was all a lie', 'I’m so sorry', 'I want to live'],
     fame: 2,
-    src: 'unchecked',
+    src: 'scripts',
   },
 
   // ── The Seven Deadly Sins ──
@@ -2465,7 +2467,7 @@ export const FAMOUS_LINES = [
     line: 'Who [decided] that?',
     decoys: ['said', 'asked for', 'believes'],
     fame: 1,
-    src: 'quotesites',
+    src: 'scripts',
   },
   {
     show: 'The Seven Deadly Sins',
@@ -2496,10 +2498,10 @@ export const FAMOUS_LINES = [
   {
     show: 'Akame ga Kill!',
     by: 'Tatsumi',
-    line: 'If I can’t even save one girl, how will I save [an entire village]?',
+    line: 'If I can’t even save this one girl, how will I save [an entire village]?',
     decoys: ['the Empire', 'Night Raid', 'myself'],
     fame: 1,
-    src: 'unchecked',
+    src: 'scripts',
   },
 
   // ── Weathering With You ──
@@ -2534,10 +2536,10 @@ export const FAMOUS_LINES = [
     show: 'I Want to Eat Your Pancreas',
     by: 'Sakura Yamauchi',
     aka: ['Sakura'],
-    line: 'Living means [having bonds with others].',
+    line: 'Living... means [having a bond with others].',
     decoys: ['doing what you want', 'being remembered', 'never giving up'],
     fame: 2,
-    src: 'unchecked',
+    src: 'scripts',
   },
 
   // ── Classroom of the Elite ──
@@ -2567,10 +2569,10 @@ export const FAMOUS_LINES = [
     show: 'Monster',
     by: 'Johan Liebert',
     aka: ['Johan'],
-    line: 'The only thing humans are equal in is [death].',
+    line: 'The only thing people are equal in is [death].',
     decoys: ['fear', 'sin', 'loneliness'],
     fame: 1,
-    src: 'quotesites',
+    src: 'scripts',
   },
   {
     show: 'Monster',
@@ -2844,7 +2846,7 @@ export const FAMOUS_LINES = [
     line: 'Upon researching the concept of demons, I believe that, among all life, [humans are the closest thing to it].',
     decoys: ['parasites are the furthest from it', 'none deserve the name', 'only you could become one'],
     fame: 2,
-    src: 'unchecked',
+    src: 'scripts',
   },
   {
     show: 'Parasyte -the maxim-',
@@ -2853,7 +2855,7 @@ export const FAMOUS_LINES = [
     line: 'You shouldn’t mouth off [when you don’t know shit].',
     decoys: ['to a parasite', 'with your mouth full', 'about my mother'],
     fame: 2,
-    src: 'unchecked',
+    src: 'scripts',
   },
 
   // ── Death Parade ──
@@ -2955,16 +2957,16 @@ export const FAMOUS_LINES = [
     line: 'I think the only time people really have value is when [they act according to their own will].',
     decoys: ['the Sibyl System measures them', 'they are afraid', 'they stop thinking'],
     fame: 2,
-    src: 'unchecked',
+    src: 'scripts',
   },
   {
     show: 'PSYCHO-PASS',
     by: 'Shougo Makishima',
     aka: ['Makishima', 'Shogo Makishima'],
-    line: 'I wonder what sort of criteria you use to [divide people into good and evil].',
+    line: 'I wonder just what sort of criteria you use to [divide people into good and evil].',
     decoys: ['decide who lives', 'measure a soul', 'trust the Sibyl System'],
     fame: 2,
-    src: 'unchecked',
+    src: 'scripts',
   },
   {
     show: 'PSYCHO-PASS',
@@ -3061,10 +3063,10 @@ export const FAMOUS_LINES = [
     show: 'Angel Beats!',
     by: 'Yuri Nakamura',
     aka: ['Yuri'],
-    line: 'We have no choice but to accept [the one and only life we’re given].',
-    decoys: ['Angel’s rules', 'whatever God decides', 'that we’re already dead'],
+    line: 'I have no choice but to accept [this one cruel, meaningless life]!',
+    decoys: ['Angel’s rules', 'whatever God decides', 'that I’m already dead'],
     fame: 2,
-    src: 'unchecked',
+    src: 'scripts',
   },
   {
     show: 'Angel Beats!',
@@ -3168,7 +3170,7 @@ export const FAMOUS_LINES = [
     alt: ['balls'],
     decoys: ['glasses', 'soul', 'phone'],
     fame: 1,
-    src: 'unchecked',
+    src: 'scripts',
   },
 
   // ── Fire Force ──
@@ -3279,10 +3281,10 @@ export const FAMOUS_LINES = [
     show: 'Wotakoi: Love is Hard for Otaku',
     by: 'Hirotaka Nifuji',
     aka: ['Hirotaka'],
-    line: 'If we dated, I would help you [grind for materials or levels] whenever you wanted.',
-    decoys: ['carry your bags at every con', 'read every doujin you like', 'never touch your consoles'],
+    line: 'If it was me, I’d [collect materials and level up] with you whenever you wanted.',
+    decoys: ['carry your bags at every con', 'read every doujin', 'go to every event'],
     fame: 2,
-    src: 'unchecked',
+    src: 'scripts',
   },
 
   // ── Overlord ──
@@ -3494,7 +3496,7 @@ export const FAMOUS_LINES = [
     line: 'Remember us... remember... [that we lived].',
     decoys: ['what they did', 'the bombs', 'our names'],
     fame: 2,
-    src: 'unchecked',
+    src: 'scripts',
   },
 
   // ── Plastic Memories ──
@@ -3544,10 +3546,10 @@ export const FAMOUS_LINES = [
     show: 'Call of the Night',
     by: 'Nazuna Nanakusa',
     aka: ['Nazuna'],
-    line: 'Stay up until [you’re satisfied with your day], kid.',
+    line: 'Stay up until [you feel satisfied about your day].',
     decoys: ['the sun comes up', 'you find a vampire', 'you can’t stand it'],
     fame: 1,
-    src: 'unchecked',
+    src: 'scripts',
   },
 
   // ── K-ON! ──
@@ -3608,10 +3610,10 @@ export const FAMOUS_LINES = [
     show: 'Delicious in Dungeon',
     by: 'Marcille Donato',
     aka: ['Marcille'],
-    line: 'I’m sick and tired of [eating monsters]!',
+    line: 'I’m sick and tired of [eating these icky monsters]!',
     decoys: ['this dungeon', 'Laios’s plans', 'walking'],
     fame: 1,
-    src: 'unchecked',
+    src: 'scripts',
   },
 
   // ── SAKAMOTO DAYS ──
@@ -3662,14 +3664,14 @@ export const FAMOUS_LINES = [
     line: '[Die], germ!',
     decoys: ['Halt', 'Begone', 'Surrender'],
     fame: 2,
-    src: 'unchecked',
+    src: 'scripts',
   },
   {
     show: 'Cells at Work!',
     line: 'Inside the human body... roughly [37.2 trillion] cells are working hard every day.',
     decoys: ['60 trillion', '100 billion', '3.7 million'],
     fame: 2,
-    src: 'unchecked',
+    src: 'scripts',
   },
 
   // ── Beyond the Boundary ──
@@ -3816,7 +3818,7 @@ export const FAMOUS_LINES = [
     line: 'Being strong on your own [is meaningless].',
     decoys: ['is lonely', 'is the goal', 'wins nothing'],
     fame: 2,
-    src: 'unchecked',
+    src: 'scripts',
   },
   {
     show: 'Log Horizon',
@@ -4253,7 +4255,7 @@ export const FAMOUS_LINES = [
     line: 'If you lose your sword, then hit with your fists! If you lose your fists, then [bite with your teeth]!',
     decoys: ['pray to the gods', 'fight with your will', 'use your head'],
     fame: 1,
-    src: 'unchecked',
+    src: 'scripts',
   },
 
   // ── The Apothecary Diaries ──

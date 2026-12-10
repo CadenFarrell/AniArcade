@@ -268,6 +268,19 @@ is episode 3, and the 2013 Attack on Titan file has no opening narration. 274 co
 lines over 140 shows with the setting off. One line at a time stops here: what is left needs
 a source that is not one file per guess.
 
+**A fifth source, Springfield! Springfield!'s scripts** (`scripts`, 2026-12-10): English episode
+and film scripts taken from subtitle files, whole series per show and no limit, so it works the
+way SubArchivist does (each series read once, searched locally). Its text is whichever English
+track the uploader had, sometimes the dub's; it names no speaker, so it confirms wording only.
+The pack show → site slug map is hand-read (`SS_SLUGS`: its search returns every title sharing a
+word, and live-action remakes sit beside the anime). It runs only for lines nothing else
+confirmed, and comes last in `SOURCES` so an OpenSubtitles confirmation keeps its name. First
+run: 20 lines word for word, 14 more reworded to its wording where it was the same line in
+another translation (Hisoka's "Bungee Gum possesses…", Makishima's "I wonder just what sort of
+criteria…", Ai's "Lies are the ultimate form of love"); its 16 `similar` hits were not read.
+Lessons, for the next source: a WHOLE-SERIES source pays for itself in one run, and one file per
+guessed episode does not. 308 confirmed, 317 lines over 155 shows with the setting off.
+
 **Close wordings get leeway, never a slash** (2026-11-09, at the user's request: they know it
 as "Infinite Void", officially "Unlimited Void"). A line's `alt` lists the other sourced
 wordings of its ending. The option always shows the official wording alone — "Unlimited Void /

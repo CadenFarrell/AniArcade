@@ -6,7 +6,7 @@
 //
 //   node scripts/check-lines.js                 run every stage, fetching what the cache lacks
 //   node scripts/check-lines.js --offline       the same from the cache alone (a miss is "not checked")
-//   node scripts/check-lines.js --stage subs    one stage: subs | wikiquote | fandom | opensubs
+//   node scripts/check-lines.js --stage subs    one stage: subs | wikiquote | fandom | opensubs | scripts
 //   node scripts/check-lines.js --show Naruto   only one show's lines (pack fold)
 //   node scripts/check-lines.js --list close    print every line with that verdict in full
 //                                               (also: decoy, similar, absent, speaker, none)
@@ -45,6 +45,9 @@
 //              where OPENSUBS_TARGETS (films) and OPENSUBS_LINES (one line's
 //              episode, or a film's dub) point, and downloads only a file whose
 //              show and episode numbers are the target's.
+//   scripts    Springfield! Springfield!'s episode and film scripts (taken
+//              from subtitle files; whole series, no limit), for lines no
+//              other source confirmed. Wording only: it names no speaker.
 //
 // A verdict per source per line:
 //
@@ -1016,6 +1019,171 @@ async function checkOpensubs(entry) {
   return { verdict: 'absent', url: `opensubtitles: ${got.title}` };
 }
 
+// ── Stage: Springfield! Springfield! (episode and film scripts) ─────────────
+
+// springfieldspringfield.co.uk: English scripts of whole series and films,
+// taken from subtitle files, so like SubArchivist each series downloads once
+// and every line is searched locally, with no daily limit and no guessing at
+// episodes (found 2026-12-10; robots.txt allows all). Its text is whichever
+// English track the uploader had — a fan-sub, Crunchyroll's, Netflix's, or
+// the dub's (its Naruto is the dub's "Believe it!") — so its wording counts
+// like any subtitle's. It names no speaker, so it confirms wording only.
+// Which of its shows is which pack show is read by hand (`SS_SLUGS`): its
+// search returns every title sharing a word, a show's 2023 live-action remake
+// sits beside the anime, and a long Japanese slug ("code-geass-hangyaku-no-
+// lelouch-2006") folds to nothing a pack title does. Runs only for lines no
+// earlier stage settled.
+const SS = 'https://www.springfieldspringfield.co.uk';
+const SS_SLUGS = [
+  ['Naruto', ['tv:naruto-2002', 'tv:naruto-shippuden-2007']],
+  ['ONE PIECE', ['tv:one-piece']],
+  ['Attack on Titan', ['tv:attack-on-titan-2013']],
+  ['Demon Slayer: Kimetsu no Yaiba', ['tv:demon-slayer-kimetsu-no-yaiba-2019']],
+  ['JUJUTSU KAISEN', ['tv:jujutsu-kaisen-2020']],
+  ['My Hero Academia', ['tv:my-hero-academia-2016']],
+  ['Hunter x Hunter (2011)', ['tv:hunter-x-hunter-2011']],
+  ['One-Punch Man', ['tv:one-punch-man-2015']],
+  ['Tokyo Ghoul', ['tv:tokyo-ghoul-2014']],
+  ['Fullmetal Alchemist: Brotherhood', ['tv:fullmetal-alchemist-brotherhood-2009']],
+  ['Violet Evergarden', ['tv:violet-evergarden-2018']],
+  ['Vinland Saga', ['tv:vinland-saga-2019']],
+  ['No Game, No Life', ['tv:no-game-no-life-2014']],
+  ["JoJo's Bizarre Adventure (TV)", ['tv:jojos-bizarre-adventure-jojo-no-kimyou-na-bouken-2012']],
+  ['Gurren Lagann', ['tv:gurren-lagann-2007', 'tv:tengen-toppa-gurren-lagann-2007']],
+  ['Kill la Kill', ['tv:kill-la-kill-2013']],
+  ['Bleach', ['tv:bleach', 'tv:bleach-thousand-year-blood-war-2022']],
+  ['Black Butler', ['tv:black-butler-2008']],
+  ['Gintama', ['tv:gintama-2005']],
+  ['Code Geass: Lelouch of the Rebellion', ['tv:code-geass-hangyaku-no-lelouch-2006']],
+  ['Cowboy Bebop', ['tv:cowboy-bebop-1998']],
+  ['Death Note', ['tv:death-note-anime-series-2007']],
+  ['My Teen Romantic Comedy SNAFU', ['tv:my-teen-romantic-comedy-snafu-2013']],
+  ['The Melancholy of Haruhi Suzumiya', ['tv:the-melancholy-of-haruhi-suzumiya-2006']],
+  ['Bakemonogatari', ['tv:bakemonogatari-2009']],
+  ['Puella Magi Madoka Magica', ['tv:puella-magi-madoka-magica-2011']],
+  ['Steins;Gate', ['tv:steins-gate-2011']],
+  ['Trigun', ['tv:trigun-1998']],
+  ['Spice and Wolf', ['tv:ookami-to-koushinryou-spice-and-wolf-2008']],
+  ['Serial Experiments Lain', ['tv:serial-experiments-lain-1998']],
+  ['5 Centimeters per Second', ['movie:5-centimeters-per-second']],
+  ['Soul Eater', ['tv:soul-eater-2008']],
+  ['Akira', ['movie:akira']],
+  ['Toradora!', ['tv:toradora-2008']],
+  ['Assassination Classroom', ['tv:assassination-classroom-2015']],
+  ['DARLING in the FRANXX', ['tv:darling-in-the-franxx-2018']],
+  ['SPY x FAMILY', ['tv:spy-x-family-2022']],
+  ['The Disastrous Life of Saiki K.', ['tv:the-disastrous-life-of-saiki-k-2016']],
+  ['Made in Abyss', ['tv:made-in-abyss-2017']],
+  ['OSHI NO KO', ['tv:oshi-no-ko-2023']],
+  ['The Seven Deadly Sins', ['tv:seven-deadly-sins-nanatsu-no-taizai-2014']],
+  ['Akame ga Kill!', ['tv:akame-ga-kill-2014']],
+  ['I Want to Eat Your Pancreas', ['movie:i-want-to-eat-your-pancreas']],
+  ['Classroom of the Elite', ['tv:classroom-of-the-elite-2017']],
+  ['Monster', ['tv:monster-anime-series-2004']],
+  ['Sword Art Online', ['tv:sword-art-online-2012']],
+  ['A Silent Voice', ['movie:a-silent-voice-the-movie']],
+  ['Rascal Does Not Dream of Bunny Girl Senpai', ['tv:rascal-does-not-dream-of-bunny-girl-senpai-2018']],
+  ['Blue Exorcist', ['tv:ao-no-exorcist-blue-exorcist-2011']],
+  ['Kakegurui', ['tv:kakegurui-2017']],
+  ['Noragami', ['tv:noragami-2014']],
+  ['Parasyte -the maxim-', ['tv:parasyte-the-maxim-2014']],
+  ['Death Parade', ['tv:death-parade-2015']],
+  ['That Time I Got Reincarnated as a Slime', ['tv:that-time-i-got-reincarnated-as-a-slime-2018']],
+  ['Mushoku Tensei: Jobless Reincarnation', ['tv:mushoku-tensei-jobless-reincarnation-2021']],
+  ['Tokyo Revengers', ['tv:tokyo-revengers-2021']],
+  ['PSYCHO-PASS', ['tv:psycho-pass-2012']],
+  ['BLUE LOCK', ['tv:blue-lock-2022']],
+  ['Solo Leveling', ['tv:solo-leveling-2024']],
+  ['Angel Beats!', ['tv:angel-beats-2010']],
+  ['The Future Diary', ['tv:the-future-diary-2011', 'tv:mirai-nikki-future-diary-2011']],
+  ['Anohana: The Flower We Saw That Day', ['tv:anohana-the-flower-we-saw-that-day-2011']],
+  ['Cyberpunk: Edgerunners', ['tv:cyberpunk-edgerunners-2022']],
+  ['DAN DA DAN', ['tv:dan-da-dan-2024']],
+  ['Fire Force', ['tv:fire-force-2019']],
+  ['The Quintessential Quintuplets', ['tv:the-quintessential-quintuplets-2019']],
+  ['Bungo Stray Dogs', ['tv:bungo-stray-dogs-2016']],
+  ['Wotakoi: Love is Hard for Otaku', ['tv:wotakoi-love-is-hard-for-otaku-2018']],
+  ['Overlord', ['tv:overlord-2015']],
+  ['The Irregular at Magic High School', ['tv:the-irregular-at-magic-high-school-mahouka-koukou-no-rettousei-2014']],
+  ['Durarara!!', ['tv:durarara-2010']],
+  ['GOBLIN SLAYER', ['tv:goblin-slayer-2018']],
+  ['Clannad', ['tv:clannad-2007', 'tv:clannad-after-story-2008']],
+  ['Kaiju No. 8', ['tv:kaiju-no-8-2024']],
+  ['BEASTARS', ['tv:beastars-2019']],
+  ['Terror in Resonance', ['tv:terror-in-resonance-2014']],
+  ['The Garden of Words', ['movie:the-garden-of-words']],
+  ['Call of the Night', ['tv:call-of-the-night-2022']],
+  ['Welcome to the N-H-K', ['tv:welcome-to-the-n-h-k-2006']],
+  ['Delicious in Dungeon', ['tv:delicious-in-dungeon-2024']],
+  ['SAKAMOTO DAYS', ['tv:sakamoto-days-2025']],
+  ['Perfect Blue', ['movie:perfect-blue']],
+  ['Cells at Work!', ['tv:cells-at-work-hataraku-saibou-2018']],
+  ['Maid-Sama!', ['tv:maid-sama-kaichou-wa-maid-sama-2010']],
+  ['High School DxD', ['tv:high-school-dxd-2012']],
+  ['Guilty Crown', ['tv:guilty-crown-2011']],
+  ['Log Horizon', ['tv:log-horizon-2013']],
+  ['Love, Chunibyo & Other Delusions', ['tv:love-chunibyo-other-delusions-2012']],
+  ['Devilman Crybaby', ['tv:devilman-crybaby-2018']],
+  ['BANANA FISH', ['tv:banana-fish-2018']],
+  ['The Misfit of Demon King Academy: History’s Strongest Demon King Reincarnates and Goes to School with His Descendants', ['tv:the-misfit-of-demon-king-academy-2020']],
+  ['BOCCHI THE ROCK!', ['tv:bocchi-the-rock-2022']],
+  ['Seraph of the End: Vampire Reign', ['tv:seraph-of-the-end-owari-no-serafu-2015']],
+  ['Record of Ragnarok', ['tv:record-of-ragnarok-2021']],
+  ['Spirited Away', ['movie:spirited-away']],
+];
+const ssSlugsFor = (entry) => {
+  const keys = [entry.show, ...(entry.also ?? [])].map(franchiseTitleKey);
+  return SS_SLUGS.filter(([show]) => keys.includes(franchiseTitleKey(show))).flatMap(([, slugs]) => slugs);
+};
+
+/** A script page's text as cues, one per subtitle line (<br>), tagged with the episode. */
+function ssCues(html, where) {
+  const m = /class="scrolling-script-container">([\s\S]*?)<\/div>/.exec(html ?? '');
+  if (!m) return [];
+  return m[1].split(/<br\s*\/?>|\s{2,}/i)
+    .map((t) => t.replace(/<[^>]+>/g, '')
+      .replace(/&#0*39;|&apos;|&rsquo;|&lsquo;/g, "'").replace(/&quot;|&ldquo;|&rdquo;/g, '"')
+      .replace(/&hellip;/g, '...').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').trim())
+    .filter(Boolean)
+    .map((text) => ({ text, where }));
+}
+
+const ssCorpora = new Map();
+async function ssCorpus(slugRef) {
+  if (ssCorpora.has(slugRef)) return ssCorpora.get(slugRef);
+  const [kind, slug] = slugRef.split(':');
+  const headers = { 'User-Agent': BROWSER_UA };
+  let cues = [];
+  if (kind === 'movie') {
+    cues = ssCues(await fetchText(`${SS}/movie_script.php?movie=${slug}`, { headers }), slug);
+  } else {
+    const list = await fetchText(`${SS}/episode_scripts.php?tv-show=${slug}`, { headers });
+    const eps = [...new Set([...(list ?? '').matchAll(/view_episode_scripts\.php\?tv-show=[^"&]+&(?:amp;)?episode=([^"&]+)/g)].map((x) => x[1]))];
+    for (const ep of eps) {
+      cues.push(...ssCues(await fetchText(`${SS}/view_episode_scripts.php?tv-show=${slug}&episode=${ep}`, { headers }), ep));
+    }
+  }
+  const c = cues.length ? corpus(cues) : null;
+  if (ssCorpora.size >= 4) ssCorpora.delete(ssCorpora.keys().next().value);
+  ssCorpora.set(slugRef, c);
+  return c;
+}
+
+async function checkScripts(entry) {
+  const refs = ssSlugsFor(entry);
+  if (!refs.length) return { verdict: 'no-show' };
+  let best = null;
+  for (const ref of refs) {
+    const c = await ssCorpus(ref);
+    if (!c) continue;
+    const m = matchLine(entry, c);
+    const [kind, slug] = ref.split(':');
+    const url = kind === 'movie' ? `${SS}/movie_script.php?movie=${slug}` : `${SS}/episode_scripts.php?tv-show=${slug}`;
+    if (m && (!best || RANK[m.verdict] < RANK[best.verdict])) best = { ...m, url };
+  }
+  return best ?? { verdict: 'absent' };
+}
+
 // ── Harvest: lines taken FROM the sources ───────────────────────────────────
 //
 // The other direction. Checking a line Claude remembered fails whenever the
@@ -1138,7 +1306,8 @@ const reportFile = path.join(CACHE_DIR, 'report.json');
 const previous = existsSync(reportFile) ? JSON.parse(readFileSync(reportFile, 'utf8')) : {};
 const report = { ...previous };
 const idOf = (e) => fold(parts(e).plain);
-const SOURCES = ['subs', 'wikiquote', 'fandom', 'opensubs'];
+// `scripts` comes last so a line OpenSubtitles confirmed keeps saying so.
+const SOURCES = ['subs', 'wikiquote', 'fandom', 'opensubs', 'scripts'];
 // Online it needs the account. Offline it does not: searches and files are
 // cached under URLs and file ids that carry no key, so a re-check after
 // rewording a line reads the files the user's own run already downloaded.
@@ -1182,6 +1351,11 @@ for (const { entry, other } of checks) {
     const os = await checkOpensubs(entry);
     if (os) row.opensubs = os;
     else delete row.opensubs;
+  }
+  // Free and whole-series, but a page per episode: only for what is still open.
+  if (runs('scripts')) {
+    delete row.scripts;
+    if (!settled()) row.scripts = await checkScripts(entry);
   }
   for (const s of SOURCES) {
     const r = row[s];
