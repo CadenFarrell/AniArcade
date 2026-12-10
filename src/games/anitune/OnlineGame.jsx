@@ -23,6 +23,8 @@ import SongHints from './components/SongHints';
 import { songMultiplier } from './rules';
 import { usePrimedAudio } from './hooks/usePrimedAudio';
 import { listSuggestionPool } from '../../shared/showGuess/titleMatch';
+import { isPopularPool, popularSuggestions } from '../../shared/showGuess/popularPool';
+import { useStillsIndex } from '../../shared/hooks/useStillsIndex';
 
 // The online view-router — the Firebase-backed counterpart to AniTuneRound's local
 // orchestration. Modelled on src/games/aniguess/OnlineGame.jsx: a shell() wraps
@@ -70,9 +72,17 @@ export default function OnlineGame({ onBack, onExit }) {
   // round's own songs first (they carry the AnimeThemes name as the alternate
   // line). It used to be only the round's ten dealt songs, which narrowed the
   // answer to one of ten — locally the box has always offered the whole pool.
+  //
+  // In the popular pool the lists say little about where the answer came from,
+  // so every device loads the pack's index itself (a same-origin file, not
+  // room data) and suggests every show in it, as AniFrame's rooms do.
+  const popular = isPopularPool(room.settings);
+  const index = useStillsIndex(popular);
   const suggestionPool = useMemo(
-    () => listSuggestionPool(room.round ?? [], room.players),
-    [room.round, room.players]
+    () => (popular && index
+      ? [...(room.round ?? []), ...popularSuggestions(room.players, index)]
+      : listSuggestionPool(room.round ?? [], room.players)),
+    [popular, index, room.round, room.players]
   );
 
   // Warm the next clip — metadata alone took ~2s in testing, which would

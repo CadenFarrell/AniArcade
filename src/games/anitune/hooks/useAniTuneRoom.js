@@ -17,6 +17,7 @@ const ROOM_KEY = 'anitune_online_room';
 // startGame depends on it).
 async function dealSongs(players, settings, onProgress) {
   const { round, ...dealt } = await prepareQuestions(players, {
+    pool: settings.pool,
     sharedSongsOnly: settings.sharedSongsOnly,
     includeOpenings: settings.includeOpenings,
     includeEndings: settings.includeEndings,

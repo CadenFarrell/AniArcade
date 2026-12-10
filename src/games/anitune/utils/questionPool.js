@@ -150,6 +150,9 @@ export function pickRound(questions, {
   count = 10,
   maxPerAnime = 2,
   samplePoint = DEFAULT_SAMPLE_POINT,
+  // The shows a partial guess must not also fit: the questions themselves,
+  // unless the deal drew them from a larger pool (the popular pool's sample).
+  lookalikePool = questions,
   rng = Math.random,
 } = {}) {
   const perAnime = new Map();
@@ -175,7 +178,7 @@ export function pickRound(questions, {
     }
   }
 
-  const lookalikesFor = lookalikeIndex(questions);
+  const lookalikesFor = lookalikeIndex(lookalikePool);
   return picked.map((q) => ({
     ...q,
     clipFraction: sampleFraction(samplePoint, rng),

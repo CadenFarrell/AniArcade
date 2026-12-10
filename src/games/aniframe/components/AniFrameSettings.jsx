@@ -15,7 +15,7 @@ import { Banner, Card, Checkbox, Field, Icon, NumberInput, Select } from '../../
 // where the frames come from. Every change comes back as onChange(key, value);
 // prefs.js is the schema, so nothing here invents a default.
 //
-// `index` is the stills pack's index (hooks/useStillsIndex), for the one count
+// `index` is the stills pack's index (shared/hooks/useStillsIndex), for the one count
 // that explains the pool; `local` adds the choices only one shared device has.
 export default function AniFrameSettings({ players, values, index, onChange, disabled = false, local = false }) {
   const popular = values.pool === 'popular';

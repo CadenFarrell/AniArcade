@@ -102,6 +102,16 @@ themes". The fact generator's `factSources/animethemes.js` made the same move.
   `mergePrefs` backfills defaults and a filter that switched itself on would quietly shrink
   everyone's pool. A narrowed year range drops shows with no stored date; an untouched range
   keeps them (`yearRangeIsOpen`).
+- **"Any popular show" (`pool: 'popular'`)** deals from the stills pack's index, AniFrame's
+  popular pool exactly (`shared/showGuess/popularPool.js`, which both read): each pack show
+  becomes a synthetic entry with an AniList id (`popularEntries`), so it takes the id batch and
+  never a title search. **A deal resolves a fresh random SAMPLE (`popularSampleSize`, 30 for a
+  round of ten), never the whole index**: ~440 shows would be eighteen cold requests and as
+  much theme cache as a long list, against the quota v3 was slimmed for. The guess box and
+  the lookalikes still use the WHOLE pack (`suggestions`, `pickRound`'s `lookalikePool`), so
+  the sample narrows neither the answer nor what a partial guess can collide with. The shared
+  switch and the show picker hide; popularity, years and OP/ED apply. A pack that will not
+  load is `packFailed`, never blamed on AnimeThemes.
 - **`pickAudioForTheme` ignores `spoiler`/`nsfw`**: they describe the VIDEO, and over 71 themes
   the filter removed 11% of songs and changed the chosen audio in zero cases.
 - **`pickRound`**: at most `maxPerAnime` songs per show (topped up past the cap rather than

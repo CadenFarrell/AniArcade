@@ -5,10 +5,8 @@
 import { franchiseTitleKey } from '../../shared/utils/franchise';
 import { shuffle } from '../../shared/utils/random';
 import { preferFresh } from '../../shared/utils/recentDeals';
-import {
-  eligibleEntries, lookalikeIndex, releaseYear, yearRangeIsOpen, YEAR_MIN, YEAR_MAX,
-} from '../../shared/showGuess/showPool';
-import { filterByPopularity } from '../../shared/showGuess/popularity';
+import { eligibleEntries, lookalikeIndex, releaseYear } from '../../shared/showGuess/showPool';
+import { popularShows, popularSuggestions } from '../../shared/showGuess/popularPool';
 import { showFor, stillsToDeal } from '../../shared/utils/stillsFormat';
 
 // Each frame's crop centres on a point drawn from the middle of the frame. Not
@@ -16,22 +14,6 @@ import { showFor, stillsToDeal } from '../../shared/utils/stillsFormat';
 // not the edges, where a 4× crop is mostly letterbox, sky or floor.
 const FOCUS_MIN = 0.2;
 const FOCUS_MAX = 0.8;
-
-// Which of the table's players have this show on their list, by the same fold
-// the pack keys on. In the 'popular' pool this is how the reveal can still say
-// "from Ann's list" for a show that happens to be one.
-function ownersByKey(players, index) {
-  const owners = new Map();
-  for (const p of players ?? []) {
-    for (const anime of p?.animeList ?? []) {
-      const show = showFor(index, franchiseTitleKey(anime?.title ?? ''));
-      if (!show) continue;
-      if (!owners.has(show.key)) owners.set(show.key, new Set());
-      owners.get(show.key).add(p.id);
-    }
-  }
-  return owners;
-}
 
 /**
  * The shows this table can be dealt, each joined to its stills-pack entry:
@@ -47,24 +29,16 @@ function ownersByKey(players, index) {
  */
 export function framePool(players, prefs = {}, index) {
   if (!index?.shows?.size) return [];
-  const owners = ownersByKey(players, index);
 
   if (prefs.pool === 'popular') {
-    let shows = [...index.shows.values()];
-    if (!yearRangeIsOpen(prefs.yearFrom, prefs.yearTo)) {
-      const from = prefs.yearFrom ?? YEAR_MIN;
-      const to = prefs.yearTo ?? YEAR_MAX;
-      shows = shows.filter((s) => s.year != null && s.year >= from && s.year <= to);
-    }
-    shows = filterByPopularity(shows, prefs.popularity);
-    return shows.map((s) => ({
+    return popularShows(index, prefs, players).map((s) => ({
       key: s.key,
       file: s.file,
       animeTitle: s.title,
       displayTitle: s.alt ?? s.title,
       coverImageUrl: s.cover,
       year: s.year,
-      owners: [...(owners.get(s.key) ?? [])],
+      owners: s.owners,
     }));
   }
 
@@ -96,24 +70,9 @@ export function framePool(players, prefs = {}, index) {
   return out;
 }
 
-/**
- * Everything the guess box may suggest: every show in the pack, plus every
- * title on the table's lists. Not the dealt round — a box that only offered
- * the ten answers would be a ten-way multiple choice — and not only the lists,
- * which in the 'popular' pool would leave most answers unsuggestable.
- */
-export function suggestionPool(players, index) {
-  const out = [];
-  const seen = new Set();
-  const add = (animeTitle, displayTitle) => {
-    if (!animeTitle || seen.has(animeTitle)) return;
-    seen.add(animeTitle);
-    out.push({ animeTitle, displayTitle: displayTitle || animeTitle });
-  };
-  for (const p of players ?? []) for (const a of p?.animeList ?? []) add(a?.title, a?.title);
-  for (const s of index?.shows?.values() ?? []) add(s.title, s.alt ?? s.title);
-  return out;
-}
+// Everything the guess box may suggest: shared/showGuess/popularPool.js, where
+// AniTune's popular pool reads it too.
+export const suggestionPool = popularSuggestions;
 
 /** The order to try shows in: shuffled, with shows dealt lately pushed out when enough are left. */
 export function dealOrder(pool, { recent = null, count = 10, rng = Math.random } = {}) {

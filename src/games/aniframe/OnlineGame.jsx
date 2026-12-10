@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAniFrameRoom } from './hooks/useAniFrameRoom';
-import { useStillsIndex } from './hooks/useStillsIndex';
+import { useStillsIndex } from '../../shared/hooks/useStillsIndex';
 import {
   isRace, hasLives, isEliminated, livePlayerIds, lostOn, songMultiplier, windowFraction, zoomStep, ZOOM_STEPS,
 } from './rules';

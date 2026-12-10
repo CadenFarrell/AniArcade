@@ -5,6 +5,8 @@ import SetupLayout, { StartBar } from '../../../shared/components/SetupLayout';
 import { useGamePrefs } from '../../../shared/hooks/useGamePrefs';
 import { useRepublishProfile } from '../../../shared/hooks/useRepublishProfile';
 import { usePackBackfill } from '../../../shared/hooks/usePackBackfill';
+import { useStillsIndex } from '../../../shared/hooks/useStillsIndex';
+import { popularShows } from '../../../shared/showGuess/popularPool';
 import AniTuneSettings from './AniTuneSettings';
 import { eligibleCount } from '../utils/questionPool';
 import { DEFAULT_PREFS } from '../prefs';
@@ -42,11 +44,15 @@ export default function OnlineLobby({ room }) {
   // above then carries the repair into the room.
   usePackBackfill();
 
+  // As AniTuneSetup: the popular pool needs no list, and its count waits on
+  // the stills index (a failed load does not block Start; the deal retries).
+  const popular = settings.pool === 'popular';
+  const index = useStillsIndex(popular && room.isHost);
   const showCount = (p) => (p.animeList || []).length;
   const everyoneHasShows = active.every((p) => showCount(p) > 0);
-  const eligible = eligibleCount(active, settings);
+  const eligible = popular ? (index ? popularShows(index, settings).length : null) : eligibleCount(active, settings);
   const noKinds = !settings.includeOpenings && !settings.includeEndings;
-  const canStart = active.length >= 2 && everyoneHasShows && eligible > 0 && !noKinds;
+  const canStart = active.length >= 2 && (popular || everyoneHasShows) && eligible !== 0 && !noKinds;
 
   const handleStart = () => {
     savePrefs(settings);
@@ -55,10 +61,10 @@ export default function OnlineLobby({ room }) {
 
   const status = !room.isHost ? `Waiting for ${hostName || 'the host'} to start.`
     : active.length < 2 ? 'Waiting for more players to join.'
-      : !everyoneHasShows ? 'Every player needs an anime list.'
+      : !popular && !everyoneHasShows ? 'Every player needs an anime list — or play “Any popular show”.'
         : noKinds ? 'Pick openings, endings, or both.'
           : eligible === 0 ? 'No shows in play.'
-            : `${active.length} players · ${eligible} show${eligible === 1 ? '' : 's'} in play${settings.sharedSongsOnly ? ' (shared)' : ''}`;
+            : `${active.length} players${eligible != null ? ` · ${eligible} show${eligible === 1 ? '' : 's'} in play` : ''}${!popular && settings.sharedSongsOnly ? ' (shared)' : ''}`;
 
   return (
     <SetupLayout
@@ -76,14 +82,15 @@ export default function OnlineLobby({ room }) {
             badgeFor={(p) => <ListBadge count={showCount(p)} />}
           />
           <LobbyImport />
-          {room.isHost && active.length >= 2 && !everyoneHasShows && (
+          {room.isHost && active.length >= 2 && !popular && !everyoneHasShows && (
             <Banner tone="warning" className="mb-4">
-              Every player needs an anime list before you can start.
+              Every player needs an anime list — or switch Songs from to &ldquo;Any popular show&rdquo;.
             </Banner>
           )}
-          {room.isHost && active.length >= 2 && everyoneHasShows && settings.sharedSongsOnly && eligible === 0 && (
+          {room.isHost && active.length >= 2 && !popular && everyoneHasShows && settings.sharedSongsOnly && eligible === 0 && (
             <Banner tone="warning" className="mb-4">
-              No shows in common — turn off &ldquo;Shared songs only&rdquo; or import more lists.
+              No shows in common — turn off &ldquo;Shared songs only&rdquo;, import more lists, or play
+              &ldquo;Any popular show&rdquo;.
             </Banner>
           )}
         </>
@@ -93,6 +100,7 @@ export default function OnlineLobby({ room }) {
           <AniTuneSettings
             players={active}
             values={settings}
+            index={index}
             onChange={(key, value) => setSettings((s) => ({ ...s, [key]: value }))}
           />
           {noKinds && (
@@ -104,7 +112,7 @@ export default function OnlineLobby({ room }) {
           <SettingsFooter values={settings} defaults={DEFAULT_PREFS} onReset={applyDefaults} />
         </>
       ) : (
-        <HostWaitCard hostName={hostName} needsList />
+        <HostWaitCard hostName={hostName} needsList={!popular} />
       )}
       start={(
         <StartBar status={status} ready={room.isHost && canStart}>

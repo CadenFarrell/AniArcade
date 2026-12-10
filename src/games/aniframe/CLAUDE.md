@@ -63,7 +63,7 @@ writes `public/stills/` (shape in `shared/utils/stillsFormat.js`):
 - `vN/<anilistId>.json`, one per show, with up to 12 first-season frames and up to 12 from
   later seasons.
 
-`services/stillsPack.js` loads the index and only the shows dealt. Failures resolve to
+`shared/services/stillsPack.js` loads the index and only the shows dealt. Failures resolve to
 nothing and are forgotten, so the next try retries.
 
 - **Spoiler guard:** by default frames come only from a franchise's first season, never from

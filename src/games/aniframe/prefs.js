@@ -47,10 +47,8 @@ export const DEFAULT_PREFS = {
   localEntry: 'private',
 };
 
-export const POOLS = [
-  { id: 'lists', label: 'Our lists', blurb: 'Shows from the table’s own lists.' },
-  { id: 'popular', label: 'Any popular show', blurb: 'Any of the best-known shows, watched or not. No list needed.' },
-];
+// The pool select is shared with every game that offers it (popularPool.js).
+export { POOLS } from '../../shared/showGuess/popularPool';
 
 export const LOCAL_RACE_STYLES = [
   { id: 'buzz', label: 'Buzz pads', blurb: 'A button for each player on the screen. On a laptop, number keys 1–9 buzz too.' },

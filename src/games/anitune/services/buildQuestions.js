@@ -12,6 +12,37 @@ import {
   DEFAULT_SAMPLE_POINT, YEAR_MIN, YEAR_MAX,
 } from '../utils/questionPool';
 import { DEFAULT_POPULARITY_ID } from '../../../shared/showGuess/popularity';
+import { popularShows, popularSuggestions } from '../../../shared/showGuess/popularPool';
+import { loadStillsIndex } from '../../../shared/services/stillsPack';
+import { shuffle } from '../../../shared/utils/random';
+
+// How many shows a popular-pool deal sends to AnimeThemes: a fresh sample each
+// game, never the whole index. ~440 shows would be eighteen requests a cold
+// deal and, cached, about as many themes in localStorage as a long list —
+// the quota the v3 cache below was slimmed for. Three shows a song is plenty
+// to survive the ones AnimeThemes lacks and the per-show cap.
+export const popularSampleSize = (roundSize) => Math.max(30, roundSize * 3);
+
+/**
+ * The popular pool as prepareQuestions' entries: each pack show as a list
+ * entry with an AniList id, so it takes the id batch like an imported show and
+ * no title search ever runs for one. The popularity and year dials have
+ * already been applied (popularShows); the stats ride along for the record.
+ */
+export function popularEntries(index, prefs, players, { rng = Math.random } = {}) {
+  const sample = shuffle(popularShows(index, prefs, players).filter((s) => s.anilistId), rng)
+    .slice(0, popularSampleSize(prefs.roundSize ?? 10));
+  return sample.map((s) => ({
+    anime: {
+      id: `anilist_anime_${s.anilistId}`,
+      title: s.title,
+      coverImageUrl: s.cover || '',
+      startDate: { year: s.year },
+      popularity: s.popularity,
+    },
+    owners: s.owners,
+  }));
+}
 
 // Themes change rarely, so cache them per slug and skip the round trip on
 // later games. Separate from the resolution cache: that one maps titles to
@@ -113,6 +144,7 @@ const isAbort = (err) => err?.name === 'AbortError';
  * dropping them.
  */
 export async function prepareQuestions(players, {
+  pool = 'lists',
   sharedSongsOnly = true,
   includeOpenings = true,
   includeEndings = true,
@@ -129,9 +161,26 @@ export async function prepareQuestions(players, {
   // Every pool filter is applied here, before a single request goes out — the
   // dials narrow what gets resolved, so a tight setting also makes the first
   // run faster rather than fetching everything and discarding most of it.
-  const entries = eligibleEntries(players, {
-    sharedSongsOnly, popularity, yearFrom, yearTo, showsOff,
-  });
+  //
+  // The popular pool reads the stills pack's index (same-origin) first. It
+  // cannot be reached → nothing to deal, said as such (`packFailed`), never
+  // blamed on AnimeThemes or the shows.
+  let entries;
+  let index = null;
+  if (pool === 'popular') {
+    index = await loadStillsIndex();
+    if (!index) {
+      return {
+        questions: [], round: [], suggestions: [], eligible: [], unresolved: [], themeless: [],
+        networkFailed: false, packFailed: true, failedRequests: 0, requests: 0,
+      };
+    }
+    entries = popularEntries(index, { popularity, yearFrom, yearTo, roundSize }, players);
+  } else {
+    entries = eligibleEntries(players, {
+      sharedSongsOnly, popularity, yearFrom, yearTo, showsOff,
+    });
+  }
 
   const resolutions = loadResolutionCache();
   const themeCache = loadThemeCache();
@@ -297,10 +346,19 @@ export async function prepareQuestions(players, {
   }
 
   const questions = buildQuestionPool(resolvedAnime, { includeOpenings, includeEndings });
+  // The popular pool's guess box offers every show in the pack, not only the
+  // sample this deal resolved — or the answer would be one of thirty — and its
+  // lookalikes are judged against the same whole pack, so a partial guess that
+  // fits a show left out of the sample is still not an answer.
+  const suggestions = index ? popularSuggestions(players, index) : [];
 
   return {
     questions,
-    round: pickRound(questions, { count: roundSize, maxPerAnime, samplePoint }),
+    suggestions,
+    round: pickRound(questions, {
+      count: roundSize, maxPerAnime, samplePoint,
+      lookalikePool: index ? [...questions, ...suggestions.map((t) => ({ ...t, slug: `pack:${t.animeTitle}` }))] : questions,
+    }),
     eligible: entries.map((e) => e.anime),
     unresolved,
     themeless,

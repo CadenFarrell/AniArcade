@@ -7,15 +7,17 @@
 //   stills/vN/index.json         every show with frames: titles, stats, its file
 //   stills/vN/<anilistId>.json   one show's frames
 //
-// Only AniFrame reads it, and only once a game is being set up or dealt, so a
-// player who never opens AniFrame never downloads a byte of it. The images
+// AniFrame reads its frames; AniFrame, AniTune, AniRank and AniGuess read its
+// index, the list behind every "Any popular show" pool (shared/showGuess/
+// popularPool.js). Only once a game is being set up or dealt, so a player who
+// never opens one never downloads a byte of it. The images
 // themselves are not here: a frame is a link to the streaming site's CDN,
 // loaded by the player's browser as a plain <img> (FrameView).
 //
 // Every failure resolves to "nothing", never a throw, and is forgotten so the
 // next call retries: a deal that finds no frames says so in words (deal.js's
 // caller), and a dropped connection should not stay dropped for the session.
-import { decodeIndex, decodeShowFile } from '../../../shared/utils/stillsFormat';
+import { decodeIndex, decodeShowFile } from '../utils/stillsFormat';
 
 const base = () => import.meta.env?.BASE_URL || '/';
 

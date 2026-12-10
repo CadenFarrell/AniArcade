@@ -8,6 +8,8 @@ import SetupLayout, { StartBar } from '../../../shared/components/SetupLayout';
 import { useAutoSeat } from '../../../shared/hooks/useAutoSeat';
 import { useGamePrefs } from '../../../shared/hooks/useGamePrefs';
 import { usePackBackfill } from '../../../shared/hooks/usePackBackfill';
+import { useStillsIndex } from '../../../shared/hooks/useStillsIndex';
+import { popularShows } from '../../../shared/showGuess/popularPool';
 import AniTuneSettings from './AniTuneSettings';
 import { eligibleCount } from '../utils/questionPool';
 import { DEFAULT_PREFS } from '../prefs';
@@ -51,21 +53,27 @@ export default function AniTuneSetup({ onStart, preparing, progress, error, onBa
     setImportTarget(null);
   };
 
-  const eligible = eligibleCount(players, settings);
+  // "Any popular show" needs no list: its shows are the stills pack's index,
+  // loaded only once that pool is picked. Null while it loads or when it could
+  // not be reached; a failed load does not block Start, since the deal fetches
+  // it again and says so if it still cannot.
+  const popular = settings.pool === 'popular';
+  const index = useStillsIndex(popular);
+  const eligible = popular ? (index ? popularShows(index, settings).length : null) : eligibleCount(players, settings);
   const everyoneHasShows = players.every((p) => (p.animeList || []).length > 0);
   const noKinds = !settings.includeOpenings && !settings.includeEndings;
   const canStart =
-    players.length >= 1 && everyoneHasShows && eligible > 0 && !noKinds && !preparing;
+    players.length >= 1 && (popular || everyoneHasShows) && eligible !== 0 && !noKinds && !preparing;
 
   // The Start bar's one line: what is ready, or the first thing that is not.
   const status = preparing && progress
     ? `${progress.phase === 'resolving' ? 'Matching shows…' : 'Loading themes…'} ${progress.done}/${progress.total}`
     : players.length === 0 ? 'Seat at least one player.'
-      : !everyoneHasShows ? 'Everyone needs an anime list.'
+      : !popular && !everyoneHasShows ? 'Everyone needs an anime list — or play “Any popular show”.'
         : noKinds ? 'Pick openings, endings, or both.'
           : eligible === 0 ? 'No shows in play.'
-            : `${players.length} player${players.length === 1 ? '' : 's'} · ${eligible} show${eligible === 1 ? '' : 's'} in play${
-              settings.sharedSongsOnly && players.length > 1 ? ' (shared)' : ''}`;
+            : `${players.length} player${players.length === 1 ? '' : 's'}${eligible != null ? ` · ${eligible} show${eligible === 1 ? '' : 's'} in play` : ''}${
+              !popular && settings.sharedSongsOnly && players.length > 1 ? ' (shared)' : ''}`;
 
   const left = (
     <>
@@ -81,14 +89,16 @@ export default function AniTuneSetup({ onStart, preparing, progress, error, onBa
         onUpdate={(p) => setPlayers((prev) => prev.map((x) => (x.id === p.id ? p : x)))}
       />
 
-      {players.length > 1 && settings.sharedSongsOnly && eligible === 0 && (
+      {!popular && players.length > 1 && settings.sharedSongsOnly && eligible === 0 && (
         <Banner tone="warning" className="mb-4">
-          No shows in common — turn off &ldquo;Shared songs only&rdquo; or import more lists.
+          No shows in common — turn off &ldquo;Shared songs only&rdquo;, import more lists, or play
+          &ldquo;Any popular show&rdquo;.
         </Banner>
       )}
-      {!everyoneHasShows && players.length > 0 && (
+      {!popular && !everyoneHasShows && players.length > 0 && (
         <Banner tone="warning" className="mb-4">
-          Everyone needs an anime list — tap a player’s face, then Import list.
+          Everyone needs an anime list — tap a player’s face, then Import list. Or switch Songs from
+          to &ldquo;Any popular show&rdquo;.
         </Banner>
       )}
       {error && <Banner tone="danger" className="mb-4">{error}</Banner>}
@@ -128,6 +138,7 @@ export default function AniTuneSetup({ onStart, preparing, progress, error, onBa
             <AniTuneSettings
               players={players}
               values={settings}
+              index={index}
               local
               disabled={preparing}
               onChange={(key, value) => setSettings((s) => ({ ...s, [key]: value }))}

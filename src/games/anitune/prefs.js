@@ -42,6 +42,12 @@ export const DEFAULT_PREFS = {
   samplePoint: DEFAULT_SAMPLE_POINT,
 
   // --- the song pool ---
+  // Whose shows the songs come from: 'lists' — the table's own — or 'popular',
+  // any show in the stills pack's index (shared/showGuess/popularPool.js), so
+  // the game also plays with no list at all. AniFrame's setting, and the same
+  // shows. The popularity, year and OP/ED dials apply to both; the shared
+  // switch and the show picker only to 'lists'.
+  pool: 'lists',
   sharedSongsOnly: true,
   includeOpenings: true,
   includeEndings: true,

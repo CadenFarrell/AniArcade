@@ -61,7 +61,7 @@ const frame = () => screen.getByRole('img', { name: /which anime is it/i });
 
 describe('AniFrame, on one device', () => {
   // First: a failed load is forgotten, but a good one is kept for the module's
-  // life (services/stillsPack.js), so this must run before any game loads it.
+  // life (shared/services/stillsPack.js), so this must run before any game loads it.
   it('says so in words when the frames cannot be loaded', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); }));
     vi.spyOn(console, 'warn').mockImplementation(() => {});

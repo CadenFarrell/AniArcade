@@ -2,6 +2,7 @@ import { MODES } from './modes';
 import { DEFAULT_PREFS, LOCAL_RACE_STYLES } from './prefs';
 import { FINAL_MULTIPLIER } from './rules';
 import { QUESTION_POINTS } from '../../shared/utils/deadline';
+import { POOLS } from '../../shared/showGuess/popularPool';
 
 // The game's rules sheet (shared/components/HowToSheet.jsx). The modes are read
 // off modes.js, the same labels and lines the settings card shows, so the sheet
@@ -35,6 +36,7 @@ export const HOW_TO = {
     {
       title: 'Settings worth knowing',
       items: [
+        `Songs from: ${POOLS.map((p) => `${p.label} (${p.blurb.replace(/\.$/, '').toLowerCase()})`).join(', or ')}.`,
         'Choose shows: untick a show and none of its songs play. Every show starts ticked, and the game remembers your picks.',
         'Popularity and years narrow which shows the songs come from.',
         'Shared songs only: songs only from shows everyone has watched.',

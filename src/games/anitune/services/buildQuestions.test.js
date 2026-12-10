@@ -1,7 +1,20 @@
 // prepareQuestions against a canned AnimeThemes: how many requests a deal costs,
 // what it caches, and the two API shapes that would fail silently if broken.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { prepareQuestions, slimThemes } from './buildQuestions';
+import { popularEntries, popularSampleSize, prepareQuestions, slimThemes } from './buildQuestions';
+import { decodeIndex } from '../../../shared/utils/stillsFormat';
+import { loadStillsIndex } from '../../../shared/services/stillsPack';
+
+// The popular pool's show list is a same-origin file; here it is a canned index.
+vi.mock('../../../shared/services/stillsPack', () => ({ loadStillsIndex: vi.fn() }));
+
+// Forty pack shows, AniList ids 1..40, years 1981..2020, popularity rising with the id.
+const packIndex = decodeIndex({
+  shows: Object.fromEntries(Array.from({ length: 40 }, (_, i) => [
+    `pack show ${i + 1}`,
+    [i + 1, `Pack Show ${i + 1}`, `Pakku ${i + 1}`, 1981 + i, (i + 1) * 1000, i + 1, null],
+  ])),
+});
 import { toRestAnime } from './animethemesClient';
 import { buildQuestionPool, pickAudioForTheme } from '../utils/questionPool';
 
@@ -317,5 +330,46 @@ describe('a failing API', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe('the popular pool', () => {
+  it('turns a sample of pack shows into AniList-id entries, owners and stats included', () => {
+    const players = [{ id: 'p1', animeList: [{ title: 'Pack Show 3' }] }];
+    const entries = popularEntries(packIndex, { roundSize: 10 }, players, { rng: () => 0.5 });
+    expect(entries).toHaveLength(popularSampleSize(10));
+    const third = popularEntries(packIndex, { roundSize: 100 }, players).find((e) => e.anime.id === 'anilist_anime_3');
+    expect(third.anime).toMatchObject({ title: 'Pack Show 3', startDate: { year: 1983 }, popularity: 3000 });
+    expect(third.owners).toEqual(['p1']);
+  });
+
+  it('applies the year dial before sampling', () => {
+    const entries = popularEntries(packIndex, { roundSize: 100, yearFrom: 2011, yearTo: 2020 }, []);
+    expect(entries.map((e) => e.anime.startDate.year).sort()).toEqual([2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020]);
+  });
+
+  it('deals with no list at all, suggesting and guarding against the whole pack', async () => {
+    loadStillsIndex.mockResolvedValue(packIndex);
+    const api = fakeApi();
+    vi.stubGlobal('fetch', api.fetch);
+    const out = await prepareQuestions([{ id: 'p1', animeList: [] }], { pool: 'popular', roundSize: 10 });
+
+    // A sample of 30 shows: two id batches, no title search.
+    expect(api.calls.map((c) => c.op)).toEqual(['ByAniList', 'ByAniList']);
+    expect(out.round).toHaveLength(10);
+    expect(out.suggestions).toHaveLength(40);
+    expect(out.round[0].animeTitle).toMatch(/^Pack Show \d+$/);
+    // Every other pack show shares "Pack Show", so each is a lookalike —
+    // including shows the sample left out.
+    expect(out.round[0].lookalikes.length).toBeGreaterThan(0);
+  }, 15000);
+
+  it('says the pack failed, not AnimeThemes, when the show list will not load', async () => {
+    loadStillsIndex.mockResolvedValue(null);
+    const api = fakeApi();
+    vi.stubGlobal('fetch', api.fetch);
+    const out = await prepareQuestions([], { pool: 'popular' });
+    expect(out).toMatchObject({ round: [], packFailed: true, networkFailed: false });
+    expect(api.calls).toHaveLength(0);
   });
 });

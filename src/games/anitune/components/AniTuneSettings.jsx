@@ -12,6 +12,7 @@ import {
 import MoreSettings from '../../../shared/components/MoreSettings';
 import ShowPicker from '../../../shared/components/ShowPicker';
 import { showKeysOf } from '../../../shared/utils/showFilter';
+import { POOLS, popularShows } from '../../../shared/showGuess/popularPool';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
 import {
   Banner,
@@ -38,8 +39,17 @@ import {
 // renders what it is given.
 
 // The pool as each dial sees it, so a warning can say what that dial cost rather
-// than reporting a number the player cannot attribute to anything.
-function poolStages(players, values) {
+// than reporting a number the player cannot attribute to anything. In the
+// popular pool the stages are the pack's shows (`index`, the stills index;
+// empty while it loads), which carry popularity and year just as a list does.
+function poolStages(players, values, index) {
+  if (values.pool === 'popular') {
+    return {
+      base: popularShows(index, {}),
+      afterYear: popularShows(index, { yearFrom: values.yearFrom, yearTo: values.yearTo }),
+      final: popularShows(index, values),
+    };
+  }
   const base = eligibleEntries(players, { sharedSongsOnly: values.sharedSongsOnly, showsOff: values.showsOff })
     .map((e) => e.anime);
   const afterYear = eligibleEntries(players, {
@@ -60,8 +70,12 @@ function poolStages(players, values) {
 
 // `local` adds the two choices only one shared device has: how a race is
 // buzzed, and whether everyone types in private or says it out loud.
-export default function AniTuneSettings({ players, values, onChange, disabled = false, local = false }) {
-  const { base, afterYear, final } = poolStages(players, values);
+//
+// `index` is the stills pack's index (shared/hooks/useStillsIndex), read only
+// in the "Any popular show" pool.
+export default function AniTuneSettings({ players, values, onChange, disabled = false, local = false, index = null }) {
+  const popular = values.pool === 'popular';
+  const { base, afterYear, final } = poolStages(players, values, index);
 
   const level = getPopularityLevel(values.popularity);
   const dialIsOn = level.quantile != null;
@@ -280,21 +294,37 @@ export default function AniTuneSettings({ players, values, onChange, disabled = 
           second tier to reveal, so the control would be inert. The rule is that a
           card carries the switch when it has something to show. */}
       <Card title="The song pool" padding="lg" className="mb-6">
-        <ShowPicker
-          players={players}
-          showsOff={values.showsOff}
-          onChange={(v) => onChange('showsOff', v)}
-          disabled={disabled}
-          shared={{
-            label: 'Shared songs only',
-            checked: values.sharedSongsOnly,
-            onChange: (v) => onChange('sharedSongsOnly', v),
-            help: 'Only use shows every player has on their list, so nobody is guessing blind.',
-          }}
-          onlyShows={values.sharedSongsOnly && players?.length > 1
-            ? showKeysOf(eligibleEntries(players, { sharedSongsOnly: true }).map((e) => e.anime.title))
-            : null}
-        />
+        <Field label="Songs from" htmlFor="anitune-pool" className="mb-2">
+          <Select
+            id="anitune-pool"
+            value={values.pool}
+            disabled={disabled}
+            onChange={(e) => onChange('pool', e.target.value)}
+          >
+            {POOLS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+          </Select>
+        </Field>
+        <SettingHelp className="mb-4">{POOLS.find((p) => p.id === values.pool)?.blurb}</SettingHelp>
+
+        {/* The table's pick of shows, and "shared", only mean something when
+            the songs come from the table's lists. */}
+        {!popular && (
+          <ShowPicker
+            players={players}
+            showsOff={values.showsOff}
+            onChange={(v) => onChange('showsOff', v)}
+            disabled={disabled}
+            shared={{
+              label: 'Shared songs only',
+              checked: values.sharedSongsOnly,
+              onChange: (v) => onChange('sharedSongsOnly', v),
+              help: 'Only use shows every player has on their list, so nobody is guessing blind.',
+            }}
+            onlyShows={values.sharedSongsOnly && players?.length > 1
+              ? showKeysOf(eligibleEntries(players, { sharedSongsOnly: true }).map((e) => e.anime.title))
+              : null}
+          />
+        )}
 
         {/* What the songs are drawn from, beyond whose lists: kinds, fame,
             years, and how many per show. */}

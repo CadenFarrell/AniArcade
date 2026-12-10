@@ -3,7 +3,7 @@
 // local play and by the host's device online (useAniFrameRoom), so both deal
 // the same way.
 import { dealOrder, framePool, makeQuestion, suggestionPool, withLookalikes } from '../deal';
-import { loadShowStills, loadStillsIndex } from './stillsPack';
+import { loadShowStills, loadStillsIndex } from '../../../shared/services/stillsPack';
 import { readRecentDeals, rememberDealt } from '../../../shared/utils/recentDeals';
 
 const GAME_ID = 'aniframe';

@@ -50,7 +50,12 @@ export function songCredit(question) {
  * hundreds of shows was blamed for an outage. A failed request now wins: when
  * the network let us down, the shows' song count is unknown, not zero.
  */
-export function noSongsMessage({ unresolved = [], themeless = [], networkFailed = false } = {}) {
+export function noSongsMessage({ unresolved = [], themeless = [], networkFailed = false, packFailed = false } = {}) {
+  // The popular pool's show list is this site's own file, so its failure is
+  // the connection, not AnimeThemes.
+  if (packFailed) {
+    return 'Couldn’t load the list of popular shows. Check the connection and try again.';
+  }
   if (networkFailed) {
     return 'Couldn’t reach AnimeThemes, where the songs come from. Check the connection, or try again in a minute.';
   }

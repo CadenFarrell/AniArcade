@@ -117,7 +117,8 @@ export default function LocalGame({ onExit, onBack }) {
     setProgress({ phase: 'resolving', done: 0, total: settings.players.length });
 
     try {
-      const { round, questions, ...dealt } = await prepareQuestions(settings.players, {
+      const { round, questions, suggestions, ...dealt } = await prepareQuestions(settings.players, {
+        pool: settings.pool,
         sharedSongsOnly: settings.sharedSongsOnly,
         includeOpenings: settings.includeOpenings,
         includeEndings: settings.includeEndings,
@@ -136,7 +137,10 @@ export default function LocalGame({ onExit, onBack }) {
         return;
       }
 
-      setGame({ ...settings, round, questions });
+      // `questions` is what the guess box suggests from: the songs this deal
+      // built, plus — in the popular pool — every show in the pack, which is
+      // where the answer could have come from (prepareQuestions' `suggestions`).
+      setGame({ ...settings, round, questions: [...questions, ...(suggestions ?? [])] });
       setFinal({
         scores: Object.fromEntries(settings.players.map((p) => [p.id, 0])),
         lives: {},

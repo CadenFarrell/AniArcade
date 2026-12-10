@@ -9,7 +9,7 @@ import { useAutoSeat } from '../../../shared/hooks/useAutoSeat';
 import { useGamePrefs } from '../../../shared/hooks/useGamePrefs';
 import { usePackBackfill } from '../../../shared/hooks/usePackBackfill';
 import AniFrameSettings from './AniFrameSettings';
-import { useStillsIndex } from '../hooks/useStillsIndex';
+import { useStillsIndex } from '../../../shared/hooks/useStillsIndex';
 import { framePool } from '../deal';
 import { DEFAULT_PREFS } from '../prefs';
 import { TAGLINE } from '../copy';
