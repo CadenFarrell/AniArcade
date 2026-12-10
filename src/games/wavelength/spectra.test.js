@@ -345,6 +345,49 @@ describe('pickSpectra', () => {
   });
 });
 
+describe('pickSpectra, fresh first', () => {
+  const allBut = (keep) => new Set(SPECTRA.map((s) => s.id).filter((id) => !keep.includes(id)));
+
+  // Every rng position, so landing on the fresh ones cannot be luck.
+  it('offers only what was not offered lately while enough of it is left', () => {
+    const fresh = ['filler', 'loyal', 'cursed', 'tier'];
+    const recent = allBut(fresh);
+    for (let i = 0; i < 10; i++) {
+      const ids = pickSpectra(() => i / 10, { count: 3, recent }).map((s) => s.id);
+      expect(ids).toHaveLength(3);
+      for (const id of ids) expect(fresh).toContain(id);
+    }
+  });
+
+  it('applies the pool before deciding what is fresh', () => {
+    // 'loyal' is fresh but a characters spectrum: a shows draw must not count it.
+    const recent = allBut(['filler', 'loyal', 'demo', 'tier']);
+    const ids = pickSpectra(() => 0, { count: 3, recent, pool: 'shows' }).map((s) => s.id);
+    expect(ids.sort()).toEqual(['demo', 'filler', 'tier']);
+  });
+
+  // A preference, never a filter: too few fresh ones means the whole pool, so
+  // the picker still shows three.
+  it('falls back to the whole pool when fewer than count are fresh', () => {
+    const recent = allBut(['filler']);
+    const ids = pickSpectra(() => 0.5, { count: 3, recent }).map((s) => s.id);
+    expect(ids).toHaveLength(3);
+  });
+
+  it('never holds back a player-written spectrum', () => {
+    const mine = normalizeCustomSpectrum({ leftLabel: 'MID', rightLabel: 'PEAK' });
+    const recent = new Set([...SPECTRA.map((s) => s.id), mine.id]);
+    const ids = pickSpectra(Math.random, { count: SPECTRA.length + 1, extra: [mine], recent })
+      .map((s) => s.id);
+    expect(ids).toContain(mine.id);
+  });
+
+  it('treats an empty or missing memory as no preference', () => {
+    expect(pickSpectra(() => 0, { count: 3, recent: new Set() }))
+      .toEqual(pickSpectra(() => 0, { count: 3 }));
+  });
+});
+
 describe('pickSpectrum', () => {
   it('never repeats the excluded id', () => {
     // Every position in the pool, so the exclusion cannot be passed by luck.

@@ -68,6 +68,14 @@ The display label is *derived* (`${leftLabel} → ${rightLabel}`), so unlike Ani
 cannot disagree. `utils/arc.js` pins the same promise in geometry — `valueToAngle(DIAL_MIN)`
 is the left cap — because the arc dial is a second place the two ends can be swapped.
 
+**Suggestions are fresh first** (2026-12-10, when the registry grew from 22 to 63). Every
+suggestion `SpectrumPicker` shows is remembered on that device (`recentDeals` under `aniwave`,
+one tab's session one extended entry), and `pickSpectra`'s `recent` reaches for built-ins it
+has not offered lately, falling back to the whole pool once fewer than three are fresh. Offers
+are remembered, not just picks, because a pair that keeps being suggested is what reads as a
+repeat. Written spectra are never held back. A built-in's id is forever and its words are not:
+a reworded pair keeps its id, so a saved room still resolves.
+
 **A written spectrum travels as its whole definition, never as an id.** `getSpectrum` is the
 polymorphic resolver `axes.js`'s `getAxis` already is, and the custom branch must come
 **first**: a stored custom carries an id that resolves to nothing, so checking `spec.id`

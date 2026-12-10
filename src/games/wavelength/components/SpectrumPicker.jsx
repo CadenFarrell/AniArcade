@@ -1,5 +1,6 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Button, Card, Icon } from '../../../shared/ui';
+import { readRecentDeals, rememberDealt } from '../../../shared/utils/recentDeals';
 import { pickSpectra } from '../spectra';
 import { useCustomSpectra } from '../hooks/useCustomSpectra';
 import SpectrumEditor from './SpectrumEditor';
@@ -25,16 +26,42 @@ import SpectrumEditor from './SpectrumEditor';
 // half of the registry you cannot clue is what this prop exists to stop. See
 // spectra.js's spectrumInPool for why null means no filter at all.
 const SUGGESTIONS = 3;
+const RECENT_KEY = 'aniwave';
+
+// FRESH FIRST: every suggestion this device shows is remembered (recentDeals
+// under `aniwave`), and the next draw reaches for the ones it has not offered
+// lately. Offers rather than picks, because a pair that keeps being SUGGESTED is
+// what reads as a repeat, whether or not anyone chose it. Only this device ever
+// held them (see above), which is recentDeals' own rule: the dealer remembers.
+//
+// One tab's session is one recent-deals entry, the rest EXTENDING it (AniTag's
+// `notedRef`), or a single game's rounds would push out the last three games.
+// The flag is module-level because the picker remounts every round; a reload
+// starting a new entry is the boundary wanted anyway.
+let notedThisSession = false;
+function noteOffered(list) {
+  const ids = list.filter((s) => !s.custom).map((s) => s.id);
+  if (!ids.length) return;
+  rememberDealt(RECENT_KEY, ids, { extend: notedThisSession });
+  notedThisSession = true;
+}
 
 export default function SpectrumPicker({ excludeId = null, pool = null, onPick }) {
   const { spectra, saveSpectrum, deleteSpectrum } = useCustomSpectra();
+
+  // Read once: the draw this mount makes, and its rerolls, should prefer what
+  // was unseen when the round opened, not shrink against their own offers.
+  const [recent] = useState(() => readRecentDeals(RECENT_KEY));
 
   // Lazily, and once. pickSpectra calls Math.random, so computing it in the
   // render body would deal a different three on every keystroke elsewhere on
   // the screen — the same reason the round hooks use lazy initializers.
   const [suggested, setSuggested] = useState(
-    () => pickSpectra(Math.random, { count: SUGGESTIONS, exclude: excludeId, pool }),
+    () => pickSpectra(Math.random, { count: SUGGESTIONS, exclude: excludeId, pool, recent }),
   );
+  // Remembered from an effect, never the initializer: StrictMode runs that
+  // twice, and a lazy initializer must not write storage.
+  useEffect(() => { noteOffered(suggested); }, [suggested]);
   // null = closed · {} = writing a new one · a stored spectrum = editing it.
   const [editing, setEditing] = useState(null);
 
@@ -42,12 +69,13 @@ export default function SpectrumPicker({ excludeId = null, pool = null, onPick }
     setSuggested((prev) => pickSpectra(Math.random, {
       count: SUGGESTIONS,
       // Excluding only the first keeps the redraw from being able to return the
-      // identical three, without pretending a registry this size can offer three
-      // genuinely new ones every time.
+      // identical three. What makes it three NEW ones is `recent` plus these
+      // three: the shown ones are fresh no longer.
       exclude: prev[0]?.id ?? excludeId,
       pool,
+      recent: new Set([...recent, ...prev.map((s) => s.id)]),
     }));
-  }, [excludeId, pool]);
+  }, [excludeId, pool, recent]);
 
   // Saving selects what you just wrote, the way AxisPicker's does: writing a
   // spectrum during your own turn as psychic is only ever a way of choosing it.
