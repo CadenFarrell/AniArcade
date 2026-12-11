@@ -1,4 +1,4 @@
-import { describe, it, expect, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { ref, get, set, remove, query, orderByKey, endAt } from 'firebase/database';
 import { device, firebaseDevice, profile, seatTable, until, sleep } from './harness';
 
@@ -16,6 +16,24 @@ async function adminGet(path) {
   const res = await fetch(`http://127.0.0.1:9000/${path}.json?ns=${NS}`, { headers: { Authorization: 'Bearer owner' } });
   return res.json();
 }
+
+// The stale-room test plants two FIXED codes, and the outsider's LIVE2 is never
+// swept (it is not a day old). `test:smoke` gets a fresh emulator per run, but
+// one reused across runs (another session's, or `emulators:start`) still holds
+// them, and a new device's uid cannot overwrite a room it is not a member of:
+// the second run failed at the plant. So clear both before and after.
+const PLANTED = ['ZZZZ9', 'LIVE2'];
+async function clearPlanted() {
+  const owner = { Authorization: 'Bearer owner' };
+  const index = (await adminGet('roomIndex')) ?? {};
+  const paths = [
+    ...PLANTED.map((code) => `rooms/${code}`),
+    ...Object.keys(index).filter((key) => PLANTED.includes(index[key])).map((key) => `roomIndex/${key}`),
+  ];
+  await Promise.all(paths.map((p) => fetch(`http://127.0.0.1:9000/${p}.json?ns=${NS}`, { method: 'DELETE', headers: owner })));
+}
+beforeAll(clearPlanted);
+afterAll(clearPlanted);
 
 const DAY = 24 * 60 * 60 * 1000;
 
