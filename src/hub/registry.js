@@ -13,8 +13,9 @@ import anichain from '../games/anichain';
 import anidraft from '../games/anidraft';
 import anisketch from '../games/anisketch';
 import aniframe from '../games/aniframe';
+import anidodge from '../games/anidodge';
 
 // The hub renders this list and nothing else — adding a game means adding a
 // folder under src/games/ and one line here. Keep the order stable; it is the
 // order players see on the menu.
-export const games = [aniguess, anitune, anirank, anifake, aniwave, anitag, aniquiz, aniturf, anipeek, aniout, aniname, anichain, anidraft, anisketch, aniframe];
+export const games = [aniguess, anitune, anirank, anifake, aniwave, anitag, aniquiz, aniturf, anipeek, aniout, aniname, anichain, anidraft, anisketch, aniframe, anidodge];

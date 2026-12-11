@@ -26,6 +26,7 @@ Play it at **https://aniarcade.web.app/**.
 | **AniDraft** | Snake-draft a team from everyone's lists into roles — Captain, Final Boss, Comic Relief — then vote on the best pick for each. |
 | **AniSketch** | Draw a character from your list against the clock while everyone races to name them — typed online, shouted on one device. |
 | **AniFrame** | One frame from a random episode, zooming out. Name the anime before the whole shot shows. |
+| **AniDodge** | One judge, a prompt that narrows every round. Say anything that fits — except what the judge says. |
 
 Every game has a local mode and an online mode, and every finished game goes into each
 player's play record. Online, the host can take the whole room on to another game from the

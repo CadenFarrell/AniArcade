@@ -106,6 +106,7 @@ const YOU_BADGE = {
   magenta: 'magenta',
   rose: 'rose',
   rust: 'rust',
+  mauve: 'mauve',
 };
 
 /**

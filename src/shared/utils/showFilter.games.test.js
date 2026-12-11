@@ -13,6 +13,8 @@ import { boardPool } from '../../games/aniturf/utils/board';
 import { portraitPool } from '../../games/anipeek/utils/pool';
 import { cardPool } from '../../games/aniout/utils/pool';
 import { buildIndex, categoriesFor } from '../../games/aniname/answers';
+import { buildIndex as dodgeIndex } from '../../games/anidodge/answers';
+import { narrowings, offKeys } from '../../games/anidodge/prompts';
 import { getAssignableAnimeList } from '../../games/aniguess/utils/characterPool';
 import { eligibleCards } from '../../games/wavelength/utils/cards';
 import { chainPool } from '../../games/anichain/deal';
@@ -95,6 +97,15 @@ describe('a switched-off show is never in a game\'s pool', () => {
     expect(categoriesFor(index).some(isFrieren)).toBe(true);
     expect(cats.some(isFrieren)).toBe(false);
     expect(cats.some((c) => c.kind === 'mains' && c.key === showKey(KEPT))).toBe(true);
+  });
+
+  it('AniDodge: a switched-off show roots no prompt of its own', () => {
+    const index = dodgeIndex(players, null);
+    const characters = { of: 'characters', parts: [], text: null, ladder: 0, depth: 0 };
+    // "Characters from Frieren" is offered with every show on, never with it off.
+    const isFrieren = (n) => n.rung.parts.some((p) => p.t === 'cast' && p.k === showKey(OFF));
+    expect(narrowings(index, characters, 2).some(isFrieren)).toBe(true);
+    expect(narrowings(index, characters, 2, offKeys(showsOff)).some(isFrieren)).toBe(false);
   });
 
   it('AniGuess: the assignee\'s switched-off shows are not dealt from', () => {

@@ -26,6 +26,7 @@ const TONES = {
   magenta: '[--slash:var(--color-pop-magenta)]',
   rose: '[--slash:var(--color-pop-rose)]',
   rust: '[--slash:var(--color-pop-rust)]',
+  mauve: '[--slash:var(--color-pop-mauve)]',
 };
 
 const SIZES = {

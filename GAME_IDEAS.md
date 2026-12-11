@@ -1,8 +1,8 @@
 # AniArcade — game ideas not built yet
 
-Context for the new chat: AniArcade (this repo) has 15 games — AniGuess, AniTune, AniRank,
+Context for the new chat: AniArcade (this repo) has 16 games — AniGuess, AniTune, AniRank,
 AniFake, AniWave, AniTag, AniQuiz, AniTurf, AniPeek, AniOut, AniName, AniChain, AniDraft, AniSketch,
-AniFrame. Every game has
+AniFrame, AniDodge. Every game has
 a local (pass-and-play) and an online (Firebase room) mode, a rules sheet, a playtest bot
 strategy and a smoke test. Read CLAUDE.md first. Things that shape any new game:
 
@@ -11,8 +11,8 @@ strategy and a smoke test. Read CLAUDE.md first. Things that shape any new game:
   role Main/Supporting, gender, portrait, short description, favourites). The fact pack
   (public/facts/) adds ~1000 popular shows: tags, staff, theme songs, Japanese voice
   actors, main/supporting casts. There are NO quotes, synopses or hair/power data anywhere.
-- Big tile words already taken: GUESS TUNE RANK FAKE WAVE TAG QUIZ TURF PEEK OUT NAME CHAIN DRAFT SKETCH FRAME.
-- All 15 accent inks are taken (the newest is rust, AniFrame's); a new game needs a new
+- Big tile words already taken: GUESS TUNE RANK FAKE WAVE TAG QUIZ TURF PEEK OUT NAME CHAIN DRAFT SKETCH FRAME DODGE.
+- All 16 accent inks are taken (the newest is mauve, AniDodge's); a new game needs a new
   decorative colour token in src/index.css (+ accents.js, Badge, Wordmark, Lobby,
   OnlineIdentityCard maps). Each token's comment carries its two contrast ratios.
 - No third-party network in local play; anything new (e.g. quotes) ships as a static file.
@@ -81,8 +81,15 @@ answer window. AniTune's three modes, sharing its round in src/shared/showGuess/
 the table's lists or any popular show; first season only unless "Later seasons too". Notes in
 src/games/aniframe/CLAUDE.md.
 
+## Built: AniDodge (Caden's "Dodge the judge", 2026-12-10)
+One judge for the whole game; every round a prompt, and the judge and every dodger type one
+answer in secret. A dodger loses a life for saying what the judge said, or for an answer that
+doesn't fit, a blank or a repeat; last dodger standing wins. Prompts narrow round by round,
+dealt (default), picked by the judge from three, or written by the judge. Notes in
+src/games/anidodge/CLAUDE.md.
+
 ## Caden's other ideas (2026-12-08), with what each would take
-Brought with AniFrame; none is built. Feasibility as assessed that day:
+Brought with AniFrame; Dodge the judge is built (above), the rest are not. Feasibility as assessed that day:
 - **Dub the line.** A clip with an iconic voice line plays, then plays again while a player
   records their own take over it. The arcade has no anime clips (AnimeThemes is openings and
   endings only, no dialogue) and no hosting for user audio on the free tier. Doable without
@@ -93,9 +100,6 @@ Brought with AniFrame; none is built. Feasibility as assessed that day:
   per-character numbers the arcade does not have (profiles hold role, gender, favourites);
   AniList has age, birthday and height for some characters, so it would mean a new field in
   the fact or cast pack and a fallback for the many characters with none.
-- **Dodge the judge.** A category, a judge's secret pick, and everyone else tries NOT to pick
-  the same character; matching the judge costs a life. Every piece exists (AniName's
-  categories, the character pools, Lives), so it is the quickest of the eight to build.
 - **The column.** A column of linked words with only first letters showing, each connected to
   the one before; players race their columns in alternating turns and may spend a turn on an
   extra letter. Needs a chain generator over the data's links (character → show → studio →

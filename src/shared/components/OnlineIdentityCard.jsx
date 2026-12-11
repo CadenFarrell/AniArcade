@@ -24,6 +24,7 @@ const TONES = {
   magenta: 'text-pop-magenta',
   rose: 'text-pop-rose',
   rust: 'text-pop-rust',
+  mauve: 'text-pop-mauve',
 };
 
 export default function OnlineIdentityCard({ profile, stat, tone = 'purple', onSwitch, onImport }) {

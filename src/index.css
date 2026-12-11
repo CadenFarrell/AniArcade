@@ -166,6 +166,11 @@
      magenta's own nearest (20). Redder and darker than amber (scores), so a
      rust block is not read as a score; oranger and lighter than umber. */
   --color-pop-rust: #7e3300; /* AniFrame                 6.75 / 8.38 */
+  /* Mauve: a dusty rose-brown, picked like rust by CIELAB distance within the
+     inks' own lightness and chroma — slate (ΔE 25.9), plum (26.2) and umber
+     (27.1) are its nearest, the furthest pick yet. Greyer than plum's wine and
+     pinker than umber, and nowhere near crimson (wrong) or lime (right). */
+  --color-pop-mauve: #7e5460; /* AniDodge                 4.80 / 5.95 */
 
   /* AniTurf's two teams. Their own role, not pop-red and pop-blue: those mean
      wrong and asking, and a claimed square is neither. Kept a hue apart from
