@@ -12,6 +12,9 @@
       "Read(./playtest-report/index.html)"
     ]
   },
+  "skillOverrides": {
+    "ship-local": "off"
+  },
   "hooks": {
     "PostToolUse": [
       {
