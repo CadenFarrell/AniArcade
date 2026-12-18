@@ -92,13 +92,13 @@ Everything else on the descriptor is the menu and stays eager; the game's code d
 demand, so the hub paints after ~100 KB gzipped instead of the whole arcade's ~300 KB. A new
 game that imports its component statically pulls itself — and anything only it uses — back
 into the hub's startup bundle: the edit hook flags it as it is written, and `npm run size`
-(`.size-limit.js`, in CI; it counts whatever the built `index.html` loads first) fails the build — AniDraft imported statically measured 165 KB
-against what was then a 120 KB budget (105 since 2026-12-06). Raise the budget only as a decision.
+(`.size-limit.js`, in CI; it counts whatever the built `index.html` loads first, and its header
+holds the budget's history) fails the build. Raise the budget only as a decision.
 The hub's own rarely-opened views and dialogs load on demand too (`src/hub/onDemand.js`). The mechanics (idle preload,
 the loading screen, the reload-not-reset error) are in `src/hub/CLAUDE.md`.
 
 Each game's top component (`<Game>Game.jsx`) is a local/online mode picker built from
-`shared/components/ModePicker.jsx` (**never copied from another game's file**), which delegates
+`src/shared/components/ModePicker.jsx` (**never copied from another game's file**), which delegates
 to `LocalGame.jsx` or `OnlineGame.jsx`: thin view-routers that hold a `view` string and render
 dumb screens from `components/`. Its cards are named "Play on this device" / "Play online"
 because the tests and bots find them by those words. The cover, tiles and `ArcadeMark`:
@@ -200,7 +200,7 @@ WITHIN a match are each game's own state. The file's header has the rest.
 
 Player profiles (name + anime list + characters) live in localStorage under
 `aniguess_profiles`, shared by every game — a historical name: **never rename it**, or every
-saved profile is orphaned. **Components use `useProfileStore` (`context/profileContext.js`),
+saved profile is orphaned. **Components use `useProfileStore` (`src/shared/context/profileContext.js`),
 never `useProfile()` directly**, which writes storage and re-renders nothing else.
 
 **What a profile stores is narrower than what the import fetches** — read the stored-fields
@@ -230,25 +230,12 @@ fold a profile keys on (`franchiseTitleKey`, `characterNameKey`). Versions, outs
 
 ### Network
 
-The external clients document their own limits and quirks in their headers: AniList
-(`shared/services/anilistClient.js`, ~30 requests/min), AnimeThemes
-(`games/anitune/services/animethemesClient.js`), Kitsu and MyAnimeList
-(`.claude/rules/list-import.md`) and Wikidata (`.claude/rules/fact-packs.md`).
-
 **Local play touches no third-party network** (no `.env.local` → `firebaseEnabled` false,
-`ensureInitialized()` never called). Keep it that way. It requests only same-origin static files
-(`/facts/`, `/casts/`, `/stills/`, fonts, `/art/`, `/sounds/`), plus portraits and covers from
-AniList's CDN as `<img>` tags: the player's own imported ones, and in an "Any popular show"
-pool (AniFrame, AniTune, AniRank, AniGuess; `shared/showGuess/popularPool.js`) the packs'.
-Three exceptions: AniTune, whose songs come from
-AnimeThemes even on one device (`src/games/anitune/CLAUDE.md`); AniFrame, whose episode stills
-are Crunchyroll's images, loaded as `<img referrerPolicy="no-referrer">` (`src/games/aniframe/CLAUDE.md`);
-and the hub's background list refresh, which re-reads a list imported BY USERNAME from its own site every six hours while the
-hub is open (`useAutoRefreshList`, `.claude/rules/list-import.md`) — a profile with no saved
-account sends nothing. The crew board is the fourth: a device that JOINED a crew posts each
-finished game, local ones included, to the arcade's own Firebase; a device in none loads
-nothing (`.claude/rules/crews.md`). `hub/HubScreen.test.jsx` pins this: its `fetch` stub fails
-every URL except `/facts/` and `/stills/`.
+`ensureInitialized()` never called). Keep it that way: it requests same-origin static files and
+AniList CDN images, with four named exceptions (AniTune's songs, AniFrame's stills, the
+background list refresh, the crew board). What is allowed, the exceptions, the external
+clients' limits and the test that pins it: `.claude/rules/network.md`. Adding a request from
+anywhere else is a decision, not an edit.
 
 ### Offline: the service worker
 
@@ -262,19 +249,10 @@ Tailwind v4 with all design tokens in the `@theme` block of `src/index.css` — 
 means editing values there, not sweeping components. Each accent has a fixed semantic job
 (pink = primary/guessing/brand, purple = secondary/whose-turn, lime = yes/correct/ready,
 red = no/wrong/destructive, amber = warnings/scores/timer, blue = asking); don't pick them by
-vibe at the call site. The `btn-pop` / `focus-pop` utilities carry the press-down physics.
-UI primitives are imported from the `src/shared/ui` barrel.
-
-The core, which every screen edit must keep (the full design system, and why, is in
-`.claude/rules/styling.md`, which loads with any `.jsx`/`.css` file; textures, type, art,
-the shell and sound are in `.claude/rules/styling-assets.md`):
-
-- On paper every solid fill is a dark ink carrying `text-paper`; `text-ink` is right only on
-  a light fill. A right/wrong is never colour alone (`Mark`, `ResultImpact`).
-- No emoji on screen — `shared/ui/icons.js` is the one icon set. Neutral colour is a role
-  (`fg-*` tokens), never an opacity: never write `white/N` or `text-white`.
-- Viewport heights are `dvh`; never `min-h-screen`. Animations are from-state, and never a
-  `transform` on `Screen` (it breaks `fixed` descendants).
+vibe at the call site. UI primitives are imported from the `src/shared/ui` barrel. The full
+design system and its "nevers" are in `.claude/rules/styling.md`, which loads with any
+`.jsx`/`.css` file (textures, type, art, the shell and sound: `.claude/rules/styling-assets.md`);
+the edit hook flags the nevers as they are written.
 
 ### Generated files — don't read these
 

@@ -1,0 +1,47 @@
+---
+paths:
+  - "src/shared/services/**"
+  - "src/games/*/services/**"
+  - "src/shared/hooks/useAutoRefreshList.js"
+  - "src/shared/showGuess/**"
+  - "src/shared/components/Portrait.jsx"
+  - "src/hub/HubScreen.jsx"
+  - "src/hub/HubScreen.test.jsx"
+---
+
+# What the app requests, and from where
+
+The root `CLAUDE.md` holds the rule — **local play touches no third-party network** (no
+`.env.local` → `firebaseEnabled` false, `ensureInitialized()` never called). This file is what
+that rule allows, and the exceptions to it.
+
+## External clients
+
+Each documents its own limits and quirks in its header: AniList
+(`src/shared/services/anilistClient.js`, ~30 requests/min), AnimeThemes
+(`src/games/anitune/services/animethemesClient.js`), Kitsu and MyAnimeList
+(`.claude/rules/list-import.md`) and Wikidata (`.claude/rules/fact-packs.md`).
+
+## What local play may request
+
+Same-origin static files only (`/facts/`, `/casts/`, `/stills/`, fonts, `/art/`, `/sounds/`),
+plus portraits and covers from AniList's CDN as `<img>` tags: the player's own imported ones,
+and in an "Any popular show" pool (AniFrame, AniTune, AniRank, AniGuess;
+`src/shared/showGuess/popularPool.js`) the packs'.
+
+## The four exceptions
+
+- **AniTune**: its songs come from AnimeThemes even on one device (`src/games/anitune/CLAUDE.md`).
+- **AniFrame**: its episode stills are Crunchyroll's images, loaded as
+  `<img referrerPolicy="no-referrer">` (`src/games/aniframe/CLAUDE.md`).
+- **The hub's background list refresh**: re-reads a list imported BY USERNAME from its own site
+  every six hours while the hub is open (`useAutoRefreshList`, `.claude/rules/list-import.md`).
+  A profile with no saved account sends nothing.
+- **The crew board**: a device that JOINED a crew posts each finished game, local ones included,
+  to the arcade's own Firebase; a device in none loads nothing (`.claude/rules/crews.md`).
+
+## The test that pins it
+
+`src/hub/HubScreen.test.jsx`: its `fetch` stub fails every URL except `/facts/` and `/stills/`.
+A new request from the hub's startup path fails it — add it here as an exception only as a
+decision, never to make the test pass.

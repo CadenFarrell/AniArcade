@@ -114,8 +114,10 @@ game's `howTo.js`). `src/hub/howTo.test.js` fails a game without one or one prin
 
 - `src/games/<id>/CLAUDE.md`: the design notes — what a round is, why the rules are what
   they are, the room's node choices, anything a later change could re-break.
-- Root `CLAUDE.md`: add the game to the "Per-game design notes" sentence, in the same
-  `path` (Game: topics) form as the others.
+- Root `CLAUDE.md`: nothing, unless the game's folder name differs from its id (as AniWave's
+  `wavelength/` and AniTag's `categories/` do) — then add it to the "Each game's design notes"
+  sentence's list of exceptions.
+- `.claude/skills/playtest/SKILL.md`: add the id to the description's list of game ids.
 - `README.md`: one row in the games table.
 - `GAME_IDEAS.md`: remove or mark the idea as built.
 
