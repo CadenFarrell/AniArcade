@@ -130,9 +130,15 @@ export default makeStrategy({
   // a fresh online device does not have; the online bots play the round.
   onlinePrefs: (prefs) => ({ ...prefs, format: 'round' }),
   // A tier comparison is two lists, not the table.
-  endRoster: (snap, ctx) => (ctx.scenario.prefs.format === 'round' ? ctx.playing : null),
+  endRoster: (snap, ctx) => (ctx.scenario.prefs.format === 'round' || ctx.memory.roundBoard ? ctx.playing : null),
   act(snap, ctx) {
-    if (ctx.scenario.prefs.format === 'round') {
+    // The screen decides, not the scenario: "Any popular show" deals fact rounds
+    // only, so a scenario asking for a tier format can still land on a round's
+    // board. Played as a tier list it never pressed "Lock in" and shuffled the
+    // full board forever (the first cloud run's AniRank seed 16, 2026-12-17).
+    // Once a round board has shown, the rest of the match plays as a round.
+    if (has(snap, /left to place|locked in/i)) ctx.memory.roundBoard = true;
+    if (ctx.scenario.prefs.format === 'round' || ctx.memory.roundBoard) {
       // Between rounds: the last goes to the final scores, an endless match is
       // ended after a round or two, otherwise the next ten are dealt.
       if (/^results$/i.test(snap.heading)) {

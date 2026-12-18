@@ -30,7 +30,7 @@
 // failure and replay command. Annotations are readable unauthenticated through the
 // REST API on a public repo, which is how /ship and /playtest read a run's result:
 // downloading the logs or the report artifact needs a token we do not have.
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { changedSince, gameFolders, planChanged } from './core/changed.js';
 
@@ -89,7 +89,22 @@ const runArgs = ['playtest/run.js', '--layer', layer];
 if (games) runArgs.push('--game', games.join(','));
 const env = { ...process.env };
 if (part && layer === 'browser') env.PLAYTEST_PW_ARGS = `--shard=${part}`;
-const { status } = spawnSync('node', runArgs, { stdio: 'inherit', env });
+// Streamed through, and the tail kept: a failure outside the per-game report (the
+// browser layer's drag and offline specs write none) is otherwise only in the job
+// log, which needs a token to read. The first cloud run's browser 3/3 was one.
+const tail = [];
+const status = await new Promise((resolve) => {
+  const child = spawn('node', runArgs, { stdio: ['ignore', 'pipe', 'pipe'], env });
+  const keep = (to) => (chunk) => {
+    to.write(chunk);
+    // eslint-disable-next-line no-control-regex -- strip the colour codes from the kept copy
+    for (const line of String(chunk).replace(/\x1b\[[0-9;]*m/g, '').split('\n')) if (line.trim()) tail.push(line);
+    if (tail.length > 400) tail.splice(0, tail.length - 400);
+  };
+  child.stdout.on('data', keep(process.stdout));
+  child.stderr.on('data', keep(process.stderr));
+  child.on('close', (code) => resolve(code ?? 1));
+});
 
 // The report, and one annotation per failing game/layer.
 const md = existsSync('playtest-report/summary.md') ? readFileSync('playtest-report/summary.md', 'utf8') : '';
@@ -107,6 +122,10 @@ for (const section of md.split(/^## /m).slice(1)) {
   annotated += 1;
 }
 if (status && !annotated) {
-  console.log(`::error title=Playtest ${label}::${esc(`run.js exited ${status} with no failure in the report — read the job log`)}`);
+  // Playwright's failure lines (✘, "Error:", the spec and its numbered failure),
+  // else the last lines of output.
+  const lines = tail.filter((l) => /✘|^\s*\d+\) |Error:|failed|Timeout|expect\(/i.test(l));
+  const shown = (lines.length ? lines : tail).slice(-30).join('\n');
+  console.log(`::error title=Playtest ${label}::${esc(`run.js exited ${status} with no failure in the report. Output:\n${shown}`)}`);
 }
 process.exit(status ?? 1);
