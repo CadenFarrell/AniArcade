@@ -12,7 +12,9 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     include: ['smoke/*.smoke.test.js'],
-    // Departure cases sit out the 20s GRACE_MS on purpose, often twice.
+    // Departure cases sit out GRACE_MS on purpose, often twice — shortened here
+    // to 5s from the real 20s (src/shared/utils/presence.js says why and how).
+    env: { VITE_TEST_GRACE_MS: '5000' },
     testTimeout: 180_000,
     hookTimeout: 60_000,
     // One file per game in parallel; rooms never collide, since every device

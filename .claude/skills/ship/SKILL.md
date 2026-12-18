@@ -25,11 +25,11 @@ Otherwise:
 npm run lint && npm test && npm run build && npm run size
 ```
 
-Plus whichever the change touches: `npm run test:smoke` (room hooks, `database.rules.json`,
-`smoke/`) and `npm run playtest -- --game <id>` (screens, headings, button words). Before
-either, check no other session holds the emulator ports (9000/9099/4400) or playtest ports
-(4198/4199); wait for their run, never kill it. AniRank/AniName smoke flakes in a full run
-and passes alone — rerun that file alone before calling it a failure.
+Run those in the background, not as a foreground wait. Locally that is all: the smoke suite
+and the online and browser playtest layers run on GitHub after the push
+(`.github/workflows/playtest.yml`), so don't run them here. The one local extra: a change to a
+game's screens, headings or button words gets `npm run playtest -- --game <id>` (local layer,
+a few minutes), since a bot that no longer finds a button is cheaper to catch before the push.
 
 A lint error in a file someone else is mid-edit on is not yours: check `git status` first.
 
@@ -70,9 +70,21 @@ A push whose every changed file is `.md` starts no run (`paths-ignore` in `ci.ym
 poll for one, report "CI: not run (docs only)". GitHub skips only when EVERY file matches, so
 a mixed push runs as usual.
 
-`gh` is not installed. CI takes a few minutes; poll with a Monitor/until-loop, not a sleep. A
-red CI is a stop: read the log (`html_url`), fix, ship again. Remember CI is Linux and
-case-sensitive.
+`gh` is not installed. Two workflows start per push: **CI** (lint, tests, build, size; a few
+minutes) and **Playtest** (smoke, then every playtest layer on the games the push reaches; up
+to an hour or so). Poll with a Monitor/until-loop, not a sleep.
+
+- **CI is the deploy gate.** A red CI is a stop: read the log (`html_url`), fix, ship again.
+  Remember CI is Linux and case-sensitive.
+- **Playtest's `smoke` job is a gate only for room changes**: anything under a game's
+  `hooks/`, `rules.js`, `src/shared/hooks/`, `src/shared/utils/{presence,handoff,night}.js` or
+  `database.rules.json`. A broken room spoils online play for a whole table, and a bad
+  database rule is harder to take back than a hosting deploy. Otherwise don't wait for it.
+- **The playtest jobs are never a gate.** Deploy, then leave a background Monitor polling the
+  Playtest run (`playtest/CLAUDE.md` has the no-token commands) and report its result when
+  it lands: a failing game/layer's annotation carries the failure and its replay command.
+  A red playtest is the next ship's first job, replayed locally by seed. If the session ends
+  first, GitHub emails Caden on a failed run.
 
 ## 5. Deploy only what changed
 
@@ -107,6 +119,7 @@ Afterwards confirm the live site answers: `curl -sI https://aniarcade.web.app/ |
 
 ## 6. Report, briefly
 
-What changed, that the checks passed, the commit hash(es), CI's result and what was deployed.
+What changed, that the checks passed, the commit hash(es), CI's result, what was deployed, and
+the Playtest run: its result if it has landed, or that it is still running and being watched.
 Check every ask from the task against what shipped and say plainly that each one is done —
 or name what isn't.

@@ -13,6 +13,7 @@
 // interface plus crash() (the tab closes: socket drops, no exit runs) and
 // alive.
 import { screenChecks, rosterCheck } from './checks.js';
+import { GRACE_MS } from '../../src/shared/utils/presence.js';
 import { closeRulesSheet, find, genericAction, startButton, click, fill } from './generic.js';
 import { reproCommand, describeScenario } from './driver.js';
 
@@ -36,7 +37,11 @@ export function withTimeout(promise, ms, what) {
   });
   return Promise.race([promise, guard]).finally(() => realClearTimeout(timer));
 }
-export const GRACE_WAIT = 26_000; // presence GRACE_MS is 20s; leave slack for the tick
+// The presence grace plus slack for the tick. Under vitest (the online jsdom
+// layer) GRACE_MS is the shortened VITE_TEST_GRACE_MS playtest/vitest.config.js
+// sets; under Playwright this module runs in plain node, where it stays 20s —
+// matching the browser layer's builds, which never shorten it.
+export const GRACE_WAIT = GRACE_MS + 6_000;
 
 // The online half of the arcade's shared screens: the mode picker, create or
 // join, and the lobby. Everything after Start is the strategy's.

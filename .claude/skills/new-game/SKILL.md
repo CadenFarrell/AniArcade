@@ -125,8 +125,8 @@ game's `howTo.js`). `src/hub/howTo.test.js` fails a game without one or one prin
 
 1. `npm run lint`, `npm test`, `npm run build`, `npm run size` (the hub budget: a game
    that leaks into the startup bundle fails here).
-2. `npm run playtest -- --game <id>` (local layer), then
-   `npm run playtest -- --game <id> --layer online`.
-3. `npm run test:smoke`. AniRank and AniName are known to flake in a full run on this
-   machine and pass alone; a failure in the NEW game's file is real.
-4. Commit and ship with `/ship`.
+2. `npm run playtest -- --game <id>` (local layer, in the background).
+3. Commit and ship with `/ship`. The push runs the new game's smoke file and its online and
+   browser playtest layers on GitHub (`.github/workflows/playtest.yml`). A new game
+   touches `rules.js` and `hooks/`, so `/ship` waits for the smoke job before deploying.
+   A failure in the NEW game's smoke file or playtest is real; replay it locally by seed.

@@ -28,6 +28,8 @@ const IGNORED = [
   /\.test\.jsx?$/, /^playtest-report\//, /^knip\.jsonc$/, /^\.size-limit\.js$/,
   /^\.ignore$/, /^\.gitignore$/, /^seedProfiles\.js$/, /^hosting\//, /^firebase\.json$/,
   /^\.firebaserc$/, /^eslint\.config\.js$/,
+  // What the Actions job plays, not how a game plays.
+  /^playtest\/ci\.js$/,
 ];
 
 // What only a real browser shows: styles, art, sound and type. jsdom loads

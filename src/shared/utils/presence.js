@@ -12,7 +12,17 @@
 // How long a player may be disconnected before the room stops waiting for them.
 // Long enough to survive a wifi blip, a tunnel, or a phone locking its screen;
 // short enough that the survivors aren't left staring at a frozen round.
-export const GRACE_MS = 20000;
+//
+// The emulator suites (smoke/ and the online playtest layer) shorten it through
+// VITE_TEST_GRACE_MS in their own vitest configs: every departure case used to
+// sit out the full 20s plus slack, 29 times in smoke alone, and that real-time
+// waiting was most of those suites' wall clock (2026-12-17). Honoured only under
+// vitest (MODE 'test'), so no build — production or the browser layer's — can
+// ship a shorter grace; `npm test` sets no value and keeps 20s, the number the
+// unit tests pin. 5s, not less: presence ticks once a second, and a shared CI
+// runner can stall long enough that a tighter window reads a live bot as gone.
+const TEST_GRACE_MS = import.meta.env?.MODE === 'test' ? Number(import.meta.env.VITE_TEST_GRACE_MS) : NaN;
+export const GRACE_MS = TEST_GRACE_MS > 0 ? TEST_GRACE_MS : 20000;
 
 // A presence record is one of:
 //   undefined                                   — never written (old room, or

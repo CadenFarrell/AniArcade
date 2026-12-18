@@ -20,7 +20,7 @@ as evidence the opening round was too thin.
 ## Commands
 
 ```bash
-npm run test:smoke    # online hooks vs the Firebase emulator (starts and stops it; ~90s)
+npm run test:smoke    # online hooks vs the Firebase emulator (starts and stops it; runs on GitHub per push)
 npm run generate      # regenerate seedProfiles.js from AniList (Node script)
 npm run generate:facts # regenerate the fact pack in public/facts/ (Node script)
 npm run generate:casts # regenerate the cast pack in public/casts/ (Node script, a few minutes)
@@ -32,8 +32,16 @@ npm run knip          # unused files, exports and dependencies, across app, bots
 CI (`.github/workflows/ci.yml`) runs `npm run lint`, `npm test`, `npm run build` and
 `npm run size` on every push and pull request, on Linux. That makes the filesystem **case-sensitive** there, unlike
 this Windows checkout, so an import whose casing is off passes here and fails in CI (the
-`kanaText.js` story in `.claude/rules/styling-assets.md` is the same trap the other way round). Smoke and playtest stay
-manual.
+`kanaText.js` story in `.claude/rules/styling-assets.md` is the same trap the other way round).
+
+**The slow suites run on GitHub, not the laptop** (`.github/workflows/playtest.yml`, since
+2026-12-17): the smoke suite and every playtest layer on each push (only the games the push
+reaches) and nightly (everything, if anything landed). Caden does not want to wait on
+hour-long shells, so **never run the online or browser layer, a full sweep or the smoke suite
+locally** unless asked or replaying one failure; locally run only the local layer for the
+game being worked on (`npm run playtest -- --game <id>`, a few minutes). Anything over a
+couple of minutes goes in the background, never a foreground wait. Reading a run's result
+without a token: `playtest/CLAUDE.md`.
 
 **A hook checks every file Claude edits** (`.claude/hooks/check-edit.mjs`, a PostToolUse hook
 in `.claude/settings.json`): ESLint errors, an import whose casing only Windows forgives, and

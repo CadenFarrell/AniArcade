@@ -16,6 +16,10 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     include: [layer === 'online' ? 'playtest/online.playtest.test.jsx' : 'playtest/local.playtest.test.jsx'],
+    // Online, a departure sits out the presence grace in real time: 5s here
+    // instead of the real 20s (src/shared/utils/presence.js). Local play has no
+    // presence, so it needs none.
+    env: layer === 'online' ? { VITE_TEST_GRACE_MS: '5000' } : {},
     testTimeout: layer === 'online' ? 480_000 : 120_000,
     hookTimeout: 120_000,
     // One file, seeds in sequence: each run owns the whole document, and two

@@ -148,7 +148,9 @@ const online = async () => {
 
 // The browser layer's online project needs the emulator too (it skips itself
 // without one); its local projects do not care either way.
-const PW = 'npx playwright test --config playtest/browser/playwright.config.js';
+// PLAYTEST_PW_ARGS is extra Playwright flags: playtest/ci.js passes `--shard=i/N`
+// to split the browser layer across several Actions machines.
+const PW = `npx playwright test --config playtest/browser/playwright.config.js${process.env.PLAYTEST_PW_ARGS ? ` ${process.env.PLAYTEST_PW_ARGS}` : ''}`;
 // The two preview ports, moved together to the next free pair when either is
 // taken. Never 5173, whatever is free: see playwright.config.js.
 const freePair = async (from) => {

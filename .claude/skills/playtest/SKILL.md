@@ -15,7 +15,23 @@ would trip over.
 Read `playtest/core/driver.js`'s header first if you have not this session —
 it says how a run works and what each failure kind means.
 
-## 1. Run the layers
+## 1. Start from the cloud's run, not a local one
+
+The layers run on GitHub after every push and nightly (`.github/workflows/playtest.yml`),
+so the usual starting point is the latest Playtest run's result: the no-token commands
+in `playtest/CLAUDE.md` give each job's conclusion and each failing game/layer's
+annotation (its first failure and replay command). For screenshots, the run's
+`playtest-*` artifact has the full report: ask Caden to download it from the run's page
+and unzip it into `playtest-report/` here, then continue from step 2. To play something
+the last run didn't cover, Caden presses "Run workflow" on the Actions tab (a layer and
+game); Claude can't trigger it without a token.
+
+Run locally only the local layer for one game, or a one-seed replay of a failure
+(step 3), and always in the background, never as a foreground wait. A full local sweep, the
+online layer or the browser layer only when Caden explicitly asks for one, and then
+the notes below apply.
+
+## 1b. A local run, when asked for one
 
 Default `npm run playtest:changed`, or what the args asked for (a game, a layer,
 or "full", which is `--layer all`). `--changed` plays each layer only on the

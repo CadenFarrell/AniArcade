@@ -1,8 +1,8 @@
 # Lint, the unit suite and a production build on every push and pull request.
 # No .env.local here, so firebaseEnabled is false — the build every unit test is
-# written for, and the one that touches no network. The online smoke suite and
-# the playtest bots stay manual (`npm run test:smoke`, `npm run playtest`): they
-# need the Firebase emulator, Playwright browsers and minutes of wall clock.
+# written for, and the one that touches no network. This is the fast gate /ship
+# waits for. The online smoke suite and the playtest bots, which need the
+# Firebase emulator, Playwright browsers and many minutes, are playtest.yml.
 name: CI
 
 # A push touching only Markdown can't change anything lint, test, build or size

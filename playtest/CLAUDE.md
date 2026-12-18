@@ -13,6 +13,28 @@ npm run playtest:changed                           # all three, only the games t
 npm run playtest -- --shards 1                     # local/online in one process (default: picked by free RAM)
 ```
 
+**Where they run: on GitHub, not here** (`.github/workflows/playtest.yml`, `ci.js`; since
+2026-12-17). Every push to main plays the games its own diff reaches, on every layer (the
+browser layer split over three machines with Playwright's `--shard`); every night plays
+everything if a commit landed that day; the Actions tab's "Run workflow" button plays a
+chosen layer and game. The laptop runs only the local layer for one game while building,
+or a one-seed replay of a failure the cloud found. The emulator suites sit out a 5s test
+grace, not the real 20s (`VITE_TEST_GRACE_MS`, `src/shared/utils/presence.js`), wherever they run.
+
+Reading a run with no token (`gh` is not installed; logs and artifacts need auth, but a
+public repo's runs, jobs and annotations do not). Each failing game/layer is one annotation
+carrying its first failure and replay command:
+
+```bash
+R=https://api.github.com/repos/CadenFarrell/AniArcade
+RUN=$(curl -s "$R/actions/runs?head_sha=$(git rev-parse HEAD)" | node -e "const r=JSON.parse(require('fs').readFileSync(0)).workflow_runs.find(w=>w.name==='Playtest');console.log(r?r.id:'')")
+curl -s "$R/actions/runs/$RUN/jobs" | node -e "for(const j of JSON.parse(require('fs').readFileSync(0)).jobs)console.log(j.name,j.status,j.conclusion,j.check_run_url)"
+curl -s "<check_run_url>/annotations"      # per failing job: the failures
+```
+
+The full report with screenshots is the run's `playtest-*` artifact, downloaded from the
+run's page in a browser (ask Caden for it). GitHub also emails the pusher when a run fails.
+
 Each run writes `playtest-report/` (gitignored): `summary.md`, `index.html`, screenshots,
 and a replay command per failure. Read `summary.md`: `index.html` is the same text plus
 images at ~160 KB, and `.claude/settings.json` denies reading it. Three things to know

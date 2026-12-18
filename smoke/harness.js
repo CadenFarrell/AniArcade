@@ -17,6 +17,7 @@ import {
   initializeAuth, inMemoryPersistence, connectAuthEmulator, signInAnonymously, onAuthStateChanged,
 } from 'firebase/auth';
 import { getDatabase, connectDatabaseEmulator, goOffline, goOnline } from 'firebase/database';
+import { GRACE_MS } from '../src/shared/utils/presence.js';
 
 // Absolute, not '/src/...': doMock has to name the same module id the hook's own
 // relative imports resolve to, or the mock silently never applies and a device
@@ -34,7 +35,9 @@ const config = {
   projectId: 'demo-aniguess',
 };
 
-export const GRACE_WAIT = 26_000; // GRACE_MS is 20s; leave slack for the 1s tick
+// The presence grace plus slack for the 1s tick. GRACE_MS is the shortened test
+// value smoke/vitest.config.js sets (VITE_TEST_GRACE_MS), so this follows it.
+export const GRACE_WAIT = GRACE_MS + 6_000;
 
 let seq = 0;
 
