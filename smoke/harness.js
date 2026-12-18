@@ -16,8 +16,31 @@ import { initializeApp, deleteApp } from 'firebase/app';
 import {
   initializeAuth, inMemoryPersistence, connectAuthEmulator, signInAnonymously, onAuthStateChanged,
 } from 'firebase/auth';
-import { getDatabase, connectDatabaseEmulator, goOffline, goOnline } from 'firebase/database';
+import { getDatabase, connectDatabaseEmulator, goOffline, goOnline, enableLogging } from 'firebase/database';
 import { GRACE_MS } from '../src/shared/utils/presence.js';
+
+// Diagnostics for "Permission denied" on a device's FIRST room read, which the
+// smoke job on GitHub hits now and then and a local run does not: the device
+// holds a signed-in user, yet the database keeps refusing it for longer than
+// useRoomCore's whenAuthed waits. The SDK's own log says what its connection
+// did with the token (sent, refreshed, revoked, reconnecting), and raw logs
+// need a GitHub token to read, so the last of those lines ride on the error
+// itself, which lands in the run's annotations. Only lines about auth and the
+// connection are kept: the SDK builds every message anyway, so the cost is the
+// filter. Remove once the cause is known.
+const sdkLog = [];
+enableLogging((message) => {
+  if (!/auth|token|revok|interrupt|reconnect|connection|realtime|getToken/i.test(message)) return;
+  sdkLog.push(`${(Date.now() % 1e6).toString().padStart(6, '0')} ${message.slice(0, 220)}`);
+  if (sdkLog.length > 40) sdkLog.shift();
+});
+const withSdkLog = (e, label, auth) => {
+  if (!/permission/i.test(String(e?.message ?? e))) return e;
+  const uid = auth?.currentUser?.uid ?? 'signed out';
+  const err = new Error(`${e.message}\n[${label} uid ${uid}; SDK auth/connection log, newest last]\n${sdkLog.join('\n')}`);
+  err.stack = `${err.message}\n${e.stack ?? ''}`;
+  return err;
+};
 
 // Absolute, not '/src/...': doMock has to name the same module id the hook's own
 // relative imports resolve to, or the mock silently never applies and a device
@@ -168,7 +191,9 @@ export function device(label, hookFile, hookName, { extraMocks = {} } = {}) {
       goOnline(db);
       await dev.mount();
     },
-    act: (fn) => act(async () => { await fn(dev.r); }),
+    act: (fn) => act(async () => {
+      try { await fn(dev.r); } catch (e) { throw withSdkLog(e, label, auth); }
+    }),
   };
   return dev;
 }
