@@ -36,7 +36,10 @@ test('the arcade opens and a game sets up with no network', async ({ page, conte
 
   const online = page.getByRole('button', { name: /play online/i });
   await expect(online).toBeDisabled();
-  await expect(online).toContainText(/offline/i);
+  // It must say why it is off. On the laptop the build has Firebase (.env.local),
+  // so the reason is "offline"; on GitHub's machines it has none, by design, so
+  // the card says so first. Either is a reason; ModePicker.test.jsx pins each one.
+  await expect(online).toContainText(/offline|isn.t set up/i);
 
   await page.getByRole('button', { name: /play on this device/i }).click();
   await expect(page.getByRole('button', { name: /add player/i }).first()).toBeVisible();
