@@ -80,12 +80,37 @@ async function sweepStaleRooms(db, serverNow) {
 const isPermissionDenied = (e) => /permission/i.test(`${e?.code ?? ''} ${e?.message ?? ''}`);
 
 // Forces a fresh ID token. The database connection re-authenticates whenever
-// the token changes, which is the point: see joinRoom.
+// the token changes, which is the point: see whenAuthed.
 async function refreshAuthToken() {
   try {
     await getFirebaseAuth()?.currentUser?.getIdToken(true);
   } catch {
     // Offline or signed out: the retry fails the same way and says so.
+  }
+}
+
+// The gap between a fresh anonymous sign-in and the database connection
+// carrying its token. Found by the AniTurf playtest and again by the smoke
+// suite on GitHub's runners: a device can hold a signed-in user while its
+// connection still evaluates as signed out, so its very first room access
+// (createdAt, which anyone signed in may read and an unclaimed one write)
+// comes back "Permission denied". The connection picks the token up on its
+// own, a moment later, and a forced refresh nudges it; but a single immediate
+// retry could still go out before the re-auth did, which is what the smoke
+// runs kept catching. So: refresh once, then retry on a growing wait, ~5.5s
+// in all. Wrap ONLY a call that a signed-in device is always allowed to make —
+// there a refusal can only mean this race, never a real "no" that the wait
+// would merely delay.
+const AUTH_SETTLE_MS = [250, 750, 1500, 3000];
+async function whenAuthed(call) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await call();
+    } catch (e) {
+      if (!isPermissionDenied(e) || attempt >= AUTH_SETTLE_MS.length) throw e;
+      if (attempt === 0) await refreshAuthToken();
+      await new Promise((resolve) => setTimeout(resolve, AUTH_SETTLE_MS[attempt]));
+    }
   }
 }
 
@@ -338,10 +363,13 @@ export function useRoomCore({
       // a phone whose clock runs a day fast would otherwise mint rooms the sweep
       // is allowed to take at once.
       const stamp = Date.now() + serverOffsetRef.current;
-      const result = await runTransaction(ref(db, `rooms/${candidate}/createdAt`), (current) => {
+      // The first thing a fresh device does on the database, so it can meet
+      // the sign-in race (whenAuthed). A refused transaction wrote nothing,
+      // so trying the same candidate again is safe.
+      const result = await whenAuthed(() => runTransaction(ref(db, `rooms/${candidate}/createdAt`), (current) => {
         if (current !== null) return; // abort — code already taken
         return stamp;
-      });
+      }));
       if (result.committed) {
         code = candidate;
         createdAt = result.snapshot.val();
@@ -380,14 +408,19 @@ export function useRoomCore({
     return code;
   }, [uid, rememberRoom, bestEffort]);
 
-  const joinOnce = useCallback(async (rawCode, localProfile) => {
+  // The sign-in race is waited out at the first read (whenAuthed); it used to
+  // be one retry of the whole join on a fresh token, which the smoke runs on
+  // GitHub showed could fire before the connection had re-authenticated.
+  const joinRoom = useCallback(async (rawCode, localProfile) => {
     const myUid = uid ?? await ensureSignedIn();
     if (myUid !== uid) setUid(myUid);
 
     const db = getFirebaseDb();
     const code = rawCode.trim().toUpperCase();
     if (!/^[A-Z0-9]{5}$/.test(code)) throw new Error('Room codes are 5 letters/numbers.');
-    const createdSnap = await get(ref(db, `rooms/${code}/createdAt`));
+    // A fresh device's first read: see whenAuthed. Once it is through, the
+    // connection is authenticated, so a refusal further down is a real one.
+    const createdSnap = await whenAuthed(() => get(ref(db, `rooms/${code}/createdAt`)));
     if (!createdSnap.exists()) throw new Error(`Room "${code}" not found.`);
 
     const playerId = localProfile.id;
@@ -429,25 +462,6 @@ export function useRoomCore({
     setRoomCode(code);
     setMyPlayerId(playerId);
   }, [uid, rememberRoom, bestEffort, playersPath]);
-
-  // A join refused by the rules gets one retry on a fresh token. Found by the
-  // AniTurf playtest: with three guests joining at once, one device could hold
-  // a signed-in user while its database connection still evaluated as signed
-  // out — its very first read (`createdAt`, readable by anyone signed in) came
-  // back "Permission denied", and so did every press of Join after it, because
-  // nothing made the connection pick up the token. A forced token refresh is
-  // what makes the database re-authenticate. Every step of a join is safe to
-  // repeat (memberUids and claims accept the same value again, the roster
-  // write is a transaction), so retrying the whole of it is too.
-  const joinRoom = useCallback(async (rawCode, localProfile) => {
-    try {
-      return await joinOnce(rawCode, localProfile);
-    } catch (e) {
-      if (!isPermissionDenied(e)) throw e;
-      await refreshAuthToken();
-      return joinOnce(rawCode, localProfile);
-    }
-  }, [joinOnce]);
 
   // Tell the room on the way out — but never let a slow network trap someone in
   // a room they've asked to leave, so the local exit doesn't wait on the write.
