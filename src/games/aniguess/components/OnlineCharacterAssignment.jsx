@@ -25,7 +25,7 @@ export default function OnlineCharacterAssignment({
 }) {
   const [browseMode, setBrowseMode] = useState(false);
 
-  const cast = usePopularCast(Boolean(popular), popular ?? {});
+  const { cast, shows, openShow } = usePopularCast(Boolean(popular), popular ?? {});
   const loading = Boolean(popular) && cast === undefined;
   const filteredAnimeList = popular ? cast ?? [] : getAssignableAnimeList(guesser, allPlayers, sharedShowsOnly, showsOff);
   const proposed = currentProposal?.character ?? null;
@@ -72,7 +72,8 @@ export default function OnlineCharacterAssignment({
         </div>
       ) : browseMode ? (
         <AnimeBrowser
-          animeList={filteredAnimeList}
+          animeList={popular ? shows : filteredAnimeList}
+          onOpenShow={popular ? openShow : null}
           guesserName={guesser.name}
           sharedShowsOnly={!popular && sharedShowsOnly}
           actionLabel="Propose"

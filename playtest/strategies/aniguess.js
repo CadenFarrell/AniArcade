@@ -90,6 +90,14 @@ export default makeStrategy({
     if (pick.length) return click(rng.pick(pick), 'pick a character');
     const shows = findAll(snap, /\(\d+\)$/);
     if (shows.length && has(snap, /'s characters/i)) return click(rng.pick(shows), 'open a show');
+    // "Any popular show" lists every show with no count, and a cast loads when its
+    // row is opened (AnimeBrowser's onOpenShow). One with nobody to offer says
+    // so, and the bot opens another.
+    if (has(snap, /popular shows/i) && find(snap, /^← back$|^back$/i)) {
+      if (has(snap, /loading characters/i)) return wait(500, 'a show’s characters loading');
+      const rows = snap.controls.filter((c) => c.role === 'button' && c.expanded === false && !c.disabled);
+      if (rows.length) return click(rng.pick(rows), 'open a popular show');
+    }
 
     const confirm = find(snap, /^confirm$/i);
     if (confirm) {

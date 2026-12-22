@@ -41,13 +41,17 @@ const characterKey = (c) => characterNameKey(c.name);
 // Deliberately does NOT dedupe a character across shows the way dedupeByName
 // does for random picks: there the duplicate is an extra roll of the dice, here
 // it is just the same person correctly listed under both shows you own.
+//
+// A popular show not opened yet has `characters: null` (hooks/usePopularCast),
+// so only its titles can match; `alt` is its other title, romaji or English.
 export function filterAnimeList(animeList, query) {
   const q = characterNameKey(query);
   if (!q) return animeList;
 
   return (animeList || []).flatMap((anime) => {
     if (characterNameKey(anime.title).includes(q)) return [anime];
-    const characters = anime.characters.filter((c) => characterNameKey(c.name).includes(q));
+    if (anime.alt && characterNameKey(anime.alt).includes(q)) return [anime];
+    const characters = (anime.characters ?? []).filter((c) => characterNameKey(c.name).includes(q));
     return characters.length > 0 ? [{ ...anime, characters }] : [];
   });
 }

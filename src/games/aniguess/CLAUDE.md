@@ -55,8 +55,10 @@ AniTune and AniRank read), under its own popularity and year dials, so a table w
 plays. Main cast only, because the table has to know who someone is to answer about them.
 `hooks/usePopularCast` loads a fresh sample of shows' casts per assignment
 (`shared/services/popularCast.js`: one cast-pack file a show, so never all of them) as list
-entries, and `pickRandomCharacter`, the re-roll, `earlierCharacters` and "Pick manually" deal
-from them unchanged. Online, each non-assignee device samples on its own; that is safe
+entries, and `pickRandomCharacter`, the re-roll and `earlierCharacters` deal from them
+unchanged. **"Pick manually" lists EVERY show in the pool, best known first** (Caden,
+2026-12-22; it was the ~16 sampled, which rarely held the one somebody had in mind): a show's
+cast loads when it is opened, so its search is by show title only and opens nothing by itself. Online, each non-assignee device samples on its own; that is safe
 because the proposal carries the character itself, so no two devices' pools need agree. Setup
 and the lobby need no lists; the shared switch, the show pick, "Peek at my anime list" and
 the guess box's list suggestions (which would never hold the answer) hide.

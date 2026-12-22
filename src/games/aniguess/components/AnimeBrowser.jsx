@@ -47,6 +47,11 @@ export default function AnimeBrowser({
   onSelect,
   onBack,
   emptyMessage,
+  // The popular pool's browse: shows arrive without their casts, and opening
+  // one asks for it (hooks/usePopularCast). Search is then by show title, since
+  // a cast nobody has loaded cannot be searched, and no match opens by itself,
+  // which would fetch a file per keystroke.
+  onOpenShow = null,
 }) {
   const [expandedAnime, setExpandedAnime] = useState(null);
   const [query, setQuery] = useState('');
@@ -57,14 +62,20 @@ export default function AnimeBrowser({
   // plain browse folds.
   const { isHidden, toggle } = useShowMore(searching ? 0 : shown.length, SHOWS_BEFORE_FOLD, { noun: 'shows' });
   // The first few matches open on their own; the rest are the usual accordion.
-  const autoOpen = (i) => searching && i < SEARCH_OPEN;
+  const autoOpen = (i) => !onOpenShow && searching && i < SEARCH_OPEN;
+  const toggleShow = (anime) => {
+    const opening = expandedAnime !== anime.id;
+    setExpandedAnime(opening ? anime.id : null);
+    if (opening) onOpenShow?.(anime);
+  };
+  const searchLabel = onOpenShow ? 'Search shows' : 'Search shows or characters';
 
   return (
     <>
       <div className="mb-5 flex items-center gap-4">
         <GhostButton onClick={onBack}>← Back</GhostButton>
         <h4 className="font-display text-2xl font-extrabold text-fg-strong">
-          {guesserName}&apos;s Characters
+          {onOpenShow ? 'Popular shows' : <>{guesserName}&apos;s Characters</>}
         </h4>
         {sharedShowsOnly && (
           <span className="ml-auto text-sm text-fg-subtle">Shared shows only</span>
@@ -78,8 +89,8 @@ export default function AnimeBrowser({
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search shows or characters…"
-          aria-label="Search shows or characters"
+          placeholder={`${searchLabel}…`}
+          aria-label={searchLabel}
           className="mb-5"
         />
       )}
@@ -92,7 +103,7 @@ export default function AnimeBrowser({
           at all and carries setup advice that would be wrong here. */}
       {animeList.length > 0 && shown.length === 0 && (
         <p className="py-10 text-center text-lg text-fg-helper">
-          No shows or characters match “{query.trim()}”.
+          No shows{onOpenShow ? '' : ' or characters'} match “{query.trim()}”.
         </p>
       )}
 
@@ -113,23 +124,32 @@ export default function AnimeBrowser({
             </div>
           ) : (
             <button
-              onClick={() => setExpandedAnime(expandedAnime === anime.id ? null : anime.id)}
+              onClick={() => toggleShow(anime)}
+              aria-expanded={expandedAnime === anime.id}
               className="btn-pop focus-pop flex w-full items-center gap-3 border-line-strong bg-surface px-5 py-3 text-left text-lg text-fg-strong"
             >
               <Icon name="chevron" className={`flex-shrink-0 transition-transform ${expandedAnime === anime.id ? 'rotate-90' : ''}`} />
               <Poster src={anime.coverImageUrl} />
               <span className="min-w-0">
                 {anime.title}
-                <span className="ml-2 font-sans font-normal text-fg-subtle">
-                  ({anime.characters.length})
-                </span>
+                {anime.characters && (
+                  <span className="ml-2 font-sans font-normal text-fg-subtle">
+                    ({anime.characters.length})
+                  </span>
+                )}
               </span>
             </button>
           )}
 
           {(autoOpen(i) || expandedAnime === anime.id) && (
             <div className="mt-3 space-y-3 pl-2">
-              {anime.characters.map((char) => (
+              {!anime.characters && (
+                <p role="status" className="py-3 text-base text-fg-subtle">Loading characters…</p>
+              )}
+              {anime.characters?.length === 0 && (
+                <p role="status" className="py-3 text-base text-fg-helper">No characters loaded for this show. Try another.</p>
+              )}
+              {anime.characters?.map((char) => (
                 <div key={char.id} className="card-pop flex items-center gap-4 p-4">
                   <Avatar src={char.imageUrl} alt={char.name} size="md" />
                   <div className="min-w-0 flex-1 text-left">

@@ -17,7 +17,7 @@ export default function CharacterAssignment({ guesser, allPlayers, sharedShowsOn
   const [selectedCharacter, setSelectedCharacter] = useState(null);
   const [browseMode, setBrowseMode] = useState(false);
 
-  const cast = usePopularCast(Boolean(popular), popular ?? {});
+  const { cast, shows, openShow } = usePopularCast(Boolean(popular), popular ?? {});
   const loading = Boolean(popular) && cast === undefined;
   const filteredAnimeList = popular ? cast ?? [] : getAssignableAnimeList(guesser, allPlayers, sharedShowsOnly, showsOff);
   const emptyHelp = popular ? NO_POPULAR_HELP : NO_SHARED_HELP;
@@ -83,7 +83,8 @@ export default function CharacterAssignment({ guesser, allPlayers, sharedShowsOn
 
       {step === 'assign' && browseMode && (
         <AnimeBrowser
-          animeList={filteredAnimeList}
+          animeList={popular ? shows : filteredAnimeList}
+          onOpenShow={popular ? openShow : null}
           guesserName={guesser.name}
           sharedShowsOnly={!popular && sharedShowsOnly}
           actionLabel="Pick"
