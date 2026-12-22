@@ -87,7 +87,7 @@ export function useRoom() {
   });
   const {
     roomCode, myPlayerId, state, isHost,
-    patchState, guard, bestEffort, once, setSyncError,
+    patchState, viewLeft, guard, bestEffort, once, setSyncError,
     rosterRef, roster,
   } = core;
 
@@ -299,6 +299,8 @@ export function useRoom() {
           // The round's story rides the same claimed write as its points.
           [`roundHistory/${state.roundNumber}`]: locked,
         });
+      } else if (await viewLeft(state.view)) {
+        return; // the winner moves the room on, after the totals
       }
       // Never drag the room back off the leaderboard: endSession may have ended
       // the session while we were banking, and once it has, its view wins. The
@@ -309,7 +311,7 @@ export function useRoom() {
         (cur === 'leaderboard' ? undefined : 'roundEnd')
       );
     })());
-  }, [state, patchState, roomCode, guard, claimRoundBanking]);
+  }, [state, patchState, roomCode, guard, claimRoundBanking, viewLeft]);
 
   const handlePeek = useCallback(() => {
     const player = state.gameSession.players[state.currentPlayerIndex];

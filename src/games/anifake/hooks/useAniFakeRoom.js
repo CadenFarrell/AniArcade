@@ -123,7 +123,7 @@ export function useAniFakeRoom() {
   });
   const {
     roomCode, myPlayerId, state, isHost, players,
-    patchState, guard, bestEffort, once, setSyncError, rosterRef, roster,
+    patchState, viewLeft, guard, bestEffort, once, setSyncError, rosterRef, roster,
   } = core;
 
   const game = state?.game ?? null;
@@ -494,12 +494,14 @@ export function useAniFakeRoom() {
         totalScores: rules.applyRoundScores(state.totalScores ?? {}, scores),
         ...(entry ? { [`matchLog/${roundNumber}`]: entry } : {}),
       });
+    } else if (await viewLeft(state.view)) {
+      return true; // the winner shows the results, after the totals
     }
     await runTransaction(ref(db, `rooms/${roomCode}/state/view`), (cur) =>
       (cur === 'results' ? undefined : 'results')
     ).catch(() => {});
     return true;
-  }, [roomCode, state, playerIds, roundNumber, patchState]);
+  }, [roomCode, state, playerIds, roundNumber, patchState, viewLeft]);
 
   // --- departure reconciliation ----------------------------------------------
   //

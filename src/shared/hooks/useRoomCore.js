@@ -119,6 +119,10 @@ async function whenAuthed(call) {
   }
 }
 
+// How long a device that lost a round's banking claim waits for the winner to
+// move the room on (see viewLeft).
+const BANK_PATIENCE_MS = 4000;
+
 function readPath(obj, path) {
   return path.split('/').reduce((o, k) => (o == null ? o : o[k]), obj);
 }
@@ -517,6 +521,36 @@ export function useRoomCore({
 
   const setView = useCallback((view) => patchState({ view }), [patchState]);
 
+  // For the end of a round, where every device races for one banking claim and
+  // the winner writes the totals and then the view. A device that LOST the claim
+  // must not write the view itself: its write can overtake the winner's totals,
+  // and the whole room lands on a results screen with the points missing (the
+  // smoke suite's "expected {} to equal { tam: 2 }"). It waits here instead.
+  //
+  // Resolves true once the room has left `from`, or false after
+  // BANK_PATIENCE_MS: the winner closed their tab between the two writes, and
+  // the caller moves the room on so the table is not stuck there.
+  const viewLeft = useCallback((from) => new Promise((resolve) => {
+    let unsub = null;
+    let timer = null;
+    let settled = false;
+    const finish = (moved) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      unsub?.();
+      resolve(moved);
+    };
+    timer = setTimeout(() => finish(false), BANK_PATIENCE_MS);
+    unsub = onValue(
+      ref(getFirebaseDb(), `rooms/${roomCode}/state/view`),
+      (snap) => { if (snap.val() !== from) finish(true); },
+      () => finish(true), // no longer a member: nothing left to move
+    );
+    // The first value can come from cache, before onValue has returned.
+    if (settled) unsub();
+  }), [roomCode]);
+
   // --- Next game, same table (shared/utils/handoff.js) -----------------------
   //
   // `start` is the host's pick, written into THIS room before they leave it.
@@ -655,7 +689,7 @@ export function useRoomCore({
     // return a value (guard() swallows the result); dismissSyncError for the UI.
     error, syncError, setSyncError, dismissError, dismissSyncError,
     createRoom, joinRoom, leaveRoom, exitRoom, updateMyProfile,
-    patchState, setView, guard, bestEffort, once,
+    patchState, setView, viewLeft, guard, bestEffort, once,
     handoff,
     view: state?.view,
     hostId, isHost, hostName,

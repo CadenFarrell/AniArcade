@@ -111,7 +111,7 @@ export function useAniRankRoom() {
   });
   const {
     roomCode, myPlayerId, state, isHost, players,
-    patchState, guard, bestEffort, once, setSyncError, roster, rosterRef,
+    patchState, viewLeft, guard, bestEffort, once, setSyncError, roster, rosterRef,
   } = core;
 
   const game = state?.game ?? null;
@@ -309,12 +309,14 @@ export function useAniRankRoom() {
         // round's deltas on screen instead of none.
         roundScores: Object.keys(scores).length ? scores : null,
       });
+    } else if (await viewLeft(state.view)) {
+      return true; // the winner shows the results, after the totals
     }
     await runTransaction(ref(db, `rooms/${roomCode}/state/view`), (cur) =>
       (cur === 'results' ? undefined : 'results')
     ).catch(() => {});
     return true;
-  }, [roomCode, state, playerIds, patchState]);
+  }, [roomCode, state, playerIds, patchState, viewLeft]);
 
   // --- Departure reconciliation ----------------------------------------------
   //

@@ -109,6 +109,12 @@ knowledge the hidden role lacks, so publish the discard.
 the repeating value in the key (`redeal:${round}:${game.deal}`) or it fires once and wedges the
 room. Host migration and the card check are the two such cases so far.
 
+**Only the device that won the banking claim moves the room to the results.** When any device may
+end a round, one transaction (`bankedAt`/`bankedRound`) picks who writes the totals, and the
+winner writes them BEFORE the view. A loser that writes the view too can overtake those totals,
+and the table sees results with the points missing; it waits on `useRoomCore`'s `viewLeft(from)`
+and moves the room itself only when that gives up (the winner closed their tab in between).
+
 ## Outside `rooms/`: reports
 
 (The one READABLE node outside `rooms/` is `crews/`, the crew board: members read a crew

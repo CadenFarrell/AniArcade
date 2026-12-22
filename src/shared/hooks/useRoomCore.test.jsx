@@ -36,6 +36,7 @@ vi.mock('firebase/database', () => ({
 
 const { useRoomCore } = await import('./useRoomCore');
 
+const VIEW = 'rooms/ABCDE/state/view';
 const snap = (value) => ({ val: () => value, exists: () => value != null });
 const OPTIONS = { storageKey: 'test_online_room', initialState: () => ({}), normalizeState: (v) => v };
 const mount = () => renderHook(() => useRoomCore(OPTIONS));
@@ -73,5 +74,31 @@ describe('a fresh sign-in', () => {
     await vi.advanceTimersByTimeAsync(6000);
     await refused;
     expect(fake.refreshes).toBe(3);
+  });
+});
+
+describe('viewLeft', () => {
+  it('waits for the room to leave the view, then stops listening', async () => {
+    const { result } = mount();
+    await signIn();
+    const done = vi.fn();
+    result.current.viewLeft('reveal').then(done);
+    fake.listeners.get(VIEW)(snap('reveal'));
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(done).not.toHaveBeenCalled();
+    fake.listeners.get(VIEW)(snap('results'));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(done).toHaveBeenCalledWith(true);
+    expect(fake.listeners.has(VIEW)).toBe(false);
+  });
+
+  it('gives up when nobody moves the room, so the caller can', async () => {
+    const { result } = mount();
+    await signIn();
+    const done = vi.fn();
+    result.current.viewLeft('reveal').then(done);
+    fake.listeners.get(VIEW)(snap('reveal'));
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(done).toHaveBeenCalledWith(false);
   });
 });

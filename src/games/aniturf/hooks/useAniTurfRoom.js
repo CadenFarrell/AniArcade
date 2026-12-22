@@ -80,7 +80,7 @@ export function useAniTurfRoom() {
   });
   const {
     roomCode, myPlayerId, state, isHost, players,
-    patchState, bestEffort, once, setSyncError, rosterRef, roster,
+    patchState, viewLeft, bestEffort, once, setSyncError, rosterRef, roster,
   } = core;
 
   const game = state?.game ?? null;
@@ -217,11 +217,15 @@ export function useAniTurfRoom() {
       cur === roundNumber ? undefined : roundNumber
     )).catch(() => null);
     if (!claim) return false;
-    if (claim.committed) await patchState({ totalScores: rules.applyWin(state.totalScores ?? {}, snapshot) });
+    if (claim.committed) {
+      await patchState({ totalScores: rules.applyWin(state.totalScores ?? {}, snapshot) });
+    } else if (await viewLeft(state.view)) {
+      return true; // the winner shows the results, after the totals
+    }
     await runTransaction(ref(db, `rooms/${roomCode}/state/view`), (cur) => (cur === 'results' ? undefined : 'results'))
       .catch(() => {});
     return true;
-  }, [state, roomCode, roundNumber, patchState]);
+  }, [state, roomCode, roundNumber, patchState, viewLeft]);
 
   // Back to the lobby with the same sides, the crown moved on one seat in each
   // team, and the room open again for anyone new.
