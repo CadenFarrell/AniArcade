@@ -76,7 +76,10 @@ keeps the Shows/Characters tab for `axisForPool`'s reason.
   them through the very `eligibleItems` collapse a list takes. No score is no card, never 0.
 - **Character cards** are the MAIN cast of a fresh sample of shows
   (`shared/services/popularCast.js`), because each show's cast is one cast-pack file. So that
-  mode shows no count up front (`null` = no badge, Start not held), and each deal re-samples.
+  mode shows no count up front (`null` = no badge, Start not held; kept that way, Caden
+  2026-12-22), and each deal re-samples. **At most two cards from one show**
+  (`POPULAR_PER_SHOW`), going over only when the board would not fill: one check dealt 3 of 10
+  from a single show. A list round is not capped, since the table chose those shows.
 - `services/popularDeck.js` loads at the deal: locally in `start`, online on the host in
   `startGame`; the deck then rides the room as usual. Same-origin packs only.
 

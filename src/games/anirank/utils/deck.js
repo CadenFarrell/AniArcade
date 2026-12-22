@@ -157,7 +157,7 @@ export function opinionPoolCounts(players, { sharedOnly = true, showsOff = [] } 
  * the precedent for explaining it rather than disabling a button.
  */
 export function buildDeck(players, {
-  axis, size = BOARD_SIZE, sharedOnly = true, showsOff = [], items = null, rng = Math.random,
+  axis, size = BOARD_SIZE, sharedOnly = true, showsOff = [], items = null, perShow = null, rng = Math.random,
 } = {}) {
   // `items`: cards already worked out from somewhere other than the table's
   // lists — the popular pool (popularItems) — dealt exactly as a list's are.
@@ -165,7 +165,32 @@ export function buildDeck(players, {
   if (candidates.length < size) {
     return { deck: [], candidates: candidates.length, enough: false };
   }
-  return { deck: shuffle(candidates, rng).slice(0, size), candidates: candidates.length, enough: true };
+  const shuffled = shuffle(candidates, rng);
+  const deck = perShow ? shuffle(capPerShow(shuffled, perShow, size), rng) : shuffled.slice(0, size);
+  return { deck, candidates: candidates.length, enough: true };
+}
+
+// The popular pool's character rounds: one show's main cast could be a third of
+// the board (3 of 10 from Saiki K. in the check that found it), in a pool where
+// nobody chose the shows and one a player has not seen should cost them little.
+export const POPULAR_PER_SHOW = 2;
+
+// The first `size` of `cards` taking at most `perShow` from any one show (a
+// character card's subtitle), then the ones passed over, so a thin pool still
+// fills the board: a preference, never a refusal. The caller shuffles again, or
+// those extras would always be a blind round's last cards.
+function capPerShow(cards, perShow, size) {
+  const taken = new Map();
+  const kept = [];
+  const over = [];
+  for (const card of cards) {
+    const n = taken.get(card.subtitle) ?? 0;
+    // A show card has no subtitle, and is never two of anything.
+    if (card.subtitle && n >= perShow) { over.push(card); continue; }
+    taken.set(card.subtitle, n + 1);
+    kept.push(card);
+  }
+  return [...kept, ...over].slice(0, size);
 }
 
 /**

@@ -5,7 +5,7 @@ import AniRankResults from './components/AniRankResults';
 import AniRankFinal from './components/AniRankFinal';
 import { isFinalRound, matchLabel } from '../../shared/utils/match';
 import TierMode from './TierMode';
-import { buildDeck, popularItems } from './utils/deck';
+import { POPULAR_PER_SHOW, buildDeck, popularItems } from './utils/deck';
 import { loadPopularList, POPULAR_LOAD_FAILED } from './services/popularDeck';
 import { getAxis, isOpinion } from './axes';
 import { applyRoundScores, roundLogEntry, subjectFor } from './rules';
@@ -62,7 +62,9 @@ export default function LocalGame({ onExit, onBack }) {
       if (!list) { setError(POPULAR_LOAD_FAILED); return; }
       items = popularItems(list, resolved);
     }
-    const { deck, candidates, enough } = buildDeck(players, { axis: resolved, sharedOnly, showsOff, items });
+    const { deck, candidates, enough } = buildDeck(players, {
+      axis: resolved, sharedOnly, showsOff, items, perShow: items ? POPULAR_PER_SHOW : null,
+    });
     if (!enough) {
       // The setup screen already gates on this, so reaching here means the
       // roster changed under it — say the number rather than failing silently.

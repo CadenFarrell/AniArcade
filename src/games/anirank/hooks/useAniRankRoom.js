@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { ref, set, runTransaction } from 'firebase/database';
 import { getFirebaseDb } from '../../../shared/services/firebase';
 import { useRoomCore } from '../../../shared/hooks/useRoomCore';
-import { buildDeck, popularItems } from '../utils/deck';
+import { POPULAR_PER_SHOW, buildDeck, popularItems } from '../utils/deck';
 import { loadPopularList, POPULAR_LOAD_FAILED } from '../services/popularDeck';
 import { getAxis, isOpinion } from '../axes';
 import { normalizeList } from '../tiers';
@@ -163,6 +163,7 @@ export function useAniRankRoom() {
       // RTDB drops an empty list, so a stored pick of none comes back absent.
       showsOff: settings.showsOff ?? [],
       items,
+      perShow: items ? POPULAR_PER_SHOW : null,
     });
     if (!enough) {
       const noun = axis.items === 'characters' ? 'characters' : 'shows';

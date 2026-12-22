@@ -333,4 +333,24 @@ describe('the popular pool', () => {
     expect(deck).toHaveLength(10);
     expect(deck.every((c) => items.includes(c))).toBe(true);
   });
+
+  const cards = (show, n) => Array.from({ length: n }, (_, i) => ({ id: `${show}${i}`, title: `${show} ${i}`, subtitle: show, value: i }));
+  const fromShow = (deck, show) => deck.filter((c) => c.subtitle === show).length;
+
+  it('takes at most perShow characters from one show', () => {
+    const items = [...cards('Big', 40), ...['A', 'B', 'C', 'D', 'E'].flatMap((s) => cards(s, 2))];
+    for (let i = 0; i < 50; i++) {
+      const { deck } = buildDeck([], { axis: FAVOURITES, items, perShow: 2 });
+      expect(deck).toHaveLength(10);
+      expect(fromShow(deck, 'Big')).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it('goes over the cap rather than leave the board short', () => {
+    const items = [...cards('Big', 12), ...cards('A', 1)];
+    const { deck, enough } = buildDeck([], { axis: FAVOURITES, items, perShow: 2 });
+    expect(enough).toBe(true);
+    expect(deck).toHaveLength(10);
+    expect(fromShow(deck, 'A')).toBe(1);
+  });
 });
