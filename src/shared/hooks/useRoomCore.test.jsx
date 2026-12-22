@@ -1,0 +1,77 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, renderHook } from '@testing-library/react';
+
+// The online half of this hook is the smoke suite's job (real SDK, real rules).
+// These are the two races that suite only ever hit by luck, so they are pinned
+// here with a scripted database: `listeners` holds each onValue by path.
+const fake = vi.hoisted(() => ({
+  listeners: new Map(), touched: [], signIn: null, refreshes: 0, get: null,
+}));
+
+vi.mock('../services/firebase', () => ({
+  firebaseEnabled: true,
+  getFirebaseDb: () => { fake.touched.push('db'); return {}; },
+  getFirebaseAuth: () => ({ currentUser: { getIdToken: async () => { fake.refreshes += 1; } } }),
+  ensureSignedIn: () => fake.signIn.promise,
+}));
+vi.mock('../services/storage', () => ({
+  storage: { getItem: () => ({ roomCode: 'ABCDE', playerId: 'ann' }), setItem: () => true, removeItem: () => {} },
+}));
+vi.mock('firebase/database', () => ({
+  ref: (_, path) => path ?? '',
+  onValue: (path, cb) => {
+    fake.listeners.set(path, cb);
+    return () => fake.listeners.delete(path);
+  },
+  onDisconnect: () => ({ set: async () => {}, cancel: async () => {} }),
+  serverTimestamp: () => 0,
+  get: (...args) => fake.get(...args),
+  update: async () => {},
+  set: async () => {},
+  remove: async () => {},
+  runTransaction: async () => ({ committed: true }),
+  query: () => '', orderByKey: () => '', endAt: () => '', limitToFirst: () => '',
+}));
+
+const { useRoomCore } = await import('./useRoomCore');
+
+const snap = (value) => ({ val: () => value, exists: () => value != null });
+const OPTIONS = { storageKey: 'test_online_room', initialState: () => ({}), normalizeState: (v) => v };
+const mount = () => renderHook(() => useRoomCore(OPTIONS));
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  fake.listeners.clear();
+  fake.touched = [];
+  fake.refreshes = 0;
+  fake.signIn = Promise.withResolvers();
+});
+afterEach(() => { cleanup(); vi.useRealTimers(); });
+
+const signIn = () => act(async () => { fake.signIn.resolve('uid-1'); });
+
+describe('a fresh sign-in', () => {
+  it('leaves the database alone until there is a uid', async () => {
+    mount();
+    expect(fake.touched).toEqual([]);
+    await signIn();
+    expect(fake.listeners.has('.info/serverTimeOffset')).toBe(true);
+  });
+
+  it('refreshes the token before every retry of the first read, not only the first', async () => {
+    const { result } = mount();
+    await signIn();
+    // Refused until the third refresh, as when the first ones hand back the
+    // sign-in's own token.
+    fake.get = async () => {
+      if (fake.refreshes < 3) throw new Error('Permission denied');
+      return snap(null);
+    };
+    const joined = result.current.joinRoom('ABCDE', { id: 'ann', name: 'Ann' });
+    const refused = expect(joined).rejects.toThrow('not found');
+    await vi.advanceTimersByTimeAsync(6000);
+    await refused;
+    expect(fake.refreshes).toBe(3);
+  });
+});

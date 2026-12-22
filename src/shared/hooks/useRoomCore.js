@@ -89,18 +89,23 @@ async function refreshAuthToken() {
   }
 }
 
-// The gap between a fresh anonymous sign-in and the database connection
-// carrying its token. Found by the AniTurf playtest and again by the smoke
-// suite on GitHub's runners: a device can hold a signed-in user while its
-// connection still evaluates as signed out, so its very first room access
-// (createdAt, which anyone signed in may read and an unclaimed one write)
-// comes back "Permission denied". The connection picks the token up on its
-// own, a moment later, and a forced refresh nudges it; but a single immediate
-// retry could still go out before the re-auth did, which is what the smoke
-// runs kept catching. So: refresh once, then retry on a growing wait, ~5.5s
-// in all. Wrap ONLY a call that a signed-in device is always allowed to make —
-// there a refusal can only mean this race, never a real "no" that the wait
-// would merely delay.
+// A device can hold a signed-in user while its database connection is signed
+// out, so its very first room access (createdAt, which anyone signed in may
+// read and an unclaimed one write) comes back "Permission denied". Found by the
+// AniTurf playtest, and pinned down from the SDK's own log on GitHub's runners:
+// a connection opened while sign-in is still going asks for a token, and if the
+// real one arrives before that older lookup resolves, the lookup's null
+// overwrites it (PersistentConnection.establishConnection_). Nothing ever sends
+// the token again, so no wait alone recovers. useRoomCore avoids it by touching
+// the database only once there is a uid; this is the net under that.
+//
+// The refresh goes out before EVERY retry, not only the first: the SDK passes a
+// token on only when it differs from the last, and one minted in the same second
+// as the sign-in is identical, so the first refresh can do nothing at all.
+//
+// Wrap ONLY a call that a signed-in device is always allowed to make — there a
+// refusal can only mean this race, never a real "no" that the wait (~5.5s in
+// all) would merely delay.
 const AUTH_SETTLE_MS = [250, 750, 1500, 3000];
 async function whenAuthed(call) {
   for (let attempt = 0; ; attempt++) {
@@ -108,7 +113,7 @@ async function whenAuthed(call) {
       return await call();
     } catch (e) {
       if (!isPermissionDenied(e) || attempt >= AUTH_SETTLE_MS.length) throw e;
-      if (attempt === 0) await refreshAuthToken();
+      await refreshAuthToken();
       await new Promise((resolve) => setTimeout(resolve, AUTH_SETTLE_MS[attempt]));
     }
   }
@@ -219,13 +224,18 @@ export function useRoomCore({
 
   // Presence timestamps are stamped with the server's clock, so any window
   // measured against them has to use the server's clock too.
+  //
+  // Waits for the uid because this is the first thing to touch the database, and
+  // so what opens its connection: opened mid-sign-in, the connection can end up
+  // signed out for good (whenAuthed says how).
   useEffect(() => {
+    if (!uid) return undefined;
     const db = getFirebaseDb();
     const unsub = onValue(ref(db, '.info/serverTimeOffset'), (snap) => {
       setServerOffset(snap.val() || 0);
     });
     return () => unsub();
-  }, []);
+  }, [uid]);
 
   useEffect(() => {
     if (!roomCode) return;

@@ -20,24 +20,30 @@ import { getDatabase, connectDatabaseEmulator, goOffline, goOnline, enableLoggin
 import { GRACE_MS } from '../src/shared/utils/presence.js';
 
 // Diagnostics for "Permission denied" on a device's FIRST room read, which the
-// smoke job on GitHub hits now and then and a local run does not: the device
-// holds a signed-in user, yet the database keeps refusing it for longer than
-// useRoomCore's whenAuthed waits. The SDK's own log says what its connection
-// did with the token (sent, refreshed, revoked, reconnecting), and raw logs
-// need a GitHub token to read, so the last of those lines ride on the error
-// itself, which lands in the run's annotations. Only lines about auth and the
-// connection are kept: the SDK builds every message anyway, so the cost is the
-// filter. Remove once the cause is known.
+// smoke job on GitHub hit now and then and a local run did not. The SDK's own
+// log says what each connection did with its token, and raw logs need a GitHub
+// token to read, so the last of those lines ride on the error itself, which
+// lands in the run's annotations.
+//
+// It has named one cause, fixed in useRoomCore 2026-12-22 (whenAuthed there): a
+// connection that goes "ready" with no `"a":"auth"` line after it. Kept to prove
+// that fix; remove once the nightly runs have gone a couple of weeks without it.
+//
+// Three things make the log readable, each learned from the first capture:
+// room data is dropped by its shape (an `authorId` in a room matched /auth/ and
+// filled the buffer), lines are short, and the newest come FIRST, because an
+// annotation is cut at 4096 characters and the end is what it loses.
 const sdkLog = [];
 enableLogging((message) => {
-  if (!/auth|token|revok|interrupt|reconnect|connection|realtime|getToken/i.test(message)) return;
-  sdkLog.push(`${(Date.now() % 1e6).toString().padStart(6, '0')} ${message.slice(0, 220)}`);
+  if (/^\s*event: |handleServerMessage/.test(message)) return;
+  if (!/"a":"auth"|token|revok|interrupt|reconnect|connection|realtime|permission/i.test(message)) return;
+  sdkLog.push(`${(Date.now() % 1e6).toString().padStart(6, '0')} ${message.slice(0, 90)}`);
   if (sdkLog.length > 40) sdkLog.shift();
 });
 const withSdkLog = (e, label, auth) => {
   if (!/permission/i.test(String(e?.message ?? e))) return e;
   const uid = auth?.currentUser?.uid ?? 'signed out';
-  const err = new Error(`${e.message}\n[${label} uid ${uid}; SDK auth/connection log, newest last]\n${sdkLog.join('\n')}`);
+  const err = new Error(`${e.message}\n[${label} uid ${uid}; SDK auth/connection log, newest first]\n${[...sdkLog].reverse().join('\n')}`);
   err.stack = `${err.message}\n${e.stack ?? ''}`;
   return err;
 };
