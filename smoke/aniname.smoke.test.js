@@ -65,6 +65,10 @@ describe('AniName online', () => {
       // The opener bids 2; everyone else drops out.
       const opener = byId(devs, A.r.game.turnId);
       await opener.act((r) => r.bid(null, 2));
+      // Seen by every device before anyone acts on it: A may still show the
+      // opener's turn, and a pass sent from the opener is a no-op that leaves
+      // the next wait hanging.
+      await until(() => devs.every((d) => d.r.game.bid?.n === 2), { what: 'opening bid' });
       for (let guard = 0; guard < 4 && A.r.game.phase === 'bidding'; guard++) {
         const turn = byId(devs, A.r.game.turnId);
         const before = A.r.game.turnId;
