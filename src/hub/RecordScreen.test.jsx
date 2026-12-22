@@ -51,6 +51,14 @@ const afterWipe = () => waitFor(() => expect(document.querySelector('[data-wipe]
 // HubScreen.test.jsx does, so the tests time the hub, not the compiler.
 beforeAll(() => Promise.all(HUB_VIEWS.map((v) => v.preload())), 60_000);
 
+// The record keeps every tab mounted, ~190 buttons on ~1,900 nodes, so one
+// whole-page byRole for a button takes up to a second where the same search
+// inside its card takes 2ms (measured 2026-12-22). "The log a page at a time"
+// ran 2s alone and past the default 5s in a full run on a busy laptop. So
+// search inside the card, and the longer limit is room for the load, since the
+// tests that mount the whole hub have no card to search inside.
+vi.setConfig({ testTimeout: 20_000 });
+
 beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
@@ -80,13 +88,14 @@ describe('RecordScreen', () => {
     seedProfiles([caden, ayu]);
     seedGames(25, 25);
     renderArcade(<RecordScreen profile={caden} games={games} onBack={() => {}} />);
-    const log = () => within(screen.getByText('Every game').closest('.card-pop')).getAllByRole('listitem');
+    const card = within(screen.getByText('Every game').closest('.card-pop'));
+    const log = () => card.getAllByRole('listitem');
     await user.click(screen.getByRole('tab', { name: 'History' }));
 
     expect(log()).toHaveLength(20);
-    await user.click(screen.getByRole('button', { name: /show more/i }));
+    await user.click(card.getByRole('button', { name: /show more/i }));
     expect(log()).toHaveLength(25);
-    expect(screen.queryByRole('button', { name: /show more/i })).toBeNull();
+    expect(card.queryByRole('button', { name: /show more/i })).toBeNull();
   });
 
   it('says so when a profile has no games', () => {
@@ -225,25 +234,26 @@ describe('RecordScreen tabs', () => {
     }));
     renderArcade(<RecordScreen profile={caden} games={games} onBack={() => {}} />);
     await user.click(screen.getByRole('tab', { name: 'Awards' }));
-    const bar = screen.getByRole('button', { name: /AniGuess.*awards collected/ });
+    const col = within(screen.getByText('Award collection').closest('.card-pop'));
+    const bar = col.getByRole('button', { name: /AniGuess.*awards collected/ });
     await user.click(bar);
 
     const fold = within(document.getElementById(bar.getAttribute('aria-controls')));
     expect(fold.getByText('Hall of fame')).toBeTruthy();
     expect(fold.getByText('Hall of shame')).toBeTruthy();
-    const lucky = screen.getByRole('button', { name: /Lucky shot/ });
+    const lucky = fold.getByRole('button', { name: /Lucky shot/ });
     await user.click(lucky);
     expect(lucky.getAttribute('aria-expanded')).toBe('true');
     const panel = document.getElementById(lucky.getAttribute('aria-controls'));
     expect(panel.textContent).toMatch(/Lucky shot: Guess who you are after two questions or fewer/);
     expect(panel.textContent).toMatch(/Earned ×2/);
 
-    await user.click(screen.getByRole('button', { name: /Rage quit/ }));
+    await user.click(fold.getByRole('button', { name: /Rage quit/ }));
     expect(lucky.getAttribute('aria-expanded')).toBe('false');
     expect(panel.textContent).toMatch(/Rage quit: Give up on your character the most/);
     expect(panel.textContent).toMatch(/Not earned yet/);
     // Tapping it again closes it.
-    await user.click(screen.getByRole('button', { name: /Rage quit/ }));
+    await user.click(fold.getByRole('button', { name: /Rage quit/ }));
     expect(panel.hidden).toBe(true);
   });
 });
