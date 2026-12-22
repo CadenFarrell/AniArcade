@@ -53,6 +53,18 @@ async function askOne(devs) {
 }
 
 describe('AniGuess online', () => {
+  it("shows a guest's lobby the pool the host picked", async () => {
+    const devs = [mk('p1'), mk('p2')];
+    const [A, B] = devs;
+    await seatTable(devs, [profile('Pam'), profile('Quin')]);
+    // What useHostPool does from the host's lobby, which this suite never mounts.
+    await A.act((r) => r.lobbyPool.share('popular'));
+    await until(() => B.r.lobbyPool.value === 'popular', { what: "the host's pool" });
+    await A.act((r) => r.lobbyPool.share('lists'));
+    await until(() => B.r.lobbyPool.value === 'lists', { what: 'the change' });
+    expect(syncErrors(devs)).toEqual([]);
+  });
+
   it('assigns secretly, takes turns, skips a departed guesser, and ends the session at one player', async () => {
     const devs = [mk('h'), mk('b'), mk('c')];
     const P = [profile('Ann'), profile('Ben'), profile('Cat')];

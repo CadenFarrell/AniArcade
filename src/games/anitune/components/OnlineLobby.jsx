@@ -3,6 +3,7 @@ import { HostWaitCard, ListBadge, LobbyImport, PlayerRoster, RoomCode } from '..
 import SettingsFooter from '../../../shared/components/SettingsFooter';
 import SetupLayout, { StartBar } from '../../../shared/components/SetupLayout';
 import { useGamePrefs } from '../../../shared/hooks/useGamePrefs';
+import { useHostPool } from '../../../shared/hooks/useHostPool';
 import { useRepublishProfile } from '../../../shared/hooks/useRepublishProfile';
 import { usePackBackfill } from '../../../shared/hooks/usePackBackfill';
 import { useStillsIndex } from '../../../shared/hooks/useStillsIndex';
@@ -46,7 +47,7 @@ export default function OnlineLobby({ room }) {
 
   // As AniTuneSetup: the popular pool needs no list, and its count waits on
   // the stills index (a failed load does not block Start; the deal retries).
-  const popular = settings.pool === 'popular';
+  const popular = useHostPool(room, settings.pool) === 'popular';
   const index = useStillsIndex(popular && room.isHost);
   const showCount = (p) => (p.animeList || []).length;
   const everyoneHasShows = active.every((p) => showCount(p) > 0);

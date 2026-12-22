@@ -173,6 +173,9 @@ export function useRoomCore({
   // The table's running score across the games it has played together
   // (shared/utils/night.js), read the same way and for the same reason.
   const [night, setNight] = useState(null);
+  // Where the host's lobby is set to deal from (hooks/useHostPool.js), read off
+  // the raw snapshot too, or null before a host has said.
+  const [hostPool, setHostPool] = useState(null);
 
   // A handoff into this game (shared/utils/handoff.js), as it stood when this
   // hook mounted. It beats a saved room: a device that once closed a tab in
@@ -202,6 +205,7 @@ export function useRoomCore({
     setState(null);
     setNext(null);
     setNight(null);
+    setHostPool(null);
     onExitRef.current?.();
   }, [forgetSavedRoom]);
 
@@ -259,6 +263,7 @@ export function useRoomCore({
         setState(normalizeRef.current(val));
         setNext(normalizeNext(val.next));
         setNight(normalizeNight(val.night));
+        setHostPool(typeof val.hostPool === 'string' ? val.hostPool : null);
       },
       () => {
         // Permission denied — usually a saved room this device's uid no longer
@@ -521,6 +526,14 @@ export function useRoomCore({
 
   const setView = useCallback((view) => patchState({ view }), [patchState]);
 
+  // Quiet on failure: a guest's lobby then keeps its last hint, which is not
+  // worth a "could not sync" banner.
+  const shareHostPool = useCallback((pool) => {
+    if (!roomCode) return Promise.resolve();
+    return set(ref(getFirebaseDb(), `rooms/${roomCode}/state/hostPool`), pool).catch(() => {});
+  }, [roomCode]);
+  const lobbyPool = useMemo(() => ({ value: hostPool, share: shareHostPool }), [hostPool, shareHostPool]);
+
   // For the end of a round, where every device races for one banking claim and
   // the winner writes the totals and then the view. A device that LOST the claim
   // must not write the view itself: its write can overtake the winner's totals,
@@ -690,7 +703,7 @@ export function useRoomCore({
     error, syncError, setSyncError, dismissError, dismissSyncError,
     createRoom, joinRoom, leaveRoom, exitRoom, updateMyProfile,
     patchState, setView, viewLeft, guard, bestEffort, once,
-    handoff,
+    handoff, lobbyPool,
     view: state?.view,
     hostId, isHost, hostName,
     players,

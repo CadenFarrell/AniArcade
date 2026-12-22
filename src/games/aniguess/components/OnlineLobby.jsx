@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { HostWaitCard, ListBadge, LobbyImport, PlayerRoster, RoomCode } from '../../../shared/components/Lobby';
 import { useGamePrefs } from '../../../shared/hooks/useGamePrefs';
+import { useHostPool } from '../../../shared/hooks/useHostPool';
 import { useRepublishProfile } from '../../../shared/hooks/useRepublishProfile';
 import { normalizeTitle } from '../../../shared/utils/ranking';
 import { withoutShows } from '../../../shared/utils/showFilter';
@@ -74,7 +75,7 @@ export default function OnlineLobby({ room }) {
       p.animeList.some((a) => other.animeList.some((o) => normalizeTitle(o.title) === normalizeTitle(a.title))))
   );
   // "Any popular show" deals from the packs, so nobody needs a list.
-  const popular = settings.pool === 'popular';
+  const popular = useHostPool(room, settings.pool) === 'popular';
   const canStart = active.length >= 2 && (popular || (allHaveChars && (!sharedShowsOnly || hasSharedAnime)));
 
   const handleStart = () => {

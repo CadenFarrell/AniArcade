@@ -470,6 +470,8 @@ export function useShowGuessRoom({ storageKey, deal, orphanMessage }) {
     createRoom: core.createRoom, joinRoom: core.joinRoom, leaveRoom: core.leaveRoom,
     // Next game, same table: shared/utils/handoff.js.
     handoff: core.handoff,
+    // The host's "Any popular show" choice, for a guest's lobby: hooks/useHostPool.js.
+    lobbyPool: core.lobbyPool,
     updateMyProfile: core.updateMyProfile, setView: core.setView, returnToLobby,
     isPreparing, prepProgress, serverOffset: core.serverOffset,
     view: state?.view,

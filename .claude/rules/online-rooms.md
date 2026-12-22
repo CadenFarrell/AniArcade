@@ -109,6 +109,11 @@ knowledge the hidden role lacks, so publish the discard.
 the repeating value in the key (`redeal:${round}:${game.deal}`) or it fires once and wedges the
 room. Host migration and the card check are the two such cases so far.
 
+**A guest's lobby knows one setting before Start, the pool** (`state/hostPool`, through
+`hooks/useHostPool.js`): the rest live on the host's device until Start, and a guest's own saved
+pool once told them to import a list for a game that needed none. Read off the raw snapshot like
+`next`; a game offering "Any popular show" passes `lobbyPool: core.lobbyPool`.
+
 **Only the device that won the banking claim moves the room to the results.** When any device may
 end a round, one transaction (`bankedAt`/`bankedRound`) picks who writes the totals, and the
 winner writes them BEFORE the view. A loser that writes the view too can overtake those totals,

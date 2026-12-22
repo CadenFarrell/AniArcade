@@ -3,6 +3,7 @@ import { HostWaitCard, ListBadge, LobbyImport, PlayerRoster, RoomCode } from '..
 import SettingsFooter from '../../../shared/components/SettingsFooter';
 import SetupLayout, { StartBar } from '../../../shared/components/SetupLayout';
 import { useGamePrefs } from '../../../shared/hooks/useGamePrefs';
+import { useHostPool } from '../../../shared/hooks/useHostPool';
 import { useRepublishProfile } from '../../../shared/hooks/useRepublishProfile';
 import { usePackBackfill } from '../../../shared/hooks/usePackBackfill';
 import AniFrameSettings from './AniFrameSettings';
@@ -42,7 +43,7 @@ export default function OnlineLobby({ room, index }) {
   // above then carries the repair into the room.
   usePackBackfill();
 
-  const popular = settings.pool === 'popular';
+  const popular = useHostPool(room, settings.pool) === 'popular';
   const showCount = (p) => (p.animeList || []).length;
   const everyoneHasShows = active.every((p) => showCount(p) > 0);
   const eligible = index ? framePool(active, settings, index).length : null;

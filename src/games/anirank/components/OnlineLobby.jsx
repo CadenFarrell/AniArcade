@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { HostWaitCard, ListBadge, LobbyImport, PlayerRoster, RoomCode } from '../../../shared/components/Lobby';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
 import { useGamePrefs } from '../../../shared/hooks/useGamePrefs';
+import { useHostPool } from '../../../shared/hooks/useHostPool';
 import { useRepublishProfile } from '../../../shared/hooks/useRepublishProfile';
 import { usePackBackfill } from '../../../shared/hooks/usePackBackfill';
 import AniRankSettings from './AniRankSettings';
@@ -58,7 +59,7 @@ export default function OnlineLobby({ room }) {
   // silently rewrites a choice only the local builder can express.
   // "Any popular show" is rounds of facts only (axes.js popularAllows), as in
   // AniRankSetup: picking it leaves the comparison and any opinion mode.
-  const popular = pool === 'popular';
+  const popular = useHostPool(room, pool) === 'popular';
   const comparing = !popular && format !== 'round';
   const handlePoolChange = (next) => {
     setPool(next);
