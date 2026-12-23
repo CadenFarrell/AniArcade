@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useAniFakeRoom } from './hooks/useAniFakeRoom';
 import { eligibleCharacters } from './utils/pool';
+import { popularDials } from './services/popularDeal';
 import RoomSetup from '../../shared/components/RoomSetup';
 import descriptor from './index';
 import { countCharacters } from '../../shared/utils/profileStats';
@@ -142,6 +143,7 @@ export default function OnlineGame({ onBack, onExit }) {
         isMine={isMine}
         fakeName={accused?.name ?? 'The fake'}
         options={searchable}
+        popular={popularDials(room.settings)}
         onSteal={room.submitSteal}
       />
     );

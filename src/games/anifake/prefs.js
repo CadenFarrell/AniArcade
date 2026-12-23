@@ -1,6 +1,7 @@
 import { DEFAULT_FAME_ID } from './fame';
 import { DEFAULT_MODE_ID } from './modes';
 import { DEFAULT_CLUE_ROUNDS, DEFAULT_CLUE_SECONDS, DEFAULT_MATCH_ROUNDS } from './rules';
+import { YEAR_MIN, YEAR_MAX } from '../../shared/showGuess/showPool';
 
 // Every option AniFake remembers between sessions, at its literal default.
 // One module rather than a literal in each screen, and it doubles as the schema
@@ -11,6 +12,17 @@ import { DEFAULT_CLUE_ROUNDS, DEFAULT_CLUE_SECONDS, DEFAULT_MATCH_ROUNDS } from 
 export const DEFAULT_PREFS = {
   mode: DEFAULT_MODE_ID,
   laps: DEFAULT_CLUE_ROUNDS,
+  // Whose characters are dealt: 'lists', the table's own, or 'popular', the
+  // MAIN cast of well-known shows (shared/showGuess/popularPool.js), so a
+  // table with no lists can play. The three dials below it apply to that pool
+  // alone; the shared switch, the show pick and `fame` only to 'lists'.
+  //
+  // It starts on 'known' where AniGuess starts on 'any' (Caden, 2026-12-22):
+  // here one player not knowing the character spoils the round for everybody.
+  pool: 'lists',
+  popularity: 'known',
+  yearFrom: YEAR_MIN,
+  yearTo: YEAR_MAX,
   sharedOnly: true,
   talkMode: false,
   // Both default ON, so the fix reaches tables that never open the settings

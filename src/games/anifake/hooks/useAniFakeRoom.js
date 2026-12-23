@@ -3,6 +3,8 @@ import { ref, onValue, set, update, runTransaction } from 'firebase/database';
 import { getFirebaseDb } from '../../../shared/services/firebase';
 import { useRoomCore } from '../../../shared/hooks/useRoomCore';
 import { eligibleCharacters } from '../utils/pool';
+import { isPopularPool } from '../../../shared/showGuess/popularPool';
+import { dealFame, loadPopularPool, POPULAR_LOAD_FAILED, POPULAR_TOO_FEW } from '../services/popularDeal';
 import { getMode } from '../modes';
 import * as rules from '../rules';
 
@@ -214,6 +216,15 @@ export function useAniFakeRoom() {
   // clear, same loss on host migration.
   const secretNamesRef = useRef([]);
 
+  // The "Any popular show" sample this round was dealt from, so a re-deal draws
+  // from it with nothing to load. Bounded as the refs above (host only, never
+  // state/, gone when the check ends, null with the card check off), and it
+  // says less than they do: sixty-odd candidates, not which was dealt. An
+  // incoming host has none and loads a sample of its own.
+  const popularPoolRef = useRef(null);
+  // True while that pool loads, so a second press of Start cannot deal twice.
+  const loadingRef = useRef(false);
+
   // --- writes ----------------------------------------------------------------
 
   // Every mutation of the round funnels through one transaction on state/game
@@ -249,7 +260,15 @@ export function useAniFakeRoom() {
   // `next` is the host's "Next round" from a reveal: the same settings, the
   // match's totals and log kept. From the lobby it is a new match, both cleared.
   const startGame = useCallback(async (settings, { next = false } = {}) => {
-    if (!isHost || !settings) return;
+    if (!isHost || !settings || loadingRef.current) return;
+    // Loaded before the roster is read: a player can leave while it loads.
+    const popular = isPopularPool(settings);
+    let popularPool = null;
+    if (popular) {
+      loadingRef.current = true;
+      popularPool = await loadPopularPool(settings).finally(() => { loadingRef.current = false; });
+      if (!popularPool) { setSyncError(POPULAR_LOAD_FAILED); return; }
+    }
     // Deal from the players actually here — a departed player's list should not
     // shape the pool, least of all under "shared characters only".
     const dealtIn = rosterRef.current.active;
@@ -260,12 +279,13 @@ export function useAniFakeRoom() {
     }
 
     // RTDB drops an empty list, so a stored pick of none comes back absent.
-    const pool = eligibleCharacters(dealtIn, { sharedOnly: settings.sharedOnly, showsOff: settings.showsOff ?? [] });
+    const pool = popularPool
+      ?? eligibleCharacters(dealtIn, { sharedOnly: settings.sharedOnly, showsOff: settings.showsOff ?? [] });
     const needed = rules.minPool(settings.mode);
     if (pool.length < needed) {
-      setSyncError(
-        `Only ${pool.length} characters in common — ${settings.mode} mode needs ${needed}.`
-      );
+      setSyncError(popular
+        ? POPULAR_TOO_FEW
+        : `Only ${pool.length} characters in common — ${settings.mode} mode needs ${needed}.`);
       return;
     }
 
@@ -292,9 +312,10 @@ export function useAniFakeRoom() {
     // log) are dealt around. A new match starts with none.
     const earlier = next ? rules.pastSecrets(Object.values(state?.matchLog ?? {})) : [];
     const { secrets, dealt, fakeId, secretName } = rules.dealRoles(ids, pool, {
-      mode: settings.mode, fame: settings.fame, round: nextRound, deal: 1, exclude: earlier,
+      mode: settings.mode, fame: dealFame(settings), round: nextRound, deal: 1, exclude: earlier,
     });
     dealtRef.current = settings.allowRedeal ? dealt : [];
+    popularPoolRef.current = settings.allowRedeal ? popularPool : null;
     fakeRef.current = settings.allowRedeal ? fakeId : null;
     // Seeded with deal one's secret and never published on deal one — there is
     // nothing discarded yet. It becomes the discard the moment a re-deal lands.
@@ -372,10 +393,12 @@ export function useAniFakeRoom() {
     // the one in progress.
     const ids = snapshot.order ?? [];
     const dealtIn = players.filter((p) => ids.includes(p.id));
-    const pool = eligibleCharacters(dealtIn, {
-      sharedOnly: state?.settings?.sharedOnly,
-      showsOff: state?.settings?.showsOff ?? [],
-    });
+    const pool = isPopularPool(state?.settings)
+      ? popularPoolRef.current ?? await loadPopularPool(state.settings) ?? []
+      : eligibleCharacters(dealtIn, {
+        sharedOnly: state?.settings?.sharedOnly,
+        showsOff: state?.settings?.showsOff ?? [],
+      });
     if (!ids.length || pool.length < rules.minPool(snapshot.mode)) {
       // Nothing left to deal — start the clues rather than leave the room on a
       // phase that no further response can move.
@@ -386,7 +409,7 @@ export function useAniFakeRoom() {
 
     const { secrets, dealt, fakeId, secretName } = rules.dealRoles(ids, pool, {
       mode: snapshot.mode,
-      fame: state?.settings?.fame,
+      fame: dealFame(state?.settings),
       round: roundNumber,
       deal: nextDeal,
       exclude: [...dealtRef.current, ...rules.pastSecrets(Object.values(state?.matchLog ?? {}))],
@@ -522,16 +545,17 @@ export function useAniFakeRoom() {
       ).catch(() => {});
     });
 
-    // Bound all three refs to the phase that needs them, so the host device is
+    // Bound all four refs to the phase that needs them, so the host device is
     // not sitting on the answer for the length of the round. See dealtRef,
-    // fakeRef and secretNamesRef. Cleared together because they expire for the
-    // same reason — once the clues start there is no further deal to exclude
-    // from, pin, or publish a discard for.
+    // fakeRef, secretNamesRef and popularPoolRef. Cleared together because they
+    // expire for the same reason — once the clues start there is no further deal
+    // to draw, exclude from, pin, or publish a discard for.
     if (view !== 'check'
-      && (dealtRef.current.length || fakeRef.current || secretNamesRef.current.length)) {
+      && (dealtRef.current.length || fakeRef.current || secretNamesRef.current.length || popularPoolRef.current)) {
       dealtRef.current = [];
       fakeRef.current = null;
       secretNamesRef.current = [];
+      popularPoolRef.current = null;
     }
 
     if (view === 'check') {
@@ -647,6 +671,8 @@ export function useAniFakeRoom() {
     createRoom: core.createRoom, joinRoom: core.joinRoom, leaveRoom: core.leaveRoom,
     // Next game, same table: shared/utils/handoff.js.
     handoff: core.handoff,
+    // The host's "Any popular show" choice, for a guest's lobby: hooks/useHostPool.js.
+    lobbyPool: core.lobbyPool,
     updateMyProfile: core.updateMyProfile, setView: core.setView, returnToLobby,
     view: state?.view,
     hostId: core.hostId, isHost, hostName: core.hostName,

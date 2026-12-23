@@ -1,5 +1,5 @@
 // Loads the main cast of a random handful of popular shows (shared/utils/
-// popularCast.js), for AniRank's character cards and AniGuess's characters in
+// popularCast.js), for AniRank's character cards and AniGuess's and AniFake's characters in
 // the "Any popular show" pool.
 //
 // A SAMPLE, never the whole pool: each show is one cast-pack file, and a few

@@ -1,9 +1,10 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import AniFakeSetup from './components/AniFakeSetup';
 import LocalRound from './components/LocalRound';
 import AniFakeResults from './components/AniFakeResults';
 import AniFakeFinal from './components/AniFakeFinal';
 import { eligibleCharacters } from './utils/pool';
+import { loadPopularPool, POPULAR_LOAD_FAILED, POPULAR_TOO_FEW } from './services/popularDeal';
 import { applyRoundScores, minPool, pastSecrets, roundLogEntry, seating } from './rules';
 import { isFinalRound, matchLabel } from '../../shared/utils/match';
 import { HubButton } from '../../shared/ui';
@@ -26,22 +27,36 @@ export default function LocalGame({ onExit, onBack }) {
   // hook whose lazy initializer has already run.
   const [roundKey, setRoundKey] = useState(0);
 
-  // From setup: a new match, totals and log cleared.
-  const startMatch = (opts) => {
-    setTotalScores({});
-    setLog([]);
-    setMatchRound(0);
-    start(opts);
-  };
+  // True while the popular pool loads, so a second tap cannot deal twice.
+  const loading = useRef(false);
 
-  const start = ({ players, sharedOnly, mode, laps, talkMode, fame, allowRedeal, rounds, clueSeconds, showsOff = [] }) => {
+  // From setup, or a rematch off the final scores: totals and log cleared.
+  const startMatch = (opts, spare) => start(opts, { fresh: true, spare });
+
+  // `spare` is the pool the last round drew from. The popular pool takes a new
+  // sample each round, and a load that fails past setup, where there is no
+  // error banner, draws from that one again (past secrets are dealt around).
+  const start = async (opts, { fresh = false, spare = null } = {}) => {
+    const {
+      players, sharedOnly, mode, laps, talkMode, fame, allowRedeal, rounds, clueSeconds, showsOff = [],
+      pool: source = 'lists', popularity, yearFrom, yearTo,
+    } = opts;
+    if (loading.current) return;
     setError(null);
-    const pool = eligibleCharacters(players, { sharedOnly, showsOff });
+    const popular = source === 'popular';
+    let pool;
+    if (popular) {
+      loading.current = true;
+      pool = await loadPopularPool(opts).finally(() => { loading.current = false; }) ?? spare;
+      if (!pool) { setError(POPULAR_LOAD_FAILED); return; }
+    } else {
+      pool = eligibleCharacters(players, { sharedOnly, showsOff });
+    }
     const needed = minPool(mode);
     if (pool.length < needed) {
       // The setup screen already gates on this, so reaching here means the
       // roster changed under it — say the number rather than failing silently.
-      setError(`Only ${pool.length} characters to draw from — ${mode} mode needs ${needed}.`);
+      setError(popular ? POPULAR_TOO_FEW : `Only ${pool.length} characters to draw from — ${mode} mode needs ${needed}.`);
       return;
     }
     // talkMode rides in settings rather than on the round: it decides which
@@ -51,13 +66,20 @@ export default function LocalGame({ onExit, onBack }) {
     // check phase exists at all. onPlayAgain spreads settings straight back in
     // here, so a re-deal keeps all of them without any extra plumbing; anything
     // left out of this object is silently dropped on the second round.
+    //
+    // A new match clears the totals here, in the same render as the new round:
+    // cleared before the load, the final scores would redraw as all zeros.
+    if (fresh) { setTotalScores({}); setLog([]); }
     setGame({
       players,
       pool,
       sharedOnly,
-      settings: { mode, laps, wordLimit: 1, talkMode, fame, allowRedeal, rounds: rounds ?? 0, clueSeconds: clueSeconds ?? 0, showsOff },
+      settings: {
+        mode, laps, wordLimit: 1, talkMode, fame, allowRedeal, rounds: rounds ?? 0, clueSeconds: clueSeconds ?? 0, showsOff,
+        pool: source, popularity, yearFrom, yearTo,
+      },
     });
-    setMatchRound((n) => n + 1);
+    setMatchRound((n) => (fresh ? 1 : n + 1));
     setFinished(null);
     setRoundKey((k) => k + 1);
     setView('round');
@@ -99,7 +121,7 @@ export default function LocalGame({ onExit, onBack }) {
           totalScores={totalScores}
           log={log}
           rounds={game.settings.rounds}
-          onPlayAgain={() => startMatch({ players: game.players, sharedOnly: game.sharedOnly, ...game.settings })}
+          onPlayAgain={() => startMatch({ players: game.players, sharedOnly: game.sharedOnly, ...game.settings }, game.pool)}
           onBack={() => { setGame(null); setView('setup'); }}
         />
       );
@@ -126,7 +148,7 @@ export default function LocalGame({ onExit, onBack }) {
             players: game.players,
             sharedOnly: game.sharedOnly,
             ...game.settings,
-          })}
+          }, { spare: game.pool })}
           playAgainLabel={last ? 'Final scores' : 'Next round'}
           onEndMatch={last ? null : () => setView('final')}
           matchTag={matchLabel(matchRound, game.settings.rounds)}
@@ -139,7 +161,7 @@ export default function LocalGame({ onExit, onBack }) {
       );
     }
 
-    return <AniFakeSetup onStart={startMatch} error={error} onBack={onBack} />;
+    return <AniFakeSetup onStart={(opts) => startMatch(opts)} error={error} onBack={onBack} />;
   };
 
   // Faces shared out once for the whole table (see TablePortraits), so the turn

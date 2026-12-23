@@ -6,6 +6,7 @@ import StealScreen from './StealScreen';
 import { useAniFakeRound } from '../hooks/useAniFakeRound';
 import { MAX_DEALS } from '../rules';
 import { eligibleCharacters } from '../utils/pool';
+import { dealFame, popularDials } from '../services/popularDeal';
 import { Backdrop, Button, Card, Icon, Screen, Wordmark } from '../../../shared/ui';
 
 // One local round, start to steal. Owns the hot-seat rotation — the two indices
@@ -19,7 +20,7 @@ import { Backdrop, Button, Card, Icon, Screen, Wordmark } from '../../../shared/
 // the round knows nothing about: the two indices (how far the device has been
 // passed) and `announcing` (whether the table has acknowledged a re-deal).
 export default function LocalRound({ players, pool, settings, earlier = [], onFinish, onQuit }) {
-  const round = useAniFakeRound(players, pool, { ...settings, earlier });
+  const round = useAniFakeRound(players, pool, { ...settings, fame: dealFame(settings), earlier });
   const [revealIndex, setRevealIndex] = useState(0);
   const [voterIndex, setVoterIndex] = useState(0);
   // Whether anyone on this pass through the roster asked for a fresh card. One
@@ -238,6 +239,7 @@ export default function LocalRound({ players, pool, settings, earlier = [], onFi
         isMine
         fakeName={players.find((p) => p.id === round.fakeId)?.name ?? ''}
         options={searchable}
+        popular={popularDials(settings)}
         onSteal={round.submitSteal}
       />
     );

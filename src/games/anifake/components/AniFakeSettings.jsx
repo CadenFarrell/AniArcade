@@ -9,7 +9,17 @@ import { FAME_LEVELS, getFame } from '../fame';
 import { SETTING_HELP } from '../help';
 import { DEFAULT_PREFS } from '../prefs';
 import { CLUE_SECONDS_OPTIONS, DEFAULT_MATCH_ROUNDS, MAX_CLUE_ROUNDS } from '../rules';
+import { POOLS, isPopularPool } from '../../../shared/showGuess/popularPool';
+import PopularDials from '../../../shared/showGuess/PopularDials';
 import MatchLengthSetting from '../../../shared/components/MatchLengthSetting';
+
+// The dial's shared lines talk about "what you share"; this pool is nobody's list.
+const POPULAR_BLURBS = {
+  any: 'Any show in the pool, deep cuts included.',
+  known: 'The better-known half. Best when nobody has compared lists.',
+  popular: 'The top third. Fewer characters nobody can place.',
+  iconic: 'Only the giants.',
+};
 
 /**
  * AniFake's Settings card, rendered by both AniFakeSetup and the online
@@ -33,7 +43,10 @@ import MatchLengthSetting from '../../../shared/components/MatchLengthSetting';
  */
 export default function AniFakeSettings({ values, onChange, poolEntries, local, onReset, players = [] }) {
   const { laps, sharedOnly, fame, allowRedeal, talkMode, rounds, clueSeconds } = values;
-  const { blind, tooTight, famous } = fameReport(poolEntries, fame);
+  const popular = isPopularPool(values);
+  // Nothing to warn about in the popular pool: it never reads these lists or
+  // the fame level (services/popularDeal.js dealFame).
+  const { blind, tooTight, famous } = fameReport(popular ? [] : poolEntries, fame);
   const fameLabel = getFame(fame).label;
 
   return (
@@ -41,6 +54,17 @@ export default function AniFakeSettings({ values, onChange, poolEntries, local, 
       {/* Rounds of the MATCH (each a new secret and a new fake) — not to be
           confused with clue rounds below, which are laps inside one. */}
       <MatchLengthSetting id="anifake-rounds" value={rounds} defaultRounds={DEFAULT_MATCH_ROUNDS} onChange={onChange} />
+
+      {/* Up front, as in AniGuess: whether anybody needs a list at all is the
+          first thing a new table has to know. */}
+      <Field label="Characters from" htmlFor="anifake-pool" className="mb-2">
+        <Select id="anifake-pool" value={values.pool} onChange={(e) => onChange('pool', e.target.value)} className="text-lg">
+          {POOLS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+        </Select>
+      </Field>
+      <SettingHelp className="mb-5">
+        {popular ? SETTING_HELP.pool.popular : SETTING_HELP.pool.lists}
+      </SettingHelp>
 
       <Field label="Clue clock" htmlFor="anifake-clue-seconds" className="mb-2">
         <Select
@@ -106,37 +130,43 @@ export default function AniFakeSettings({ values, onChange, poolEntries, local, 
           {SETTING_HELP.allowRedeal.short}
         </SettingHelp>
 
-        <ShowPicker
-          players={players}
-          showsOff={values.showsOff}
-          onChange={(v) => onChange('showsOff', v)}
-          shared={{
-            label: 'Shared characters only',
-            checked: sharedOnly,
-            onChange: (v) => onChange('sharedOnly', v),
-            help: SETTING_HELP.sharedOnly.short,
-            more: SETTING_HELP.sharedOnly.more,
-          }}
-          onlyShows={sharedOnly && players.length > 1
-            ? showsWithCharacters(players, eligibleCharacters(players, { sharedOnly: true }).map((c) => c.id))
-            : null}
-        />
+        {popular ? (
+          <PopularDials idPrefix="anifake" values={values} onChange={onChange} blurbs={POPULAR_BLURBS} />
+        ) : (
+          <>
+            <ShowPicker
+              players={players}
+              showsOff={values.showsOff}
+              onChange={(v) => onChange('showsOff', v)}
+              shared={{
+                label: 'Shared characters only',
+                checked: sharedOnly,
+                onChange: (v) => onChange('sharedOnly', v),
+                help: SETTING_HELP.sharedOnly.short,
+                more: SETTING_HELP.sharedOnly.more,
+              }}
+              onlyShows={sharedOnly && players.length > 1
+                ? showsWithCharacters(players, eligibleCharacters(players, { sharedOnly: true }).map((c) => c.id))
+                : null}
+            />
 
-        {/* htmlFor/id: Field draws a <label> but only ties it to the control
-            when told which one, and an untied select reads as "combo box". */}
-        <Field label="How well known" htmlFor="anifake-fame">
-          <Select id="anifake-fame" value={fame} onChange={(e) => onChange('fame', e.target.value)} className="text-lg">
-            {FAME_LEVELS.map((f) => (
-              <option key={f.id} value={f.id}>{f.label}</option>
-            ))}
-          </Select>
-        </Field>
-        {/* The short line is the level's own blurb rather than a fixed
-            sentence — it is the only place the difference between the levels is
-            stated, so it has to change with the Select above it. */}
-        <SettingHelp className="mb-2" more={SETTING_HELP.fame.more}>
-          {getFame(fame).blurb}
-        </SettingHelp>
+            {/* htmlFor/id: Field draws a <label> but only ties it to the control
+                when told which one, and an untied select reads as "combo box". */}
+            <Field label="How well known" htmlFor="anifake-fame">
+              <Select id="anifake-fame" value={fame} onChange={(e) => onChange('fame', e.target.value)} className="text-lg">
+                {FAME_LEVELS.map((f) => (
+                  <option key={f.id} value={f.id}>{f.label}</option>
+                ))}
+              </Select>
+            </Field>
+            {/* The short line is the level's own blurb rather than a fixed
+                sentence — it is the only place the difference between the levels is
+                stated, so it has to change with the Select above it. */}
+            <SettingHelp className="mb-2" more={SETTING_HELP.fame.more}>
+              {getFame(fame).blurb}
+            </SettingHelp>
+          </>
+        )}
       </MoreSettings>
 
       {!local && (

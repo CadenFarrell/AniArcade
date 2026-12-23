@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import PopularSteal from './PopularSteal';
 import { MAX_STEAL_LEN } from '../rules';
 import { rankSuggestions } from '../../../shared/utils/guessSuggest';
 import {
@@ -26,7 +27,10 @@ import {
 // The pick is what submits, not the text: `picked.name` is the canonical stored
 // spelling, so rules.stealIsCorrect's fold has something clean to match and the
 // results screen quotes a real name back.
-export default function StealScreen({ fakeName = '', isMine, options = [], onSteal }) {
+//
+// `popular` is the "Any popular show" pool's dials, or null: that pool's answer
+// is on nobody's list, so the search is PopularSteal's instead.
+export default function StealScreen({ fakeName = '', isMine, options = [], popular = null, onSteal }) {
   const [text, setText] = useState('');
   const [picked, setPicked] = useState(null);
   // Set once a search comes up empty, and never unset: without it the fake can
@@ -72,7 +76,7 @@ export default function StealScreen({ fakeName = '', isMine, options = [], onSte
   return (
     <>
       <Backdrop />
-      <Screen center>
+      <Screen center className={popular ? 'pb-36!' : ''}>
         <Wordmark tone="teal" size="md" level={2} className="mb-6">Caught!</Wordmark>
 
         <Card padding="lg" className="mb-6 w-full border-pop-teal text-center">
@@ -85,53 +89,57 @@ export default function StealScreen({ fakeName = '', isMine, options = [], onSte
           </p>
         </Card>
 
-        <p className="mb-3 text-center text-lg text-fg-body">
-          Who was everyone talking about?
-        </p>
+        {popular ? <PopularSteal popular={popular} onSteal={onSteal} /> : (
+          <>
+            <p className="mb-3 text-center text-lg text-fg-body">
+              Who was everyone talking about?
+            </p>
 
-        <Card padding="lg" className="mb-6 w-full">
-          <Combobox
-            value={text}
-            onChange={(val) => { setText(val); setPicked(null); }}
-            suggestions={suggestions}
-            onSelect={(option) => { setText(option.name); setPicked(option); }}
-            onSubmit={() => { if (guess) onSteal(guess); }}
-            optionKey={(option) => option.id}
-            renderOption={(option) => (
-              <>
-                <Avatar src={option.imageUrl} alt="" size="sm" />
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-fg-strong">{option.name}</p>
-                  <p className="truncate text-xs text-fg-subtle">{option.series}</p>
-                </div>
-              </>
-            )}
-            placeholder="Search a character…"
-            maxLength={MAX_STEAL_LEN}
-            ariaLabel="The character you think they were describing"
-            autoFocus
-          />
-          <p className="mt-3 text-base text-fg-subtle">
-            {freehand
-              ? 'Typing it yourself — capitals and accents don’t matter.'
-              : 'Search by character or show, then pick from the list.'}
-          </p>
-          {noMatches && !freehand && (
-            <GhostButton className="mt-3" onClick={() => setFreehand(true)}>
-              Can&apos;t find them? Type it instead
-            </GhostButton>
-          )}
-        </Card>
+            <Card padding="lg" className="mb-6 w-full">
+              <Combobox
+                value={text}
+                onChange={(val) => { setText(val); setPicked(null); }}
+                suggestions={suggestions}
+                onSelect={(option) => { setText(option.name); setPicked(option); }}
+                onSubmit={() => { if (guess) onSteal(guess); }}
+                optionKey={(option) => option.id}
+                renderOption={(option) => (
+                  <>
+                    <Avatar src={option.imageUrl} alt="" size="sm" />
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-fg-strong">{option.name}</p>
+                      <p className="truncate text-xs text-fg-subtle">{option.series}</p>
+                    </div>
+                  </>
+                )}
+                placeholder="Search a character…"
+                maxLength={MAX_STEAL_LEN}
+                ariaLabel="The character you think they were describing"
+                autoFocus
+              />
+              <p className="mt-3 text-base text-fg-subtle">
+                {freehand
+                  ? 'Typing it yourself — capitals and accents don’t matter.'
+                  : 'Search by character or show, then pick from the list.'}
+              </p>
+              {noMatches && !freehand && (
+                <GhostButton className="mt-3" onClick={() => setFreehand(true)}>
+                  Can&apos;t find them? Type it instead
+                </GhostButton>
+              )}
+            </Card>
 
-        <Button
-          variant="primary"
-          size="xl"
-          fullWidth
-          disabled={!guess}
-          onClick={() => onSteal(guess)}
-        >
-          {guess ? `Lock in ${guess}` : 'Pick a character'}
-        </Button>
+            <Button
+              variant="primary"
+              size="xl"
+              fullWidth
+              disabled={!guess}
+              onClick={() => onSteal(guess)}
+            >
+              {guess ? `Lock in ${guess}` : 'Pick a character'}
+            </Button>
+          </>
+        )}
       </Screen>
     </>
   );

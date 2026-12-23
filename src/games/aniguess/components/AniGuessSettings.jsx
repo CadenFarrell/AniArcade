@@ -6,8 +6,7 @@ import SettingsFooter from '../../../shared/components/SettingsFooter';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
 import { Card, CardRow, Checkbox, Field, NumberInput, PlaceMark, Select } from '../../../shared/ui';
 import { POOLS } from '../../../shared/showGuess/popularPool';
-import { POPULARITY_LEVELS, getPopularityLevel } from '../../../shared/showGuess/popularity';
-import { YEAR_MIN, YEAR_MAX, yearRangeIsOpen } from '../../../shared/showGuess/showPool';
+import PopularDials from '../../../shared/showGuess/PopularDials';
 import { DEFAULT_PREFS, POSITIONS } from '../prefs';
 import { DEFAULT_MATCH_ROUNDS } from '../rules';
 import MatchLengthSetting from '../../../shared/components/MatchLengthSetting';
@@ -121,7 +120,7 @@ export default function AniGuessSettings({ values, onChange, local, onReset, pla
         {/* The popular pool has no lists to pick from or share; its own
             dials are how well known and how old its shows are. */}
         {popular ? (
-          <PopularDials values={values} onChange={onChange} />
+          <PopularDials idPrefix="aniguess" values={values} onChange={onChange} />
         ) : (
           <ShowPicker
             players={players}
@@ -189,52 +188,5 @@ export default function AniGuessSettings({ values, onChange, local, onReset, pla
 
       <SettingsFooter values={values} defaults={DEFAULT_PREFS} onReset={onReset} />
     </Card>
-  );
-}
-
-// The popular pool's two dials, AniFrame's and AniTune's: how well known the
-// shows are (a quantile of the pack's own popularity) and their years.
-function PopularDials({ values, onChange }) {
-  const level = getPopularityLevel(values.popularity);
-  return (
-    <>
-      <Field label="How well known" htmlFor="aniguess-popularity" className="mb-2">
-        <Select
-          id="aniguess-popularity"
-          value={values.popularity}
-          onChange={(e) => onChange('popularity', e.target.value)}
-        >
-          {POPULARITY_LEVELS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
-        </Select>
-      </Field>
-      <SettingHelp className="mb-3">{level.blurb}</SettingHelp>
-      <div className="mb-2 flex flex-col gap-4 sm:flex-row">
-        <Field label="From year" htmlFor="aniguess-year-from" className="flex-1">
-          <NumberInput
-            id="aniguess-year-from"
-            ariaLabel="Earliest release year"
-            min={YEAR_MIN}
-            max={YEAR_MAX}
-            value={values.yearFrom}
-            onChange={(yearFrom) => onChange('yearFrom', yearFrom)}
-          />
-        </Field>
-        <Field label="To year" htmlFor="aniguess-year-to" className="flex-1">
-          <NumberInput
-            id="aniguess-year-to"
-            ariaLabel="Latest release year"
-            min={YEAR_MIN}
-            max={YEAR_MAX}
-            value={values.yearTo}
-            onChange={(yearTo) => onChange('yearTo', yearTo)}
-          />
-        </Field>
-      </div>
-      <SettingHelp className="mb-5">
-        {yearRangeIsOpen(values.yearFrom, values.yearTo)
-          ? 'Leave at the full range to include everything, dated or not.'
-          : 'Shows with no release date on file are left out while this is narrowed.'}
-      </SettingHelp>
-    </>
   );
 }

@@ -11,7 +11,7 @@
 //   - the steal is a search-then-pick, and the bot sometimes knows the answer:
 //     it saw the crew's cards on the way round, as the table did.
 import { makeStrategy } from './base.js';
-import { find, findAll, click, fill, has } from '../core/generic.js';
+import { find, findAll, click, fill, has, wait } from '../core/generic.js';
 
 const CLUES = [
   'sword', 'ramen', 'rival', 'school', 'mecha', 'ghost', 'idol', 'train', 'ocean',
@@ -38,6 +38,8 @@ export default makeStrategy({
   axes: {
     mode: ['blind', 'decoy'],
     laps: [1, 2, 3],
+    pool: ['lists', 'popular'],
+    popularity: ['known', 'any', 'iconic'],
     sharedOnly: [true, false],
     talkMode: [false, true],
     fame: ['any', 'known', 'iconic'],
@@ -99,6 +101,25 @@ export default makeStrategy({
       const fake = suspect(memory.cardOf);
       const mine = fake && accuse.find((c) => c.name.slice('Accuse '.length).trim().toLowerCase() === fake.toLowerCase());
       return click(mine && rng.chance(0.55) ? mine : rng.pick(accuse), 'vote');
+    }
+
+    // The steal in the popular pool: find a show, then tap one of its main
+    // characters (the only toggles on the screen). Typed now and then.
+    const showBox = find(snap, /the show you think/i);
+    if (showBox) {
+      const lock = find(snap, /^lock in /i);
+      if (lock) return click(lock, 'lock in the steal');
+      if (has(snap, /loading characters/i)) return wait(500, 'a show’s characters loading');
+      const cast = snap.controls.filter((c) => c.role === 'button' && c.pressed === false && !c.disabled && memory.stealShow && !/sound|music|mute/i.test(c.name));
+      if (cast.length) {
+        const known = cast.find((o) => memory.cards.some((c) => c.includes(o.name.trim())));
+        return click(known && rng.chance(0.5) ? known : rng.pick(cast), 'steal guess');
+      }
+      const options = snap.controls.filter((c) => c.role === 'option' && !c.disabled);
+      if (options.length) { memory.stealShow = true; return click(rng.pick(options), 'open a show'); }
+      const typeIt = find(snap, /type it instead/i);
+      if (typeIt && (showBox.value || rng.chance(0.2))) return click(typeIt, 'type the steal');
+      return fill(showBox, rng.pick(['a', 'the', 'ki', 'no']), 'search the shows');
     }
 
     // The steal: search, then pick from the list — the right name half the

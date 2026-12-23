@@ -18,10 +18,12 @@ still holds the cross-game architecture these notes build on.
   | `dealtRef` | the folded names dealt this round | a re-deal can't hand back the card the table just rejected |
   | `fakeRef` | **who the fake is** | a re-deal keeps them in the role (`dealRoles`' `pinFake`) |
   | `secretNamesRef` | each secret in display casing | the next deal can publish the discards (see below) |
+  | `popularPoolRef` | the popular pool's sample, never which one was dealt | a re-deal draws again with nothing to load |
 
   `secretNamesRef` is not a third concession: `dealtRef` already holds the same characters
   folded, and a folded name *is* the name. It is separate only because `dealtRef` also carries
-  decoys and feeds an id comparison.
+  decoys and feeds an id comparison. `popularPoolRef` is not one either: sixty-odd candidates
+  say less than the names beside it.
 
   `fakeRef` is the larger concession and should be read as one: `dealtRef` holds a character
   that in blind mode is already printed on the host's own card, while this holds a fact no
@@ -92,6 +94,26 @@ nothing — a character that is definitively *not* the answer, out of hundreds. 
 have this: its fake discarded a *different* character, so one shared list would tell them their
 card differs. That mode keeps the detector and only copy can help it. Whenever a hidden-role
 game lets state be replaced mid-round, ask what the discard proves.
+
+## "Any popular show" (`pool: 'popular'`)
+
+Settled with Caden (2026-12-22): the MAIN cast of a fresh sample of well-known shows, AniGuess's
+pool, so a table with no lists can play. `services/popularDeal.js` loads it as the same entries
+`eligibleCharacters` returns, so `rules.js` knows nothing about it. Same-origin packs only.
+
+- **The dials are how well known the SHOWS are, and their years**, starting on Well-known where
+  AniGuess starts on Anything: here one player not knowing the character spoils the round for
+  everybody. AniFake's own fame level is off in this pool (`dealFame`); a second cut would leave
+  a 16-show sample dealing the same few faces.
+- **A caught fake finds the show, then taps one of its main characters** (`PopularSteal`). The
+  usual box searches the table's lists, which never hold the answer here. Both the shows and the
+  casts come through the deal's own loader and dials, so the answer can always be reached.
+  "Type it instead" is there from the start, for a fake who knows the name and not the show.
+- **`null` is not `[]`** from `loadPopularPool`: null is a pack that would not load (try again),
+  empty is dials no show fits. Locally a load that fails after setup draws from the last round's
+  sample, since only setup has an error banner.
+- Online the host loads the sample BEFORE reading the roster, because a player can leave while it
+  loads, and an incoming host (no `popularPoolRef`) loads its own for a re-deal.
 
 ## The match and the clue clock
 

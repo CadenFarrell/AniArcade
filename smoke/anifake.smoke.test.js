@@ -6,7 +6,25 @@ const HOOK = ['src/games/anifake/hooks/useAniFakeRoom.js', 'useAniFakeRoom'];
 const SETTINGS = { mode: 'blind', laps: 1, sharedOnly: true, talkMode: false, fame: 'any', allowRedeal: true };
 
 const all = [];
-const mk = (n) => { const d = device(n, ...HOOK); all.push(d); return d; };
+const mk = (n, opts) => { const d = device(n, ...HOOK, opts); all.push(d); return d; };
+
+// "Any popular show" loads the site's packs, which this suite does not serve;
+// the room logic is what is under test, so the sample is fixed.
+const POPULAR = ['Pia', 'Quill', 'Rosa', 'Sten', 'Tove'];
+const popularMocks = {
+  'src/shared/services/stillsPack.js': () => ({
+    loadStillsIndex: () => Promise.resolve({
+      shows: new Map([['pop', { key: 'pop', file: '1', title: 'Pop Show', alt: null, year: 2010, popularity: 5, cover: null }]]),
+      aliases: new Map(),
+    }),
+  }),
+  'src/shared/services/popularCast.js': () => ({
+    loadPopularCast: () => Promise.resolve([{
+      id: 'anilist_anime_1', title: 'Pop Show',
+      characters: POPULAR.map((name, i) => ({ id: i, name, role: 'MAIN', imageUrl: '', favourites: 9, genres: ['Drama'] })),
+    }]),
+  }),
+};
 afterAll(() => all.forEach((d) => d.unmount()));
 
 async function playClues(devs) {
@@ -56,6 +74,30 @@ describe('AniFake online', () => {
     await until(() => devs.every((d) => d.r.view === 'results'), { what: 'results', timeout: 20_000 });
     for (const d of devs) expect(d.r.fakeId).toBe(fakeId);
     expect(Object.keys(A.r.totalScores).length).toBeGreaterThan(0);
+    expect(syncErrors(devs)).toEqual([]);
+  });
+
+  it('"Any popular show" deals and re-deals to a table with no lists', async () => {
+    const devs = ['h4', 'b4', 'c4'].map((n) => mk(n, { extraMocks: popularMocks }));
+    const [A, B] = devs;
+    await seatTable(devs, [profile('Lou', 0), profile('Mim', 0), profile('Ned', 0)]);
+    await A.act((r) => r.lobbyPool.share('popular'));
+    await until(() => B.r.lobbyPool.value === 'popular', { what: "the host's pool in a guest's lobby" });
+    await A.act((r) => r.startGame({ ...SETTINGS, pool: 'popular', popularity: 'any', yearFrom: 1960, yearTo: 2100 }));
+    await until(() => devs.every((d) => d.r.view === 'check' && d.r.card), { what: 'cards for a table with no lists' });
+    const fakeId = devs.find((d) => d.r.card.isFake).r.myPlayerId;
+    const crew = devs.filter((d) => !d.r.card.isFake);
+    const first = crew[0].r.card.character.name;
+    expect(POPULAR).toContain(first);
+
+    await crew[0].act((r) => r.respondToCheck(true));
+    for (const d of devs.filter((x) => x !== crew[0])) await d.act((r) => r.respondToCheck(false));
+    await until(() => devs.every((d) => d.r.dealNumber === 2 && d.r.card), { what: 'deal 2 landed everywhere' });
+    expect(POPULAR).toContain(crew[0].r.card.character.name);
+    expect(crew[0].r.card.character.name).not.toBe(first);
+    expect(devs.find((d) => d.r.card.isFake).r.myPlayerId).toBe(fakeId);
+    // The steal screen on every device needs the dials.
+    for (const d of devs) expect(d.r.settings.pool).toBe('popular');
     expect(syncErrors(devs)).toEqual([]);
   });
 

@@ -2,6 +2,9 @@ import { useMemo, useState } from 'react';
 import { HostWaitCard, ListBadge, LobbyImport, PlayerRoster, RoomCode } from '../../../shared/components/Lobby';
 import { useGamePrefs } from '../../../shared/hooks/useGamePrefs';
 import { useRepublishProfile } from '../../../shared/hooks/useRepublishProfile';
+import { useHostPool } from '../../../shared/hooks/useHostPool';
+import { useStillsIndex } from '../../../shared/hooks/useStillsIndex';
+import { popularShows } from '../../../shared/showGuess/popularPool';
 import { usePackBackfill } from '../../../shared/hooks/usePackBackfill';
 import ModePicker from './ModePicker';
 import AniFakeSettings from './AniFakeSettings';
@@ -26,6 +29,10 @@ export default function OnlineLobby({ room }) {
   const [settings, setSettings] = useState(() => ({
     mode: prefs.mode,
     laps: prefs.laps,
+    pool: prefs.pool,
+    popularity: prefs.popularity,
+    yearFrom: prefs.yearFrom,
+    yearTo: prefs.yearTo,
     sharedOnly: prefs.sharedOnly,
     fame: prefs.fame,
     allowRedeal: prefs.allowRedeal,
@@ -72,11 +79,22 @@ export default function OnlineLobby({ room }) {
   // rules.minPool. Keyed on `mode` because switching to decoy raises it.
   const needed = minPool(mode);
   const enough = eligible >= needed;
-  const canStart = active.length >= MIN_PLAYERS && everyoneHasShows && enough;
+  // "Any popular show", as in AniFakeSetup. The host's choice on every device;
+  // only the host counts the shows, since only the host sets the dials.
+  const popular = useHostPool(room, settings.pool) === 'popular';
+  const index = useStillsIndex(popular && room.isHost);
+  const popularCount = useMemo(
+    () => (index ? popularShows(index, settings).length : null),
+    [index, settings]
+  );
+  const canStart = active.length >= MIN_PLAYERS
+    && (popular ? popularCount !== 0 : everyoneHasShows && enough);
 
   const status = !room.isHost ? `Waiting for ${room.hostName || 'the host'} to start.`
     : active.length < MIN_PLAYERS ? `Waiting for players — this game needs ${MIN_PLAYERS}.`
-      : !everyoneHasShows ? 'Every player needs an anime list.'
+      : popular ? (popularCount === 0 ? 'No popular shows from those years.'
+        : `${active.length} players · ${popularCount == null ? 'any popular show' : `${popularCount} popular shows`}`)
+      : !everyoneHasShows ? 'Every player needs an anime list — or play “Any popular show”.'
         : !enough ? `Not enough characters to deal — found ${eligible}.`
           // The host picks the level for the whole room, so the host is who
           // needs to see what it costs.
@@ -100,12 +118,13 @@ export default function OnlineLobby({ room }) {
             minPlayers={MIN_PLAYERS}
           />
           <LobbyImport />
-          {room.isHost && active.length >= MIN_PLAYERS && !everyoneHasShows && (
+          {room.isHost && !popular && active.length >= MIN_PLAYERS && !everyoneHasShows && (
             <Banner tone="warning" className="mb-4">
-              Every player needs an anime list before you can start.
+              Every player needs an anime list, or switch Characters from to
+              &ldquo;Any popular show&rdquo;.
             </Banner>
           )}
-          {room.isHost && active.length >= MIN_PLAYERS && everyoneHasShows && !enough && (
+          {room.isHost && !popular && active.length >= MIN_PLAYERS && everyoneHasShows && !enough && (
             <Banner tone="warning" className="mb-4">
               {needed === 1
                 ? 'Nobody has a character in common — found none.'
@@ -129,7 +148,7 @@ export default function OnlineLobby({ room }) {
           />
         </>
       ) : (
-        <HostWaitCard hostName={room.hostName} needsList />
+        <HostWaitCard hostName={room.hostName} needsList={!popular} />
       )}
       start={(
         <StartBar status={status} ready={room.isHost && canStart}>

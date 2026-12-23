@@ -37,6 +37,7 @@ export const HOW_TO = {
     {
       title: 'Settings worth knowing',
       items: [
+        'Characters from: Our lists, or Any popular show: the main characters of well-known shows, watched or not, so nobody needs a list. A caught fake then guesses by finding the show and tapping one of its main characters.',
         'Choose shows: untick a show and none of its characters is dealt. Every show starts ticked, and the game remembers your picks.',
       ],
     },

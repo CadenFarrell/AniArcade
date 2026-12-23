@@ -13,6 +13,12 @@ import { MAX_DEALS } from './rules';
 // `fame` carries no `short`: that line is getFame(id).blurb and changes with the
 // level, so the screens pass it in. Everything else is fixed text.
 export const SETTING_HELP = {
+  // One line per pool, since the choice changes who needs a list.
+  pool: {
+    lists: 'The secret character comes from the table’s own lists.',
+    popular: 'The main characters of well-known shows, watched or not. No list needed.',
+  },
+
   laps: {
     short: 'How many times round the table before the vote opens.',
     more: `More clues means more to go on — and more chances for the fake to trip over

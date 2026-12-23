@@ -6,6 +6,8 @@ import ProfilePicker from '../../../shared/components/ProfilePicker';
 import SetupLayout, { StartBar } from '../../../shared/components/SetupLayout';
 import { useAutoSeat } from '../../../shared/hooks/useAutoSeat';
 import { useGamePrefs } from '../../../shared/hooks/useGamePrefs';
+import { useStillsIndex } from '../../../shared/hooks/useStillsIndex';
+import { isPopularPool, popularShows } from '../../../shared/showGuess/popularPool';
 import { usePackBackfill } from '../../../shared/hooks/usePackBackfill';
 import ModePicker from './ModePicker';
 import AniFakeSettings from './AniFakeSettings';
@@ -36,6 +38,10 @@ export default function AniFakeSetup({ onStart, error, onBack }) {
   const [settings, setSettings] = useState(() => ({
     mode: prefs.mode,
     laps: prefs.laps,
+    pool: prefs.pool,
+    popularity: prefs.popularity,
+    yearFrom: prefs.yearFrom,
+    yearTo: prefs.yearTo,
     sharedOnly: prefs.sharedOnly,
     talkMode: prefs.talkMode,
     fame: prefs.fame,
@@ -77,12 +83,23 @@ export default function AniFakeSetup({ onStart, error, onBack }) {
   const needed = minPool(mode);
   const enough = eligible >= needed;
   const enoughPlayers = players.length >= MIN_PLAYERS;
-  const canStart = enoughPlayers && enough;
+  // "Any popular show" deals from the packs, so nobody needs a list. Its count
+  // is of shows: their casts load at the deal. A show list that has not loaded
+  // does not hold Start, since the deal asks again.
+  const popular = isPopularPool(settings);
+  const index = useStillsIndex(popular);
+  const popularCount = useMemo(
+    () => (index ? popularShows(index, settings).length : null),
+    [index, settings]
+  );
+  const canStart = enoughPlayers && (popular ? popularCount !== 0 : enough);
 
   // What the level leaves after narrowing is worth showing even when the number
   // is healthy: it is the only place the difference between the levels is a
   // concrete number rather than a word.
   const status = !enoughPlayers ? `Needs ${MIN_PLAYERS} players.`
+    : popular ? (popularCount === 0 ? 'No popular shows from those years.'
+      : `${players.length} players · ${popularCount == null ? 'any popular show' : `${popularCount} popular shows`}`)
     : !enough ? `Not enough characters to deal — found ${eligible}.`
       : `${players.length} players · ${eligible} character${eligible === 1 ? '' : 's'} to draw from${
         famous > 0 ? ` · “${getFame(fame).label}” narrows it to ${famous}` : ''}`;
@@ -114,7 +131,7 @@ export default function AniFakeSetup({ onStart, error, onBack }) {
 
             {/* With a small shared list this is the ordinary outcome, not an edge
                 case, so it gets a reason rather than a dead Start button. */}
-            {players.length > 0 && !enough && (
+            {!popular && players.length > 0 && !enough && (
               <Banner tone="warning" className="mb-4">
                 {needed === 1
                   ? 'Nobody has a character in common — found none.'
@@ -123,6 +140,7 @@ export default function AniFakeSetup({ onStart, error, onBack }) {
                 {sharedOnly && players.length > 1
                   ? ' Turn off “Shared characters only”, or import more lists.'
                   : ' Import a bigger list: tap a player’s face, then Import list.'}
+                {' '}Or set Characters from to &ldquo;Any popular show&rdquo;, which needs no lists.
               </Banner>
             )}
 

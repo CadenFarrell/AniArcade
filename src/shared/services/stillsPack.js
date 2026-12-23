@@ -7,8 +7,8 @@
 //   stills/vN/index.json         every show with frames: titles, stats, its file
 //   stills/vN/<anilistId>.json   one show's frames
 //
-// AniFrame reads its frames; AniFrame, AniTune, AniRank and AniGuess read its
-// index, the list behind every "Any popular show" pool (shared/showGuess/
+// AniFrame reads its frames; AniFrame, AniTune, AniRank, AniGuess and AniFake
+// read its index, the list behind every "Any popular show" pool (shared/showGuess/
 // popularPool.js). Only once a game is being set up or dealt, so a player who
 // never opens one never downloads a byte of it. The images
 // themselves are not here: a frame is a link to the streaming site's CDN,
