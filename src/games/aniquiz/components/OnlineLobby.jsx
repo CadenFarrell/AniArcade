@@ -70,7 +70,7 @@ export default function OnlineLobby({ room, pack }) {
             onRetryPack={pack.retry}
             players={active}
           />
-          <p className="text-sm text-fg-subtle">You&apos;re the host — your settings apply to everyone.</p>
+          <p className="bg-canvas px-2 py-1 text-sm text-fg-subtle">You&apos;re the host — your settings apply to everyone.</p>
           <SettingsFooter values={settings} defaults={DEFAULT_PREFS} onReset={applyDefaults} />
         </>
       ) : (

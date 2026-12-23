@@ -52,7 +52,7 @@ export default function PauseScreen({
       {/* Fixed at -z-10 inside this sheet's own stacking context, so it paints
           over the sheet's paper and under its column — the page behind stays
           hidden and the cover shows. */}
-      <Backdrop />
+      <Backdrop bold />
       <div ref={panelRef} tabIndex={-1} className="m-auto w-full max-w-md outline-none">
         {/* The border and shadow are on the frame, not the slab: a clip-path
             cuts off whatever it does not keep, a border's diagonal edge and the
@@ -70,7 +70,8 @@ export default function PauseScreen({
             </h2>
           </div>
         </section>
-        {message && <p className="mt-5 text-base leading-snug text-fg-body">{message}</p>}
+        {/* On paper of its own, over the cover's print. */}
+        {message && <p className="mt-5 bg-canvas px-2 py-1 text-base leading-snug text-fg-body">{message}</p>}
         <div className="mt-6 flex flex-col gap-3">
           {/* The button's own `tap` stays off: staying is a step back into the
               game, which is GhostButton's `back`, and leaving's sound is the

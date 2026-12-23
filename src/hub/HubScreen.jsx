@@ -600,11 +600,15 @@ export default function HubScreen() {
         <ErrorBoundary key={active.id} gameId={active.id} onBack={backToMenu}>
           {/* Inside the boundary, so a game whose code never arrives lands on the
               boundary's reload screen rather than taking down the arcade. */}
-          <Suspense fallback={<GameLoading title={active.title} kana={active.kana} accent={active.accent} />}>
+          <Suspense fallback={<GameLoading id={active.id} title={active.title} kana={active.kana} accent={active.accent} />}>
             {/* The tapped tile's character, for the game's cover page, and
                 the game itself, for the backdrop behind all its screens. */}
             <TileCharacterContext.Provider value={tiles[active.id] ?? null}>
               <CoverGameContext.Provider value={active}>
+                {/* Quiet, behind every screen of the game: a round that draws no
+                    Backdrop of its own (AniGuess's, AniWave's) was a blank page.
+                    A screen that does draw one paints over this. */}
+                <Backdrop />
                 <InviteContext.Provider value={inviteValue}>
                   <HowToContext.Provider value={openHowTo}>
                     <Game onExit={backToMenu} />

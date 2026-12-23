@@ -101,7 +101,7 @@ export default function AniTuneSettings({ players, values, onChange, disabled = 
               aria-pressed={selected}
               className={`focus-pop rounded-pop border-2 p-4 text-left transition-colors disabled:opacity-40
                 ${selected
-                  ? 'border-pop-blue bg-pop-blue/15'
+                  ? 'border-pop-blue tint-pop-blue/15'
                   : 'border-line-strong bg-surface hover:border-line-loud'}`}
             >
               <span className="text-2xl text-pop-blue"><Icon name={m.icon} /></span>

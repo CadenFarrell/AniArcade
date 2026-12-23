@@ -30,8 +30,10 @@ export default function SettingsFooter({ values, defaults, onReset }) {
   return (
     // Wraps rather than shrinking: on a narrow screen the sentence takes the
     // width it needs and the link drops beneath it, instead of the two squeezing
-    // into an unreadable column each.
-    <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+    // into an unreadable column each. On the surface colour: most games put it in
+    // a settings card, where that is invisible, but some stand it on the page,
+    // over the print.
+    <div className="-mx-2 mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-surface px-2 py-1">
       <p className="text-sm text-fg-subtle">
         Remembered for next time — saved when you press Start.
       </p>

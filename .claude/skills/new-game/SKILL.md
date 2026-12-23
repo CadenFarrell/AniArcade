@@ -36,6 +36,10 @@ Check `GAME_IDEAS.md` for an existing write-up of the idea.
   each accent map: `shared/ui/accents.js` (both maps), `shared/ui/Badge.jsx`,
   `shared/ui/Wordmark.jsx`, `shared/components/Lobby.jsx`,
   `shared/components/OnlineIdentityCard.jsx`. `git grep -n "magenta:"` finds them all.
+- **Its print:** every game has a public-domain Met woodblock behind its screens, matched to what
+  the game is. Add `public/art/games/<id>-v1.webp`, its crop in `shared/ui/gameArt.js` and its
+  source in `shared/ui/gameArtCredits.js`, whose header has the Met search and the processing.
+  `gameArt.test.js` fails a game without one.
 - The title's big word (after "Ani") must differ from every other game's
   (`shared/utils/splitTitle.test.js`), and the roster must not leave a lone tile on a tablet
   or wider (`src/hub/boardLayout.test.js` — if it fails, that is a decision for the user).

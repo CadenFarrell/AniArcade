@@ -1,5 +1,6 @@
 import { Button, Kana, Modal, SheetSection as Section } from '../shared/ui';
 import { ART, FONTS, MUSIC, SOUND_PACK } from '../shared/ui/credits';
+import { GAME_ART_CREDITS } from '../shared/ui/gameArtCredits';
 import { KANA } from '../shared/ui/kanaText';
 
 // Who made the prints, the sounds and the type. Nothing here legally requires a
@@ -45,7 +46,7 @@ export default function CreditsModal({ onClose }) {
       </Section>
 
       <Section title="Prints">
-        {Object.values(ART).map((a) => <ArtCredit key={a.src} art={a} />)}
+        {[...Object.values(ART), ...Object.values(GAME_ART_CREDITS)].map((a) => <ArtCredit key={a.url} art={a} />)}
       </Section>
 
       <Section title="Sounds">

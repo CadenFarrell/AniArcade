@@ -77,7 +77,7 @@ export default function AniTurfResults({
           took theirs with them. Only said for a giver who HAS left — a reveal
           lands a moment after the screen opens. */}
       {['red', 'blue'].filter((t) => !game.reveal?.[t] && departedIds.includes(game.clueGivers[t])).map((t) => (
-        <p key={t} className="-mt-3 mb-5 text-center text-sm text-fg-helper">
+        <p key={t} className="-mt-3 mb-5 bg-canvas px-2 py-1 text-center text-sm text-fg-helper">
           {TEAM_STYLE[t].name}&apos;s key isn&apos;t shown — its clue-giver is no longer here to reveal it.
         </p>
       ))}

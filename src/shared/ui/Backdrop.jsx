@@ -1,108 +1,114 @@
+import { useState } from 'react';
 import { useCoverGame } from '../context/coverGameContext';
 import { ART } from './credits';
 import { accentVar } from './accents';
+import { GAME_ART } from './gameArt';
 import Kana from './Kana';
 import { KANA } from './kanaText';
 
-// The page behind every screen: a printed sheet. All layers decorative, all
-// pointer-events-none, all inside one fixed container so a long page scrolls
-// past them rather than dragging them along.
+// The page behind every screen: the title screen's composition, in each game's
+// own print. A greyscale public-domain woodblock with a sun disc in the game's
+// ink behind it, the print MULTIPLIED over the disc so its lines stay black and
+// only its paper takes the colour, and the game's name in kana down the edge.
 //
-// It replaced a CRT (glow pools under a vignette and grain), and kept that
-// version's one hard rule: NOTHING HERE MOVES. A full-screen animated layer is a
-// permanent compositing cost on every screen in the app, so every layer is a
-// static print texture — see the print-texture utilities in index.css.
+// It replaced a speed-line burst, a screentone band and a brush stroke that
+// every game shared and only the colour changed. They were a picture of
+// nothing, and read as random shapes; the title screen, which has a real
+// picture, was the one page people liked.
 //
-// The sheet is a COVER: a speed-line burst from the corner, a screentone brush
-// slash and a name in kana set down the edge like a manga cover's, all in one
-// ink. It used to be faint registration crosses (plus-grid, now only AniTurf's
-// board cells), which read as a blank page of plus signs between the hub's
-// print and each game's banner.
+// NOTHING HERE MOVES. A full-screen animated layer is a permanent compositing
+// cost on every screen in the app, so every layer is static, decorative and
+// pointer-events-none, inside one fixed container a long page scrolls past.
 //
-// Whose cover is decided here, so no screen has to: an explicit `game` (a
-// registry descriptor, or anything with `accent` and `kana`) wins; otherwise
-// the game the hub has open (CoverGameContext, which reaches every screen of a
-// game, in-round included); otherwise the arcade's own — the brand vermilion
-// and アニアーケード, on the hub's screens and on a component mounted alone in a
-// test. The menus still pass `game` so they are right even mounted alone.
+// Two strengths. `bold` is for the screens between rounds — the cover, setup and
+// lobby, results, the pause sheet — whose layouts pass it. The default is quiet,
+// so a round (some forty call sites, and any new one) is readable without
+// anybody remembering to ask.
 //
-// `art` is one of shared/ui/credits.js's ART keys, for the few screens that
-// carry a print (the hub). It is multiplied into the paper and knocked right
-// back, so it reads as an image printed faintly on the sheet rather than as a
-// photo behind the content — content here is ink on paper and has to stay
-// readable over it.
+// Whose page it is is decided here, so no screen has to: an explicit `game`
+// (anything with `id`, `accent` and `kana`) wins; otherwise the game the hub has
+// open (CoverGameContext, which reaches every screen of a game); otherwise the
+// arcade's own — the brand vermilion, アニアーケード and Hiroshige's shower — on
+// the hub's screens and on a component mounted alone in a test.
 const ARCADE = { accent: 'pink', kana: KANA.arcade };
+const ARCADE_ART = { src: ART.shower.src, focus: '60% 60%', sun: ['70%', '16%'] };
 
-export default function Backdrop({ art = null, game = null }) {
+export default function Backdrop({ game = null, bold = false }) {
   const open = useCoverGame();
   const cover = game ?? open ?? ARCADE;
-  const print = art ? ART[art] : null;
+  const print = GAME_ART[cover.id] ?? ARCADE_ART;
+  // Remembered by URL: a failed print (offline, never opened before) leaves the
+  // disc, the kana and the paper, and the next game's gets its own chance.
+  const [broken, setBroken] = useState(null);
+  const strength = cover === ARCADE ? SHEET : (bold ? BOLD : QUIET);
 
   return (
     <div
       aria-hidden="true"
-      className="fixed inset-0 -z-10 overflow-hidden bg-canvas"
+      data-backdrop={bold ? 'bold' : 'quiet'}
+      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-canvas"
       style={{ '--game-ink': accentVar(cover.accent) }}
     >
-      {print && (
-        <img
-          src={print.src}
-          alt=""
-          decoding="async"
-          className="absolute inset-0 h-full w-full object-cover opacity-[0.07] mix-blend-multiply"
+      <div className={`absolute inset-0 isolate ${strength}`}>
+        <div
+          className="absolute aspect-square w-[min(72%,52dvh)] -translate-x-1/2 rounded-full bg-[var(--game-ink)]"
+          style={{ left: print.sun[0], top: print.sun[1] }}
         />
-      )}
-      <CoverLayers kana={cover.kana} />
-      <div className="paper-grain absolute inset-0 opacity-[0.22]" />
+        {print.src !== broken && (
+          <img
+            src={print.src}
+            alt=""
+            decoding="async"
+            onError={() => setBroken(print.src)}
+            className="absolute inset-0 h-full w-full object-cover mix-blend-multiply"
+            style={{ objectPosition: print.focus }}
+          />
+        )}
+      </div>
+      {cover.kana && <EdgeKana bold={bold}>{cover.kana}</EdgeKana>}
+      {/* Grain darkens the paper too, so a round takes less of it: at the menus'
+          0.22 the amber score under each face fell to 4:1 on bare paper. */}
+      <div className={`paper-grain absolute inset-0 ${bold ? 'opacity-[0.22]' : 'opacity-[0.06]'}`} />
     </div>
   );
 }
 
-// Every layer takes the game's ink from `--game-ink`, set on the root above.
-function CoverLayers({ kana }) {
+// Below lg the column fills the screen, so the print is behind the text and its
+// strength is limited by that. From lg there is a margin beside the widest
+// in-game column (Screen's `lg`, 56rem), and the print is a strip in it. Quiet
+// stops short of the column, so it can be stronger than a phone's without ever
+// being under a word. Bold runs in behind the cards and fades out there, and
+// text that stands on the page itself takes a paper backing (Screen's Back).
+//
+// The hub's own pages are a column too wide to leave a margin (72rem), so theirs
+// is the faint sheet at every width; the menu's banner is its loud picture.
+//
+// 0.05 is measured (2026-12-22, every game at a phone's width, over the darkest
+// 3% of the pixels behind each line): it keeps the text ramp at 4.5:1 with the
+// grain on top. At 0.07 the round's helper lines fell under. Turn it up only with
+// the numbers in hand.
+const SHEET = 'opacity-[0.05]';
+const QUIET = `opacity-[0.05] lg:left-auto lg:w-[calc(50vw-29rem)] lg:opacity-[0.4]
+  lg:[mask-image:linear-gradient(to_right,transparent,#000_5rem)]`;
+const BOLD = `opacity-[0.3] lg:left-auto lg:w-[calc(50vw-24rem)] lg:opacity-100
+  lg:[mask-image:linear-gradient(to_right,transparent,#000_5rem)]`;
+
+// The name down the edge, the way a manga cover runs its title. Sized by its own
+// LENGTH as well as the viewport: a fixed 12dvh fitted the six-glyph game names,
+// but アニアーケード (seven) ran past the bottom of a laptop screen and vertical
+// text wraps a new column rather than overflowing — a stray ド beside the rest.
+// Each glyph takes about 1.12em with Kana's tracking; 5rem is the top bar plus a
+// margin, and nowrap means a miscount clips instead of wrapping.
+// On the left from lg, where the paper is clean: the print has the right.
+// Hidden under forced colours, which would repaint it solid CanvasText.
+function EdgeKana({ bold, children }) {
   return (
-    <>
-      {/* Speed lines bursting from the top-left corner (index.css). */}
-      <div className="speed-burst absolute inset-0 opacity-[0.16] [--lines:var(--game-ink)]" />
-      {/* The brush slash: a band of screentone cut to the slash's parallelogram,
-          with a solid stroke under its edge — the red-under-a-title stroke from
-          the hub, in the game's ink. Both fade out to the right the way a dry
-          brush runs out; at full length the band's hard top edge read as a
-          misprint. Rotating it is fine: the no-transform rule is about Screen,
-          and this is a leaf of a fixed layer. */}
-      <div
-        className="absolute bottom-[10dvh] -left-[8vw] w-[85vw] max-w-[60rem] -rotate-6
-          [mask-image:linear-gradient(to_right,#000_25%,transparent_95%)]"
-      >
-        <div
-          className="halftone h-[16dvh] opacity-[0.35] [--tone:var(--game-ink)] [--tone-size:6px]
-            [clip-path:polygon(5%_0,100%_0,95%_100%,0_100%)]"
-        />
-        <div className="slash mt-2 h-3 w-[75%] opacity-[0.3] [--slash:var(--game-ink)]" />
-      </div>
-      {/* Ink screentone in the one corner the cover leaves empty. */}
-      <div
-        className="halftone absolute -right-10 -bottom-10 h-72 w-72 opacity-[0.12] [--tone-size:9px]
-          [mask-image:radial-gradient(circle_at_bottom_right,#000_0%,transparent_70%)]"
-      />
-      {/* The name down the right edge, the way a manga cover runs its title,
-          faint enough that the column's text reads over it where they overlap.
-          Sized by its own LENGTH as well as the viewport: a fixed 12dvh fitted
-          the six-glyph game names, but アニアーケード (seven) ran past the
-          bottom of a laptop screen and vertical text wraps a new column rather
-          than overflowing — a stray ド beside the rest. Each glyph takes about
-          1.12em with Kana's tracking; 5rem is the top bar plus a margin, and
-          nowrap means a miscount clips instead of wrapping.
-          Hidden under forced colours, which would repaint it solid CanvasText. */}
-      {kana && (
-        <div
-          className="absolute top-16 right-[2vw] leading-none whitespace-nowrap text-[var(--game-ink)]
-            opacity-[0.09] forced-colors:hidden"
-          style={{ fontSize: `min(22vw, 12dvh, calc((100dvh - 5rem) / ${[...kana].length * 1.15}))` }}
-        >
-          <Kana vertical>{kana}</Kana>
-        </div>
-      )}
-    </>
+    <div
+      className={`absolute top-16 right-[2vw] leading-none whitespace-nowrap text-[var(--game-ink)]
+        opacity-[0.09] lg:right-auto lg:left-[2vw] forced-colors:hidden ${bold ? 'lg:opacity-[0.22]' : ''}`}
+      style={{ fontSize: `min(22vw, 12dvh, calc((100dvh - 5rem) / ${[...children].length * 1.15}))` }}
+    >
+      <Kana vertical>{children}</Kana>
+    </div>
   );
 }

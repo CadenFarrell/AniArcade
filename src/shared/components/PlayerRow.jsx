@@ -106,7 +106,9 @@ function Seat({ player, active, you, dim, score, status }) {
       </span>
       {active && <span className="sr-only">(their turn)</span>}
       {score != null && (
-        <span className="font-display text-sm font-bold tabular-nums leading-tight text-pop-amber">{score}</span>
+        // On paper of its own: amber only just clears 4.5:1 on the bare page, and
+        // the row stands over the round's print (Backdrop.jsx).
+        <span className="bg-canvas px-1 font-display text-sm font-bold tabular-nums leading-tight text-pop-amber">{score}</span>
       )}
       {status != null && status !== false && (
         <span className="mt-0.5 flex min-h-5 items-center justify-center text-xs">{status}</span>

@@ -120,7 +120,7 @@ export default function AniTuneSetup({ onStart, preparing, progress, error, onBa
               style={{ width: `${(progress.done / Math.max(progress.total, 1)) * 100}%` }}
             />
           </div>
-          <p className="mt-2 text-sm text-fg-subtle">First time takes a moment; after that it&apos;s cached.</p>
+          <p className="mt-2 bg-canvas px-2 py-1 text-sm text-fg-subtle">First time takes a moment; after that it&apos;s cached.</p>
         </div>
       )}
     </>

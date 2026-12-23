@@ -41,7 +41,7 @@ export default function QuizSettings({
               disabled={disabled}
               aria-pressed={on}
               className={`focus-pop rounded-pop border-2 p-4 text-left transition-colors disabled:opacity-40
-                ${on ? 'border-pop-red bg-pop-red/15' : 'border-line-strong bg-surface hover:border-line-loud'}`}
+                ${on ? 'border-pop-red tint-pop-red/15' : 'border-line-strong bg-surface hover:border-line-loud'}`}
             >
               <span className="text-2xl text-pop-red"><Icon name={f.icon} /></span>
               <p className="mt-1 font-display text-lg font-extrabold text-fg-strong">{f.label}</p>

@@ -17,7 +17,7 @@ export default function ModePicker({ value, onChange }) {
               onClick={() => onChange(mode.id)}
               aria-pressed={selected}
               className={`btn-pop focus-pop rounded-pop border-2 p-4 text-left
-                ${selected ? 'border-pop-teal bg-pop-teal/15' : 'border-line-strong bg-surface'}`}
+                ${selected ? 'border-pop-teal tint-pop-teal/15' : 'border-line-strong bg-surface'}`}
             >
               <span className="font-display text-lg font-extrabold text-fg-strong">
                 {mode.label}

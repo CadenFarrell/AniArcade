@@ -19,6 +19,7 @@ describe('precacheList', () => {
     'sounds/tap.mp3',
     'music/florist-v1.mp3',
     'art/great-wave.webp',
+    'art/games/aniquiz-v1.webp',
     'icons/icon-192.png',
     'manifest.webmanifest',
     'favicon.svg',
@@ -46,6 +47,11 @@ describe('precacheList', () => {
 
   it('leaves the background music to the network and the HTTP cache', () => {
     expect(precacheList(build, 'pack-v5.json').filter((u) => u.startsWith('/music/'))).toEqual([]);
+  });
+
+  it('leaves each game\'s print to the network, but stores the hub\'s own', () => {
+    const art = precacheList(build, 'pack-v5.json').filter((u) => u.startsWith('/art/'));
+    expect(art).toEqual(['/art/great-wave.webp']);
   });
 
   it('leaves the cast pack to the network', () => {

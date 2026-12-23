@@ -92,7 +92,7 @@ export default function ResultsLayout({
   const staged = useCeremony(ceremony, `${game.id}:${title}`);
   return (
     <TablePortraitsContext.Provider value={outer ?? own}>
-      <Backdrop />
+      <Backdrop bold />
       {/* pb-36 clears the pinned bar, as on the setup screens. */}
       <Screen width="md" onBack={onBack} backLabel={backLabel} className="pb-36!">
         <ResultsBanner game={game} title={title} subtitle={subtitle} />

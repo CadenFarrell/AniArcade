@@ -114,7 +114,7 @@ export function TonightCard({ room }) {
         extra={playedTag}
         className="mb-3!"
       />
-      <p className="mb-4 px-1 text-sm text-fg-helper">
+      <p className="mb-4 bg-canvas px-2 py-1 text-sm text-fg-helper">
         A point for every player you finish above, in every game this table plays.
       </p>
       <NightGames night={night} />

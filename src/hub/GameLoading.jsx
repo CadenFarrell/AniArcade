@@ -15,7 +15,7 @@ const SHOW_AFTER_MS = 200;
 
 // The game's own title under speed lines, in the game's ink, so the screen reads
 // as the tile opening rather than as a detour.
-export default function GameLoading({ title, kana, accent }) {
+export default function GameLoading({ id, title, kana, accent }) {
   const [shown, setShown] = useState(false);
   useEffect(() => {
     const timer = setTimeout(() => setShown(true), SHOW_AFTER_MS);
@@ -27,7 +27,7 @@ export default function GameLoading({ title, kana, accent }) {
     <>
       {/* Explicit: this is Suspense's fallback, outside the game's
           CoverGameContext, and the cover should already be the game's. */}
-      <Backdrop game={{ accent, kana }} />
+      <Backdrop bold game={{ id, accent, kana }} />
       <Screen center width="md" className="text-center">
         <div className="relative mx-auto grid aspect-[4/3] max-w-sm place-items-center overflow-hidden border-2 border-ink bg-surface shadow-pop">
           <div aria-hidden="true" className="speed-lines absolute inset-0 opacity-25" />

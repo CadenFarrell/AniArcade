@@ -130,9 +130,9 @@ export default function RoomSetup({ room, onBack, tone = 'purple', stat = () => 
 
   return (
     <>
-      <Backdrop game={game} />
+      <Backdrop bold game={game} />
       <Screen onBack={onBack}>
-        <Wordmark tone={tone} size="md" level={2} className="mb-8">
+        <Wordmark tone={tone} size="md" level={2} className="mb-8 bg-canvas py-3">
           Play Online
         </Wordmark>
 
@@ -207,7 +207,7 @@ export default function RoomSetup({ room, onBack, tone = 'purple', stat = () => 
         )}
 
         {room.roomCode && (
-          <p className="mt-6 text-center text-fg-body">
+          <p className="mt-6 bg-canvas px-2 py-1 text-center text-fg-body">
             Room code:{' '}
             <Badge tone="lime" className="ml-1 text-lg tracking-widest">{room.roomCode}</Badge>
           </p>

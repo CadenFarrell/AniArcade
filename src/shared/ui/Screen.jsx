@@ -58,7 +58,8 @@ export default function Screen({
       <div className={`w-full ${WIDTHS[width]}`}>
         {onBack && (
           <div className="mb-6">
-            <GhostButton onClick={onBack}>{backLabel}</GhostButton>
+            {/* On paper of its own: it stands on the page, over the print. */}
+            <GhostButton onClick={onBack} className="bg-canvas">{backLabel}</GhostButton>
           </div>
         )}
         {children}

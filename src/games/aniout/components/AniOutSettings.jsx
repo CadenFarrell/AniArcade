@@ -80,7 +80,7 @@ export default function AniOutSettings({
               onClick={() => onChange('mode', m.id)}
               aria-pressed={on}
               className={`focus-pop rounded-pop border-2 p-3 text-left transition-colors
-                ${on ? 'border-pop-moss bg-pop-moss/15' : 'border-line-strong bg-surface hover:border-line-loud'}`}
+                ${on ? 'border-pop-moss tint-pop-moss/15' : 'border-line-strong bg-surface hover:border-line-loud'}`}
             >
               <span className="block font-display text-lg font-extrabold text-fg-strong">{m.label}</span>
               <span className="mt-1 block text-sm text-fg-helper">{m.blurb}</span>

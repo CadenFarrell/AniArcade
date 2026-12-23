@@ -252,8 +252,8 @@ function PoolTab({ active, disabled, onClick, children }) {
       className={`focus-pop flex-1 rounded-pop-sm border-2 px-3 py-2.5 text-center
         font-display text-base font-extrabold transition-colors disabled:opacity-40
         ${active
-          ? 'border-pop-amber bg-pop-amber/20 text-fg-strong'
-          : 'border-line bg-surface-2/40 text-fg-helper hover:border-line-loud'}`}
+          ? 'border-pop-amber tint-pop-amber/20 text-fg-strong'
+          : 'border-line bg-surface text-fg-helper hover:border-line-loud'}`}
     >
       {children}
     </button>
@@ -326,7 +326,7 @@ function AxisButton({ axis, active, disabled, count, minCount, onClick }) {
       className={`focus-pop flex w-full items-center gap-3 rounded-pop-sm border-2 px-3 py-2.5
         text-left transition-colors disabled:opacity-40
         ${active
-          ? 'border-pop-amber bg-pop-amber/20'
+          ? 'border-pop-amber tint-pop-amber/20'
           : 'border-line bg-surface-2/40 hover:border-line-loud'}`}
     >
       <span className="min-w-0 flex-1">

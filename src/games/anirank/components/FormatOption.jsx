@@ -17,7 +17,7 @@ export default function FormatOption({ active, onClick, title, hint }) {
       aria-pressed={active}
       className={`focus-pop rounded-pop-sm border-2 px-3 py-2.5 text-left transition-colors
         ${active
-      ? 'border-pop-amber bg-pop-amber/20'
+      ? 'border-pop-amber tint-pop-amber/20'
       : 'border-line bg-surface-2/40 hover:border-line-loud'}`}
     >
       <span className="block font-display text-base font-extrabold text-fg-strong">{title}</span>

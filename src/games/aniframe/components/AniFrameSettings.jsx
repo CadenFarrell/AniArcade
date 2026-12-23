@@ -36,7 +36,7 @@ export default function AniFrameSettings({ players, values, index, onChange, dis
               aria-pressed={selected}
               className={`focus-pop rounded-pop border-2 p-4 text-left transition-colors disabled:opacity-40
                 ${selected
-                  ? 'border-pop-rust bg-pop-rust/15'
+                  ? 'border-pop-rust tint-pop-rust/15'
                   : 'border-line-strong bg-surface hover:border-line-loud'}`}
             >
               <span className="text-2xl text-pop-rust"><Icon name={m.icon} /></span>
