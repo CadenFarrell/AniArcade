@@ -10,6 +10,10 @@
 // readable without one, at 60 requests an hour for the whole address. So it asks
 // once a minute at most, and when GitHub says the hour is used up it waits that out.
 // A failure prints each failing job's annotations, which carry the replay command.
+//
+// A Playtest sweep still waiting when a newer push arrives is dropped for it
+// (.github/workflows/playtest.yml), and the newer one plays both pushes' changes. So a
+// cancelled sweep is not an answer: this goes on to the run that took its place.
 import { execSync } from 'node:child_process';
 
 const API = 'https://api.github.com/repos/CadenFarrell/AniArcade';
@@ -37,28 +41,45 @@ async function get(path) {
   }
 }
 
+const ok = (c) => c === 'success' || c === 'skipped' || c === 'neutral';
+async function report(jobs) {
+  for (const j of jobs) {
+    const s = Math.round((new Date(j.completed_at) - new Date(j.started_at)) / 1000);
+    console.log(`${ok(j.conclusion) ? 'ok  ' : 'FAIL'} ${j.name} ${Math.floor(s / 60)}m${String(s % 60).padStart(2, '0')}s`);
+    if (ok(j.conclusion)) continue;
+    for (const a of await get(`${j.check_run_url}/annotations`)) console.log(`     ${a.title || a.annotation_level}: ${a.message}`);
+  }
+  return jobs.every((j) => ok(j.conclusion));
+}
+const jobsOf = async (run) => (await get(`/actions/runs/${run.id}/jobs?per_page=100`)).jobs;
+
 let run;
 let jobs;
+let green = true;
 for (;;) {
-  run = (await get(`/actions/runs?head_sha=${sha}`)).workflow_runs.find((r) => r.name === workflow);
+  run = run
+    ? await get(`/actions/runs/${run.id}`)
+    : (await get(`/actions/runs?head_sha=${sha}`)).workflow_runs.find((r) => r.name === workflow);
   // A push takes a few seconds to start its runs; one that is only .md starts none.
   if (!run && Date.now() - started > 3 * 60_000) { console.log(`no ${workflow} run for ${sha.slice(0, 7)} (a docs-only push starts none)`); process.exit(2); }
   if (run && jobName) {
-    jobs = (await get(`/actions/runs/${run.id}/jobs?per_page=100`)).jobs.filter((j) => j.name === jobName);
+    jobs = (await jobsOf(run)).filter((j) => j.name === jobName);
     if (!jobs.length && run.status === 'completed') { console.log(`no job "${jobName}" in ${run.html_url}`); process.exit(2); }
     if (jobs.length && jobs.every((j) => j.status === 'completed')) break;
-  } else if (run?.status === 'completed') break;
+  } else if (run?.status === 'completed') {
+    jobs = await jobsOf(run);
+    const next = run.conclusion === 'cancelled' && run.event === 'push'
+      && (await get(`/actions/workflows/${run.workflow_id}/runs?branch=${run.head_branch}&event=push&per_page=50`)).workflow_runs
+        .filter((r) => r.run_number > run.run_number).at(-1);
+    if (!next) break;
+    // What did finish here (the smoke job is never queued) still counts.
+    green = (await report(jobs.filter((j) => j.conclusion !== 'cancelled'))) && green;
+    console.log(`${run.head_sha.slice(0, 7)}'s sweep gave way to the newer push ${next.head_sha.slice(0, 7)}, which plays both: following that`);
+    run = next;
+    continue;
+  }
   await sleep(60_000);
 }
-jobs ??= (await get(`/actions/runs/${run.id}/jobs?per_page=100`)).jobs;
-
-const ok = (c) => c === 'success' || c === 'skipped' || c === 'neutral';
-for (const j of jobs) {
-  const s = Math.round((new Date(j.completed_at) - new Date(j.started_at)) / 1000);
-  console.log(`${ok(j.conclusion) ? 'ok  ' : 'FAIL'} ${j.name} ${Math.floor(s / 60)}m${String(s % 60).padStart(2, '0')}s`);
-  if (ok(j.conclusion)) continue;
-  for (const a of await get(`${j.check_run_url}/annotations`)) console.log(`     ${a.title || a.annotation_level}: ${a.message}`);
-}
-const green = jobs.every((j) => ok(j.conclusion)) && (jobName || ok(run.conclusion));
-console.log(`${green ? 'GREEN' : 'RED'} ${workflow}${jobName ? ` ${jobName}` : ''} ${sha.slice(0, 7)} ${run.html_url}`);
+green = (await report(jobs)) && green && Boolean(jobName || ok(run.conclusion));
+console.log(`${green ? 'GREEN' : 'RED'} ${workflow}${jobName ? ` ${jobName}` : ''} ${run.head_sha.slice(0, 7)} ${run.html_url}`);
 process.exitCode = green ? 0 : 1;

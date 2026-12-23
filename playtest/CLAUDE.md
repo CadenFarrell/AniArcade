@@ -14,13 +14,20 @@ npm run playtest -- --shards 1                     # local/online in one process
 ```
 
 **Where they run: on GitHub, not here** (`.github/workflows/playtest.yml`, `ci.js`; since
-2026-12-17). Every push to main plays the games its own diff reaches, on every layer (the
+2026-12-17). Every push to main plays, layer by layer, the games reached by everything since the
+last commit that layer was green on (the
 browser layer split over three machines with Playwright's `--shard`, the online layer over two
 by whole games); every night plays
-everything if a commit landed that day; the Actions tab's "Run workflow" button plays a
+everything, except a layer nothing has reached since its last green nightly; the Actions tab's "Run workflow" button plays a
 chosen layer and game. The laptop runs only the local layer for one game while building,
 or a one-seed replay of a failure the cloud found. The emulator suites sit out a 5s test
 grace, not the real 20s (`VITE_TEST_GRACE_MS`, `src/shared/utils/presence.js`), wherever they run.
+
+A red game is therefore played again by each push until it passes, and a push whose sweep was
+still waiting when a newer one arrived can be dropped ("cancelled", one sweep of pushes at a
+time) because the newer one's diff holds it. The looking back is `core/baseline.js`, which knows
+the layers by their job names in `playtest.yml` and `playtest-sweep.yml`: rename them together.
+`GITHUB_EVENT_NAME=push node playtest/ci.js --plan` prints what a push of HEAD would play.
 
 Reading a run with no token (`gh` is not installed; logs and artifacts need auth, but a
 public repo's runs, jobs and annotations do not). Each failing game/layer is one annotation

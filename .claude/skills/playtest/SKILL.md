@@ -20,7 +20,8 @@ it says how a run works and what each failure kind means.
 The layers run on GitHub after every push and nightly (`.github/workflows/playtest.yml`),
 so the usual starting point is the latest Playtest run's result: the no-token commands
 in `playtest/CLAUDE.md` give each job's conclusion and each failing game/layer's
-annotation (its first failure and replay command). For screenshots, the run's
+annotation (its first failure and replay command). A "cancelled" sweep was replaced by a newer
+push's, which played its changes too: read that one. For screenshots, the run's
 `playtest-*` artifact has the full report: ask Caden to download it from the run's page
 and unzip it into `playtest-report/` here, then continue from step 2. To play something
 the last run didn't cover, Caden presses "Run workflow" on the Actions tab (a layer and

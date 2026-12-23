@@ -2,7 +2,8 @@
 # playtest bots, on GitHub's machines. ci.yml stays the fast gate (lint, unit
 # tests, build, size) that /ship waits for before deploying; this workflow's
 # result lands a little later and /ship reports it when it does. Why it moved
-# here, and how each trigger picks its games: playtest/ci.js's header.
+# here, and how each trigger picks its games: playtest/ci.js's header. The bots'
+# own jobs are playtest-sweep.yml.
 #
 # Free because the repo is public (standard runners are unmetered there). If the
 # repo ever goes private: 2,000 minutes a month, so the nightly sweep must drop
@@ -11,6 +12,9 @@
 # A run's verdict is readable without a token: the run's conclusion through
 # /actions/runs, and each failing game/layer as an annotation on its check run.
 # The full report (screenshots included) is the run's `playtest-*` artifact.
+#
+# Job names are read by code: scripts/ci-wait.js asks for `smoke`, and
+# playtest/core/baseline.js finds a layer's last green commit by them.
 name: Playtest
 
 on:
@@ -32,85 +36,64 @@ on:
         type: string
         required: false
 
+permissions:
+  contents: read
+
 jobs:
   # The online hooks against the emulator, ~2 min with the test grace
   # (smoke/vitest.config.js). Every push and night: cheap, and /ship waits on
-  # it before deploying a change to rooms or database.rules.json.
+  # it before deploying a change to rooms or database.rules.json, which is why it
+  # is outside the sweep's queue below. It sits out only a commit it has already
+  # passed on (a nightly after a quiet day).
   smoke:
     if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read # past runs, for --smoke-due
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # --smoke-due diffs against an earlier commit
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
-      # The database and auth emulators are Java programs.
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-      - uses: actions/cache@v4
-        with:
-          path: ~/.cache/firebase/emulators
-          key: firebase-emulators-${{ hashFiles('package-lock.json') }}
-      - run: npm ci
-      - run: npm run test:smoke
-
-  playtest:
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
-    strategy:
-      # Every slice reports, whatever another found.
-      fail-fast: false
-      matrix:
-        include:
-          - { layer: local, part: '' }
-          # Twenty minutes on one machine, whole games dealt to two by how long
-          # each takes (playtest/core/costs.json).
-          - { layer: online, part: '1/2' }
-          - { layer: online, part: '2/2' }
-          # The browser layer is most of a sweep's time (~74 min on the laptop
-          # at one worker), so three machines split it.
-          - { layer: browser, part: '1/3' }
-          - { layer: browser, part: '2/3' }
-          - { layer: browser, part: '3/3' }
-    name: playtest ${{ matrix.layer }} ${{ matrix.part }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          # The whole history: a push is judged by its own diff (`before`..HEAD)
-          # and the nightly run looks back 24 hours.
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - uses: actions/setup-java@v4
-        if: matrix.layer != 'local'
-        with:
-          distribution: temurin
-          java-version: 21
-      - uses: actions/cache@v4
-        if: matrix.layer != 'local'
-        with:
-          path: ~/.cache/firebase/emulators
-          key: firebase-emulators-${{ hashFiles('package-lock.json') }}
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-        if: matrix.layer == 'browser'
-      - name: Play
-        run: node playtest/ci.js --layer ${{ matrix.layer }} ${{ matrix.part && format('--part {0}', matrix.part) || '' }}
+      - id: due
+        run: node playtest/ci.js --smoke-due
         env:
-          PUSH_BEFORE: ${{ github.event.before }}
-          INPUT_LAYER: ${{ inputs.layer }}
-          INPUT_GAME: ${{ inputs.game }}
-      - uses: actions/upload-artifact@v4
-        if: always() && hashFiles('playtest-report/summary.md') != ''
+          GITHUB_TOKEN: ${{ github.token }}
+      # The database and auth emulators are Java programs.
+      - uses: actions/setup-java@v6
+        if: steps.due.outputs.run == 'true'
         with:
-          name: playtest-${{ matrix.layer }}${{ matrix.part && format('-{0}', strategy.job-index) || '' }}
-          path: |
-            playtest-report/
-            !playtest-report/browser-artifacts/**
-          retention-days: 14
+          distribution: temurin
+          java-version: 21
+      - uses: actions/cache@v6
+        if: steps.due.outputs.run == 'true'
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ hashFiles('package-lock.json') }}
+      - run: npm ci
+        if: steps.due.outputs.run == 'true'
+      - run: npm run test:smoke
+        if: steps.due.outputs.run == 'true'
+
+  # One sweep of a kind at a time. A push during a sweep waits, and a later push
+  # takes its place in the queue ("cancelled" on the replaced run). Nothing is
+  # lost: the one that plays measures from the last green commit, so its diff holds
+  # the replaced push's too. The running sweep is never cancelled, or a busy evening
+  # would never finish one. Nightlies queue apart, so no push can replace the full
+  # sweep, and a manual run waits for nobody.
+  sweep:
+    uses: ./.github/workflows/playtest-sweep.yml
+    concurrency:
+      group: playtest-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event_name }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      actions: read
+    with:
+      layer: ${{ inputs.layer || 'all' }}
+      game: ${{ inputs.game || '' }}

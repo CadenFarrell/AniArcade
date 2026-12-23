@@ -26,10 +26,10 @@ export const LAYERS = ['local', 'online', 'browser'];
 const IGNORED = [
   /\.md$/, /^\.claude\//, /^\.github\//, /^scripts\//, /^smoke\//, /^workers\//,
   /\.test\.jsx?$/, /^playtest-report\//, /^knip\.jsonc$/, /^\.size-limit\.js$/,
-  /^\.ignore$/, /^\.gitignore$/, /^seedProfiles\.js$/, /^hosting\//, /^firebase\.json$/,
+  /^\.ignore$/, /^\.gitignore$/, /^\.worktreeinclude$/, /^seedProfiles\.js$/, /^hosting\//, /^firebase\.json$/,
   /^\.firebaserc$/, /^eslint\.config\.js$/,
   // What the Actions job plays, not how a game plays.
-  /^playtest\/ci\.js$/,
+  /^playtest\/ci\.js$/, /^playtest\/core\/baseline\.js$/,
 ];
 
 // What only a real browser shows: styles, art, sound and type. jsdom loads

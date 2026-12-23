@@ -1,0 +1,100 @@
+# The playtest bots' jobs, called by playtest.yml. A file of its own so that a whole
+# sweep (the plan and every machine it starts) can wait its turn as one thing: a
+# concurrency group holds one job, and the plan must be made when the sweep starts,
+# not when it was queued, or it would measure from a commit that has since gone green.
+name: Playtest sweep
+
+on:
+  workflow_call:
+    inputs:
+      layer:
+        type: string
+        default: all
+      game:
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  # What each layer still owes, decided once for every machine (playtest/ci.js).
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read # past runs and their jobs
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the diff since an earlier commit
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false # nothing is installed here
+      - id: plan
+        run: node playtest/ci.js --plan
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          INPUT_LAYER: ${{ inputs.layer }}
+          INPUT_GAME: ${{ inputs.game }}
+
+  play:
+    needs: plan
+    if: needs.plan.outputs.matrix != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      # Every slice reports, whatever another found.
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    # playtest/core/baseline.js reads the layer from this.
+    name: ${{ matrix.layer }} ${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v6
+        if: matrix.layer != 'local'
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/cache@v6
+        if: matrix.layer != 'local'
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ hashFiles('package-lock.json') }}
+      - run: npm ci
+      # Keyed on Playwright's own version, not the lockfile: each release wants its
+      # own Chromium, and nothing else changes which.
+      - id: playwright
+        if: matrix.layer == 'browser'
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        if: matrix.layer == 'browser'
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      # Still run on a cache hit: it finds the browser there and skips the download,
+      # and the system libraries it needs are not in the cache.
+      - run: npx playwright install --with-deps chromium
+        if: matrix.layer == 'browser'
+      - name: Play
+        run: node playtest/ci.js --layer ${{ matrix.layer }} ${{ matrix.part && format('--part {0}', matrix.part) || '' }}
+        env:
+          PLAN_GAMES: ${{ matrix.games }}
+          PLAN_WHY: ${{ matrix.why }}
+      - uses: actions/upload-artifact@v7
+        if: always() && hashFiles('playtest-report/summary.md') != ''
+        with:
+          name: playtest-${{ matrix.layer }}${{ matrix.part && format('-{0}', strategy.job-index) || '' }}
+          path: |
+            playtest-report/
+            !playtest-report/browser-artifacts/**
+          retention-days: 14
