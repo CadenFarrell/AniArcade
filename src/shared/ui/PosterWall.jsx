@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { usePosterPool } from '../context/posterContext';
+import { usePosters } from '../context/posterContext';
 import { hangPosters } from '../utils/posterWall';
 
 // The picture behind a screen: covers from the player's own list, hung in tilted
@@ -16,8 +16,8 @@ const COLUMNS = 12;
 const ROWS = 4;
 
 export default function PosterWall({ seed, print, className = '' }) {
-  const pool = usePosterPool();
-  const posters = useMemo(() => hangPosters(pool, seed), [pool, seed]);
+  const { pool, draw } = usePosters();
+  const posters = useMemo(() => hangPosters(pool, `${draw}|${seed}`), [pool, draw, seed]);
   // A dead link (an old import, no signal) leaves a gap in the wall rather than
   // a broken-image box; when all of them fail the print takes over.
   const [broken, setBroken] = useState(() => new Set());

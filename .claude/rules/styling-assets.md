@@ -30,7 +30,9 @@ standing on the page: a plain `bg-pop-*/15` is see-through and the covers show b
 (`shared/ui/PosterWall.jsx`; `shared/utils/posterWall.js` picks, `posterContext.js` hands the pool
 down from `HubScreen`). Settled with Caden: the player's own list, never stock banners, so nothing
 of a studio's ships with the app and each arcade looks like its owner's. A wall is seeded by the
-game's id (same wall cover to results, a different one next door), loads at most `WALL_POSTERS`
+game's id and `HubScreen`'s draw number: the same wall from a game's cover to its results, a
+different one next door, and a fresh one on every opening of the arcade and return to the menu
+(with the tiles' faces, inside the wipe), never mid-game. It loads at most `WALL_POSTERS`
 pictures, and drops one that fails. Under `MIN_POSTERS`, or with no list, the arcade's own Met
 print stands in: black ink multiplied over `bg-primary`, which is what a first visit meets.
 

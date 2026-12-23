@@ -12,7 +12,7 @@ const tune = { id: 'anitune', accent: 'blue' };
 const pool = Array.from({ length: 40 }, (_, i) => `https://x/c${i}.jpg`);
 const page = (c) => c.querySelector('[data-backdrop]');
 const hung = (c) => new Set([...c.querySelectorAll('[data-wall=posters] img')].map((i) => i.getAttribute('src')));
-const show = (el, posters = pool) => render(<PosterContext.Provider value={posters}>{el}</PosterContext.Provider>).container;
+const show = (el, posters = pool, draw = 1) => render(<PosterContext.Provider value={{ pool: posters, draw }}>{el}</PosterContext.Provider>).container;
 
 describe('Backdrop', () => {
   it('hangs the player’s covers in the open game’s colour', () => {
@@ -24,6 +24,13 @@ describe('Backdrop', () => {
   it('lets an explicit game win over the open one', () => {
     const c = show(<CoverGameContext.Provider value={quiz}><Backdrop game={tune} /></CoverGameContext.Provider>);
     expect(page(c).style.getPropertyValue('--glow')).toBe('var(--color-pop-blue)');
+  });
+
+  it('hangs a fresh wall on the next draw, and the same one within a draw', () => {
+    const srcs = (c) => [...c.querySelectorAll('[data-wall=posters] img')].map((i) => i.getAttribute('src'));
+    const first = srcs(show(<Backdrop game={quiz} />));
+    expect(srcs(show(<Backdrop bold game={quiz} />))).toEqual(first);
+    expect(srcs(show(<Backdrop game={quiz} />, pool, 2))).not.toEqual(first);
   });
 
   it('is quiet and blurred unless asked, so a round is readable and gives nothing away', () => {

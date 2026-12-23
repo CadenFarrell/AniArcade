@@ -417,8 +417,6 @@ export default function HubScreen() {
   // Drawn in the BOARD's order (pins first), because a list too small to fill
   // every tile fills from the front: the pinned games are the ones the player
   // looks at. A pin tapped between draws leaves each face on its game.
-  // The covers behind every screen, from the main profile's own list.
-  const posters = useMemo(() => posterPool(activeProfile), [activeProfile]);
   const [pins, setPins] = useState(readPinnedGames);
   const board = useMemo(() => pinnedFirst(games, pins), [pins]);
   const boardIds = () => board.map((g) => g.id);
@@ -428,6 +426,10 @@ export default function HubScreen() {
     setTilesFor(activeProfile);
     setTiles(drawTileCharacters(activeProfile, boardIds()));
   }
+  // The covers behind every screen, from the same list and redrawn with the faces:
+  // on opening the arcade and on each return to the menu, never during a game.
+  const [draw, setDraw] = useState(() => Math.random());
+  const posters = useMemo(() => ({ pool: posterPool(activeProfile), draw }), [activeProfile, draw]);
   const captioned = Object.values(tiles).some(Boolean);
   const boardRef = useUniformCaptions([tiles]);
 
@@ -500,6 +502,7 @@ export default function HubScreen() {
     setInvite(null);
     setHowToFor(null);
     setTiles(drawTileCharacters(activeProfile, boardIds()));
+    setDraw(Math.random());
   });
 
   // A pin moves its tile: to the front, or back to its menu place. Two things

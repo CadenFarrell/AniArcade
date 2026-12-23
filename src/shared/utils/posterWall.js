@@ -35,9 +35,10 @@ function hash(text) {
 }
 
 /**
- * The pictures for one wall. The same `seed` (a game's id) always hangs the same
- * ones, so a game keeps its wall from its cover through to its results, while two
- * games on one list look different. [] when there are too few to make a wall.
+ * The pictures for one wall. The same `seed` always hangs the same ones, so a game
+ * keeps its wall from its cover through to its results, while two games on one list
+ * look different. PosterWall's seed is the game's id plus HubScreen's draw number,
+ * which is what makes the next visit's wall a new one. [] when there are too few to make a wall.
  */
 export function hangPosters(pool, seed, count = WALL_POSTERS) {
   if (!Array.isArray(pool) || pool.length < MIN_POSTERS) return [];

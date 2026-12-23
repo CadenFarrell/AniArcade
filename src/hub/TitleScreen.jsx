@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import ArcadeMark from './ArcadeMark';
 import { playSound } from '../shared/services/sound';
 import { Button, Icon, Kana } from '../shared/ui';
-import { usePosterPool } from '../shared/context/posterContext';
+import { usePosters } from '../shared/context/posterContext';
 import { ART } from '../shared/ui/credits';
 import { KANA } from '../shared/ui/kanaText';
 import PosterWall from '../shared/ui/PosterWall';
@@ -25,7 +25,7 @@ const PRINT = ART.wave;
 
 export default function TitleScreen({ onStart }) {
   const startRef = useRef(null);
-  const ownCovers = usePosterPool().length >= MIN_POSTERS;
+  const ownCovers = usePosters().pool.length >= MIN_POSTERS;
 
   // Focused on arrival, so Enter or Space starts the arcade with no pointer at
   // all — the way an attract screen answers any button.

@@ -37,7 +37,7 @@ Check `GAME_IDEAS.md` for an existing write-up of the idea.
   each accent map: `shared/ui/accents.js` (both maps), `shared/ui/Badge.jsx`,
   `shared/ui/Wordmark.jsx`, `shared/components/Lobby.jsx`,
   `shared/components/OnlineIdentityCard.jsx`. `git grep -n "magenta:"` finds them all.
-- Nothing to draw behind it: `Backdrop` hangs the player's own covers, seeded by the game's id.
+- Nothing to draw behind it: `Backdrop` hangs the player's own covers, seeded by the game's id and redrawn each visit.
 - The title's big word (after "Ani") must differ from every other game's
   (`shared/utils/splitTitle.test.js`), and the roster must not leave a lone tile on a tablet
   or wider (`src/hub/boardLayout.test.js` — if it fails, that is a decision for the user).
