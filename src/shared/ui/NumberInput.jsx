@@ -214,7 +214,7 @@ export default function NumberInput({
     <div
       // `field-lit` is applied only when the value is valid. It sets
       // border-color on :focus-within, so on an invalid stepper it would repaint
-      // the red error border vermilion the moment the field is focused — which is
+      // the red error border in the focus colour the moment it is focused — which is
       // exactly when the user is looking at it and most needs to still see the
       // error. The ink focus ring is unconditional either way.
       className={`flex max-w-64 items-stretch overflow-hidden rounded-pop-sm border-2 bg-surface

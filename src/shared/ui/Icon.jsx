@@ -42,7 +42,7 @@ export default function Icon({ name, label, className = '' }) {
 const MEDALS = {
   1: 'bg-pop-amber text-paper border-ink',
   2: 'bg-surface-2 text-fg-strong border-ink',
-  3: 'bg-pop-amber/45 text-ink border-ink',
+  3: 'bg-pop-amber/45 text-paper border-ink',
 };
 
 export function PlaceMark({ place, className = '' }) {

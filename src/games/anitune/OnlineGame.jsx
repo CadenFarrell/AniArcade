@@ -174,7 +174,7 @@ export default function OnlineGame({ onBack, onExit }) {
               <p className="mb-2 text-base text-fg-body">
                 {p.phase === 'resolving' ? 'Matching shows…' : 'Loading themes…'} {p.done}/{p.total}
               </p>
-              <div className="h-4 w-full overflow-hidden rounded-pop-sm border-2 border-ink bg-surface-2">
+              <div className="h-4 w-full overflow-hidden rounded-pop-sm border border-ink bg-surface-2">
                 <div
                   className="h-full bg-pop-blue transition-[width]"
                   style={{ width: `${(p.done / Math.max(p.total, 1)) * 100}%` }}
@@ -235,7 +235,7 @@ export default function OnlineGame({ onBack, onExit }) {
               .map((p) => p.id)}
             score={(p) => formatPoints(game.scores[p.id] || 0)}
             status={(p) => (room.departedIds.includes(p.id)
-              ? <span className="font-display text-[10px] font-bold uppercase tracking-wider text-fg-helper">left</span>
+              ? <span className="font-display text-[10px] font-bold text-fg-helper">left</span>
               : lastManStanding
                 ? <Lives count={isEliminated(game, p.id) ? 0 : game.lives?.[p.id]} className="text-pop-red" />
                 : null)}

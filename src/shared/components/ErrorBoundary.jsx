@@ -23,12 +23,12 @@ function ErrorPanel({ icon, tone, title, dialog = false, onClose, children }) {
   const body = (
     <>
       <div
-        className={`mx-auto mb-5 grid size-16 place-items-center border-2 border-ink text-4xl text-paper
+        className={`mx-auto mb-5 grid size-16 place-items-center rounded-pop-sm border border-ink text-4xl text-paper
           shadow-pop-sm ${tone}`}
       >
         <Icon name={icon} />
       </div>
-      <h2 className="mb-3 font-display text-3xl font-bold uppercase tracking-wide text-fg-strong">
+      <h2 className="mb-3 font-display text-3xl font-bold text-fg-strong">
         {title} <Kana className="ml-1 text-base text-fg-subtle">{KANA.error}</Kana>
       </h2>
       {children}
@@ -37,7 +37,7 @@ function ErrorPanel({ icon, tone, title, dialog = false, onClose, children }) {
   if (dialog) return <Modal onClose={onClose} className="text-center">{body}</Modal>;
   return (
     <Screen center width="md" className="text-center">
-      <div className="border-2 border-ink bg-surface px-6 py-8 shadow-pop">{body}</div>
+      <div className="rounded-pop border border-ink bg-surface px-6 py-8 shadow-pop">{body}</div>
     </Screen>
   );
 }

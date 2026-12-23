@@ -37,7 +37,7 @@ export default function OnlineAnswererView({
           <>
             <Avatar src={guesserCharacter.imageUrl} size="md" />
             <div className="min-w-0">
-              <p className="font-display text-xs uppercase tracking-widest text-fg-subtle">
+              <p className="font-display text-xs text-fg-subtle">
                 {guesser?.name} is
               </p>
               <p className="truncate font-display text-xl font-extrabold text-fg-strong">

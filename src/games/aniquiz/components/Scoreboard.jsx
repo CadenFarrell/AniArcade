@@ -20,7 +20,7 @@ export default function Scoreboard({ players, scores, highlightId = null, depart
       label="Scores"
       score={(p) => signed(scores?.[p.id] ?? 0)}
       status={(p) => (departedIds.includes(p.id)
-        ? <span className="font-display text-[10px] font-bold uppercase tracking-wider text-fg-helper">left</span>
+        ? <span className="font-display text-[10px] font-bold text-fg-helper">left</span>
         : marks[p.id] ?? null)}
     />
   );

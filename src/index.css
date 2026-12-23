@@ -1,16 +1,10 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------------
-   Fonts — self-hosted so there is no CDN request and no flash of fallback.
-   All three were downloaded once from Google Fonts (OFL; see
-   shared/ui/credits.js). The two Latin families are variable, so one file per
-   subset covers every weight. latin-ext matters here: romanized anime titles
-   are full of ō / ū / ā.
-
-   Oswald is the display face because the references are set in heavy
-   condensed caps — a condensed face is what lets a game title run at poster
-   size inside a 140px tile. Archivo is the body face: a grotesk with enough
-   weight range that labels and prose share one family.
+   Fonts — self-hosted so there is no CDN request and no flash of fallback
+   (OFL; see shared/ui/credits.js). Outfit is the one Latin face, titles and prose
+   alike, and variable, so one file per subset covers every weight. latin-ext
+   matters here: romanized anime titles are full of ō / ū / ā.
 
    Dela Gothic One is DECORATION ONLY (every use is aria-hidden — see
    shared/ui/Kana.jsx). The file is not the font, it is a cut of it: Google
@@ -21,41 +15,21 @@
    does not fail — it silently falls back to a system font mid-word.
 --------------------------------------------------------------------------- */
 @font-face {
-  font-family: 'Oswald';
+  font-family: 'Outfit';
   font-style: normal;
-  font-weight: 200 700;
+  font-weight: 100 900;
   font-display: swap;
-  src: url('/fonts/oswald-latin.woff2') format('woff2');
+  src: url('/fonts/outfit-latin.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
     U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
     U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'Oswald';
-  font-style: normal;
-  font-weight: 200 700;
-  font-display: swap;
-  src: url('/fonts/oswald-latin-ext.woff2') format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
-    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
-    U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'Archivo';
+  font-family: 'Outfit';
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-  src: url('/fonts/archivo-latin.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Archivo';
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url('/fonts/archivo-latin-ext.woff2') format('woff2');
+  src: url('/fonts/outfit-latin-ext.woff2') format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
     U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
     U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
@@ -71,218 +45,159 @@
 
 /* ---------------------------------------------------------------------------
    Design tokens. Tailwind v4 turns each namespace into utilities, so
-   --color-pop-pink gives bg-pop-pink / text-pop-pink / border-pop-pink,
-   --radius-pop gives rounded-pop, --shadow-pop gives shadow-pop, and so on.
-   Restyling the app should mean editing values here, not sweeping components.
+   --color-pop-pink gives bg-pop-pink / border-pop-pink, --radius-pop gives
+   rounded-pop, --shadow-pop gives shadow-pop, and so on. Restyling the app
+   should mean editing values here, not sweeping components.
 
-   THE LOOK IS A MANGA PAGE: paper, black ink, one red. It replaced a neon
-   arcade cabinet (near-black canvas, glow halos), and the token NAMES survived
-   the swap on purpose — every role below means what it meant before, which is
-   what let ~500 call sites change colour without being edited.
+   THE LOOK IS AN ANIME SITE AT NIGHT: near-black canvas, full-colour art from the
+   player's own list, a pink-to-violet primary, soft round panels. It replaced a
+   paper-and-ink manga page (settled with Caden, 2026-12-23; that look is commit
+   756c157). The token NAMES survived the swap on purpose, as they did the one
+   before it — every role below means what it meant, which is what let ~500 call
+   sites change colour without being edited.
 --------------------------------------------------------------------------- */
 @theme {
-  /* Surfaces. Warm off-white rather than #fff: pure white under black ink is a
-     spreadsheet, a tinted sheet is a printed page. The three steps sit 1.12 and
-     1.24:1 apart — further than the old cabinet's 1.07, because on paper there
-     is no glow to separate them; the ink border does most of that work and the
-     tint does the rest. */
-  --color-canvas: #efebe2;
-  --color-surface: #faf8f3;
-  --color-surface-2: #e5e0d4;
-  /* Every border and hard shadow, and every solid "black" fill. 17.36:1 on
-     paper, 13.99 on surface-2. */
-  --color-ink: #141414;
-  /* The text colour that sits ON a solid fill. It exists because the accent
-     contract inverted — see the accent block below. Same value as surface, so
-     a label on a fill reads as the page showing through the ink. */
-  --color-paper: #faf8f3;
+  /* Surfaces: a blue-black page and two steps up from it. */
+  --color-canvas: #0b0b14;
+  --color-surface: #171727;
+  --color-surface-2: #24243a;
+  /* Every solid neutral fill: captions, tabs, the selected step. White on it is
+     5.42:1. As a BORDER it is a hairline and as TEXT it is near-black — see
+     the two namespaces below, which Tailwind reads before --color-*. */
+  --color-ink: #7446f0;
+  --border-color-ink: rgb(255 255 255 / 0.16);
+  --divide-color-ink: rgb(255 255 255 / 0.16);
+  /* `text-ink` is right only on a LIGHT fill (a white chip). */
+  --text-color-ink: #12121f;
+  --fill-ink: #12121f;
+  --stroke-ink: #12121f;
+  /* The text colour that sits ON a solid fill. */
+  --color-paper: #ffffff;
 
   /* -------------------------------------------------------------------------
      Accents. Each has a fixed semantic job — never pick these by vibe at the
-     call site. Muted print inks rather than neon: the references are
-     black-and-red, and a role that needs a colour of its own (correct, wrong,
-     whose turn) gets the quietest ink that still says it.
+     call site.
 
-     THE CONTRACT INVERTED WITH THE CANVAS, and it is the one non-obvious part
-     of this block. On the dark cabinet a bright fill carried ink text. On paper
-     no colour can do both jobs the old way: readable as text on paper forces
-     luminance below ~0.15, readable under ink text forces it above ~0.20, and
-     nothing lives in both. Print solves it the way the references do — every
-     solid fill is DARK and carries `text-paper` (black ORDER NOW, white-on-red
-     logo), and the same dark ink reads as text on the page.
+     EACH ONE IS TWO VALUES, and it is the one non-obvious part of this block. On
+     a dark page no single colour does both jobs: under white text a fill needs a
+     luminance below ~0.18, and as text on surface-2 it needs one above ~0.25.
+     So --color-pop-* is the FILL (it carries `text-paper`), and
+     --text-color-pop-* the same hue lit up for `text-pop-*`. Call sites write
+     bg-pop-lime and text-pop-lime and get the right one of each. The numbers are
+     white on the fill, then the text on surface-2; both must clear 4.5:1.
 
-     So each value is measured both ways: as text on the WORST surface
-     (surface-2, the darkest) and with text-paper on top of it as a fill. Both
-     must clear 4.5:1, and both numbers must be re-checked together if a value
-     here changes. `pink` keeps its name and its job (primary, guessing) but is
-     now vermilion — the hanko-seal red, and the one brand colour on screen.
-     `red` is crimson, cooler and darker, so the two read as different inks;
-     where wrong and primary meet, a ✓/✗ shape carries the meaning as well.
+     `accentVar` (shared/ui/accents.js) hands out the fill.
   ------------------------------------------------------------------------- */
-  --color-pop-pink: #b4300f; /* primary, guessing, brand  4.73 text / 5.87 fill */
-  --color-pop-purple: #3d4a9c; /* secondary, whose-turn    6.00 / 7.44 */
-  --color-pop-lime: #266b2d; /* yes, correct, ready       4.95 / 6.14 */
-  --color-pop-red: #931229; /* no, wrong, destructive     6.76 / 8.39 */
-  --color-pop-amber: #875a00; /* warnings, scores, timer  4.57 / 5.67 */
-  --color-pop-blue: #1d5d8c; /* asking a question         5.32 / 6.60 */
+  --color-pop-pink: #dc2467; /* primary, guessing, brand  4.68 */
+  --color-pop-purple: #5b52ee; /* secondary, whose-turn     5.40 */
+  --color-pop-lime: #15803d; /* yes, correct, ready       5.02 */
+  --color-pop-red: #c81e1e; /* no, wrong, destructive    5.74 */
+  --color-pop-amber: #916a00; /* warnings, scores, timer   4.92 */
+  --color-pop-blue: #1d6fd8; /* asking a question         4.86 */
 
   /* DECORATIVE ONLY — a game's identity colour, with no semantic job. The six
-     above were all spoken for by the fourth game: pink, blue and amber name a
-     game each, and purple/lime/red mean whose-turn/yes/no everywhere in the app,
-     so a game wearing one of those would fight the meaning on its own screens.
-     Do not give this one a semantic role later; add another decorative token. */
-  --color-pop-teal: #126b66; /* AniFake                   4.80 / 5.96 */
-  --color-pop-plum: #7b2a5c; /* AniTurf                   6.85 / 8.50 */
-  /* Slate is the one ink here with almost no hue: a pencil-grey blue, kept a
-     long way in saturation from blue (asking) and purple (whose turn), so it
-     cannot be read as either. */
-  --color-pop-slate: #3f5163; /* AniPeek                  6.21 / 7.70 */
-  /* Moss: a dark olive, the tenth game's. Yellower and greyer than lime (yes,
-     correct) so a moss block is never read as a right answer, and well clear
-     of amber's brown (scores). */
-  --color-pop-moss: #5c5a14; /* AniOut                    5.45 / 6.76 */
-  /* Umber: a dark sepia brown. Redder and much darker than amber (scores), and
-     far darker than the vermilion brand, so it reads as its own ink. */
-  --color-pop-umber: #6a3f22; /* AniName                   6.79 / 8.43 */
-  /* Violet: halfway round the wheel between purple's indigo (whose turn) and
-     plum's wine — redder than the one, bluer than the other — so it reads as
-     neither. */
-  --color-pop-violet: #652d96; /* AniChain                6.73 / 8.35 */
-  /* Magenta: a deep red-purple, picked by CIELAB distance as the ink furthest
-     from all twelve before it — violet is its nearest (ΔE 20), plum next (24),
-     both further apart than several older pairs already are. Bluer than plum's
-     wine and redder than violet. */
-  --color-pop-magenta: #8a1a80; /* AniDraft                 6.28 / 7.79 */
-  /* Rose: a deep raspberry, picked like magenta, by CIELAB distance — the ink
-     furthest from all thirteen and from ink-black within the inks' own
-     chroma. Plum is its nearest (ΔE 29), magenta and crimson next (31), all
-     further than magenta's own nearest (20). Fern green came first and sat at
-     ΔE 12 from lime: on the board SKETCH and TAG read as one game. Pinker and
-     brighter than crimson (wrong), so a rose block is not read as a miss. */
-  --color-pop-rose: #b80064; /* AniSketch                4.95 / 6.14 */
-  /* Rust: a burnt orange-brown, the colour of old film stock, picked like rose
-     by CIELAB distance within the inks' own lightness and chroma — amber (ΔE
-     22.3), team red (22.4) and umber (22.5) are its nearest, all further than
-     magenta's own nearest (20). Redder and darker than amber (scores), so a
-     rust block is not read as a score; oranger and lighter than umber. */
-  --color-pop-rust: #7e3300; /* AniFrame                 6.75 / 8.38 */
-  /* Mauve: a dusty rose-brown, picked like rust by CIELAB distance within the
-     inks' own lightness and chroma — slate (ΔE 25.9), plum (26.2) and umber
-     (27.1) are its nearest, the furthest pick yet. Greyer than plum's wine and
-     pinker than umber, and nowhere near crimson (wrong) or lime (right). */
-  --color-pop-mauve: #7e5460; /* AniDodge                 4.80 / 5.95 */
+     above mean something on every screen, so a game wearing one it does not own
+     would fight the meaning. Do not give one of these a semantic role later; add
+     another. Picked for distance: the closest two of all sixteen are 19 apart in
+     CIELAB (purple and violet), as the closest two print inks were. */
+  --color-pop-teal: #0c7d76; /* AniFake                   4.99 */
+  --color-pop-plum: #7a1f5c; /* AniTurf                   9.64 */
+  --color-pop-slate: #56657f; /* AniPeek                   5.89 */
+  --color-pop-moss: #5d7310; /* AniOut                    5.35 */
+  --color-pop-umber: #74432a; /* AniName                   8.14 */
+  --color-pop-violet: #8b35d6; /* AniChain                  5.87 */
+  --color-pop-magenta: #c01fae; /* AniDraft                  5.19 */
+  --color-pop-cyan: #0b7a99; /* AniSketch                 4.93 */
+  --color-pop-rust: #c4470a; /* AniFrame                  4.94 */
+  --color-pop-mauve: #a05a78; /* AniDodge                  4.97 */
+
+  --text-color-pop-pink: #ff7aa8;      /* 6.19 */
+  --text-color-pop-purple: #b0a8ff;    /* 7.12 */
+  --text-color-pop-lime: #4ade80;      /* 8.68 */
+  --text-color-pop-red: #ff8585;       /* 6.44 */
+  --text-color-pop-amber: #fbbf24;     /* 9.06 */
+  --text-color-pop-blue: #7db4ff;      /* 7.09 */
+  --text-color-pop-teal: #2dd4bf;      /* 8.13 */
+  --text-color-pop-plum: #f29ad6;      /* 7.47 */
+  --text-color-pop-slate: #b3c3de;     /* 8.48 */
+  --text-color-pop-moss: #bede5a;      /* 9.93 */
+  --text-color-pop-umber: #e3ab8d;     /* 7.55 */
+  --text-color-pop-violet: #d0a5ff;    /* 7.57 */
+  --text-color-pop-magenta: #ff8df0;   /* 7.43 */
+  --text-color-pop-cyan: #67d3ee;      /* 8.74 */
+  --text-color-pop-rust: #ff9c70;      /* 7.38 */
+  --text-color-pop-mauve: #f3a4c0;     /* 7.84 */
 
   /* AniTurf's two teams. Their own role, not pop-red and pop-blue: those mean
-     wrong and asking, and a claimed square is neither. Kept a hue apart from
-     the vermilion brand and the crimson wrong, and never colour alone on the
+     wrong and asking, and a claimed square is neither. Never colour alone on the
      board — every claim also carries its team's texture and letter. */
-  --color-team-red: #a8261b; /* Red team                  5.39 / 6.69 */
-  --color-team-blue: #1a4a94; /* Blue team                6.51 / 8.07 */
+  --color-team-red: #d42a2a; /* 5.04 */
+  --color-team-blue: #2563eb; /* 5.17 */
+  --text-color-team-red: #ff8585; /* 6.44 */
+  --text-color-team-blue: #7db4ff; /* 7.09 */
 
   /* -------------------------------------------------------------------------
-     The neutral ramp: ink at graded opacity over the paper. This replaced
-     ~510 hardcoded `white/N` utilities at FIFTEEN opacity steps — drift rather
-     than a system, with three treatments for helper text alone.
+     The neutral ramp, named by ROLE and never by opacity or value, which is what
+     lets a canvas swap land as an edit here rather than a re-classification of
+     169 call sites.
 
-     Named by ROLE, never by opacity, and that is what let the switch from a
-     black canvas to a paper one land as a value edit (white-alpha became
-     ink-alpha) rather than a re-classification of 169 call sites. A `white/N`
-     literal could not have followed it: it would have been white-on-paper.
-
-     THERE ARE FOUR TEXT LEVELS AND THAT IS A CEILING, NOT A PREFERENCE. The
-     4.5:1 floor sits at ~0.62 alpha on surface-2, so there is only so much room
-     above it before you reach solid ink. The old ramp had six levels and the
-     bottom two were simply illegal — they were folded together because the
-     alpha both of them needed to pass was the same number, which means they
-     were never two roles to begin with.
-
-     So: do not add a step back. If a shade seems missing, the question is which
-     ROLE is missing, and whether it owes 4.5:1 (text), 3.0:1 (icons and UI
-     affordances) or nothing at all (disabled, decorative). Anything lighter than
-     fg-subtle must not carry text a user has to read. Ratios are the minimum
-     across canvas / surface / surface-2.
+     THERE ARE FOUR TEXT LEVELS AND THAT IS A CEILING, NOT A PREFERENCE. If a
+     shade seems missing, the question is which ROLE is missing, and whether it
+     owes 4.5:1 (text), 3.0:1 (icons and UI affordances) or nothing at all
+     (disabled, decorative). Ratios are on surface-2, the worst of the three.
   ------------------------------------------------------------------------- */
-  --color-fg-strong: rgb(20 20 20 / 0.92); /* headings, emphasis  11.76:1 */
-  --color-fg-body: rgb(20 20 20 / 0.78); /* secondary prose         7.75:1 */
-  --color-fg-helper: rgb(20 20 20 / 0.69); /* helper lines          5.82:1 */
-  --color-fg-subtle: rgb(20 20 20 / 0.62); /* the AA floor          4.64:1 */
+  --color-fg-strong: #ffffff; /* headings, emphasis  15.12:1 */
+  --color-fg-body: #d7d5e8; /* secondary prose     10.50:1 */
+  --color-fg-helper: #b5b2cc; /* helper lines         7.35:1 */
+  --color-fg-subtle: #a19eba; /* the quietest text    5.84:1 */
 
-  /* Exempt from 4.5:1, each for a different reason — which is the whole point
-     of splitting them out rather than letting them ride on fg-subtle. */
-  --color-fg-icon: rgb(20 20 20 / 0.5); /* glyph buttons in 44px hit
-     targets: a UI affordance, so the floor is 3.0:1 and 3.25 clears it */
-  --color-fg-disabled: rgb(20 20 20 / 0.32); /* WCAG exempts disabled */
-  --color-fg-ghost: rgb(20 20 20 / 0.16); /* aria-hidden markers only */
-  --color-hint: rgb(20 20 20 / 0.52); /* input placeholders  3.45:1 */
+  /* Exempt from 4.5:1, each for a different reason. */
+  --color-fg-icon: #aaa7c4; /* glyph buttons: an affordance, 3.0:1 */
+  --color-fg-disabled: #6a6884; /* WCAG exempts disabled */
+  --color-fg-ghost: rgb(255 255 255 / 0.16); /* aria-hidden markers only */
+  --color-hint: #918ea9; /* input placeholders   4.79:1 */
 
   /* Hairlines. Never text, so no contrast floor applies. */
-  --color-line-soft: rgb(20 20 20 / 0.08);
-  --color-line: rgb(20 20 20 / 0.14);
-  --color-line-strong: rgb(20 20 20 / 0.22);
-  --color-line-loud: rgb(20 20 20 / 0.4);
-  --color-line-hover: rgb(20 20 20 / 0.55);
+  --color-line-soft: rgb(255 255 255 / 0.08);
+  --color-line: rgb(255 255 255 / 0.12);
+  --color-line-strong: rgb(255 255 255 / 0.2);
+  --color-line-loud: rgb(255 255 255 / 0.36);
+  --color-line-hover: #a78bfa;
 
-  /* Washes: translucent fills over the paper — inert rows, bars, badges.
-     `wash-bright` was the near-white fill of the dark theme and is now the
-     near-black one; anything set on it takes text-paper. */
-  --color-wash-soft: rgb(20 20 20 / 0.04);
-  --color-wash: rgb(20 20 20 / 0.07);
-  --color-wash-strong: rgb(20 20 20 / 0.11);
-  --color-wash-bar: rgb(20 20 20 / 0.18);
-  --color-wash-mid: rgb(20 20 20 / 0.26);
-  --color-wash-bright: rgb(20 20 20 / 0.78);
+  /* Washes: translucent fills over the page — inert rows, bars, badges.
+     `wash-bright` is the solid one; anything set on it takes text-paper. */
+  --color-wash-soft: rgb(255 255 255 / 0.04);
+  --color-wash: rgb(255 255 255 / 0.07);
+  --color-wash-strong: rgb(255 255 255 / 0.11);
+  --color-wash-bar: rgb(255 255 255 / 0.17);
+  --color-wash-mid: rgb(255 255 255 / 0.24);
+  --color-wash-bright: #7446f0;
 
-  /* Scrims. INK, and they stayed ink through the canvas swap — which is the
-     reason they were always separate from the wash scale. A wash tints the page;
-     a scrim hides whatever is under it so a label on top stays readable, and
+  /* Scrims hide whatever is under them so a label on top stays readable, and
      hiding is darkening on any ground. Text on a scrim is text-paper. */
-  --color-scrim: rgb(20 20 20 / 0.55);
-  --color-scrim-strong: rgb(20 20 20 / 0.72);
+  --color-scrim: rgb(7 7 15 / 0.68);
+  --color-scrim-strong: rgb(7 7 15 / 0.85);
 
-  --color-mark: rgb(20 20 20 / 0.8); /* AniWave's dial needle stroke */
-  --color-focus: rgb(20 20 20 / 0.9); /* focus-pop, and its two
-     hand-rolled twins in Field.jsx and NumberInput.jsx */
+  --color-mark: #ffffff; /* AniWave's dial needle stroke */
+  --color-focus: #c4b5fd; /* focus-pop, and its two hand-rolled
+     twins in Field.jsx and NumberInput.jsx */
 
-  --font-display: 'Oswald', 'Arial Narrow', sans-serif;
-  --font-sans: 'Archivo', 'Segoe UI', sans-serif;
+  --font-display: 'Outfit', 'Segoe UI', sans-serif;
+  --font-sans: 'Outfit', 'Segoe UI', sans-serif;
   --font-kana: 'Dela Gothic One', 'Yu Gothic', 'Hiragino Kaku Gothic ProN', sans-serif;
 
-  /* -------------------------------------------------------------------------
-     Type scale. The SIZES are Tailwind's defaults and deliberately untouched —
-     eleven steps across 620 usages, distributed sanely, with no drift to fix.
-     The LINE HEIGHTS are the whole of this block, and they were the real gap:
-     `leading-*` appears in the entire app 8 times, so all 166 display-size
-     usages were riding the leading Tailwind ships for BODY text.
-
-     That is fine at text-sm and wrong by text-2xl, where the default is 1.333 —
-     a two-line game title opens a gap you could park another line in. Display
-     type is set solid: the bigger it gets, the less leading it needs, because
-     leading is there to help the eye find the next line and a 48px line is not
-     hard to find. So these tighten as the size grows and stop at 5xl, where
-     Tailwind already ships 1.
-
-     Letter-spacing is deliberately NOT set here. `btn-pop` and `sticker` apply
-     tracking-wide/wider and 43 call sites apply tracking-widest to uppercase
-     labels, all of which compile to the same `letter-spacing` property in the
-     same layer — so a value here would be decided by source order rather than
-     by intent, which is a coin flip that changes on an unrelated edit. Tracking
-     stays an explicit choice at the call site.
-  ------------------------------------------------------------------------- */
+  /* Line heights only; the sizes are Tailwind's. Its defaults are BODY leading,
+     and a two-line title at 1.333 opens a gap you could park a line in. */
   --text-xl--line-height: 1.25;
   --text-2xl--line-height: 1.15;
   --text-3xl--line-height: 1.1;
   --text-4xl--line-height: 1.05;
 
-  /* Nearly square. A manga panel has a ruled edge; the references round their
-     buttons only slightly, and a 20px radius on an ink-bordered block reads as
-     a sticker on a phone case, which is what the old look was. */
-  --radius-pop: 0.375rem;
-  --radius-pop-sm: 0.25rem;
+  --radius-pop: 1rem;
+  --radius-pop-sm: 0.65rem;
 
-  /* Hard offset ink shadows — the printed-panel depth, and the space the
-     press-down in btn-pop travels into. */
-  --shadow-pop: 0 4px 0 0 var(--color-ink);
-  --shadow-pop-sm: 0 3px 0 0 var(--color-ink);
+  --shadow-pop: 0 10px 28px rgb(0 0 0 / 0.45);
+  --shadow-pop-sm: 0 6px 18px rgb(0 0 0 / 0.38);
 }
 
 /* Must stay inside @layer base. Unlayered rules beat every @layer, so a bare
@@ -290,6 +205,10 @@
    margin/padding utilities (mb-6, px-6, mx-auto, ...) across the whole app.
    Inside base, the utilities layer wins as intended. */
 @layer base {
+  :root {
+    color-scheme: dark; /* native selects, scrollbars and number spinners */
+  }
+
   * {
     box-sizing: border-box;
     margin: 0;
@@ -314,84 +233,74 @@
 }
 
 /* ---------------------------------------------------------------------------
-   The signature recipes. A "pop" control is a solid block with a dark border
-   and a hard offset shadow underneath; hovering lifts it and pressing pushes it
-   down into its own shadow. Kept as utilities so the React primitives in
-   src/shared/ui stay short and the physics live in one place.
-
-   The neon halo that used to ride on top of these (`--glow`) is gone with the
-   cabinet: light needs a dark room, and on paper a coloured blur behind a block
-   reads as a printing fault. The physics stayed exactly as they were — the
-   tactility is the part players actually feel.
+   The signature recipes: a round block that lifts on hover and settles on press.
+   Kept as utilities so the React primitives in src/shared/ui stay short.
 --------------------------------------------------------------------------- */
-/* No border-colour here: most callers want ink, but a selected or disabled
-   state may want a line token, so the colour is the caller's and only the
-   geometry is shared. */
+/* No border-colour here: a selected or disabled state may want its own, so the
+   colour is the caller's and only the geometry is shared. */
 @utility btn-pop {
-  @apply font-display font-bold tracking-wide rounded-pop
-         border-2 transition-transform duration-100
-         disabled:cursor-not-allowed;
-  box-shadow: 0 4px 0 0 var(--color-ink);
+  @apply font-display font-bold rounded-pop border shadow-pop-sm
+         transition-[transform,box-shadow] duration-100
+         disabled:cursor-not-allowed disabled:shadow-none;
 
   &:hover:not(:disabled) {
     @apply -translate-y-0.5;
-    box-shadow: 0 6px 0 0 var(--color-ink);
+    box-shadow: 0 10px 28px rgb(116 70 240 / 0.45);
   }
-  /* Travels the full shadow depth so the block visibly bottoms out. */
   &:active:not(:disabled) {
-    @apply translate-y-1;
-    box-shadow: 0 0 0 0 var(--color-ink);
+    @apply translate-y-0.5;
+    box-shadow: none;
   }
 }
 
-/* A printed panel: paper, an ink rule, a hard shadow. The border is INK now —
-   on the dark cabinet an ink edge vanished into the canvas, so cards took a
-   light hairline; on paper the ruled edge is the whole manga-panel look. */
+/* The main action: one gradient, so there is one obvious thing to press. White
+   clears 4.5:1 at both ends and everywhere between (4.68 at the pink). */
+@utility bg-primary {
+  background: linear-gradient(95deg, var(--color-pop-pink), var(--color-ink));
+}
+
 @utility card-pop {
-  @apply bg-surface border-2 border-ink rounded-pop shadow-pop-sm;
+  @apply bg-surface border border-ink rounded-pop shadow-pop-sm;
 }
 
 @utility sticker {
-  @apply font-display font-bold uppercase tracking-wider
-         border-2 border-ink rounded-pop shadow-pop;
+  @apply font-display font-bold border border-ink rounded-pop shadow-pop;
 }
 
 /* ---------------------------------------------------------------------------
-   Print textures. Every one is STATIC — no animation, so nothing for
-   prefers-reduced-motion to switch off and no full-screen compositing cost —
-   and every one is a gradient or an inline SVG, so none of them is a request
-   or can 404. Colour comes from a custom property with an ink default, the
-   same "the caller knows the colour" rule the old --glow followed.
+   Textures. Every one is STATIC and a gradient or an inline SVG, so none of them
+   is a request, or something for prefers-reduced-motion to switch off. Colour
+   comes from a custom property with a default.
 --------------------------------------------------------------------------- */
 
-/* The sheet's own fibre. Multiplied, so it darkens the page and never lightens
-   ink — grain that brightens a black line reads as dust on the screen. */
-@utility paper-grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.08 0 0 0 0 0.08 0 0 0 0 0.08 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-  mix-blend-mode: multiply;
+/* What a picture panel shows with no picture: light behind an empty stage. */
+@utility glow {
+  background-image: radial-gradient(
+    circle at 50% 20%,
+    color-mix(in srgb, var(--glow, var(--color-ink)) 55%, transparent),
+    transparent 72%
+  );
 }
 
-/* The registration crosses scattered over the WEEBOO reference's page. */
+/* AniTurf's unclaimed square on the key. */
 @utility plus-grid {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cpath d='M28 23v10M23 28h10' stroke='%23141414' stroke-width='1'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cpath d='M28 23v10M23 28h10' stroke='%23fff' stroke-opacity='.35' stroke-width='1'/%3E%3C/svg%3E");
   background-size: 56px 56px;
 }
 
-/* Screentone. `--tone` is the dot colour, `--tone-size` the cell. The dot
-   radius is fixed in px so the tone stays a TONE when the cell grows, rather
-   than becoming polka dots. */
+/* `--tone` is the dot colour, `--tone-size` the cell. The dot radius is fixed in
+   px so the tone stays a TONE when the cell grows. */
 @utility halftone {
   background-image: radial-gradient(
     circle at center,
-    var(--tone, var(--color-ink)) 0.9px,
+    var(--tone, var(--color-fg-icon)) 0.9px,
     transparent 1.4px
   );
   background-size: var(--tone-size, 7px) var(--tone-size, 7px);
 }
 
-/* Manga speed lines radiating from the centre. A conic gradient, so it costs
-   one paint at any size; the radial mask empties the middle, which is where
-   the subject (an icon, a title) sits. */
+/* Speed lines from the centre, for a LANDING (ResultImpact, the wipe, a big
+   bet). The radial mask empties the middle, where the subject sits. */
 @utility speed-lines {
   background-image: repeating-conic-gradient(
     from 0deg at 50% 50%,
@@ -401,10 +310,10 @@
   mask-image: radial-gradient(circle at center, transparent 32%, #000 72%);
 }
 
-/* An accent tint on paper of its own: `tint-pop-red/15` is bg-pop-red/15 laid
-   over the surface, as one opaque colour. For a selected card that stands on the
+/* An accent tint as one opaque colour: `tint-pop-red/15` is bg-pop-red/15 laid
+   over the surface. For a selected card that stands on the
    page (the setup screens' mode cards): a plain /15 fill is see-through, and the
-   print behind the page came up through its small type. */
+   posters behind the page came up through its small type. */
 @utility tint-* {
   background-color: color-mix(
     in srgb,
@@ -413,8 +322,7 @@
   );
 }
 
-/* The diagonal hatch from the references' "2020 ////" bar — also the stamp for
-   a game that is not out yet. */
+/* A diagonal hatch: a game that is not out yet, a timer's last five seconds. */
 @utility hatch {
   background-image: repeating-linear-gradient(
     -45deg,
@@ -423,21 +331,21 @@
   );
 }
 
-/* A brush-cut parallelogram in the brand ink — the red stroke under a title. */
+/* The marker stroke under a title, in the game's own colour. */
 @utility slash {
   background: var(--slash, var(--color-pop-pink));
-  clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%);
+  border-radius: 999px;
 }
 
-/* A form control is a paper block with an ink border, so "which field am I
+/* A form control is a block with a border, so "which field am I
    in?" cannot be answered by the border alone — every field already has one.
 
    This does NOT replace focus-pop and must never be used instead of it. The
-   ink ring is the accessible signal and is what a high-contrast or
+   focus ring is the accessible signal and is what a high-contrast or
    forced-colours user actually gets; this is the page's own signal layered
    underneath, and on its own it would be a colour-only affordance.
 
-   Vermilion because focus is the primary interaction and pink is the primary
+   Pink because focus is the primary interaction and pink is the primary
    accent. Deliberately on `:focus`, not `:focus-visible`: a text field that
    lights up only for keyboard users leaves every pointer user on an unlit form. */
 @utility field-lit {
@@ -446,12 +354,12 @@
   &:focus,
   &:focus-within {
     border-color: var(--color-pop-pink);
-    box-shadow: 0 3px 0 0 var(--color-pop-pink);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-pop-pink) 45%, transparent);
   }
 }
 
-/* Every interactive element gets this. An ink ring with a paper gap, so it
-   reads on a paper card and on a solid ink button alike. */
+/* Every interactive element gets this. A pale ring with a dark gap, so it reads
+   on a panel and on a solid button alike. */
 @utility focus-pop {
   @apply outline-none focus-visible:ring-3 focus-visible:ring-focus
          focus-visible:ring-offset-2 focus-visible:ring-offset-canvas;

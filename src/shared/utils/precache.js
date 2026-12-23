@@ -19,12 +19,6 @@
 //   stills/             AniFrame's stills pack: only that game reads it, and
 //                       its frames are another site's images, so it never
 //                       plays offline anyway
-//   art/games/          the print behind each game: together about what the whole
-//                       rest of the install weighs, and decoration. Each loads
-//                       when its game opens and stays in the HTTP cache
-//                       (immutable, firebase.json); without one Backdrop still
-//                       has its sun disc and kana. The title's and hub's
-//                       prints (art/*) are stored
 //   music/              the background music, megabytes of it: streamed by an
 //                       <audio> element and kept by the HTTP cache (firebase.json
 //                       serves it immutable), so a phone downloads a track

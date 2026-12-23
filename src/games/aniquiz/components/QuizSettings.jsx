@@ -259,7 +259,7 @@ function TopicSwitches({ values, onChange, report, disabled }) {
                   <span className="min-w-0">
                     <span className="block font-bold text-fg-strong">
                       {t.title}
-                      {t.hard && <span className="ml-2 text-xs font-bold uppercase tracking-wide text-pop-amber">Harder</span>}
+                      {t.hard && <span className="ml-2 text-xs font-bold text-pop-amber">Harder</span>}
                     </span>
                     <span className="block text-sm text-fg-subtle">
                       {t.blurb}

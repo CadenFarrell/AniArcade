@@ -107,11 +107,11 @@ export default function HowToSheet({ game, onClose, onFeedback }) {
         {/* The kana and the game's name share one line over the heading: as
             two lines of their own they cost a small phone's page a bullet. */}
         <div className="mb-4 shrink-0">
-          <p className="flex items-baseline gap-2 font-display text-base font-bold uppercase tracking-wide text-fg-body">
+          <p className="flex items-baseline gap-2 font-display text-base font-bold text-fg-body">
             {game.kana && <Kana className="text-sm text-pop-pink">{game.kana}</Kana>}
             {game.title}
           </p>
-          <h2 className="font-display text-3xl font-bold uppercase text-fg-strong">How to play</h2>
+          <h2 className="font-display text-3xl font-bold text-fg-strong">How to play</h2>
         </div>
 
         <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto">
@@ -145,7 +145,7 @@ export default function HowToSheet({ game, onClose, onFeedback }) {
                 {pages.map((content, i) => (
                   <span
                     key={content.key}
-                    className={`h-2.5 w-2.5 rounded-full border-2 border-ink ${i === page ? 'bg-ink' : 'bg-surface'}`}
+                    className={`h-2.5 w-2.5 rounded-full border border-ink ${i === page ? 'bg-ink' : 'bg-surface'}`}
                   />
                 ))}
               </span>

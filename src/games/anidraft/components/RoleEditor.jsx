@@ -85,7 +85,7 @@ export default function RoleEditor({ roles, onSave, onDelete }) {
       {roles.length > 0 && (
         <div className="mt-4 border-t border-line pt-3">
           <div className="mb-1 flex items-center justify-between gap-3">
-            <span className="font-display text-xs font-extrabold uppercase tracking-widest text-fg-subtle">
+            <span className="font-display text-xs font-extrabold text-fg-subtle">
               Written on this device
             </span>
             <Badge tone="neutral">{roles.length}</Badge>

@@ -1,6 +1,5 @@
 import { Button, Kana, Modal, SheetSection as Section } from '../shared/ui';
 import { ART, FONTS, MUSIC, SOUND_PACK } from '../shared/ui/credits';
-import { GAME_ART_CREDITS } from '../shared/ui/gameArtCredits';
 import { KANA } from '../shared/ui/kanaText';
 
 // Who made the prints, the sounds and the type. Nothing here legally requires a
@@ -12,7 +11,7 @@ export default function CreditsModal({ onClose }) {
   return (
     <Modal onClose={onClose} width="md">
       <Kana className="block text-sm text-pop-pink">{KANA.credits}</Kana>
-      <h2 className="mb-2 font-display text-3xl font-bold uppercase text-fg-strong">Credits</h2>
+      <h2 className="mb-2 font-display text-3xl font-bold text-fg-strong">Credits</h2>
       {/* First, above every credit: the arcade is built on other people's
           shows, and says so before it says anything else. The hub's footer
           carries the short form, so nobody has to open this to learn it. */}
@@ -22,10 +21,10 @@ export default function CreditsModal({ onClose }) {
         songs and episode stills belong to their owners.
       </p>
 
-      <Section title="Game tiles">
+      <Section title="Characters and covers">
         <li className="text-fg-body">
-          The characters on the game tiles come from your own anime list, drawn fresh each visit.
-          Portraits are loaded from AniList and belong to their creators.
+          The characters on the game tiles and the covers behind each screen come from your own anime
+          list. They are loaded from AniList and belong to their creators.
         </li>
       </Section>
 
@@ -46,7 +45,7 @@ export default function CreditsModal({ onClose }) {
       </Section>
 
       <Section title="Prints">
-        {[...Object.values(ART), ...Object.values(GAME_ART_CREDITS)].map((a) => <ArtCredit key={a.url} art={a} />)}
+        {Object.values(ART).map((a) => <ArtCredit key={a.url} art={a} />)}
       </Section>
 
       <Section title="Sounds">

@@ -35,31 +35,27 @@ as "too zoomed in". Square shows the top two thirds of the portrait (head and sh
 framed at `object-[50%_15%]` so hair is not clipped, and the board still ends well above a
 1280×860 laptop's fold.
 
-**A tile is a manga panel holding a character from YOUR list, captioned, over a title bar
-in the game's own colour.** `tileCharacters.js` draws seven different characters from the
-main profile's imported list each time the menu opens — and again when the main profile
-changes — so every player's board is their own and no two visits match. The portrait is
-greyscale and `mix-blend-multiply`'d over the `surface-2` panel (seven studios' art reads as
-one page of screentone that way), and on hover the game's ink fades in behind it, so its
-light tones take the game's colour — the hero's sun-disc trick at tile size.
+**A tile is a picture of a character from YOUR list, captioned, over a title bar in the game's own
+colour.** `tileCharacters.js` draws a different character per tile from the main profile's
+imported list each time the menu opens — and again when the main profile changes — so every
+player's board is their own and no two visits match. Portraits are in full colour (they were
+greyscale until the 2026-12-23 restyle, when the page stopped being a manga page).
 
 **Telling seven tiles apart is the title bar's job, and it took two things.** Every title
-starts "Ani" and every panel is a greyscale face, so with only a thin colour stripe (which the
+starts "Ani" and every panel is a face, so with only a thin colour stripe (which the
 caption box then grew over) players could not tell the games apart at a glance. Now the
 whole body under the picture is a **solid block of the game's ink with paper type** — the
-accent contract's fill-plus-paper pairing — while the art above stays greyscale, so colour
-appears exactly where it sorts. And **the title is split** (`shared/utils/splitTitle.js`, shared since the cover, results and setup screens draw it too): a
-small, spaced "ANI" over the word that differs, set large — GUESS, TUNE, RANK. The split is
+accent contract's fill-plus-paper pairing). And **the title is split** (`shared/utils/splitTitle.js`, shared since the cover, results and setup screens draw it too): a
+small "Ani" over the word that differs, set large — Guess, Tune, Rank. The split is
 drawn `aria-hidden` with the whole title in an `sr-only` span beside it, so the button is
 still named "AniGuess", not "Ani Guess". `splitTitle.test.js` pins that every registered game's
 big word is distinct, because the split is worth nothing if two games share one. A game not
 yet available keeps a plain surface bar, so colour still means "ready to play". One known
-weak pair: AniGuess (vermilion) and AniQuiz (crimson) are both reds; the big word carries
+weak pair: AniGuess (pink) and AniQuiz (red) are close; the big word carries
 that one.
 
-**The caption is a manga narration box, and it deliberately reads quieter than the title**:
-a 1px ink rule and small type — the character's name in display caps over the show's title in
-body type (`btn-pop` sets everything in display caps, so that line opts back out). **It hangs
+**The caption is a small dark box, and it deliberately reads quieter than the title**: the
+character's name over the show's title in small type. **It hangs
 across the panel's bottom edge, half on the picture and half on the title bar,** because
 anywhere inside the panel it covered somebody's face — close-up portraits put the chin at the
 bottom third. Names wrap and never truncate: the box's foot is pinned
@@ -89,7 +85,7 @@ with an `imageUrl` count — characters hand-entered in ListManager's old form h
 stands on one tile at most, distinct by `characterNameKey` because the same character is
 listed under several seasons with different ids. A list too small to fill the board fills
 what it can in board order; **every other tile, and every tile with no profile, is a bare
-speed-lines panel** — never a stand-in picture and never a repeated face (that was a decision:
+lit panel** — never a stand-in picture and never a repeated face (that was a decision:
 fallback art made a first visit look finished but made a small list look like somebody
 else's). A portrait whose URL fails falls back to the bare panel too, remembered by URL so
 the next draw's character gets its own chance.
@@ -143,8 +139,8 @@ arrives unpinned in its place and the roster `boardLayout.js` counts never chang
 
 **The pin is a button beside the tile, never inside it** (a button in a button is invalid and
 reads as one control): each tile is a `data-tile` wrapper holding the tile and, top-right of
-the panel, a 32px chip shown at rest (a phone has no hover). Pinned is the chip's FILL, ink
-with a paper glyph against paper with an ink rule, plus `aria-pressed`. Its name is "Pin
+the panel, a 32px chip shown at rest (a phone has no hover). Pinned is the chip's FILL, violet
+against dark, plus `aria-pressed`. Its name is "Pin
 <title>", which contains the title, so `HubScreen.test.jsx`'s `isTile` and the bots'
 tile-finder skip names starting "Pin ", and `generic.js` denies `pin ` outright. A pin moves
 its tile, so `pinGame` refocuses the pin wherever it landed (React MOVES keyed nodes, and an
@@ -243,9 +239,9 @@ sentence in the same commit.
 a fresh visit, wrong on a refresh mid-game night. Its press is also the user gesture the
 sound engine needs, so the hub's first tap is not the one sound nobody hears.
 
-**The hero is height-capped (`h-36 sm:h-44`)** because the hub's height belongs to the board;
-it carries the page's one h1, and its print sits multiplied over a CSS sun disc (see Styling
-in the root CLAUDE.md for why the red is never in the image).
+**The hero is height-capped (`h-36 sm:h-48`)** because the hub's height belongs to the board;
+it carries the page's one h1 over a wall of the player's covers (`PosterWall`), dark on the left
+where the words are.
 
 **`useWipe` is timers, never `animationend`.** It swaps the screen at `SWAP_MS`, while the
 slab covers everything, and ignores any press until `WIPE_MS` — two taps on two tiles would

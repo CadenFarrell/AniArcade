@@ -58,27 +58,23 @@ export default function ModePicker({ game, tagline, onLocal, onOnline, onExit })
           corner here as it does everywhere past it. */}
       <HubButton onClick={onExit} />
       <Screen center width="lg">
-        {/* The cover: game ink and title on the left, the character on the
-            right, cut on the diagonal like the hub's banner. Decorative halves
-            are aria-hidden; the h1 carries the game's full name. */}
+        {/* The cover: the game's colour and title, with the character fading in
+            from the right. Decorative halves are aria-hidden; the h1 carries the
+            game's full name. */}
         <section
-          className="relative isolate mb-6 flex h-56 overflow-hidden border-2 border-ink bg-surface-2
-            shadow-pop sm:mb-8 sm:h-72"
+          className={`relative isolate mb-6 flex h-56 overflow-hidden rounded-3xl text-paper shadow-pop sm:mb-8 sm:h-72 ${ink}`}
         >
-          <div
-            className={`relative z-10 flex w-[62%] flex-col justify-center pr-10 pl-5 text-paper sm:w-[74%] sm:pl-8
-              [clip-path:polygon(0_0,100%_0,82%_100%,0_100%)] ${ink}`}
-          >
+          <div className="relative z-10 flex w-[62%] flex-col justify-center pl-5 sm:w-[66%] sm:pl-8">
             {/* Kana and prefix in full paper: dimmed to 80% they fell under
                 4.5:1 on the lighter game inks. Size alone keeps them quiet. */}
             {game.kana && <Kana className="mb-1 text-xs">{game.kana}</Kana>}
-            <h1 className="font-display font-bold uppercase leading-none">
+            <h1 className="font-display font-bold leading-none">
               <span className="sr-only">{game.title}</span>
               <span aria-hidden="true">
                 {title.prefix && (
-                  <span className="block text-sm tracking-[0.35em] sm:text-base">{title.prefix}</span>
+                  <span className="block text-sm sm:text-base">{title.prefix}</span>
                 )}
-                <span className="block text-5xl tracking-wide sm:text-7xl">{title.word}</span>
+                <span className="block text-5xl sm:text-7xl">{title.word}</span>
               </span>
             </h1>
             {tagline && <p className="mt-3 max-w-[16rem] text-sm leading-snug sm:max-w-xs sm:text-base">{tagline}</p>}
@@ -94,21 +90,19 @@ export default function ModePicker({ game, tagline, onLocal, onOnline, onExit })
                 decoding="async"
                 referrerPolicy="no-referrer"
                 onError={() => setBroken(shown.imageUrl)}
-                className="absolute inset-0 h-full w-full object-cover object-[50%_15%] grayscale contrast-125
-                  mix-blend-multiply"
+                className="absolute inset-0 h-full w-full object-cover object-[50%_15%]
+                  [mask-image:linear-gradient(to_right,transparent,#000_45%)]"
               />
             ) : (
-              <>
-                <div className="speed-lines absolute inset-0 opacity-25" />
-                <div className="halftone absolute inset-0 opacity-10" />
-              </>
+              <div className="glow absolute inset-0 opacity-50 [--glow:var(--color-paper)]
+                [mask-image:linear-gradient(to_right,transparent,#000_60%)]" />
             )}
             {shown && (
               <span
-                className="absolute right-2 bottom-2 max-w-[calc(100%-1rem)] border border-ink bg-surface
+                className="absolute right-2 bottom-2 max-w-[calc(100%-1rem)] rounded-pop border border-ink bg-surface
                   px-2 py-1 text-left [overflow-wrap:anywhere]"
               >
-                <span className="block font-display text-xs font-bold uppercase leading-tight tracking-wide text-fg-strong">
+                <span className="block font-display text-xs font-bold leading-tight text-fg-strong">
                   {shown.name}
                 </span>
                 {shown.show && (
@@ -175,12 +169,12 @@ function ModeCard({ icon, label, detail, primary = false, disabled = false, onCl
         onClick();
       }}
       className={`btn-pop focus-pop flex items-start gap-4 p-5 text-left disabled:cursor-not-allowed
-        ${primary ? 'border-ink bg-ink text-paper' : 'border-ink bg-surface text-fg-strong'}
+        ${primary ? 'border-transparent bg-primary text-paper' : 'border-ink bg-surface text-fg-strong'}
         ${disabled ? 'opacity-50' : ''}`}
     >
       <Icon name={icon} className="mt-0.5 text-3xl" />
       <span className="min-w-0">
-        <span className="block font-display text-2xl font-bold uppercase leading-none tracking-wide">{label}</span>
+        <span className="block font-display text-2xl font-bold leading-none">{label}</span>
         <span
           className={`mt-1.5 block font-sans text-sm font-normal normal-case leading-snug tracking-normal
             ${primary ? 'text-paper' : 'text-fg-helper'}`}

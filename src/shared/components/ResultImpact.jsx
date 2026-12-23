@@ -65,12 +65,12 @@ export default function ResultImpact({ result, eventKey }) {
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[45] grid place-items-center">
       <span className="impact-lines speed-lines absolute inset-0 opacity-60" />
       <span
-        className={`impact-in relative flex -rotate-3 flex-col items-center border-[3px] border-ink px-8 py-5
+        className={`impact-in relative flex -rotate-3 flex-col items-center rounded-pop border border-ink px-8 py-5
           text-paper shadow-pop ${l.ink}`}
       >
         <Kana className="text-sm">{l.kana}</Kana>
         <span className="text-7xl leading-none"><Icon name={l.icon} /></span>
-        <span className="mt-1 font-display text-3xl font-bold uppercase tracking-[0.2em]">{l.word}</span>
+        <span className="mt-1 font-display text-3xl font-bold">{l.word}</span>
       </span>
     </div>,
     document.body,

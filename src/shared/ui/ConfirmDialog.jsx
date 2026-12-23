@@ -26,7 +26,7 @@ export default function ConfirmDialog({
   const titleId = useId();
   return (
     <Modal onClose={onCancel} width="sm" labelledBy={titleId}>
-      <h2 id={titleId} className="font-display text-2xl font-bold uppercase leading-tight tracking-wide text-fg-strong">
+      <h2 id={titleId} className="font-display text-2xl font-bold leading-tight text-fg-strong">
         {title}
       </h2>
       {message && <p className="mt-3 text-base leading-snug text-fg-body">{message}</p>}

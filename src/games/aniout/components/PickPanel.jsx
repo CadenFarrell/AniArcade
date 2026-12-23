@@ -39,7 +39,7 @@ export default function PickPanel({ set, reasonsOn, onLock }) {
       <CardGrid cards={set.cards} picked={card} onPick={setCard} />
       {reasonsOn && (
         <section className="mb-5" aria-labelledby="aniout-reason-heading">
-          <h3 id="aniout-reason-heading" className="mb-2 font-display text-sm font-bold uppercase tracking-[0.2em] text-fg-helper">
+          <h3 id="aniout-reason-heading" className="mb-2 font-display text-sm font-bold text-fg-helper">
             Why do the rest belong?
           </h3>
           {typed ? (

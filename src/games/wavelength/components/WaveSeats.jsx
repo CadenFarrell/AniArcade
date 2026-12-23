@@ -30,7 +30,7 @@ export default function WaveSeats({
         if (p.id === psychicId) {
           // A text ROLE, not an opacity (axe).
           return (
-            <span className="font-display text-[10px] font-bold uppercase tracking-wider text-fg-helper">Psychic</span>
+            <span className="font-display text-[10px] font-bold text-fg-helper">Psychic</span>
           );
         }
         if (!pendingIds || pendingIds.includes(p.id) || departedIds.includes(p.id)) return null;

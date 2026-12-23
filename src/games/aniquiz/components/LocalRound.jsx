@@ -64,7 +64,7 @@ export default function LocalRound({ players, deal, settings, pack, onPlayAgain,
   if (game.phase === 'board') {
     body = (
       <>
-        <h2 className="mb-4 text-center font-display text-2xl font-bold uppercase tracking-wide text-fg-strong sm:text-3xl">
+        <h2 className="mb-4 text-center font-display text-2xl font-bold text-fg-strong sm:text-3xl">
           {table ? `${nameOf(game.pickerId)}, pick a clue` : 'Pick a clue'}
         </h2>
         <Board deal={deal} game={game} canPick onPick={round.pick} />

@@ -9,8 +9,8 @@ import Icon from './Icon';
 export default function Mark({ yes, label, className = '' }) {
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-1 border-2 border-ink px-1.5 py-0.5 font-display text-xs
-        font-bold uppercase tracking-wider text-paper ${yes ? 'bg-pop-lime' : 'bg-pop-red'} ${className}`}
+      className={`inline-flex shrink-0 items-center gap-1 rounded-md border border-ink px-1.5 py-0.5 font-display text-xs
+        font-bold text-paper ${yes ? 'bg-pop-lime' : 'bg-pop-red'} ${className}`}
     >
       <Icon name={yes ? 'check' : 'cross'} /> {label}
     </span>

@@ -46,7 +46,7 @@ export default function PrivacyModal({ onClose }) {
   return (
     <Modal onClose={onClose} width="md">
       <Kana className="block text-sm text-pop-pink">{KANA.privacy}</Kana>
-      <h2 className="mb-2 font-display text-3xl font-bold uppercase text-fg-strong">Privacy</h2>
+      <h2 className="mb-2 font-display text-3xl font-bold text-fg-strong">Privacy</h2>
       <p className="mb-5 font-bold text-fg-strong">No accounts, no ads, no tracking.</p>
 
       <Section title="On this device">

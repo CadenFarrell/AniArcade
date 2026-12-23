@@ -40,7 +40,9 @@ export const INKS = [
 ];
 /** The eraser is a stroke in the paper colour: undo still takes it back whole. */
 export const ERASER = INKS.length;
-/** The paper the drawing is on, and what the eraser paints. Matches --color-surface. */
+/** The paper the drawing is on, and what the eraser paints. Light on purpose, and not a
+ * theme colour: the pens are chosen for white paper, and a saved drawing must not change
+ * with the page. */
 export const PAPER = '#faf8f3';
 export const inkOf = (c) => (c === ERASER ? PAPER : INKS[c]?.value ?? INKS[0].value);
 

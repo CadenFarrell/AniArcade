@@ -158,7 +158,7 @@ export default function TurnScreen({
         ? <CategoryPeek label={category.label} seatName={seatName} bare className="mb-5" />
         : (
           <div className="mb-5 rounded-pop-sm bg-wash-soft px-3 py-2">
-            <p className="font-display text-xs font-extrabold uppercase tracking-widest text-fg-helper">
+            <p className="font-display text-xs font-extrabold text-fg-helper">
               {seatName}&apos;s category
             </p>
             <p className="mt-0.5 font-display text-xl font-extrabold text-fg-strong">
@@ -171,7 +171,7 @@ export default function TurnScreen({
           is asking gets the whole surface. */}
       {waitingOnJudge && pending && (
         <Card padding="md" className="mb-5 text-center">
-          <p className="font-display text-sm font-extrabold uppercase tracking-widest text-fg-helper">
+          <p className="font-display text-sm font-extrabold text-fg-helper">
             {pending.kind === 'declaration' ? 'Their guess at the category' : `Is this ${noun} in it?`}
           </p>
           <SpeechBubble who={seatName} verb={pending.kind === 'declaration' ? 'guesses' : 'names'} className="my-3">
@@ -195,7 +195,7 @@ export default function TurnScreen({
             />
           ) : (
             <div className="mb-3 rounded-pop-sm bg-wash-soft px-3 py-2 text-left">
-              <p className="font-display text-xs font-extrabold uppercase tracking-widest text-fg-helper">
+              <p className="font-display text-xs font-extrabold text-fg-helper">
                 Their real category
               </p>
               <p className="mt-0.5 font-display text-xl font-extrabold text-fg-strong">

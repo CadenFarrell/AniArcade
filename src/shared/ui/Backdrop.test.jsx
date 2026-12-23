@@ -2,44 +2,50 @@
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { CoverGameContext } from '../context/coverGameContext';
+import { PosterContext } from '../context/posterContext';
 import Backdrop from './Backdrop';
 
 afterEach(cleanup);
 
-const quiz = { id: 'aniquiz', accent: 'red', kana: 'アニクイズ' };
-const tune = { id: 'anitune', accent: 'blue', kana: 'アニチューン' };
-const src = (c) => c.querySelector('img')?.getAttribute('src');
-const strength = (c) => c.querySelector('[data-backdrop]').dataset.backdrop;
+const quiz = { id: 'aniquiz', accent: 'red' };
+const tune = { id: 'anitune', accent: 'blue' };
+const pool = Array.from({ length: 40 }, (_, i) => `https://x/c${i}.jpg`);
+const page = (c) => c.querySelector('[data-backdrop]');
+const hung = (c) => new Set([...c.querySelectorAll('[data-wall=posters] img')].map((i) => i.getAttribute('src')));
+const show = (el, posters = pool) => render(<PosterContext.Provider value={posters}>{el}</PosterContext.Provider>).container;
 
 describe('Backdrop', () => {
-  it('wears the open game’s print, ink and kana', () => {
-    const { container } = render(<CoverGameContext.Provider value={quiz}><Backdrop /></CoverGameContext.Provider>);
-    expect(src(container)).toBe('/art/games/aniquiz-v1.webp');
-    expect(container.textContent).toBe(quiz.kana);
-    expect(container.querySelector('[data-backdrop]').style.getPropertyValue('--game-ink')).toBe('var(--color-pop-red)');
+  it('hangs the player’s covers in the open game’s colour', () => {
+    const c = show(<CoverGameContext.Provider value={quiz}><Backdrop /></CoverGameContext.Provider>);
+    expect(hung(c).size).toBe(18);
+    expect(page(c).style.getPropertyValue('--glow')).toBe('var(--color-pop-red)');
   });
 
   it('lets an explicit game win over the open one', () => {
-    const { container } = render(<CoverGameContext.Provider value={quiz}><Backdrop game={tune} /></CoverGameContext.Provider>);
-    expect(src(container)).toBe('/art/games/anitune-v1.webp');
+    const c = show(<CoverGameContext.Provider value={quiz}><Backdrop game={tune} /></CoverGameContext.Provider>);
+    expect(page(c).style.getPropertyValue('--glow')).toBe('var(--color-pop-blue)');
   });
 
-  it('is quiet unless asked, so a round is readable by default', () => {
-    expect(strength(render(<Backdrop game={quiz} />).container)).toBe('quiet');
+  it('is quiet and blurred unless asked, so a round is readable and gives nothing away', () => {
+    const quiet = show(<Backdrop game={quiz} />);
+    expect(page(quiet).dataset.backdrop).toBe('quiet');
+    expect(quiet.querySelector('[data-wall]').className).toMatch(/\bblur-/);
     cleanup();
-    expect(strength(render(<Backdrop bold game={quiz} />).container)).toBe('bold');
+    const bold = show(<Backdrop bold game={quiz} />);
+    expect(page(bold).dataset.backdrop).toBe('bold');
+    expect(bold.querySelector('[data-wall]').className).not.toMatch(/\bblur-/);
   });
 
-  it('is the arcade’s own page with no game open', () => {
-    expect(src(render(<Backdrop />).container)).toBe('/art/shono-shower.webp');
+  it('draws the arcade’s own print for a player with no list', () => {
+    const c = show(<Backdrop game={quiz} />, []);
+    expect(c.querySelector('[data-wall=print] img').getAttribute('src')).toBe('/art/shono-shower.webp');
   });
 
-  it('drops a print that will not load, and tries the next game’s', () => {
-    const { container, rerender } = render(<Backdrop game={quiz} />);
-    fireEvent.error(container.querySelector('img'));
-    expect(src(container)).toBeUndefined();
-    expect(container.textContent).toBe(quiz.kana);
-    rerender(<Backdrop game={tune} />);
-    expect(src(container)).toBe('/art/games/anitune-v1.webp');
+  it('drops a cover that will not load, and falls back once none do', () => {
+    const c = show(<Backdrop game={quiz} />, pool.slice(0, 6));
+    fireEvent.error(c.querySelector('img'));
+    expect(hung(c).size).toBe(5);
+    while (c.querySelector('[data-wall=posters] img')) fireEvent.error(c.querySelector('[data-wall=posters] img'));
+    expect(c.querySelector('[data-wall=print]')).toBeTruthy();
   });
 });

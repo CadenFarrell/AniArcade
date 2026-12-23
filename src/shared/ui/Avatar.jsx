@@ -23,7 +23,7 @@ export default function Avatar({ src, alt = '', size = 'md', className = '' }) {
     setFailed(false);
   }
 
-  const shape = `${SIZES[size]} flex-shrink-0 overflow-hidden border-2 border-ink ${className}`;
+  const shape = `${SIZES[size]} flex-shrink-0 overflow-hidden rounded-pop border border-ink ${className}`;
 
   if (!src || failed) {
     return (

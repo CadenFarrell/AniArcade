@@ -59,7 +59,7 @@ export default function Screen({
         {onBack && (
           <div className="mb-6">
             {/* On paper of its own: it stands on the page, over the print. */}
-            <GhostButton onClick={onBack} className="bg-canvas">{backLabel}</GhostButton>
+            <GhostButton onClick={onBack} className="rounded-md bg-canvas">{backLabel}</GhostButton>
           </div>
         )}
         {children}

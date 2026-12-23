@@ -75,11 +75,11 @@ export function NextGamePicker({ room }) {
               // the split title is drawn for eyes only, as on the hub's tiles.
               aria-label={`Play ${game.title} next`}
               className={`btn-pop focus-pop flex min-h-12 flex-col justify-center border-ink px-2 py-1.5 text-left sm:min-h-16 sm:px-3 sm:py-2
-                uppercase leading-none text-paper disabled:opacity-60 ${accentBg(game.accent)}`}
+                leading-none text-paper disabled:opacity-60 ${accentBg(game.accent)}`}
             >
               <span aria-hidden="true">
-                {title.prefix && <span className="block text-[10px] tracking-[0.3em] sm:text-[11px]">{title.prefix}</span>}
-                <span className="block text-lg tracking-wide sm:text-xl">
+                {title.prefix && <span className="block text-[10px] sm:text-[11px]">{title.prefix}</span>}
+                <span className="block text-lg sm:text-xl">
                   {busy === game.id ? 'Opening…' : title.word}
                 </span>
               </span>

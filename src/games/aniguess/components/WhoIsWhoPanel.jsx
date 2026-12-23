@@ -145,7 +145,7 @@ function CharacterCard({ name, character }) {
     <Card padding="sm" className="flex items-center gap-4">
       <Avatar src={character.imageUrl} alt={character.name} size="md" />
       <div className="min-w-0">
-        <p className="font-display text-xs uppercase tracking-widest text-fg-subtle">{name} is</p>
+        <p className="font-display text-xs text-fg-subtle">{name} is</p>
         <p className="truncate font-display text-xl font-extrabold text-fg-strong">{character.name}</p>
         <p className="truncate text-sm text-fg-helper">{character.series}</p>
         {details && <p className="truncate text-xs text-fg-subtle">{details}</p>}

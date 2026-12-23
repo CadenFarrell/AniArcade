@@ -23,7 +23,7 @@ export default function AnswerBoard({
   const judgeAnswer = game.answers[game.judgeId];
   const nameOf = (id) => (youId && id === youId ? 'You' : players.find((p) => p.id === id)?.name ?? 'Someone');
   return (
-    <ol className="mb-5 divide-y-2 divide-ink border-y-2 border-ink" aria-label="Answers">
+    <ol className="mb-5 divide-y-2 divide-ink border-y border-ink" aria-label="Answers">
       {ids.filter((id) => game.answers[id]).map((id) => {
         const a = game.answers[id];
         const judge = id === game.judgeId;
@@ -41,7 +41,7 @@ export default function AnswerBoard({
           <li key={id} className="flex flex-wrap items-center gap-x-2 gap-y-1 py-2.5">
             <PlayerFace player={player} />
             <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-              <span className="block font-display text-xs font-bold uppercase tracking-wider text-fg-helper">
+              <span className="block font-display text-xs font-bold text-fg-helper">
                 {nameOf(id)}{judge ? ' — the judge' : ''}
               </span>
               <span className="font-bold text-fg-strong">{a.text ? shown : 'No answer'}</span>
@@ -60,7 +60,7 @@ export default function AnswerBoard({
               {lost?.[id] && <span className="block text-sm font-bold text-pop-red">{REASONS[lost[id]]} — loses a life</span>}
             </span>
             {matches && (
-              <span className="inline-flex shrink-0 items-center gap-1 border-2 border-ink bg-pop-mauve px-1.5 py-0.5 font-display text-xs font-bold uppercase tracking-wider text-paper">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-ink bg-pop-mauve px-1.5 py-0.5 font-display text-xs font-bold text-paper">
                 <Icon name="target" /> Judge’s answer
               </span>
             )}
@@ -124,7 +124,7 @@ function Verdict({ answer }) {
 
 function Tag({ children }) {
   return (
-    <span className="shrink-0 border-2 border-ink bg-surface px-1.5 py-0.5 font-display text-xs font-bold uppercase tracking-wider text-fg-strong">
+    <span className="shrink-0 rounded-md border border-ink bg-surface px-1.5 py-0.5 font-display text-xs font-bold text-fg-strong">
       {children}
     </span>
   );

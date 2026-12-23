@@ -23,8 +23,8 @@ export default function HintCards({ game, deal, card, canBuy, onBuy, showAll = f
         const taken = game.hintsTaken.includes(id);
         if (taken || (showAll && value)) {
           return (
-            <div key={id} className="border-2 border-ink bg-surface px-3 py-2 shadow-pop-sm">
-              <p className="font-display text-[11px] font-bold uppercase tracking-[0.2em] text-fg-helper">{label}</p>
+            <div key={id} className="rounded-pop border border-ink bg-surface px-3 py-2 shadow-pop-sm">
+              <p className="font-display text-[11px] font-bold text-fg-helper">{label}</p>
               <p className="text-base font-bold text-fg-strong [overflow-wrap:anywhere]">{value}</p>
               {showAll && !taken && <p className="text-xs text-fg-subtle">Not bought</p>}
             </div>
@@ -37,7 +37,7 @@ export default function HintCards({ game, deal, card, canBuy, onBuy, showAll = f
         if (!canBuy) {
           return (
             <div key={id} className="border-2 border-dashed border-ink bg-surface-2 px-3 py-2">
-              <p className="font-display text-[11px] font-bold uppercase tracking-[0.2em] text-fg-helper">{label}</p>
+              <p className="font-display text-[11px] font-bold text-fg-helper">{label}</p>
               <p className="text-sm text-fg-subtle">{value ? 'Not bought' : `No ${label.toLowerCase()} on record`}</p>
             </div>
           );
@@ -52,7 +52,7 @@ export default function HintCards({ game, deal, card, canBuy, onBuy, showAll = f
             className="btn-pop focus-pop rounded-pop-sm! border-ink bg-surface px-3 py-2 text-left
               hover:bg-surface-2 disabled:border-dashed disabled:bg-surface-2 disabled:shadow-none"
           >
-            <span className="block font-display text-[11px] font-bold uppercase tracking-[0.2em] text-fg-helper">{label}</span>
+            <span className="block font-display text-[11px] font-bold text-fg-helper">{label}</span>
             <span className={`block text-sm ${enabled ? 'font-bold text-fg-strong' : 'text-fg-disabled'}`}>{reason}</span>
           </button>
         );

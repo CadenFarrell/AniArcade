@@ -78,7 +78,7 @@ function Group({ label, children }) {
     <>
       <div className="mt-6 flex items-center gap-3">
         <span className="h-0.5 flex-1 bg-wash" />
-        <span className="font-display text-xs font-extrabold uppercase tracking-widest text-fg-subtle">
+        <span className="font-display text-xs font-extrabold text-fg-subtle">
           {label}
         </span>
         <span className="h-0.5 flex-1 bg-wash" />

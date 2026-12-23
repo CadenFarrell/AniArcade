@@ -7,7 +7,7 @@
 export default function SheetSection({ title, children, className = 'mb-5' }) {
   return (
     <section className={className}>
-      <h3 className="mb-2 inline-block bg-ink px-2 py-0.5 font-display text-xs font-bold uppercase tracking-[0.18em] text-paper">
+      <h3 className="mb-2 font-display text-lg font-bold leading-tight text-fg-strong">
         {title}
       </h3>
       <ul className="space-y-2 text-sm text-fg-strong">{children}</ul>

@@ -35,8 +35,8 @@ export default function MoreSettings({ children, about = '', className = '' }) {
         onClick={toggle}
         aria-expanded={open}
         aria-controls={id}
-        className="focus-pop -mx-1 flex items-center gap-2 px-1 py-1 font-display text-sm font-bold uppercase
-          tracking-widest text-fg-body hover:text-fg-strong"
+        className="focus-pop -mx-1 flex items-center gap-2 px-1 py-1 font-display text-sm font-bold
+          text-fg-body hover:text-fg-strong"
       >
         <Icon name="chevron" className={`transition-transform ${open ? 'rotate-90' : ''}`} />
         More settings

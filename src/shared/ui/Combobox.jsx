@@ -107,7 +107,7 @@ export default function Combobox({
           role="listbox"
           aria-label={ariaLabel}
           className="mt-3 max-h-72 w-full overflow-y-auto overflow-x-hidden rounded-pop
-            border-2 border-ink bg-surface shadow-pop-sm"
+            rounded-pop border border-ink bg-surface shadow-pop-sm"
         >
           {suggestions.map((option, i) => (
             // Options are never focused, by the combobox pattern: focus stays

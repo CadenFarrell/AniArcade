@@ -71,7 +71,7 @@ export default function CategoryEditor({
           {/* The count, not just the list: a table larger than the pool starts
               sharing clauses, and this is the control that fixes it. */}
           <div className="mb-1 flex items-center justify-between gap-3">
-            <span className="font-display text-xs font-extrabold uppercase tracking-widest text-fg-subtle">
+            <span className="font-display text-xs font-extrabold text-fg-subtle">
               Written on this device
             </span>
             <Badge tone="neutral">{categories.length}</Badge>

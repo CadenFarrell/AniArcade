@@ -21,16 +21,15 @@ export default function Portrait({ portrait, name, initialClass = 'text-5xl' }) 
         decoding="async"
         referrerPolicy="no-referrer"
         onError={() => setBroken(shown.imageUrl)}
-        className="absolute inset-0 h-full w-full object-cover object-[50%_15%] grayscale contrast-125
-          mix-blend-multiply"
+        className="absolute inset-0 h-full w-full object-cover object-[50%_15%]"
       />
     );
   }
   return (
     <>
-      <span className="speed-lines absolute inset-0 opacity-20" />
+      <span className="glow absolute inset-0 opacity-60" />
       <span
-        className={`absolute inset-0 grid place-items-center font-display font-bold uppercase text-fg-ghost
+        className={`absolute inset-0 grid place-items-center font-display font-bold text-fg-ghost
           ${initialClass}`}
       >
         {(name ?? '?').slice(0, 1)}

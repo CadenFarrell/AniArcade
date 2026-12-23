@@ -1,4 +1,4 @@
-// AniArcade's joystick, on a vermilion seal.
+// AniArcade's joystick, on a pink plaque.
 //
 // This is public/favicon.svg brought into the app — the logo had lived only in
 // the tab. It stands on the title screen, where it is the arcade's mark; the
@@ -8,14 +8,13 @@
 // has to spell them out because a file in public/ cannot see the theme, and
 // this one has no such excuse.
 //
-// Set at a slight angle, the way a hanko stamp never lands quite square — the
-// one rotated object on a ruled page, which is what makes it read as stamped
-// on rather than printed with the rest.
+// Set at a slight angle, the one tilted thing among square panels, so it reads as
+// a sticker rather than a button.
 export default function ArcadeMark({ className = '' }) {
   return (
     <div
       style={{ transform: 'rotate(-3deg)' }}
-      className={`grid h-16 w-28 place-items-center rounded-pop border-2 border-ink
+      className={`grid h-16 w-28 place-items-center rounded-pop border border-ink
         bg-pop-pink shadow-pop ${className}`}
     >
       {/* A wide plaque rather than a square one, and that is the whole trick.

@@ -9,18 +9,18 @@
 // (strategies/aniguess.js) — so a caller changing its words changes a bot.
 export default function RoundHeader({ title, tag, hint, children, className = '' }) {
   return (
-    <header className={`mb-5 border-2 border-ink bg-surface px-4 py-3 shadow-pop-sm sm:px-5 ${className}`}>
+    <header className={`mb-5 rounded-pop border border-ink bg-surface px-4 py-3 shadow-pop-sm sm:px-5 ${className}`}>
       <div className="flex items-start justify-between gap-3">
         <h2
-          className="min-w-0 font-display text-3xl font-bold uppercase leading-none tracking-wide text-fg-strong
+          className="min-w-0 font-display text-3xl font-bold leading-none text-fg-strong
             [overflow-wrap:anywhere] sm:text-4xl"
         >
           {title}
         </h2>
         {tag && (
           <span
-            className="shrink-0 border-2 border-ink bg-ink px-2 py-0.5 font-display text-xs font-bold uppercase
-              tracking-[0.2em] text-paper"
+            className="shrink-0 rounded-pop-sm border border-ink bg-ink px-2 py-0.5 font-display text-xs font-bold
+              text-paper"
           >
             {tag}
           </span>

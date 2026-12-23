@@ -17,7 +17,7 @@ export const ACCENT_BG = {
   umber: 'bg-pop-umber',
   violet: 'bg-pop-violet',
   magenta: 'bg-pop-magenta',
-  rose: 'bg-pop-rose',
+  cyan: 'bg-pop-cyan',
   rust: 'bg-pop-rust',
   mauve: 'bg-pop-mauve',
 };
@@ -42,7 +42,7 @@ export const ACCENT_VAR = {
   umber: 'var(--color-pop-umber)',
   violet: 'var(--color-pop-violet)',
   magenta: 'var(--color-pop-magenta)',
-  rose: 'var(--color-pop-rose)',
+  cyan: 'var(--color-pop-cyan)',
   rust: 'var(--color-pop-rust)',
   mauve: 'var(--color-pop-mauve)',
 };

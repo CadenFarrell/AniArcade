@@ -59,7 +59,7 @@ export default function Leaderboard({
         departedIds={departedIds}
         score={(p) => ptsLabel(p.total)}
         extra={(p) => isTied(p) && (
-          <span className="font-display text-xs font-bold uppercase tracking-wider text-pop-amber">Tied</span>
+          <span className="font-display text-xs font-bold text-pop-amber">Tied</span>
         )}
       />
       <Awards awards={matchAwards(roundHistory, players)} />

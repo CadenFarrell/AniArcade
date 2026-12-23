@@ -30,14 +30,14 @@ function PersonGlyph({ className }) {
 
 export default function ProfileButton({ profile, onOpen }) {
   // No profile yet: this is the one control on the screen that has to be found,
-  // so it gets the brand vermilion rather than the quiet outline.
+  // so it gets the brand pink rather than the quiet outline.
   if (!profile) {
     return (
       <button
         type="button"
         onClick={onOpen}
-        className="focus-pop flex h-10 items-center gap-2 rounded-pop-sm border-2 border-ink bg-pop-pink
-          px-3 font-display text-sm font-bold uppercase tracking-wider text-paper
+        className="focus-pop flex h-10 items-center gap-2 rounded-pop-sm border border-ink bg-pop-pink
+          px-3 font-display text-sm font-bold text-paper
           transition-transform hover:-translate-y-0.5"
       >
         <PersonGlyph className="stroke-paper" />
@@ -59,20 +59,20 @@ export default function ProfileButton({ profile, onOpen }) {
       type="button"
       onClick={onOpen}
       aria-label={`Profile: ${profile.name}${empty ? ' (anime list is empty)' : ''}. Change profile`}
-      className="group focus-pop flex h-10 items-center gap-2 rounded-pop-sm border-2 border-ink bg-surface
-        px-3 font-display text-sm font-bold uppercase tracking-wider text-fg-strong
+      className="group focus-pop flex h-10 items-center gap-2 rounded-pop-sm border border-ink bg-surface
+        px-3 font-display text-sm font-bold text-fg-strong
         transition-colors hover:bg-ink hover:text-paper"
     >
       {face ? (
         <span
           aria-hidden="true"
-          className="relative isolate -ml-1.5 block h-7 w-7 flex-shrink-0 overflow-hidden border-2 border-ink
+          className="relative isolate -ml-1.5 block h-7 w-7 flex-shrink-0 overflow-hidden rounded-pop border border-ink
             bg-surface-2 transition-colors group-hover:border-paper"
         >
           <Portrait portrait={face} name={profile.name} initialClass="text-sm" />
         </span>
       ) : (
-        <PersonGlyph className="stroke-ink transition-colors group-hover:stroke-paper" />
+        <PersonGlyph className="stroke-fg-strong transition-colors group-hover:stroke-paper" />
       )}
       {/* Capped so a long name can never push the brand off a phone's bar. */}
       <span className="max-w-[32vw] truncate sm:max-w-[12rem]">{profile.name}</span>

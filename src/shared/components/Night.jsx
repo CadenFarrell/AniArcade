@@ -58,8 +58,8 @@ function NightGames({ night, title = 'Games so far' }) {
             // The list only grows, and a game's place in it is its identity.
             <li key={i} className="flex items-center gap-3 border-b border-line px-1 py-2 last:border-0">
               <span
-                className={`w-24 shrink-0 border-2 border-ink px-2 py-1 text-center font-display text-sm font-bold
-                  uppercase tracking-wide text-paper ${line.accent ? accentBg(line.accent) : 'bg-ink'}`}
+                className={`w-24 shrink-0 rounded-pop-sm border border-ink px-2 py-1 text-center font-display text-sm font-bold
+                  text-paper ${line.accent ? accentBg(line.accent) : 'bg-ink'}`}
               >
                 <span className="sr-only">{line.title}</span>
                 <span aria-hidden="true">{splitTitle(line.title).word}</span>
@@ -114,7 +114,7 @@ export function TonightCard({ room }) {
         extra={playedTag}
         className="mb-3!"
       />
-      <p className="mb-4 bg-canvas px-2 py-1 text-sm text-fg-helper">
+      <p className="mb-4 rounded-md bg-canvas px-2 py-1 text-sm text-fg-helper">
         A point for every player you finish above, in every game this table plays.
       </p>
       <NightGames night={night} />

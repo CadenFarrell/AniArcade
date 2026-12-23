@@ -27,21 +27,21 @@ export default function BoardReveal({
     <>
       <section className="mb-5 grid gap-3" aria-label="The groups">
         {set.groups.map((g) => (
-          <div key={g.keys.join('|')} className="border-2 border-ink bg-surface p-2 sm:p-3">
-            <p className="mb-2 font-display text-base font-bold uppercase leading-tight tracking-wide text-fg-strong [overflow-wrap:anywhere]">
+          <div key={g.keys.join('|')} className="rounded-pop border border-ink bg-surface p-2 sm:p-3">
+            <p className="mb-2 font-display text-base font-bold leading-tight text-fg-strong [overflow-wrap:anywhere]">
               {g.sentence}
             </p>
             <ul className="grid grid-cols-4 gap-1.5">
               {g.keys.map((k) => {
                 const c = byKey.get(k) ?? { key: k, name: '?' };
                 return (
-                  <li key={k} className="flex flex-col border-2 border-ink bg-surface">
+                  <li key={k} className="flex flex-col overflow-hidden rounded-pop border border-ink bg-surface">
                     <Face card={c} />
                     <div className="flex flex-1 flex-col px-1 py-1">
                       <span className="text-xs font-bold leading-tight text-fg-strong [overflow-wrap:anywhere]">{c.name}</span>
                       {c.series && <span className="text-[11px] leading-snug text-fg-helper [overflow-wrap:anywhere]">{c.series}</span>}
                       {c.note && (
-                        <span className="mt-0.5 font-display text-[11px] font-bold uppercase leading-tight text-fg-body [overflow-wrap:anywhere]">
+                        <span className="mt-0.5 font-display text-[11px] font-bold leading-tight text-fg-body [overflow-wrap:anywhere]">
                           {c.note}
                         </span>
                       )}
@@ -60,7 +60,7 @@ export default function BoardReveal({
           </p>
         )}
         {rows.length > 0 && (
-          <ul className="mb-5 divide-y-2 divide-ink border-y-2 border-ink" aria-label="Sorts">
+          <ul className="mb-5 divide-y-2 divide-ink border-y border-ink" aria-label="Sorts">
             {rows.map((p) => {
               const pick = game.picks[p.id];
               const right = pick.groupsRight ?? 0;

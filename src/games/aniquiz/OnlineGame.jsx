@@ -109,7 +109,7 @@ export default function OnlineGame({ onBack, onExit }) {
     const mine = game.pickerId === me;
     body = (
       <>
-        <h2 className="mb-4 text-center font-display text-2xl font-bold uppercase tracking-wide text-fg-strong sm:text-3xl">
+        <h2 className="mb-4 text-center font-display text-2xl font-bold text-fg-strong sm:text-3xl">
           {mine ? 'Your pick — choose a clue' : `${nameOf(game.pickerId)} is picking…`}
         </h2>
         <Board deal={deal} game={game} canPick={mine} onPick={room.pick} />

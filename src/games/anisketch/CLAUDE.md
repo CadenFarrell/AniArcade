@@ -110,5 +110,6 @@ alone, strokes and undo syncing, a wrong guess then right ones judged on the dra
 the old drawing cleared, the rules refusing oversized and outside writes, a departed drawer
 voiding the turn, and the end below two.
 
-The game's ink is the decorative `--color-pop-rose` (index.css), chosen by CIELAB distance
-after fern green read as AniTag's lime on the board.
+The game's ink is the decorative `--color-pop-cyan` (index.css), chosen by CIELAB distance.
+**The drawing stays on white paper on the dark page** (`sketch.js`'s `PAPER`, `SketchCanvas`'s
+`bg-paper`): the pens are picked for it, and a drawing must look the same whatever the theme.

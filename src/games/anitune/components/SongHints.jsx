@@ -37,12 +37,12 @@ export default function SongHints({ question, players = [], fraction }) {
   return (
     <div className="mt-4 flex flex-wrap justify-center gap-2" aria-live="polite">
       {theme && (
-        <span className="reveal-row inline-flex items-center gap-1.5 border-2 border-ink bg-surface px-3 py-1 font-display text-sm font-bold uppercase tracking-wide text-fg-strong">
+        <span className="reveal-row inline-flex items-center gap-1.5 rounded-pop-sm border border-ink bg-surface px-3 py-1 font-display text-sm font-bold text-fg-strong">
           <Icon name="help" /> {theme}
         </span>
       )}
       {showOwners && (
-        <span className="reveal-row inline-flex items-center gap-1.5 border-2 border-ink bg-surface px-3 py-1 text-sm font-bold text-fg-strong">
+        <span className="reveal-row inline-flex items-center gap-1.5 rounded-pop-sm border border-ink bg-surface px-3 py-1 text-sm font-bold text-fg-strong">
           <Icon name="list" /> On {nameList(owners)}&apos;s list{owners.length > 1 ? 's' : ''}
         </span>
       )}

@@ -109,9 +109,9 @@ and `usePlayerPortrait(player)` looks one up by id, so a player wears one charac
 | --- | --- |
 | `Handoff` | pass the device: the next player's portrait panel, name slab, the game's own button words; `compact` (face square beside the slab) where it sits inside a round screen (AniName, AniOut), or its button falls under the fold |
 | `PlayerRow` | the table as a row of faces, NOW (purple, whose-turn) on the active one, score and a status mark under each |
-| `RoundHeader` | the round's heading in display caps, an ink tab ("Turn 3", "Song 2/10"), a hint, the clock inside it |
+| `RoundHeader` | the round's heading, a small tab ("Turn 3", "Song 2/10"), a hint, the clock inside it |
 | `ResultImpact` | a right/wrong landing: speed lines and a ✓/✗ block for 750ms, plus its sound |
-| `SpeechBubble` | a question or a name as a manga balloon |
+| `SpeechBubble` | a question or a name as a speech balloon |
 | `PlayerFace` | one player's face at row size, beside (never instead of) their name, found by id |
 
 - `PlayerFace` goes on rows only: never inside a sentence ("Liam got it!" — busy), never
@@ -127,7 +127,7 @@ and `usePlayerPortrait(player)` looks one up by id, so a player wears one charac
 one): the browser's box looks pasted in, says "OK", and on a phone holds the room's updates.
 Ask through `useConfirm()` (`{ ask, dialog }`, render `{dialog}` yourself):
 
-- **Leaving a game is `PauseScreen`** (`kind: 'pause'`) — a full sheet in the open game's ink
+- **Leaving a game is `PauseScreen`** (`kind: 'pause'`) — a full sheet in the open game's colour
   with ポーズ, "Keep playing" focused over the crimson leave. `HubButton`'s `confirm` (a message,
   or `{ title, message }`) asks with it; so do a room's Leave and AniTune's Back to setup. The
   bots press "Leave to the hub" in `exitToHub`.

@@ -50,7 +50,7 @@ export default function FeedbackModal({ games = [], gameId = '', onClose }) {
   if (status === 'sent') {
     return (
       <Modal onClose={onClose} width="sm">
-        <h2 className="mb-2 font-display text-3xl font-bold uppercase text-fg-strong">Thanks — sent</h2>
+        <h2 className="mb-2 font-display text-3xl font-bold text-fg-strong">Thanks — sent</h2>
         <p className="mb-6 text-fg-body">It goes straight to the person who makes the arcade.</p>
         <Button variant="primary" fullWidth onClick={onClose}>Close</Button>
       </Modal>
@@ -59,7 +59,7 @@ export default function FeedbackModal({ games = [], gameId = '', onClose }) {
 
   return (
     <Modal onClose={onClose} width="md" closeOnBackdrop={!trimmed}>
-      <h2 className="mb-2 font-display text-3xl font-bold uppercase text-fg-strong">Send feedback</h2>
+      <h2 className="mb-2 font-display text-3xl font-bold text-fg-strong">Send feedback</h2>
       <p className="mb-5 text-fg-body">
         A bug, a rule that didn’t make sense, an idea. No name or account is attached.
       </p>

@@ -50,7 +50,7 @@ export default function PortraitPicker({ profile, onSave, onClose }) {
   return (
     <Modal onClose={onClose} width="lg">
       <div className="mb-2 flex items-center justify-between gap-3">
-        <h2 className="font-display text-2xl font-extrabold uppercase text-fg-strong">
+        <h2 className="font-display text-2xl font-extrabold text-fg-strong">
           {profile.name}&apos;s character
         </h2>
         <button
@@ -119,8 +119,8 @@ export default function PortraitPicker({ profile, onSave, onClose }) {
               <button
                 type="button"
                 onClick={() => setShown((n) => n + PAGE + 1)}
-                className="focus-pop mt-4 w-full border-2 border-ink bg-surface px-4 py-2 font-display font-bold uppercase
-                  tracking-wide text-fg-strong hover:bg-surface-2"
+                className="focus-pop mt-4 w-full rounded-pop border border-ink bg-surface px-4 py-2 font-display font-bold
+                  text-fg-strong hover:bg-surface-2"
               >
                 Show more ({matches.length - shown} left)
               </button>
@@ -140,14 +140,14 @@ function FaceTile({ label, detail, selected, portrait, auto = false, onClick }) 
         onClick={onClick}
         aria-pressed={selected}
         aria-label={auto ? 'Automatic character' : `${label}, from ${detail}`}
-        className={`focus-pop group flex w-full flex-col border-2 border-ink bg-surface text-left
-          ${selected ? 'shadow-pop-sm outline-3 -outline-offset-4 outline-ink' : 'hover:bg-surface-2'}`}
+        className={`focus-pop group flex w-full flex-col overflow-hidden rounded-pop border border-ink bg-surface text-left
+          ${selected ? 'shadow-pop-sm outline-3 -outline-offset-4 outline-focus' : 'hover:bg-surface-2'}`}
       >
-        <span className="relative isolate block aspect-square w-full overflow-hidden border-b-2 border-ink bg-surface-2">
+        <span className="relative isolate block aspect-square w-full overflow-hidden border-b border-ink bg-surface-2">
           {auto ? (
             <>
-              <span className="speed-lines absolute inset-0 opacity-30" />
-              <span className="absolute inset-0 grid place-items-center font-display text-2xl font-bold uppercase text-fg-strong">
+              <span className="glow absolute inset-0 opacity-60" />
+              <span className="absolute inset-0 grid place-items-center font-display text-2xl font-bold text-fg-strong">
                 Auto
               </span>
             </>

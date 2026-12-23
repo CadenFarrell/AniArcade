@@ -55,14 +55,14 @@ export default function ClueReveal({ clue, players, answers, required = null, my
       {/* The answer as a stamped card: the label on an ink tab, the answer in
           display type. Ink, not lime — lime says somebody was RIGHT, and the
           answer is just the answer whether anyone was or not. */}
-      <div className={`relative mb-6 border-[3px] border-ink bg-surface px-5 pt-8 pb-5 text-center shadow-pop-sm ${on ? 'curtain-in' : ''}`}>
+      <div className={`relative mb-6 rounded-pop border border-ink bg-surface px-5 pt-8 pb-5 text-center shadow-pop-sm ${on ? 'curtain-in' : ''}`}>
         <span
-          className="absolute -top-[3px] -left-[3px] border-[3px] border-ink bg-ink px-2.5 py-1 font-display text-xs
-            font-bold uppercase tracking-[0.15em] text-paper"
+          className="absolute -top-px -left-px rounded-tl-pop rounded-br-pop border border-ink bg-ink px-2.5 py-1 font-display text-xs
+            font-bold text-paper"
         >
           The answer
         </span>
-        <p className="font-display text-3xl font-bold uppercase tracking-wide text-fg-strong [overflow-wrap:anywhere]">
+        <p className="font-display text-3xl font-bold text-fg-strong [overflow-wrap:anywhere]">
           {clue?.answer}
         </p>
         {shown.length > 0 && (

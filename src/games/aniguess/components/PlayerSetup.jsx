@@ -54,7 +54,7 @@ function SortableSlot({ player, isYou, onRemove, onGoToList, onChooseFace }) {
           {...attributes}
           {...listeners}
           aria-label={`Drag to reorder ${player.name}`}
-          className="focus-pop grid h-9 w-9 cursor-grab place-items-center border-2 border-ink bg-surface
+          className="focus-pop grid h-9 w-9 cursor-grab place-items-center rounded-pop-sm border border-ink bg-surface
             text-lg text-fg-icon hover:text-fg-strong"
         >
           <Icon name="grip" />

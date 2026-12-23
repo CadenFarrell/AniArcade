@@ -153,7 +153,7 @@ export default function Dial({
           >
             <path
               d={wedgePath(CX, CY, R_INNER, R_OUTER, DIAL_MIN, DIAL_MAX)}
-              className="fill-surface-2 stroke-ink"
+              className="fill-surface-2 stroke-line-loud"
               strokeWidth="2"
             />
 
@@ -184,7 +184,7 @@ export default function Dial({
                   strokeWidth="5"
                   strokeLinecap="round"
                 />
-                <circle cx={CX} cy={CY} r="10" className="fill-pop-pink stroke-ink" strokeWidth="2" />
+                <circle cx={CX} cy={CY} r="10" className="fill-pop-pink stroke-paper" strokeWidth="2" />
               </g>
             )}
           </svg>
@@ -213,10 +213,10 @@ export default function Dial({
       </div>
 
       <div className="mt-1 flex items-start justify-between gap-3">
-        <span className="font-display text-xs font-extrabold uppercase tracking-widest text-fg-body">
+        <span className="font-display text-xs font-extrabold text-fg-body">
           ← {spectrum.leftLabel}
         </span>
-        <span className="text-right font-display text-xs font-extrabold uppercase tracking-widest text-fg-body">
+        <span className="text-right font-display text-xs font-extrabold text-fg-body">
           {spectrum.rightLabel} →
         </span>
       </div>

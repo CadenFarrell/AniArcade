@@ -18,7 +18,7 @@ export function TeamSheet({ game, playerId, title, className = '' }) {
             <li key={roleId} className="flex items-center gap-3 px-1 py-2">
               {card ? <Avatar src={card.imageUrl} alt="" size="sm" /> : <EmptySlot />}
               <div className="min-w-0 flex-1">
-                <p className="font-display text-xs font-bold uppercase tracking-[0.2em] text-fg-helper">{role.name}</p>
+                <p className="font-display text-xs font-bold text-fg-helper">{role.name}</p>
                 {card ? (
                   <p className="truncate text-base font-bold text-fg-strong">{card.name}</p>
                 ) : (
@@ -45,7 +45,7 @@ export function AllTeams({ game, players, youId = null, activeId = null }) {
           const slots = teamSlots(game, id);
           return (
             <li key={id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1 py-2">
-              <p className="w-24 shrink-0 truncate font-display text-sm font-bold uppercase tracking-wide text-fg-strong">
+              <p className="w-24 shrink-0 truncate font-display text-sm font-bold text-fg-strong">
                 {name}
                 {id === activeId && <span className="sr-only"> (picking)</span>}
               </p>

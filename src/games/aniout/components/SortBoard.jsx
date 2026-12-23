@@ -76,9 +76,9 @@ export default function SortBoard({ set, reasonsOn, onLock }) {
             const auto = lastMakesItself && i === n - 1;
             const sig = sigOf(g);
             return (
-              <div key={sig} className="border-2 border-ink bg-surface p-2 sm:p-3">
+              <div key={sig} className="rounded-pop border border-ink bg-surface p-2 sm:p-3">
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <h3 className="font-display text-sm font-bold uppercase tracking-[0.2em] text-fg-strong">
+                  <h3 className="font-display text-sm font-bold text-fg-strong">
                     Group {LETTERS[i]}
                   </h3>
                   {auto ? (
@@ -91,7 +91,7 @@ export default function SortBoard({ set, reasonsOn, onLock }) {
                 </div>
                 <ul className="grid grid-cols-4 gap-1.5" aria-label={`Group ${LETTERS[i]}`}>
                   {g.map((k) => (
-                    <li key={k} className="flex flex-col border-2 border-ink bg-surface">
+                    <li key={k} className="flex flex-col overflow-hidden rounded-pop border border-ink bg-surface">
                       <Face card={byKey.get(k) ?? { name: '?' }} />
                       <span className="px-1 py-1 text-xs font-bold leading-tight text-fg-strong [overflow-wrap:anywhere]">
                         {byKey.get(k)?.name}
@@ -158,8 +158,8 @@ export default function SortBoard({ set, reasonsOn, onLock }) {
                   {on && (
                     <span
                       aria-hidden="true"
-                      className="absolute left-0 top-0 border-b-2 border-r-2 border-ink bg-pop-moss px-1 py-0.5 font-display
-                        text-[10px] font-bold uppercase tracking-[0.15em] text-paper"
+                      className="absolute left-0 top-0 border-b-2 border-r border-ink bg-pop-moss px-1 py-0.5 font-display
+                        text-[10px] font-bold text-paper"
                     >
                       {picked.indexOf(c.key) + 1}
                     </span>

@@ -33,7 +33,7 @@ export default function CardGrid({ cards, picked = null, onPick = null, oddKey =
             <span className="text-sm font-bold leading-tight text-fg-strong [overflow-wrap:anywhere]">{c.name}</span>
             {c.series && <span className="text-xs leading-snug text-fg-helper [overflow-wrap:anywhere]">{c.series}</span>}
             {c.note && (
-              <span className="mt-1 font-display text-xs font-bold uppercase leading-tight tracking-wide text-fg-body [overflow-wrap:anywhere]">
+              <span className="mt-1 font-display text-xs font-bold leading-tight text-fg-body [overflow-wrap:anywhere]">
                 {c.note}
               </span>
             )}
@@ -49,7 +49,7 @@ export default function CardGrid({ cards, picked = null, onPick = null, oddKey =
           // textContent (the playtest snapshot) would otherwise say "OutDenji".
           aria-label={c.name}
           onClick={() => onPick?.(c.key)}
-          className={`btn-pop focus-pop relative flex flex-col overflow-hidden rounded-none! p-0! text-left
+          className={`btn-pop focus-pop relative flex flex-col overflow-hidden p-0! text-left
             ${picked === c.key ? 'border-ink bg-ink text-paper' : 'border-ink bg-surface text-fg-strong'}`}
         >
           <Face card={c} />
@@ -63,12 +63,12 @@ export default function CardGrid({ cards, picked = null, onPick = null, oddKey =
 
 // The picture, square and framed on the face (AniList portraits are 2:3, so a
 // square shows head and shoulders — the hub tile's crop). A dead link falls back
-// to speed lines and the initial, so a broken CDN URL never leaves a hole in the
+// to a lit panel and the initial, so a broken CDN URL never leaves a hole in the
 // grid. jsdom never fires load or error, so nothing waits on either.
 export function Face({ card, faded = false }) {
   const [broken, setBroken] = useState(false);
   return (
-    <div aria-hidden="true" className="relative aspect-square w-full overflow-hidden border-b-2 border-ink bg-surface-2">
+    <div aria-hidden="true" className="relative aspect-square w-full overflow-hidden border-b border-ink bg-surface-2">
       {card.imageUrl && !broken ? (
         <img
           src={card.imageUrl}
@@ -80,8 +80,8 @@ export function Face({ card, faded = false }) {
         />
       ) : (
         <>
-          <span className="speed-lines absolute inset-0 opacity-20" />
-          <span className="absolute inset-0 grid place-items-center font-display text-4xl font-bold uppercase text-fg-ghost">
+          <span className="glow absolute inset-0 opacity-60" />
+          <span className="absolute inset-0 grid place-items-center font-display text-4xl font-bold text-fg-ghost">
             {(card.name ?? '?').slice(0, 1)}
           </span>
         </>
@@ -94,8 +94,8 @@ function OutTab() {
   return (
     <span
       aria-hidden="true"
-      className="absolute left-0 top-0 border-b-2 border-r-2 border-ink bg-pop-moss px-1.5 py-0.5 font-display text-xs
-        font-bold uppercase tracking-[0.2em] text-paper"
+      className="absolute left-0 top-0 border-b-2 border-r border-ink bg-pop-moss px-1.5 py-0.5 font-display text-xs
+        font-bold text-paper"
     >
       Out
     </span>

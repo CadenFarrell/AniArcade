@@ -360,7 +360,7 @@ function BoardDiagram({ detail, axis, size, judged }) {
           each far corner made them read as a caption for whichever column they
           happened to be nearest. */}
       <div className="mb-1.5 flex items-baseline justify-between gap-2 font-display text-xs
-        font-black tracking-widest text-fg-disabled">
+        font-black text-fg-disabled">
         <span className="truncate">YOUR ORDER</span>
         {judged && <span className="flex-shrink-0">▲ #1 {axis.topLabel}</span>}
       </div>
@@ -434,7 +434,7 @@ function BoardDiagram({ detail, axis, size, judged }) {
 
       {judged && (
         <div className="mt-1.5 flex items-baseline justify-end font-display text-xs font-black
-          tracking-widest text-fg-disabled">
+          text-fg-disabled">
           <span className="flex-shrink-0">▼ #{size} {axis.bottomLabel}</span>
         </div>
       )}

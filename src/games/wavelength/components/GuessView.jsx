@@ -63,7 +63,7 @@ export default function GuessView({
       {seats}
 
       <Card padding="lg" className="mb-6 text-center">
-        <p className="font-display text-sm font-extrabold uppercase tracking-widest text-fg-helper">
+        <p className="font-display text-sm font-extrabold text-fg-helper">
           {prompt}
         </p>
         {card ? (

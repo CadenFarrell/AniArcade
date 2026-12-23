@@ -25,10 +25,10 @@ export default function SpokenRace({
     const who = players.find((p) => p.id === buzzedBy);
     return (
       <Card padding="lg" className="mt-6 text-center">
-        <p className="mb-1 text-sm font-bold uppercase tracking-[0.15em] text-fg-helper">
+        <p className="mb-1 text-sm font-bold text-fg-helper">
           {who?.name} said it first — was it…
         </p>
-        <p className="font-display text-3xl font-bold uppercase tracking-wide text-fg-strong [overflow-wrap:anywhere]">
+        <p className="font-display text-3xl font-bold text-fg-strong [overflow-wrap:anywhere]">
           {question?.animeTitle}
         </p>
         {detail && <p className="mt-1 text-sm text-fg-helper">{detail}</p>}

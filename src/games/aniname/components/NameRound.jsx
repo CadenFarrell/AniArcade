@@ -161,10 +161,10 @@ export default function NameRound({
           )}
         </RoundHeader>
         <Card padding="lg" className="mb-5 text-center">
-          <p className="font-display text-sm font-bold uppercase tracking-[0.2em] text-fg-helper">
+          <p className="font-display text-sm font-bold text-fg-helper">
             {bid && phase !== 'bidding' ? `Name ${bid.n}` : 'How many can you name?'}
           </p>
-          <p className="font-display text-2xl font-bold uppercase leading-tight tracking-wide text-fg-strong [overflow-wrap:anywhere] sm:text-3xl">
+          <p className="font-display text-2xl font-bold leading-tight text-fg-strong [overflow-wrap:anywhere] sm:text-3xl">
             {cat ? categoryText(cat) : 'This round could not be loaded'}
           </p>
         </Card>
@@ -193,7 +193,7 @@ function Reveal({ game, cat, index, who, children }) {
       <AnswerList answers={game.answers} fold />
       {known.length > 0 && (
         <section className="mb-5" aria-labelledby="aniname-known">
-          <h3 id="aniname-known" className="mb-2 font-display text-sm font-bold uppercase tracking-[0.2em] text-fg-helper">
+          <h3 id="aniname-known" className="mb-2 font-display text-sm font-bold text-fg-helper">
             Also on record
           </h3>
           <p className="text-fg-body">
@@ -209,6 +209,6 @@ function Reveal({ game, cat, index, who, children }) {
 
 function Tag({ children }) {
   return (
-    <span className="font-display text-[10px] font-bold uppercase tracking-wider text-fg-helper">{children}</span>
+    <span className="font-display text-[10px] font-bold text-fg-helper">{children}</span>
   );
 }

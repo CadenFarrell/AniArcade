@@ -191,7 +191,7 @@ function NewListModal({ player, axis, defaultFormat, onCreate, onClose }) {
         />
       </Field>
 
-      <p className="mb-2 font-display text-xs font-extrabold uppercase tracking-widest text-fg-helper">
+      <p className="mb-2 font-display text-xs font-extrabold text-fg-helper">
         Format
       </p>
       <div className="mb-4 flex flex-col gap-2">

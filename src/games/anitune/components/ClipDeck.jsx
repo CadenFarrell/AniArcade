@@ -15,7 +15,7 @@ const BARS = [0.45, 0.8, 0.6, 1, 0.7, 0.9, 0.5, 0.75, 0.95, 0.55, 0.85, 0.65, 0.
 
 export default function ClipDeck({ pct = 0, playing = false, children }) {
   return (
-    <div className="w-full border-[3px] border-ink bg-ink px-4 pt-4 pb-3 text-paper shadow-pop">
+    <div className="w-full rounded-pop border border-ink bg-ink px-4 pt-4 pb-3 text-paper shadow-pop">
       <div aria-hidden="true" className="mb-3 flex h-14 items-end justify-center gap-1.5">
         {BARS.map((h, i) => (
           <span

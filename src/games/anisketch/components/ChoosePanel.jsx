@@ -18,7 +18,7 @@ export default function ChoosePanel({ choices, onChoose }) {
           type="button"
           aria-label={`Draw ${c.name}`}
           onClick={() => onChoose(c.key)}
-          className="btn-pop focus-pop flex flex-col overflow-hidden rounded-none! border-ink bg-surface p-0! text-left text-fg-strong"
+          className="btn-pop focus-pop flex flex-col overflow-hidden border-ink bg-surface p-0! text-left text-fg-strong"
         >
           <Portrait character={c} />
           <span className="block px-2 pt-2 text-base font-bold leading-tight [overflow-wrap:anywhere]">{c.name}</span>
@@ -33,7 +33,7 @@ export default function ChoosePanel({ choices, onChoose }) {
 export function Portrait({ character, className = '' }) {
   const [broken, setBroken] = useState(false);
   return (
-    <div aria-hidden="true" className={`relative aspect-square w-full overflow-hidden border-b-2 border-ink bg-surface-2 ${className}`}>
+    <div aria-hidden="true" className={`relative aspect-square w-full overflow-hidden border-b border-ink bg-surface-2 ${className}`}>
       {character?.imageUrl && !broken ? (
         <img
           src={character.imageUrl}
@@ -45,8 +45,8 @@ export function Portrait({ character, className = '' }) {
         />
       ) : (
         <>
-          <span className="speed-lines absolute inset-0 opacity-20" />
-          <span className="absolute inset-0 grid place-items-center font-display text-4xl font-bold uppercase text-fg-ghost">
+          <span className="glow absolute inset-0 opacity-60" />
+          <span className="absolute inset-0 grid place-items-center font-display text-4xl font-bold text-fg-ghost">
             {(character?.name ?? '?').slice(0, 1)}
           </span>
         </>

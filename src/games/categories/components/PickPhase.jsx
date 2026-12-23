@@ -49,7 +49,7 @@ export default function PickPhase({
   const header = (
     <div className="mb-6 flex items-center justify-between gap-3">
       <div className="min-w-0">
-        <p className="font-display text-xs font-extrabold uppercase tracking-widest text-fg-helper">
+        <p className="font-display text-xs font-extrabold text-fg-helper">
           Picking categories
         </p>
         <h2 className="truncate font-display text-2xl font-extrabold text-fg-strong">

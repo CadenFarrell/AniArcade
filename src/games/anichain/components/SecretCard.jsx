@@ -20,9 +20,9 @@ export default function SecretCard({ card, compact = false, children }) {
       <div className="flex items-center gap-4">
         <Avatar src={character.imageUrl} alt="" size={compact ? 'md' : 'lg'} />
         <div className="min-w-0">
-          <p className="font-display text-xs font-bold uppercase tracking-[0.2em] text-fg-helper">Your character</p>
+          <p className="font-display text-xs font-bold text-fg-helper">Your character</p>
           <p
-            className={`font-display font-bold uppercase leading-tight tracking-wide text-fg-strong [overflow-wrap:anywhere]
+            className={`font-display font-bold leading-tight text-fg-strong [overflow-wrap:anywhere]
               ${compact ? 'text-2xl' : 'text-3xl'}`}
           >
             {character.name}
@@ -32,7 +32,7 @@ export default function SecretCard({ card, compact = false, children }) {
       </div>
       {banned.length > 0 && (
         <section aria-label="Off limits" className="mt-4 border-t-2 border-line pt-3">
-          <h3 className="mb-2 font-display text-sm font-bold uppercase tracking-[0.2em] text-fg-helper">Off limits</h3>
+          <h3 className="mb-2 font-display text-sm font-bold text-fg-helper">Off limits</h3>
           {GROUPS.map(({ from, title }) => {
             const list = banned.filter((b) => b.from === from).map((b) => b.word);
             if (!list.length) return null;
@@ -49,7 +49,7 @@ export default function SecretCard({ card, compact = false, children }) {
             }
             return (
               <div key={from} className="mb-1.5">
-                <p className="text-xs font-bold uppercase tracking-wider text-fg-helper">{title}</p>
+                <p className="text-xs font-bold text-fg-helper">{title}</p>
                 {body}
               </div>
             );

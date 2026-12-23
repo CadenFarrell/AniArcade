@@ -37,7 +37,7 @@ export default function DraftBoard({ game, players, selected = null, onSelect = 
                 </span>
               )}
               {by && (
-                <span className="mt-1 block font-display text-xs font-bold uppercase tracking-wide text-fg-body">
+                <span className="mt-1 block font-display text-xs font-bold text-fg-body">
                   {owner(by)}
                 </span>
               )}
@@ -54,13 +54,13 @@ export default function DraftBoard({ game, players, selected = null, onSelect = 
                   className={`btn-pop focus-pop relative flex w-full flex-col overflow-hidden rounded-none! p-0! text-left
                     ${isSelected ? 'border-ink bg-ink text-paper' : 'border-ink bg-surface text-fg-strong'}`}
                 >
-                  <CardFace card={card} className="border-b-2 border-ink" />
+                  <CardFace card={card} className="border-b border-ink" />
                   {isSelected && <PickedTab />}
                   {caption}
                 </button>
               ) : (
-                <div className={`relative flex w-full flex-col border-2 border-ink ${by ? 'bg-surface-2' : 'bg-surface'} text-fg-strong`}>
-                  <CardFace card={card} faded={Boolean(by)} className="border-b-2 border-ink" />
+                <div className={`relative flex w-full flex-col overflow-hidden rounded-pop border border-ink ${by ? 'bg-surface-2' : 'bg-surface'} text-fg-strong`}>
+                  <CardFace card={card} faded={Boolean(by)} className="border-b border-ink" />
                   {caption}
                 </div>
               )}
@@ -76,8 +76,8 @@ function PickedTab() {
   return (
     <span
       aria-hidden="true"
-      className="absolute left-0 top-0 border-b-2 border-r-2 border-ink bg-pop-magenta px-1.5 py-0.5 font-display
-        text-xs font-bold uppercase tracking-[0.2em] text-paper"
+      className="absolute left-0 top-0 border-b-2 border-r border-ink bg-pop-magenta px-1.5 py-0.5 font-display
+        text-xs font-bold text-paper"
     >
       Picked
     </span>

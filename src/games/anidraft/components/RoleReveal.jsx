@@ -43,7 +43,7 @@ export default function RoleReveal({ game, players, youId = null }) {
                   <li key={id} className="flex items-center gap-3 border-b border-line px-1 py-2 last:border-0">
                     <Avatar src={card?.imageUrl} alt="" size="sm" />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-display text-base font-bold uppercase tracking-wide text-fg-strong">
+                      <p className="truncate font-display text-base font-bold text-fg-strong">
                         {card?.name ?? 'Nobody'}
                       </p>
                       <p className="truncate text-sm text-fg-helper">{nameOf(id)}</p>

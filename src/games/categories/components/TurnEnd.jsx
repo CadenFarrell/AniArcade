@@ -57,7 +57,7 @@ export default function TurnEnd({
     <>
       <ResultImpact result={mineToShow ? verdict : null} eventKey={turnKey} />
       <Card padding="lg" className="mb-6 text-center">
-        <p className="font-display text-sm font-extrabold uppercase tracking-widest text-fg-helper">
+        <p className="font-display text-sm font-extrabold text-fg-helper">
           {/* Built here rather than by the caller, which is how "Your" and an
               appended "'s" produced "Your's" the first time round. */}
           {heading}

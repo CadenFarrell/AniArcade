@@ -17,8 +17,8 @@ import { GRACE_MS } from '../../src/shared/utils/presence.js';
 import { closeRulesSheet, find, genericAction, startButton, click, fill } from './generic.js';
 import { reproCommand, describeScenario } from './driver.js';
 
-// Both casings of the label, spelled out: the lobby's banner `RoomCode` sets it
-// `uppercase`, and Chrome's innerText applies that ("ROOM CODE"), while jsdom
+// Both casings of the label, spelled out: a banner that sets it `uppercase`
+// reads that way in a browser, since Chrome's innerText applies it ("ROOM CODE"), while jsdom
 // ignores CSS. Once the lobby stopped also showing the top bar's chip (whose
 // sr-only label is plain text), only the banner was left to read. Not the `i`
 // flag: it would let the code group match lowercase too, and read "Playe" out

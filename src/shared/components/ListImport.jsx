@@ -357,7 +357,7 @@ export default function ListImport({ profile, onClose, onImported, autoRefresh =
               buttons is not a control one can point at (AxisPicker's SectionLabel). */}
           <p
             id="list-site-label"
-            className="mb-1.5 font-display text-xs font-extrabold uppercase tracking-widest text-fg-helper"
+            className="mb-1.5 font-display text-xs font-extrabold text-fg-helper"
           >
             Where is your list?
           </p>
@@ -654,7 +654,7 @@ export default function ListImport({ profile, onClose, onImported, autoRefresh =
           <div className="mb-4 text-5xl text-fg-icon"><Icon name="hourglass" /></div>
           <p className="mb-1 font-display text-lg font-extrabold text-fg-strong">Importing characters…</p>
           <p className="mb-6 text-fg-helper">{progress.index} of {progress.total} shows</p>
-          <div className="mb-6 h-3 w-full overflow-hidden rounded-pop-sm border-2 border-ink bg-surface-2">
+          <div className="mb-6 h-3 w-full overflow-hidden rounded-pop-sm border border-ink bg-surface-2">
             <div className="h-full bg-pop-pink transition-all" style={{ width: pct }} />
           </div>
           <Button variant="neutral" onClick={cancelImport}>Cancel</Button>

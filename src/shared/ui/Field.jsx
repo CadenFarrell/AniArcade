@@ -6,7 +6,7 @@
 // the border and an underline take the primary accent. It sits UNDER focus-pop
 // rather than in place of it: the ink ring is the accessible affordance and
 // survives forced-colours mode, while a colour change on its own would not.
-const BASE = `w-full rounded-pop-sm border-2 border-ink bg-surface px-4 py-3
+const BASE = `w-full rounded-pop-sm border border-ink bg-surface px-4 py-3
   text-fg-strong placeholder-hint focus-pop field-lit`;
 
 export function Input({ className = '', ...rest }) {
@@ -30,7 +30,7 @@ export function Select({ className = '', children, ...rest }) {
 export function Label({ className = '', children, ...rest }) {
   return (
     <label
-      className={`block font-display text-xs font-bold uppercase tracking-widest
+      className={`block font-display text-xs font-bold
         text-fg-body mb-1.5 ${className}`}
       {...rest}
     >
@@ -63,7 +63,7 @@ export function Checkbox({ label, className = '', ...rest }) {
           compiles to a sibling selector, so it cannot reach a descendant. */}
       <span
         aria-hidden="true"
-        className="grid h-7 w-7 flex-shrink-0 place-items-center rounded-pop-sm border-2 border-ink
+        className="grid h-7 w-7 flex-shrink-0 place-items-center rounded-pop-sm border border-ink
           bg-surface text-transparent text-lg font-black leading-none transition-colors
           peer-checked:bg-pop-lime peer-checked:text-paper
           peer-focus-visible:ring-3 peer-focus-visible:ring-focus

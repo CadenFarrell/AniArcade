@@ -83,8 +83,8 @@ function Seat({ player, active, you, dim, score, status }) {
       <span className="relative">
         {active && (
           <span
-            className="absolute -top-3 left-1/2 z-10 -translate-x-1/2 border-2 border-ink bg-pop-purple px-1.5
-              font-display text-[10px] font-bold uppercase leading-tight tracking-[0.2em] text-paper"
+            className="absolute -top-3 left-1/2 z-10 -translate-x-1/2 rounded-md border border-ink bg-pop-purple px-1.5
+              font-display text-[10px] font-bold leading-tight text-paper"
           >
             Now
           </span>
@@ -92,23 +92,22 @@ function Seat({ player, active, you, dim, score, status }) {
         <span
           aria-hidden="true"
           className={`relative isolate block overflow-hidden bg-surface-2
-            ${active ? 'h-14 w-14 border-[3px] border-ink shadow-pop-sm sm:h-20 sm:w-20' : 'h-11 w-11 border-2 border-ink sm:h-14 sm:w-14'}
+            ${active ? 'h-14 w-14 rounded-pop-sm border border-ink shadow-pop-sm sm:h-20 sm:w-20' : 'h-11 w-11 rounded-pop-sm border border-ink sm:h-14 sm:w-14'}
             ${dim ? 'opacity-40' : ''}`}
         >
           <Portrait portrait={portrait} name={player.name} initialClass={active ? 'text-3xl' : 'text-2xl'} />
         </span>
       </span>
       <span
-        className={`mt-1.5 block w-full truncate font-display text-xs font-bold uppercase tracking-wide
+        className={`mt-1.5 block w-full truncate font-display text-xs font-bold
           ${dim ? 'text-fg-subtle' : 'text-fg-strong'}`}
       >
         {you ? 'You' : player.name}
       </span>
       {active && <span className="sr-only">(their turn)</span>}
       {score != null && (
-        // On paper of its own: amber only just clears 4.5:1 on the bare page, and
-        // the row stands over the round's print (Backdrop.jsx).
-        <span className="bg-canvas px-1 font-display text-sm font-bold tabular-nums leading-tight text-pop-amber">{score}</span>
+        // Backed: the row stands over the blurred covers (Backdrop.jsx).
+        <span className="rounded-md bg-canvas px-1 font-display text-sm font-bold tabular-nums leading-tight text-pop-amber">{score}</span>
       )}
       {status != null && status !== false && (
         <span className="mt-0.5 flex min-h-5 items-center justify-center text-xs">{status}</span>

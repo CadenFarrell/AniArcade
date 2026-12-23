@@ -47,7 +47,7 @@ export function GameBanner({ game, tagline, aside }) {
     <header
       // Slimmer on a phone, where every row of banner is a row of setup pushed
       // down; the desktop keeps the full header.
-      className={`mb-4 flex flex-wrap items-center gap-x-6 gap-y-3 border-2 border-ink px-5 py-3 text-paper
+      className={`mb-4 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-pop border border-ink px-5 py-3 text-paper
         shadow-pop sm:mb-6 sm:px-7 sm:py-4 ${accentBg(game.accent)}`}
     >
       {/* min-w-48, not min-w-0: the title has to keep its room, so a lobby's
@@ -57,11 +57,11 @@ export function GameBanner({ game, tagline, aside }) {
         {/* Full paper, as on ModePicker's cover: an 80% kana or prefix fell
             under 4.5:1 on the lighter game inks. */}
         {game.kana && <Kana className="block text-[11px]">{game.kana}</Kana>}
-        <h1 className="font-display font-bold uppercase leading-none">
+        <h1 className="font-display font-bold leading-none">
           <span className="sr-only">{game.title}</span>
           <span aria-hidden="true" className="flex items-baseline gap-2">
-            {title.prefix && <span className="text-sm tracking-[0.35em]">{title.prefix}</span>}
-            <span className="text-3xl tracking-wide sm:text-5xl">{title.word}</span>
+            {title.prefix && <span className="text-sm">{title.prefix}</span>}
+            <span className="text-3xl sm:text-5xl">{title.word}</span>
           </span>
         </h1>
         {tagline && <p className="mt-1.5 text-sm leading-snug">{tagline}</p>}
@@ -93,7 +93,7 @@ const BAR_WIDTHS = { md: 'max-w-2xl', lg: 'max-w-4xl' };
 
 export function StartBar({ status, ready = false, width = 'lg', field = null, children }) {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-ink bg-surface/95 backdrop-blur-sm">
+    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-ink bg-surface/95 backdrop-blur-sm">
       <div className={`mx-auto flex w-full ${BAR_WIDTHS[width]} flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 sm:px-6`}>
         {field && <div className="basis-full">{field}</div>}
         <p

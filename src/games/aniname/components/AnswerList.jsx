@@ -22,7 +22,7 @@ export default function AnswerList({ answers, onJudge = null, onChallenge = null
   if (!answers?.length) return null;
   return (
     <>
-      <ol className={`${toggle ? '' : 'mb-5 '}divide-y-2 divide-ink border-y-2 border-ink`} aria-label="Answers">
+      <ol className={`${toggle ? '' : 'mb-5 '}divide-y-2 divide-ink border-y border-ink`} aria-label="Answers">
         {answers.map((a, i) => (
           // Keyed by position: the list only ever grows, and two rows can share text.
           <li key={i} hidden={isHidden(i)} className="flex flex-wrap items-center gap-x-2 gap-y-1 py-2">
@@ -90,7 +90,7 @@ function Verdict({ answer }) {
   if (answer.verdict === 'wrong') return <Mark yes={false} label={answer.why === 'table said no' ? 'Rejected' : 'Wrong'} />;
   const word = answer.verdict === 'repeat' ? 'Repeat' : 'Table decides';
   return (
-    <span className="shrink-0 border-2 border-ink bg-surface px-1.5 py-0.5 font-display text-xs font-bold uppercase tracking-wider text-fg-strong">
+    <span className="shrink-0 rounded-md border border-ink bg-surface px-1.5 py-0.5 font-display text-xs font-bold text-fg-strong">
       {word}
     </span>
   );

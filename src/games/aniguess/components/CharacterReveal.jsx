@@ -26,12 +26,12 @@ export default function CharacterReveal({ character, guesserName, onStartQuestio
 
   return (
     <Screen center width="md">
-      <h2 className="mb-5 text-center font-display text-sm font-bold uppercase tracking-[0.3em] text-fg-helper">
+      <h2 className="mb-5 text-center font-display text-sm font-bold text-fg-helper">
         Character Reveal
       </h2>
 
-      <article className="mb-6 grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] overflow-hidden border-[3px] border-ink bg-surface shadow-pop">
-        <div className="relative min-h-56 border-r-[3px] border-ink bg-surface-2">
+      <article className="mb-6 grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] overflow-hidden rounded-pop border border-ink bg-surface shadow-pop">
+        <div className="relative min-h-56 border-r border-ink bg-surface-2">
           {c.imageUrl && !broken ? (
             <img
               src={c.imageUrl}
@@ -42,22 +42,22 @@ export default function CharacterReveal({ character, guesserName, onStartQuestio
               className="absolute inset-0 h-full w-full object-cover object-[50%_15%]"
             />
           ) : (
-            <span aria-hidden="true" className="speed-lines absolute inset-0 opacity-20" />
+            <span aria-hidden="true" className="glow absolute inset-0 opacity-60" />
           )}
         </div>
         <div className="min-w-0 p-4 sm:p-5">
           <h3
-            className="font-display text-3xl font-bold uppercase leading-[0.95] tracking-wide text-fg-strong
+            className="font-display text-3xl font-bold leading-[0.95] text-fg-strong
               [overflow-wrap:anywhere] sm:text-4xl"
           >
             {c.name}
           </h3>
           {c.series && <p className="mt-1.5 text-sm font-semibold text-fg-body">{c.series}</p>}
           {facts.length > 0 && (
-            <dl className="mt-4 space-y-2 border-t-2 border-ink pt-3">
+            <dl className="mt-4 space-y-2 border-t border-ink pt-3">
               {facts.map((fact) => (
                 <div key={fact.label}>
-                  <dt className="font-display text-[11px] font-bold uppercase tracking-[0.2em] text-fg-subtle">
+                  <dt className="font-display text-[11px] font-bold text-fg-subtle">
                     {fact.label}
                   </dt>
                   <dd className="text-base text-fg-strong">{fact.value}</dd>

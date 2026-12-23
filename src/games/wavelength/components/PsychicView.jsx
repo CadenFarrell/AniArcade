@@ -219,8 +219,8 @@ export default function PsychicView({
                         other eligible card is one query away. */}
                     {!query && browse.length > 0 && (
                       <div className="mt-5">
-                        <p className="mb-3 font-display text-sm font-extrabold uppercase
-                          tracking-widest text-fg-subtle"
+                        <p className="mb-3 font-display text-sm font-extrabold
+                          text-fg-subtle"
                         >
                           Or start from one of these
                         </p>
@@ -240,7 +240,7 @@ export default function PsychicView({
               <Card padding="lg" className="mb-6">
                 <label
                   htmlFor="aniwave-clue"
-                  className="mb-2 block font-display text-sm font-extrabold uppercase tracking-widest text-fg-helper"
+                  className="mb-2 block font-display text-sm font-extrabold text-fg-helper"
                 >
                   Your clue
                 </label>

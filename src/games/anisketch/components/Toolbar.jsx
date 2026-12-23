@@ -40,7 +40,7 @@ export default function Toolbar({ ink, size, onInk, onSize, onUndo, onClear, can
           type="button"
           aria-pressed={ink === ERASER}
           onClick={() => onInk(ERASER)}
-          className={`focus-pop ml-1 rounded-pop-sm border-ink px-2.5 py-1.5 font-display text-sm font-bold uppercase tracking-wide
+          className={`focus-pop ml-1 rounded-pop-sm border-ink px-2.5 py-1.5 font-display text-sm font-bold
             ${ink === ERASER ? 'border-[3px] bg-ink text-paper' : 'border-2 bg-surface text-fg-strong'}`}
         >
           Eraser
@@ -58,11 +58,11 @@ export default function Toolbar({ ink, size, onInk, onSize, onUndo, onClear, can
                 aria-label={s.name}
                 onClick={() => onSize(i)}
                 className={`focus-pop grid h-9 w-9 place-items-center rounded-pop-sm border-ink
-                  ${on ? 'border-[3px] bg-ink' : 'border-2 bg-surface'}`}
+                  ${on ? 'border bg-ink' : 'border bg-surface'}`}
               >
                 <span
                   aria-hidden="true"
-                  className={`block rounded-full ${on ? 'bg-paper' : 'bg-ink'}`}
+                  className={`block rounded-full ${on ? 'bg-paper' : 'bg-fg-icon'}`}
                   style={{ width: 4 + i * 6, height: 4 + i * 6 }}
                 />
               </button>

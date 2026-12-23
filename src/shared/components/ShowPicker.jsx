@@ -150,7 +150,7 @@ function ShowChecklist({ rows, off, limited, shared, onChange, onClose }) {
   return (
     <Modal onClose={onClose} width="lg" labelledBy={headingId}>
       <div className="mb-2 flex items-center justify-between gap-3">
-        <h2 id={headingId} className="font-display text-2xl font-extrabold uppercase text-fg-strong">
+        <h2 id={headingId} className="font-display text-2xl font-extrabold text-fg-strong">
           Shows in play
         </h2>
         <button

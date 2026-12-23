@@ -4,7 +4,7 @@ import { Button, Input } from '../../../shared/ui';
 import { MAX_GUESS } from '../rules';
 import { MAX_WORD, validWord } from '../chainWords';
 
-const LABEL = 'mb-1 block font-display text-[11px] font-bold uppercase tracking-[0.2em] text-fg-helper';
+const LABEL = 'mb-1 block font-display text-[11px] font-bold text-fg-helper';
 
 // The two typed moves, each pinned to the bottom of the viewport in a StartBar
 // the way AniTurf's clue form is — the sentence above it is what the player

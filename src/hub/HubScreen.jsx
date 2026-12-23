@@ -42,6 +42,9 @@ import { nextGameChoices } from '../shared/utils/handoff';
 import { Backdrop, Badge, Banner, GhostButton, HubButton, Icon, Kana, Screen } from '../shared/ui';
 import { accentBg } from '../shared/ui/accents';
 import { ART } from '../shared/ui/credits';
+import PosterWall from '../shared/ui/PosterWall';
+import { PosterContext } from '../shared/context/posterContext';
+import { posterPool } from '../shared/utils/posterWall';
 import { KANA } from '../shared/ui/kanaText';
 
 // Each game's ink (shared/ui/accents.js), as the solid title bar under its picture. It was a thin
@@ -104,7 +107,7 @@ function ViewLoading() {
   if (!shown) return null;
   return (
     <Screen center width="md" className="text-center">
-      <p role="status" className="font-display text-lg font-bold uppercase tracking-[0.3em] text-fg-body">
+      <p role="status" className="font-display text-lg font-bold text-fg-body">
         Loading <Kana className="ml-1 text-sm text-fg-subtle">{KANA.loading}</Kana>
       </p>
     </Screen>
@@ -134,7 +137,7 @@ function HowToButton({ onClick }) {
       {/* The words take a TEXT role: the button's `fg-icon` is a glyph's 3:1,
           and axe measured these words at 3.4:1 against text's 4.5:1. The icon
           keeps fg-icon so the bar's glyphs stay one quiet weight. */}
-      <span aria-hidden="true" className="hidden font-display text-sm font-bold uppercase tracking-wide text-fg-subtle group-hover:text-fg-strong sm:inline">
+      <span aria-hidden="true" className="hidden font-display text-sm font-bold text-fg-subtle group-hover:text-fg-strong sm:inline">
         How to play
       </span>
     </button>
@@ -170,12 +173,9 @@ function GameCard({ game, character, captioned, onPick, pinned, onPin, className
           ${game.available ? 'border-ink' : 'border-line-strong'}`}
       >
         {/* The panel: a character from YOUR list (tileCharacters.js), drawn
-            fresh each visit, so no two players' boards look alike. Greyscale
-            and multiplied over the panel, so seven different studios' art sits
-            together as one page of screentone and its darks stay ink.
-            Greyscale + faded still marks a game as unavailable, which the
-            portrait already is, so that costs nothing. No profile, or a list
-            too small to fill the board, leaves a bare speed-lines panel — never
+            fresh each visit, so no two players' boards look alike, in full colour.
+            Greyscale + faded marks a game as unavailable. No profile, or a list
+            too small to fill the board, leaves a bare lit panel — never
             a stand-in picture, never the same face twice.
 
             Square, not 4:3: AniList portraits are 2:3, so a wide panel could only
@@ -184,7 +184,7 @@ function GameCard({ game, character, captioned, onPick, pinned, onPin, className
         <span className="relative w-full">
           <span
             aria-hidden="true"
-            className={`relative isolate block aspect-square w-full overflow-hidden border-b-2 border-ink
+            className={`relative isolate block aspect-square w-full overflow-hidden border-b border-ink
               bg-surface-2 ${game.available ? '' : 'grayscale opacity-50'}`}
           >
             <span
@@ -202,11 +202,10 @@ function GameCard({ game, character, captioned, onPick, pinned, onPin, className
                 // little below the top edge so the hair is not cut. No lazy
                 // loading: the board is the first thing the hub paints and
                 // these are its pictures.
-                className="absolute inset-0 h-full w-full object-cover object-[50%_15%] grayscale contrast-125
-                  mix-blend-multiply"
+                className="absolute inset-0 h-full w-full object-cover object-[50%_15%]"
               />
             ) : (
-              <span className="speed-lines absolute inset-0 opacity-20" />
+              <span className="glow absolute inset-0 opacity-60" />
             )}
           </span>
 
@@ -215,12 +214,11 @@ function GameCard({ game, character, captioned, onPick, pinned, onPin, className
               is aria-hidden and nesting the text inside would drop it out of the
               button's accessible name.
 
-              Ink with paper type: a caption box laid over the panel, and the one
-              pairing that reads over every game's art. */}
+              Dark over the picture, so it reads over every game's art. */}
           {game.available && (
             <span
               className="blurb-overlay absolute inset-0 flex items-center justify-center
-                bg-ink/92 px-2.5 py-1.5 font-sans text-xs font-normal normal-case leading-4
+                bg-canvas/90 px-2.5 py-1.5 font-sans text-xs font-normal normal-case leading-4
                 tracking-normal text-paper
                 group-hover:opacity-100 group-focus-visible:opacity-100"
             >
@@ -247,13 +245,13 @@ function GameCard({ game, character, captioned, onPick, pinned, onPin, className
             <span
               aria-hidden="true"
               className="absolute right-1.5 bottom-0 left-1.5 z-10 translate-y-[1.125rem]
-                border border-ink bg-surface px-1.5 py-0.5 text-left [overflow-wrap:anywhere]
+                rounded-md border border-ink bg-surface px-1.5 py-0.5 text-left [overflow-wrap:anywhere]
                 transition-opacity duration-200 group-hover:opacity-0 group-focus-visible:opacity-0"
             >
               {/* Full tile width and the board's shared height (useUniformCaptions),
                   so every box on the board is the same size whatever it holds. */}
               <span data-caption-body="" className="block min-h-[var(--caption-h,0px)]">
-                <span className="block font-display text-[10px] font-bold uppercase leading-tight tracking-wide text-fg-strong">
+                <span className="block font-display text-[10px] font-bold leading-tight text-fg-strong">
                   {shown.name}
                 </span>
                 {shown.show && (
@@ -276,14 +274,14 @@ function GameCard({ game, character, captioned, onPick, pinned, onPin, className
           {/* The split title is drawn for eyes only; the button is named by the
               whole word, so a screen reader hears "AniGuess", not "Ani, Guess". */}
           <span className="sr-only">{game.title}</span>
-          <span aria-hidden="true" className="font-display font-bold uppercase leading-none">
+          <span aria-hidden="true" className="font-display font-bold leading-none">
             {/* Full paper, not dimmed: at 11px an opacity-80 prefix fell under
                 4.5:1 on the lighter inks (axe, in the playtest's browser layer).
                 Size and tracking already make it the quiet half of the title. */}
             {title.prefix && (
-              <span className="block text-[11px] tracking-[0.3em]">{title.prefix}</span>
+              <span className="block text-[11px]">{title.prefix}</span>
             )}
-            <span className="block text-2xl tracking-wide">{title.word}</span>
+            <span className="block text-2xl">{title.word}</span>
           </span>
           {/* The touch half of the blurb — see blurb-inline in index.css. No
               reserved height: on a pointer this node is not displayed at all, so
@@ -324,7 +322,7 @@ function GameCard({ game, character, captioned, onPick, pinned, onPin, className
           title={pinned ? 'Unpin' : 'Pin to the front'}
           onClick={() => onPin(game.id)}
           className={`focus-pop absolute top-1.5 right-1.5 z-10 grid h-8 w-8 place-items-center
-            rounded-pop-sm border-2 border-ink text-base transition-colors
+            rounded-pop-sm border border-ink text-base transition-colors
             ${pinned ? 'bg-ink text-paper' : 'bg-surface text-fg-icon hover:text-fg-strong'}`}
         >
           <Icon name="pin" />
@@ -334,37 +332,25 @@ function GameCard({ game, character, captioned, onPick, pinned, onPin, className
   );
 }
 
-// The banner over the board: a panel cut on the diagonal, Kuniyoshi's rooftop
-// battle printed into it over a vermilion sun, and the page's one h1. Height-
-// capped so the board still sits above a laptop's fold — the hub's height is
-// spent on games, and this is the masthead, not the content.
+// The banner over the board: the player's own covers, dark on the left where the
+// words are, and the page's one h1. Height-capped so the board still sits above a
+// laptop's fold — the hub's height is spent on games, and this is the masthead,
+// not the content.
 function Hero() {
-  const print = ART.rooftop;
   return (
     <section
-      className="relative isolate mb-6 h-36 overflow-hidden border-2 border-ink bg-surface
-        sm:mb-8 sm:h-44 [clip-path:polygon(0_0,100%_0,100%_82%,96%_100%,0_100%)]"
+      className="relative isolate mb-6 h-36 overflow-hidden rounded-3xl border border-ink bg-surface
+        sm:mb-8 sm:h-48"
     >
       <div aria-hidden="true" className="absolute inset-0 -z-10">
-        <div className="absolute top-1/2 right-[14%] aspect-square h-[150%] -translate-y-1/2 rounded-full bg-pop-pink" />
-        <img
-          src={print.src}
-          alt=""
-          decoding="async"
-          className="absolute inset-0 h-full w-full object-cover object-[55%_40%] mix-blend-multiply"
-        />
-        <div
-          className="absolute inset-y-0 left-0 w-[78%] bg-surface sm:w-[52%]
-            [clip-path:polygon(0_0,100%_0,80%_100%,0_100%)]"
-        />
+        <PosterWall seed="hub" print={ART.rooftop} />
+        <div className="absolute inset-0 bg-linear-to-r from-canvas via-canvas/80 to-canvas/10" />
       </div>
       <div className="flex h-full flex-col justify-center px-5 sm:px-7">
         <Kana className="text-sm text-pop-pink">{KANA.pickGame}</Kana>
-        <h1 className="font-display text-4xl font-bold uppercase leading-none tracking-tight text-fg-strong sm:text-5xl">
+        <h1 className="font-display text-4xl font-bold leading-none text-fg-strong sm:text-5xl">
           Pick a game
         </h1>
-        {/* 12rem on a phone: the paper slab narrows to its diagonal at the
-            foot, and at 15rem the line ran under the print. */}
         <p className="mt-2 max-w-[12rem] text-sm text-fg-body sm:max-w-xs">
           Party games built from your anime list.
         </p>
@@ -431,6 +417,8 @@ export default function HubScreen() {
   // Drawn in the BOARD's order (pins first), because a list too small to fill
   // every tile fills from the front: the pinned games are the ones the player
   // looks at. A pin tapped between draws leaves each face on its game.
+  // The covers behind every screen, from the main profile's own list.
+  const posters = useMemo(() => posterPool(activeProfile), [activeProfile]);
   const [pins, setPins] = useState(readPinnedGames);
   const board = useMemo(() => pinnedFirst(games, pins), [pins]);
   const boardIds = () => board.map((g) => g.id);
@@ -827,7 +815,7 @@ export default function HubScreen() {
   };
 
   return (
-    <>
+    <PosterContext.Provider value={posters}>
       {content}
       {/* Outside the branches: a dialog is fixed over the page whichever view is
           under it, and the feedback box opens from both the menu and a game. */}
@@ -856,6 +844,6 @@ export default function HubScreen() {
         </div>
       )}
       {wipeId != null && <PanelWipe key={wipeId} />}
-    </>
+    </PosterContext.Provider>
   );
 }

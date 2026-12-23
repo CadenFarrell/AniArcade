@@ -117,10 +117,10 @@ function measureLayout() {
   // full-page, so they cannot show it: Playwright grows the viewport to the
   // page, and a sticky bottom bar lands at the end either way. Reviews measured
   // it by hand (AniFrame's "Someone got it" at y=800 on an 800px laptop).
-  // A main action is Button's solid ink or pop-colour block at full width
-  // (Button draws `uppercase`), which is how every game draws the one press a
+  // A main action is Button's gradient or pop-colour block at full width
+  // (Button's `data-button`), which is how every game draws the one press a
   // screen is waiting for. Never a toggle: AniDraft's board cards are
-  // full-width pop blocks too, and a picked one turns ink (`aria-pressed`). Only
+  // full-width pop blocks too, and a picked one stays pressed (`aria-pressed`). Only
   // a screen with NONE of them in view is reported: a results screen whose
   // second block ("Next game") sits lower is fine. Nor is a screen with a
   // combobox's suggestions open: the list pushes the submit down while the
@@ -130,8 +130,8 @@ function measureLayout() {
   const typing = [...document.querySelectorAll('[role=listbox]')].some((el) => el.checkVisibility?.());
   const y = window.scrollY;
   window.scrollTo(0, 0);
-  const mains = [...document.querySelectorAll('.btn-pop.uppercase.w-full:not(:disabled):not([aria-pressed])')].filter((el) => el.checkVisibility?.()
-    && [...el.classList].some((c) => c === 'bg-ink' || c.startsWith('bg-pop-')));
+  const mains = [...document.querySelectorAll('.btn-pop[data-button].w-full:not(:disabled):not([aria-pressed])')].filter((el) => el.checkVisibility?.()
+    && [...el.classList].some((c) => c === 'bg-primary' || c.startsWith('bg-pop-')));
   const tops = mains.map((el) => [el, el.getBoundingClientRect().top]);
   window.scrollTo(0, y);
   if (!typing && tops.length && tops.every(([, top]) => top >= vh - 8)) {

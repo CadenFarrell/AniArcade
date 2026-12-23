@@ -236,11 +236,11 @@ export default function AniTuneRound({
         {!revealed && aloud && (
           checkingFor === state.index ? (
             <div className="mt-6">
-              <div className="relative mb-6 border-[3px] border-ink bg-surface px-5 pt-8 pb-5 text-center shadow-pop-sm">
-                <span className="absolute -top-[3px] -left-[3px] border-[3px] border-ink bg-ink px-2.5 py-1 font-display text-xs font-bold uppercase tracking-[0.15em] text-paper">
+              <div className="relative mb-6 rounded-pop border border-ink bg-surface px-5 pt-8 pb-5 text-center shadow-pop-sm">
+                <span className="absolute -top-px -left-px rounded-tl-pop rounded-br-pop border border-ink bg-ink px-2.5 py-1 font-display text-xs font-bold text-paper">
                   The answer
                 </span>
-                <p className="font-display text-3xl font-bold uppercase tracking-wide text-fg-strong [overflow-wrap:anywhere]">
+                <p className="font-display text-3xl font-bold text-fg-strong [overflow-wrap:anywhere]">
                   {question.animeTitle}
                 </p>
               </div>

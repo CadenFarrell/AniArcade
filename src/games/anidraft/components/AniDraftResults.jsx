@@ -96,8 +96,8 @@ function Recap({ game, players }) {
                 <li key={roleId} className="flex items-center gap-3 border-b border-line px-2 py-2 last:border-0">
                   <Avatar src={card?.imageUrl} alt="" size="sm" />
                   <div className="min-w-0 flex-1">
-                    <p className="font-display text-xs font-bold uppercase tracking-[0.2em] text-fg-helper">{roleOf(roleId, game.customRoles).name}</p>
-                    <p className="break-words font-display text-base font-bold uppercase tracking-wide text-fg-strong">
+                    <p className="font-display text-xs font-bold text-fg-helper">{roleOf(roleId, game.customRoles).name}</p>
+                    <p className="break-words font-display text-base font-bold text-fg-strong">
                       {wonWith.length ? wonWith.join(' / ') : 'No votes'}
                     </p>
                     {field.length > 0 && (

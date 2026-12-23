@@ -45,10 +45,10 @@ import { railTone } from '../utils/rail';
 function EndCap({ slot, label, arrow, className = '' }) {
   return (
     <div className={`flex items-baseline justify-center gap-2 px-1 ${className}`}>
-      <span className="font-display text-xs font-black tracking-widest text-fg-subtle">
+      <span className="font-display text-xs font-black text-fg-subtle">
         #{slot}
       </span>
-      <span className="font-display text-sm font-black tracking-widest text-pop-amber">
+      <span className="font-display text-sm font-black text-pop-amber">
         {arrow} {label}
       </span>
     </div>
@@ -196,7 +196,7 @@ export function CurrentItem({ item, index, total }) {
         <img
           src={item.imageUrl}
           alt=""
-          className="mx-auto mb-3 h-40 w-auto rounded-pop border-2 border-ink object-cover"
+          className="mx-auto mb-3 h-40 w-auto rounded-pop border border-ink object-cover"
         />
       )}
       <h2 className="font-display text-3xl font-extrabold text-fg-strong">{item.title}</h2>
@@ -216,7 +216,7 @@ export function CardTray({ items, selectedId, onSelect }) {
   if (!items?.length) return null;
   return (
     <Card padding="sm" className="mb-4">
-      <p className="mb-3 px-1 font-display text-sm font-bold tracking-widest text-fg-subtle">
+      <p className="mb-3 px-1 font-display text-sm font-bold text-fg-subtle">
         {items.length} LEFT TO PLACE
       </p>
       <ul className="flex flex-wrap justify-center gap-2">
@@ -237,7 +237,7 @@ export function CardTray({ items, selectedId, onSelect }) {
                   <img
                     src={item.imageUrl}
                     alt=""
-                    className="h-24 w-full rounded-pop-sm border-2 border-ink object-cover"
+                    className="h-24 w-full rounded-pop-sm border border-ink object-cover"
                   />
                 )}
                 <span className="line-clamp-2 font-display text-xs font-bold leading-tight text-fg-strong">

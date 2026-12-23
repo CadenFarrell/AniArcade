@@ -51,7 +51,7 @@ function CrewStart({ profileName, invited, hasCrews, onDone, onCancel }) {
   return (
     <div className="flex flex-col gap-5">
       <header>
-        <h1 className="font-display text-3xl font-bold uppercase leading-none tracking-wide text-fg-strong">
+        <h1 className="font-display text-3xl font-bold leading-none text-fg-strong">
           {hasCrews ? 'Add a crew' : 'Crew board'}
         </h1>
         <p className="mt-2 text-fg-body">
@@ -77,7 +77,7 @@ function CrewStart({ profileName, invited, hasCrews, onDone, onCancel }) {
               maxLength={5}
               autoCapitalize="characters"
               autoComplete="off"
-              className="flex-1 text-center text-lg font-display font-extrabold tracking-widest"
+              className="flex-1 text-center text-lg font-display font-extrabold"
             />
             <Button variant="secondary" size="lg" onClick={join} disabled={!!busy || !codeOk}>
               {busy === 'join' ? 'Joining…' : 'Join'}
@@ -158,7 +158,7 @@ function PeriodToggle({ allTime, onChange }) {
       type="button"
       aria-pressed={on}
       onClick={() => onChange(value)}
-      className={`focus-pop flex-1 border-2 border-ink px-3 py-2 font-display text-sm font-bold uppercase tracking-wide
+      className={`focus-pop flex-1 rounded-pop border border-ink px-3 py-2 font-display text-sm font-bold
         ${on ? 'bg-ink text-paper' : 'bg-surface text-fg-strong hover:bg-surface-2'}`}
     >
       {label}
@@ -180,7 +180,7 @@ function Standings({ rows, me }) {
           <span className="w-8 shrink-0 text-center text-lg"><PlaceMark place={row.position} /></span>
           <span className="min-w-0 flex-1">
             <span className="flex items-center gap-2">
-              <span className="truncate font-display font-bold uppercase tracking-wide text-fg-strong">{row.name}</span>
+              <span className="truncate font-display font-bold text-fg-strong">{row.name}</span>
               {row.id === me && <Badge tone="pink">You</Badge>}
             </span>
             <span className="block text-sm text-fg-helper">
@@ -212,7 +212,7 @@ function RecentPosts({ recent, games, busy, onUndo }) {
           return (
             <li key={g.keys[0]} className="flex items-center gap-3 border-b border-line py-2 last:border-0">
               <span className="min-w-0 flex-1">
-                <span className="block font-display font-bold uppercase leading-tight tracking-wide text-fg-strong">
+                <span className="block font-display font-bold leading-tight text-fg-strong">
                   {title}
                 </span>
                 <span className="block truncate text-sm text-fg-helper">
@@ -287,11 +287,11 @@ function CrewBoard({ crew, me, games, onLeft, onAdd }) {
     <div className="flex flex-col gap-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <span className="min-w-0">
-          <h1 className="font-display text-3xl font-bold uppercase leading-none tracking-wide text-fg-strong">
+          <h1 className="font-display text-3xl font-bold leading-none text-fg-strong">
             {name}
           </h1>
           <span className="mt-1 block text-fg-body">
-            Code <Badge tone="lime" className="ml-1 text-base tracking-widest">{crew.code}</Badge>
+            Code <Badge tone="lime" className="ml-1 text-base">{crew.code}</Badge>
           </span>
         </span>
         <ShareCrew code={crew.code} />
@@ -310,7 +310,7 @@ function CrewBoard({ crew, me, games, onLeft, onAdd }) {
           >
             <Icon name="chevron" className="rotate-180" />
           </Button>
-          <h2 aria-live="polite" className="font-display text-xl font-bold uppercase tracking-wide text-fg-strong">
+          <h2 aria-live="polite" className="font-display text-xl font-bold text-fg-strong">
             {monthLabel(month)}
           </h2>
           <Button
@@ -374,7 +374,7 @@ function CrewBoard({ crew, me, games, onLeft, onAdd }) {
 
       {leaving && (
         <Modal onClose={() => setLeaving(false)} width="sm">
-          <h2 className="mb-2 font-display text-2xl font-bold uppercase text-fg-strong">Leave {name}?</h2>
+          <h2 className="mb-2 font-display text-2xl font-bold text-fg-strong">Leave {name}?</h2>
           <p className="mb-5 text-fg-body">
             This device stops posting its games there. The games already on the board stay. You can
             join again with the code.

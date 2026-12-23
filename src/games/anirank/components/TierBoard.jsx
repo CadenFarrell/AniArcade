@@ -268,7 +268,7 @@ export default function TierBoard({
       {heldId && byId.get(heldId) && (
         <div
           role="status"
-          className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-ink bg-surface-2 px-4 py-3
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-ink bg-surface-2 px-4 py-3
             text-center"
         >
           <span className="font-display text-base font-extrabold text-fg-strong">
@@ -306,7 +306,7 @@ function TierRow({
                 onChange={(e) => onRename(e.target.value)}
                 maxLength={4}
                 aria-label={`Rename row ${row.label}`}
-                className="h-11 w-full text-center font-display text-lg font-black uppercase"
+                className="h-11 w-full text-center font-display text-lg font-black"
               />
             ) : (
               <div
@@ -536,7 +536,7 @@ function Tile({
           type="button"
           onClick={onEject}
           aria-label={`Return ${card.title} to the tray`}
-          className={`focus-pop grid place-items-center rounded-full border-2 border-ink
+          className={`focus-pop grid place-items-center rounded-full border border-ink
             bg-surface font-black text-pop-red hover:bg-pop-red hover:text-paper
             ${wide
               ? 'mr-2 h-8 w-8 flex-shrink-0 text-sm'

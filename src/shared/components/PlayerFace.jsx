@@ -14,8 +14,8 @@ import Portrait from './Portrait';
 // made the line busy, and a face beside a CHARACTER card (AniGuess's who-is-
 // who) reads as part of the answer, since a player's face is a character too.
 const SIZES = {
-  sm: { box: 'h-6 w-6 border', initial: 'text-xs' },
-  md: { box: 'h-9 w-9 border-2', initial: 'text-base' },
+  sm: { box: 'h-6 w-6 rounded-md border', initial: 'text-xs' },
+  md: { box: 'h-9 w-9 rounded-pop-sm border', initial: 'text-base' },
 };
 
 export default function PlayerFace({ player, size = 'md', className = '' }) {

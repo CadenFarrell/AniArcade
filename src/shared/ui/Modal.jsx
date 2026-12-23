@@ -67,10 +67,10 @@ export default function Modal({
         tabIndex={-1}
         // Without this the backdrop's onClick fires for every click inside.
         onClick={(e) => e.stopPropagation()}
-        // A heavier rule and a deeper shadow than a plain card-pop: a dialog is
-        // the one panel that has to look like it is lifted off the page.
+        // A deeper shadow than a plain card-pop: a dialog is the one panel that
+        // has to look like it is lifted off the page.
         className={`m-auto w-full outline-none ${WIDTHS[width]}
-          ${bare ? '' : 'card-pop border-[3px] p-6 shadow-[0_8px_0_0_var(--color-ink)] sm:p-8'} ${className}`}
+          ${bare ? '' : 'card-pop p-6 shadow-pop sm:p-8'} ${className}`}
       >
         {children}
       </div>

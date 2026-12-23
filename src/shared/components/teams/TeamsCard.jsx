@@ -29,13 +29,13 @@ export default function TeamsCard({
           const members = (teams[team] ?? []).map((id) => byId.get(id)).filter(Boolean);
           const extra = subtitle?.(team);
           return (
-            <section key={team} aria-label={`${s.name} team`} className="border-2 border-ink">
-              <header className={`relative border-b-2 border-ink px-3 py-1.5 text-paper ${s.fill}`}>
+            <section key={team} aria-label={`${s.name} team`} className="rounded-pop border border-ink">
+              <header className={`relative border-b border-ink px-3 py-1.5 text-paper ${s.fill}`}>
                 <span aria-hidden="true" className={`absolute inset-0 ${s.texture}`} />
                 {/* A solid patch under the text: paper text over the texture's
                     paper lines fell to ~3.4:1 where it crossed them, and axe
                     cannot measure text over a background image. */}
-                <span className={`relative px-1.5 font-display text-lg font-bold uppercase tracking-wide ${s.fill}`}>
+                <span className={`relative px-1.5 font-display text-lg font-bold ${s.fill}`}>
                   {s.name} <span className="text-xs tracking-normal normal-case">· {members.length}{extra ? ` · ${extra}` : ''}</span>
                 </span>
               </header>
@@ -45,7 +45,7 @@ export default function TeamsCard({
                   return (
                     <li key={p.id} className="flex items-center gap-2 border-b border-line px-2 py-1.5 last:border-0">
                       <PlayerFace player={p} />
-                      <span className="min-w-0 flex-1 truncate font-display text-base font-bold uppercase tracking-wide text-fg-strong">
+                      <span className="min-w-0 flex-1 truncate font-display text-base font-bold text-fg-strong">
                         {p.id === youId ? `${p.name} (you)` : p.name}
                       </span>
                       {onCrown && (
@@ -68,8 +68,8 @@ export default function TeamsCard({
                           type="button"
                           aria-label={`Move ${p.name} to ${TEAM_STYLE[to].name}`}
                           onClick={() => onMove(p.id, to)}
-                          className="focus-pop h-10 shrink-0 border-2 border-ink bg-surface px-2 font-display text-xs font-bold
-                            uppercase tracking-wider text-fg-strong hover:bg-surface-2"
+                          className="focus-pop h-10 shrink-0 rounded-pop-sm border border-ink bg-surface px-2 font-display text-xs font-bold
+                            text-fg-strong hover:bg-surface-2"
                         >
                           To {TEAM_STYLE[to].name}
                         </button>

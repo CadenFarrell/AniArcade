@@ -100,7 +100,7 @@ export default function OnlineLobby({ room, index }) {
             index={index}
             onChange={(key, value) => setSettings((s) => ({ ...s, [key]: value }))}
           />
-          <p className="bg-canvas px-2 py-1 text-sm text-fg-subtle">You&apos;re the host — your settings apply to everyone.</p>
+          <p className="rounded-md bg-canvas px-2 py-1 text-sm text-fg-subtle">You&apos;re the host — your settings apply to everyone.</p>
           <SettingsFooter values={settings} defaults={DEFAULT_PREFS} onReset={applyDefaults} />
         </>
       ) : (

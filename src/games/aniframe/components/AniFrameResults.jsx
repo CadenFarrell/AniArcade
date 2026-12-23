@@ -130,7 +130,7 @@ export default function AniFrameResults({
                     alt=""
                     referrerPolicy="no-referrer"
                     decoding="async"
-                    className="aspect-video w-16 flex-shrink-0 border-2 border-ink bg-ink object-cover"
+                    className="aspect-video w-16 flex-shrink-0 rounded-pop border border-ink bg-ink object-cover"
                   />
                 )
                 : q.coverImageUrl

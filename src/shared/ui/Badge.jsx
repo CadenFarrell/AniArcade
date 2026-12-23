@@ -20,7 +20,7 @@ const TONES = {
   umber: 'bg-pop-umber text-paper border-pop-umber',
   violet: 'bg-pop-violet text-paper border-pop-violet',
   magenta: 'bg-pop-magenta text-paper border-pop-magenta',
-  rose: 'bg-pop-rose text-paper border-pop-rose',
+  cyan: 'bg-pop-cyan text-paper border-pop-cyan',
   rust: 'bg-pop-rust text-paper border-pop-rust',
   mauve: 'bg-pop-mauve text-paper border-pop-mauve',
   'team-red': 'bg-team-red text-paper border-team-red',
@@ -31,7 +31,7 @@ export default function Badge({ tone = 'neutral', className = '', children }) {
   return (
     <span
       className={`inline-flex items-center gap-1 whitespace-nowrap rounded-pop-sm border-2 px-2 py-0.5
-        font-display text-xs font-bold uppercase tracking-wider ${TONES[tone]} ${className}`}
+        font-display text-xs font-bold ${TONES[tone]} ${className}`}
     >
       {children}
     </span>

@@ -22,7 +22,7 @@ const TONES = {
   umber: 'text-pop-umber',
   violet: 'text-pop-violet',
   magenta: 'text-pop-magenta',
-  rose: 'text-pop-rose',
+  cyan: 'text-pop-cyan',
   rust: 'text-pop-rust',
   mauve: 'text-pop-mauve',
 };

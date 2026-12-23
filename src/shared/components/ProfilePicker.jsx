@@ -142,7 +142,7 @@ export default function ProfilePicker({
           >
             {/* The frame clips the picture; the badge sits outside it, on the
                 corner, so a bare face does not read as a plain avatar. */}
-            <span className="absolute inset-0 isolate overflow-hidden border-2 border-ink bg-surface-2">
+            <span className="absolute inset-0 isolate overflow-hidden rounded-pop border border-ink bg-surface-2">
               <Portrait portrait={portraitFor(profiles[row.id])} name={row.name} initialClass="text-xl" />
             </span>
             <span
@@ -282,7 +282,7 @@ export default function ProfilePicker({
 
         {mainRow && (
           <div className="mb-5">
-            <p className="mb-2 font-display text-xs font-bold uppercase tracking-widest text-fg-subtle">
+            <p className="mb-2 font-display text-xs font-bold text-fg-subtle">
               Main profile
             </p>
             {renderRow(mainRow)}
@@ -292,7 +292,7 @@ export default function ProfilePicker({
         {otherRows.length > 0 && (
           <div className="mb-5">
             {!adding && (
-              <p className="mb-2 font-display text-xs font-bold uppercase tracking-widest text-fg-subtle">
+              <p className="mb-2 font-display text-xs font-bold text-fg-subtle">
                 Also saved on this device
               </p>
             )}

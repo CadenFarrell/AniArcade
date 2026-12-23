@@ -79,14 +79,14 @@ export default function RecordScreen({ profile, games, onBack, backLabel }) {
   return (
     <Screen width="md" onBack={onBack} backLabel={backLabel}>
       <header className="mb-5 flex items-center gap-4">
-        <span className="relative isolate h-20 w-20 shrink-0 overflow-hidden border-2 border-ink bg-surface-2">
+        <span className="relative isolate h-20 w-20 shrink-0 overflow-hidden rounded-pop border border-ink bg-surface-2">
           <Portrait portrait={portraitFor(profile)} name={profile.name} initialClass="text-3xl" />
         </span>
         <span className="min-w-0">
-          <h1 className="truncate font-display text-3xl font-bold uppercase leading-none tracking-wide text-fg-strong">
+          <h1 className="truncate font-display text-3xl font-bold leading-none text-fg-strong">
             {profile.name}
           </h1>
-          <span className="mt-1 block font-display text-lg font-bold uppercase tracking-wide text-fg-body">
+          <span className="mt-1 block font-display text-lg font-bold text-fg-body">
             {played} {played === 1 ? 'game' : 'games'}
             <span className="text-fg-subtle"> · </span>
             <span className="text-pop-amber">{won} {won === 1 ? 'win' : 'wins'}</span>
@@ -115,12 +115,12 @@ export default function RecordScreen({ profile, games, onBack, backLabel }) {
               const game = gameOf(g.id);
               const title = splitTitle(game.title);
               return (
-                <li key={g.id} className={`border-2 border-ink p-3 text-paper ${accentBg(game.accent)}`}>
+                <li key={g.id} className={`rounded-pop border border-ink p-3 text-paper ${accentBg(game.accent)}`}>
                   <h2 className="font-display leading-none">
                     <span className="sr-only">{game.title}</span>
                     <span aria-hidden="true">
-                      <span className="block text-[0.65rem] font-bold uppercase tracking-[0.3em]">{title.prefix}</span>
-                      <span className="block text-xl font-bold uppercase tracking-wide">{title.word}</span>
+                      <span className="block text-[0.65rem] font-bold">{title.prefix}</span>
+                      <span className="block text-xl font-bold">{title.word}</span>
                     </span>
                   </h2>
                   <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-2 text-sm tabular-nums">
@@ -150,7 +150,7 @@ export default function RecordScreen({ profile, games, onBack, backLabel }) {
                 {record.rivals.map((r, n) => (
                   <li key={r.key} hidden={rivals.isHidden(n)} className="flex items-center gap-3 border-b border-line py-2 last:border-0">
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-display font-bold uppercase tracking-wide text-fg-strong">
+                      <span className="block truncate font-display font-bold text-fg-strong">
                         {r.name}
                       </span>
                       <span className="block text-sm text-fg-helper">
@@ -159,7 +159,7 @@ export default function RecordScreen({ profile, games, onBack, backLabel }) {
                       </span>
                     </span>
                     {r.you + r.them > 0 && (
-                      <span className="shrink-0 font-display text-lg font-bold uppercase tabular-nums text-fg-strong">
+                      <span className="shrink-0 font-display text-lg font-bold tabular-nums text-fg-strong">
                         <span className="sr-only">{`You ${r.you}, ${r.name} ${r.them}`}</span>
                         <span aria-hidden="true">
                           You <span className={r.you > r.them ? 'text-pop-amber' : ''}>{r.you}</span>
@@ -212,7 +212,7 @@ function TabBar({ tab, onTab, base }) {
     refs.current[to]?.focus();
   };
   return (
-    <div role="tablist" aria-label="Your record" className="mb-5 grid grid-cols-4 border-2 border-ink">
+    <div role="tablist" aria-label="Your record" className="mb-5 grid grid-cols-4 rounded-pop border border-ink">
       {TABS.map((t, i) => {
         const on = t.id === tab;
         return (
@@ -227,11 +227,11 @@ function TabBar({ tab, onTab, base }) {
             tabIndex={on ? 0 : -1}
             onClick={() => onTab(t.id)}
             onKeyDown={onKeyDown}
-            // Four across at 360px leaves ~71px a tab: "ACHIEVEMENTS" in Oswald
+            // Four across at 360px leaves ~71px a tab: "ACHIEVEMENTS" in display type
             // at 0.7rem is ~67px with no tracking, so the tracking and padding
             // only come back from `sm`.
-            className={`focus-pop min-h-11 px-0.5 py-2 font-display text-[0.7rem] font-bold uppercase leading-tight
-              sm:px-1 sm:text-sm sm:tracking-wide ${i > 0 ? 'border-l-2 border-ink' : ''} ${
+            className={`focus-pop min-h-11 px-0.5 py-2 font-display text-[0.7rem] font-bold leading-tight
+              sm:px-1 sm:text-sm ${i > 0 ? 'border-l border-ink' : ''} ${
               on ? 'bg-ink text-paper' : 'text-fg-body'
             }`}
           >

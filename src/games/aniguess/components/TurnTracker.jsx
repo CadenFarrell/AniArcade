@@ -19,7 +19,7 @@ export default function TurnTracker({ players, currentPlayerId, lockedPositions 
           return (
             <span className="inline-flex items-center gap-1 text-sm">
               <PlaceMark place={locked.position} />
-              {tied && <span className="font-display text-[10px] font-bold uppercase tracking-wider text-pop-amber">Tie</span>}
+              {tied && <span className="font-display text-[10px] font-bold text-pop-amber">Tie</span>}
             </span>
           );
         }

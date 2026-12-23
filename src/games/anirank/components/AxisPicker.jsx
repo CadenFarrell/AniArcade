@@ -264,7 +264,7 @@ function PoolTab({ active, disabled, onClick, children }) {
 // Field.jsx's Label: that renders a <label>, which has no control to point at.
 function SectionLabel({ children }) {
   return (
-    <p className="mb-2 font-display text-xs font-extrabold uppercase tracking-widest text-fg-helper">
+    <p className="mb-2 font-display text-xs font-extrabold text-fg-helper">
       {children}
     </p>
   );

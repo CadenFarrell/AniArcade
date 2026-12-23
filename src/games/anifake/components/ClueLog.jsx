@@ -27,7 +27,7 @@ export default function ClueLog({ clues = [], players = [] }) {
       {rounds.map(({ lap, clues: said }) => (
         <div key={lap}>
           {labelled && (
-            <p className="mb-2 font-display text-xs uppercase tracking-wider text-fg-subtle">
+            <p className="mb-2 font-display text-xs text-fg-subtle">
               Round {lap + 1}
             </p>
           )}
@@ -45,13 +45,13 @@ export default function ClueLog({ clues = [], players = [] }) {
                       {speaker.seat}
                     </span>
                   )}
-                  <span className="font-display text-xs uppercase tracking-wider text-fg-subtle">
+                  <span className="font-display text-xs text-fg-subtle">
                     {speaker?.name ?? clue.by}
                   </span>
                   {/* A clue the clock ran out on (rules.timeOutClue) says so in
                       words — a bare ellipsis reads as a clue someone chose. */}
                   {clue.timedOut ? (
-                    <span className="ml-2 text-sm font-bold uppercase tracking-wide text-pop-amber">
+                    <span className="ml-2 text-sm font-bold text-pop-amber">
                       out of time
                     </span>
                   ) : (

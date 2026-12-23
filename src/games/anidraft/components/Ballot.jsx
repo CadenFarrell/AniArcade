@@ -56,24 +56,24 @@ export default function Ballot({ game, players, voter, onCast, title = 'Your Vot
                     className={`btn-pop focus-pop relative flex flex-col overflow-hidden rounded-none! p-0! text-left
                       ${on ? 'border-ink bg-ink text-paper' : 'border-ink bg-surface text-fg-strong'}`}
                   >
-                    <CardFace card={card} className="border-b-2 border-ink" />
+                    <CardFace card={card} className="border-b border-ink" />
                     {on && (
                       <span
                         aria-hidden="true"
-                        className="absolute left-0 top-0 border-b-2 border-r-2 border-ink bg-pop-magenta px-1.5 py-0.5
-                          font-display text-xs font-bold uppercase tracking-[0.2em] text-paper"
+                        className="absolute left-0 top-0 border-b-2 border-r border-ink bg-pop-magenta px-1.5 py-0.5
+                          font-display text-xs font-bold text-paper"
                       >
                         Vote
                       </span>
                     )}
                     <span className="block px-1.5 py-1.5">
                       <span className="block text-sm font-bold leading-tight [overflow-wrap:anywhere]">{card?.name ?? '—'}</span>
-                      <span className={`block font-display text-xs font-bold uppercase tracking-wide ${on ? '' : 'text-fg-helper'}`}>
+                      <span className={`block font-display text-xs font-bold ${on ? '' : 'text-fg-helper'}`}>
                         {nameOf(id)}
                       </span>
                       {card?.why && (
                         // Body face, not the button's display caps: it is a
-                        // person's sentence, and Oswald bold read as a label.
+                        // person's sentence, and display bold read as a label.
                         <span id={whyId} className={`mt-1 block font-sans text-xs font-normal leading-snug [overflow-wrap:anywhere] ${on ? '' : 'text-fg-body'}`}>
                           “{card.why}”
                         </span>

@@ -53,7 +53,7 @@ function Ballot({ votes = {}, counts = {}, caught, fakeId, players, departedIds 
                 ${left ? 'text-fg-subtle' : 'text-fg-strong'}`}>
                 {id === fakeId && <><Icon name="mask" label="The fake" className="text-pop-red" />{' '}</>}
                 {nameOf(id)}
-                {left && <span className="ml-2 text-xs font-bold uppercase tracking-wide">(left)</span>}
+                {left && <span className="ml-2 text-xs font-bold">(left)</span>}
               </span>
               <Badge tone={isCaught ? 'red' : 'neutral'}>
                 {n} {n === 1 ? 'vote' : 'votes'}

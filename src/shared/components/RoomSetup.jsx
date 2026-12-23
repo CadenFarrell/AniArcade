@@ -132,7 +132,7 @@ export default function RoomSetup({ room, onBack, tone = 'purple', stat = () => 
     <>
       <Backdrop bold game={game} />
       <Screen onBack={onBack}>
-        <Wordmark tone={tone} size="md" level={2} className="mb-8 bg-canvas py-3">
+        <Wordmark tone={tone} size="md" level={2} className="mb-8 rounded-md bg-canvas py-3">
           Play Online
         </Wordmark>
 
@@ -151,7 +151,7 @@ export default function RoomSetup({ room, onBack, tone = 'purple', stat = () => 
                 a setting. */}
             <p className="mb-4 text-fg-body">
               {inviteCode
-                ? <>Pick who you are to join room <strong className="tracking-widest">{inviteCode}</strong> — bring your anime list, or just a name to join now.</>
+                ? <>Pick who you are to join room <strong className="">{inviteCode}</strong> — bring your anime list, or just a name to join now.</>
                 : <>Set your main profile before joining a room — it&apos;s the name and anime list you bring to every online game.</>}
             </p>
             <Button variant="primary" size="lg" fullWidth onClick={() => setShowPicker(true)}>
@@ -192,7 +192,7 @@ export default function RoomSetup({ room, onBack, tone = 'purple', stat = () => 
                 placeholder="Room code"
                 maxLength={5}
                 aria-label="Room code"
-                className="flex-1 text-center text-lg font-display font-extrabold tracking-widest"
+                className="flex-1 text-center text-lg font-display font-extrabold"
               />
               <Button
                 variant="secondary"
@@ -207,7 +207,7 @@ export default function RoomSetup({ room, onBack, tone = 'purple', stat = () => 
         )}
 
         {room.roomCode && (
-          <p className="mt-6 bg-canvas px-2 py-1 text-center text-fg-body">
+          <p className="mt-6 rounded-md bg-canvas px-2 py-1 text-center text-fg-body">
             Room code:{' '}
             <Badge tone="lime" className="ml-1 text-lg tracking-widest">{room.roomCode}</Badge>
           </p>

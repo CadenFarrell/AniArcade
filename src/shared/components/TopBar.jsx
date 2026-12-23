@@ -32,7 +32,7 @@ export default function TopBar({ title = null, kana = null, end = null, children
   return (
     <TopBarContext.Provider value={slots}>
       <header
-        className={`fixed inset-x-0 top-0 z-40 h-14 border-b-2 border-ink bg-surface/95
+        className={`fixed inset-x-0 top-0 z-40 h-14 border-b border-ink bg-surface/95
           backdrop-blur-sm`}
       >
         <div className="mx-auto flex h-full max-w-5xl items-center xl:max-w-6xl gap-2 px-2 sm:gap-3 sm:px-4">
@@ -44,8 +44,8 @@ export default function TopBar({ title = null, kana = null, end = null, children
             // The open game. Hidden on phones, where the bar's width belongs to
             // the room code and Leave — the screen below already wears the
             // game's own wordmark.
-            <div className="hidden min-w-0 items-baseline gap-2 border-l-2 border-ink pl-3 sm:flex">
-              <span className="truncate font-display text-lg font-bold uppercase tracking-wide text-fg-strong">
+            <div className="hidden min-w-0 items-baseline gap-2 border-l border-ink pl-3 sm:flex">
+              <span className="truncate font-display text-lg font-bold text-fg-strong">
                 {title}
               </span>
               {kana && <Kana className="text-xs text-pop-pink">{kana}</Kana>}
@@ -67,19 +67,19 @@ export default function TopBar({ title = null, kana = null, end = null, children
   );
 }
 
-// The arcade's name as a masthead: a vermilion seal with the joystick, then the
-// wordmark. Not a heading — the hub's hero carries the page's h1.
+// The arcade's name as a masthead: the joystick, then the wordmark from `sm` up (on
+// a phone it ran under the bar's own buttons). Not a heading — the hub's hero carries the page's h1.
 function Brand() {
   return (
     <div className="flex min-w-0 items-center gap-2" aria-hidden="true">
-      <span className="grid h-8 w-8 flex-shrink-0 place-items-center rounded-pop-sm border-2 border-ink bg-pop-pink">
+      <span className="grid h-8 w-8 flex-shrink-0 place-items-center rounded-pop-sm border border-ink bg-pop-pink">
         <svg viewBox="0 0 24 24" className="h-5 w-5">
           <ellipse className="fill-ink" cx="12" cy="19" rx="7" ry="2.2" />
           <rect className="fill-ink" x="10.6" y="9" width="2.8" height="10" />
           <circle className="fill-paper stroke-ink" cx="12" cy="8" r="3.6" strokeWidth="1.8" />
         </svg>
       </span>
-      <span className="font-display text-xl font-bold uppercase tracking-wide text-fg-strong">
+      <span className="hidden font-display text-xl font-bold text-fg-strong sm:inline">
         Ani<span className="text-pop-pink">Arcade</span>
       </span>
       <Kana className="hidden text-[10px] text-fg-subtle md:inline">{KANA.arcade}</Kana>

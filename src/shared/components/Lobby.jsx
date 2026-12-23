@@ -28,10 +28,10 @@ export function RoomCode({ code }) {
   return (
     <div className="text-left sm:text-right">
       {/* Full paper: at 11px, 80% paper on the game ink missed 4.5:1. */}
-      <p className="mb-1 font-display text-[11px] font-bold uppercase tracking-[0.25em]">Room code</p>
+      <p className="mb-1 font-display text-[11px] font-bold">Room code</p>
       <span
-        className="inline-block border-2 border-ink bg-surface px-4 py-1.5 font-display text-3xl font-bold
-          tracking-[0.3em] text-fg-strong shadow-pop-sm"
+        className="inline-block rounded-pop border border-ink bg-surface px-4 py-1.5 font-display text-3xl font-bold tracking-widest
+          text-fg-strong shadow-pop-sm"
       >
         {code}
       </span>
@@ -104,7 +104,7 @@ const YOU_BADGE = {
   umber: 'umber',
   violet: 'violet',
   magenta: 'magenta',
-  rose: 'rose',
+  cyan: 'cyan',
   rust: 'rust',
   mauve: 'mauve',
 };
@@ -156,7 +156,7 @@ export function PlayerRoster({ room, players, active, statuses, tone, badgeFor, 
               dim={!here}
               menu={p.id === room.myPlayerId && canChoose ? [chooseFaceItem(p, () => setChoosing(true))] : null}
               corner={p.id === room.hostId && (
-                <span className="grid h-9 w-9 place-items-center border-2 border-ink bg-surface text-lg text-pop-amber">
+                <span className="grid h-9 w-9 place-items-center rounded-pop-sm border border-ink bg-surface text-lg text-pop-amber">
                   <Icon name="crown" label="Host" />
                 </span>
               )}

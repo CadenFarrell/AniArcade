@@ -174,11 +174,11 @@ function Suspect({ player, isMe, gone, accusable, hasVoted, onAccuse }) {
   const portrait = usePlayerPortrait(player);
   const dimmed = gone || !accusable;
   return (
-    <li className="flex flex-col border-2 border-ink bg-surface shadow-pop-sm">
+    <li className="flex flex-col overflow-hidden rounded-pop border border-ink bg-surface shadow-pop-sm">
       <div className="relative">
         <span
           aria-hidden="true"
-          className={`relative isolate block aspect-square overflow-hidden border-b-2 border-ink bg-surface-2
+          className={`relative isolate block aspect-square overflow-hidden border-b border-ink bg-surface-2
             ${dimmed && !isMe ? 'opacity-40' : ''}`}
         >
           <Portrait portrait={portrait} name={player.name} />
@@ -186,7 +186,7 @@ function Suspect({ player, isMe, gone, accusable, hasVoted, onAccuse }) {
         {/* The seat number on an ink tab: the same seat on every screen of
             the round, which is how the table refers to people. */}
         <span
-          className="absolute top-0 left-0 border-r-2 border-b-2 border-ink bg-ink px-1.5 font-display text-sm
+          className="absolute top-0 left-0 border-r-2 border-b border-ink bg-ink px-1.5 font-display text-sm
             font-bold text-paper"
         >
           {player.seat ?? '–'}
@@ -195,7 +195,7 @@ function Suspect({ player, isMe, gone, accusable, hasVoted, onAccuse }) {
             number rather than tinted, since a colour here would be read as a
             verdict. */}
         {hasVoted && (
-          <span className="absolute top-1 right-1 grid h-6 w-6 place-items-center border-2 border-ink bg-surface text-xs text-fg-strong">
+          <span className="absolute top-1 right-1 grid h-6 w-6 place-items-center rounded-md border border-ink bg-surface text-xs text-fg-strong">
             <Icon name="check" />
             <span className="sr-only">has voted</span>
           </span>
@@ -203,7 +203,7 @@ function Suspect({ player, isMe, gone, accusable, hasVoted, onAccuse }) {
       </div>
       <div className="flex flex-1 flex-col gap-1.5 p-2">
         <span
-          className={`truncate font-display text-lg font-bold uppercase leading-none tracking-wide
+          className={`truncate font-display text-lg font-bold leading-none
             ${dimmed ? 'text-fg-subtle' : 'text-fg-strong'}`}
         >
           {player.name}
@@ -222,7 +222,7 @@ function Suspect({ player, isMe, gone, accusable, hasVoted, onAccuse }) {
             Accuse<span className="sr-only"> {player.name}</span>
           </Button>
         ) : (
-          <span className="font-display text-xs uppercase tracking-wider text-fg-subtle">Safe</span>
+          <span className="font-display text-xs text-fg-subtle">Safe</span>
         )}
       </div>
     </li>

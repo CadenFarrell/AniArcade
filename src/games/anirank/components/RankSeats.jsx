@@ -36,7 +36,7 @@ export default function RankSeats({
             {/* A text ROLE for the label (axe), and the ✓ carries its own
                 word for a screen reader. */}
             {subject && (
-              <span className="font-display text-[10px] font-bold uppercase tracking-wider text-fg-helper">Subject</span>
+              <span className="font-display text-[10px] font-bold text-fg-helper">Subject</span>
             )}
             {finished && <span className="text-pop-lime"><Icon name="check" label={done} /></span>}
           </span>

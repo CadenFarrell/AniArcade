@@ -18,20 +18,20 @@ export default function TeamStrip({ game, players, youId = null, departedIds = [
         const onTurn = game.phase !== 'plant' && game.phase !== 'over' && game.turn === team;
         const giver = game.clueGivers[team];
         return (
-          <section key={team} aria-label={`${s.name} team`} className="border-2 border-ink bg-surface">
-            <header className={`relative flex items-center gap-2 border-b-2 border-ink px-3 py-1.5 text-paper ${s.fill}`}>
+          <section key={team} aria-label={`${s.name} team`} className="rounded-pop border border-ink bg-surface">
+            <header className={`relative flex items-center gap-2 border-b border-ink px-3 py-1.5 text-paper ${s.fill}`}>
               <span aria-hidden="true" className={`absolute inset-0 ${s.texture}`} />
               {/* On a solid patch of the team's ink: paper text over the
                   texture's paper lines fell to ~3.4:1 where it crossed them,
                   and axe cannot measure text over a background image. */}
               <span className={`relative flex items-baseline gap-2 px-1.5 ${s.fill}`}>
-                <span className="font-display text-lg font-bold uppercase tracking-wide">{s.name}</span>
+                <span className="font-display text-lg font-bold">{s.name}</span>
                 <span className="text-xs font-bold">{held} square{held === 1 ? '' : 's'} · {s.goal}</span>
               </span>
               {onTurn && (
                 <span
-                  className="relative ml-auto border-2 border-ink bg-surface px-1.5 font-display text-[10px] font-bold
-                    uppercase tracking-[0.2em] text-fg-strong"
+                  className="relative ml-auto rounded-md border border-ink bg-surface px-1.5 font-display text-[10px] font-bold
+                    text-fg-strong"
                 >
                   On turn
                 </span>

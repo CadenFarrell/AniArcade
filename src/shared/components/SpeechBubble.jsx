@@ -10,13 +10,13 @@ export default function SpeechBubble({ who, verb = 'asks', children, className =
     <figure className={`relative mx-auto mb-6 max-w-md ${className}`}>
       {who && (
         <figcaption
-          className="mb-2 text-center font-display text-xs font-bold uppercase tracking-[0.25em] text-fg-helper"
+          className="mb-2 text-center font-display text-xs font-bold text-fg-helper"
         >
           {who} {verb}
         </figcaption>
       )}
       <blockquote
-        className="relative rounded-[2rem] border-[3px] border-ink bg-surface px-6 py-5 text-center font-display
+        className="relative rounded-[2rem] border border-ink bg-surface px-6 py-5 text-center font-display
           text-2xl font-bold leading-snug text-fg-strong shadow-pop-sm [overflow-wrap:anywhere]"
       >
         {children}
@@ -24,7 +24,7 @@ export default function SpeechBubble({ who, verb = 'asks', children, className =
             sitting over the balloon's bottom edge so the outline runs into it. */}
         <span
           aria-hidden="true"
-          className="absolute -bottom-[11px] left-10 h-5 w-5 rotate-45 border-r-[3px] border-b-[3px] border-ink
+          className="absolute -bottom-[11px] left-10 h-5 w-5 rotate-45 border-r-[3px] border-b border-ink
             bg-surface"
         />
       </blockquote>

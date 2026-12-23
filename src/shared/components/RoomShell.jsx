@@ -99,7 +99,7 @@ export default function RoomShell({ room, onExit, codeInPage = false, nextGame =
       {!codeInPage && (
         <span
           className="rounded-pop-sm border-2 border-dashed border-line-loud px-2 py-1 font-display text-sm
-            font-bold tracking-[0.2em] text-fg-strong"
+            font-bold text-fg-strong"
           title="Room code"
         >
           <span className="sr-only">Room code </span>
@@ -109,8 +109,8 @@ export default function RoomShell({ room, onExit, codeInPage = false, nextGame =
       <button
         type="button"
         onClick={handleLeave}
-        className="focus-pop h-10 rounded-pop-sm border-2 border-ink bg-surface px-3 font-display text-sm
-          font-bold uppercase tracking-wider text-fg-strong transition-colors hover:bg-ink hover:text-paper"
+        className="focus-pop h-10 rounded-pop-sm border border-ink bg-surface px-3 font-display text-sm
+          font-bold text-fg-strong transition-colors hover:bg-ink hover:text-paper"
       >
         Leave
       </button>

@@ -99,7 +99,7 @@ export default function OnlineCharacterAssignment({
               <span>Approvals</span>
               <span>{approvedIds.length} / {needed}</span>
             </div>
-            <div className="h-3 w-full overflow-hidden rounded-pop-sm border-2 border-ink bg-surface-2">
+            <div className="h-3 w-full overflow-hidden rounded-pop-sm border border-ink bg-surface-2">
               <div
                 className="h-full bg-pop-lime transition-all"
                 style={{ width: `${(approvedIds.length / Math.max(needed, 1)) * 100}%` }}

@@ -105,7 +105,7 @@ function Recap({ game, players }) {
             <li key={i} hidden={isHidden(i)} className="flex items-center gap-3 border-b border-line px-2 py-2 last:border-0">
               <Avatar src={e.character?.imageUrl} alt="" size="sm" />
               <div className="min-w-0 flex-1">
-                <p className="truncate font-display text-base font-bold uppercase tracking-wide text-fg-strong">
+                <p className="truncate font-display text-base font-bold text-fg-strong">
                   {e.character?.name ?? 'Unrevealed'}
                 </p>
                 <p className="truncate text-sm text-fg-helper">

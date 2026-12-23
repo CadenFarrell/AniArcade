@@ -29,11 +29,11 @@ export default function GameLoading({ id, title, kana, accent }) {
           CoverGameContext, and the cover should already be the game's. */}
       <Backdrop bold game={{ id, accent, kana }} />
       <Screen center width="md" className="text-center">
-        <div className="relative mx-auto grid aspect-[4/3] max-w-sm place-items-center overflow-hidden border-2 border-ink bg-surface shadow-pop">
-          <div aria-hidden="true" className="speed-lines absolute inset-0 opacity-25" />
+        <div className="relative mx-auto grid aspect-[4/3] max-w-sm place-items-center overflow-hidden rounded-pop border border-ink bg-surface shadow-pop">
+          <div aria-hidden="true" className="glow absolute inset-0 opacity-60" />
           <div className="relative">
             <Wordmark tone={accent} size="sm" level={2} kana={kana}>{title}</Wordmark>
-            <p role="status" className="mt-4 font-display text-lg font-bold uppercase tracking-[0.3em] text-fg-body">
+            <p role="status" className="mt-4 font-display text-lg font-bold text-fg-body">
               Loading <Kana className="ml-1 text-sm text-fg-subtle">{KANA.loading}</Kana>
             </p>
           </div>

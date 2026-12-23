@@ -77,13 +77,13 @@ export default function HubButton({ onClick, confirm = null }) {
     <button
       type="button"
       onClick={handleClick}
-      className={`group focus-pop flex h-10 items-center gap-1.5 rounded-pop-sm border-2 border-ink
-        bg-surface px-3 font-display text-sm font-bold uppercase tracking-wider text-fg-strong
+      className={`group focus-pop flex h-10 items-center gap-1.5 rounded-pop-sm border border-ink
+        bg-surface px-3 font-display text-sm font-bold text-fg-strong
         transition-colors hover:bg-ink hover:text-paper
         ${bar ? '' : 'fixed top-2 left-2 z-40'}`}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true"
-        className="h-4 w-4 fill-none stroke-ink transition-colors group-hover:stroke-paper">
+        className="h-4 w-4 fill-none stroke-fg-strong transition-colors group-hover:stroke-paper">
         <path d="M3.5 11 12 4l8.5 7M6 9.5V20h4.5v-5.5h3V20H18V9.5" strokeWidth="2.2"
           strokeLinejoin="round" strokeLinecap="round" />
       </svg>

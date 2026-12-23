@@ -96,8 +96,8 @@ export default function RoundEnd({
         extra={(lp) => (
           <span className="min-w-0 shrink text-right text-sm text-fg-subtle">
             {characterOf(lp) && <span className="block truncate text-fg-helper">as {characterOf(lp)}</span>}
-            {isTied(lp) && <span className="mr-2 font-display font-bold uppercase text-pop-amber">Tied</span>}
-            {lp.unsolved && <span className="mr-2 font-display font-bold uppercase text-pop-red">Out</span>}
+            {isTied(lp) && <span className="mr-2 font-display font-bold text-pop-amber">Tied</span>}
+            {lp.unsolved && <span className="mr-2 font-display font-bold text-pop-red">Out</span>}
             {turns(lp.turnsUsed)}
           </span>
         )}

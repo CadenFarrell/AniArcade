@@ -33,24 +33,22 @@ export default function Handoff({
     <section className={`mx-auto w-full max-w-sm ${className}`} aria-label={`${kicker}: ${name}`}>
       {/* A real heading: it is what a screen reader lands on, and what the
           playtest bots name the screen by. */}
-      <h2 className="mb-3 flex items-baseline justify-center gap-2 font-display text-sm font-bold uppercase tracking-[0.3em] text-fg-helper">
+      <h2 className="mb-3 flex items-baseline justify-center gap-2 font-display text-sm font-bold text-fg-helper">
         {kicker}
-        <Kana className="text-[11px] tracking-[0.12em] text-fg-subtle">{KANA.pass}</Kana>
+        <Kana className="text-[11px] text-fg-subtle">{KANA.pass}</Kana>
       </h2>
-      <div className={`relative mb-5 border-[3px] border-ink bg-surface shadow-pop ${compact ? 'flex' : ''}`}>
+      <div className={`relative mb-5 overflow-hidden rounded-pop border border-ink bg-surface shadow-pop ${compact ? 'flex' : ''}`}>
         <div
           aria-hidden="true"
-          className={`relative isolate overflow-hidden bg-surface-2 ${compact ? 'aspect-square w-28 shrink-0 border-r-[3px] border-ink' : 'aspect-[4/3]'}`}
+          className={`relative isolate overflow-hidden bg-surface-2 ${compact ? 'aspect-square w-28 shrink-0 border-r border-ink' : 'aspect-[4/3]'}`}
         >
           <Portrait portrait={portrait} name={name} initialClass={compact ? 'text-5xl' : 'text-8xl'} />
-          <span className="halftone pointer-events-none absolute inset-y-0 right-0 w-1/3 opacity-25" />
         </div>
-        {/* The name slab: ink across the panel's foot, the way a manga sets a
-            character's name card over their first panel. */}
+        {/* The name slab, across the panel's foot. */}
         <p
-          className={`bg-ink px-4 py-2.5 font-display text-4xl font-bold uppercase leading-none tracking-wide
+          className={`bg-ink px-4 py-2.5 font-display text-4xl font-bold leading-none
             text-paper [overflow-wrap:anywhere] sm:text-5xl
-            ${compact ? 'flex min-w-0 flex-1 items-center' : 'border-t-[3px] border-ink'}`}
+            ${compact ? 'flex min-w-0 flex-1 items-center' : 'border-t border-ink'}`}
         >
           {name}
         </p>

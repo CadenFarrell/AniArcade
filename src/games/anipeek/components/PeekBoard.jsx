@@ -95,7 +95,7 @@ export default function PeekBoard({ imageUrl, name, uncovered = [], revealAll = 
       <span className="relative font-display text-xs font-bold text-fg-subtle">{i + 1}</span>
     </>
   );
-  const look = 'relative grid place-items-center bg-surface shadow-[0_0_0_1px_var(--color-ink)]';
+  const look = 'relative grid place-items-center bg-surface shadow-[0_0_0_1px_var(--color-line-strong)]';
   // tile-lift ends invisible and starts as the tile, so with the animation
   // removed (reduced motion) the ghost is simply gone. aria-hidden and never a
   // button: the bots and a screen reader see the board as it now is.
@@ -112,7 +112,7 @@ export default function PeekBoard({ imageUrl, name, uncovered = [], revealAll = 
 
   return (
     <figure
-      className={`relative mx-auto mb-5 aspect-[2/3] w-full max-w-[15rem] overflow-hidden border-[3px] border-ink
+      className={`relative mx-auto mb-5 aspect-[2/3] w-full max-w-[15rem] overflow-hidden rounded-pop border border-ink
         bg-surface-2 shadow-pop sm:max-w-[17rem] ${fit ? FIT_CHROME[fit] : ''}`}
       style={fit ? { width: FIT_WIDTH } : undefined}
     >
@@ -168,7 +168,7 @@ export default function PeekBoard({ imageUrl, name, uncovered = [], revealAll = 
       )}
 
       {failed && (
-        <figcaption className="absolute inset-x-3 bottom-3 border-2 border-ink bg-surface p-3 text-center shadow-pop-sm">
+        <figcaption className="absolute inset-x-3 bottom-3 rounded-pop border border-ink bg-surface p-3 text-center shadow-pop-sm">
           <p className="mb-2 text-sm font-bold text-fg-strong">This portrait didn&apos;t load.</p>
           {onSkip ? (
             <Button variant="neutral" size="sm" fullWidth onClick={onSkip}>Skip this character</Button>

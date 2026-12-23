@@ -29,7 +29,7 @@ export default function PromptPanel({ game, index, mine, judgeName, onPick, onWr
   }
   return (
     <section className="mb-4" aria-labelledby="anidodge-options">
-      <h3 id="anidodge-options" className="mb-2 font-display text-sm font-bold uppercase tracking-[0.2em] text-fg-helper">
+      <h3 id="anidodge-options" className="mb-2 font-display text-sm font-bold text-fg-helper">
         Pick the next prompt
       </h3>
       <ul className="flex flex-col gap-2">
@@ -45,7 +45,7 @@ export default function PromptPanel({ game, index, mine, judgeName, onPick, onWr
                 onClick={() => onPick(i)}
                 className="btn-pop focus-pop flex w-full items-center justify-between gap-3 border-ink bg-surface px-4 py-3 text-left"
               >
-                <span className="font-display text-lg font-bold uppercase leading-tight tracking-wide text-fg-strong">{text}</span>
+                <span className="font-display text-lg font-bold leading-tight text-fg-strong">{text}</span>
                 {n != null && <span className="shrink-0 text-sm text-fg-helper">{n} on record</span>}
               </button>
             </li>

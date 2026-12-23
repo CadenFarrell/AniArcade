@@ -1,18 +1,14 @@
 import { playSound } from '../services/sound';
 
-// The chunky press-down block that every action in the app is built from.
-// The physics (border, hard shadow, lift on hover, sink on press) live in the
+// The block that every action in the app is built from.
+// The physics (lift on hover, settle on press) live in the
 // `btn-pop` utility in src/index.css; this file only picks colour and size.
 //
-// The variants follow the references' two-button pattern: the main action is a
-// SOLID INK block with paper text (ORDER NOW), the alternative beside it is the
-// same block in outline (CONTACT US). That is also why `primary` is ink rather
-// than the vermilion `pink` it used to be — a page where every main action is
-// red has no red left for the one thing that should stand out. The semantic
-// variants keep their inks, each with paper text, which index.css measures as
-// a pair (see the accent contract there).
+// `primary` is the one gradient on a screen, so there is always one obvious thing
+// to press; `secondary` is the quiet block beside it. The semantic variants keep
+// their accents, each with paper text, which index.css measures as a pair.
 const VARIANTS = {
-  primary: 'bg-ink text-paper border-ink',
+  primary: 'bg-primary text-paper border-transparent',
   secondary: 'bg-surface text-fg-strong border-ink hover:bg-surface-2',
   success: 'bg-pop-lime text-paper border-ink',
   danger: 'bg-pop-red text-paper border-ink',
@@ -54,10 +50,13 @@ export default function Button({
   };
 
   return (
+    // data-button names the block for the playtest bots' below-the-fold check
+    // (playtest/browser/harness.js), so a restyle cannot hide it from them.
     <button
+      data-button={variant}
       disabled={disabled}
       onClick={handleClick}
-      className={`btn-pop focus-pop uppercase ${tone} ${SIZES[size]} ${fullWidth ? 'w-full' : ''} ${className}`}
+      className={`btn-pop focus-pop ${tone} ${SIZES[size]} ${fullWidth ? 'w-full' : ''} ${className}`}
       {...rest}
     >
       {children}
@@ -67,7 +66,7 @@ export default function Button({
 
 // Bare text button for low-emphasis navigation ("← Back"). No block, no
 // shadow — using a full pop block for these would flatten the visual hierarchy.
-// An ink underline on hover is the print equivalent of a link.
+// The underline on hover says it is a link.
 // `fullWidth` is taken here rather than left in `rest`, where it reached the
 // <button> as an unknown DOM attribute (React's console error, which the
 // playtest bots fail a run on) — PsychicView passes it, as it would to Button.
@@ -80,7 +79,7 @@ export function GhostButton({ className = '', fullWidth = false, onClick, childr
   return (
     <button
       onClick={handleClick}
-      className={`focus-pop rounded-pop-sm px-2 py-1 font-display font-bold uppercase tracking-wide
+      className={`focus-pop rounded-pop-sm px-2 py-1 font-display font-bold
         text-fg-body decoration-2 underline-offset-4 transition-colors hover:text-fg-strong
         hover:underline ${fullWidth ? 'w-full' : ''} ${className}`}
       {...rest}

@@ -47,7 +47,7 @@ export default function TimerBar({
   return (
     <div className={`flex items-center gap-3 ${className}`}>
       <div
-        className="h-4 flex-1 overflow-hidden rounded-pop-sm border-2 border-ink bg-surface-2"
+        className="h-4 flex-1 overflow-hidden rounded-pop-sm border border-ink bg-surface-2"
         role="progressbar"
         aria-label={label}
         aria-valuenow={secondsLeft}

@@ -67,7 +67,7 @@ export default function MusicButton() {
           id={panelId}
           role="group"
           aria-label="Music"
-          className="card-pop absolute right-0 top-12 z-50 w-64 border-[3px] p-4 shadow-[0_6px_0_0_var(--color-ink)]"
+          className="card-pop absolute right-0 top-12 z-50 w-64 border-[3px] p-4 shadow-pop"
         >
           <Checkbox
             label="Background music"

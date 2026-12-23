@@ -20,15 +20,14 @@
 // Processing, in a scratch Pillow script: trim ~1.5% of mount off each edge,
 // grayscale, a 1.2px blur to drop the scanned paper fibre (it was most of the
 // bytes and none of the picture), autocontrast, a light unsharp, then WebP.
-// The red on screen is never in the file — the sun disc and slashes are CSS.
+// The colour on screen is never in the file: PosterWall multiplies a print over
+// the brand gradient, for a player with no list to hang on the wall instead.
 //
 // Two derived files, not entries here because they credit nothing new:
-// public/og.png, the link preview, is the rooftop print laid over the sun disc
-// beside the wordmark in Oswald, Archivo and the kana cut — the hub hero's
-// trick, rendered once to 1200×630 with Playwright from a scratch page; and
-// public/icons/, favicon.svg rendered on paper at the manifest's sizes (the
-// maskable one inside the 80% safe zone). Redo both by hand if either source
-// changes.
+// public/og.png, the link preview, is a screenshot of the title screen's
+// composition at 1200×630 (Playwright, from a scratch page); public/icons/ is
+// favicon.svg rendered at the manifest's sizes (the maskable one inside the 80%
+// safe zone). Redo both by hand if either source changes.
 export const ART = {
   wave: {
     src: '/art/great-wave.webp',
@@ -109,9 +108,8 @@ export const MUSIC = [
   { src: '/music/countryside-v2.mp3', title: 'Countryside', ...LOFI_COMPILATION },
 ];
 
-// Downloaded from Google Fonts as woff2. Dela Gothic One is a cut — see kanaText.js.
+// Outfit is Fontsource's copy of the Google Fonts file, as woff2. Dela Gothic One is a cut — see kanaText.js.
 export const FONTS = [
-  { title: 'Oswald', artist: 'Vernon Adams and contributors', licence: 'SIL Open Font License' },
-  { title: 'Archivo', artist: 'Omnibus-Type', licence: 'SIL Open Font License' },
+  { title: 'Outfit', artist: 'Rodrigo Fuenzalida and On Brand Investments', licence: 'SIL Open Font License' },
   { title: 'Dela Gothic One', artist: 'artakana', licence: 'SIL Open Font License' },
 ];

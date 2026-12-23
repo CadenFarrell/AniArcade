@@ -10,11 +10,11 @@ export default function GuessLog({ game, players, youId = null }) {
   if (!shown.length) return null;
   return (
     <section aria-label="Guesses" className="mb-5">
-      <h3 className="mb-2 font-display text-sm font-bold uppercase tracking-[0.2em] text-fg-helper">Guesses</h3>
-      <ol className="border-2 border-ink bg-surface">
+      <h3 className="mb-2 font-display text-sm font-bold text-fg-helper">Guesses</h3>
+      <ol className="rounded-pop border border-ink bg-surface">
         {shown.map((g) => (
           <li key={`${g.by}@${g.n}`} className="flex items-center gap-3 border-b border-line px-3 py-2 last:border-0">
-            <span className="w-14 shrink-0 font-display text-xs font-bold uppercase tracking-wider text-fg-helper">
+            <span className="w-14 shrink-0 font-display text-xs font-bold text-fg-helper">
               Word {g.n}
             </span>
             <span className="min-w-0 flex-1 truncate text-fg-body">

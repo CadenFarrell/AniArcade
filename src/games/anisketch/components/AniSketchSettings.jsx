@@ -19,7 +19,7 @@ export default function AniSketchSettings({ values, playerCount, onChange, onRes
       <LapsSetting id="anisketch-laps" value={values.laps} playerCount={playerCount} role="the drawer" onChange={onChange} />
 
       <div className="mb-2">
-        <span id="anisketch-time-label" className="mb-1.5 block font-display text-sm font-bold uppercase tracking-wide text-fg-strong">
+        <span id="anisketch-time-label" className="mb-1.5 block font-display text-sm font-bold text-fg-strong">
           Drawing time
         </span>
         <div className="flex flex-wrap gap-2" role="group" aria-labelledby="anisketch-time-label">

@@ -41,7 +41,7 @@ export default function OnlineLobby({ room }) {
             players={players}
             active={active}
             statuses={room.playerStatuses ?? {}}
-            tone="rose"
+            tone="cyan"
             badgeFor={(p) => <ListBadge count={(p.animeList || []).length} />}
             minPlayers={ONLINE_MIN_PLAYERS}
           />

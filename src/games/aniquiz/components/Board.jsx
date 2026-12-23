@@ -36,8 +36,8 @@ export default function Board({ deal, game, canPick, onPick }) {
         <div
           key={`h-${col.id}`}
           style={at(c, 0)}
-          className={`${land ? 'reveal-row' : ''} flex min-h-14 items-center justify-center rounded-pop-sm border-2 border-ink bg-ink px-1 py-2
-            text-center font-display text-[0.65rem] font-bold uppercase leading-tight tracking-wide text-paper
+          className={`${land ? 'reveal-row' : ''} flex min-h-14 items-center justify-center rounded-pop-sm border border-ink bg-ink px-1 py-2
+            text-center font-display text-[0.65rem] font-bold leading-tight text-paper
             sm:text-xs`}
         >
           {col.title}

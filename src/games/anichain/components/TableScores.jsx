@@ -43,19 +43,19 @@ export default function TableScores({ game, players, youId = null, departedIds =
         const total = game.teamScores?.[team] ?? 0;
         const onTurn = game.shape === 'teams' && game.team === team && game.phase !== 'finished';
         return (
-          <section key={team} aria-label={`${s.name} team`} className="border-2 border-ink bg-surface">
-            <header className={`relative flex items-center gap-2 border-b-2 border-ink px-3 py-1.5 text-paper ${s.fill}`}>
+          <section key={team} aria-label={`${s.name} team`} className="rounded-pop border border-ink bg-surface">
+            <header className={`relative flex items-center gap-2 border-b border-ink px-3 py-1.5 text-paper ${s.fill}`}>
               <span aria-hidden="true" className={`absolute inset-0 ${s.texture}`} />
               {/* On a solid patch of the team's ink: text over the texture's
                   paper lines is not something axe can measure. */}
               <span className={`relative flex items-baseline gap-2 px-1.5 ${s.fill}`}>
-                <span className="font-display text-lg font-bold uppercase tracking-wide">{s.name}</span>
+                <span className="font-display text-lg font-bold">{s.name}</span>
                 <span className="text-xs font-bold">{total} pt{total === 1 ? '' : 's'}</span>
               </span>
               {onTurn && (
                 <span
-                  className="relative ml-auto border-2 border-ink bg-surface px-1.5 font-display text-[10px] font-bold
-                    uppercase tracking-[0.2em] text-fg-strong"
+                  className="relative ml-auto rounded-md border border-ink bg-surface px-1.5 font-display text-[10px] font-bold
+                    text-fg-strong"
                 >
                   On turn
                 </span>
@@ -79,6 +79,6 @@ export default function TableScores({ game, players, youId = null, departedIds =
 
 function Tag({ children }) {
   return (
-    <span className="font-display text-[10px] font-bold uppercase tracking-wider text-fg-helper">{children}</span>
+    <span className="font-display text-[10px] font-bold text-fg-helper">{children}</span>
   );
 }

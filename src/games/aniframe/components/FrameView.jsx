@@ -62,7 +62,7 @@ export default function FrameView({ question, step = 0, revealed = false, hidden
   return (
     <div className={`mt-4 ${fit ? FIT_CHROME[fit] : ''}`}>
       <div
-        className={`relative aspect-video overflow-hidden border-[3px] border-ink bg-ink shadow-pop-sm ${fit ? 'mx-auto' : 'w-full'}`}
+        className={`relative aspect-video overflow-hidden rounded-pop border border-ink bg-ink shadow-pop-sm ${fit ? 'mx-auto' : 'w-full'}`}
         style={fit ? { width: FIT_WIDTH } : undefined}
       >
         {question?.stillUrl && state !== 'failed' && (
@@ -86,9 +86,9 @@ export default function FrameView({ question, step = 0, revealed = false, hidden
             black hole where "Get ready… 3" should be. */}
         {hidden && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-surface-2 p-4 text-center">
-            <div aria-hidden="true" className="speed-lines absolute inset-0 opacity-25" />
+            <div aria-hidden="true" className="glow absolute inset-0 opacity-60" />
             <span className="relative text-4xl text-fg-strong"><Icon name="eye-off" /></span>
-            <p className="relative font-display text-lg font-bold uppercase tracking-wide text-fg-strong">{hiddenNote ?? 'Frame hidden'}</p>
+            <p className="relative font-display text-lg font-bold text-fg-strong">{hiddenNote ?? 'Frame hidden'}</p>
           </div>
         )}
         {!hidden && state === 'loading' && (
@@ -98,8 +98,8 @@ export default function FrameView({ question, step = 0, revealed = false, hidden
         )}
         {!hidden && state === 'failed' && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-surface-2 p-4 text-center">
-            <div aria-hidden="true" className="speed-lines absolute inset-0 opacity-25" />
-            <p className="relative font-display text-lg font-bold uppercase tracking-wide text-fg-strong">This frame didn’t load</p>
+            <div aria-hidden="true" className="glow absolute inset-0 opacity-60" />
+            <p className="relative font-display text-lg font-bold text-fg-strong">This frame didn’t load</p>
             <p className="relative text-sm text-fg-body">The rest of the table can still play it, or skip it below.</p>
           </div>
         )}
@@ -110,7 +110,7 @@ export default function FrameView({ question, step = 0, revealed = false, hidden
       {!hidden && !revealed && (
         <div className="mt-2 flex items-center justify-center gap-1.5" role="img" aria-label={`Zoom ${shown + 1} of ${ZOOM_STEPS.length}`}>
           {ZOOM_STEPS.map((s, i) => (
-            <span key={s.at} className={`h-2 w-6 border-2 border-ink ${i <= shown ? 'bg-ink' : 'bg-surface'}`} />
+            <span key={s.at} className={`h-2 w-6 rounded-md border border-ink ${i <= shown ? 'bg-ink' : 'bg-surface'}`} />
           ))}
         </div>
       )}

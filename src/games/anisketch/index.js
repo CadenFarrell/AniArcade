@@ -5,8 +5,8 @@ export default {
   title: 'AniSketch',
   kana: 'アニスケッチ', // decorative only — see shared/ui/kanaText.js
   blurb: 'Draw a character from your list against the clock while everyone races to name them.',
-  // The decorative rose ink: every other accent is spoken for (index.css).
-  accent: 'rose',
+  // The decorative cyan: every other accent is spoken for (index.css).
+  accent: 'cyan',
   available: true,
   // Loaded on demand — see shared/utils/lazyGame.js.
   Component: lazyGame(() => import('./AniSketchGame')),

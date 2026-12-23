@@ -68,7 +68,7 @@ export default function TrailBoard({
             >
               <PlayerFace player={{ id: row.playerId, name: row.name }} size="sm" />
               <span className="min-w-0 flex-1 truncate font-display text-sm font-extrabold
-                uppercase tracking-widest text-fg-body"
+                text-fg-body"
               >
                 {row.playerId === myPlayerId ? 'Your names' : `${row.name}'s names`}
               </span>

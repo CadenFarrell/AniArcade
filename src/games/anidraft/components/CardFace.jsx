@@ -26,8 +26,8 @@ export default function CardFace({ card, faded = false, className = '' }) {
         />
       ) : (
         <>
-          <span className="speed-lines absolute inset-0 opacity-20" />
-          <span className="absolute inset-0 grid place-items-center font-display text-3xl font-bold uppercase text-fg-ghost">
+          <span className="glow absolute inset-0 opacity-60" />
+          <span className="absolute inset-0 grid place-items-center font-display text-3xl font-bold text-fg-ghost">
             {(card?.name ?? '?').slice(0, 1)}
           </span>
         </>

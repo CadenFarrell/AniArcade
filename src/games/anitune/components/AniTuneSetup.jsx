@@ -105,7 +105,7 @@ export default function AniTuneSetup({ onStart, preparing, progress, error, onBa
       {preparing && progress && (
         <div className="mb-4">
           <div
-            className="h-4 w-full overflow-hidden rounded-pop-sm border-2 border-ink bg-surface-2"
+            className="h-4 w-full overflow-hidden rounded-pop-sm border border-ink bg-surface-2"
             role="progressbar"
             // A progressbar with no name is announced as just "progress bar"
             // (axe's aria-progressbar-name, the playtest's one standing finding).
@@ -120,7 +120,7 @@ export default function AniTuneSetup({ onStart, preparing, progress, error, onBa
               style={{ width: `${(progress.done / Math.max(progress.total, 1)) * 100}%` }}
             />
           </div>
-          <p className="mt-2 bg-canvas px-2 py-1 text-sm text-fg-subtle">First time takes a moment; after that it&apos;s cached.</p>
+          <p className="mt-2 rounded-md bg-canvas px-2 py-1 text-sm text-fg-subtle">First time takes a moment; after that it&apos;s cached.</p>
         </div>
       )}
     </>

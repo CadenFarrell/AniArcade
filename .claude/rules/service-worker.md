@@ -17,8 +17,7 @@ page, the fact pack `index.json` names (no other), fonts, prints, sounds and ico
 4.1 MB, 1.45 MB on the wire (2026-11-15; 119 files on 2026-11-16, with the `unlock` sound and
 the record page and privacy note as chunks of their own) —
 not `og.png`, not the background music (`music/`: streamed and HTTP-cached, see
-`styling-assets.md`), not the games' prints (`art/games/`, about 1.7 MB: each loads when its game
-opens, and offline a missing one leaves `Backdrop`'s disc and kana), and not the cast pack (`casts/`: megabytes only an import reads, and an import
+`styling-assets.md`) and not the cast pack (`casts/`: megabytes only an import reads, and an import
 needs AniList, so never offline), nor the stills pack (`stills/`: only AniFrame reads it, and its
 frames are Crunchyroll's images, so it never plays offline). The version hashes every stored file's bytes, because `public/` names are not
 content-hashed and a re-encoded sound must still ship.

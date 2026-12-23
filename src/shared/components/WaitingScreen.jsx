@@ -25,19 +25,19 @@ const STAMP = {
 export default function WaitingScreen({ icon = 'hourglass', title, subtitle, children }) {
   return (
     <Screen center className="text-center">
-      <div className="relative overflow-hidden border-2 border-ink bg-surface px-6 py-8 shadow-pop">
-        <div aria-hidden="true" className="speed-lines absolute inset-0 opacity-20" />
+      <div className="relative overflow-hidden rounded-pop border border-ink bg-surface px-6 py-8 shadow-pop">
+        <div aria-hidden="true" className="glow absolute inset-0 opacity-60" />
         {/* role=status: the subtitle changes under the player ("Still dialling:
             Ana, Ben" → "Everyone has dialled…") and a screen reader should hear
             it without the focus moving. */}
         <div role="status" className="relative">
           <div
-            className={`mx-auto mb-5 grid size-16 place-items-center border-2 border-ink text-4xl text-paper
+            className={`mx-auto mb-5 grid size-16 place-items-center rounded-pop-sm border border-ink text-4xl text-paper
               shadow-pop-sm ${STAMP[icon] ?? 'bg-ink'}`}
           >
             <Icon name={icon} />
           </div>
-          <h2 className="font-display text-3xl font-bold uppercase tracking-wide text-fg-strong">{title}</h2>
+          <h2 className="font-display text-3xl font-bold text-fg-strong">{title}</h2>
           {subtitle && <p className="mt-3 text-lg text-fg-body">{subtitle}</p>}
         </div>
       </div>

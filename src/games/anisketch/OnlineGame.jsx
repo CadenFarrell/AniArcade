@@ -28,7 +28,7 @@ export default function OnlineGame({ onBack, onExit }) {
     return (
       <>
         <HubButton onClick={onExit} />
-        <RoomSetup game={descriptor} room={room} onBack={onBack} tone="rose" stat={(p) => `${countCharacters(p)} characters`} />
+        <RoomSetup game={descriptor} room={room} onBack={onBack} tone="cyan" stat={(p) => `${countCharacters(p)} characters`} />
       </>
     );
   }

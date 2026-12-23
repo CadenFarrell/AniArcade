@@ -32,8 +32,8 @@ export default function RoundReveal({ game, players, youId = null, children }) {
           <div className="flex items-center gap-4">
             <Avatar src={character.imageUrl} alt="" size="lg" />
             <div className="min-w-0">
-              <p className="font-display text-xs font-bold uppercase tracking-[0.2em] text-fg-helper">It was</p>
-              <p className="font-display text-3xl font-bold uppercase leading-tight tracking-wide text-fg-strong [overflow-wrap:anywhere]">
+              <p className="font-display text-xs font-bold text-fg-helper">It was</p>
+              <p className="font-display text-3xl font-bold leading-tight text-fg-strong [overflow-wrap:anywhere]">
                 {character.name}
               </p>
               {character.series && <p className="text-fg-body [overflow-wrap:anywhere]">{character.series}</p>}
@@ -48,7 +48,7 @@ export default function RoundReveal({ game, players, youId = null, children }) {
       </Card>
       {entry?.chain?.some(Boolean) && (
         <section className="mb-5" aria-labelledby="anichain-sentence">
-          <h3 id="anichain-sentence" className="mb-1 font-display text-sm font-bold uppercase tracking-[0.2em] text-fg-helper">
+          <h3 id="anichain-sentence" className="mb-1 font-display text-sm font-bold text-fg-helper">
             The sentence
           </h3>
           {/* A word lost to the clock is an empty slot in the log's chain:

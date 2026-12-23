@@ -20,7 +20,7 @@ export default function TurnReveal({ game, players, strokes, youId = null, child
     <>
       <div className="mb-4 grid grid-cols-[3fr_2fr] gap-3">
         <SketchCanvas strokes={strokes} label={`${drawer}’s drawing`} />
-        <div className="flex flex-col border-2 border-ink bg-surface">
+        <div className="flex flex-col overflow-hidden rounded-pop border border-ink bg-surface">
           {c ? <Portrait character={c} /> : <div className="aspect-square bg-surface-2" />}
           <div className="px-2 py-1.5">
             <span className="block font-bold leading-tight text-fg-strong [overflow-wrap:anywhere]">
@@ -36,7 +36,7 @@ export default function TurnReveal({ game, players, strokes, youId = null, child
         )}
         {game.gaveUp && <p className="mb-4 text-center text-fg-body">{drawer} gave up on this one.</p>}
         {(got.length > 0 || missed.length > 0) && (
-          <ul className="mb-5 divide-y-2 divide-ink border-y-2 border-ink" aria-label="Who named it">
+          <ul className="mb-5 divide-y-2 divide-ink border-y border-ink" aria-label="Who named it">
             {got.map(([id, g]) => (
               <li key={id} className="flex items-center gap-2 py-2">
                 <span className="min-w-0 flex-1 font-bold text-fg-strong">{nameOf(id)}</span>

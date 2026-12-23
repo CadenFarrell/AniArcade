@@ -24,7 +24,7 @@ const TONES = {
   umber: '[--slash:var(--color-pop-umber)]',
   violet: '[--slash:var(--color-pop-violet)]',
   magenta: '[--slash:var(--color-pop-magenta)]',
-  rose: '[--slash:var(--color-pop-rose)]',
+  cyan: '[--slash:var(--color-pop-cyan)]',
   rust: '[--slash:var(--color-pop-rust)]',
   mauve: '[--slash:var(--color-pop-mauve)]',
 };
@@ -50,8 +50,8 @@ export default function Wordmark({
     <div className={`text-center ${className}`}>
       {kana && <Kana className="mb-1 block text-sm text-pop-pink">{kana}</Kana>}
       <Heading
-        className={`relative isolate inline-block px-1 font-display font-bold uppercase leading-none
-          tracking-tight text-fg-strong ${SIZES[size]}`}
+        className={`relative isolate inline-block px-1 font-display font-bold leading-none
+          text-fg-strong ${SIZES[size]}`}
       >
         {/* Behind the letters (-z-10 inside the heading's own stacking context,
             which `isolate` creates so it can never slip under the page), and

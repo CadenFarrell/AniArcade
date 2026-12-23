@@ -24,7 +24,7 @@ export default function RevealPanel({
     <>
       <CardGrid cards={set.cards} oddKey={set.odd} />
       <Card padding="lg">
-        <p className="text-center font-display text-2xl font-bold uppercase leading-tight tracking-wide text-fg-strong [overflow-wrap:anywhere]">
+        <p className="text-center font-display text-2xl font-bold leading-tight text-fg-strong [overflow-wrap:anywhere]">
           {set.sentence}
         </p>
         <p className="mb-4 text-center text-fg-body">…except {odd?.name ?? 'one'}.</p>
@@ -34,7 +34,7 @@ export default function RevealPanel({
           </p>
         )}
         {rows.length > 0 && (
-          <ul className="mb-5 divide-y-2 divide-ink border-y-2 border-ink" aria-label="Picks">
+          <ul className="mb-5 divide-y-2 divide-ink border-y border-ink" aria-label="Picks">
             {rows.map((p) => {
               const pick = game.picks[p.id];
               const overrulable = typed && pick.correct && !pick.matched;

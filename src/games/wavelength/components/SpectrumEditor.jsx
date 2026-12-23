@@ -85,7 +85,7 @@ export default function SpectrumEditor({ spectrum, onSave, onDelete, onClose }) 
             what was typed. */}
         <p className="mb-6 text-center text-base text-fg-helper">
           {normalized ? (
-            <span className="font-display font-extrabold tracking-widest text-fg-strong">
+            <span className="font-display font-extrabold text-fg-strong">
               ← {normalized.leftLabel} · {normalized.rightLabel} →
             </span>
           ) : (

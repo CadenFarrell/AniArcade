@@ -177,10 +177,10 @@ export default function DodgeRound({
         />
         <RoundHeader title={title} tag={`Round ${game.round + 1}`} hint={hint} />
         <Card padding="lg" className="mb-5 text-center">
-          <p className="font-display text-sm font-bold uppercase tracking-[0.2em] text-fg-helper">
+          <p className="font-display text-sm font-bold text-fg-helper">
             Name one — just not the judge’s
           </p>
-          <p className="font-display text-2xl font-bold uppercase leading-tight tracking-wide text-fg-strong [overflow-wrap:anywhere] sm:text-3xl">
+          <p className="font-display text-2xl font-bold leading-tight text-fg-strong [overflow-wrap:anywhere] sm:text-3xl">
             {game.rung ? promptText(game.rung) : phase === 'prompt' ? '…' : 'This round could not be loaded'}
           </p>
         </Card>
@@ -257,6 +257,6 @@ function AnswerHelp({ isJudge }) {
 
 function Tag({ children }) {
   return (
-    <span className="font-display text-[10px] font-bold uppercase tracking-wider text-fg-helper">{children}</span>
+    <span className="font-display text-[10px] font-bold text-fg-helper">{children}</span>
   );
 }

@@ -22,7 +22,7 @@ export default function ChainLine({ game, players }) {
     const lost = lostCount(game);
     const said = game.chain.length - lost;
     return (
-      <p className="mb-5 text-center font-display text-lg font-bold uppercase tracking-wider text-fg-strong">
+      <p className="mb-5 text-center font-display text-lg font-bold text-fg-strong">
         {game.chain.length
           ? `${said} word${said === 1 ? '' : 's'} said${lost ? ` · ${lost} lost` : ''}`
           : 'No words yet'}
@@ -41,7 +41,7 @@ export default function ChainLine({ game, players }) {
             key={i}
             className={w.lost
               ? 'font-display text-2xl font-bold text-fg-subtle'
-              : `font-display text-2xl font-bold uppercase tracking-wide text-fg-strong underline underline-offset-4
+              : `font-display text-2xl font-bold text-fg-strong underline underline-offset-4
                 decoration-2 ${w.by === first ? 'decoration-solid' : 'decoration-dashed'}`}
           >
             {w.lost ? <span aria-hidden="true">—</span> : w.text}

@@ -32,7 +32,7 @@ export default function RevealCard({ card, result, who, children }) {
     <Card padding="lg" className="text-center">
       {card && result?.void !== 'broken' && (
         <>
-          <p className="font-display text-3xl font-bold uppercase leading-tight tracking-wide text-fg-strong [overflow-wrap:anywhere]">
+          <p className="font-display text-3xl font-bold leading-tight text-fg-strong [overflow-wrap:anywhere]">
             {card.name}
           </p>
           {card.series && <p className="mb-3 text-fg-helper">{card.series}</p>}

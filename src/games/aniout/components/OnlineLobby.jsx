@@ -109,7 +109,7 @@ export default function OnlineLobby({ room, pack }) {
               board was saved under — the room hook sets authorId by seat. */}
           <BoardEditor boards={boards} onSave={saveBoard} onDelete={deleteBoard} fixedAuthor={fold(me?.name ?? '')} />
           {!room.isHost && boardsWanted && boards.length > 0 && (
-            <p className="-mt-3 mb-6 bg-canvas px-2 py-1 text-sm text-fg-helper">Your boards are shared with the host for this game.</p>
+            <p className="-mt-3 mb-6 rounded-md bg-canvas px-2 py-1 text-sm text-fg-helper">Your boards are shared with the host for this game.</p>
           )}
         </>
       )}

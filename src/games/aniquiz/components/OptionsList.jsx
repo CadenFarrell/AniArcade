@@ -9,7 +9,7 @@ export default function OptionsList({ options, className = '' }) {
     <Card padding="sm" className={className}>
       <ol className="grid gap-2 sm:grid-cols-2">
         {options.map((o, i) => (
-          <li key={o} className="border-2 border-ink bg-surface-2 px-3 py-2 font-display text-lg font-bold text-fg-strong">
+          <li key={o} className="rounded-pop border border-ink bg-surface-2 px-3 py-2 font-display text-lg font-bold text-fg-strong">
             <span className="mr-2 text-fg-subtle">{String.fromCharCode(65 + i)}</span>{o}
           </li>
         ))}

@@ -79,13 +79,13 @@ export default function TurfBoard({
       {keyView && (
         <p className="mt-1 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-fg-helper">
           <span className="flex items-center gap-1">
-            <span aria-hidden="true" className={`grid h-4 w-4 place-items-center border-2 border-ink text-[9px] text-paper ${TEAM_STYLE[keyView.team].fill}`}>
+            <span aria-hidden="true" className={`grid h-4 w-4 place-items-center rounded-md border border-ink text-[9px] text-paper ${TEAM_STYLE[keyView.team].fill}`}>
               <Icon name="check" />
             </span>
             Ringed: your footing
           </span>
           <span className="flex items-center gap-1">
-            <span aria-hidden="true" className="grid h-4 w-4 place-items-center border-2 border-ink bg-ink text-[9px] text-paper">
+            <span aria-hidden="true" className="grid h-4 w-4 place-items-center rounded-md border border-ink bg-ink text-[9px] text-paper">
               <Icon name="skull" />
             </span>
             Your traps
@@ -104,7 +104,7 @@ export default function TurfBoard({
 
 function Rail({ team }) {
   const s = TEAM_STYLE[team];
-  return <span aria-hidden="true" className={`block border-2 border-ink ${s.fill} ${s.texture}`} />;
+  return <span aria-hidden="true" className={`block rounded-pop border border-ink ${s.fill} ${s.texture}`} />;
 }
 
 function describe(ch, mark, { footing, trapped, fresh, revealed }) {
@@ -147,12 +147,12 @@ function Cell({ ch, mark, mode, pickable, plantable, selected, keyTeam, footing,
   const unreachable = mode === 'pick' && !pickable && mark == null;
   const frame = `relative flex w-full flex-col overflow-hidden border-2 bg-surface text-left
     ${unreachable ? 'border-dashed border-line-loud' : 'border-ink'}
-    ${selected ? 'ring-3 ring-ink ring-offset-2 ring-offset-canvas' : ''}
+    ${selected ? 'ring-3 ring-focus ring-offset-2 ring-offset-canvas' : ''}
     ${interactive ? 'btn-pop focus-pop cursor-pointer shadow-pop-sm' : ''}`;
 
   const body = (
     <>
-      <span className="relative isolate block aspect-square w-full overflow-hidden border-b-2 border-ink bg-surface-2">
+      <span className="relative isolate block aspect-square w-full overflow-hidden border-b border-ink bg-surface-2">
         <CardArt
           ch={ch}
           // Pictures dim, never text: an opacity over the name would take it
@@ -168,7 +168,7 @@ function Cell({ ch, mark, mode, pickable, plantable, selected, keyTeam, footing,
             <span
               aria-hidden="true"
               style={landed ? { animationDelay: '260ms' } : undefined}
-              className={`absolute top-1 left-1 grid h-6 w-6 place-items-center border-2 border-ink ${claimed.fill}
+              className={`absolute top-1 left-1 grid h-6 w-6 place-items-center rounded-md border border-ink ${claimed.fill}
                 font-display text-sm font-bold leading-none text-paper ${landed ? 'stamp-in' : ''}`}
             >
               {claimed.letter}
@@ -179,7 +179,7 @@ function Cell({ ch, mark, mode, pickable, plantable, selected, keyTeam, footing,
           <span aria-hidden="true" className={`plus-grid absolute inset-0 grid place-items-center bg-surface-2/70 ${landed ? 'curtain-in' : ''}`}>
             <span
               style={landed ? { animationDelay: '300ms' } : undefined}
-              className={`grid h-8 w-8 place-items-center border-2 border-ink text-lg text-paper sm:h-10 sm:w-10 sm:text-2xl
+              className={`grid h-8 w-8 place-items-center rounded-pop-sm border border-ink text-lg text-paper sm:h-10 sm:w-10 sm:text-2xl
                 ${mark === 'trap' ? 'bg-pop-amber' : 'bg-ink'} ${landed ? 'stamp-in' : ''}`}
             >
               <Icon name={mark === 'trap' ? 'skull' : 'cross'} />
@@ -195,7 +195,7 @@ function Cell({ ch, mark, mode, pickable, plantable, selected, keyTeam, footing,
         {keyed && footing && (
           <span
             aria-hidden="true"
-            className={`absolute right-1 bottom-1 grid h-5 w-5 place-items-center border-2 border-ink
+            className={`absolute right-1 bottom-1 grid h-5 w-5 place-items-center rounded-md border border-ink
               ${TEAM_STYLE[keyTeam].fill} text-xs text-paper`}
           >
             <Icon name="check" />
@@ -204,8 +204,8 @@ function Cell({ ch, mark, mode, pickable, plantable, selected, keyTeam, footing,
         {keyed && footing && fresh && (
           <span
             aria-hidden="true"
-            className="absolute top-1 right-1 border-2 border-ink bg-surface px-1 font-display text-[10px] font-bold
-              uppercase leading-tight tracking-wider text-fg-strong"
+            className="absolute top-1 right-1 rounded-md border border-ink bg-surface px-1 font-display text-[10px] font-bold
+              leading-tight text-fg-strong"
           >
             New
           </span>
@@ -222,7 +222,7 @@ function Cell({ ch, mark, mode, pickable, plantable, selected, keyTeam, footing,
               </span>
             ))}
             {revealed.filter((r) => r.trap && mark !== 'trap').map((r) => (
-              <span key={`t-${r.team}`} className={`grid h-5 w-5 place-items-center border-2 border-ink text-[10px] text-paper ${TEAM_STYLE[r.team].fill}`}>
+              <span key={`t-${r.team}`} className={`grid h-5 w-5 place-items-center rounded-md border border-ink text-[10px] text-paper ${TEAM_STYLE[r.team].fill}`}>
                 <Icon name="skull" />
               </span>
             ))}
@@ -231,7 +231,7 @@ function Cell({ ch, mark, mode, pickable, plantable, selected, keyTeam, footing,
         {mark == null && trapped && (
           <span
             aria-hidden="true"
-            className="absolute top-1 left-1 grid h-6 w-6 place-items-center border-2 border-ink bg-ink text-sm text-paper"
+            className="absolute top-1 left-1 grid h-6 w-6 place-items-center rounded-md border border-ink bg-ink text-sm text-paper"
           >
             <Icon name="skull" />
           </span>

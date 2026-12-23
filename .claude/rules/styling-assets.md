@@ -19,44 +19,46 @@ paths:
 
 The rules every screen keeps are in `.claude/rules/styling.md`.
 
-**Print textures are static gradient-or-inline-SVG utilities** — `paper-grain`, `plus-grid`,
-`halftone` (`--tone`, `--tone-size`), `speed-lines` (`--lines`), `hatch` (`--hatch`), `slash`
-(`--slash`): no requests, nothing that moves, colour from the custom property with an ink
-default. `btn-pop`'s press travels into the ink shadow; the "lit" leader and perfect-board
-numerals are inked amber, the score colour. `tint-pop-*/15` is an accent tint laid on the
-surface as one OPAQUE colour, for a selected card standing on the page: a plain `bg-pop-*/15`
-is see-through and the print shows behind its text.
+**Textures are static gradient-or-inline-SVG utilities** — `glow` (`--glow`: light in an empty
+panel or behind a page), `plus-grid`, `halftone` (`--tone`, `--tone-size`), `speed-lines`
+(`--lines`: a landing or a wager, never a background), `hatch` (`--hatch`), `slash` (`--slash`, the
+rounded stroke under a word): no requests, nothing that moves, colour from the custom property.
+`tint-pop-*/15` is an accent tint laid on the surface as one OPAQUE colour, for a selected card
+standing on the page: a plain `bg-pop-*/15` is see-through and the covers show behind its text.
 
-**`Backdrop` is the title screen's composition in each game's own print** (2026-12-22, settled
-with Caden; it replaced a speed-line burst and screentone band that read as random shapes): a
-public-domain woodblock multiplied over a sun disc in `accentVar(accent)`, with the game's kana
-down the edge. It picks whose itself: a `game` prop, else the open game (`CoverGameContext`), else
-the arcade's own. **Quiet by default; `bold` is for between rounds** and is passed by the shared
-layouts (`ModePicker`, `SetupLayout`, `ResultsLayout`, `RoomSetup`, `PauseScreen`, `GameLoading`),
-so no game screen passes it. `HubScreen` mounts a quiet one behind every game, so a screen that
-draws none is not blank. Text standing on the page of a bold screen takes a paper backing
-(`bg-canvas`, as `Screen`'s Back does). `gameArt.js` holds each print's crop (`focus`) and disc
-(`sun`): aim the first at a face and keep the second off it.
+**The art behind every screen is a wall of covers from the main profile's own list**
+(`shared/ui/PosterWall.jsx`; `shared/utils/posterWall.js` picks, `posterContext.js` hands the pool
+down from `HubScreen`). Settled with Caden: the player's own list, never stock banners, so nothing
+of a studio's ships with the app and each arcade looks like its owner's. A wall is seeded by the
+game's id (same wall cover to results, a different one next door), loads at most `WALL_POSTERS`
+pictures, and drops one that fails. Under `MIN_POSTERS`, or with no list, the arcade's own Met
+print stands in: black ink multiplied over `bg-primary`, which is what a first visit meets.
 
-**Type:** Oswald (display caps), Archivo (body), Dela Gothic One as `--font-kana` — decoration
-only, always through `<Kana>` (aria-hidden, `lang="ja"`). The font file holds only the katakana
-block + べ を 中 選, so every string comes from `shared/ui/kanaText.js` or a descriptor's `kana`,
-and `kanaText.test.js` pins them against the cut (a missing glyph falls back mid-word). It is
-`kanaText.js`, not `kana.js`: beside `Kana.jsx` on a case-insensitive filesystem Vite resolved
-`./Kana` to the `.js` and every `<Kana>` crashed. `font-synthesis-weight: none` on `body`
-stops faux-bold kana.
+**`Backdrop` is that wall in the game's colour.** It picks whose itself: a `game` prop, else the
+open game (`CoverGameContext`), else the arcade. **Quiet by default; `bold` is for between
+rounds**, passed by the shared layouts (`ModePicker`, `SetupLayout`, `ResultsLayout`, `RoomSetup`,
+`PauseScreen`, `GameLoading`), so no game screen passes it. Quiet is BLURRED as well as dim, and
+that is a game rule: a sharp wall of covers behind "name the anime" is a list of answers. Its
+opacity (0.22) was measured on every game's round, phone and desktop, with all text ≥ 4.5:1.
+`HubScreen` mounts a quiet one behind every game, so a screen that draws none is not blank. Text
+standing on the page of a bold screen takes a `rounded-md bg-canvas` chip, as `Screen`'s Back does.
 
-**Art is public-domain ukiyo-e, never generated** — Met Open Access prints, greyscale WebP. The
-arcade's three are in `public/art/`, recorded (source, licence, processing) in
-`shared/ui/credits.js`, which feeds the Credits dialog and the title's credit line. The sixteen
-games' are in `public/art/games/<id>-vN.webp`, recorded in `gameArtCredits.js` (apart, so the
-hub's startup bundle carries only `gameArt.js`), served immutable (a changed file needs a new
-`-vN`) and never precached. `credits.test.js` and `gameArt.test.js` check each exists and is CC0,
-and that every registered game has one. The hub tiles are the player's own portraits instead (`src/hub/CLAUDE.md`). **The red
-is never in a file:** a CSS sun disc sits behind and the print is `mix-blend-multiply`'d over
-it. Every shipped asset is CC0 or OFL; anything else needs a decision, not just an entry.
-`public/favicon.svg` is hand-synced to `--color-pop-pink`/`--color-ink`/`--color-paper`, since
-a `public/` file cannot see the theme.
+**Type:** Outfit (one variable file for display and body, latin and latin-ext), Dela Gothic One as
+`--font-kana` — decoration only, always through `<Kana>` (aria-hidden, `lang="ja"`). The kana file
+holds only the katakana block + べ を 中 選, so every string comes from `shared/ui/kanaText.js` or a
+descriptor's `kana`, and `kanaText.test.js` pins them against the cut (a missing glyph falls back
+mid-word). It is `kanaText.js`, not `kana.js`: beside `Kana.jsx` on a case-insensitive filesystem
+Vite resolved `./Kana` to the `.js` and every `<Kana>` crashed. `font-synthesis-weight: none` on
+`body` stops faux-bold kana. Outfit has no arrows (← →): those fall back to the system font.
+
+**Shipped art is public-domain ukiyo-e, never generated and never a studio's** — three Met Open
+Access prints in `public/art/`, greyscale WebP, recorded (source, licence, processing) in
+`shared/ui/credits.js`, which feeds the Credits dialog and the title's credit line.
+`credits.test.js` checks each exists and is CC0. The colour is never in a file. Every shipped asset
+is CC0 or OFL; anything else needs a decision, not just an entry. `public/favicon.svg`, the icons
+and `index.html`/manifest theme colours are hand-synced to the tokens, since a `public/` file
+cannot see the theme; `og.png` is the no-list title screen, so the link preview carries no
+studio's art.
 
 **The shell:**
 

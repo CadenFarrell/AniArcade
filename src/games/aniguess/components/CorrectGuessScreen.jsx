@@ -37,7 +37,7 @@ export default function CorrectGuessScreen({ lastLocked, lockedPositions, onCont
         eventKey={`${lastLocked.playerId}:${lastLocked.turnsUsed}:${unsolved ? 'out' : 'in'}`}
       />
       <h2
-        className="mb-5 text-center font-display text-4xl font-bold uppercase leading-none tracking-wide
+        className="mb-5 text-center font-display text-4xl font-bold leading-none
           text-fg-strong [overflow-wrap:anywhere] sm:text-5xl"
       >
         {unsolved ? `${lastLocked.name} is out` : `${lastLocked.name} got it!`}

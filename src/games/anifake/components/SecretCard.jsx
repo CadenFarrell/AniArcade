@@ -56,7 +56,7 @@ export default function SecretCard({ card, compact = false }) {
             game lying to them rather than as a hard round. */}
         {card.hint ? (
           <div className="mt-4">
-            <p className="font-display text-xs font-extrabold uppercase tracking-widest text-fg-subtle">
+            <p className="font-display text-xs font-extrabold text-fg-subtle">
               Your only hint
             </p>
             <p className="mt-1 font-display text-3xl font-extrabold text-fg-strong">
@@ -95,7 +95,7 @@ export default function SecretCard({ card, compact = false }) {
       <div className="flex items-center gap-4">
         <Avatar src={character.imageUrl} alt="" size={compact ? 'md' : 'lg'} />
         <div className="min-w-0">
-          <p className="font-display text-xs font-extrabold uppercase tracking-widest text-pop-teal">
+          <p className="font-display text-xs font-extrabold text-pop-teal">
             Your character
           </p>
           <p className="truncate font-display text-2xl font-extrabold text-fg-strong">

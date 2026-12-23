@@ -29,7 +29,7 @@ export default function ClueForm({ board, onSubmit, disabled = false, max = MAX_
     ? 'Opening clue: one square. Moving first is the head start.'
     : 'One word, and how many squares it points to.';
   const status = typed && !check.ok ? check.reason : idle;
-  const label = 'mb-1 block font-display text-[11px] font-bold uppercase tracking-[0.2em] text-fg-helper';
+  const label = 'mb-1 block font-display text-[11px] font-bold text-fg-helper';
   return (
     <StartBar status={status} ready={check.ok} width="md">
       <form

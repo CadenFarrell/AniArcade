@@ -81,7 +81,7 @@ export default function SketchCanvas({
 
   return (
     <div
-      className={`border-2 border-ink bg-surface shadow-pop-sm ${fit ? `mx-auto ${FIT_CHROME}` : ''} ${className}`}
+      className={`overflow-hidden rounded-pop border border-ink bg-paper shadow-pop-sm ${fit ? `mx-auto ${FIT_CHROME}` : ''} ${className}`}
       style={fit ? { width: FIT_WIDTH } : undefined}
     >
       <svg

@@ -45,7 +45,7 @@ export default function SeatStrip({ order = [], myPlayerId = null, className = '
         const s = status(byId[p.id]);
         // A text ROLE, never an opacity: a dimmed status fell under 4.5:1 (axe).
         return s && (
-          <span className={`font-display text-[10px] font-bold uppercase tracking-wider ${s.tone}`}>{s.text}</span>
+          <span className={`font-display text-[10px] font-bold ${s.tone}`}>{s.text}</span>
         );
       }}
     />

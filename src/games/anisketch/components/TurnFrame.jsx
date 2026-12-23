@@ -52,5 +52,5 @@ export default function TurnFrame({
 }
 
 function Tag({ children }) {
-  return <span className="font-display text-[10px] font-bold uppercase tracking-wider text-fg-helper">{children}</span>;
+  return <span className="font-display text-[10px] font-bold text-fg-helper">{children}</span>;
 }

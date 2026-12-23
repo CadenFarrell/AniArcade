@@ -12,7 +12,7 @@ export default function RecordLine({ entry, games }) {
         {entry.place ? <PlaceMark place={entry.place} /> : <span className="text-fg-subtle">–</span>}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block font-display font-bold uppercase leading-tight tracking-wide text-fg-strong">
+        <span className="block font-display font-bold leading-tight text-fg-strong">
           {game?.title ?? entry.game}
           {entry.won && <span className="ml-2 text-xs text-pop-amber">Won</span>}
         </span>

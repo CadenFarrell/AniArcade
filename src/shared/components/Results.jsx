@@ -121,15 +121,15 @@ function ResultsBanner({ game, title, subtitle }) {
   const name = splitTitle(game.title);
   return (
     <header
-      className={`relative mb-6 overflow-hidden border-2 border-ink px-5 py-4 text-paper shadow-pop sm:px-7
+      className={`relative mb-6 overflow-hidden rounded-pop border border-ink px-5 py-4 text-paper shadow-pop sm:px-7
         ${accentBg(game.accent)}`}
     >
-      <p className="flex items-baseline gap-1.5 font-display font-bold uppercase leading-none">
-        {name.prefix && <span className="text-xs tracking-[0.35em]">{name.prefix}</span>}
-        <span className="text-base tracking-[0.2em]">{name.word}</span>
+      <p className="flex items-baseline gap-1.5 font-display font-bold leading-none">
+        {name.prefix && <span className="text-xs">{name.prefix}</span>}
+        <span className="text-base">{name.word}</span>
         <Kana className="ml-auto text-[11px]">{KANA.results}</Kana>
       </p>
-      <h1 className="mt-2 font-display text-4xl font-bold uppercase leading-none tracking-wide sm:text-5xl">
+      <h1 className="mt-2 font-display text-4xl font-bold leading-none sm:text-5xl">
         {title}
       </h1>
       {subtitle && <p className="mt-1.5 text-sm leading-snug">{subtitle}</p>}
@@ -162,10 +162,10 @@ export function Splash({
     <section
       aria-label={[stamp, names].filter(Boolean).join(': ')}
       style={at ? { animationDelay: `${at}ms` } : undefined}
-      className={`mb-6 grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] overflow-hidden border-2 border-ink bg-surface
+      className={`mb-6 grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] overflow-hidden rounded-pop border border-ink bg-surface
         shadow-pop ${staged ? 'curtain-in' : ''}`}
     >
-      <div aria-hidden="true" className="flex min-h-48 border-r-2 border-ink bg-surface-2 sm:min-h-60">
+      <div aria-hidden="true" className="flex min-h-48 border-r border-ink bg-surface-2 sm:min-h-60">
         {/* `art` replaces the faces with a picture the moment is about —
             AniGuess's solve shows the character you turned out to be, which
             is the punchline; your own face beside it would be a second
@@ -174,25 +174,18 @@ export function Splash({
           <div className="relative isolate flex-1 overflow-hidden">{art}</div>
         ) : faces.length ? faces.map((p) => <SplashFace key={p.id} player={p} />) : (
           <div className="relative isolate flex-1 overflow-hidden">
-            <span className="halftone absolute inset-0 opacity-40" />
+            <span className="glow absolute inset-0 opacity-60" />
           </div>
         )}
       </div>
       <div className="relative flex min-w-0 flex-col justify-center gap-2 p-4 sm:p-6">
-        {/* Screentone in the far corner, fading out — the panel's one texture,
-            away from the text it would otherwise sit under. */}
-        <span
-          aria-hidden="true"
-          className="halftone pointer-events-none absolute top-0 right-0 h-28 w-28 opacity-30
-            [mask-image:radial-gradient(circle_at_top_right,#000,transparent_70%)]"
-        />
         {kana && <Kana className="text-xs text-fg-subtle">{kana}</Kana>}
         {stamp && <Stamp delayMs={at}>{stamp}</Stamp>}
         {kicker && (
-          <p className="font-display text-sm font-bold uppercase tracking-[0.2em] text-fg-helper">{kicker}</p>
+          <p className="font-display text-sm font-bold text-fg-helper">{kicker}</p>
         )}
         <p
-          className="font-display text-3xl font-bold uppercase leading-[0.95] tracking-wide text-fg-strong
+          className="font-display text-3xl font-bold leading-[0.95] text-fg-strong
             [overflow-wrap:anywhere] sm:text-5xl"
         >
           {names}
@@ -209,7 +202,7 @@ export function Splash({
 function SplashFace({ player }) {
   const portrait = usePlayerPortrait(player);
   return (
-    <div className="relative isolate flex-1 overflow-hidden border-l-2 border-ink first:border-l-0">
+    <div className="relative isolate flex-1 overflow-hidden border-l border-ink first:border-l-0">
       <Portrait portrait={portrait} name={player.name} initialClass="text-6xl" />
     </div>
   );
@@ -225,7 +218,7 @@ function Stamp({ delayMs = 0, children }) {
       // Staged: it slams down as the curtain finishes, not under it.
       style={delayMs ? { animationDelay: `${delayMs + 380}ms` } : undefined}
       className="stamp-in inline-block self-start -rotate-6 border-[3px] border-pop-pink px-2.5 py-0.5
-        font-display text-lg font-bold uppercase leading-tight tracking-[0.2em] text-pop-pink sm:text-xl"
+        font-display text-lg font-bold leading-tight text-pop-pink sm:text-xl"
     >
       {children}
     </span>
@@ -296,14 +289,14 @@ function StandingRow({ player, left, score, extra, scoreClass, style, staged }) 
       </span>
       <span
         aria-hidden="true"
-        className={`relative isolate h-11 w-11 shrink-0 overflow-hidden border-2 border-ink bg-surface-2
+        className={`relative isolate h-11 w-11 shrink-0 overflow-hidden rounded-pop-sm border border-ink bg-surface-2
           ${left ? 'opacity-40' : ''}`}
       >
         <Portrait portrait={portrait} name={player.name} initialClass="text-xl" />
       </span>
       <span className="min-w-0 flex-1">
         <span
-          className={`block truncate font-display text-lg font-bold uppercase leading-tight tracking-wide
+          className={`block truncate font-display text-lg font-bold leading-tight
             ${left ? 'text-fg-subtle' : 'text-fg-strong'}`}
         >
           {player.name}
@@ -399,7 +392,7 @@ function CrewLine({ className }) {
   return (
     <div className={staged ? 'reveal-row' : ''} style={staged?.after(UNLOCK_BEAT_MS)}>
       <Card padding="sm" className={`mb-6 flex items-start gap-3 ${className}`}>
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center border-2 border-ink bg-ink text-xl text-paper">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pop-sm border border-ink bg-ink text-xl text-paper">
           <Icon name="crew" />
         </span>
         <span className="min-w-0 flex-1 self-center">
@@ -484,14 +477,14 @@ function UnlockedCard({ className }) {
         <ul>
           {fresh.map((u) => (
             <li key={`${u.id}:${u.achievementId}`} className="flex items-center gap-3 border-b border-line px-1 py-2.5 last:border-0">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center border-2 border-ink bg-ink text-xl text-paper">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pop-sm border border-ink bg-ink text-xl text-paper">
                 <Icon name="trophy" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block font-display text-sm font-bold uppercase tracking-[0.2em] text-pop-amber">
+                <span className="block font-display text-sm font-bold text-pop-amber">
                   {u.title}
                 </span>
-                <span className="block truncate font-display text-lg font-bold uppercase leading-tight tracking-wide text-fg-strong">
+                <span className="block truncate font-display text-lg font-bold leading-tight text-fg-strong">
                   {u.name}
                 </span>
                 <span className="block text-sm text-fg-helper">{u.detail}</span>
@@ -510,15 +503,15 @@ function AwardRow({ award }) {
     <li className="flex items-center gap-3 border-b border-line px-1 py-2.5 last:border-0">
       <span
         aria-hidden="true"
-        className="relative isolate h-11 w-11 shrink-0 overflow-hidden border-2 border-ink bg-surface-2"
+        className="relative isolate h-11 w-11 shrink-0 overflow-hidden rounded-pop-sm border border-ink bg-surface-2"
       >
         <Portrait portrait={portrait} name={award.player?.name ?? ''} initialClass="text-xl" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block font-display text-sm font-bold uppercase tracking-[0.2em] text-pop-amber">
+        <span className="block font-display text-sm font-bold text-pop-amber">
           {award.title}
         </span>
-        <span className="block truncate font-display text-lg font-bold uppercase leading-tight tracking-wide text-fg-strong">
+        <span className="block truncate font-display text-lg font-bold leading-tight text-fg-strong">
           {award.player?.name}
         </span>
         {/* `anywhere`, because a detail can quote what a player TYPED (AniDraft's

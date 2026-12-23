@@ -223,7 +223,7 @@ export default function AniFrameRound({
                   onDone={selfReport}
                   hint={(
                     <>
-                      <span className="mb-1 block font-display text-2xl font-bold uppercase tracking-wide text-fg-strong [overflow-wrap:anywhere]">
+                      <span className="mb-1 block font-display text-2xl font-bold text-fg-strong [overflow-wrap:anywhere]">
                         {question.animeTitle}
                       </span>
                       Tick everyone who said it.

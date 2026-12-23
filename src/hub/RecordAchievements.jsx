@@ -78,7 +78,7 @@ function Ladder({ ladder }) {
   const done = steps.filter((m) => m.at != null).length;
   const next = steps.find((m) => m.at == null);
   return (
-    <li className={done ? 'border-2 border-ink' : 'border border-line-strong'}>
+    <li className={done ? 'rounded-pop border border-ink' : 'border border-line-strong'}>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -96,7 +96,7 @@ function Ladder({ ladder }) {
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline justify-between gap-2">
-            <span className="font-display font-bold uppercase leading-tight tracking-wide text-fg-strong">
+            <span className="font-display font-bold leading-tight text-fg-strong">
               {ladder.label}
             </span>
             <span className="shrink-0 text-xs text-fg-subtle tabular-nums">
@@ -143,7 +143,7 @@ function GameAwards({ game, awards }) {
   const shown = awards.find((a) => a.title === picked);
   const toggle = (t) => setPicked((p) => (p === t ? null : t));
   return (
-    <li className="border-2 border-ink">
+    <li className="rounded-pop border border-ink">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -156,8 +156,8 @@ function GameAwards({ game, awards }) {
         <span className="min-w-0 flex-1">
           <span className="sr-only">{game.title}</span>
           <span aria-hidden="true">
-            <span className="text-[0.6rem] font-bold uppercase tracking-[0.3em]">{title.prefix}</span>
-            <span className="text-base font-bold uppercase tracking-wide">{title.word}</span>
+            <span className="text-[0.6rem] font-bold">{title.prefix}</span>
+            <span className="text-base font-bold">{title.word}</span>
           </span>
         </span>
         <span className="shrink-0 text-sm font-bold tabular-nums">
@@ -194,7 +194,7 @@ function GameAwards({ game, awards }) {
 // `flat`: a step inside a ladder's fold, which carries the ladder's border.
 function Milestone({ m, flat = false }) {
   const unlocked = m.at != null;
-  const frame = flat ? '' : unlocked ? 'border-2 border-ink' : 'border border-line-strong';
+  const frame = flat ? '' : unlocked ? 'rounded-pop border border-ink' : 'border border-line-strong';
   return (
     <li className={`flex items-center gap-3 p-2 ${frame}`}>
       <span
@@ -206,7 +206,7 @@ function Milestone({ m, flat = false }) {
         <Icon name={unlocked ? 'trophy' : 'lock'} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className={`block font-display font-bold uppercase leading-tight tracking-wide ${
+        <span className={`block font-display font-bold leading-tight ${
           unlocked ? 'text-fg-strong' : 'text-fg-body'
         }`}
         >
@@ -235,7 +235,7 @@ function when(at) {
 function Chips({ label, awards, picked, panel, onPick }) {
   return (
     <div>
-      <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-fg-helper">{label}</span>
+      <span className="mb-1 block text-xs font-bold text-fg-helper">{label}</span>
       <ul className="flex flex-wrap gap-1.5">
         {awards.map((a) => (
           <li key={a.title}>
@@ -245,8 +245,8 @@ function Chips({ label, awards, picked, panel, onPick }) {
               aria-expanded={picked === a.title}
               aria-controls={panel}
               className={`focus-pop min-h-8 px-2 py-0.5 text-left text-sm ${
-                a.n > 0 ? 'border-2 border-ink bg-ink font-bold text-paper' : 'border border-line-strong text-fg-helper'
-              } ${picked === a.title ? 'outline-2 outline-offset-2 outline-ink' : ''}`}
+                a.n > 0 ? 'rounded-pop border border-ink bg-ink font-bold text-paper' : 'border border-line-strong text-fg-helper'
+              } ${picked === a.title ? 'outline-2 outline-offset-2 outline-focus' : ''}`}
             >
               {a.n > 0 ? (
                 <>

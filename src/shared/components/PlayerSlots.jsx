@@ -100,12 +100,12 @@ export const PlayerSlot = forwardRef(function PlayerSlot(
     <>
       <span
         aria-hidden="true"
-        className="relative isolate block aspect-[3/2] w-full overflow-hidden border-b-2 border-ink bg-surface-2"
+        className="relative isolate block aspect-[3/2] w-full overflow-hidden border-b border-ink bg-surface-2"
       >
         <Portrait portrait={portrait} name={player.name} />
       </span>
       <span className={`flex items-center gap-1 px-2.5 pt-2 ${hasBadges ? 'pb-1.5' : 'pb-2.5'}`}>
-        <span className="min-w-0 flex-1 truncate font-display text-lg font-bold uppercase leading-none tracking-wide text-fg-strong">
+        <span className="min-w-0 flex-1 truncate font-display text-lg font-bold leading-none text-fg-strong">
           {player.name}
         </span>
         {/* The hint that the card opens, kept off the face so nothing covers it. */}
@@ -127,7 +127,7 @@ export const PlayerSlot = forwardRef(function PlayerSlot(
     <div
       ref={ref}
       {...rest}
-      className={`relative flex flex-col overflow-hidden border-2 border-ink bg-surface shadow-pop-sm
+      className={`relative flex flex-col overflow-hidden rounded-pop border border-ink bg-surface shadow-pop-sm
         ${dim ? 'opacity-40' : ''} ${className}`}
     >
       {items.length ? (
@@ -205,8 +205,8 @@ function SlotMenu({ player, items, onClose }) {
           aria-label={item.label}
           disabled={item.disabled}
           onClick={() => { onClose(false); item.onClick(); }}
-          className={`focus-pop flex min-h-9 w-full items-center gap-2 border-2 border-ink bg-surface px-2 text-left
-            font-display text-xs font-bold uppercase tracking-wide hover:bg-surface-2 disabled:opacity-40
+          className={`focus-pop flex min-h-9 w-full items-center gap-2 rounded-pop-sm border border-ink bg-surface px-2 text-left
+            font-display text-xs font-bold hover:bg-surface-2 disabled:opacity-40
             ${item.tone === 'danger' ? 'text-pop-red' : 'text-fg-strong'}`}
         >
           {item.icon && <Icon name={item.icon} />}
@@ -216,7 +216,7 @@ function SlotMenu({ player, items, onClose }) {
       <button
         type="button"
         onClick={() => onClose(true)}
-        className="focus-pop mt-auto min-h-8 w-full font-display text-xs font-bold uppercase tracking-wide text-fg-subtle
+        className="focus-pop mt-auto min-h-8 w-full font-display text-xs font-bold text-fg-subtle
           hover:text-fg-strong"
       >
         Close

@@ -52,7 +52,7 @@ export default function LocalRound({ players, settings, onPlayAgain, onBack }) {
     }
     return frame({ title: 'Ready to Draw', hint: 'Remember who it is, then turn the screen to the table.' }, (
       <div className="mx-auto max-w-xs text-center">
-        <div className="mb-3 border-2 border-ink bg-surface">
+        <div className="mx-auto mb-3 max-w-60 overflow-hidden rounded-pop border border-ink bg-surface">
           <Portrait character={character} />
           <p className="px-2 py-2 font-bold text-fg-strong">{character.name}</p>
         </div>
@@ -80,7 +80,7 @@ export default function LocalRound({ players, settings, onPlayAgain, onBack }) {
           <Button variant="secondary" size="sm" className="ml-auto" onClick={round.giveUp}>Give up</Button>
         </div>
         <section aria-labelledby="anisketch-got-heading" className="mb-4">
-          <h3 id="anisketch-got-heading" className="mb-2 font-display text-sm font-bold uppercase tracking-[0.2em] text-fg-helper">
+          <h3 id="anisketch-got-heading" className="mb-2 font-display text-sm font-bold text-fg-helper">
             Who named it?
           </h3>
           {/* Three across on a phone once three are guessing: two across put

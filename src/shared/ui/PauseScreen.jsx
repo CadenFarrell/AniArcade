@@ -54,24 +54,18 @@ export default function PauseScreen({
           hidden and the cover shows. */}
       <Backdrop bold />
       <div ref={panelRef} tabIndex={-1} className="m-auto w-full max-w-md outline-none">
-        {/* The border and shadow are on the frame, not the slab: a clip-path
-            cuts off whatever it does not keep, a border's diagonal edge and the
-            hard shadow included. The strip the cut leaves is ModePicker's bare
-            panel — speed lines over the frame's paper. */}
-        <section className="relative isolate overflow-hidden border-2 border-ink bg-surface-2 shadow-pop">
-          <div aria-hidden="true" className="speed-lines absolute inset-0 opacity-25" />
+        <section className="relative isolate overflow-hidden rounded-pop border border-ink bg-surface-2 shadow-pop">
           <div
-            className={`relative py-6 pr-14 pl-5 text-paper sm:pl-7
-              [clip-path:polygon(0_0,100%_0,86%_100%,0_100%)] ${ink}`}
+            className={`relative px-5 py-6 text-paper sm:px-7 ${ink}`}
           >
             <Kana className="mb-1 block text-sm">{KANA.pause}</Kana>
-            <h2 id={titleId} className="font-display text-4xl font-bold uppercase leading-none tracking-wide sm:text-5xl">
+            <h2 id={titleId} className="font-display text-4xl font-bold leading-none sm:text-5xl">
               {title}
             </h2>
           </div>
         </section>
-        {/* On paper of its own, over the cover's print. */}
-        {message && <p className="mt-5 bg-canvas px-2 py-1 text-base leading-snug text-fg-body">{message}</p>}
+        {/* Backed, over the posters. */}
+        {message && <p className="mt-5 rounded-pop-sm bg-canvas px-3 py-2 text-base leading-snug text-fg-body">{message}</p>}
         <div className="mt-6 flex flex-col gap-3">
           {/* The button's own `tap` stays off: staying is a step back into the
               game, which is GhostButton's `back`, and leaving's sound is the

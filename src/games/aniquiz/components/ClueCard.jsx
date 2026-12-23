@@ -14,11 +14,11 @@ const LONG_PROMPT = 110;
 export default function ClueCard({ clue, category, stakeLabel, className = '' }) {
   if (!clue) return null;
   return (
-    <section className={`relative border-[3px] border-ink bg-surface px-5 pt-9 pb-7 text-center shadow-pop sm:px-8 ${className}`}>
+    <section className={`relative rounded-pop border border-ink bg-surface px-5 pt-9 pb-7 text-center shadow-pop sm:px-8 ${className}`}>
       {category && (
         <span
-          className="absolute -top-[3px] -left-[3px] max-w-[70%] truncate border-[3px] border-ink bg-ink px-2.5 py-1
-            font-display text-xs font-bold uppercase tracking-[0.15em] text-paper"
+          className="absolute -top-px -left-px max-w-[70%] truncate rounded-tl-pop rounded-br-pop border border-ink bg-ink px-2.5 py-1
+            font-display text-xs font-bold text-paper"
         >
           {category}
         </span>
@@ -30,7 +30,7 @@ export default function ClueCard({ clue, category, stakeLabel, className = '' })
           alt="The character this clue asks about"
           referrerPolicy="no-referrer"
           decoding="async"
-          className="mx-auto mb-4 aspect-[2/3] w-32 border-[3px] border-ink bg-surface-2 object-cover object-[50%_15%] shadow-pop-sm sm:w-40"
+          className="mx-auto mb-4 aspect-[2/3] w-32 rounded-pop border border-ink bg-surface-2 object-cover object-[50%_15%] shadow-pop-sm sm:w-40"
         />
       )}
       {/* A Famous Lines prompt carries a whole quote and can run past 200

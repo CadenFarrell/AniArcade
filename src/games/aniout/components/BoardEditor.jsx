@@ -53,7 +53,7 @@ export default function BoardEditor({ boards, onSave, onDelete, fixedAuthor = nu
       {boards.length > 0 && (
         <div className="mt-4 border-t border-line pt-3">
           <div className="mb-1 flex items-center justify-between gap-3">
-            <span className="font-display text-xs font-extrabold uppercase tracking-widest text-fg-subtle">
+            <span className="font-display text-xs font-extrabold text-fg-subtle">
               Built on this device
             </span>
             <Badge tone="neutral">{boards.length}</Badge>
@@ -145,7 +145,7 @@ function BoardForm({ draft, setDraft, fixedAuthor, onCancel, onSave }) {
 
   return (
     <Modal onClose={onCancel} closeOnBackdrop={false} width="lg" labelledBy={headingId}>
-      <h2 id={headingId} className="mb-4 font-display text-2xl font-extrabold uppercase text-fg-strong">
+      <h2 id={headingId} className="mb-4 font-display text-2xl font-extrabold text-fg-strong">
         {MODE_LABEL[draft.mode]} board
       </h2>
 
@@ -200,8 +200,8 @@ function BoardForm({ draft, setDraft, fixedAuthor, onCancel, onSave }) {
         </>
       ) : (
         draft.groups.map((g, i) => (
-          <section key={LETTERS[i]} className="mb-5 border-2 border-ink p-2 sm:p-3" aria-label={`Group ${LETTERS[i]}`}>
-            <h3 className="mb-2 font-display text-sm font-bold uppercase tracking-[0.2em] text-fg-strong">
+          <section key={LETTERS[i]} className="mb-5 rounded-pop border border-ink p-2 sm:p-3" aria-label={`Group ${LETTERS[i]}`}>
+            <h3 className="mb-2 font-display text-sm font-bold text-fg-strong">
               Group {LETTERS[i]} ({g.keys.length} of {GROUP_SIZE})
             </h3>
             {g.keys.length < GROUP_SIZE && (
@@ -211,7 +211,7 @@ function BoardForm({ draft, setDraft, fixedAuthor, onCancel, onSave }) {
               {g.keys.map((k) => {
                 const c = draft.cards.find((x) => x.key === k) ?? { key: k, name: '?' };
                 return (
-                  <li key={k} className="flex flex-col border-2 border-ink bg-surface">
+                  <li key={k} className="flex flex-col overflow-hidden rounded-pop border border-ink bg-surface">
                     <Face card={c} />
                     <span className="px-1 pt-1 text-xs font-bold leading-tight text-fg-strong [overflow-wrap:anywhere]">{c.name}</span>
                     <GhostButton className="text-[11px]" aria-label={`Remove ${c.name}`} onClick={() => removeCard(k)}>Remove</GhostButton>

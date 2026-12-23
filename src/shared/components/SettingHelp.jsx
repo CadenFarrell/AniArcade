@@ -76,7 +76,7 @@ export function DetailToggle({ className = '' }) {
       // switches on one card agree about what "on" looks like. Amber would read
       // as a warning about the setting underneath it.
       className={`focus-pop flex-shrink-0 rounded-pop-sm border-2 px-2.5 py-1
-        font-display text-xs font-extrabold uppercase tracking-widest transition-colors
+        font-display text-xs font-extrabold transition-colors
         ${detail
           ? 'border-pop-lime/60 bg-pop-lime/15 text-pop-lime'
           : 'border-line-strong text-fg-subtle hover:border-line-loud hover:text-fg-strong'}

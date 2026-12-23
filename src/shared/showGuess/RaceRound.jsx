@@ -81,14 +81,14 @@ export default function RaceRound({
               sound="buzz"
               onClick={() => onBuzz(p.id)}
               disabled={out || !clipStarted}
-              className="min-h-20 justify-start gap-3"
+              className="relative min-h-20 justify-start gap-3"
             >
               <PlayerFace player={p} className={out ? 'grayscale' : ''} />
               <span className="min-w-0 flex-1 truncate text-left">
                 <Icon name={out ? 'ban' : 'bell'} label={out ? 'Out' : 'Buzz'} /> {p.name}
               </span>
               {i < 9 && (
-                <kbd aria-hidden="true" className="hidden border-2 border-current px-1.5 font-display text-base sm:inline">
+                <kbd aria-hidden="true" className="absolute top-1.5 right-1.5 hidden rounded-md border border-current px-1.5 font-display text-xs sm:inline">
                   {i + 1}
                 </kbd>
               )}

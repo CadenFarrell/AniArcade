@@ -256,7 +256,7 @@ export default function ClipPlayer({
       )}
 
       {state === 'playing' && !revealed && (
-        <p className="py-2 font-display text-lg font-bold uppercase tracking-[0.3em]">Listen…</p>
+        <p className="py-2 font-display text-lg font-bold">Listen…</p>
       )}
 
       {(state === 'ready' || state === 'done') && (
