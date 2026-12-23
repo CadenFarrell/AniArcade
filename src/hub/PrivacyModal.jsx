@@ -33,8 +33,10 @@ import { KANA } from '../shared/ui/kanaText';
 //   crews                        services/crew.js: only on a device that joined
 //                                one; each finished game's player names, game,
 //                                points and win (utils/crew.js's
-//                                crewLinesForGame), readable by the crew's
-//                                members, never deleted (database.rules.json)
+//                                crewLinesForGame) with the device's anonymous
+//                                uid (`by`), readable by the crew's members;
+//                                only that device may delete it, for an hour
+//                                (database.rules.json, UNDO_MS)
 //   crash reports and feedback   services/crashReport.js's buildCrashReport and
 //                                FeedbackModal's sendReport: those fields only
 //
@@ -82,8 +84,9 @@ export default function PrivacyModal({ onClose }) {
       <Section title="Crews">
         <li className="text-fg-body">
           Only if this device joins a crew: every game it finishes from then on sends each player’s
-          name, the game, and how they placed to the crew board, where everyone in the crew can see
-          it. Leaving stops that; what was sent stays on the board.
+          name, the game, and how they placed to the crew board, under this device’s anonymous id,
+          where everyone in the crew can see it. This device can undo a game for an hour. Leaving
+          stops the posting; what was sent stays on the board.
         </li>
       </Section>
 

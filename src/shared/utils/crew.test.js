@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CREW_CODE_RE, OUTBOX_MAX, cleanCrewName, crewLinesForGame, crewStandings, defaultCrewName, dropStale,
   firstMonth, generateCrewCode, lineKey, monthRange, normalizeCrew, normalizeCrews, normalizeOutbox,
-  queueCrewLines, shiftMonth, LATE_MAX_MS,
+  queueCrewLines, shiftMonth, undoableGames, LATE_MAX_MS, UNDO_MS,
 } from './crew';
 
 const table = [{ id: 'a', name: 'Aki' }, { id: 'b', name: 'Bo' }, { id: 'c', name: 'Cy' }];
@@ -61,6 +61,27 @@ describe('crewStandings', () => {
   });
 });
 
+describe('undoableGames', () => {
+  const line = (key, name, over = {}) => ({ key, at: AT, game: 'aniquiz', name, pts: 1, size: 3, won: false, by: 'me', ...over });
+
+  it('puts a game’s lines back together, newest game first', () => {
+    const games = undoableGames([
+      line('k1', 'Aki'), line('k2', 'Bo'), line('k3', 'Aki', { at: AT + 5000, game: 'anirank' }),
+    ], 'me', AT + 6000);
+    expect(games).toEqual([
+      { at: AT + 5000, game: 'anirank', names: ['Aki'], keys: ['k3'] },
+      { at: AT, game: 'aniquiz', names: ['Aki', 'Bo'], keys: ['k1', 'k2'] },
+    ]);
+  });
+
+  it('leaves out other devices’ lines, lines from before undo, and anything past the hour', () => {
+    const lines = [line('k1', 'Aki', { by: 'them' }), line('k2', 'Bo', { by: undefined }), line('k3', 'Cy')];
+    expect(undoableGames(lines, 'me', AT + UNDO_MS - 1).map((g) => g.keys)).toEqual([['k3']]);
+    expect(undoableGames(lines, 'me', AT + UNDO_MS)).toEqual([]);
+    expect(undoableGames(lines, undefined, AT)).toEqual([]);
+  });
+});
+
 describe('months', () => {
   it('is the local calendar month, end exclusive', () => {
     const { from, to } = monthRange(AT);
@@ -107,6 +128,8 @@ describe('codes, names and storage', () => {
     });
     expect(crew.name).toBe('Gang');
     expect(crew.lines.map((l) => l.name)).toEqual(['A', 'B']);
+    expect(crew.lines.map((l) => l.key)).toEqual(['k1', 'k2']);
+    expect(normalizeCrew({ lines: { k: { at: 1, game: 'g', name: 'A', by: 'uid' } } }).lines[0].by).toBe('uid');
   });
 
   it('makes keys the rules accept', () => {

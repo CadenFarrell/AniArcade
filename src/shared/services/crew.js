@@ -109,8 +109,8 @@ export async function joinCrew(rawCode) {
 }
 
 /**
- * Takes this device out of a crew. Its posted lines stay (trust-based: nobody
- * may delete a line), and its queued ones for that crew are dropped, since the
+ * Takes this device out of a crew. Its posted lines stay (leaving
+ * is not an undo, and the rules let only a member undo), and its queued ones for that crew are dropped, since the
  * rules would refuse them now. Forgotten here even if the network write fails:
  * leaving is the player's call, and a stale membership only lets this device
  * read a board it no longer shows.
@@ -126,7 +126,7 @@ export async function leaveCrew(code) {
   }
 }
 
-/** One crew, read once: `{ name, lines }`. The board refetches on open and on Refresh, never subscribes. */
+/** One crew, read once: `{ name, lines, uid }`, `uid` being this device's, which its own lines carry as `by`. The board refetches on open and on Refresh, never subscribes. */
 export async function readCrew(code) {
   const fb = await connect();
   const crew = normalizeCrew((await fb.get(fb.at(`crews/${code}`))).val(), code);
@@ -135,7 +135,7 @@ export async function readCrew(code) {
   if (mine.some((c) => c.code === code && c.name !== crew.name)) {
     saveCrews(mine.map((c) => (c.code === code ? { ...c, name: crew.name } : c)));
   }
-  return crew;
+  return { ...crew, uid: fb.uid };
 }
 
 let flushing = null;
@@ -149,7 +149,7 @@ let flushing = null;
  */
 export function flushCrewOutbox() {
   if (flushing) return flushing;
-  if (!readOutbox().length || globalThis.navigator?.onLine === false) return Promise.resolve();
+  if (!readOutbox().length || isOffline()) return Promise.resolve();
   flushing = (async () => {
     try {
       const fb = await connect();
@@ -157,7 +157,10 @@ export function flushCrewOutbox() {
       const done = new Set();
       await Promise.all(pending.map(async (item) => {
         try {
-          await fb.set(fb.at(`crews/${item.code}/lines/${item.key}`), item.line);
+          // `by` is what lets this device, and only it, undo the line. Added
+          // here and not when it was queued: a device that has only ever
+          // played offline has no uid yet.
+          await fb.set(fb.at(`crews/${item.code}/lines/${item.key}`), { ...item.line, by: fb.uid });
           done.add(item.key);
         } catch (e) {
           if (isPermissionDenied(e)) done.add(item.key);
@@ -174,8 +177,55 @@ export function flushCrewOutbox() {
   return flushing;
 }
 
+const isOffline = () => globalThis.navigator?.onLine === false;
+
+/**
+ * Takes a posted game back: deletes the lines at `refs` (`[{ code, key }]`),
+ * within UNDO_MS of the game ending. Rejects with a sentence to show. It
+ * touches the board only: play history, achievements and the game night keep
+ * the game, which was still played.
+ *
+ * The outbox is emptied of them FIRST, or a later flush would post them again.
+ * After that, a line may have been sent whatever the outbox said (a send whose
+ * answer was lost stays queued), so each is deleted on the server too; one that
+ * never got there is refused by the rule, which wants its `by`, and the read
+ * after a refusal is what tells "not there" from "too late".
+ */
+export async function undoCrewLines(refs) {
+  const keys = new Set(refs.map((r) => r.key));
+  const outbox = readOutbox();
+  const queued = outbox.filter((item) => keys.has(item.key)).length;
+  saveOutbox(outbox.filter((item) => !keys.has(item.key)));
+  if (isOffline()) {
+    // Never sent, so there is nothing on the server to delete. Not while a
+    // flush is in flight: the SDK holds that write and sends it on reconnect.
+    if (queued === refs.length && !flushing) return;
+    // Refused rather than tried: an offline delete neither resolves nor rejects.
+    throw new Error('Connect to the internet to undo this.');
+  }
+  let late = false;
+  try {
+    // A line on its way must land before it can be deleted.
+    await flushing;
+    const fb = await connect();
+    await Promise.all(refs.map(async ({ code, key }) => {
+      const line = fb.at(`crews/${code}/lines/${key}`);
+      try {
+        await fb.remove(line);
+      } catch (e) {
+        if (!isPermissionDenied(e)) throw e;
+        if ((await fb.get(line)).exists()) late = true;
+      }
+    }));
+  } catch {
+    throw new Error('Couldn’t undo that. Check your connection and try again.');
+  }
+  if (late) throw new Error('It’s too late to undo this game.');
+}
+
 // The last game this device posted, for the final results screen's crew line
-// (Results.jsx's CrewLine): `{ at, crews: [name], lines: [{ name, pts }], queued }`.
+// (Results.jsx's CrewLine): `{ at, crews: [name], lines: [{ name, pts }], refs, queued }`,
+// `refs` being what its Undo hands undoCrewLines: the lines in every crew.
 // Before it, posting was silent, and a crew board nobody sees move is easy to
 // forget you are on. Kept in memory and nowhere else: the line is about THIS
 // results screen, and the post happens in useRecordResult's effect, after the
@@ -206,12 +256,15 @@ export function postCrewGame({ game, table, winnerIds, places, forIds }) {
   const at = Date.now();
   const lines = crewLinesForGame({ game, table, winnerIds, places, forIds, at });
   if (!lines.length) return;
-  saveOutbox(queueCrewLines(readOutbox(), crews, lines));
+  const outbox = queueCrewLines(readOutbox(), crews, lines);
+  saveOutbox(outbox);
   lastPost = {
     at,
     crews: crews.map((c) => c.name),
     lines: lines.map(({ name, pts }) => ({ name, pts })),
-    queued: globalThis.navigator?.onLine === false,
+    // The new lines are the outbox's last ones, one for each crew and person.
+    refs: outbox.slice(-crews.length * lines.length).map(({ code, key }) => ({ code, key })),
+    queued: isOffline(),
   };
   for (const fn of postListeners) fn();
   flushCrewOutbox();

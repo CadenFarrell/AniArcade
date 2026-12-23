@@ -4,7 +4,8 @@ import { FIREBASE_MODULE, REPO, STORAGE_MODULE, firebaseDevice, memStorage } fro
 
 // The crew board (src/shared/services/crew.js) against the real rules in
 // database.rules.json: a code is claimed once, only a crew's members read it
-// or post to it, a line is never overwritten, and every field is capped.
+// or post to it, a line is never overwritten, only the device that posted it
+// deletes it and only for an hour, and every field is capped.
 
 const NS = 'demo-aniguess-default-rtdb';
 async function adminGet(path) {
@@ -68,7 +69,7 @@ describe('crews', () => {
     await expect(set(ref(b.db, 'crews/BAD0O/createdAt'), 1)).rejects.toThrow(/permission/i);
   });
 
-  it('lets only members read or post, and nobody overwrite or delete a line', async () => {
+  it('lets only members read or post, and nobody overwrite a line or delete an unsigned one', async () => {
     const [member, outsider] = [await crewDevice('member'), await crewDevice('outsider')];
     const { code } = await member.crew.createCrew('Closed');
     await expect(get(ref(outsider.db, `crews/${code}`))).rejects.toThrow(/permission/i);
@@ -81,6 +82,32 @@ describe('crews', () => {
     await expect(set(ref(member.db, `crews/${code}/lines/${key(2)}`), line({ pts: 2 }))).rejects.toThrow(/permission/i);
     await expect(remove(ref(member.db, `crews/${code}/lines/${key(2)}`))).rejects.toThrow(/permission/i);
     await expect(remove(ref(member.db, `crews/${code}`))).rejects.toThrow(/permission/i);
+  });
+
+  it('lets the device that posted a game undo it for an hour, and nobody else', async () => {
+    const [mine, other] = [await crewDevice('poster'), await crewDevice('bystander')];
+    const { code } = await mine.crew.createCrew('Undoers');
+    await other.crew.joinCrew(code);
+    const at = (dev, n) => ref(dev.db, `crews/${code}/lines/${key(n)}`);
+
+    // Through the real service: posted, then taken back, and a flush after it posts nothing.
+    mine.crew.postCrewGame({ game: 'aniquiz', table, winnerIds: ['p1'], places: {}, forIds: ['p1', 'p2', 'p3'] });
+    await mine.crew.flushCrewOutbox();
+    expect(Object.values(await adminGet(`crews/${code}/lines`)).map((l) => l.by)).toEqual([mine.uid, mine.uid, mine.uid]);
+    await mine.crew.undoCrewLines(mine.crew.lastCrewPost().refs);
+    await mine.crew.flushCrewOutbox();
+    expect(await adminGet(`crews/${code}/lines`)).toBe(null);
+
+    // Another member's line, and one signed as somebody else.
+    await set(at(mine, 30), line({ by: mine.uid }));
+    await expect(remove(at(other, 30))).rejects.toThrow(/permission/i);
+    await expect(set(at(mine, 30), line({ by: mine.uid, pts: 2 }))).rejects.toThrow(/permission/i);
+    await expect(set(at(other, 31), line({ by: mine.uid }))).rejects.toThrow(/permission/i);
+    await remove(at(mine, 30));
+
+    // Past the hour: refused, and the service says so.
+    await set(at(mine, 32), line({ by: mine.uid, at: Date.now() - 61 * 60_000 }));
+    await expect(mine.crew.undoCrewLines([{ code, key: key(32) }])).rejects.toThrow(/too late/);
   });
 
   it('refuses a line out of shape', async () => {

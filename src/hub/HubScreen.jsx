@@ -626,6 +626,7 @@ export default function HubScreen() {
             <CrewScreen
               profileName={activeProfile?.name ?? ''}
               invited={crewInvite}
+              games={games}
               onBack={() => setCrewOpen(false)}
             />
           </Suspense>

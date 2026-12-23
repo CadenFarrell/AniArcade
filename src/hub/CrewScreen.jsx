@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useId, useState } from 'react';
 import {
-  createCrew, flushCrewOutbox, joinCrew, leaveCrew, readCrew, readCrews,
+  createCrew, flushCrewOutbox, joinCrew, leaveCrew, readCrew, readCrews, undoCrewLines,
 } from '../shared/services/crew';
 import {
   CREW_CODE_RE, CREW_NAME_MAX, cleanCrewCode, crewStandings, defaultCrewName, firstMonth, monthLabel,
-  monthRange, shiftMonth,
+  monthRange, shiftMonth, undoableGames,
 } from '../shared/utils/crew';
 import { buildCrewInviteUrl } from '../shared/utils/inviteLink';
 import { profileIdFromName } from '../shared/utils/profileStats';
@@ -197,8 +197,51 @@ function Standings({ rows, me }) {
   );
 }
 
-function CrewBoard({ crew, me, onLeft, onAdd }) {
-  const [state, setState] = useState({ status: 'loading', crew: null });
+const timeLabel = (at) => new Date(at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+
+// What this device posted here in the last hour, each game with an Undo: for
+// the mistake noticed after its results screen was left. Drawn only when there
+// is one, so on most visits the board is just the board. Undo takes the game
+// off THIS crew; the one on final results takes it off every crew.
+function RecentPosts({ recent, games, busy, onUndo }) {
+  return (
+    <Card title="Posted from this device in the last hour" padding="sm">
+      <ul>
+        {recent.map((g) => {
+          const title = games.find((x) => x.id === g.game)?.title ?? g.game;
+          return (
+            <li key={g.keys[0]} className="flex items-center gap-3 border-b border-line py-2 last:border-0">
+              <span className="min-w-0 flex-1">
+                <span className="block font-display font-bold uppercase leading-tight tracking-wide text-fg-strong">
+                  {title}
+                </span>
+                <span className="block truncate text-sm text-fg-helper">
+                  {timeLabel(g.at)} · {g.names.join(', ')}
+                </span>
+              </span>
+              <GhostButton
+                className="shrink-0 text-sm"
+                aria-label={`Undo ${title}, ${timeLabel(g.at)}`}
+                onClick={() => onUndo(g, title)}
+                disabled={busy != null}
+              >
+                {busy === g.keys[0] ? 'Undoing…' : 'Undo'}
+              </GhostButton>
+            </li>
+          );
+        })}
+      </ul>
+    </Card>
+  );
+}
+
+function CrewBoard({ crew, me, games, onLeft, onAdd }) {
+  // `recent` is worked out when the board is read, not in render: it depends
+  // on the clock, and a board left open past the hour finds out from the
+  // server's refusal, which says so.
+  const [state, setState] = useState({ status: 'loading', crew: null, recent: [] });
+  const [undoing, setUndoing] = useState(null);
+  const [undoNote, setUndoNote] = useState({ tone: null, text: '' });
   const [allTime, setAllTime] = useState(false);
   // The month it is, fixed at open: a board left up across midnight on the
   // 31st keeps its stepper's end where it was, which a Refresh does not move.
@@ -207,14 +250,29 @@ function CrewBoard({ crew, me, onLeft, onAdd }) {
   const [leaving, setLeaving] = useState(false);
 
   const load = useCallback(async () => {
-    setState((s) => ({ status: 'loading', crew: s.crew }));
+    setState((s) => ({ ...s, status: 'loading' }));
     try {
       await flushCrewOutbox();
-      setState({ status: 'ready', crew: await readCrew(crew.code) });
+      const read = await readCrew(crew.code);
+      setState({ status: 'ready', crew: read, recent: undoableGames(read.lines, read.uid, Date.now()) });
     } catch {
-      setState((s) => ({ status: 'error', crew: s.crew }));
+      setState((s) => ({ ...s, status: 'error' }));
     }
   }, [crew.code]);
+
+  const undo = async (g, title) => {
+    setUndoing(g.keys[0]);
+    setUndoNote({ tone: null, text: '' });
+    try {
+      await undoCrewLines(g.keys.map((key) => ({ code: crew.code, key })));
+      setUndoNote({ tone: 'done', text: `${title} is off the board.` });
+    } catch (e) {
+      setUndoNote({ tone: 'error', text: e.message });
+    }
+    // Read again either way: a refusal means the list was out of date.
+    await load();
+    setUndoing(null);
+  };
   // Fetches on open: the state it sets is the network's answer, never derived.
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { load(); }, [load]);
@@ -284,6 +342,14 @@ function CrewBoard({ crew, me, onLeft, onAdd }) {
         )}
       </Card>
 
+      {state.recent.length > 0 && (
+        <RecentPosts recent={state.recent} games={games} busy={undoing} onUndo={undo} />
+      )}
+      {/* Outside the card, which leaves with its last game. */}
+      <p role="status" className={undoNote.text ? `text-sm font-bold ${undoNote.tone === 'error' ? 'text-pop-red' : 'text-fg-body'}` : 'sr-only'}>
+        {undoNote.text}
+      </p>
+
       <p className="text-sm text-fg-helper">
         A point for each player you finish above. Every game a crew device finishes counts, played
         on it or online.
@@ -325,7 +391,7 @@ function CrewBoard({ crew, me, onLeft, onAdd }) {
   );
 }
 
-export default function CrewScreen({ profileName = '', invited = null, onBack, backLabel = '← Hub' }) {
+export default function CrewScreen({ profileName = '', invited = null, games = [], onBack, backLabel = '← Hub' }) {
   const [crews, setCrews] = useState(readCrews);
   const known = (code) => crews.some((c) => c.code === code);
   const [code, setCode] = useState(() => (invited && known(invited) ? invited : crews[0]?.code ?? null));
@@ -370,6 +436,7 @@ export default function CrewScreen({ profileName = '', invited = null, onBack, b
             key={crew.code}
             crew={crew}
             me={profileName ? profileIdFromName(profileName) : null}
+            games={games}
             onLeft={left}
             onAdd={() => setAdding(true)}
           />

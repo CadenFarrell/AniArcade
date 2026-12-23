@@ -16,7 +16,9 @@ history (`history.js`, which never leaves the device). Settled with Caden:
 
 - **A crew is joined by code.** Each DEVICE joins, and a device can be in several crews.
 - **Every game the device records counts, local or online, on trust.** There are no accounts,
-  no referee and no admin, and nobody deletes a line.
+  no referee and no admin.
+- **The device that posted a game can take it back for an hour**, and nobody else ever can
+  (settled 2026-12-22; until then no line was ever deleted). See "Undo" below.
 - **The board ranks by game night's scoring**: a point per player finished above (`nightPoints`).
   Games played and wins show beside it.
 - **It shows this month by default**, with a stepper back through past months and an All time toggle.
@@ -29,7 +31,8 @@ crews/{CODE}/
   createdAt        claim, write-once; CODE is the room alphabet, 5 chars
   name             1–30, any member writes
   members/{uid}    true; a uid adds or removes ITSELF, and only where createdAt exists
-  lines/{key}      { at, game, name, pts, size, won }; create-only, members only
+  lines/{key}      { at, game, name, pts, size, won, by }; members only; never overwritten,
+                   deletable only by `by` within an hour of `at`
 ```
 
 - **One line per PERSON per game, posted by the device that recorded that person.** That is
@@ -51,6 +54,27 @@ crews/{CODE}/
   the whole crew; a non-member reads nothing, not even `createdAt`. That is why `createCrew`
   claims a code with a plain `set` that a taken code refuses, never a transaction (a
   transaction has to read).
+
+## Undo
+
+`undoCrewLines(refs)` in `services/crew.js`; `UNDO_MS` in `utils/crew.js` mirrors the rule's hour,
+counted from `at` (when the game ended).
+
+- **It takes back the whole game**: every line this device posted for it, which online is only its
+  own player's. The lines of one game share their `at` to the millisecond, and `undoableGames`
+  groups them by that.
+- **On final results it clears every crew; on a board, that board only.** One tap, no dialog.
+- **It touches the board alone.** Play history, achievements and the game night keep the game.
+- **`by` is the poster's uid, added as the line is SENT**, not when it is queued: a device that has
+  only played offline has no uid yet. It is optional in the rules, because a phone on a cached old
+  build posts without it, and a line without it can never be undone.
+- **The outbox is emptied of the lines first**, or the next flush would post them again. Then each
+  is deleted on the server even if it was still queued, since a send whose answer was lost stays
+  queued. A line that never arrived is refused (no `by` to match), so a refusal is followed by a
+  read: gone is success, still there is "too late".
+- **A new field on a line ships rules first, hosting second.** `$other` refuses an unknown field and
+  the outbox drops a refused line, so hosting first would silently lose every game posted between
+  the two deploys.
 
 ## The outbox
 
@@ -95,6 +119,8 @@ device's Firebase and act as the wrong uid. That happened: an "outsider" read a 
   a post made since it mounted. It reads no board, so it shows offline too, adding "Posts when
   you're back online" when `navigator.onLine` was false. It lands with the Unlocked card's beat
   and has no sound of its own (settled with Caden 2026-12-10).
+- **Undo.** A quiet link on that crew line, and on the board a "Posted from this device in the last
+  hour" card (`RecentPosts`), drawn only when there is a game to undo.
 - **Invite links.** `/?crew=CODE` (`inviteLink.js`'s `readCrewInvite`) opens the board past the
   title with the code filled in. Joining is still a press: from then on the device posts every
   game it finishes, which a stranger's link must not switch on by itself.

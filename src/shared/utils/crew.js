@@ -11,11 +11,13 @@ import { computeRankedPlayers } from './ranking';
 // Settled: membership by a crew code (each DEVICE joins, once); every game the
 // device records counts, local or online, on trust; ranked by game night's
 // scoring, a point for every player you finished above; this month by default,
-// with all-time beside it. There are no accounts, no referee and no admin. A
-// line posted is never taken back.
+// with all-time beside it. There are no accounts, no referee and no admin. The
+// device that posted a game can take it back for an hour (a test game, somebody
+// seated under the wrong name); after that, and for everyone else, it stays.
 //
-// The data is `crews/{code}/lines/{key} = { at, game, name, pts, size, won }`,
-// with ONE LINE PER PERSON PER GAME, written by the device that recorded that
+// The data is `crews/{code}/lines/{key} = { at, game, name, pts, size, won, by }`,
+// where `by` is the posting device's uid (absent on lines from before undo
+// existed, which therefore cannot be undone), with ONE LINE PER PERSON PER GAME, written by the device that recorded that
 // person. That is exactly what play history records: online, each device only
 // its own player (the room's history scope); locally, everyone seated. So two
 // devices at one online table never post the same person twice, and a friend
@@ -48,6 +50,10 @@ export const SIZE_MAX = 20;
 // How late a queued line may arrive. The rule bounds `at` (client time) to the
 // last 30 days, so an outbox line older than that would be refused anyway.
 export const LATE_MAX_MS = 30 * 24 * 60 * 60 * 1000;
+// How long the device that posted a game may take it back, counted from when
+// the game ended (`at`), not from when it reached the board. The rule's own
+// number, so a longer one here would only offer an Undo the server refuses.
+export const UNDO_MS = 60 * 60 * 1000;
 
 // The room alphabet (useRoomCore's CODE_CHARS: no 0/O/1/I), 5 characters.
 // Crew codes are a namespace of their own, so a crew and a room may share one.
@@ -133,19 +139,23 @@ export function cleanCrewLine(raw) {
     pts: pts != null && pts > 0 ? pts : 0,
     size: size != null && size >= 2 ? size : 2,
     won: raw.won === true,
+    ...(typeof raw.by === 'string' && raw.by ? { by: raw.by } : {}),
   };
 }
 
 /**
  * A crew as read: `{ name, lines }`, the lines oldest first. `lines` is a map
  * keyed by push key (never a list, so no holes to repair), and an empty map is
- * not stored at all, so a new crew comes back with none.
+ * not stored at all, so a new crew comes back with none. Each line keeps its
+ * `key`, which is what an undo deletes.
  */
 export function normalizeCrew(raw, code = '') {
   const value = raw && typeof raw === 'object' ? raw : {};
-  const lines = Object.values(value.lines && typeof value.lines === 'object' ? value.lines : {})
-    .map(cleanCrewLine)
-    .filter(Boolean)
+  const lines = Object.entries(value.lines && typeof value.lines === 'object' ? value.lines : {})
+    .flatMap(([key, line]) => {
+      const clean = cleanCrewLine(line);
+      return clean ? [{ ...clean, key }] : [];
+    })
     .sort((a, b) => a.at - b.at);
   return {
     name: typeof value.name === 'string' && value.name ? value.name : code,
@@ -176,6 +186,25 @@ export function crewStandings(lines, { from = null, to = null } = {}) {
   }
   const players = [...rows.values()];
   return computeRankedPlayers(players, Object.fromEntries(players.map((p) => [p.id, p.total])));
+}
+
+/**
+ * The games this device can still take back, newest first:
+ * `[{ at, game, names, keys }]`. A game is not one object on the board, but
+ * every line one device posts for it carries the same `at`, to the millisecond,
+ * so that and the game id put it back together.
+ */
+export function undoableGames(lines, uid, now) {
+  const games = new Map();
+  for (const line of lines ?? []) {
+    if (!uid || line.by !== uid || line.at <= now - UNDO_MS) continue;
+    const id = `${line.at}:${line.game}`;
+    const game = games.get(id) ?? { at: line.at, game: line.game, names: [], keys: [] };
+    game.names.push(line.name);
+    game.keys.push(line.key);
+    games.set(id, game);
+  }
+  return [...games.values()].sort((a, b) => b.at - a.at);
 }
 
 /** The local-time calendar month holding `date`: `{ from, to }` in ms, `to` exclusive. */

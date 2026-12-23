@@ -7,7 +7,7 @@
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../services/sound', () => ({ playCue: vi.fn() }));
+vi.mock('../services/sound', () => ({ playCue: vi.fn(), playSound: vi.fn() }));
 // The crew line's post flushes its outbox, which would import the real
 // (production) Firebase; a build with no database keeps every line queued.
 vi.mock('../services/firebase', () => ({ firebaseEnabled: false }));
@@ -233,6 +233,28 @@ describe('the crew line', () => {
     expect(container.textContent).toContain('For Friday Crew and Work Crew');
     expect(container.textContent).toMatch(/Ann \+2 pts.*Ben \+1 pt.*Cat \+0 pts/);
     expect(container.textContent).toContain('Posts when you’re back online.');
+  });
+
+  it('undoes the whole game in every crew', async () => {
+    joinCrews('Friday Crew', 'Work Crew');
+    vi.stubGlobal('navigator', { ...navigator, onLine: false });
+    const { container } = finalScreen();
+    post(['a', 'b', 'c']);
+    expect(storage.getItem('aniarcade_crew_outbox')).toHaveLength(6);
+    await act(async () => screen.getByRole('button', { name: /^Undo/ }).click());
+    expect(storage.getItem('aniarcade_crew_outbox')).toBe(null);
+    expect(container.textContent).toContain('Taken off Friday Crew and Work Crew.');
+    expect(container.textContent).not.toMatch(/Ann \+2|back online/);
+    expect(screen.queryByRole('button', { name: /^Undo/ })).toBeNull();
+  });
+
+  it('says so when an undo fails, and keeps the button', async () => {
+    joinCrews('Friday Crew');
+    const { container } = finalScreen();
+    post(['a']);
+    await act(async () => screen.getByRole('button', { name: /^Undo/ }).click());
+    await vi.waitFor(() => expect(container.textContent).toContain('Couldn’t undo that.'));
+    expect(screen.getByRole('button', { name: /^Undo/ }).disabled).toBe(false);
   });
 
   it('draws nothing on a device in no crew, or for a game posted before it mounted', () => {

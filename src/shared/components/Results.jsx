@@ -1,5 +1,5 @@
 import { useContext, useMemo, useState, useSyncExternalStore } from 'react';
-import { lastCrewPost, subscribeCrewPosts } from '../services/crew';
+import { lastCrewPost, subscribeCrewPosts, undoCrewLines } from '../services/crew';
 import { accentBg } from '../ui/accents';
 import { useCalmScreen } from '../services/musicState';
 import { KANA } from '../ui/kanaText';
@@ -8,7 +8,7 @@ import { portraitsFor } from '../utils/portrait';
 import {
   TablePortraitsContext, usePlayerPortrait, useTablePortraits,
 } from '../context/tablePortraitsContext';
-import { Backdrop, Card, Icon, Kana, PlaceMark, Screen } from '../ui';
+import { Backdrop, Card, GhostButton, Icon, Kana, PlaceMark, Screen } from '../ui';
 import { useFreshUnlocks, useRecordAwards } from '../hooks/useAchievements';
 import Portrait from './Portrait';
 import { useSoundCue } from '../hooks/useSoundCue';
@@ -367,13 +367,30 @@ function andList(names) {
  * It lands with the Unlocked card's beat and makes no sound of its own: the
  * chime is the unlock's, and the crew line is the screen's footnote, not a
  * third reveal. A device in no crew posts nothing, so draws nothing.
+ *
+ * Undo takes the whole game off every crew it went to (the crew board's own
+ * Undo takes it off that one board). One tap and no dialog: it is a quiet
+ * link away from Play again, and the play record keeps the game either way.
  */
 function CrewLine({ className }) {
   const [since] = useState(() => Date.now());
   const post = useSyncExternalStore(subscribeCrewPosts, lastCrewPost, lastCrewPost);
   const staged = useContext(CeremonyContext);
+  const [undo, setUndo] = useState('idle');
+  const [error, setError] = useState('');
   if (!post || post.at < since) return null;
   const crews = andList(post.crews);
+  const takeBack = async () => {
+    setUndo('busy');
+    setError('');
+    try {
+      await undoCrewLines(post.refs);
+      setUndo('done');
+    } catch (e) {
+      setError(e.message);
+      setUndo('idle');
+    }
+  };
   const pts = (n) => (
     <span className="font-display font-bold tabular-nums text-pop-amber">
       +{n} <span className="text-sm text-fg-helper">{n === 1 ? 'pt' : 'pts'}</span>
@@ -386,7 +403,7 @@ function CrewLine({ className }) {
           <Icon name="crew" />
         </span>
         <span className="min-w-0 flex-1 self-center">
-          {post.lines.length === 1 ? (
+          {undo === 'done' ? null : post.lines.length === 1 ? (
             <span className="block text-fg-body">
               {pts(post.lines[0].pts)} for <span className="font-bold text-fg-strong">{crews}</span>
             </span>
@@ -405,10 +422,25 @@ function CrewLine({ className }) {
               </span>
             </>
           )}
-          {post.queued && (
+          {post.queued && undo !== 'done' && (
             <span className="block text-sm text-fg-helper">Posts when you’re back online.</span>
           )}
+          {/* Always mounted, so a screen reader hears the words arrive. */}
+          <span role="status" className="block text-fg-body">
+            {undo === 'done' && <>Taken off <span className="font-bold text-fg-strong">{crews}</span>.</>}
+            {error && <span className="text-sm text-pop-red">{error}</span>}
+          </span>
         </span>
+        {undo !== 'done' && (
+          <GhostButton
+            className="shrink-0 self-center text-sm"
+            aria-label={`Undo: take this game off ${crews}`}
+            onClick={takeBack}
+            disabled={undo === 'busy'}
+          >
+            {undo === 'busy' ? 'Undoing…' : 'Undo'}
+          </GhostButton>
+        )}
       </Card>
     </div>
   );
