@@ -13,7 +13,8 @@ import TitleScreen from './TitleScreen';
 import { readWelcomeSeen } from './welcomeSeen';
 import { boardColumns } from './boardLayout';
 import { pinnedFirst, readPinnedGames, togglePinned, writePinnedGames } from './pinnedGames';
-import { drawTileCharacters } from './tileCharacters';
+import { drawTileCharacters, tileCandidates } from './tileCharacters';
+import { usePopularArt } from './usePopularArt';
 import { splitTitle } from '../shared/utils/splitTitle';
 import { useUniformCaptions } from './useUniformCaptions';
 import { markTitleSeen, readTitleSeen } from './titleSeen';
@@ -44,7 +45,7 @@ import { accentBg } from '../shared/ui/accents';
 import { ART } from '../shared/ui/credits';
 import PosterWall from '../shared/ui/PosterWall';
 import { PosterContext } from '../shared/context/posterContext';
-import { posterPool } from '../shared/utils/posterWall';
+import { MIN_POSTERS, posterPool } from '../shared/utils/posterWall';
 import { KANA } from '../shared/ui/kanaText';
 
 // Each game's ink (shared/ui/accents.js), as the solid title bar under its picture. It was a thin
@@ -420,16 +421,26 @@ export default function HubScreen() {
   const [pins, setPins] = useState(readPinnedGames);
   const board = useMemo(() => pinnedFirst(games, pins), [pins]);
   const boardIds = () => board.map((g) => g.id);
-  const [tiles, setTiles] = useState(() => drawTileCharacters(activeProfile, boardIds()));
-  const [tilesFor, setTilesFor] = useState(activeProfile);
-  if (tilesFor !== activeProfile) {
-    setTilesFor(activeProfile);
-    setTiles(drawTileCharacters(activeProfile, boardIds()));
+  // Popular shows stand in until there is a list (usePopularArt.js). All or
+  // nothing for the faces: a short list leaves the tiles it cannot fill bare,
+  // since strangers among your own characters read as somebody else's list.
+  const ownPool = useMemo(() => posterPool(activeProfile), [activeProfile]);
+  const ownFaces = useMemo(() => tileCandidates(activeProfile).length > 0, [activeProfile]);
+  const ownWall = ownPool.length >= MIN_POSTERS;
+  const popular = usePopularArt(!ownWall || !ownFaces);
+  const facesFrom = ownFaces ? activeProfile : popular;
+  const [tiles, setTiles] = useState(() => drawTileCharacters(facesFrom, boardIds()));
+  const [tilesFor, setTilesFor] = useState(facesFrom);
+  if (tilesFor !== facesFrom) {
+    setTilesFor(facesFrom);
+    setTiles(drawTileCharacters(facesFrom, boardIds()));
   }
-  // The covers behind every screen, from the same list and redrawn with the faces:
+  // The covers behind every screen, from the same place and redrawn with the faces:
   // on opening the arcade and on each return to the menu, never during a game.
   const [draw, setDraw] = useState(() => Math.random());
-  const posters = useMemo(() => ({ pool: posterPool(activeProfile), draw }), [activeProfile, draw]);
+  const posters = useMemo(() => ({
+    pool: ownWall ? ownPool : posterPool(popular), draw, pending: !ownWall && !popular,
+  }), [ownWall, ownPool, popular, draw]);
   const captioned = Object.values(tiles).some(Boolean);
   const boardRef = useUniformCaptions([tiles]);
 
@@ -501,7 +512,7 @@ export default function HubScreen() {
     setGameId(null);
     setInvite(null);
     setHowToFor(null);
-    setTiles(drawTileCharacters(activeProfile, boardIds()));
+    setTiles(drawTileCharacters(facesFrom, boardIds()));
     setDraw(Math.random());
   });
 

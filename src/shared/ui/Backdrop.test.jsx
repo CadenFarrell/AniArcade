@@ -43,9 +43,15 @@ describe('Backdrop', () => {
     expect(bold.querySelector('[data-wall]').className).not.toMatch(/\bblur-/);
   });
 
-  it('draws the arcade’s own print for a player with no list', () => {
+  it('draws the arcade’s own print when there is nothing to hang', () => {
     const c = show(<Backdrop game={quiz} />, []);
     expect(c.querySelector('[data-wall=print] img').getAttribute('src')).toBe('/art/shono-shower.webp');
+  });
+
+  it('waits for popular covers without flashing the print', () => {
+    const c = render(<PosterContext.Provider value={{ pool: [], draw: 1, pending: true }}><Backdrop game={quiz} /></PosterContext.Provider>).container;
+    expect(c.querySelector('[data-wall=posters]')).toBeTruthy();
+    expect(c.querySelector('img')).toBeNull();
   });
 
   it('drops a cover that will not load, and falls back once none do', () => {

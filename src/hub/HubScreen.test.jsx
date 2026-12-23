@@ -219,9 +219,10 @@ describe('hub', () => {
     }
   });
 
-  it('leaves the tiles bare with no profile, and fills only what a small list can', () => {
+  it('borrows popular faces and covers with no profile, and fills only what a small list can', async () => {
     renderArcade(<HubScreen />);
-    expect(tilePortraits().every((s) => s === null)).toBe(true);
+    await waitFor(() => expect(new Set(tilePortraits().filter(Boolean)).size).toBe(games.length));
+    expect(document.querySelectorAll('[data-wall=posters] img').length).toBeGreaterThan(0);
     cleanup();
 
     // Two shows × two characters: four faces for seven tiles.

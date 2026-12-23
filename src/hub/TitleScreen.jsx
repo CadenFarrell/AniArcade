@@ -19,13 +19,14 @@ import { MIN_POSTERS } from '../shared/utils/posterWall';
 // be the one sound nobody hears.
 //
 // Behind it, the player's own covers (PosterWall), dark on the left where the
-// words are. A first visit has no list yet, so what a new player meets is the
-// Great Wave in neon, with its credit line under it.
+// words are, or popular shows' on a first visit. With neither it is the Great Wave
+// in neon, with its credit line under it.
 const PRINT = ART.wave;
 
 export default function TitleScreen({ onStart }) {
   const startRef = useRef(null);
-  const ownCovers = usePosters().pool.length >= MIN_POSTERS;
+  const { pool, pending } = usePosters();
+  const printShows = pool.length < MIN_POSTERS && !pending;
 
   // Focused on arrival, so Enter or Space starts the arcade with no pointer at
   // all — the way an attract screen answers any button.
@@ -80,7 +81,7 @@ export default function TitleScreen({ onStart }) {
         </div>
       </div>
 
-      {!ownCovers && (
+      {printShows && (
         <p className="px-6 pb-4 text-xs text-fg-subtle sm:px-12 lg:px-20">
           Art: {PRINT.artist}, <cite>{PRINT.title}</cite>, {PRINT.date} — {PRINT.source}, public domain.
         </p>

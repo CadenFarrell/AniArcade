@@ -3,6 +3,7 @@
 # by its exact path still searches it. .gitignore already covers the caches and dist folders.
 # Root CLAUDE.md's "Generated files" table says what each one is.
 seedProfiles.js
+src/hub/popularArt.js
 public/facts/pack-*.json
 public/casts/
 public/stills/

@@ -2,13 +2,13 @@ import { useMemo, useState } from 'react';
 import { usePosters } from '../context/posterContext';
 import { hangPosters } from '../utils/posterWall';
 
-// The picture behind a screen: covers from the player's own list, hung in tilted
-// columns. Decoration, so the whole of it is aria-hidden by whoever mounts it.
+// The picture behind a screen: covers from the player's own list (popular shows'
+// until they have one), hung in tilted columns. Decoration, so the whole of it is aria-hidden by whoever mounts it.
 //
 // It fills its positioned parent and does not darken itself: how dark a wall has
 // to be depends on what stands on it, so each caller lays its own gradient over.
 //
-// With no list to hang (`print` is one of ART's), the arcade's own woodblock
+// With nothing to hang, no signal say (`print` is one of ART's), the arcade's own woodblock
 // takes its place, multiplied over the brand gradient: black ink on a neon sky.
 // The colour is CSS, never in the file. Scaled up a little, so the paper margin at
 // the edge of the scan is never in view.
@@ -16,14 +16,14 @@ const COLUMNS = 12;
 const ROWS = 4;
 
 export default function PosterWall({ seed, print, className = '' }) {
-  const { pool, draw } = usePosters();
+  const { pool, draw, pending } = usePosters();
   const posters = useMemo(() => hangPosters(pool, `${draw}|${seed}`), [pool, draw, seed]);
   // A dead link (an old import, no signal) leaves a gap in the wall rather than
   // a broken-image box; when all of them fail the print takes over.
   const [broken, setBroken] = useState(() => new Set());
   const hung = posters.filter((src) => !broken.has(src));
 
-  if (!hung.length) {
+  if (!hung.length && !pending) {
     return (
       <div className={`absolute inset-0 isolate bg-primary ${className}`} data-wall="print">
         <img
@@ -48,7 +48,7 @@ export default function PosterWall({ seed, print, className = '' }) {
         className="absolute -top-24 left-1/2 grid -translate-x-1/2 -rotate-6 gap-3 sm:gap-4
           grid-cols-[repeat(12,7rem)] sm:grid-cols-[repeat(12,10.5rem)]"
       >
-        {Array.from({ length: COLUMNS * ROWS }, (_, i) => {
+        {hung.length > 0 && Array.from({ length: COLUMNS * ROWS }, (_, i) => {
           const src = hung[(i % COLUMNS + Math.floor(i / COLUMNS) * 5) % hung.length];
           return (
             <img

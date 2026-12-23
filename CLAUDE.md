@@ -36,6 +36,7 @@ npm run generate      # regenerate seedProfiles.js from AniList (Node script)
 npm run generate:facts # regenerate the fact pack in public/facts/ (Node script)
 npm run generate:casts # regenerate the cast pack in public/casts/ (Node script, a few minutes)
 npm run generate:stills # regenerate AniFrame's episode stills in public/stills/ (Node script)
+npm run generate:popular # regenerate the art a visitor with no list sees (src/hub/popularArt.js)
 npm run gate          # what CI checks (lint, test, build, size), side by side when RAM allows
 npm run size          # the hub's startup budget, over dist/ (run npm run build first)
 npm run knip          # unused files, exports and dependencies, across app, bots and scripts
@@ -286,7 +287,7 @@ the edit hook flags the nevers as they are written.
 `seedProfiles.js` (from `npm run generate`; a console seed script, not an app module),
 `public/facts/pack-*.json`, `public/casts/` (from `npm run generate:casts`; shape in
 `shared/utils/castPackFormat.js`), `public/stills/` (from `npm run generate:stills`; shape in
-`shared/utils/stillsFormat.js`), `package-lock.json`, `.anilist-cache/` and `.facts-cache/` are
+`shared/utils/stillsFormat.js`), `src/hub/popularArt.js` (from `npm run generate:popular`), `package-lock.json`, `.anilist-cache/` and `.facts-cache/` are
 generated blobs of up to 1.7 MB with no architectural information. `.claude/settings.json`
 denies reading them and `.ignore` keeps them out of repo-wide Grep/Glob; to look up one key,
 `grep` the file by path from the shell. Never hand-edit them. For the pack's shape read

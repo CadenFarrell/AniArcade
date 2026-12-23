@@ -29,12 +29,15 @@ standing on the page: a plain `bg-pop-*/15` is see-through and the covers show b
 **The art behind every screen is a wall of covers from the main profile's own list**
 (`shared/ui/PosterWall.jsx`; `shared/utils/posterWall.js` picks, `posterContext.js` hands the pool
 down from `HubScreen`). Settled with Caden: the player's own list, never stock banners, so nothing
-of a studio's ships with the app and each arcade looks like its owner's. A wall is seeded by the
+of a studio's ships with the app and each arcade looks like its owner's. **With no list, popular
+shows stand in** (2026-12-23: the prints made a first visit look like a different site):
+`hub/popularArt.js`, links to AniList's images, loaded on demand by `usePopularArt.js`, in the wall
+and on the tiles. A wall is seeded by the
 game's id and `HubScreen`'s draw number: the same wall from a game's cover to its results, a
 different one next door, and a fresh one on every opening of the arcade and return to the menu
 (with the tiles' faces, inside the wipe), never mid-game. It loads at most `WALL_POSTERS`
-pictures, and drops one that fails. Under `MIN_POSTERS`, or with no list, the arcade's own Met
-print stands in: black ink multiplied over `bg-primary`, which is what a first visit meets.
+pictures, and drops one that fails. With nothing to hang (no signal, every
+picture failed) the arcade's own Met print stands in: black ink multiplied over `bg-primary`.
 
 **`Backdrop` is that wall in the game's colour.** It picks whose itself: a `game` prop, else the
 open game (`CoverGameContext`), else the arcade. **Quiet by default; `bold` is for between
@@ -59,7 +62,7 @@ Access prints in `public/art/`, greyscale WebP, recorded (source, licence, proce
 `credits.test.js` checks each exists and is CC0. The colour is never in a file. Every shipped asset
 is CC0 or OFL; anything else needs a decision, not just an entry. `public/favicon.svg`, the icons
 and `index.html`/manifest theme colours are hand-synced to the tokens, since a `public/` file
-cannot see the theme; `og.png` is the no-list title screen, so the link preview carries no
+cannot see the theme; `og.png` is the title screen over the print, so the link preview carries no
 studio's art.
 
 **The shell:**

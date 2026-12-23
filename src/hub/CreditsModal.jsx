@@ -24,7 +24,7 @@ export default function CreditsModal({ onClose }) {
       <Section title="Characters and covers">
         <li className="text-fg-body">
           The characters on the game tiles and the covers behind each screen come from your own anime
-          list. They are loaded from AniList and belong to their creators.
+          list, or from popular shows until you add one. They are loaded from AniList and belong to their creators.
         </li>
       </Section>
 

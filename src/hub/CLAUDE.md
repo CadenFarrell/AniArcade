@@ -84,10 +84,10 @@ own board in the same frame. Deriving it in render would reshuffle every face on
 with an `imageUrl` count — characters hand-entered in ListManager's old form have none — and one person
 stands on one tile at most, distinct by `characterNameKey` because the same character is
 listed under several seasons with different ids. A list too small to fill the board fills
-what it can in board order; **every other tile, and every tile with no profile, is a bare
-lit panel** — never a stand-in picture and never a repeated face (that was a decision:
-fallback art made a first visit look finished but made a small list look like somebody
-else's). A portrait whose URL fails falls back to the bare panel too, remembered by URL so
+what it can in board order; **every other tile is a bare lit panel** — never a
+stand-in picture and never a repeated face (that was a decision: fallback art made a small list
+look like somebody else's). With NO faces of their own a visitor gets popular shows' on every tile
+(`usePopularArt.js`, 2026-12-23): bare tiles made a first visit look unfinished. A portrait whose URL fails falls back to the bare panel too, remembered by URL so
 the next draw's character gets its own chance.
 
 Four things were replaced on the way here: a full block of accent per game (a paint chart,
