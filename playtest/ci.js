@@ -2,7 +2,7 @@
 // job plays, then the run's failures as annotations Claude can read without a token.
 //
 //   node playtest/ci.js --layer online                     (push / schedule / dispatch)
-//   node playtest/ci.js --layer browser --part 2/3         one slice of the browser layer
+//   node playtest/ci.js --layer browser --part 2/3         one slice of a layer
 //
 // Why it exists (2026-12-17): a full sweep was ~2 hours on the laptop — memory-capped
 // shards, Modern Standby stalls, background shells reaped when RAM ran short — and
@@ -21,8 +21,10 @@
 // Unlike --changed on the laptop, there is no baseline: each push is judged on its
 // own diff, and the nightly full sweep is what catches anything a diff missed.
 //
-// --part i/N (the browser layer only) hands Playwright `--shard=i/N`; its config is
-// fullyParallel, so tests, not files, are dealt across the N machines.
+// --part i/N is one of N machines sharing a layer. The browser layer hands Playwright
+// `--shard=i/N`; its config is fullyParallel, so tests, not files, are dealt out.
+// The jsdom layers deal out whole games, balanced by how long each takes
+// (core/shard.js, core/costs.json). Online was one 20-minute machine until 2026-12-22.
 //
 // After the run: summary.md goes to the job's page (GITHUB_STEP_SUMMARY), and each
 // failing game/layer becomes ONE error annotation (GitHub keeps at most 10 per step,
@@ -33,6 +35,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { changedSince, gameFolders, planChanged } from './core/changed.js';
+import { parseShard, partGames } from './core/shard.js';
 import { DATA_USE } from './report.js';
 
 const args = process.argv.slice(2);
@@ -44,6 +47,12 @@ const layer = flag('layer');
 const part = flag('part');
 if (!['local', 'online', 'browser'].includes(layer)) {
   console.error('usage: node playtest/ci.js --layer local|online|browser [--part i/N]');
+  process.exit(2);
+}
+// Refused rather than ignored: a slice that quietly played everything, or nothing,
+// would look like a pass.
+if (part && !parseShard(part)) {
+  console.error(`--part ${part}: expected i/N with 1 <= i <= N`);
   process.exit(2);
 }
 
@@ -73,15 +82,20 @@ function pick() {
   return { games: only.length ? only : null, why: 'manual run' };
 }
 
-const { games, why } = pick();
+const picked = pick();
+const { why } = picked;
+const games = part && layer !== 'browser' && picked.games?.length !== 0
+  ? partGames(picked.games ?? allIds, layer, part)
+  : picked.games;
 const summary = (text) => {
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${text}\n`);
 };
 const label = `${layer}${part ? ` part ${part}` : ''}`;
 
 if (games && !games.length) {
-  console.log(`playtest ${label}: skipped (${why}).`);
-  summary(`### Playtest ${label}: skipped\n\n${why}.`);
+  const reason = picked.games?.length === 0 ? why : `${why}; the other part plays all it reaches`;
+  console.log(`playtest ${label}: skipped (${reason}).`);
+  summary(`### Playtest ${label}: skipped\n\n${reason}.`);
   process.exit(0);
 }
 console.log(`playtest ${label} (${why}): ${games ? games.join(', ') : `all ${allIds.length} games`}`);

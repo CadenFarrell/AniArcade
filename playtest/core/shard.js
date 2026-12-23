@@ -16,6 +16,13 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { REPORT_DIR } from '../report.js';
 
+// Each game's mean run length per layer, in ms, committed. A GitHub runner starts
+// with no report on disk, and without these every game there cost the same: the
+// online layer's three processes got 487, 110 and 357 seconds of play per seed
+// (2026-12-22) and the job lasted as long as the worst. Rewritten from a laptop's
+// report by `node scripts/playtest-costs.js`; only the proportions matter.
+const SAVED = JSON.parse(readFileSync(`${import.meta.dirname}/costs.json`, 'utf8'));
+
 // "2/3" → { index: 1, count: 3 }; null for anything else (no sharding).
 export function parseShard(spec) {
   const m = /^(\d+)\/(\d+)$/.exec(String(spec ?? '').trim());
@@ -49,10 +56,11 @@ export function assignShards(ids, weights, count) {
 // A game's cost is its last sweep's mean run length on this layer, from
 // playtest-report/<layer>/<game>.json. Mean rather than total: a one-seed
 // replay appends to the file, and a total would then rank a game by how often
-// it had been debugged.
-export function lastCosts(layer, ids, dir = REPORT_DIR) {
+// it had been debugged. A game with no report falls back to its saved cost.
+export function lastCosts(layer, ids, dir = REPORT_DIR, saved = SAVED) {
   const out = {};
   for (const id of ids) {
+    if (saved[layer]?.[id] > 0) out[id] = saved[layer][id];
     const file = `${dir}/${layer}/${id}.json`;
     if (!existsSync(file)) continue;
     try {
@@ -72,6 +80,13 @@ export function shardGames(games, layer, spec = process.env.PLAYTEST_SHARD) {
   const ids = games.map((g) => g.id);
   const shardOf = assignShards(ids, lastCosts(layer, ids), shard.count);
   return games.filter((g) => shardOf[g.id] === shard.index);
+}
+
+// The ids one of N machines plays (ci.js --part i/N), by the same balanced split;
+// run.js then splits that slice again over its own processes. Empty when there
+// are fewer games than machines.
+export function partGames(ids, layer, spec) {
+  return shardGames(ids.map((id) => ({ id })), layer, spec).map((g) => g.id);
 }
 
 // PLAYTEST_GAME as a set of ids: one game ("anitag") or several

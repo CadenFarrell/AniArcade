@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { assignShards, lastCosts, parseShard, shardGames } from './shard.js';
+import { assignShards, lastCosts, parseShard, partGames, shardGames } from './shard.js';
+import { gameFolders } from './changed.js';
 
 const IDS = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
 const games = IDS.map((id) => ({ id }));
@@ -49,5 +50,26 @@ describe('lastCosts', () => {
     writeFileSync(`${dir}/online/a.json`, JSON.stringify({ runs: [{ ms: 100 }, { ms: 300 }] }));
     writeFileSync(`${dir}/online/b.json`, '{ half-written');
     expect(lastCosts('online', ['a', 'b', 'c'], dir)).toEqual({ a: 200 });
+  });
+
+  it('falls back to the saved cost, and prefers this machine\'s own report', () => {
+    const dir = mkdtempSync(`${tmpdir()}/shard-`);
+    mkdirSync(`${dir}/online`);
+    writeFileSync(`${dir}/online/a.json`, JSON.stringify({ runs: [{ ms: 100 }] }));
+    expect(lastCosts('online', ['a', 'b', 'c'], dir, { online: { a: 7, b: 8 } })).toEqual({ a: 100, b: 8 });
+  });
+});
+
+describe('partGames', () => {
+  const ids = Object.values(gameFolders());
+
+  it('deals every real game to exactly one machine', () => {
+    const parts = [partGames(ids, 'online', '1/2'), partGames(ids, 'online', '2/2')];
+    expect(parts.flat().sort()).toEqual([...ids].sort());
+    for (const p of parts) expect(p.length).toBeGreaterThan(0);
+  });
+
+  it('leaves a machine empty when there are fewer games than machines', () => {
+    expect([partGames(['a'], 'online', '1/2'), partGames(['a'], 'online', '2/2')]).toEqual([['a'], []]);
   });
 });

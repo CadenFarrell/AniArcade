@@ -1,0 +1,38 @@
+{
+  "local": {
+    "anichain": 2161,
+    "anidodge": 899,
+    "anidraft": 11658,
+    "anifake": 5800,
+    "aniframe": 792,
+    "aniguess": 11634,
+    "aniname": 2290,
+    "aniout": 1700,
+    "anipeek": 3450,
+    "aniquiz": 2985,
+    "anirank": 1917,
+    "anisketch": 958,
+    "anitag": 5420,
+    "anitune": 1547,
+    "aniturf": 4955,
+    "aniwave": 5504
+  },
+  "online": {
+    "anichain": 181406,
+    "anidodge": 23089,
+    "anidraft": 193852,
+    "anifake": 13732,
+    "aniframe": 20040,
+    "aniguess": 178654,
+    "aniname": 26985,
+    "aniout": 15200,
+    "anipeek": 28719,
+    "aniquiz": 31713,
+    "anirank": 25798,
+    "anisketch": 60189,
+    "anitag": 25125,
+    "anitune": 26929,
+    "aniturf": 25514,
+    "aniwave": 75944
+  }
+}

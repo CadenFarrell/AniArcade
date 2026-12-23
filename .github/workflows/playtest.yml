@@ -67,7 +67,10 @@ jobs:
       matrix:
         include:
           - { layer: local, part: '' }
-          - { layer: online, part: '' }
+          # Twenty minutes on one machine, whole games dealt to two by how long
+          # each takes (playtest/core/costs.json).
+          - { layer: online, part: '1/2' }
+          - { layer: online, part: '2/2' }
           # The browser layer is most of a sweep's time (~74 min on the laptop
           # at one worker), so three machines split it.
           - { layer: browser, part: '1/3' }
