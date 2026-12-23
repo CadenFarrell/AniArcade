@@ -120,6 +120,21 @@ winner writes them BEFORE the view. A loser that writes the view too can overtak
 and the table sees results with the points missing; it waits on `useRoomCore`'s `viewLeft(from)`
 and moves the room itself only when that gives up (the winner closed their tab in between).
 
+## What a room downloads
+
+Measured 2026-12-22 on the emulator (`playtest/core/dataUse.js`), against the free plan's 10 GB a
+month. **The lobby is nearly all of it**: a table of four with 200-show lists (0.9 MB a profile)
+downloads ~51 MB before Start, a table of six with 50-show lists ~34 MB, and it grows in
+proportion to list size. Everyone's list sent once to everyone else would be ~11 MB of that 51.
+The rest is the join and republish transactions running on the whole players list, so each one
+sends every list again. "Next game" makes a new room, so it pays for a lobby again; a rematch in
+the same room does not.
+
+After Start a device downloads 12 to 530 KB a game (AniTurf and AniDodge most, AniDodge up to
+1.7 MB in one run), mostly `state/game`, which each move rewrites whole. Not yet checked against
+the live server, which may send less than the emulator for the same write. Current figures: the
+notices on any Playtest run.
+
 ## Outside `rooms/`: reports
 
 (The one READABLE node outside `rooms/` is `crews/`, the crew board: members read a crew
