@@ -33,7 +33,8 @@ const PortraitContext = createContext(null);
 // made the faces small and piled the import, remove and "Change" chips on top
 // of them. So: two across with a WIDE face (3:2, cropped high, where the face
 // is), "Add player" as a button in the card's heading rather than a seat of
-// its own, and every per-player control behind a tap on the face.
+// its own, and every per-player control behind a tap on the face or
+// the name under it.
 
 /**
  * The grid. `title` and `count` make it the Players card; `players` (the seated
@@ -63,12 +64,12 @@ export function PlayerSlots({ title = 'Players', count, players, children, foote
 }
 
 /**
- * One seated player. `menu` is what a tap on the face offers — a list of
+ * One seated player. `menu` is what a tap on the face or name offers — a list of
  * `{ text, label, onClick, tone }`, `text` on screen and `label` the button's
- * accessible name ("Remove Mia"). One item and the face IS that button (an
- * online lobby's own seat, which can only choose its character); two or more
- * and the face opens them over the slot. `corner` is a mark for the face's top
- * left that SAYS something rather than doing it (the host's crown, AniGuess's
+ * accessible name ("Remove Mia"). One item and the face and name ARE that
+ * button (an online lobby's own seat, which can only choose its character); two
+ * or more and they open the options over the slot. `corner` is a mark for the
+ * face's top left that SAYS something rather than doing it (the host's crown, AniGuess's
  * drag handle); `badges` sit under the name. `dim` greys a player who has left
  * a room — kept, not dropped, so the host can see who went.
  *
@@ -90,7 +91,32 @@ export const PlayerSlot = forwardRef(function PlayerSlot(
   const single = items.length === 1 ? items[0] : null;
   const [open, setOpen] = useState(false);
   const faceRef = useRef(null);
-  const frame = 'relative isolate block aspect-[3/2] w-full overflow-hidden border-b-2 border-ink bg-surface-2';
+  const hasBadges = Boolean(badges) || takenBy != null;
+  // Face and name together, because they are ONE target: the chevron beside the
+  // name reads as the thing to press, and while only the face was the button,
+  // pressing it did nothing. One button round both, not a second one on the
+  // name, so Tab and a screen reader still meet each player once.
+  const faceAndName = (
+    <>
+      <span
+        aria-hidden="true"
+        className="relative isolate block aspect-[3/2] w-full overflow-hidden border-b-2 border-ink bg-surface-2"
+      >
+        <Portrait portrait={portrait} name={player.name} />
+      </span>
+      <span className={`flex items-center gap-1 px-2.5 pt-2 ${hasBadges ? 'pb-1.5' : 'pb-2.5'}`}>
+        <span className="min-w-0 flex-1 truncate font-display text-lg font-bold uppercase leading-none tracking-wide text-fg-strong">
+          {player.name}
+        </span>
+        {/* The hint that the card opens, kept off the face so nothing covers it. */}
+        {items.length > 0 && (
+          <span aria-hidden="true" className="shrink-0 text-sm text-fg-icon group-hover:text-fg-strong">
+            <Icon name="chevron" />
+          </span>
+        )}
+      </span>
+    </>
+  );
 
   const close = (refocus = true) => {
     setOpen(false);
@@ -106,7 +132,8 @@ export const PlayerSlot = forwardRef(function PlayerSlot(
     >
       {items.length ? (
         // An INSET ring: the slot clips its overflow, so focus-pop's offset
-        // ring would be cut off by the very card it is meant to mark.
+        // ring would be cut off by the very card it is meant to mark. Drawn on
+        // ::after, over the content, or the face would cover its top half.
         <button
           ref={faceRef}
           type="button"
@@ -115,34 +142,21 @@ export const PlayerSlot = forwardRef(function PlayerSlot(
           aria-label={single ? single.label : `Options for ${player.name}`}
           aria-expanded={single ? undefined : open}
           title={single ? single.text : 'Options'}
-          className={`${frame} outline-none focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-focus`}
+          className="group relative block w-full text-left outline-none after:pointer-events-none after:absolute
+            after:inset-0 focus-visible:after:ring-3 focus-visible:after:ring-inset focus-visible:after:ring-focus"
         >
-          <Portrait portrait={portrait} name={player.name} />
+          {faceAndName}
         </button>
       ) : (
-        <div aria-hidden="true" className={frame}>
-          <Portrait portrait={portrait} name={player.name} />
-        </div>
+        <div>{faceAndName}</div>
       )}
       {corner && <div className="absolute top-1.5 left-1.5">{corner}</div>}
-      <div className="flex flex-1 flex-col gap-1.5 px-2.5 pt-2 pb-2.5">
-        <span className="flex items-center gap-1">
-          <span className="min-w-0 flex-1 truncate font-display text-lg font-bold uppercase leading-none tracking-wide text-fg-strong">
-            {player.name}
-          </span>
-          {/* The one hint that the face is a button, kept off the face so
-              nothing covers it. Decorative: the face button has the name. */}
-          {items.length > 0 && (
-            <span aria-hidden="true" className="shrink-0 text-sm text-fg-icon"><Icon name="chevron" /></span>
-          )}
+      {hasBadges && (
+        <span className="flex flex-wrap gap-1 px-2.5 pb-2.5">
+          {badges}
+          {takenBy != null && <Badge tone="amber">Taken by {takenBy || 'someone'}</Badge>}
         </span>
-        {(badges || takenBy != null) && (
-          <span className="flex flex-wrap gap-1">
-            {badges}
-            {takenBy != null && <Badge tone="amber">Taken by {takenBy || 'someone'}</Badge>}
-          </span>
-        )}
-      </div>
+      )}
       {open && !single && <SlotMenu player={player} items={items} onClose={close} />}
     </div>
   );

@@ -95,6 +95,18 @@ describe("a seat's options", () => {
     expect(document.activeElement).toBe(face);
   });
 
+  // The chevron sits beside the name, so the name row has to be the button too:
+  // while only the face was, pressing the arrow did nothing (2026-12-22).
+  it('open from the name and its arrow as well as the face', async () => {
+    const user = userEvent.setup();
+    renderArcade(<Setup initial={[ann, ben]} />);
+    await user.click(screen.getByText('Ann').nextElementSibling);
+    expect(screen.getByRole('button', { name: 'Remove Ann' })).toBeTruthy();
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByText('Ann'));
+    expect(screen.getByRole('button', { name: 'Remove Ann' })).toBeTruthy();
+  });
+
   it('remove the player from the table', async () => {
     const user = userEvent.setup();
     renderArcade(<Setup initial={[ann, ben]} />);
