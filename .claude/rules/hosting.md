@@ -20,6 +20,13 @@ npx firebase deploy --only database    # database.rules.json
 npx firebase deploy --only hosting     # dist/ — run npm run build first
 ```
 
+**Who says yes.** Hosting deploys run unprompted as part of `/ship`, once CI is green. Database
+rules and the MAL proxy (`npx wrangler deploy`) wait for Caden's OK every time: a bad hosting
+deploy is undone by the next one, but bad rules open or lock everyone's rooms at once and the
+proxy is shared. `.claude/settings.json`'s `ask` rules raise that prompt, and
+`settings.local.json` allows exactly `npx firebase deploy --only hosting`. So spell the commands
+as above: another spelling (`hosting:aniarcade`, no `--only`) is not pre-approved.
+
 The CLI is `firebase-tools` in devDependencies, not a global install, so a bare `firebase`
 in a shell is "command not found". npm scripts are the exception — they put
 `node_modules/.bin` on the PATH, which is why `test:smoke` can call it bare.

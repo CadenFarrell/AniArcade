@@ -6,14 +6,21 @@ description: Check, commit, push and deploy finished AniArcade work — lint, te
 # Ship finished work
 
 The standing permission is: when everything is green and nothing is unresolved, commit,
-PUSH and deploy without asking, then report briefly. Anything red or unexplained means
-stop and report instead.
+PUSH and deploy Hosting without asking, then report briefly. Two deploys always wait for
+Caden's OK: `database.rules.json` and `workers/mal-proxy/` (step 5). Anything red or unexplained
+means stop and report instead.
+
+(`skillOverrides.ship-local: "off"` in `.claude/settings.json` hides Claude Code's own built-in
+`/ship`, which opens pull requests. Keep it: without it there are two.)
 
 ## 1. Know what is yours
 
 `git status --short`. Other sessions and the user edit and commit this tree at the same
 time. List the paths THIS session changed. A path with a letter in the FIRST column that is
 not yours is someone else's staged work — plain `git add` + `git commit` would sweep it in.
+
+**In a worktree?** `git rev-parse --git-dir --git-common-dir` prints two different paths. Then
+read "From a worktree" below before going on: the order of the steps changes.
 
 ## 2. Green gate
 
@@ -59,6 +66,31 @@ gets ("Let AniDraft's host write their own roles and pick the deck"), a blank li
 body explaining why when it isn't obvious. **No `Co-Authored-By` or "Generated with"
 lines, ever.** Split unrelated work into separate commits.
 
+## From a worktree
+
+Only main is played, deployed and seen by the other sessions, so work ships by landing on main,
+not by pushing its branch.
+
+```bash
+B=$(git branch --show-current)                 # empty: a detached HEAD
+git config "branch.$B.held"                    # "true": Caden has put this branch on hold
+MAIN=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
+```
+
+**Stop and say why** if the HEAD is detached, or the branch is held (commit to it if asked, but
+never rebase, push or deploy it). Otherwise:
+
+1. Commit (step 3; the tree is yours alone, so a plain `git add` is fine).
+2. `git fetch origin && git rebase origin/main`. On a conflict, `git rebase --abort` and stop:
+   name the files, and say the branch is safe and `git rebase origin/main` in this worktree is
+   where to pick it up.
+3. Run the gate (step 2) now, on the rebased result. That is what will be on main.
+4. `git push origin HEAD:main`. Rejected means someone pushed meanwhile: back to 2. Never force.
+5. Bring the main checkout along if it can come: when `git -C "$MAIN" branch --show-current`
+   says main, `git -C "$MAIN" merge --ff-only origin/main`. If git refuses (unpushed commits or
+   someone's edits in the way), leave it exactly as it is and say so in the report.
+6. Carry on with `ci-wait` below; it follows this HEAD, now main's.
+
 ## 4. Push and confirm CI
 
 ```bash
@@ -83,10 +115,14 @@ when that is all of them). Never sleep or loop on them yourself.
   `hooks/`, `rules.js`, `src/shared/hooks/`, `src/shared/utils/{presence,handoff,night}.js` or
   `database.rules.json`. A broken room spoils online play for a whole table, and a bad
   database rule is harder to take back than a hosting deploy. Otherwise don't wait for it.
+- **A sweep may say it "gave way".** One sweep of pushes runs at a time; a push still waiting when
+  a newer one lands is dropped, and the newer one plays both. `ci-wait` follows it there. The
+  smoke job never queues, so the gate above is not delayed.
 - **The playtest jobs are never a gate.** Deploy, then leave
   `node scripts/ci-wait.js Playtest` in the background and report its result when
   it lands: a failing game/layer's annotation carries the failure and its replay command.
-  A red playtest is the next ship's first job, replayed locally by seed. If the session ends
+  A red playtest is the next ship's first job, replayed locally by seed; until it is green,
+  every push plays that layer again from its last green commit. If the session ends
   first, GitHub emails Caden on a failed run.
 
 ## 5. Deploy only what changed
@@ -95,10 +131,16 @@ Decide from `git diff --name-only <last deployed>..HEAD` — or this ship's comm
 
 | changed | deploy |
 | --- | --- |
-| anything the built app ships (`src/`, `public/`, `index.html`, `sw/`, `vite.config.js`, `package.json` deps) | hosting |
-| `database.rules.json` | `npx firebase deploy --only database` |
-| `workers/mal-proxy/` | `npx wrangler deploy` from that folder |
+| anything the built app ships (`src/`, `public/`, `index.html`, `sw/`, `vite.config.js`, `package.json` deps) | `npx firebase deploy --only hosting`, unprompted |
+| `database.rules.json` | `npx firebase deploy --only database`, **only on Caden's OK** |
+| `workers/mal-proxy/` | `npx wrangler deploy` from that folder, **only on Caden's OK** |
 | only docs, tests, `playtest/`, `smoke/`, `.claude/`, `scripts/`, generators | nothing |
+
+The two that need an OK raise a permission prompt (`ask` rules in `.claude/settings.json`). Say
+what changed in the rules or the proxy first, in plain words, so the prompt can be answered. No
+answer is a no: ship the rest and report it as waiting. **But hosting that relies on new database
+rules waits with them**, since the live app would be refused by the old ones: rules first, then
+hosting. Never spell a deploy another way to avoid the prompt.
 
 Before a hosting or database deploy, read `.claude/rules/hosting.md` (the two sites, the
 redirect, the emulator namespace). It does not load by itself here.
@@ -107,9 +149,10 @@ redirect, the emulator namespace). It does not load by itself here.
 hold another session's unfinished work, and `.env.local` must be the production one):
 
 ```powershell
+# $wt: a new folder outside the repo (the scratchpad); $main: the main checkout
 git worktree add --detach $wt HEAD
-New-Item -ItemType Junction -Path "$wt\node_modules" -Target "$PWD\node_modules"
-Copy-Item .env.local "$wt\.env.local"
+New-Item -ItemType Junction -Path "$wt\node_modules" -Target "$main\node_modules"
+Copy-Item "$main\.env.local" "$wt\.env.local"
 # in $wt: npm run build; npx firebase deploy --only hosting
 cmd /c rmdir "$wt\node_modules"          # FIRST: removes only the link
 git worktree remove --force $wt          # before this, or git deletes real packages through the junction

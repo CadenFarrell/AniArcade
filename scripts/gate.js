@@ -4,18 +4,23 @@
 // The same four commands CI runs, all of them every time: one failing does not stop
 // the others, so one run shows everything that is wrong. Only a line per check is
 // printed, plus the end of a failing one's output; full logs are in
-// node_modules/.cache/gate/.
+// node_modules/.cache/gate/<this checkout>/. A worktree's node_modules is a link to the
+// main checkout's, so without that last folder two gates would write the same files.
 //
 // How many at once is picked from free RAM (run.js does the same for the bots): the
 // unit suite's four workers take about 2 GB, and this 16 GB machine also holds a dev
 // server and other Claude sessions. Starved, a run is slower than one at a time and
 // its timing-sensitive tests fail for no reason.
 import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdirSync, openSync, closeSync, readFileSync } from 'node:fs';
 import os from 'node:os';
+import path from 'node:path';
+import './linkModules.js';
 
 const GB = 1024 ** 3;
-const LOGS = 'node_modules/.cache/gate';
+const here = process.cwd();
+const LOGS = `node_modules/.cache/gate/${path.basename(here)}-${createHash('sha256').update(here.toLowerCase()).digest('hex').slice(0, 8)}`;
 mkdirSync(LOGS, { recursive: true });
 
 const run = (name) => new Promise((resolve) => {

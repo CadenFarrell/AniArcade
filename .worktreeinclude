@@ -1,0 +1,4 @@
+# Gitignored files Claude Code copies into each new worktree (.claude/rules/worktrees.md).
+# .gitignore syntax. A tracked file (.env.emulator) is there already and needs no line.
+.env.local
+.claude/settings.local.json

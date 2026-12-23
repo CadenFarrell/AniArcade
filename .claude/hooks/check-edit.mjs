@@ -6,6 +6,10 @@
 // of the hook itself is swallowed (exit 0) — a broken check must never get in
 // the way of editing.
 //
+// Runs after the Edit and Write tools only: a file changed from the shell is not seen.
+// Lint and import casing cover src/, playtest/ and smoke/; the styling rules src/ alone.
+// scripts/, sw/, workers/ and the root files wait for `npm run lint`.
+//
 // Three checks, each one a rule CLAUDE.md states and nothing enforced as you type:
 //   1. ESLint errors (CI runs `npm run lint`; unused vars are errors here).
 //   2. Import casing. Windows resolves `./playerRow` to `PlayerRow.jsx`; CI's
@@ -79,8 +83,40 @@ async function bundle(file) {
     },
   });
   fs.renameSync(tmp, file);
-  // Bundles of earlier installs.
-  for (const f of fs.readdirSync(dir)) if (f.endsWith('.mjs') && f !== path.basename(file)) fs.rmSync(path.join(dir, f), { force: true });
+  // Bundles of earlier installs. Week-old ones only: worktrees share this folder, and two
+  // whose ESLint configs differ would otherwise delete each other's on every edit.
+  const old = Date.now() - 7 * 24 * 3600_000;
+  for (const f of fs.readdirSync(dir)) {
+    const p = path.join(dir, f);
+    if (f.endsWith('.mjs') && p !== path.normalize(file) && fs.statSync(p).mtimeMs < old) fs.rmSync(p, { force: true });
+  }
+}
+
+// The checkout a path is in: the nearest folder up with a `.git`, which is a folder in
+// the main checkout and a one-line file in a worktree.
+function checkoutOf(from) {
+  for (let dir = from; ; dir = path.dirname(dir)) {
+    if (fs.existsSync(path.join(dir, '.git'))) return dir;
+    if (dir === path.dirname(dir)) return null;
+  }
+}
+
+// The `.git` folder a checkout shares with its worktrees, so two of the same repo compare equal.
+function repoOf(checkout) {
+  if (!checkout) return null;
+  const dot = path.join(checkout, '.git');
+  if (fs.statSync(dot).isDirectory()) return fs.realpathSync.native(dot);
+  const gitdir = path.resolve(checkout, fs.readFileSync(dot, 'utf8').replace(/^gitdir:/, '').trim());
+  return fs.realpathSync.native(path.resolve(gitdir, fs.readFileSync(path.join(gitdir, 'commondir'), 'utf8').trim()));
+}
+
+// Which checkout to judge the file by. The file's own, since a session can move into a
+// worktree while CLAUDE_PROJECT_DIR goes on naming the folder it started in. Null when the
+// file is another project's: these rules are not that project's.
+function rootFor(abs, cwd) {
+  const own = checkoutOf(path.dirname(abs));
+  if (!own) return cwd;
+  return repoOf(own) === repoOf(checkoutOf(path.dirname(fileURLToPath(import.meta.url)))) ? own : null;
 }
 
 async function lint(abs, root) {
@@ -156,8 +192,10 @@ async function main() {
   const input = readInput();
   const file = input?.tool_input?.file_path;
   if (!file) return 0;
-  const root = process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
-  const abs = path.resolve(root, file);
+  const cwd = input.cwd || process.cwd();
+  const abs = path.resolve(cwd, file);
+  const root = rootFor(abs, cwd);
+  if (!root) return 0;
   const rel = path.relative(root, abs).split(path.sep).join('/');
   if (rel.startsWith('..') || !fs.existsSync(abs)) return 0;
 

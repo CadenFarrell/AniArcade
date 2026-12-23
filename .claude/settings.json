@@ -1,5 +1,15 @@
 {
   "permissions": {
+    "ask": [
+      "Bash(npx firebase deploy)",
+      "PowerShell(npx firebase deploy)",
+      "Bash(npx firebase deploy --only database:*)",
+      "PowerShell(npx firebase deploy --only database:*)",
+      "Bash(npx firebase deploy --only hosting,*)",
+      "PowerShell(npx firebase deploy --only hosting,*)",
+      "Bash(npx wrangler deploy:*)",
+      "PowerShell(npx wrangler deploy:*)"
+    ],
     "deny": [
       "Read(./seedProfiles.js)",
       "Read(./public/facts/pack-*.json)",
@@ -14,6 +24,11 @@
   },
   "skillOverrides": {
     "ship-local": "off"
+  },
+  "worktree": {
+    "symlinkDirectories": [
+      "node_modules"
+    ]
   },
   "hooks": {
     "PostToolUse": [

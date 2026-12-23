@@ -37,7 +37,7 @@ this Windows checkout, so an import whose casing is off passes here and fails in
 
 **The slow suites run on GitHub, not the laptop** (`.github/workflows/playtest.yml`, since
 2026-12-17): the smoke suite and every playtest layer on each push (only the games the push
-reaches) and nightly (everything, if anything landed). Caden does not want to wait on
+reaches since each layer was last green) and nightly (everything, if anything changed). Caden does not want to wait on
 hour-long shells, so **never run the online or browser layer, a full sweep or the smoke suite
 locally** unless asked or replaying one failure; locally run only the local layer for the
 game being worked on (`npm run playtest -- --game <id>`, a few minutes). Anything over a
@@ -46,10 +46,13 @@ on a log or a run either, since a background command's exit already wakes Claude
 GitHub is `node scripts/ci-wait.js [CI|Playtest] [--job smoke]`, in the background; it needs
 no token and prints each failure with its replay command.
 
-**A hook checks every file Claude edits** (`.claude/hooks/check-edit.mjs`, a PostToolUse hook
-in `.claude/settings.json`): ESLint errors, an import whose casing only Windows forgives, and
-the styling "nevers" below (`min-h-screen`, `text-white`, `white/N`/`black/N`, emoji, a game
-imported statically). It never blocks; its findings come back to Claude to fix. It loads ESLint from a bundle it builds once per install. `node
+**An advisory hook checks a file after the `Edit` or `Write` tool changes it**
+(`.claude/hooks/check-edit.mjs`, PostToolUse in `.claude/settings.json`): ESLint errors and an
+import whose casing only Windows forgives, in `src/`, `playtest/` and `smoke/`; and in `src/` the
+styling "nevers" below (`min-h-screen`, `text-white`, `white/N`/`black/N`, emoji, a game
+imported statically). It never blocks: the edit has happened, and its findings come back to
+Claude to fix. It skips `scripts/`, `sw/`, `workers/` and the root files, and never sees a file
+changed from the shell: `npx eslint <file>` covers those. In a worktree it uses that worktree's own config. It loads ESLint from a bundle it builds once per install. `node
 .claude/hooks/check-edit.mjs --all` sweeps the tree after a rule there changes. Lint also
 carries `eslint-plugin-jsx-a11y` for `src/**/*.jsx`; where a rule meets deliberate code
 (focus moved on purpose, the combobox's unfocused options) it is off or disabled in place with
@@ -71,7 +74,7 @@ traps behind both are in `.claude/rules/testing.md`.
 **Run tests only when a change can break them.** A change whose every path ends in `.md` runs
 nothing — no tests, lint or build, mid-work or at `/ship` (nothing lints, builds or fs-scans a
 `.md`; CI skips those pushes too). While building code, don't rerun after each edit — the edit
-hook already lints every file as it is written. When a piece is done, run only what it touches
+hook already lints what it covers as it is written. When a piece is done, run only what it touches
 (`npx vitest run src/games/<game>`, or the shared module's own `.test.js`), once. The full suite
 runs once, as `/ship`'s gate, and CI runs it again. The full output is long, and every retry
 reads it again.
@@ -86,7 +89,9 @@ find buttons by their words: a renamed heading or button needs a matching change
 `playtest/CLAUDE.md`. Read `playtest-report/summary.md`, never `index.html`.
 
 Firebase is `npx firebase` (a devDependency; bare `firebase` works only inside npm scripts).
-Deploying goes through `/ship`. The two Hosting sites, the emulator's database namespace and
+Deploying goes through `/ship`: Hosting unprompted, database rules and the MAL
+proxy only on Caden's OK. Worktrees (shared `node_modules`, one emulator per machine, branches on
+hold): `.claude/rules/worktrees.md`. The two Hosting sites, the emulator's database namespace and
 `.env.local`: `.claude/rules/hosting.md`.
 
 ## Architecture

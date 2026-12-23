@@ -38,6 +38,9 @@ dist-ssr
 # scripts/check-lines.js: cached subtitle and quote pages, and its report
 .lines-cache/
 
+# Worktrees Claude Code makes (.claude/rules/worktrees.md)
+.claude/worktrees/
+
 # Playtest bot output (npm run playtest)
 playtest-report/
 dist-playtest/
