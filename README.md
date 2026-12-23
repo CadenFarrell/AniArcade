@@ -64,6 +64,7 @@ When pointing `.env.local` at the emulator, `VITE_FIREBASE_DATABASE_URL` must us
 | `npm run preview` | Serve the built `dist/` locally |
 | `npm run lint` | ESLint |
 | `npm test` | Unit and component tests (vitest) |
+| `npm run gate` | Lint, tests, build and size budget together: what CI checks |
 | `npm run test:smoke` | Online hooks against the Firebase emulator (starts and stops it) |
 | `npm run playtest` | Bots play every game start to finish in jsdom (`--game <id> --seed <n>` replays one run) |
 | `npm run playtest -- --layer online` | The same, with one device per player in a room on the emulator |

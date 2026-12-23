@@ -22,10 +22,12 @@ nothing lints, builds or fs-scans Markdown, and CI skips such a push as well (st
 Otherwise:
 
 ```bash
-npm run lint && npm test && npm run build && npm run size
+npm run gate
 ```
 
-Run those in the background, not as a foreground wait. Locally that is all: the smoke suite
+That is lint, the unit suite, the build and the size budget, side by side when there is RAM
+for it (`scripts/gate.js`); it prints a line each, and the end of a failing one's log. Run it
+in the background, not as a foreground wait: its exit wakes you. Locally that is all: the smoke suite
 and the online and browser playtest layers run on GitHub after the push
 (`.github/workflows/playtest.yml`), so don't run them here. The one local extra: a change to a
 game's screens, headings or button words gets `npm run playtest -- --game <id>` (local layer,
@@ -61,18 +63,19 @@ lines, ever.** Split unrelated work into separate commits.
 
 ```bash
 git push
-SHA=$(git rev-parse HEAD)
-curl -s "https://api.github.com/repos/CadenFarrell/AniArcade/actions/runs?head_sha=$SHA" \
-  | grep -E '"(status|conclusion|html_url)"' | head -3
+node scripts/ci-wait.js                        # in the background: CI on HEAD
+node scripts/ci-wait.js Playtest --job smoke   # in the background: only for room changes, below
 ```
+
+Each exits when its run is done (0 green, 1 red, 2 could not tell) and prints the failures.
 
 A push whose every changed file is `.md` starts no run (`paths-ignore` in `ci.yml`): don't
 poll for one, report "CI: not run (docs only)". GitHub skips only when EVERY file matches, so
 a mixed push runs as usual.
 
-`gh` is not installed. Two workflows start per push: **CI** (lint, tests, build, size; a few
-minutes) and **Playtest** (smoke, then every playtest layer on the games the push reaches; up
-to an hour or so). Poll with a Monitor/until-loop, not a sleep.
+Two workflows start per push: **CI** (lint, tests, build, size; about three minutes) and
+**Playtest** (smoke, and every playtest layer on the games the push reaches; ten minutes or so
+when that is all of them). Never sleep or loop on them yourself.
 
 - **CI is the deploy gate.** A red CI is a stop: read the log (`html_url`), fix, ship again.
   Remember CI is Linux and case-sensitive.
@@ -80,8 +83,8 @@ to an hour or so). Poll with a Monitor/until-loop, not a sleep.
   `hooks/`, `rules.js`, `src/shared/hooks/`, `src/shared/utils/{presence,handoff,night}.js` or
   `database.rules.json`. A broken room spoils online play for a whole table, and a bad
   database rule is harder to take back than a hosting deploy. Otherwise don't wait for it.
-- **The playtest jobs are never a gate.** Deploy, then leave a background Monitor polling the
-  Playtest run (`playtest/CLAUDE.md` has the no-token commands) and report its result when
+- **The playtest jobs are never a gate.** Deploy, then leave
+  `node scripts/ci-wait.js Playtest` in the background and report its result when
   it lands: a failing game/layer's annotation carries the failure and its replay command.
   A red playtest is the next ship's first job, replayed locally by seed. If the session ends
   first, GitHub emails Caden on a failed run.

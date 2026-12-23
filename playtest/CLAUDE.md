@@ -15,7 +15,8 @@ npm run playtest -- --shards 1                     # local/online in one process
 
 **Where they run: on GitHub, not here** (`.github/workflows/playtest.yml`, `ci.js`; since
 2026-12-17). Every push to main plays the games its own diff reaches, on every layer (the
-browser layer split over three machines with Playwright's `--shard`); every night plays
+browser layer split over three machines with Playwright's `--shard`, the online layer over two
+by whole games); every night plays
 everything if a commit landed that day; the Actions tab's "Run workflow" button plays a
 chosen layer and game. The laptop runs only the local layer for one game while building,
 or a one-seed replay of a failure the cloud found. The emulator suites sit out a 5s test
@@ -26,10 +27,16 @@ public repo's runs, jobs and annotations do not). Each failing game/layer is one
 carrying its first failure and replay command:
 
 ```bash
+node scripts/ci-wait.js Playtest               # waits if it is still going; run it in the background
+node scripts/ci-wait.js Playtest --sha <full sha>
+```
+
+For a passing job's notices (the data-use table), read its annotations directly:
+
+```bash
 R=https://api.github.com/repos/CadenFarrell/AniArcade
-RUN=$(curl -s "$R/actions/runs?head_sha=$(git rev-parse HEAD)" | node -e "const r=JSON.parse(require('fs').readFileSync(0)).workflow_runs.find(w=>w.name==='Playtest');console.log(r?r.id:'')")
-curl -s "$R/actions/runs/$RUN/jobs" | node -e "for(const j of JSON.parse(require('fs').readFileSync(0)).jobs)console.log(j.name,j.status,j.conclusion,j.check_run_url)"
-curl -s "<check_run_url>/annotations"      # per failing job: the failures
+curl -s "$R/actions/runs/<run id>/jobs" | node -e "for(const j of JSON.parse(require('fs').readFileSync(0)).jobs)console.log(j.name,j.check_run_url)"
+curl -s "<check_run_url>/annotations"
 ```
 
 The full report with screenshots is the run's `playtest-*` artifact, downloaded from the
@@ -72,7 +79,9 @@ never `dist`, never 5173.
 
 **The local and online layers are split across processes** (`core/shard.js`): `run.js`
 starts N vitest processes with `PLAYTEST_SHARD=i/N`, and each plays its slice of the
-registry, balanced by each game's mean run length in the last report. N is `--shards N`, or
+registry, balanced by each game's mean run length in the last report, or in the committed
+`core/costs.json` where there is no report, which is every GitHub run (`node
+scripts/playtest-costs.js` rewrites it when a game's length has changed a lot). N is `--shards N`, or
 picked from the free RAM at the start (`SHARD_COST`/`RESERVE` in `run.js`); a single
 `--game` is always one process, so a replay is unchanged. Output lines carry an `[i/N]`
 prefix, a shard never rebuilds the summary (run.js does, once), and the online layer's

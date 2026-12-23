@@ -1,0 +1,65 @@
+// `npm run gate`: everything CI checks (lint, the unit suite, the build, the startup
+// budget), side by side when there is memory for it. /ship's gate.
+//
+// The same four commands CI runs, all of them every time: one failing does not stop
+// the others, so one run shows everything that is wrong. Only a line per check is
+// printed, plus the end of a failing one's output; full logs are in
+// node_modules/.cache/gate/.
+//
+// How many at once is picked from free RAM (run.js does the same for the bots): the
+// unit suite's four workers take about 2 GB, and this 16 GB machine also holds a dev
+// server and other Claude sessions. Starved, a run is slower than one at a time and
+// its timing-sensitive tests fail for no reason.
+import { spawn } from 'node:child_process';
+import { mkdirSync, openSync, closeSync, readFileSync } from 'node:fs';
+import os from 'node:os';
+
+const GB = 1024 ** 3;
+const LOGS = 'node_modules/.cache/gate';
+mkdirSync(LOGS, { recursive: true });
+
+const run = (name) => new Promise((resolve) => {
+  const started = Date.now();
+  const log = `${LOGS}/${name}.log`;
+  const fd = openSync(log, 'w');
+  // Through a shell: npm is npm.cmd on Windows.
+  const child = spawn(`npm run ${name}`, { shell: true, stdio: ['ignore', fd, fd] });
+  const done = (code) => {
+    closeSync(fd);
+    console.log(`${code ? 'FAIL' : 'ok  '} ${name} ${Math.round((Date.now() - started) / 1000)}s`);
+    resolve({ name, code, log });
+  };
+  child.on('error', () => done(1));
+  child.on('close', (code) => done(code ?? 1));
+});
+
+const lint = async () => [await run('lint')];
+const test = async () => [await run('test')];
+// The budget is measured over dist/, so it follows the build, and a failed build
+// leaves an old dist/ that would only mislead.
+const build = async () => {
+  const b = await run('build');
+  if (!b.code) return [b, await run('size')];
+  console.log('skip size (no build to measure)');
+  return [b];
+};
+
+const free = os.freemem() / GB;
+const steps = free >= 5 ? [[test, lint, build]] : free >= 3 ? [[lint, build], [test]] : [[lint], [build], [test]];
+console.log(`${free.toFixed(1)} GB free: ${['', 'all at once', 'lint beside the build, then tests', 'one at a time'][steps.length]}`);
+
+const started = Date.now();
+let low = os.freemem();
+const sampler = setInterval(() => { low = Math.min(low, os.freemem()); }, 1000);
+const results = [];
+for (const step of steps) results.push(...(await Promise.all(step.map((f) => f()))).flat());
+clearInterval(sampler);
+
+const failed = results.filter((r) => r.code);
+// eslint-disable-next-line no-control-regex -- strip colour codes
+const plain = (s) => s.replace(/\x1b\[[0-9;]*m/g, '');
+for (const { name, log } of failed) {
+  console.log(`\n--- ${name} (whole log: ${log})\n${plain(readFileSync(log, 'utf8')).trimEnd().split('\n').slice(-60).join('\n')}`);
+}
+console.log(`\n${failed.length ? `RED: ${failed.map((r) => r.name).join(', ')}` : 'GREEN'} in ${Math.round((Date.now() - started) / 1000)}s, lowest free RAM ${(low / GB).toFixed(1)} GB`);
+process.exit(failed.length ? 1 : 0);

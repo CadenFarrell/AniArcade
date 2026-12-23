@@ -25,6 +25,7 @@ npm run generate      # regenerate seedProfiles.js from AniList (Node script)
 npm run generate:facts # regenerate the fact pack in public/facts/ (Node script)
 npm run generate:casts # regenerate the cast pack in public/casts/ (Node script, a few minutes)
 npm run generate:stills # regenerate AniFrame's episode stills in public/stills/ (Node script)
+npm run gate          # what CI checks (lint, test, build, size), side by side when RAM allows
 npm run size          # the hub's startup budget, over dist/ (run npm run build first)
 npm run knip          # unused files, exports and dependencies, across app, bots and scripts
 ```
@@ -40,13 +41,15 @@ reaches) and nightly (everything, if anything landed). Caden does not want to wa
 hour-long shells, so **never run the online or browser layer, a full sweep or the smoke suite
 locally** unless asked or replaying one failure; locally run only the local layer for the
 game being worked on (`npm run playtest -- --game <id>`, a few minutes). Anything over a
-couple of minutes goes in the background, never a foreground wait. Reading a run's result
-without a token: `playtest/CLAUDE.md`.
+couple of minutes goes in the background, never a foreground wait: no `sleep` or `until` loop
+on a log or a run either, since a background command's exit already wakes Claude. Waiting on
+GitHub is `node scripts/ci-wait.js [CI|Playtest] [--job smoke]`, in the background; it needs
+no token and prints each failure with its replay command.
 
 **A hook checks every file Claude edits** (`.claude/hooks/check-edit.mjs`, a PostToolUse hook
 in `.claude/settings.json`): ESLint errors, an import whose casing only Windows forgives, and
 the styling "nevers" below (`min-h-screen`, `text-white`, `white/N`/`black/N`, emoji, a game
-imported statically). It never blocks; its findings come back to Claude to fix. `node
+imported statically). It never blocks; its findings come back to Claude to fix. It loads ESLint from a bundle it builds once per install. `node
 .claude/hooks/check-edit.mjs --all` sweeps the tree after a rule there changes. Lint also
 carries `eslint-plugin-jsx-a11y` for `src/**/*.jsx`; where a rule meets deliberate code
 (focus moved on purpose, the combobox's unfocused options) it is off or disabled in place with

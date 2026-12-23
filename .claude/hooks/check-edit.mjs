@@ -16,6 +16,9 @@
 //      hub's startup bundle — `npm run size` catches that too, but only at build).
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawn } from 'node:child_process';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { installedKey } from '../../scripts/installedKey.js';
 
 const LINT_ROOTS = ['src/', 'playtest/', 'smoke/'];
 const CODE = /\.(jsx?|mjs)$/;
@@ -32,9 +35,56 @@ function readInput() {
 // may name what is banned (several explain why it is), rendered code may not.
 const isComment = (line) => /^\s*(\/\/|\*|\/\*|\{\/\*)/.test(line);
 
-async function lint(abs, root) {
+// ESLint with this repo's config. Loading it is nearly all this hook costs: ESLint,
+// its plugins and what they import are ~1,500 small files, 6s of an edit usually and
+// 14s on a busy machine (2026-12-22), against under a second of actual rules. So the
+// lot is bundled into one file, once per install (installedKey.js names it), and
+// later edits load that. Same code, same config, same findings.
+//
+// The edit that finds no bundle lints the slow way and leaves a detached process
+// building one. Anything wrong with the bundle falls back the same way, and so does
+// esbuild going missing: it is Vite's dependency, not ours.
+const BUNDLES = 'node_modules/.cache/check-edit';
+async function linter(root) {
+  try {
+    const file = path.join(root, BUNDLES, `${installedKey(root)}.mjs`);
+    if (fs.existsSync(file)) {
+      const { ESLint, config } = await import(pathToFileURL(file).href);
+      return new ESLint({ cwd: root, overrideConfigFile: true, overrideConfig: config });
+    }
+    spawn(process.execPath, [fileURLToPath(import.meta.url), '--bundle', file], {
+      cwd: root, detached: true, stdio: 'ignore', windowsHide: true,
+    }).unref();
+  } catch { /* the slow way, below */ }
   const { ESLint } = await import('eslint');
-  const eslint = new ESLint({ cwd: root });
+  return new ESLint({ cwd: root });
+}
+
+async function bundle(file) {
+  const dir = path.dirname(file);
+  fs.mkdirSync(dir, { recursive: true });
+  // Two edits at once may both build: each writes its own file, and the rename is
+  // what publishes it, so nothing ever loads a half-written bundle.
+  const tmp = `${file}.${process.pid}.tmp`;
+  const { build } = await import('esbuild');
+  await build({
+    stdin: { contents: "export { ESLint } from 'eslint'; export { default as config } from './eslint.config.js';", resolveDir: process.cwd() },
+    bundle: true, platform: 'node', format: 'esm', outfile: tmp, logLevel: 'error',
+    // Optional packages nothing here installs, asked for only if a config uses them.
+    external: ['jiti', 'jiti/package.json', '@babel/preset-typescript', '@babel/preset-typescript/package.json'],
+    // The CommonJS inside expects these three.
+    banner: {
+      js: "import{createRequire as __c}from'node:module';import{fileURLToPath as __f}from'node:url';import{dirname as __d}from'node:path';"
+        + 'const require=__c(import.meta.url),__filename=__f(import.meta.url),__dirname=__d(__filename);',
+    },
+  });
+  fs.renameSync(tmp, file);
+  // Bundles of earlier installs.
+  for (const f of fs.readdirSync(dir)) if (f.endsWith('.mjs') && f !== path.basename(file)) fs.rmSync(path.join(dir, f), { force: true });
+}
+
+async function lint(abs, root) {
+  const eslint = await linter(root);
   if (await eslint.isPathIgnored(abs)) return [];
   const [result] = await eslint.lintFiles([abs]);
   return (result?.messages ?? [])
@@ -157,7 +207,9 @@ async function sweep() {
   console.log(`${files.length} files, ${total} finding(s) (lint not included: run npm run lint)`);
 }
 
-if (process.argv.includes('--all')) {
+if (process.argv[2] === '--bundle') {
+  bundle(process.argv[3]).catch((e) => { console.error(e); process.exit(1); });
+} else if (process.argv.includes('--all')) {
   sweep().catch((e) => { console.error(e); process.exit(1); });
 } else {
   main().then((code) => process.exit(code), () => process.exit(0));

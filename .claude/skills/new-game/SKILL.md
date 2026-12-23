@@ -123,8 +123,8 @@ game's `howTo.js`). `src/hub/howTo.test.js` fails a game without one or one prin
 
 ## 10. Verify, in this order
 
-1. `npm run lint`, `npm test`, `npm run build`, `npm run size` (the hub budget: a game
-   that leaks into the startup bundle fails here).
+1. `npm run gate`: lint, tests, build and size (the hub budget: a game that leaks into the
+   startup bundle fails here).
 2. `npm run playtest -- --game <id>` (local layer, in the background).
 3. Commit and ship with `/ship`. The push runs the new game's smoke file and its online and
    browser playtest layers on GitHub (`.github/workflows/playtest.yml`). A new game
