@@ -28,6 +28,7 @@ import { firebaseDevice, disposeDevice, memStorage, FIREBASE_MODULE, STORAGE_MOD
 import { shardGames, heapMB, onlyGames } from './core/shard.js';
 import { snapshotDom } from './core/snapshot.js';
 import { playTable } from './core/table.js';
+import { countDataUse } from './core/dataUse.js';
 import { scenarioFor, profilesFor } from './core/scenarios.js';
 import { makeRng } from './core/rng.js';
 import { strategies } from './strategies/index.js';
@@ -47,6 +48,9 @@ const seeds = ONLY_SEED != null ? [ONLY_SEED] : Array.from({ length: RUNS }, (_,
 const HARNESS_NOISE = /not wrapped in act|testing environment is not configured to support act|overlapping act/i;
 // The SDK's own chatter about the emulator connection is not an app bug.
 const FIREBASE_NOISE = /@firebase|FIREBASE WARNING|emulator/i;
+
+// What each table downloads, for the report's "Data use" table.
+const dataUse = countDataUse();
 
 let packs = new Map();
 const records = [];
@@ -198,9 +202,16 @@ async function runOne(game, strategy, seed) {
   const seats = profiles.map((profile, i) => makeSeat({
     game, name: profile.name, profile, prefs: scenario.prefs, isHost: i === 0, user, errors,
   }));
+  dataUse.reset();
   try {
     for (const s of seats) await s.mount();
-    const record = await playTable({ seats, game, strategy, scenario, rng, debug: DEBUG });
+    const record = await playTable({
+      seats, game, strategy, scenario, rng, debug: DEBUG, onStart: () => dataUse.mark('game'),
+    });
+    // A measurement, never a verdict: a count that breaks is a note on the run.
+    try { record.data = { ...dataUse.read(), seats: seats.length }; } catch (e) {
+      record.findings.push({ kind: 'data-use', severity: 'warn', message: e.message });
+    }
     if (offsite.length) record.findings.push(...offsite.map((m) => ({ kind: 'network', severity: 'fail', message: m })));
     return record;
   } finally {

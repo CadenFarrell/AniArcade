@@ -33,6 +33,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { changedSince, gameFolders, planChanged } from './core/changed.js';
+import { DATA_USE } from './report.js';
 
 const args = process.argv.slice(2);
 const flag = (name) => {
@@ -114,6 +115,12 @@ let annotated = 0;
 for (const section of md.split(/^## /m).slice(1)) {
   const [head, ...rest] = section.split('\n');
   const body = rest.join('\n');
+  // The online layer's download figures, as a notice for the same reason the
+  // failures are annotations: it is the only part of a run read without a token.
+  if (head.trim() === DATA_USE) {
+    console.log(`::notice title=Playtest ${esc(DATA_USE)}::${esc(body.trim())}`);
+    continue;
+  }
   if (!body.includes('**Failures**')) continue;
   const fails = body.split('**Failures**')[1].split(/\n\*\*|\n## /)[0]
     .split('\n- ').slice(1).map((l) => l.trim());

@@ -85,6 +85,8 @@ function roomAction(snap, ctx) {
     const start = startButton(snap);
     if (everyone && start && !start.disabled) {
       table.started = true;
+      // Before the press, so everything Start sends counts as the game's.
+      table.onStart?.();
       return click(start, 'start the game');
     }
     if (everyone && start?.disabled) {
@@ -99,11 +101,11 @@ function roomAction(snap, ctx) {
 
 export async function playTable({
   seats, game, strategy, scenario, rng, layer = 'online', budgetMs = 420_000,
-  idleMs = 20_000, debug = false, onScreen,
+  idleMs = 20_000, debug = false, onScreen, onStart,
 }) {
   // `known` is what the table can see between them — a category shown to
   // everyone but its owner, say — for strategies that act on table knowledge.
-  const table = { seats, code: null, started: false, blocked: null, known: {} };
+  const table = { seats, code: null, started: false, blocked: null, known: {}, onStart };
   const ctxs = new Map(seats.map((s) => [s, { game, scenario, rng, strategy, seat: s, table, memory: {} }]));
   const record = {
     layer, game: game.id, seed: scenario.seed, scenario: describeScenario(scenario),

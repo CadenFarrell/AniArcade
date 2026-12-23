@@ -10,8 +10,12 @@
 // whatever JSON is there — run.js calls it after the layers it ran.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { dataUseTable } from './core/dataUse.js';
 
 export const REPORT_DIR = `${import.meta.dirname.replace(/\\/g, '/')}/../playtest-report`;
+
+// The section ci.js looks for, to pass its table on as an annotation.
+export const DATA_USE = 'Data use';
 
 export function writeLayerReport(layer, records, meta = {}) {
   if (!records.length) return;
@@ -79,6 +83,10 @@ export function buildReport() {
   for (const f of files) {
     const pass = f.runs.filter((r) => r.outcome === 'pass').length;
     md.push(`| ${f.layer} | ${f.game} | ${f.runs.length} | ${pass} | ${f.runs.length - pass} | ${f.at.slice(0, 16)} |`);
+  }
+  const data = dataUseTable(files.filter((f) => f.layer === 'online'));
+  if (data.length) {
+    md.push('', `## ${DATA_USE}`, '', 'Database downloads per device, median of the runs that finished (core/dataUse.js). The bots\' lists are', 'short (20 shows), so the lobby figure is low: smoke/dataUse.smoke.test.js measures full ones.', '', ...data);
   }
   for (const f of files) {
     const cov = coverage(f.runs);

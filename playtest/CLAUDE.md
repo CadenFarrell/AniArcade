@@ -55,6 +55,13 @@ before touching the bots:
   whether the game offered a way forward before calling it a game bug. Crashes, console
   errors, `NaN`/`undefined` on screen and devices disagreeing on a result are the game.
 
+**Online runs also count what they download** (`core/dataUse.js`, wrapped round the SDK's own
+socket): bytes per device, split at the host's Start into lobby and game, and filed by part of
+the room. `summary.md`'s "Data use" table has a line per game, and `ci.js` prints the same
+table as a `notice` annotation, so read it with the curl lines above. It measures and never
+fails a run. The bots' lists are short, so the lobby at real list sizes is
+`smoke/dataUse.smoke.test.js`, a notice on the smoke job.
+
 `playtest/fixtures/profiles.json` is cut from `seedProfiles.js` with pack stats filled in
 (`npx vite-node playtest/fixtures/build.js` regenerates it); AniTune runs against a canned
 AnimeThemes (`fakes/`). The browser layer builds to `dist-playtest*` and serves on
