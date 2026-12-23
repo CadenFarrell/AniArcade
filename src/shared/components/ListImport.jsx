@@ -361,7 +361,13 @@ export default function ListImport({ profile, onClose, onImported, autoRefresh =
           >
             Where is your list?
           </p>
-          <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-labelledby="list-site-label">
+          {/* Columns sized by their labels, not equal shares: "MyAnimeList" is wider
+              than a quarter of the dialog (or half a small phone) and ran out of its box. */}
+          <div
+            className="mb-4 grid grid-cols-[auto_auto] gap-2 sm:grid-cols-[repeat(4,auto)]"
+            role="group"
+            aria-labelledby="list-site-label"
+          >
             {LIST_SITES.map((s) => (
               <button
                 key={s.id}
