@@ -23,6 +23,12 @@ describe('show abbreviations', () => {
     expect(isAbbreviationOf(MTAMC, 'mta')).toBe(false);
   });
 
+  it('suggests a two-word title by its two letters, but never answers with them', () => {
+    expect(abbreviationRank('Tokyo Ghoul', 'tg')).toBe(1);
+    expect(isAbbreviationOf('Tokyo Ghoul', 'tg')).toBe(false);
+    expect(isAbbreviationOf('Black Clover', 'bc')).toBe(true);
+  });
+
   it('refuses single letters, one-word titles and ordinary words', () => {
     expect(abbreviationRank('Attack on Titan', 'a')).toBe(0);
     expect(abbreviationRank('Naruto', 'nar')).toBe(0);
