@@ -11,7 +11,7 @@ import { REASONS, dodgeAwards, standings } from '../rules';
 import descriptor from '../index';
 
 // Final standings — the one screen that records the game. The dodgers are the
-// table: the judge refereed, so history, game night and the crew board leave
+// table: the judge refereed, so history, game night and saved games leave
 // them out (they are neither a win nor a loss), and the standings rank only
 // the dodgers, by survival.
 export default function DodgeResults({

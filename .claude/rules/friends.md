@@ -79,7 +79,7 @@ Settled with Caden 2026-12-26. Only friends who have AniArcade open: no phone no
 - `InviteFriends.jsx`: in every lobby (`PlayerRoster`), friends who are online and not at the table, and
   one "Invite everyone" for each group.
 - `FriendsList.jsx` tops the Friends page: requests, friends (the ones to join first), add by code,
-  your code. Then the room code box and the crew board. Join goes through `followTable`.
+  your code. Then groups and the room code box. Join goes through `followTable`.
 - `AddFriends.jsx`: "Add friend" beside each player in every lobby and under final results, never
   mid-round. Uids come from `rooms/{code}/claims`. It needs `handoff.uid`, so a screen in a test
   without a room draws nothing.

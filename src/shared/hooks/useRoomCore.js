@@ -13,7 +13,6 @@ import '../utils/dubNameTable';
 import { usePresence } from './usePresence';
 import { useInvite } from '../context/inviteContext';
 import { GRACE_MS, rosterSnapshot, holdRoster, nextHostId, isLastToLeave } from '../utils/presence';
-import { makeCrewInvite, normalizeCrewInvite } from '../utils/crewInvite';
 import { normalizeNext, normalizeWishes } from '../utils/handoff';
 import { normalizeReady } from '../utils/ready';
 import { LOBBY_VIEWS, addNightLine, carriedNight, countedGameId, nightLatchStale, normalizeNight } from '../utils/night';
@@ -150,8 +149,6 @@ export function useRoomCore({
   // The table's running score across the games it has played together
   // (shared/utils/night.js), read the same way and for the same reason.
   const [night, setNight] = useState(null);
-  // The crew someone here has offered the table (shared/utils/crewInvite.js).
-  const [crewInvite, setCrewInvite] = useState(null);
   // Whoever here is saving this table as a group (SaveGroup.jsx), so that one
   // person does and not all of them: { game: the saved game's id, by, byName }.
   const [groupOffer, setGroupOffer] = useState(null);
@@ -193,7 +190,6 @@ export function useRoomCore({
     setState(null);
     setNext(null);
     setNight(null);
-    setCrewInvite(null);
     setGroupOffer(null);
     setWishes(NO_WISHES);
     setReady(NO_READY);
@@ -256,7 +252,6 @@ export function useRoomCore({
         namesRef.current = cleanNameStyle(val.names);
         setNext(normalizeNext(val.next));
         setNight(normalizeNight(val.night));
-        setCrewInvite(normalizeCrewInvite(val.crewInvite));
         setGroupOffer(typeof val.groupOffer?.game === 'string' ? val.groupOffer : null);
         setWishes(normalizeWishes(val.wishes));
         setReady(normalizeReady(val.ready));
@@ -672,28 +667,6 @@ export function useRoomCore({
     if (carried) await set(ref(db, `rooms/${code}/state/night`), carried);
   }, []);
 
-  // --- A crew for the whole table (shared/utils/crewInvite.js) ----------------
-  //
-  // On `handoff` for the night's reason: every game's hook already passes it
-  // through. Inviting throws, because the inviter is told if it failed. Saying
-  // "I'm in" is quiet: the device HAS joined, and only the count is behind.
-  const inviteCrew = useCallback(async (crew) => {
-    if (!roomCode || !myPlayerId) throw new Error('Not in a room.');
-    const byName = readPath(state, playersPath)?.find((p) => p.id === myPlayerId)?.name ?? '';
-    await set(
-      ref(getFirebaseDb(), `rooms/${roomCode}/state/crewInvite`),
-      makeCrewInvite(crew, { by: myPlayerId, byName }),
-    );
-  }, [roomCode, myPlayerId, state, playersPath]);
-  const markCrewJoined = useCallback((code) => {
-    if (!roomCode || !myPlayerId) return Promise.resolve();
-    return set(ref(getFirebaseDb(), `rooms/${roomCode}/state/crewInvite/joined/${myPlayerId}`), code).catch(() => {});
-  }, [roomCode, myPlayerId]);
-  const crew = useMemo(
-    () => ({ invite: crewInvite, inviteCrew, markCrewJoined }),
-    [crewInvite, inviteCrew, markCrewJoined],
-  );
-
   // Resolves whether this device is the one to make the group. `false` gives a
   // claim back, for a group that could not be made.
   const claimGroup = useCallback(async (game, claim = true) => {
@@ -708,12 +681,12 @@ export function useRoomCore({
 
   const handoff = useMemo(() => ({
     next, start: startNext, announce: announceNext, cancel: cancelNext,
-    wishes, wish, clearWishes, crew, groupOffer, claimGroup,
+    wishes, wish, clearWishes, groupOffer, claimGroup,
     ready, markReady,
     night, recordNight, endNight, resumeNight, carry: carryNight,
     // For AddFriends.jsx: a real room, whose players' uids can be looked up.
     uid,
-  }), [uid, next, startNext, announceNext, cancelNext, wishes, wish, clearWishes, crew, groupOffer, claimGroup, ready, markReady, night, recordNight, endNight, resumeNight, carryNight]);
+  }), [uid, next, startNext, announceNext, cancelNext, wishes, wish, clearWishes, groupOffer, claimGroup, ready, markReady, night, recordNight, endNight, resumeNight, carryNight]);
 
   // --- Departure reconciliation ----------------------------------------------
   //

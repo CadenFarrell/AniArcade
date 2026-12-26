@@ -8,11 +8,11 @@ import { cleanup, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import HubScreen from './HubScreen';
 import { games } from './registry';
-import { CrewScreen } from './onDemand';
+import { FriendsScreen } from './onDemand';
 import { makeProfile, renderArcade, seedProfiles } from '../shared/testing/arcade';
 
 const rooms = vi.hoisted(() => ({}));
-vi.mock('../shared/services/crewsAvailable', () => ({ crewsAvailable: true }));
+vi.mock('../shared/services/onlineAvailable', () => ({ onlineAvailable: true }));
 vi.mock('../shared/services/firebase', () => ({
   firebaseEnabled: true,
   getFirebaseAuth: () => null,
@@ -32,7 +32,7 @@ vi.mock('firebase/database', async (original) => ({
 }));
 
 const aniout = games.find((g) => g.id === 'aniout');
-beforeAll(() => Promise.all([aniout.Component.preload(), CrewScreen.preload()]), 60_000);
+beforeAll(() => Promise.all([aniout.Component.preload(), FriendsScreen.preload()]), 60_000);
 beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();

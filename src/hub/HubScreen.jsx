@@ -6,10 +6,10 @@ import { playersShort, playersWords } from './playerCounts';
 // about 1 KB more to start with (measured 2026-11-16).
 import { markHowToSeen, readHowToSeen } from './howToSeen';
 import GameLoading from './GameLoading';
-import { readCrewInvite, readFriendInvite, readInvite, stripInvite } from '../shared/utils/inviteLink';
+import { readFriendInvite, readInvite, stripInvite } from '../shared/utils/inviteLink';
 import PanelWipe from './PanelWipe';
 import RecordButton from './RecordButton';
-import CrewButton from './CrewButton';
+import FriendsButton from './FriendsButton';
 import TitleScreen from './TitleScreen';
 import { readWelcomeSeen } from './welcomeSeen';
 import { boardColumns } from './boardLayout';
@@ -32,12 +32,13 @@ import { useWakeLock } from '../shared/hooks/useWakeLock';
 import { useAutoRefreshList } from '../shared/hooks/useAutoRefreshList';
 import { refreshNotice } from '../shared/utils/listRefresh';
 import { setGameOpen } from '../shared/services/musicState';
-import { crewsAvailable } from '../shared/services/crewsAvailable';
+import { onlineAvailable } from '../shared/services/onlineAvailable';
+import { storage } from '../shared/services/storage';
 import { playSound } from '../shared/services/sound';
 import { prefersStill } from '../shared/utils/motion';
 import { preloadGames } from '../shared/utils/lazyGame';
 import {
-  CreditsModal, FeedbackModal, HUB_VIEWS, HowToSheet, ListManager, PrivacyModal, ProfilePicker, RecordScreen, CrewScreen,
+  CreditsModal, FeedbackModal, HUB_VIEWS, HowToSheet, ListManager, PrivacyModal, ProfilePicker, RecordScreen, FriendsScreen,
   GameInvite, WelcomeModal,
 } from './onDemand';
 import { nextGameChoices } from '../shared/utils/handoff';
@@ -388,16 +389,13 @@ export default function HubScreen() {
   // room, and the code is already in hand. Read once, here; the effect below
   // takes it off the address bar.
   const [invite, setInvite] = useState(() => readInvite(window.location.search, GAME_IDS));
-  // A crew invite (`/?crew=CODE`, CrewScreen.jsx) opens the crew board the
-  // same way, straight past the title, with the code filled in but not joined.
-  const [crewInvite] = useState(() => (crewsAvailable ? readCrewInvite(window.location.search) : null));
-  // A friend's link (`/?friend=CODE`) opens the same page.
-  const [friendInvite] = useState(() => (crewsAvailable ? readFriendInvite(window.location.search) : null));
-  const pageInvite = crewInvite != null || friendInvite != null;
-  const [crewOpen, setCrewOpen] = useState(pageInvite);
+  // A friend's link (`/?friend=CODE`) opens the Friends page the same
+  // way, straight past the title, with the code filled in but nobody added.
+  const [friendInvite] = useState(() => (onlineAvailable ? readFriendInvite(window.location.search) : null));
+  const [friendsOpen, setFriendsOpen] = useState(friendInvite != null);
   const [friendRequests, setFriendRequests] = useState(0);
   const [invited, setInvited] = useState(false);
-  const [titleSeen, setTitleSeen] = useState(() => invite != null || pageInvite || readTitleSeen());
+  const [titleSeen, setTitleSeen] = useState(() => invite != null || friendInvite != null || readTitleSeen());
   // gameId, not activeId — `activeId` in a profile-aware file means the main
   // profile everywhere else, and two different "active"s in one component is
   // how you end up passing the wrong one.
@@ -428,7 +426,7 @@ export default function HubScreen() {
   // The first-visit welcome (WelcomeModal.jsx): only on a device with no
   // profiles, never over an invite (it already knows what the player came
   // for), and once answered, never again.
-  const [welcomeDone, setWelcomeDone] = useState(() => readWelcomeSeen() || invite != null || pageInvite);
+  const [welcomeDone, setWelcomeDone] = useState(() => readWelcomeSeen() || invite != null || friendInvite != null);
   const showWelcome = !welcomeDone && Object.keys(profiles).length === 0;
 
   // The tile characters: drawn once per visit to the menu, and again whenever
@@ -474,27 +472,14 @@ export default function HubScreen() {
   // exactly the idle time this wants.
   useEffect(() => preloadGames(games, { also: HUB_VIEWS.map((v) => v.preload) }), []);
 
-  // The crew board's outbox (shared/services/crew.js): games this device
-  // finished with no signal are sent once the arcade is open with one, and
-  // again whenever the connection comes back. With nothing queued (and on
-  // every device in no crew) it sends nothing. The service itself loads on
-  // demand, at idle like the hub's views: imported eagerly it cost the startup
-  // bundle most of what the 105 kB budget had left.
-  useEffect(() => {
-    if (!crewsAvailable) return undefined;
-    const flush = () => {
-      import('../shared/services/crew').then((m) => m.flushCrewOutbox()).catch(() => {});
-    };
-    flush();
-    window.addEventListener('online', flush);
-    return () => window.removeEventListener('online', flush);
-  }, []);
+  // What the crew board kept on this device. Groups replaced it (2026-12-26).
+  useEffect(() => ['aniarcade_crews', 'aniarcade_crew_outbox'].forEach((key) => storage.removeItem(key)), []);
 
   // Friends (shared/services/friends.js): shows this device online to its
   // friends, and counts requests and group invites for the bar's button. On a
   // device with no friends, groups, requests or friend code it reads one saved flag and stops.
   useEffect(() => {
-    if (!crewsAvailable) return undefined;
+    if (!onlineAvailable) return undefined;
     let stop = null;
     let gone = false;
     import('../shared/services/friends').then((m) => {
@@ -671,21 +656,20 @@ export default function HubScreen() {
         </ErrorBoundary>
       </TopBar>
     );
-  } else if (crewOpen) {
+  } else if (friendsOpen) {
     content = (
       <TopBar>
         <Backdrop />
-        <HubButton onClick={() => setCrewOpen(false)} />
-        <ErrorBoundary subject="your friends" onBack={() => setCrewOpen(false)}>
+        <HubButton onClick={() => setFriendsOpen(false)} />
+        <ErrorBoundary subject="your friends" onBack={() => setFriendsOpen(false)}>
           <Suspense fallback={<ViewLoading />}>
-            <CrewScreen
+            <FriendsScreen
               profileName={activeProfile?.name ?? ''}
-              invited={crewInvite}
               friendCode={friendInvite}
               games={games}
               // Behind the slab, so leaving the game lands on the menu.
-              onRoom={(room) => followTable({ ...room, leave: () => setCrewOpen(false) })}
-              onBack={() => setCrewOpen(false)}
+              onRoom={(room) => followTable({ ...room, leave: () => setFriendsOpen(false) })}
+              onBack={() => setFriendsOpen(false)}
             />
           </Suspense>
         </ErrorBoundary>
@@ -751,8 +735,8 @@ export default function HubScreen() {
             {/* The record sits in the bar's corner beside whose it is, so the
                 page under it is the games and nothing else (RecordButton.jsx). */}
             {/* The Friends page belongs to the device, so it shows with no
-                profile too (CrewButton.jsx). */}
-            {crewsAvailable && <CrewButton onClick={() => setCrewOpen(true)} requests={friendRequests} />}
+                profile too (FriendsButton.jsx). */}
+            {onlineAvailable && <FriendsButton onClick={() => setFriendsOpen(true)} requests={friendRequests} />}
             {activeProfile && (
               <RecordButton onClick={() => setRecordOf({ id: activeProfile.id, from: 'hub' })} />
             )}
@@ -915,7 +899,7 @@ export default function HubScreen() {
             inGame={Boolean(active)}
             onJoin={({ leave, ...room }) => followTable({
               ...room,
-              leave: () => { leave(); setCrewOpen(false); setRecordOf(null); setEditingListId(null); setShowPicker(false); },
+              leave: () => { leave(); setFriendsOpen(false); setRecordOf(null); setEditingListId(null); setShowPicker(false); },
             })}
           />
         </OnDemandDialog>

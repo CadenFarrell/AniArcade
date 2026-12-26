@@ -1,5 +1,4 @@
-import { Fragment, useContext, useMemo, useState, useSyncExternalStore } from 'react';
-import { lastCrewPost, subscribeCrewPosts, undoCrewLines } from '../services/crew';
+import { useContext, useMemo, useState } from 'react';
 import { accentBg } from '../ui/accents';
 import { useCalmScreen } from '../services/musicState';
 import { KANA } from '../ui/kanaText';
@@ -8,15 +7,13 @@ import { portraitsFor } from '../utils/portrait';
 import {
   TablePortraitsContext, usePlayerPortrait, useTablePortraits,
 } from '../context/tablePortraitsContext';
-import { Backdrop, Button, Card, GhostButton, Icon, Kana, PlaceMark, Screen } from '../ui';
+import { Backdrop, Card, Icon, Kana, PlaceMark, Screen } from '../ui';
 import { useFreshUnlocks, useRecordAwards } from '../hooks/useAchievements';
 import Portrait from './Portrait';
 import { useSoundCue } from '../hooks/useSoundCue';
 import { useStagger } from '../hooks/useStagger';
 import { useStepCues } from '../hooks/useStepCues';
 import CountUp from './CountUp';
-import { CrewBoardModal } from './CrewBoard';
-import { profileIdFromName } from '../utils/profileStats';
 import { useNextGameSlot } from '../context/nextGameContext';
 import { pickAwards } from '../utils/awards';
 import { prefersStill } from '../utils/motion';
@@ -340,126 +337,6 @@ export function Awards({ awards = [], max, className = '' }) {
         </Card>
       )}
       <UnlockedCard className={className} />
-      <CrewLine className={className} />
-    </>
-  );
-}
-
-// "A, B and C", for crew names.
-function andList(names) {
-  return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
-}
-
-/**
- * What this game put on the device's crew boards (services/crew.js's
- * postCrewGame), once, under the Unlocked card. Posting used to be silent, and
- * a board you never see move is one you forget you are on. Online it is one
- * player ("+2 pts for Friday Crew"); at a local table every seated player is on
- * the one line, a zero included, since a game played is counted too. Every crew
- * is named, because the points are the same in each. No board is read for it,
- * so it shows with no signal, and says then that it posts later.
- *
- * It lands with the Unlocked card's beat and makes no sound of its own: the
- * chime is the unlock's, and the crew line is the screen's footnote, not a
- * third reveal. A device in no crew posts nothing, so draws nothing.
- *
- * "See crew board" opens this month's board over the results (CrewBoardModal):
- * the points were named here with nowhere to see what they added up to.
- *
- * Undo takes the whole game off every crew it went to (the crew board's own
- * Undo takes it off that one board). One tap and no dialog: it is a quiet
- * link away from Play again, and the play record keeps the game either way.
- */
-function CrewLine({ className }) {
-  const [since] = useState(() => Date.now());
-  const post = useSyncExternalStore(subscribeCrewPosts, lastCrewPost, lastCrewPost);
-  const staged = useContext(CeremonyContext);
-  const [undo, setUndo] = useState('idle');
-  const [error, setError] = useState('');
-  const [showBoard, setShowBoard] = useState(false);
-  if (!post || post.at < since) return null;
-  const crews = andList(post.crews);
-  const takeBack = async () => {
-    setUndo('busy');
-    setError('');
-    try {
-      await undoCrewLines(post.refs);
-      setUndo('done');
-    } catch (e) {
-      setError(e.message);
-      setUndo('idle');
-    }
-  };
-  const pts = (n) => (
-    <span className="font-display font-bold tabular-nums text-pop-amber">
-      +{n} <span className="text-sm text-fg-helper">{n === 1 ? 'pt' : 'pts'}</span>
-    </span>
-  );
-  return (
-    <>
-      <div className={staged ? 'reveal-row' : ''} style={staged?.after(UNLOCK_BEAT_MS)}>
-        <Card padding="sm" className={`mb-6 ${className}`}>
-          <div className="flex items-start gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pop-sm border border-ink bg-ink text-xl text-paper">
-              <Icon name="crew" />
-            </span>
-            <span className="min-w-0 flex-1 self-center">
-              {undo === 'done' ? null : post.lines.length === 1 ? (
-                <span className="block text-fg-body">
-                  {pts(post.lines[0].pts)} for <span className="font-bold text-fg-strong">{crews}</span>
-                </span>
-              ) : (
-                <>
-                  <span className="block text-sm text-fg-helper">
-                    For <span className="font-bold text-fg-strong">{crews}</span>
-                  </span>
-                  <span className="block text-fg-body">
-                    {/* A real space between players, or the line has nowhere to
-                        break and runs under Undo on a phone. */}
-                    {post.lines.map((l, i) => (
-                      <Fragment key={l.name}>
-                        {i > 0 && <span className="text-fg-helper"> · </span>}
-                        <span className="whitespace-nowrap">
-                          <span className="font-bold text-fg-strong">{l.name}</span> {pts(l.pts)}
-                        </span>
-                      </Fragment>
-                    ))}
-                  </span>
-                </>
-              )}
-              {post.queued && undo !== 'done' && (
-                <span className="block text-sm text-fg-helper">Posts when you’re back online.</span>
-              )}
-              {/* Always mounted, so a screen reader hears the words arrive. */}
-              <span role="status" className="block text-fg-body">
-                {undo === 'done' && <>Taken off <span className="font-bold text-fg-strong">{crews}</span>.</>}
-                {error && <span className="text-sm text-pop-red">{error}</span>}
-              </span>
-            </span>
-            {undo !== 'done' && (
-              <GhostButton
-                className="shrink-0 self-center text-sm"
-                aria-label={`Undo: take this game off ${crews}`}
-                onClick={takeBack}
-                disabled={undo === 'busy'}
-              >
-                {undo === 'busy' ? 'Undoing…' : 'Undo'}
-              </GhostButton>
-            )}
-          </div>
-          <Button variant="secondary" size="sm" fullWidth className="mt-3" onClick={() => setShowBoard(true)}>
-            See crew board
-          </Button>
-        </Card>
-      </div>
-      {/* Beside the row, not in it: its reveal animates, and an animated
-          ancestor traps a fixed dialog inside itself. */}
-      {showBoard && (
-        <CrewBoardModal
-          me={post.lines.length === 1 ? profileIdFromName(post.lines[0].name) : null}
-          onClose={() => setShowBoard(false)}
-        />
-      )}
     </>
   );
 }

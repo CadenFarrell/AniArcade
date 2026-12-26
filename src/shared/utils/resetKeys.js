@@ -26,15 +26,11 @@
 // normalizes every line, so a bad one costs that line rather than the hub.
 // Achievements (`aniarcade_achievements`, utils/achievements.js) likewise: the
 // award tallies and the lifetime counts past history's 200 lines exist nowhere
-// else. The crew board's two keys (utils/crew.js) too: the crews this device
-// joined (losing them silently stops it posting), and the outbox of games not
-// yet sent, which are results like history's and exist nowhere else either.
-// Friends (utils/friends.js) for the first half of that: the friend code this
-// device gave out, and the flag that connects it from the menu. Groups
+// else. Friends (utils/friends.js) likewise: the friend code this device gave out, and the flag that connects it from the menu. Groups
 // (utils/groups.js): which "Save this group?" offers were turned down.
 export const PRESERVED_KEYS = [
   'aniguess_profiles', 'aniarcade_active_profile', 'aniarcade_history', 'aniarcade_achievements',
-  'aniarcade_crews', 'aniarcade_crew_outbox', 'aniarcade_friends', 'aniarcade_groups',
+  'aniarcade_friends', 'aniarcade_groups',
 ];
 
 /**

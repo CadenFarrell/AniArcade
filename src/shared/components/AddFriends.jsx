@@ -6,8 +6,8 @@ import FriendRequest from './FriendRequest';
 import GroupInvites from './GroupInvites';
 
 // Becoming friends with the people you are playing with, one tap each (settled
-// with Caden 2026-12-26): in every lobby and under final results, beside the
-// crew's invite and never mid-round. Nobody is added by playing together alone,
+// with Caden 2026-12-26): in every lobby and under final results, never
+// mid-round. Nobody is added by playing together alone,
 // because a friend sees when you are online.
 //
 // A friend is a DEVICE, so each player's uid is looked up from the room's

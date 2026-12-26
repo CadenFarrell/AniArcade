@@ -78,7 +78,7 @@ a departed dodger is out; under two active dodgers alive, the game ends.
 ## History and results
 
 **The judge is left out of the recorded table**: `useRecordResult` gets the dodgers only, so
-the judge has no win, no loss and no crew points (no other game has a non-contestant seat;
+the judge has no win, no loss and no group points (no other game has a non-contestant seat;
 `history.js` would otherwise write them as an unplaced loser). Standings rank by lives, then
 by the round a player went out (`outOn`), as AniTune's lives mode does. The recap card is
 titled "Judged by <name>", because the playtest bots check every seated name reaches the

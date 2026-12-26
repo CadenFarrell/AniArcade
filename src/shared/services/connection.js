@@ -1,7 +1,7 @@
 // The one Firebase connection behind friends (friends.js) and saved results
 // (results.js).
 //
-// FIREBASE IS NEVER IMPORTED STATICALLY, for crew.js's reasons: the hub reaches
+// FIREBASE IS NEVER IMPORTED STATICALLY: the hub reaches
 // these files, and a device with no friends must touch no network.
 
 export const isPermissionDenied = (e) => /permission/i.test(`${e?.code ?? ''} ${e?.message ?? ''}`);

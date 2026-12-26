@@ -1,7 +1,7 @@
-import { CREW_CODE_RE, cleanCrewCode, generateCrewCode } from './crew';
+import { CODE_RE, cleanCode, generateCode } from './codes';
 
 // Friends: who may see that this device is online, and join its room (settled
-// with Caden 2026-12-26). A crew (crew.js) is a shared points board; a friend
+// with Caden 2026-12-26). A group (groups.js) is a shared points board; a friend
 // is one other DEVICE, since there are no accounts and an anonymous Firebase
 // uid is all a player has.
 //
@@ -32,10 +32,9 @@ export const INVITE_AGAIN_MS = 61 * 1000;
 // its sender's tab does; a room everybody crashed out of stays open for a day.
 export const INVITE_LASTS_MS = 30 * 60 * 1000;
 
-// Crew and room codes' alphabet and length, in a namespace of its own.
-export const FRIEND_CODE_RE = CREW_CODE_RE;
-export const cleanFriendCode = cleanCrewCode;
-export const generateFriendCode = generateCrewCode;
+export const FRIEND_CODE_RE = CODE_RE;
+export const cleanFriendCode = cleanCode;
+export const generateFriendCode = generateCode;
 
 export const cleanFriendName = (raw) => String(raw ?? '').trim().replace(/\s+/g, ' ').slice(0, FRIEND_NAME_MAX).trim();
 

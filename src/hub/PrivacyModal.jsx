@@ -31,15 +31,6 @@ import { KANA } from '../shared/ui/kanaText';
 //                                rooms/{code} (.claude/rules/online-rooms.md);
 //                                the last one out deletes it, and the next room
 //                                made sweeps any a day old (useRoomCore.js)
-//   crews                        services/crew.js: only on a device that joined
-//                                one; each finished game's player names, game,
-//                                points and win (utils/crew.js's
-//                                crewLinesForGame) with the device's anonymous
-//                                uid (`by`), readable by the crew's members;
-//                                only that device may delete it, for an hour
-//                                (database.rules.json, UNDO_MS)
-//                                An invite puts the crew's code and name in
-//                                the room (utils/crewInvite.js)
 //   friends                      services/friends.js: nothing on a device with no
 //                                friend, request or code; status/{uid} is
 //                                readable only by the people in that device's
@@ -115,18 +106,6 @@ export default function PrivacyModal({ onClose }) {
           If you join a group, everyone in it sees your name and how you placed in the online games you
           all played. Being in a group doesn’t show them when you’re online. Leaving takes your name off
           its board.
-        </li>
-      </Section>
-
-      <Section title="Crews">
-        <li className="text-fg-body">
-          Only if this device joins a crew: every game it finishes from then on sends each player’s
-          name, the game, and how they placed to the crew board, under this device’s anonymous id,
-          where everyone in the crew can see it. This device can undo a game for an hour. Leaving
-          stops the posting; what was sent stays on the board.
-        </li>
-        <li className="text-fg-body">
-          Inviting a room to a crew shows the crew’s name and code to everyone in that room.
         </li>
       </Section>
 

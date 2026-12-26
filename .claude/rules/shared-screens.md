@@ -83,8 +83,7 @@ and shares portraits with `portraitsFor`, so a winner wears their setup slot's f
 (`Portrait.jsx` draws both). The stamp's `stamp-in` is from-state, so reduced motion leaves it
 stamped. Online, a FINAL results screen also carries the "Next game" card under the recap
 (`NextGame.jsx`, slotted in by `RoomShell` — `.claude/rules/online-rooms.md`); its buttons are
-"Play <Game> next" for the host and "Suggest <Game>" for anyone else, which the bots' fallback never presses. Above it, from a table's second
-game, sits the night's running score (`Night.jsx`'s `TonightCard`, a region named "Tonight")
+"Play <Game> next" for the host and "Suggest <Game>" for anyone else, which the bots' fallback never presses. Above it sits the night's running score (`Night.jsx`'s `TonightCard`, a region named "Tonight")
 with the host's "End the night"; that puts `NightChampion` ("Night Champion", "Keep the night
 going") over the room on every device. The bots press neither button.
 
@@ -106,7 +105,7 @@ log recorded. The house rules, settled with Caden (2026-11-05) and checked by
 minimum, so one slip is not a "most". `award(title, player, detail, { weight, roast })`: `roast`
 is the bad side, `weight` ranks within a side (~3 for the rare feats), and within each side the
 card names someone new while it can. `Awards` also tallies what it showed into each profile's
-achievements and carries the "Unlocked" card under itself (`.claude/rules/play-history.md`), then the crew line, what this game posted to the device's crews (`.claude/rules/crews.md`). A log field an award needs goes into the round's log line
+achievements and carries the "Unlocked" card under itself (`.claude/rules/play-history.md`). A log field an award needs goes into the round's log line
 and its normalizer — RTDB drops empties, and most normalizers rebuild from named fields — and
 an award reads a line from before the field existed as "unknown", never as zero. Awards say
 nothing a game hides: AniDraft's come from the tallies, never the ballots.

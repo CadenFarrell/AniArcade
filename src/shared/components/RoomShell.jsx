@@ -14,7 +14,6 @@ import { saveResult } from '../services/results';
 import { Banner, HubButton } from '../ui';
 import AloneScreen from './AloneScreen';
 import TablePortraits from './TablePortraits';
-import CrewInvite from './CrewInvite';
 import AddFriends from './AddFriends';
 import SaveGroup from './SaveGroup';
 import { nightPoints } from '../utils/night';
@@ -205,7 +204,7 @@ export default function RoomShell({ room, onExit, codeInPage = false, nextGame =
           {alone && <AloneScreen room={room} players={players} onLeave={handleLeave} />}
           {!following && !nightOver && !alone && (
             <NextGameSlotContext.Provider
-              value={nextGame ? <><TonightCard room={room} /><SaveGroup room={room} /><AddFriends room={room} /><CrewInvite room={room} /><NextGamePicker room={room} /></> : null}
+              value={nextGame ? <><TonightCard room={room} /><SaveGroup room={room} /><AddFriends room={room} /><NextGamePicker room={room} /></> : null}
             >
               <RoomTurnContext.Provider value={turn}>{children}</RoomTurnContext.Provider>
             </NextGameSlotContext.Provider>

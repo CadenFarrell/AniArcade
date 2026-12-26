@@ -107,14 +107,12 @@ const DENY_START = [
 const DENY_ANYWHERE = [
   /add .* to this game/i, /^take .* out of/i, /(add|update) .*'s list/i, /[▸▾]$/, /^your record$/i, /'s record$/i,
   /^play .+ next$/i,
-  // The top bar's Friends page (src/hub/CrewButton.jsx): a page with no game on
-  // it, whose Start and Join write to the database the build points at.
+  // The top bar's Friends page (src/hub/FriendsButton.jsx): a page with no game on
+  // it, whose buttons write to the database the build points at.
   /^friends(, \d+ requests?)?$/i,
-  // The room's crew invite and the board over final results (CrewInvite.jsx,
-  // CrewBoard.jsx): they write a crew into the database, and no game needs one.
   // Add a friend and answer one (AddFriends.jsx) write to it too.
   /^add .* as a friend$/i, /^accept .* as a friend$/i, /^not now/i,
-  /^invite /i, /^start a crew/i, /^choose another crew$/i, /^see crew board$/i,
+  /^invite /i,
 ];
 const lead = /^[^\p{L}\p{N}←✕×ⓘ]+/u;
 

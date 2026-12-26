@@ -6,7 +6,6 @@ import ListImport from './ListImport';
 import { PlayerSlot, PlayerSlots } from './PlayerSlots';
 import { chooseFaceItem, listItem } from './slotItems';
 import PortraitPicker from './PortraitPicker';
-import CrewInvite from './CrewInvite';
 import AddFriends from './AddFriends';
 import InviteFriends from './InviteFriends';
 import { ChangeGame } from './NextGame';
@@ -184,7 +183,6 @@ export function PlayerRoster({ room, players, active, statuses, tone, badgeFor, 
       <ChangeGame room={room} />
       <InviteFriends room={room} />
       <AddFriends room={room} />
-      <CrewInvite room={room} />
       {choosing && canChoose && (
         <PortraitPicker profile={activeProfile} onClose={() => setChoosing(false)} onSave={saveProfile} />
       )}

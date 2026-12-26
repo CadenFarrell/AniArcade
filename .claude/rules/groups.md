@@ -11,7 +11,8 @@ paths:
 
 # Groups
 
-Friends whose online games together add up to one board (settled with Caden 2026-12-26). The data and
+Friends whose online games together add up to one board (settled with Caden 2026-12-26, replacing
+the crew board, which was joined by code and added people up by name). The data and
 what counts: the header of `utils/groups.js`. The games are the saved ones (`results.md`).
 
 - **In only by accepting.** No codes. A member may ask their own accepted friends, or somebody they

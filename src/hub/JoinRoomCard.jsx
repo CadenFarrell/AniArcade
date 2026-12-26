@@ -3,7 +3,7 @@ import { findRoom } from '../shared/services/roomLookup';
 import { useOnline } from '../shared/hooks/useOnline';
 import { Banner, Button, Card, Input, Label } from '../shared/ui';
 
-// A friend's room code, on the Friends page (CrewScreen.jsx): it finds the game
+// A friend's room code, on the Friends page (FriendsScreen.jsx): it finds the game
 // by itself, where a player used to open that game's tile, then "Play online",
 // then type the code. It was a wide button on the menu for a day, which pushed
 // the games down for something most visits never use (Caden, 2026-12-26).

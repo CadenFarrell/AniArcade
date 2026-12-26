@@ -196,14 +196,6 @@ scope and the head-to-head: `.claude/rules/play-history.md`. **Achievements** (l
 milestones and award tallies, `aniarcade_achievements`) are written by that same call and by
 `Awards`, so no results screen does anything extra; same file.
 
-### Crew board
-
-A crew (`crews/{code}` in RTDB, joined by code per DEVICE) is a standing table friends share
-across devices: every game a crew device records, local or online, posts each recorded
-player's points (game night's scoring) through that same `useRecordResult` call, via an
-outbox so offline games post later. On trust, no admin, this month or all time. The design,
-the rules and the outbox: `.claude/rules/crews.md`.
-
 ### Saved games
 
 Every finished ONLINE game is kept once in RTDB, by device id and place, never by name:
@@ -284,8 +276,8 @@ fold a profile keys on (`franchiseTitleKey`, `characterNameKey`). Versions, outs
 
 **Local play touches no third-party network** (no `.env.local` → `firebaseEnabled` false,
 `ensureInitialized()` never called). Keep it that way: it requests same-origin static files and
-AniList CDN images, with five named exceptions (AniTune's songs, AniFrame's stills, the
-background list refresh, the crew board, friends). What is allowed, the exceptions, the external
+AniList CDN images, with four named exceptions (AniTune's songs, AniFrame's stills, the
+background list refresh, friends). What is allowed, the exceptions, the external
 clients' limits and the test that pins it: `.claude/rules/network.md`. Adding a request from
 anywhere else is a decision, not an edit.
 

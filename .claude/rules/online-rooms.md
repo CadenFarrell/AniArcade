@@ -140,8 +140,8 @@ notices on any Playtest run.
 
 ## Outside `rooms/`: reports
 
-(The READABLE nodes outside `rooms/` are friends', `.claude/rules/friends.md`, and `crews/`, the crew board: members read a crew
-whole and post create-only lines to it. `.claude/rules/crews.md`.)
+(The READABLE nodes outside `rooms/` are friends', `.claude/rules/friends.md`, saved games', `results.md`, and
+groups', `groups.md`.)
 
 `reports/{crashes,feedback}/{uid}/{id}` and `reportGate/{uid}/{kind}` (`.claude/rules/reports.md`)
 are **write-only**: no rule grants a read, so nothing in the app can
@@ -273,10 +273,8 @@ history or achievements.
   `announce`): read from the room the table is leaving, written without `open` or `ended`.
 - A game that ranks nobody (`winnerIds = []` with no places, a table of one) adds no line.
 
-**A crew for the table** (`state/crewInvite`, `shared/utils/crewInvite.js`): read off the raw
-snapshot and handed out as `handoff.crew`, the night's way. `joined` holds each player's crew CODE,
-not `true`, so an answer that lands after the invite was replaced is not counted for the new crew.
-`.claude/rules/crews.md` has the design.
+**One group for the table** (`state/groupOffer`): whoever pressed "Save this group?" first, claimed with
+`handoff.claimGroup`. `.claude/rules/groups.md`.
 
 ## Presence and the departed-player problem
 

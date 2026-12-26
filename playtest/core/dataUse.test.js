@@ -21,7 +21,7 @@ describe('fileMessage', () => {
     ['rooms/ABCDE/assignments/ada', 'hidden cards'],
     ['rooms/ABCDE/sketch/1-0/s3', 'drawing'],
     ['rooms/ABCDE/open', 'room door'],
-    ['crews/XYZ', 'outside the room'],
+    ['groups/XYZ', 'outside the room'],
   ])('files %s under %s', (path, bucket) => {
     expect(filed(push(path, { a: 1 }))).toEqual({ [bucket]: 1000 });
   });

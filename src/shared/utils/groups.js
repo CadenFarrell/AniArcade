@@ -2,7 +2,7 @@ import { computeRankedPlayers } from './ranking';
 import { resultPoints } from './results';
 
 // Groups: friends whose online games together add up to one board (settled with
-// Caden 2026-12-26, replacing the crew board). No codes: a player is ticked by
+// Caden 2026-12-26, replacing a board joined by code). No codes: a player is ticked by
 // a friend, or offered "Save this group?" after three games with the same table,
 // and is in only once they accept.
 //

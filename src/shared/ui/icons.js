@@ -167,7 +167,7 @@ export const ICONS = {
     f('M7 3.5h10v6a5 5 0 0 1-10 0zM10.75 14.25h2.5V18h-2.5zM7.5 18h9v2.5h-9z'),
     s('M7 5.5H4v1.5a3.5 3.5 0 0 0 3.5 3.5M17 5.5h3v1.5a3.5 3.5 0 0 1-3.5 3.5', 2),
   ],
-  // the crew board (hub/CrewButton.jsx): two people, one stepped behind the
+  // the Friends page (hub/FriendsButton.jsx): two people, one stepped behind the
   // other, so it reads as a group rather than the profile pill's one person
   crew: [
     { tag: 'circle', paint: 'stroke', cx: 9, cy: 8, r: 3.25 },

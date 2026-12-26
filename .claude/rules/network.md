@@ -30,7 +30,7 @@ plus portraits and covers from AniList's CDN as `<img>` tags: the player's own i
 with no list (`src/hub/popularArt.js`), and in an "Any popular show" pool (AniFrame, AniTune, AniRank, AniGuess, AniFake;
 `src/shared/showGuess/popularPool.js`) the packs'.
 
-## The five exceptions
+## The four exceptions
 
 - **AniTune**: its songs come from AnimeThemes even on one device (`src/games/anitune/CLAUDE.md`).
 - **AniFrame**: its episode stills are Crunchyroll's images, loaded as
@@ -38,9 +38,7 @@ with no list (`src/hub/popularArt.js`), and in an "Any popular show" pool (AniFr
 - **The hub's background list refresh**: re-reads a list imported BY USERNAME from its own site
   every six hours while the hub is open (`useAutoRefreshList`, `.claude/rules/list-import.md`).
   A profile with no saved account sends nothing.
-- **The crew board**: a device that JOINED a crew posts each finished game, local ones included,
-  to the arcade's own Firebase; a device in none loads nothing (`.claude/rules/crews.md`).
-- **Friends**: a device with a friend, a request or a friend code stays connected to the arcade's own
+- **Friends**: a device with a friend, a group, a request or a friend code stays connected to the arcade's own
   Firebase from the menu, local games included, and says it is online. It never says which local
   game. A device with none connects to nothing (`.claude/rules/friends.md`).
 
