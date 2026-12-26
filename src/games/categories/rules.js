@@ -87,7 +87,10 @@ export const MAX_PROPOSAL_LEN = 60;
 // rather than two slots, because they are mutually exclusive by construction —
 // you cannot be declaring and proposing at once — and two slots would make that
 // representable, and therefore eventually real.
-export const PENDING_KINDS = ['proposal', 'declaration'];
+//
+// `hint` is the third: the seat asked for one that fits, and it is waiting for
+// somebody to name it. It carries no text until then.
+export const PENDING_KINDS = ['proposal', 'declaration', 'hint'];
 
 // How many names one player gets per ROUND — spent one at a time, since the
 // seat moves after every name. Bounds only; the live value is a pref copied onto
@@ -106,6 +109,10 @@ export const DEFAULT_CAP = 10;
 // THE ONE NUMBER WORTH CHANGING if a table finds it harsh, and rules.test.js
 // pins it so that change is deliberate rather than incidental.
 export const WRONG_DECLARATION_COST = 3;
+
+// What a hint costs, in names. A hint is a certain Yes, where a name of your
+// own might be a No, so it has to cost more than one.
+export const HINT_COST = 2;
 
 const clean = (text, max) => (text || '')
   .trim()
@@ -170,12 +177,13 @@ const toCap = (n) => {
  * where this module cannot see it even if it wanted to.
  */
 export function startRound(playerIds = [], {
-  round = 0, cap = DEFAULT_CAP, source = 'random', skipIds = [],
+  round = 0, cap = DEFAULT_CAP, source = 'random', hints = true, skipIds = [],
 } = {}) {
   return {
     round,
     cap: toCap(cap),
     source: toSource(source),
+    hints: hints !== false,
     // The first player who is actually here, counting from a seat that MOVES
     // BETWEEN ROUNDS — see nextSeatId. Deliberately not playerIds[0]: that
     // hands the opening turn to whoever happens to sit at index 0 even when
@@ -280,6 +288,8 @@ export function judgeIdFor(state, playerIds = [], skipIds = []) {
  *                  pays out, and one judge answering alone let near-misses
  *                  through; every other player can see the category, so every
  *                  other player votes, and declarationPasses counts them.
+ *   a hint         everyone else still here too, but the FIRST to answer settles
+ *                  it (giveHint), so one stuck player cannot hold the game up.
  *
  * Takes `skipIds` for the same reason every readiness gate in the arcade does:
  * a closed tab must not be able to hold a turn open forever. A required list
@@ -288,7 +298,7 @@ export function judgeIdFor(state, playerIds = [], skipIds = []) {
 export function requiredJudges(state, playerIds = [], skipIds = []) {
   const pending = state?.pending;
   if (!pending || !state?.seatId) return [];
-  if (pending.kind === 'declaration') {
+  if (pending.kind !== 'proposal') {
     return playerIds.filter((id) => id !== state.seatId && !skipIds.includes(id));
   }
   const judgeId = judgeIdFor(state, playerIds, skipIds);
@@ -314,14 +324,16 @@ export const trailFor = (state, playerId) => state?.trails?.[playerId] ?? [];
  * How many names a player has spent this round.
  *
  * NOT THE TRAIL'S LENGTH: a missed declaration is stored in the trail like a
- * name and weighs WRONG_DECLARATION_COST of them. Carrying the penalty here
+ * name and weighs WRONG_DECLARATION_COST of them, and a hint weighs HINT_COST. Carrying the penalty here
  * rather than in a `penalties` map is what keeps it free — one collection, and
  * `used` already flows into scoreTurn, so a miss costs points in the currency
  * the game had. A CORRECT declaration is never in the trail at all; it ends the
  * round from the pending slot.
  */
 export const proposalsUsed = (state, playerId) => trailFor(state, playerId)
-  .reduce((n, entry) => n + (entry?.kind === 'declaration' ? WRONG_DECLARATION_COST : 1), 0);
+  .reduce((n, entry) => n + (ENTRY_COST[entry?.kind] ?? 1), 0);
+
+const ENTRY_COST = { declaration: WRONG_DECLARATION_COST, hint: HINT_COST };
 
 /** Names left this round. Never negative, so a screen can render it raw. */
 export const proposalsLeft = (state, playerId) => (
@@ -444,6 +456,53 @@ export function declareCategory(state, playerId, guess) {
 }
 
 /**
+ * Whether the seat may ask for a hint: hints are on, and it would still leave a
+ * name to use what it teaches. The last names are for the final guess.
+ */
+export const canAskHint = (state, playerId) => (
+  !!state && state.hints !== false && state.phase === 'naming'
+  && !!playerId && state.seatId === playerId
+  && proposalsLeft(state, playerId) > HINT_COST
+);
+
+/** The seat asks the others for one that fits. Costs nothing until it is given. */
+export function askHint(state, playerId) {
+  if (!canAskHint(state, playerId)) return { patch: {} };
+  return { patch: { phase: 'judging', pending: { kind: 'hint', text: '', verdicts: {} } } };
+}
+
+/** The seat changes their mind while nobody has answered yet. Free. */
+export function cancelHint(state, playerId) {
+  if (state?.phase !== 'judging' || state.pending?.kind !== 'hint') return { patch: {} };
+  if (!playerId || state.seatId !== playerId) return { patch: {} };
+  return { patch: { phase: 'naming', pending: null } };
+}
+
+/**
+ * Somebody names one that fits. The first answer counts: a second one finds the
+ * round back in `naming` and does nothing.
+ *
+ * It goes in the seat's trail, where `kind` makes it weigh HINT_COST, and THE
+ * SEAT STAYS: they paid for it, so they get to use it.
+ */
+export function giveHint(state, giverId, text, requiredIds = []) {
+  if (state?.phase !== 'judging' || state.pending?.kind !== 'hint') return { patch: {} };
+  const seatId = state.seatId;
+  if (!seatId || !giverId || giverId === seatId || !requiredIds.includes(giverId)) return { patch: {} };
+  const name = clean(text, MAX_PROPOSAL_LEN);
+  if (!name) return { patch: {} };
+  const entry = { text: name, verdicts: {}, kind: 'hint' };
+  return {
+    patch: {
+      phase: 'naming',
+      pending: null,
+      trails: { ...state.trails, [seatId]: [...trailFor(state, seatId), entry] },
+      lastPlayed: { playerId: seatId, ...entry },
+    },
+  };
+}
+
+/**
  * One judge answers.
  *
  * Records the verdict against that judge and then tries to settle. Refuses a
@@ -462,7 +521,7 @@ export function declareCategory(state, playerId, guess) {
 export function judge(state, judgeId, verdict, requiredIds = [], playerIds = [], skipIds = []) {
   if (!state || state.phase !== 'judging') return { patch: {} };
   const current = state.pending;
-  if (!current || !PENDING_KINDS.includes(current.kind)) return { patch: {} };
+  if (!current || !PENDING_KINDS.includes(current.kind) || current.kind === 'hint') return { patch: {} };
   if (!state.seatId) return { patch: {} };
   if (!judgeId || !requiredIds.includes(judgeId)) return { patch: {} };
   if (typeof current.verdicts?.[judgeId] === 'boolean') return { patch: {} };
@@ -538,6 +597,11 @@ export function settlePending(state, requiredIds = [], playerIds = [], skipIds =
     },
   });
 
+  // A hint waits for giveHint, never for verdicts. With nobody left to give one
+  // it is called off, and costs nothing.
+  if (pending.kind === 'hint') {
+    return requiredIds.length ? { patch: {} } : { patch: { phase: 'naming', pending: null } };
+  }
   if (!requiredIds.length) {
     return endRound({ solved: false, guess: '', used: proposalsUsed(state, seatId) });
   }
@@ -879,7 +943,8 @@ export function roundLogLine(state, playerIds = []) {
       }
     }
     if (!result) continue;
-    const names = trail.filter((e) => e?.kind !== 'declaration');
+    // A hint is neither: the seat did not think of it, and nobody said no.
+    const names = trail.filter((e) => e?.kind !== 'declaration' && e?.kind !== 'hint');
     const wrongs = trail.filter((e) => e?.kind === 'declaration');
     const used = result.used ?? 0;
     const cap = state.cap ?? DEFAULT_CAP;
@@ -1010,7 +1075,7 @@ function normalizeFlags(raw) {
  * stored here and weighs WRONG_DECLARATION_COST names, so an entry that came
  * back as a plain name would silently refund two thirds of the penalty on the
  * first read. This is the same "rebuild from NAMED fields" trap normalizeGame
- * documents, one level down.
+ * documents, one level down. A hint's `kind` is its price in the same way.
  *
  * Never invents an entry: a trail short by one is a shorter trail, which is
  * merely a go with a name missing, while a placeholder is a verdict nobody
@@ -1026,7 +1091,7 @@ export function normalizeTrail(raw) {
     const text = typeof entry.text === 'string' ? entry.text : '';
     if (!text) continue;
     const verdicts = normalizeVerdicts(entry.verdicts);
-    const extra = entry.kind === 'declaration' ? { kind: 'declaration' } : {};
+    const extra = ENTRY_COST[entry.kind] ? { kind: entry.kind } : {};
     if (!Object.keys(verdicts).length && typeof entry.verdict === 'boolean') {
       out.push({ text, verdicts, verdict: entry.verdict, ...extra });
       continue;
@@ -1096,7 +1161,7 @@ function normalizeLastPlayed(raw) {
   return {
     playerId,
     text,
-    kind: raw.kind === 'declaration' ? 'declaration' : 'proposal',
+    kind: PENDING_KINDS.includes(raw.kind) ? raw.kind : 'proposal',
     verdicts: normalizeVerdicts(raw.verdicts),
   };
 }
@@ -1106,7 +1171,8 @@ export function normalizePending(raw) {
   if (!raw || typeof raw !== 'object') return null;
   if (!PENDING_KINDS.includes(raw.kind)) return null;
   const text = typeof raw.text === 'string' ? raw.text : '';
-  if (!text) return null;
+  // Only a hint waits with nothing said yet (and RTDB keeps the empty string).
+  if (!text && raw.kind !== 'hint') return null;
   return {
     kind: raw.kind,
     text,
@@ -1138,6 +1204,7 @@ export function normalizeGame(raw) {
     round: Number.isFinite(raw.round) ? raw.round : 0,
     cap: toCap(raw.cap),
     source: toSource(raw.source),
+    hints: raw.hints !== false,
     seatId: typeof raw.seatId === 'string' && raw.seatId ? raw.seatId : null,
     phase: PHASES.includes(raw.phase) ? raw.phase : 'naming',
     pending: normalizePending(raw.pending),

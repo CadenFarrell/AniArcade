@@ -1,4 +1,4 @@
-import { MIN_CAP, MAX_CAP, WRONG_DECLARATION_COST } from './rules';
+import { HINT_COST, MIN_CAP, MAX_CAP, WRONG_DECLARATION_COST } from './rules';
 import { POOL_LABELS } from './prefs';
 
 // The note under each setting, in the two tiers SettingHelp renders: `short` is
@@ -42,6 +42,10 @@ export const SETTING_HELP = {
     // Why "used once": everybody watched it be written, so a clause that has
     // already been played is one the whole table can guess.
     more: `To use one again, put it back from the list below.`,
+  },
+
+  hints: {
+    short: `On your turn, ask for one that fits. It costs ${HINT_COST} names.`,
   },
 
   opinionCategories: {

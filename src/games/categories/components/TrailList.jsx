@@ -46,6 +46,7 @@ export default function TrailList({ trail = [], nameFor, className = '' }) {
       {trail.map((entry, i) => {
         const verdicts = verdictsOf(entry);
         const missed = entry.kind === 'declaration';
+        const hint = entry.kind === 'hint';
         return (
           // Index-keyed deliberately: the same name can legitimately be offered
           // twice (a player forgetting they tried it is itself information the
@@ -67,7 +68,7 @@ export default function TrailList({ trail = [], nameFor, className = '' }) {
               {entry.text}
             </span>
             <span className="flex flex-shrink-0 flex-wrap justify-end gap-1.5">
-              {verdicts.length ? verdicts.map(({ judgeId, verdict }) => (
+              {hint ? <Badge tone="amber">Hint</Badge> : verdicts.length ? verdicts.map(({ judgeId, verdict }) => (
                 // Named only when more than one person answered. A lone "YES"
                 // needs no owner and a labelled one is noise on every row. A
                 // stamped ✓/✗, never a coloured word.

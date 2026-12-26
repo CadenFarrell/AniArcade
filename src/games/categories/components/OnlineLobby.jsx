@@ -55,6 +55,7 @@ export default function OnlineLobby({ room }) {
     categorySource: prefs.categorySource,
     useCustom: prefs.useCustom,
     opinionCategories: prefs.opinionCategories,
+    hints: prefs.hints,
   }));
   // What this room will play: these on the host's phone, the host's on a guest's.
   const settings = useLobbySettings(room, own, DEFAULT_PREFS);

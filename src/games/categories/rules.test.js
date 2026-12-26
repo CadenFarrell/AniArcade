@@ -838,7 +838,7 @@ describe('normalizers', () => {
     const g = normalizeGame({ round: 2, cap: 7, seatId: 'a', phase: 'naming', stray: 'nope' });
     expect(g.stray).toBeUndefined();
     expect(g).toEqual({
-      round: 2, cap: 7, source: 'random', seatId: 'a', phase: 'naming',
+      round: 2, cap: 7, source: 'random', hints: true, seatId: 'a', phase: 'naming',
       pending: null, picked: {}, trails: {}, results: {}, lastPlayed: null,
     });
   });
@@ -952,5 +952,72 @@ describe('the session log and awards', () => {
   it('has nothing to say about an empty session', () => {
     expect(rules.tagAwards([], players)).toEqual([]);
     expect(rules.tagAwards([{ cap: 10 }], players)).toEqual([]);
+  });
+});
+
+describe('hints', () => {
+  const { HINT_COST, askHint, canAskHint, cancelHint, giveHint } = rules;
+  const asked = (opts = {}) => {
+    const s = startRound(IDS, opts);
+    return apply(s, askHint(s, 'a'));
+  };
+  const give = (s, by, text = 'Levi') => apply(s, giveHint(s, by, text, requiredJudges(s, IDS)));
+
+  it('lets anybody but the asker answer, and the first answer counts', () => {
+    const s = asked();
+    expect(requiredJudges(s, IDS)).toEqual(['b', 'c']);
+    expect(giveHint(s, 'a', 'Levi', ['a', 'b', 'c']).patch).toEqual({});
+    const given = give(s, 'c');
+    expect(trailFor(given, 'a')).toEqual([{ text: 'Levi', verdicts: {}, kind: 'hint' }]);
+    expect(give(given, 'b', 'Eren')).toEqual(given);
+  });
+
+  it('costs names, and leaves the turn with the player who paid', () => {
+    const s = give(asked(), 'b');
+    expect(s.phase).toBe('naming');
+    expect(s.seatId).toBe('a');
+    expect(proposalsUsed(s, 'a')).toBe(HINT_COST);
+  });
+
+  it('is only on offer on your own turn, with a name left over, and when hints are on', () => {
+    expect(canAskHint(startRound(IDS), 'b')).toBe(false);
+    expect(canAskHint(startRound(IDS, { hints: false }), 'a')).toBe(false);
+    const s = give(asked({ cap: HINT_COST + 1 }), 'b');
+    expect(proposalsLeft(s, 'a')).toBe(1);
+    expect(canAskHint(s, 'a')).toBe(false);
+    expect(askHint(s, 'a').patch).toEqual({});
+  });
+
+  it('can be called off for free, by the asker alone', () => {
+    const s = asked();
+    expect(cancelHint(s, 'b').patch).toEqual({});
+    const off = apply(s, cancelHint(s, 'a'));
+    expect(off.phase).toBe('naming');
+    expect(proposalsUsed(off, 'a')).toBe(0);
+  });
+
+  it('is called off when everybody who could answer has left, and is never voted on', () => {
+    const s = asked();
+    expect(judge(s, 'b', true, ['b', 'c'], IDS).patch).toEqual({});
+    expect(settlePending(s, ['b', 'c'], IDS).patch).toEqual({});
+    expect(settlePending(s, [], IDS, ['b', 'c']).patch).toEqual({ phase: 'naming', pending: null });
+  });
+
+  it('ignores an empty answer', () => {
+    expect(giveHint(asked(), 'b', '   ', ['b', 'c']).patch).toEqual({});
+  });
+
+  it('survives a room write, asked and given', () => {
+    const s = asked({ hints: true });
+    expect(normalizeGame(JSON.parse(JSON.stringify(s)))).toEqual(s);
+    const given = give(s, 'b');
+    expect(normalizeGame(JSON.parse(JSON.stringify(given)))).toEqual(given);
+    expect(normalizeGame({ ...given, hints: false }).hints).toBe(false);
+  });
+
+  it('counts as neither a name nor a miss in the awards', () => {
+    let s = give(asked(), 'b');
+    s = apply(s, passTurn(s, 'a'));
+    expect(rules.roundLogLine(s, IDS).players.a).toMatchObject({ names: 0, yes: 0, misses: 0, used: HINT_COST });
   });
 });

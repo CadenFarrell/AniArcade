@@ -116,6 +116,15 @@ guess (behind a `CategoryPeek` on a shared device, where the guesser is sitting 
 buttons say "Yes — same category" / "No — not it", with a line that close is a no. One judge
 answering a bare Yes from memory let near-misses through, and a yes pays full marks.
 
+**A hint is a name somebody else thinks of, for `HINT_COST` names.** It rides the `pending` slot as
+a third kind with no text until it is answered, and lands in the asker's trail as `kind: 'hint'`,
+which `proposalsUsed` weighs, so no new state carries the price. Everyone else is asked and the
+FIRST answer settles it (`giveHint`), because waiting for one named person would let them hold the
+game up; it needs no verdict, so `judge` refuses it and `settlePending` only calls it off, free, once
+nobody is left to answer. The seat stays: they paid to use it. Offered only while it leaves a name
+to spend (`canAskHint`). Free text from a person, so it works for written categories and asks
+nothing of anybody's list. The `hints` setting (on by default) is copied onto the round.
+
 **Two named fields exist only because a miss no longer stops the round to announce itself.**
 `normalizeTrail` has to carry `kind` — an entry that came back as a plain name would silently
 refund two thirds of the penalty — and `lastPlayed` is one overwritten slot holding what the

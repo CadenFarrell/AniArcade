@@ -61,6 +61,9 @@ export const DEFAULT_PREFS = {
   // the round — it only decides how the deal and the picker draw, which is
   // CLAUDE.md's test for what stays out of round state.
   opinionCategories: false,
+  // Whether a player may ask for a hint: somebody names one that fits, for
+  // HINT_COST names. Copied onto the round, because rules.js acts on it.
+  hints: true,
 };
 
 // Where a session's clauses come from, in the order the screens render them.

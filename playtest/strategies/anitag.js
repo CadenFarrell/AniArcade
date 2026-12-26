@@ -73,6 +73,16 @@ export default makeStrategy({
       }
     }
 
+    // --- a hint ----------------------------------------------------------------
+    // Asked for on somebody's go: anyone else names one that fits.
+    const hintBox = find(snap, /^a (character|show) that fits$/i);
+    if (hintBox) {
+      if (!hintBox.value) return fill(hintBox, rng.pick(/show/i.test(hintBox.name) ? SHOWS : NAMES), 'think of a hint');
+      return click(find(snap, /^give this hint/i), 'give the hint');
+    }
+    // Online, on the phone that asked: wait for it.
+    if (has(snap, /You asked for a hint/)) return null;
+
     // --- judging ----------------------------------------------------------------
     // The seat is named by the round's heading ("Liam's go"); online on the
     // seat's own phone it is "Your go", and ctx.seat says who that is.
@@ -104,6 +114,8 @@ export default makeStrategy({
     const try_ = find(snap, /^a (character|show) to try$/i);
     if (try_) {
       memory.named = (memory.named ?? 0) + 1;
+      const hint = find(snap, /^get a hint/i);
+      if (hint && !try_.value && rng.chance(0.12)) return click(hint, 'ask for a hint');
       const know = find(snap, /^i know the category/i);
       if (know && memory.named > 3 && rng.chance(0.3)) return click(know, 'I know the category');
       if (rng.chance(0.02)) return click(find(snap, /^give up/i) ?? know, 'give up');

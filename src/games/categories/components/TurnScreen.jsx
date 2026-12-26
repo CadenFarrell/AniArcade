@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Badge, Button, Card, GhostButton, Icon, Input, Mark } from '../../../shared/ui';
-import { MAX_PROPOSAL_LEN, WRONG_DECLARATION_COST, verdictsOf } from '../rules';
+import { HINT_COST, MAX_PROPOSAL_LEN, WRONG_DECLARATION_COST, verdictsOf } from '../rules';
 import TrailBoard from './TrailBoard';
 import SeatStrip from './SeatStrip';
 import CategoryPeek from './CategoryPeek';
@@ -43,6 +43,8 @@ export default function TurnScreen({
   canName = false, rulers = [], pendingJudges = [],
   myPlayerId = null, nameFor, usedFor,
   onPropose, onDeclare, onRule, onPass, onAbandon = null,
+  // onAskHint is null whenever a hint is not on offer (rules.canAskHint).
+  onAskHint = null, onCancelHint, onGiveHint,
 }) {
   const [draft, setDraft] = useState('');
   const [declaring, setDeclaring] = useState(false);
@@ -109,10 +111,13 @@ export default function TurnScreen({
 
   const judgingGuess = waitingOnJudge && pending?.kind === 'declaration';
 
+  const hinting = waitingOnJudge && pending?.kind === 'hint';
+
   // The judge's line first: `rulers` is only non-empty while something is being
   // judged, and on a shared device `canName` is always true, so checking the
   // seat's lines first told the judge to make a final guess.
   const instruction = () => {
+    if (hinting) return iRule ? `Help ${seatName} out.` : 'Someone is thinking of a hint.';
     if (iRule && judgingGuess) return `Vote: only say yes if ${seatName}'s guess means the same thing as their category.`;
     if (iRule) return `Answer ${seatName} honestly.`;
     if (finalGuess && !waitingOnJudge) return 'Out of names. Make your last guess, or give up.';
@@ -169,7 +174,16 @@ export default function TurnScreen({
 
       {/* THE ONE CARD. Judging and naming cannot both be true, so whichever one
           is asking gets the whole surface. */}
-      {waitingOnJudge && pending && (
+      {hinting && (
+        <HintCard
+          noun={noun}
+          seatName={seatName}
+          onGive={ruler ? (text) => onGiveHint(ruler.id, text) : null}
+          onCancel={canName ? onCancelHint : null}
+        />
+      )}
+
+      {waitingOnJudge && pending && !hinting && (
         <Card padding="md" className="mb-5 text-center">
           <p className="font-display text-sm font-extrabold text-fg-helper">
             {pending.kind === 'declaration' ? 'Their guess at the category' : `Does this ${noun} fit the category?`}
@@ -283,6 +297,12 @@ export default function TurnScreen({
             </Button>
           )}
 
+          {onAskHint && !guessing && (
+            <Button variant="secondary" size="md" fullWidth className="mt-3" onClick={onAskHint}>
+              Get a hint (costs {HINT_COST} names)
+            </Button>
+          )}
+
           {(!declaring || finalGuess) && (
             <p className="mt-3 text-sm text-fg-subtle">
               {finalGuess
@@ -332,6 +352,43 @@ export default function TurnScreen({
 }
 
 /**
+ * Somebody asked for a hint, and whoever thinks of one first gives it.
+ *
+ * Its own component so the box starts empty each time and the seat's half-typed
+ * name is never in it. `onGive` is null on the asker's own phone; `onCancel` is
+ * null on everyone else's. A shared device gets both.
+ */
+function HintCard({ noun, seatName, onGive, onCancel }) {
+  const [text, setText] = useState('');
+  const give = () => { if (text.trim()) onGive(text); };
+  return (
+    <Card padding="md" className="mb-5 text-center">
+      <p className="font-display text-lg font-extrabold text-fg-strong">
+        {onGive ? `Name a ${noun} that fits ${seatName}'s category` : 'You asked for a hint'}
+      </p>
+      {onGive ? (
+        <>
+          <Input
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && give()}
+            maxLength={MAX_PROPOSAL_LEN}
+            autoFocus
+            aria-label={`A ${noun} that fits`}
+            placeholder={`Name a ${noun}…`}
+            className="my-3"
+          />
+          <Button variant="success" size="lg" fullWidth disabled={!text.trim()} onClick={give}>
+            Give this hint
+          </Button>
+        </>
+      ) : <p className="mt-2 text-base text-fg-body">The first answer is yours.</p>}
+      {onCancel && <GhostButton className="mt-3" onClick={onCancel}>Never mind the hint</GhostButton>}
+    </Card>
+  );
+}
+
+/**
  * The last thing the table watched, in one line.
  *
  * Reads the same `verdictsOf` the trail does, so the three stored verdict shapes
@@ -342,6 +399,7 @@ function LastPlayed({ entry, nameFor, myPlayerId }) {
   const who = entry.playerId === myPlayerId ? 'You' : (nameFor?.(entry.playerId) ?? 'Someone');
   const verdicts = verdictsOf(entry);
   const missed = entry.kind === 'declaration';
+  const hint = entry.kind === 'hint';
 
   return (
     <div
@@ -350,7 +408,7 @@ function LastPlayed({ entry, nameFor, myPlayerId }) {
     >
       <span className="flex items-center gap-2 text-base text-fg-body">
         <PlayerFace player={{ id: entry.playerId, name: who }} size="sm" />
-        {who} {missed ? 'guessed' : 'named'}
+        {who} {hint ? 'got a hint:' : missed ? 'guessed' : 'named'}
       </span>
       <span className="min-w-0 font-display text-base font-extrabold text-fg-strong">
         {entry.text}
@@ -364,9 +422,9 @@ function LastPlayed({ entry, nameFor, myPlayerId }) {
           />
         ))}
       </span>
-      {missed && (
-        <span className="text-sm text-pop-red">
-          −{WRONG_DECLARATION_COST} names
+      {(missed || hint) && (
+        <span className={`text-sm ${missed ? 'text-pop-red' : 'text-fg-helper'}`}>
+          −{missed ? WRONG_DECLARATION_COST : HINT_COST} names
         </span>
       )}
     </div>

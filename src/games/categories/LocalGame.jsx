@@ -10,7 +10,7 @@ import TablePortraits from '../../shared/components/TablePortraits';
 // work to dumb screens from components/.
 export default function LocalGame({ onExit, onBack }) {
   const [view, setView] = useState('setup'); // setup | playing | results
-  // { players, rounds, proposalCap, categoryPool, categorySource, useCustom, opinionCategories }
+  // { players, rounds, proposalCap, categoryPool, categorySource, useCustom, opinionCategories, hints }
   const [game, setGame] = useState(null);
   const [totals, setTotals] = useState({});
   // The session's round lines, for the final screen's awards.
@@ -39,6 +39,7 @@ export default function LocalGame({ onExit, onBack }) {
           categorySource={game.categorySource}
           useCustom={game.useCustom !== false}
           opinionCategories={game.opinionCategories === true}
+          hints={game.hints !== false}
           onFinish={(totalScores, lines = []) => { setTotals(totalScores); setLog(lines); setView('results'); }}
           onQuit={() => { setGame(null); setView('setup'); }}
         />

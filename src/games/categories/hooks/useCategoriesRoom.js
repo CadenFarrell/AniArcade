@@ -359,6 +359,7 @@ export function useCategoriesRoom() {
         round: 0,
         cap: nextSettings.proposalCap,
         source: nextSettings.categorySource,
+        hints: nextSettings.hints,
       }),
       view: 'round',
     });
@@ -424,6 +425,21 @@ export function useCategoriesRoom() {
     ))
   ), [applyRound, myPlayerId, playerIds, departedIds]);
 
+  // A hint: the seat asks, and the first of the others to answer gives it. The
+  // transaction decides who was first; a later answer finds the round back in
+  // `naming` and is a no-op.
+  const askHint = useCallback(() => (
+    applyRound((g) => rules.askHint(g, myPlayerId))
+  ), [applyRound, myPlayerId]);
+  const cancelHint = useCallback(() => (
+    applyRound((g) => rules.cancelHint(g, myPlayerId))
+  ), [applyRound, myPlayerId]);
+  const giveHint = useCallback((text) => (
+    applyRound((g) => rules.giveHint(
+      g, myPlayerId, text, rules.requiredJudges(g, playerIds, departedIds),
+    ))
+  ), [applyRound, myPlayerId, playerIds, departedIds]);
+
   const pass = useCallback(() => (
     applyRound((g) => rules.passTurn(g, myPlayerId))
   ), [applyRound, myPlayerId]);
@@ -453,10 +469,11 @@ export function useCategoriesRoom() {
       [`roundLog/${game.round}`]: rules.roundLogLine(game, playerIds),
       game: rules.startRound(ids, {
         round: game.round + 1,
-        // Both from the ROUND rather than from settings, so neither can drift
+        // All from the ROUND rather than from settings, so none can drift
         // mid-session if the lobby is ever able to write settings again.
         cap: game.cap,
         source: game.source,
+        hints: game.hints,
       }),
     });
   }, [isHost, game, state?.seenCategories, patchState, roster, playerIds]);
@@ -695,11 +712,17 @@ export function useCategoriesRoom() {
     propose,
     declare,
     rule,
+    canAskHint: rules.canAskHint(game, myPlayerId),
+    askHint,
+    cancelHint,
+    giveHint,
     pass,
     abandonTurn,
     nextTurn,
     nextRound,
     finish,
     returnToLobby,
+    // For AloneScreen. Nothing to show before a round has been scored.
+    seeScores: Object.keys(state?.totalScores ?? {}).length ? finish : null,
   };
 }

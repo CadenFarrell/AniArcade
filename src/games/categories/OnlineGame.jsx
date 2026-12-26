@@ -34,19 +34,21 @@ export default function OnlineGame({ onBack, onExit }) {
   //    lead; all no is a no), or my missed call, as they land;
   //  - the seat coming round to me, once per go.
   const playing = room.view === 'round' && room.game;
-  const settled = playing
-    ? Object.values(room.trails ?? {}).reduce((n, t) => n + (t?.length ?? 0), 0)
-    : 0;
+  const entries = playing ? Object.values(room.trails ?? {}).flatMap((t) => t ?? []) : [];
+  const settled = entries.length;
+  // A hint leaves the seat where it was, so it is not another turn coming round.
+  const turns = entries.filter((e) => e.kind !== 'hint').length;
   const last = playing ? room.lastPlayed : null;
   const lastMine = last && last.playerId === room.myPlayerId;
   const lastSound = !lastMine ? null
+    : last.kind === 'hint' ? 'reveal'
     : last.kind === 'declaration' ? 'wrong'
       : verdictsOf(last).some((v) => v.verdict) ? 'yes' : 'no';
   useSoundCue(lastSound, lastMine ? `${room.roundNumber}:${settled}` : null);
   useSoundCue(
     'turn',
     playing && room.game.phase !== 'turnEnd' && room.game.phase !== 'roundEnd' && room.iAmSeat
-      ? `${room.roundNumber}:${settled}`
+      ? `${room.roundNumber}:${turns}`
       : null,
   );
 
@@ -222,6 +224,9 @@ export default function OnlineGame({ onBack, onExit }) {
           // away here — room.rule reads myPlayerId itself.
           onRule={(_judgeId, verdict) => room.rule(verdict)}
           onPass={room.pass}
+          onAskHint={room.canAskHint ? room.askHint : null}
+          onCancelHint={room.cancelHint}
+          onGiveHint={(_giverId, text) => room.giveHint(text)}
           // The wedge presence cannot see: a hot seat who is connected and
           // simply not naming anything. usePresence notices a device that
           // DISCONNECTS and has nothing to say about one that is connected and

@@ -45,6 +45,7 @@ export default function AniTagSetup({ onStart, onBack }) {
     categorySource: prefs.categorySource,
     useCustom: prefs.useCustom,
     opinionCategories: prefs.opinionCategories,
+    hints: prefs.hints,
   }));
   const change = (key, value) => setSettings((s) => ({ ...s, [key]: value }));
 

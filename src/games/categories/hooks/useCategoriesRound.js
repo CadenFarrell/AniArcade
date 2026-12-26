@@ -38,6 +38,7 @@ export function useCategoriesRound(players, {
   categorySource = DEFAULT_PREFS.categorySource,
   customCategories = [],
   opinionCategories = DEFAULT_PREFS.opinionCategories,
+  hints = DEFAULT_PREFS.hints,
   // Called with the ids of the written categories this session put in play,
   // so the caller can retire them (useCustomCategories.markPlayed).
   onPlayed = null,
@@ -65,7 +66,7 @@ export function useCategoriesRound(players, {
   // Math.random in a random deal.
   const [session, setSession] = useState(() => ({
     round: rules.startRound(playerIds, {
-      round: 0, cap: proposalCap, source: categorySource,
+      round: 0, cap: proposalCap, source: categorySource, hints,
     }),
     history: [],
     // One line per finished round (rules.roundLogLine), for the awards.
@@ -164,6 +165,12 @@ export function useCategoriesRound(players, {
     });
   }, [apply, categories, closing, playerIds]);
 
+  const askHint = useCallback(() => apply((r) => rules.askHint(r, r.seatId)), [apply]);
+  const cancelHint = useCallback(() => apply((r) => rules.cancelHint(r, r.seatId)), [apply]);
+  const giveHint = useCallback((giverId, text) => (
+    apply((r) => rules.giveHint(r, giverId, text, rules.requiredJudges(r, playerIds)))
+  ), [apply, playerIds]);
+
   const pass = useCallback(() => {
     apply((r) => {
       const passed = rules.passTurn(r, r.seatId);
@@ -205,10 +212,10 @@ export function useCategoriesRound(players, {
     setSession((s) => ({
       ...s,
       round: rules.startRound(playerIds, {
-        round: s.round.round + 1, cap: proposalCap, source: categorySource,
+        round: s.round.round + 1, cap: proposalCap, source: categorySource, hints,
       }),
     }));
-  }, [categories, categorySource, deal, playerIds, proposalCap]);
+  }, [categories, categorySource, deal, hints, playerIds, proposalCap]);
 
   const totalScores = useMemo(
     () => session.history.reduce((acc, scores) => rules.applyRoundScores(acc, scores), {}),
@@ -270,6 +277,10 @@ export function useCategoriesRound(players, {
     propose,
     declare,
     rule,
+    canAskHint: rules.canAskHint(state, seatId),
+    askHint,
+    cancelHint,
+    giveHint,
     pass,
     nextTurn,
     nextRound,

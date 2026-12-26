@@ -35,7 +35,7 @@ import { poolSize } from '../categories';
 export default function AniTagSettings({
   values, onChange, playerCount = 0, customCategories = [], onReset, online = false,
 }) {
-  const { rounds, proposalCap, categoryPool, categorySource, useCustom, opinionCategories } = values;
+  const { rounds, proposalCap, categoryPool, categorySource, useCustom, opinionCategories, hints } = values;
   const picked = categorySource === 'table';
   // A guest's phone knows its own written categories, never the host's.
   const readOnly = useReadOnly();
@@ -97,6 +97,14 @@ export default function AniTagSettings({
         <SettingHelp indent className="mb-3" more={SETTING_HELP.opinionCategories.more}>
           {SETTING_HELP.opinionCategories.short}
         </SettingHelp>
+        {/* Beside it for the same reason: these two decide how hard it is. */}
+        <Checkbox
+          label="Hints"
+          checked={hints}
+          onChange={(e) => onChange('hints', e.target.checked)}
+          className="mb-2"
+        />
+        <SettingHelp indent className="mb-3">{SETTING_HELP.hints.short}</SettingHelp>
         <p className="text-sm text-fg-helper">
           {poolCount({ size, players: playerCount, pool: categoryPool, picked })}
         </p>

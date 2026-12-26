@@ -1,5 +1,5 @@
 import { DEFAULT_PREFS, SOURCE_LABELS } from './prefs';
-import { MIN_PLAYERS, WRONG_DECLARATION_COST } from './rules';
+import { HINT_COST, MIN_PLAYERS, WRONG_DECLARATION_COST } from './rules';
 
 // The game's rules sheet (shared/components/HowToSheet.jsx), built from the
 // rules' and prefs' own constants, so a retuned number reaches it by itself.
@@ -15,6 +15,7 @@ export const HOW_TO = {
         'On your turn, name one character or show. The next player says if it fits.',
         'Think you know your category? Declare it. It counts if more than half the others agree.',
         `A wrong declaration costs ${WRONG_DECLARATION_COST} names.`,
+        `Stuck? Ask for a hint: someone names one that fits. It costs ${HINT_COST} names.`,
         'Out of names? You get one last guess.',
       ],
     },
