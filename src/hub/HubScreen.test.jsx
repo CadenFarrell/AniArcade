@@ -123,7 +123,8 @@ describe('hub', () => {
   it('welcomes a device with no profiles, once', async () => {
     const user = userEvent.setup();
     renderArcade(<HubScreen />);
-    expect(screen.getByRole('heading', { name: 'Welcome to AniArcade' })).toBeTruthy();
+    // Awaited: the dialog loads on demand, so the first test to show it waits.
+    expect(await screen.findByRole('heading', { name: 'Welcome to AniArcade' })).toBeTruthy();
 
     await user.click(screen.getByRole('button', { name: 'Not now' }));
     expect(screen.queryByRole('heading', { name: 'Welcome to AniArcade' })).toBeNull();
@@ -136,8 +137,8 @@ describe('hub', () => {
   it('takes a new player straight to an import that makes their profile', async () => {
     const user = userEvent.setup();
     renderArcade(<HubScreen />);
-    await user.click(screen.getByRole('button', { name: 'Bring my anime list' }));
-    expect(screen.getByRole('heading', { name: 'Bring your anime list' })).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Add my list' }));
+    expect(screen.getByRole('heading', { name: 'Add your anime list' })).toBeTruthy();
     expect(screen.getByLabelText('Your name in the arcade')).toBeTruthy();
     // Closing the import goes back to the welcome, having made nothing.
     await user.click(screen.getByRole('button', { name: 'Close' }));

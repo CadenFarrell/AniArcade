@@ -92,7 +92,7 @@ export default function AniTurfSetup({ onStart, onBack, error, initial = null })
             {players.length > 0 && !enoughChars && (
               <Banner tone="warning" className="mb-4">
                 The board needs {CELLS} characters and these lists hold {available}.
-                {settings.sharedOnly ? ' Turn off “Shared characters only”, or import more lists.' : ' Import a bigger list: tap a player’s face, then Import list.'}
+                {settings.sharedOnly ? ' Turn off “Shared characters only”, or add more lists.' : ' Tap a player’s face to add or update their list.'}
               </Banner>
             )}
             {error && <Banner tone="danger" className="mb-4">{error}</Banner>}

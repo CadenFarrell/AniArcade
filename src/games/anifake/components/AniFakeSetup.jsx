@@ -138,8 +138,8 @@ export default function AniFakeSetup({ onStart, error, onBack }) {
                   : `Decoy mode needs ${needed} characters, so the fake can be handed a different
                      one — found ${eligible}.`}
                 {sharedOnly && players.length > 1
-                  ? ' Turn off “Shared characters only”, or import more lists.'
-                  : ' Import a bigger list: tap a player’s face, then Import list.'}
+                  ? ' Turn off “Shared characters only”, or add more lists.'
+                  : ' Tap a player’s face to add or update their list.'}
                 {' '}Or set Characters from to &ldquo;Any popular show&rdquo;, which needs no lists.
               </Banner>
             )}

@@ -151,8 +151,8 @@ export default function RoomSetup({ room, onBack, tone = 'purple', stat = () => 
                 a setting. */}
             <p className="mb-4 text-fg-body">
               {inviteCode
-                ? <>Pick who you are to join room <strong className="">{inviteCode}</strong> — bring your anime list, or just a name to join now.</>
-                : <>Set your main profile before joining a room — it&apos;s the name and anime list you bring to every online game.</>}
+                ? <>Pick a profile to join room <strong className="">{inviteCode}</strong>.</>
+                : <>Pick a profile first. Other players see its name.</>}
             </p>
             <Button variant="primary" size="lg" fullWidth onClick={() => setShowPicker(true)}>
               Choose profile

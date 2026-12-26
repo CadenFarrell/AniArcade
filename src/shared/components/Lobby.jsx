@@ -3,9 +3,8 @@ import { useInvite } from '../context/inviteContext';
 import { useProfileStore } from '../context/profileContext';
 import { buildInviteUrl } from '../utils/inviteLink';
 import ListImport from './ListImport';
-import { canRefreshList } from '../services/listSources';
 import { PlayerSlot, PlayerSlots } from './PlayerSlots';
-import { chooseFaceItem } from './slotItems';
+import { chooseFaceItem, listItem } from './slotItems';
 import PortraitPicker from './PortraitPicker';
 import { Badge, Button, Card, Icon } from '../ui';
 
@@ -133,6 +132,7 @@ const YOU_BADGE = {
 export function PlayerRoster({ room, players, active, statuses, tone, badgeFor, minPlayers = 2 }) {
   const { activeProfile, saveProfile } = useProfileStore();
   const [choosing, setChoosing] = useState(false);
+  const [importing, setImporting] = useState(false);
   const canChoose = !!activeProfile && activeProfile.id === room.myPlayerId;
   return (
     <>
@@ -154,7 +154,11 @@ export function PlayerRoster({ room, players, active, statuses, tone, badgeFor, 
               key={p.id}
               player={p}
               dim={!here}
-              menu={p.id === room.myPlayerId && canChoose ? [chooseFaceItem(p, () => setChoosing(true))] : null}
+              menu={p.id === room.myPlayerId && canChoose ? [
+                chooseFaceItem(p, () => setChoosing(true)),
+                // Worded by the profile, which an import changes, not the room's copy.
+                badgeFor && listItem(activeProfile, () => setImporting(true), { mine: true }),
+              ] : null}
               corner={p.id === room.hostId && (
                 <span className="grid h-9 w-9 place-items-center rounded-pop-sm border border-ink bg-surface text-lg text-pop-amber">
                   <Icon name="crown" label="Host" />
@@ -176,6 +180,7 @@ export function PlayerRoster({ room, players, active, statuses, tone, badgeFor, 
       {choosing && canChoose && (
         <PortraitPicker profile={activeProfile} onClose={() => setChoosing(false)} onSave={saveProfile} />
       )}
+      {importing && canChoose && <MyListImport onClose={() => setImporting(false)} />}
     </>
   );
 }
@@ -190,58 +195,41 @@ export function ListBadge({ count, unit = 'shows', empty = 'No list' }) {
 }
 
 /**
- * Import and refresh, kept in the lobby even though the hub can import too:
- * the lobby is where you find out you have a problem — the "No list" badge and
- * the Start gates both render on this screen.
- *
+ * "Add my list", in the lobby because this is where you find out you need one:
+ * the "No list" badge and the Start gates both render on this screen. Only for
+ * a player with no list, and only while the game reads lists (`needed`); once
+ * there is one, updating it is behind your own face in the roster. Four import
+ * buttons on the way into one game was what Caden's table noticed (2026-12-26).
+ */
+export function LobbyImport({ needed = true }) {
+  const { activeProfile } = useProfileStore();
+  const [open, setOpen] = useState(false);
+  if (!activeProfile || !needed || activeProfile.animeList?.length) return null;
+  return (
+    <>
+      <Button variant="primary" size="lg" fullWidth className="mb-6" onClick={() => setOpen(true)}>
+        Add my list
+      </Button>
+      {open && <MyListImport onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+/**
  * Imports into the PROFILE, never into the room's copy of you. That copy is a
  * join-time snapshot that has been through RTDB, and merging out of it would
  * roll back any hub-side edit made since and drop the
  * anilistImportedIds/anilistImportSettings the checklist reads.
  * useRepublishProfile is what carries the result up to the room.
  */
-export function LobbyImport() {
+function MyListImport({ onClose }) {
   const { activeProfile, saveProfile } = useProfileStore();
-  // null | 'pick' | 'refresh' — the same shape ListManager uses, so the
-  // one-tap refresh path behaves identically wherever you reach it from.
-  const [importMode, setImportMode] = useState(null);
-
   return (
-    <>
-      <div className="mb-6 flex gap-3">
-        <Button
-          variant="neutral"
-          size="md"
-          fullWidth
-          onClick={() => setImportMode('pick')}
-          disabled={!activeProfile}
-        >
-          Import my list
-        </Button>
-        {canRefreshList(activeProfile) && (
-          <Button
-            variant="neutral"
-            size="md"
-            className="flex-shrink-0 whitespace-nowrap"
-            onClick={() => setImportMode('refresh')}
-          >
-            Refresh
-          </Button>
-        )}
-      </div>
-
-      {importMode && activeProfile && (
-        <ListImport
-          profile={activeProfile}
-          autoRefresh={importMode === 'refresh'}
-          onClose={() => setImportMode(null)}
-          onImported={(merged) => {
-            saveProfile(merged);
-            setImportMode(null);
-          }}
-        />
-      )}
-    </>
+    <ListImport
+      profile={activeProfile}
+      onClose={onClose}
+      onImported={(merged) => { saveProfile(merged); onClose(); }}
+    />
   );
 }
 

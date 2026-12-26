@@ -91,14 +91,14 @@ export default function AniTuneSetup({ onStart, preparing, progress, error, onBa
 
       {!popular && players.length > 1 && settings.sharedSongsOnly && eligible === 0 && (
         <Banner tone="warning" className="mb-4">
-          No shows in common — turn off &ldquo;Shared songs only&rdquo;, import more lists, or play
+          No shows in common — turn off &ldquo;Shared songs only&rdquo;, add more lists, or play
           &ldquo;Any popular show&rdquo;.
         </Banner>
       )}
       {!popular && !everyoneHasShows && players.length > 0 && (
         <Banner tone="warning" className="mb-4">
-          Everyone needs an anime list — tap a player’s face, then Import list. Or switch Songs from
-          to &ldquo;Any popular show&rdquo;.
+          Everyone needs an anime list. Tap a player’s face to add one, or switch Songs from to
+          &ldquo;Any popular show&rdquo;.
         </Banner>
       )}
       {error && <Banner tone="danger" className="mb-4">{error}</Banner>}

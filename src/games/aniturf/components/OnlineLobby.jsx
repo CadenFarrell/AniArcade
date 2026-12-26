@@ -80,7 +80,7 @@ export default function OnlineLobby({ room }) {
           {room.isHost && active.length >= MIN_PLAYERS && !enoughChars && (
             <Banner tone="warning" className="mb-4">
               The board needs {CELLS} characters and these lists hold {available}.
-              {settings.sharedOnly ? ' Turn off “Shared characters only”, or import more lists.' : ' Import bigger lists.'}
+              {settings.sharedOnly ? ' Turn off “Shared characters only”, or add more lists.' : ' Or have someone add a bigger list.'}
             </Banner>
           )}
         </>

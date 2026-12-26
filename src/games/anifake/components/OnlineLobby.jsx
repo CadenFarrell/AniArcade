@@ -120,7 +120,7 @@ export default function OnlineLobby({ room }) {
             badgeFor={(p) => <ListBadge count={showCount(p)} />}
             minPlayers={MIN_PLAYERS}
           />
-          <LobbyImport />
+          <LobbyImport needed={!popular} />
           {room.isHost && !popular && active.length >= MIN_PLAYERS && !everyoneHasShows && (
             <Banner tone="warning" className="mb-4">
               Every player needs an anime list, or switch Characters from to

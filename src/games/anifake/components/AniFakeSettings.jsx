@@ -186,16 +186,15 @@ export default function AniFakeSettings({ values, onChange, poolEntries, local, 
                would be judging the whole table on a handful of them.`
             : `No popularity data on these lists, so “${fameLabel}” has nothing to
                go on.`}
-          {' '}The deal falls back to picking a lead. Popularity arrived after these lists
-          were imported — tap a player’s face, choose Import list and re-import the shows
-          marked “Missing details” to fill it in.
+          {' '}Until then, the game picks a main character. To fix it, update the lists and pick
+          the shows marked “Missing details”.
         </Banner>
       )}
       {tooTight && (
         <Banner tone="warning" className="mt-4">
           Only {famous} character{famous === 1 ? '' : 's'} {famous === 1 ? 'is' : 'are'}{' '}
           well known enough for “{fameLabel}”, so rounds will start repeating.
-          Try a broader setting, or import more lists.
+          Try a broader setting, or add more lists.
         </Banner>
       )}
 

@@ -115,7 +115,7 @@ export default function OnlineLobby({ room }) {
             tone="pink"
             badgeFor={(p) => <ListBadge count={charCount(p)} unit="chars" empty="No chars" />}
           />
-          <LobbyImport />
+          <LobbyImport needed={!popular} />
           {room.isHost && !popular && active.length >= 2 && !allHaveChars && (
             <Banner tone="warning" className="mb-4">
               Someone has no anime list. They can add one, or you can set Characters from to

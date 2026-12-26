@@ -5,7 +5,7 @@ import { useGamePrefs } from '../../../shared/hooks/useGamePrefs';
 import { normalizeTitle } from '../../../shared/utils/ranking';
 import { withoutShows } from '../../../shared/utils/showFilter';
 import { PlayerSlot, PlayerSlots } from '../../../shared/components/PlayerSlots';
-import { chooseFaceItem, removeItem } from '../../../shared/components/slotItems';
+import { chooseFaceItem, listItem, removeItem } from '../../../shared/components/slotItems';
 import PortraitPicker from '../../../shared/components/PortraitPicker';
 import ProfilePicker from '../../../shared/components/ProfilePicker';
 import SetupLayout, { StartBar } from '../../../shared/components/SetupLayout';
@@ -46,7 +46,7 @@ function SortableSlot({ player, isYou, onRemove, onGoToList, onChooseFace }) {
       player={player}
       menu={[
         chooseFaceItem(player, onChooseFace),
-        { text: 'Edit list', label: `Edit ${player.name}'s list`, icon: 'pencil', onClick: () => onGoToList(player) },
+        listItem(player, () => onGoToList(player)),
         removeItem(player, () => onRemove(player.id)),
       ]}
       corner={(
@@ -130,7 +130,7 @@ export default function PlayerSetup({ onStartGame, onGoToList, players, onPlayer
     : popular ? `${players.length} players · drag to set the turn order`
     : !allHaveChars ? (lackingHasList
       ? `None of ${lacking.name}’s shows are turned on. Check Choose shows.`
-      : `${lacking.name} has no anime list yet — tap their face, then Edit list, or play “Any popular show”.`)
+      : `${lacking.name} has no list. Tap their face to add one, or play “Any popular show”.`)
       : sharedShowsOnly && !hasSharedAnime ? 'No two players share a show.'
         : `${players.length} players · drag to set the turn order`;
 
@@ -163,7 +163,7 @@ export default function PlayerSetup({ onStartGame, onGoToList, players, onPlayer
             {/* A picker, not a name box: everyone on this couch is already saved
                 on the device, and retyping their name was one typo away from
                 seating a brand-new empty profile that looked like theirs.
-                Importing a list is per-seat (Edit list, behind the face) — it has to work for
+                Adding a list is per-seat (behind the face) — it has to work for
                 someone already seated, which a name box never could. */}
             <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
               <SortableContext items={players.map((p) => p.id)} strategy={rectSortingStrategy}>

@@ -70,7 +70,7 @@ export const SETTING_HELP = {
 export const poolTooSmall = ({ eligible, noun, sharedOnly, players }) => (
   `Only ${eligible} ${noun} to draw from — this mode needs ${MIN_CARD_POOL}.${
     sharedOnly && players > 1
-      ? ' Turn off “Shared cards only”, or import more lists.'
+      ? ' Turn off “Shared cards only”, or add more lists.'
       : ' Import a bigger list, or switch to a typed clue.'
   }`
 );

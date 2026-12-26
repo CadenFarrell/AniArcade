@@ -81,7 +81,7 @@ export default function OnlineLobby({ room, index }) {
             tone="rust"
             badgeFor={(p) => <ListBadge count={showCount(p)} />}
           />
-          <LobbyImport />
+          <LobbyImport needed={!popular} />
           {room.isHost && active.length >= 2 && !popular && !everyoneHasShows && (
             <Banner tone="warning" className="mb-4">
               Every player needs an anime list — or switch The frames to &ldquo;Any popular show&rdquo;.

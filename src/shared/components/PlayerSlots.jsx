@@ -4,7 +4,7 @@ import { portraitFor, portraitsFor } from '../utils/portrait';
 import { soloGamesLine } from '../utils/soloGames';
 import { Badge, Button, Card, Icon } from '../ui';
 import Portrait from './Portrait';
-import { chooseFaceItem, removeItem } from './slotItems';
+import { chooseFaceItem, listItem, removeItem } from './slotItems';
 import PortraitPicker from './PortraitPicker';
 
 // The table's portraits, assigned once for the whole roster so no two slots
@@ -275,7 +275,7 @@ export function LocalRoster({
             player={p}
             menu={disabled ? null : [
               onUpdate && chooseFaceItem(p, () => setChoosing(p)),
-              onImport && { text: 'Import list', label: `Import ${p.name}'s list`, icon: 'link', onClick: () => onImport(p) },
+              onImport && listItem(p, () => onImport(p)),
               removeItem(p, () => onRemove(p.id)),
             ]}
             badges={(

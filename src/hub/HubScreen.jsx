@@ -726,7 +726,7 @@ export default function HubScreen() {
             <p className="mb-5 text-sm text-fg-body">
               No list yet? AniWave and AniTag play without one, and AniQuiz and AniFrame have
               a no-list setting. For the rest, press <span className="font-bold">Set profile</span> up
-              top to bring your anime list.
+              top to add your anime list.
             </p>
           )}
 

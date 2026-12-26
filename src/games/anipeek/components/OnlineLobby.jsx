@@ -55,7 +55,7 @@ export default function OnlineLobby({ room, pack }) {
             <Banner tone="warning" className="mb-4">
               {settings.rounds} rounds need {settings.rounds} characters with portraits, and the lists here hold {available}.
               {settings.sharedOnly
-                ? ' Turn off “Shared characters only”, play fewer rounds, or import more lists.'
+                ? ' Turn off “Shared characters only”, play fewer rounds, or add more lists.'
                 : ' Play fewer rounds, or someone imports a list.'}
             </Banner>
           )}

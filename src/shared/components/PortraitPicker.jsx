@@ -69,7 +69,7 @@ export default function PortraitPicker({ profile, onSave, onClose }) {
 
       {all.length === 0 ? (
         <p className="text-fg-subtle">
-          No characters with pictures on this list yet. Import a list and they&apos;ll show up here.
+          No characters yet. Add a list to choose one.
         </p>
       ) : (
         <>

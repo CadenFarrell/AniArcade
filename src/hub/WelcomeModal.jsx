@@ -38,11 +38,11 @@ export default function WelcomeModal({ onClose }) {
     <Modal onClose={close} width="sm">
       <h2 className="mb-2 font-display text-2xl font-extrabold text-fg-strong">Welcome to AniArcade</h2>
       <p className="mb-6 text-fg-body">
-        Every game here is played with the shows you&rsquo;ve watched and their characters. Bring your list
-        from AniList, MyAnimeList or Kitsu once, and every game uses it.
+        The games use characters from shows you&rsquo;ve watched. Add your list from AniList, MyAnimeList
+        or Kitsu once, and it works in every game.
       </p>
       <Button variant="primary" size="lg" fullWidth onClick={() => setImporting(true)}>
-        Bring my anime list
+        Add my list
       </Button>
       <button
         type="button"

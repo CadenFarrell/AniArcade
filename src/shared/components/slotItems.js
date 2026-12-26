@@ -13,3 +13,18 @@ export const chooseFaceItem = (player, onClick) => ({
 export const removeItem = (player, onClick) => ({
   text: 'Remove', label: `Remove ${player.name}`, icon: 'cross', tone: 'danger', onClick,
 });
+
+/**
+ * Bring this player's list in, or bring it up to date: one item, worded by
+ * which of the two there is to do. `mine` for your own seat in a lobby, the
+ * only one a phone can change there.
+ */
+export const listItem = (player, onClick, { mine = false } = {}) => {
+  const verb = player.animeList?.length ? 'Update' : 'Add';
+  return {
+    text: mine ? `${verb} my list` : `${verb} list`,
+    label: mine ? `${verb} my list` : `${verb} ${player.name}'s list`,
+    icon: 'link',
+    onClick,
+  };
+};

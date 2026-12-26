@@ -204,10 +204,10 @@ export default function AniRankSetup({ onStart, error, onBack }) {
                 {popular
                   ? ' Pick another mode.'
                   : resolved.kind === 'fact'
-                  ? ' Re-import a list (tap a player’s face, then Import list): this mode needs stats that older saved profiles don’t carry.'
+                  ? ' This mode needs stats that older lists don’t have. Tap a player’s face to update their list.'
                   : sharedOnly && players.length > 1
-                    ? ` Turn off “Shared ${noun} only”, or import more lists.`
-                    : ' Import a bigger list: tap a player’s face, then Import list.'}
+                    ? ` Turn off “Shared ${noun} only”, or add more lists.`
+                    : ' Tap a player’s face to add or update their list.'}
               </Banner>
             )}
 

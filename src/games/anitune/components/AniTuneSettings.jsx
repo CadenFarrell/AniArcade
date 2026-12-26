@@ -410,14 +410,14 @@ export default function AniTuneSettings({ players, values, onChange, disabled = 
         {dialIsOn && !canMeasure && (
           <Banner tone="warning" className="mt-4">
             {anyData
-              ? 'Too few of these shows have popularity data to rank them — re-import your lists to fill it in. Using every show for now.'
-              : 'None of these shows have popularity data — it arrived after your lists did. Re-import to enable this. Using every show for now.'}
+              ? 'Too few of these shows have popularity data, so every show is in. Update your lists to fix this.'
+              : 'None of these shows have popularity data, so every show is in. Update your lists to fix this.'}
           </Banner>
         )}
         {dialIsOn && canMeasure && final.length > 0 && final.length < MIN_POPULARITY_POOL && (
           <Banner tone="warning" className="mt-4">
             That leaves only {final.length} show{final.length === 1 ? '' : 's'} — expect
-            repeats. Loosen it or import more lists.
+            repeats. Loosen it or add more lists.
           </Banner>
         )}
       </Card>

@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useProfileStore } from '../context/profileContext';
 import AnimeSearch from './AnimeSearch';
 import ListImport from './ListImport';
-import { canRefreshList } from '../services/listSources';
 import { Button, Icon } from '../ui';
 import { useConfirm } from '../hooks/useConfirm';
 
@@ -20,14 +19,12 @@ export default function ListManager({ profile, onProfileUpdated, className = '' 
   const hasProfile = Boolean(profile);
   const [expandedAnime, setExpandedAnime] = useState(null);
   const { ask, dialog } = useConfirm();
-  // 'pick' opens the checklist; 'refresh' skips straight to importing whatever
-  // is new. null means closed.
-  const [importMode, setImportMode] = useState(null);
+  const [importing, setImporting] = useState(false);
 
   // A show's contents are AniList's, not the player's: there is no way to type
   // a show or a character in by hand (see AnimeSearch for why), and none to
   // trim a cast either — the place to change a list is the tracker, then
-  // Refresh. What stays is deleting a whole show, because a refresh only ever
+  // Update my list. What stays is deleting a whole show, because a refresh only ever
   // ADDS: a show dropped on the tracker, a searched show added by mistake, or a
   // hand-made entry from before all this would otherwise be there for good.
   // Hand-made entries saved before the change are still listed; nothing
@@ -41,7 +38,7 @@ export default function ListManager({ profile, onProfileUpdated, className = '' 
     const title = profile.animeList.find((a) => a.id === animeId)?.title;
     ask({
       title: title ? `Delete ${title}?` : 'Delete this show?',
-      message: 'Its characters go with it. Searching it again, or re-importing the list, brings it back.',
+      message: 'Its characters go with it. To get it back, search for it here or update your list.',
       confirmLabel: 'Delete show',
       cancelLabel: 'Keep',
       onConfirm: () => saveUpdatedProfile({
@@ -70,31 +67,26 @@ export default function ListManager({ profile, onProfileUpdated, className = '' 
         {profile.animeList.length} anime · {profile.animeList.reduce((n, a) => n + a.characters.length, 0)} characters
       </p>
 
-      {/* Whole list from a tracker */}
-      <div className="mb-4 flex gap-3">
-        <Button variant="neutral" onClick={() => setImportMode('pick')} className="whitespace-nowrap">
-          Import list
-        </Button>
-        {/* Only once there is an account to refresh from. This is the screen
-            dedicated to managing a list, so the one-tap path belongs here. */}
-        {canRefreshList(profile) && (
-          <Button variant="neutral" onClick={() => setImportMode('refresh')} className="whitespace-nowrap">
-            Refresh
-          </Button>
-        )}
-      </div>
+      {/* Whole list from a tracker. The one thing to do here with no list. */}
+      <Button
+        variant={profile.animeList.length ? 'neutral' : 'primary'}
+        size={profile.animeList.length ? 'md' : 'lg'}
+        className="mb-4"
+        onClick={() => setImporting(true)}
+      >
+        {profile.animeList.length ? 'Update my list' : 'Add my list'}
+      </Button>
 
       {/* One show at a time */}
       <AnimeSearch profile={profile} onAdded={saveUpdatedProfile} />
 
-      {importMode && (
+      {importing && (
         <ListImport
           profile={profile}
-          autoRefresh={importMode === 'refresh'}
-          onClose={() => setImportMode(null)}
+          onClose={() => setImporting(false)}
           onImported={(mergedProfile) => {
             saveUpdatedProfile(mergedProfile);
-            setImportMode(null);
+            setImporting(false);
           }}
         />
       )}
@@ -102,7 +94,7 @@ export default function ListManager({ profile, onProfileUpdated, className = '' 
       {/* Anime List */}
       {profile.animeList.length === 0 ? (
         <div className="py-16 text-center text-fg-subtle">
-          <p className="text-lg">No anime yet — search or import above.</p>
+          <p className="text-lg">No shows yet. Add your list, or search for a show.</p>
         </div>
       ) : (
         <div className="space-y-3">

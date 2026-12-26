@@ -56,7 +56,7 @@ const DENY_START = [
   'all-time leaderboard', 'close', 'sound on', 'sound off', 'credits', 'back to lobby',
   // The profile picker's create paths and the first-visit welcome: device
   // housekeeping, never a step in a game.
-  'new player', 'just a name', 'bring my', 'not now',
+  'new player', 'just a name', 'add my list', 'update my list', 'not now',
   // The rules sheet and the feedback box: help, never a step in a game. A bot
   // pressing the top bar's "How to play" at random would only reopen a dialog,
   // and Send feedback would write to the database the build points at. The
@@ -93,7 +93,7 @@ const DENY_START = [
 // src/shared/utils/handoff.js) carry the whole table off into another game;
 // browser/online.spec.js presses one on purpose.
 const DENY_ANYWHERE = [
-  /add .* to this game/i, /^take .* out of/i, /import .*'s list/i, /[▸▾]$/, /^your record$/i, /'s record$/i,
+  /add .* to this game/i, /^take .* out of/i, /(add|update) .*'s list/i, /[▸▾]$/, /^your record$/i, /'s record$/i,
   /^play .+ next$/i,
   // The top bar's crew board (src/hub/CrewButton.jsx): a page with no game on
   // it, whose Start and Join write to the database the build points at.

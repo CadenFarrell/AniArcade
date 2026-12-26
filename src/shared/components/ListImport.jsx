@@ -40,7 +40,7 @@ const USERNAME_COPY = {
 // (the near-miss ProfilePicker exists to catch), so this can never mint a
 // second "Sam". Nothing is created until Done: cancelling a first import leaves
 // no empty profile behind. The caller saves what onImported hands it.
-export default function ListImport({ profile, onClose, onImported, autoRefresh = false }) {
+export default function ListImport({ profile, onClose, onImported }) {
   const [step, setStep] = useState('username'); // username | loading-list | list | importing | done | error
   const creating = !profile;
   // Soft, not useProfileStore: this dialog is also mounted alone in its tests,
@@ -80,7 +80,7 @@ export default function ListImport({ profile, onClose, onImported, autoRefresh =
   // (utils/listRefresh.js) so the two read a profile's filters the same way.
   const savedSettings = importSettingsOf(base);
   const [includeCurrent, setIncludeCurrent] = useState(savedSettings.includeCurrent);
-  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [showOptions, setShowOptions] = useState(false);
   const [minSupportingFavourites, setMinSupportingFavourites] = useState(
     savedSettings.minSupportingFavourites
   );
@@ -202,18 +202,6 @@ export default function ListImport({ profile, onClose, onImported, autoRefresh =
       setStep('error');
     }
   };
-
-  // Fires once, only when a caller explicitly asked for the one-tap path and the
-  // profile actually has a username to refresh from; otherwise the dialog opens
-  // on the normal first step (a file-based profile always lands there, since
-  // nothing can re-read a file the player has not chosen again).
-  const autoRunRef = useRef(false);
-  useEffect(() => {
-    if (!autoRefresh || autoRunRef.current || !canRefresh) return;
-    autoRunRef.current = true;
-    fetchList({ auto: true });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoRefresh, canRefresh]);
 
   const pickSite = (id) => {
     setSite(id);
@@ -338,7 +326,7 @@ export default function ListImport({ profile, onClose, onImported, autoRefresh =
     <Modal onClose={onClose} dismissible={step !== 'importing'}>
       <div className="mb-6 flex items-center justify-between">
         <h2 className="font-display text-2xl font-extrabold text-fg-strong">
-          {creating ? 'Bring your anime list' : 'Import your list'}
+          {profile?.animeList?.length ? 'Update your anime list' : 'Add your anime list'}
         </h2>
         {step !== 'importing' && (
           <button
@@ -459,22 +447,22 @@ export default function ListImport({ profile, onClose, onImported, autoRefresh =
               )}
             </div>
           )}
-          <Checkbox
-            label="Also include shows I'm currently watching"
-            checked={includeCurrent}
-            onChange={(e) => setIncludeCurrent(e.target.checked)}
-            className="mb-4"
-          />
-
           <button
-            onClick={() => setShowAdvanced((v) => !v)}
+            type="button"
+            aria-expanded={showOptions}
+            onClick={() => setShowOptions((v) => !v)}
             className="focus-pop mb-3 rounded-pop-sm text-sm text-fg-subtle hover:text-fg-strong"
           >
-            <Icon name="chevron" className={`mr-1 transition-transform ${showAdvanced ? 'rotate-90' : ''}`} />
-            Advanced
+            <Icon name="chevron" className={`mr-1 transition-transform ${showOptions ? 'rotate-90' : ''}`} />
+            Options
           </button>
-          {showAdvanced && (
+          {showOptions && (
             <Card padding="sm" className="mb-4 space-y-3">
+              <Checkbox
+                label="Include shows I'm watching now"
+                checked={includeCurrent}
+                onChange={(e) => setIncludeCurrent(e.target.checked)}
+              />
               <Checkbox
                 label="Main characters only"
                 checked={mainOnly}
@@ -482,7 +470,7 @@ export default function ListImport({ profile, onClose, onImported, autoRefresh =
               />
               {!mainOnly && (
                 <div className="flex flex-wrap items-center gap-3 text-fg-strong">
-                  <span>Min. favourites for supporting characters:</span>
+                  <span>Fewest AniList favourites for a side character:</span>
                   {/* Steps by 25 — the useful range here is tens, not ones. */}
                   <NumberInput
                     size="sm"
@@ -507,8 +495,8 @@ export default function ListImport({ profile, onClose, onImported, autoRefresh =
             disabled={!ready || step === 'loading-list'}
           >
             {step === 'loading-list'
-              ? 'Fetching your list…'
-              : canRefresh ? 'Refresh my list' : usesFile ? 'Read My List' : 'Fetch My List'}
+              ? 'Getting your list…'
+              : canRefresh ? 'Update my list' : 'Get my list'}
           </Button>
           {/* The checklist is still one tap away — needed to re-fetch a show
               whose cast has grown, or to import with different settings. */}
@@ -525,7 +513,7 @@ export default function ListImport({ profile, onClose, onImported, autoRefresh =
               onClick={() => fetchList()}
               className="focus-pop mt-3 w-full rounded-pop-sm text-sm text-fg-subtle hover:text-fg-strong"
             >
-              or choose what to import…
+              Choose which shows to add
             </button>
           )}
         </div>
@@ -545,10 +533,8 @@ export default function ListImport({ profile, onClose, onImported, autoRefresh =
             <Card padding="sm" className="mb-3 text-center">
               <p className="font-display font-extrabold text-fg-strong">You&rsquo;re up to date</p>
               <p className="mt-1 text-sm text-fg-helper">
-                All {counts.known} shows on your {siteLabel(site)} list are already in your profile, with nothing
-                left to fill in. Use <strong className="text-fg-strong">Select All</strong> to
-                re-fetch them anyway — handy if a show has gained characters, or you changed
-                the Advanced settings.
+                All {counts.known} shows on your {siteLabel(site)} list are here already. Changed the options? Press{' '}
+                <strong className="text-fg-strong">Select all</strong> to add them again.
               </p>
             </Card>
           )}
@@ -559,20 +545,20 @@ export default function ListImport({ profile, onClose, onImported, autoRefresh =
                 onClick={() => setSelected(new Set(suggested))}
                 className="focus-pop rounded-pop-sm text-sm text-fg-body hover:text-fg-strong"
               >
-                Select New
+                Select new
               </button>
             )}
             <button
               onClick={() => setSelected(new Set(animeOptions.map((g) => g.key)))}
               className="focus-pop rounded-pop-sm text-sm text-fg-body hover:text-fg-strong"
             >
-              Select All
+              Select all
             </button>
             <button
               onClick={() => setSelected(new Set())}
               className="focus-pop rounded-pop-sm text-sm text-fg-body hover:text-fg-strong"
             >
-              Select None
+              Select none
             </button>
             <span className="ml-auto text-sm text-fg-subtle">{selected.size} selected</span>
           </div>
@@ -584,20 +570,20 @@ export default function ListImport({ profile, onClose, onImported, autoRefresh =
               {counts.new} new
               {counts.partial > 0 && ` · ${counts.partial} with a new season`}
               {counts.stale > 0 && ` · ${counts.stale} missing character details`}
-              {` · ${counts.known} already imported`}
+              {` · ${counts.known} already added`}
             </p>
           )}
 
           {unmatched > 0 && (
             <p className="mb-2 text-xs text-fg-subtle">
               {unmatched} show{unmatched === 1 ? '' : 's'} on your list {unmatched === 1 ? 'isn’t' : 'aren’t'} on
-              AniList, which every game gets its shows from, so {unmatched === 1 ? 'it was' : 'they were'} left out.
+              AniList, so {unmatched === 1 ? 'it was' : 'they were'} left out.
             </p>
           )}
 
           {!isFirstImport && (
             <Checkbox
-              label="Hide already imported"
+              label="Hide shows already added"
               checked={hideImported}
               onChange={(e) => setHideImported(e.target.checked)}
               className="mb-3"
@@ -634,7 +620,7 @@ export default function ListImport({ profile, onClose, onImported, autoRefresh =
                   {state === 'partial' && <Badge tone="amber">New season</Badge>}
                   {state === 'stale' && <Badge tone="amber">Missing details</Badge>}
                   {state === 'known' && (
-                    <span className="flex-shrink-0 text-xs text-fg-subtle">Imported</span>
+                    <span className="flex-shrink-0 text-xs text-fg-subtle">Added</span>
                   )}
                   {group.memberIds.length > 1 && (
                     <span className="flex-shrink-0 text-xs text-fg-subtle">{group.memberIds.length} entries</span>
@@ -650,7 +636,7 @@ export default function ListImport({ profile, onClose, onImported, autoRefresh =
             onClick={startImport}
             disabled={selected.size === 0}
           >
-            Import Selected ({selected.size})
+            Add {selected.size} show{selected.size === 1 ? '' : 's'}
           </Button>
         </div>
       )}
@@ -658,7 +644,7 @@ export default function ListImport({ profile, onClose, onImported, autoRefresh =
       {step === 'importing' && (
         <div className="py-6 text-center">
           <div className="mb-4 text-5xl text-fg-icon"><Icon name="hourglass" /></div>
-          <p className="mb-1 font-display text-lg font-extrabold text-fg-strong">Importing characters…</p>
+          <p className="mb-1 font-display text-lg font-extrabold text-fg-strong">Adding characters…</p>
           <p className="mb-6 text-fg-helper">{progress.index} of {progress.total} shows</p>
           <div className="mb-6 h-3 w-full overflow-hidden rounded-pop-sm border border-ink bg-surface-2">
             <div className="h-full bg-pop-pink transition-all" style={{ width: pct }} />
@@ -670,13 +656,14 @@ export default function ListImport({ profile, onClose, onImported, autoRefresh =
       {step === 'done' && (
         <div className="py-6 text-center">
           <div className="mb-4 text-5xl text-pop-lime"><Icon name="check" /></div>
-          <p className="mb-2 font-display text-lg font-extrabold text-fg-strong">Import complete!</p>
+          <p className="mb-2 font-display text-lg font-extrabold text-fg-strong">Your list is ready</p>
+          <p className="mb-2 text-fg-body">It works in every game.</p>
           <p className="mb-6 text-fg-body">
-            +{stats?.addedAnime ?? 0} anime, +{stats?.addedChars ?? 0} characters
+            {stats?.addedAnime ?? 0} new shows, {stats?.addedChars ?? 0} new characters
             {/* Repairs are reported separately from additions, because a
                 re-import of a list you already have adds nothing and can still
                 have done the thing you ran it for — without this line that run
-                reads as "+0 anime, +0 characters" and looks like a failure. */}
+                reads as "0 new shows, 0 new characters" and looks like a failure. */}
             {stats?.unmatched > 0 && (
               <>
                 <br />
@@ -724,7 +711,7 @@ export default function ListImport({ profile, onClose, onImported, autoRefresh =
               Upload my MyAnimeList file instead
             </Button>
           )}
-          <Button variant="neutral" size="lg" fullWidth onClick={() => setStep('username')}>Try Again</Button>
+          <Button variant="neutral" size="lg" fullWidth onClick={() => setStep('username')}>Try again</Button>
         </div>
       )}
     </Modal>

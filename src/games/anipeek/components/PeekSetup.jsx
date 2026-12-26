@@ -63,8 +63,8 @@ export default function PeekSetup({ pack, onStart, onBack, error }) {
               <Banner tone="warning" className="mb-4">
                 {settings.rounds} rounds need {settings.rounds} characters with portraits, and these lists hold {available}.
                 {settings.sharedOnly
-                  ? ' Turn off “Shared characters only”, play fewer rounds, or import more lists.'
-                  : ' Play fewer rounds, or import a bigger list: tap a player’s face, then Import list.'}
+                  ? ' Turn off “Shared characters only”, play fewer rounds, or add more lists.'
+                  : ' Play fewer rounds, or tap a player’s face to add or update their list.'}
               </Banner>
             )}
             {error && <Banner tone="danger" className="mb-4">{error}</Banner>}

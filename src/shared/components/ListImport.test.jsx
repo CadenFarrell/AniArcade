@@ -82,7 +82,7 @@ describe('ListImport', () => {
     await user.click(screen.getByRole('button', { name: 'List file' }));
     const file = new File([MAL_EXPORT], 'animelist.xml', { type: 'text/xml' });
     await user.upload(screen.getByLabelText('Your exported list'), file);
-    await user.click(screen.getByRole('button', { name: 'Read My List' }));
+    await user.click(screen.getByRole('button', { name: 'Get my list' }));
 
     // Only completed shows reach AniList, by MAL id.
     expect(fetchMediaByIds.mock.calls[0][0]).toEqual({ anilistIds: [], malIds: [1, 21] });
@@ -90,7 +90,7 @@ describe('ListImport', () => {
     // id 0 (the exporter could not place it) and id 21 (AniList has no entry).
     expect(screen.getByText(/2 shows on your list aren’t on/)).toBeTruthy();
 
-    await user.click(screen.getByRole('button', { name: /Import Selected/ }));
+    await user.click(screen.getByRole('button', { name: /^Add \d+ shows?$/ }));
     expect(await screen.findByText(/2 shows not found on AniList, skipped/)).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Done' }));
 
@@ -134,13 +134,13 @@ describe('ListImport', () => {
 
     await user.click(screen.getByRole('button', { name: 'Kitsu' }));
     await user.type(screen.getByLabelText('Kitsu username or profile link'), 'https://kitsu.app/users/vikhyat');
-    await user.click(screen.getByRole('button', { name: 'Fetch My List' }));
+    await user.click(screen.getByRole('button', { name: 'Get my list' }));
 
     expect(await screen.findByText('Cowboy Bebop')).toBeTruthy();
     expect(String(fetchMock.mock.calls[0][0])).toContain('filter[slug]=vikhyat');
     expect(fetchMediaByIds.mock.calls[0][0]).toEqual({ anilistIds: [1], malIds: [] });
 
-    await user.click(screen.getByRole('button', { name: /Import Selected/ }));
+    await user.click(screen.getByRole('button', { name: /^Add \d+ shows?$/ }));
     await user.click(await screen.findByRole('button', { name: 'Done' }));
 
     // The slug, not the URL — it is what the username box shows next time.
@@ -167,8 +167,8 @@ describe('ListImport', () => {
       await user.type(screen.getByLabelText('Kitsu username or profile link'), 'https://kitsu.app/users/vikhyat');
     };
     const finish = async (user) => {
-      await user.click(screen.getByRole('button', { name: 'Fetch My List' }));
-      await user.click(await screen.findByRole('button', { name: /Import Selected/ }));
+      await user.click(screen.getByRole('button', { name: 'Get my list' }));
+      await user.click(await screen.findByRole('button', { name: /^Add \d+ shows?$/ }));
       await user.click(await screen.findByRole('button', { name: 'Done' }));
     };
 
@@ -178,7 +178,7 @@ describe('ListImport', () => {
       const onImported = vi.fn();
       render(<ListImport profile={null} onClose={() => {}} onImported={onImported} />);
 
-      expect(screen.getByRole('heading', { name: 'Bring your anime list' })).toBeTruthy();
+      expect(screen.getByRole('heading', { name: 'Add your anime list' })).toBeTruthy();
       await importFromKitsu(user);
       // The slug, not the pasted link.
       expect(screen.getByLabelText('Your name in the arcade').value).toBe('vikhyat');
@@ -197,9 +197,9 @@ describe('ListImport', () => {
 
       await user.click(screen.getByRole('button', { name: 'List file' }));
       await user.upload(screen.getByLabelText('Your exported list'), new File([MAL_EXPORT], 'a.xml', { type: 'text/xml' }));
-      expect(screen.getByRole('button', { name: 'Read My List' }).disabled).toBe(true);
+      expect(screen.getByRole('button', { name: 'Get my list' }).disabled).toBe(true);
       await user.type(screen.getByLabelText('Your name in the arcade'), 'Sam Lee');
-      expect(screen.getByRole('button', { name: 'Read My List' }).disabled).toBe(false);
+      expect(screen.getByRole('button', { name: 'Get my list' }).disabled).toBe(false);
     });
 
     it('imports into a saved profile the name folds onto, rather than minting a second one', async () => {

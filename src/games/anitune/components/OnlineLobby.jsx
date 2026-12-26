@@ -85,7 +85,7 @@ export default function OnlineLobby({ room }) {
             tone="blue"
             badgeFor={(p) => <ListBadge count={showCount(p)} />}
           />
-          <LobbyImport />
+          <LobbyImport needed={!popular} />
           {room.isHost && active.length >= 2 && !popular && !everyoneHasShows && (
             <Banner tone="warning" className="mb-4">
               Every player needs an anime list — or switch Songs from to &ldquo;Any popular show&rdquo;.
@@ -93,7 +93,7 @@ export default function OnlineLobby({ room }) {
           )}
           {room.isHost && active.length >= 2 && !popular && everyoneHasShows && settings.sharedSongsOnly && eligible === 0 && (
             <Banner tone="warning" className="mb-4">
-              No shows in common — turn off &ldquo;Shared songs only&rdquo;, import more lists, or play
+              No shows in common — turn off &ldquo;Shared songs only&rdquo;, add more lists, or play
               &ldquo;Any popular show&rdquo;.
             </Banner>
           )}

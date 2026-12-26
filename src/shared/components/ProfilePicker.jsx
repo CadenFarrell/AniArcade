@@ -64,8 +64,8 @@ export default function ProfilePicker({
   // inside its panel (Modal's root scrolls, and a fixed dialog inside it would
   // scroll away with the list). useDialogLayer gives Escape to the top one.
   const { ask, dialog } = useConfirm();
-  // A new profile's import is open.
-  const [importing, setImporting] = useState(false);
+  // The import that is open: 'new' for a new profile, or the profile it is for.
+  const [importing, setImporting] = useState(null);
   // The profile whose character is being chosen. Its picker replaces this
   // dialog the way the import does, and closing it comes back here.
   const [faceFor, setFaceFor] = useState(null);
@@ -230,10 +230,10 @@ export default function ProfilePicker({
   if (importing) {
     return (
       <ListImport
-        profile={null}
+        profile={importing === 'new' ? null : importing}
         // Closing comes back here: nothing was created, so there is still a
         // choice to make.
-        onClose={() => setImporting(false)}
+        onClose={() => setImporting(null)}
         // Saved through the store, not useProfile: ListImport only hands the
         // merged profile back, and a bare write would leave the hub's profile
         // pill stale and swallow the quota banner ProfileProvider raises. Then
@@ -241,6 +241,8 @@ export default function ProfilePicker({
         // selectProfile reads — unless this is a guest for the couch.
         onImported={(merged) => {
           saveProfile(merged);
+          // An existing profile's list: back to the profiles, now with it.
+          if (importing !== 'new') { setImporting(null); return; }
           if (!adding) selectProfile(merged.id);
           finishWith(merged);
         }}
@@ -268,15 +270,15 @@ export default function ProfilePicker({
             "also saved" read as an arbitrary sort order. */}
         <p className="mb-6 text-sm text-fg-helper">
           {adding
-            ? 'Anyone saved on this device. Adding someone here won’t change your main profile.'
+            ? 'Pick someone saved on this device, or add someone new.'
             : invite
-              ? `Pick who you’ll be${invite.title ? ` in ${invite.title}` : ''} — bring your anime list, or just a name to join now. It’s who you are in every online game.`
-              : 'Your main profile is who you are in online games. The rest stay saved on this device for pass-and-play.'}
+              ? `Add your anime list${invite.title ? ` to play ${invite.title}` : ''}, or join with just a name.`
+              : 'Your main profile is who you are online. Use the others to play on this device.'}
         </p>
 
         {rows.length === 0 && !creating && (
           <p className="mb-5 text-center text-fg-subtle">
-            No profiles yet. Bring your list once — every game uses it.
+            No profiles yet. Add your list once and every game uses it.
           </p>
         )}
 
@@ -286,6 +288,17 @@ export default function ProfilePicker({
               Main profile
             </p>
             {renderRow(mainRow)}
+            {mainRow.shows === 0 && (
+              <Button
+                variant="primary"
+                size="lg"
+                fullWidth
+                className="mt-3"
+                onClick={() => setImporting(profiles[mainRow.id])}
+              >
+                Add my list
+              </Button>
+            )}
           </div>
         )}
 
@@ -330,8 +343,8 @@ export default function ProfilePicker({
         ) : (
           <div>
             {/* Primary only when it is the one thing to do here. */}
-            <Button variant={rows.length === 0 ? 'primary' : 'neutral'} fullWidth onClick={() => setImporting(true)}>
-              {adding ? 'New player from their list' : 'New profile from my list'}
+            <Button variant={rows.length === 0 ? 'primary' : 'neutral'} fullWidth onClick={() => setImporting('new')}>
+              {adding ? 'New player from their list' : rows.length === 0 ? 'Add my list' : 'New profile from a list'}
             </Button>
             <button
               type="button"

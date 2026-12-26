@@ -196,8 +196,8 @@ pending. A link to a game this build does not have opens the plain hub.
 
 ## The first-visit welcome
 
-`WelcomeModal.jsx` opens over the board when this device has **no profiles at all**: "Bring my
-anime list" (the import that makes the profile, `ListImport` with no profile) and "Not
+`WelcomeModal.jsx` opens over the board when this device has **no profiles at all**: "Add my
+list" (the import that makes the profile, `ListImport` with no profile) and "Not
 now". Never over an invite — it already knows what the player came for — and once
 answered, never again (`welcomeSeen.js`, localStorage, not in `PRESERVED_KEYS`); the one-line hint and the bar's Set profile stay for later visits. The
 playtest fixtures seed profiles, so the bots never meet it, and `generic.js` denies its
