@@ -110,7 +110,7 @@ game's `howTo.js`). `src/hub/howTo.test.js` fails a game without one or one prin
   (`smoke/CLAUDE.md`).
 - The registry-wide tests pick the game up by themselves (`HubScreen.test.jsx`,
   `howTo.test.js`, `boardLayout.test.js`, `splitTitle.test.js`, `kanaText.test.js`,
-  `howToPages.test.js`, `playHistory.test.jsx`, `RecordScreen.test.jsx`).
+  `playHistory.test.jsx`, `RecordScreen.test.jsx`).
 
 ## 9. Docs
 

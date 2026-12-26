@@ -14,7 +14,6 @@ import HubScreen from './HubScreen';
 import { games } from './registry';
 import { HUB_VIEWS } from './onDemand';
 import { makeProfile, renderArcade, seedProfiles } from '../shared/testing/arcade';
-import { howToPages } from '../shared/utils/howToPages';
 
 // vitest loads .env.local, and that file points at PRODUCTION Firebase. Forcing
 // the unconfigured build is what keeps this suite off the network — and it is
@@ -401,50 +400,26 @@ describe('how to play and feedback', () => {
     expect(await screen.findByText(HOW_TO.goal)).toBeTruthy();
   });
 
-  // One section to a page (HowToSheet.jsx), so the sheet fits a phone: Back
-  // and Next between them, and exactly one "Got it" on every page — the quiet
-  // link until the last, where Next becomes it — because the bots close the
-  // sheet by that name from whichever page it is on.
-  it('pages through the rules, one section at a time', async () => {
+  // One page (HowToSheet.jsx): every rule at once, and exactly one "Got it",
+  // because the bots close the sheet by that name.
+  it('shows every rule on one page, with one way out', async () => {
     seedProfiles([makeProfile('Caden')]);
     const user = userEvent.setup();
     renderArcade(<HubScreen />);
     const game = games[0];
     const { HOW_TO } = await game.howTo();
-    const list = howToPages(HOW_TO);
-    const pages = list.length;
-    const shown = () => screen.getByRole('dialog').querySelector('.grid > :not([aria-hidden])');
 
     await user.click(tileFor(game));
     await user.click(await barHowTo());
     await screen.findByText(HOW_TO.goal);
-    expect(shown().textContent).toContain(HOW_TO.goal);
-    expect(screen.getByText(`Page 1 of ${pages}`)).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Back' }).disabled).toBe(true);
-    expect(screen.getAllByRole('button', { name: 'Got it' })).toHaveLength(1);
-
-    await user.click(screen.getByRole('button', { name: 'Next' }));
-    expect(shown().textContent).toContain(list[1].title);
-    expect(screen.getByText(`Page 2 of ${pages}`)).toBeTruthy();
-    await user.click(screen.getByRole('button', { name: 'Back' }));
-    expect(shown().textContent).toContain(HOW_TO.goal);
-
-    // The arrow keys page too, and stop at either end.
-    await user.keyboard('{ArrowLeft}');
-    expect(screen.getByText(`Page 1 of ${pages}`)).toBeTruthy();
-    for (let i = 1; i < pages + 2; i += 1) await user.keyboard('{ArrowRight}');
-    expect(screen.getByText(`Page ${pages} of ${pages}`)).toBeTruthy();
-    expect(shown().textContent).toContain(list.at(-1).title);
-    expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
-    expect(screen.getAllByRole('button', { name: 'Got it' })).toHaveLength(1);
-
-    await user.click(screen.getByRole('button', { name: 'Got it' }));
+    const sheet = within(screen.getByRole('dialog'));
+    for (const { title, items } of HOW_TO.sections) {
+      expect(sheet.getByRole('heading', { name: title })).toBeTruthy();
+      for (const item of items) expect(sheet.getByText(item)).toBeTruthy();
+    }
+    expect(sheet.queryByRole('button', { name: 'Next' })).toBeNull();
+    await user.click(sheet.getByRole('button', { name: 'Got it' }));
     expect(sheetHeading()).toBeNull();
-
-    // Opened again, it starts from the goal.
-    await user.click(await barHowTo());
-    await screen.findByText(`Page 1 of ${pages}`);
-    expect(shown().textContent).toContain(HOW_TO.goal);
     expect(errors).toEqual([]);
   });
 

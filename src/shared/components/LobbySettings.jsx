@@ -1,5 +1,6 @@
 import { ReadOnlyContext, useReadOnly } from '../context/readOnlyContext';
 import { HostWaitCard } from './Lobby';
+import { Icon } from '../ui';
 
 /**
  * A lobby's settings, for everyone in the room: the host's card as it always
@@ -9,8 +10,8 @@ import { HostWaitCard } from './Lobby';
  *
  * One <fieldset disabled>, so every control in every game's card goes inert
  * without the card knowing: a new option cannot be left editable by mistake.
- * index.css keeps the disabled controls at full contrast here, because this is
- * something to read. The fold cannot be a button inside it (disabled too), so
+ * index.css greys the controls and leaves their labels alone: at full colour it
+ * read as a card you could edit (Caden's playtest, 2026-12-26). The fold cannot be a button inside it (disabled too), so
  * MoreSettings draws a native <details> instead.
  */
 export default function LobbySettings({ room, children }) {
@@ -22,7 +23,8 @@ export default function LobbySettings({ room, children }) {
     <ReadOnlyContext.Provider value>
       <fieldset disabled className="host-settings min-w-0">
         <legend className="mb-3 rounded-md bg-canvas px-2 py-1 text-sm text-fg-body">
-          Settings, chosen by {room.hostName || 'the host'}
+          <Icon name="lock" className="mr-2" />
+          Only {room.hostName || 'the host'} can change these
         </legend>
         {children}
       </fieldset>

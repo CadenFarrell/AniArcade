@@ -22,7 +22,7 @@ describe('the settings in a lobby', () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     renderArcade(<LobbySettings room={room()}>{card(onChange)}</LobbySettings>);
-    expect(screen.getByRole('group', { name: 'Settings, chosen by Ana' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Only Ana can change these' })).toBeTruthy();
     const pool = screen.getByLabelText('Characters from');
     expect(pool.matches(':disabled')).toBe(true);
     await user.click(screen.getByRole('checkbox', { name: /Enable Timer/ }));
