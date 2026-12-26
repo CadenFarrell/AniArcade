@@ -22,7 +22,7 @@
 // A show-level rule draws its five from five different shows, so "same show"
 // can never stand in for "same studio".
 import { shuffle } from '../../shared/utils/random';
-import { KINDS, RULE_KINDS, answersFor, sentenceFor } from './connections';
+import { BACKUP_KINDS, KINDS, ROUND_KINDS, RULE_KINDS, answersFor, sentenceFor, usesBackup } from './connections';
 import { cardPool } from './utils/pool';
 import { withoutShows } from '../../shared/utils/showFilter';
 import { dealBoards } from './groups';
@@ -171,9 +171,12 @@ function buildRound(pool, kindDef, size, rng, usedOdd) {
  * and the most plausible come first: a value most of the five hold reads as
  * the answer to someone half-sure. One per kind before any kind repeats.
  */
-export function decoysFor(cards, odd, rule, rng) {
+export function decoysFor(cards, odd, rule, rng, kinds = ROUND_KINDS) {
   return decoySentences([cards.filter((c) => c !== odd)], cards, [sentenceFor(rule.kind, rule)], rng, {
     count: DECOYS,
+    // Only what this match lists on screen, so "All female characters" is not
+    // a reason a table rules out unread.
+    kinds,
     // A same-show round's other shows are the obvious giveaway, not a decoy.
     skipShow: rule.kind === 'show',
   });
@@ -186,10 +189,11 @@ export function decoysFor(cards, odd, rule, rng) {
  * make it true. Weighted by the most holders in any one group — a value three
  * of a group share is the one a half-sure player reaches for.
  */
-export function decoySentences(groups, cards, truths, rng, { count, skipShow = false }) {
+export function decoySentences(groups, cards, truths, rng, {
+  count, skipShow = false, kinds: from = KINDS.filter((k) => k.rule || k.decoy),
+}) {
   const options = [];
-  for (const k of KINDS) {
-    if (!k.rule && !k.decoy) continue;
+  for (const k of from) {
     const seen = new Map();
     for (const c of cards) for (const v of c.vals[k.id] ?? []) if (!seen.has(v.key)) seen.set(v.key, v);
     for (const v of seen.values()) {
@@ -312,28 +316,31 @@ function dealFrom(players, settings, pack, rng, recent, sharedOnly) {
   const style = reasonsOn && settings?.reasonStyle === 'type' ? 'type' : 'choose';
   const pool = cardPool(players, { sharedOnly }, pack);
 
-  const sets = [];
+  const dealt = [];
   const usedOdd = new Set();
   const used = new Set();
   let showRounds = 0;
   let last = null;
   const showCap = Math.max(1, Math.floor(rounds / 4));
 
-  while (sets.length < rounds) {
-    const kinds = RULE_KINDS.filter((k) => k.id !== last && (k.id !== 'show' || showRounds < showCap));
+  while (dealt.length < rounds) {
+    const allowed = (k) => k.id !== last && (k.id !== 'show' || showRounds < showCap);
     let built = null;
     // Fresh faces first (not dealt lately on this device, then not yet this
     // game); a list too small for that may repeat a face in the five, but
     // never deals the same odd one twice.
     const tiers = recent?.size ? ['unseen', 'fresh', 'any'] : ['fresh', 'any'];
-    for (const tier of tiers) {
-      const from = tier === 'any' ? pool
-        : pool.filter((c) => !used.has(c.key) && (tier === 'fresh' || !recent.has(c.key)));
-      for (const k of weightedOrder(kinds, rng)) {
-        built = buildRound(from, k, size, rng, usedOdd);
-        if (built) break;
+    // The clear facts get every tier before genre and tag get any: a repeated
+    // face is a smaller fault than a round people can argue with.
+    search: for (const kinds of [ROUND_KINDS.filter(allowed), BACKUP_KINDS.filter(allowed)]) {
+      for (const tier of tiers) {
+        const from = tier === 'any' ? pool
+          : pool.filter((c) => !used.has(c.key) && (tier === 'fresh' || !recent.has(c.key)));
+        for (const k of weightedOrder(kinds, rng)) {
+          built = buildRound(from, k, size, rng, usedOdd);
+          if (built) break search;
+        }
       }
-      if (built) break;
     }
     if (!built) break;
     const { cards, odd, rule } = built;
@@ -341,10 +348,21 @@ function dealFrom(players, settings, pack, rng, recent, sharedOnly) {
     usedOdd.add(odd.key);
     if (rule.kind === 'show') showRounds += 1;
     last = rule.kind;
+    dealt.push(built);
+  }
 
+  if (dealt.length < rounds) {
+    const found = dealt.length;
+    return { error: `These lists hold ${found} round${found === 1 ? '' : 's'}. This game needs ${rounds}.`, found };
+  }
+
+  // The reasons wait for the whole match: one backup round puts genre and tag
+  // on every round's list, so every round's wrong reasons may use them too.
+  const listed = usesBackup(dealt.map((d) => d.rule)) ? RULE_KINDS : ROUND_KINDS;
+  const sets = dealt.map(({ cards, odd, rule }) => {
     const truth = sentenceFor(rule.kind, rule);
-    const reasons = reasonsOn && style === 'choose' ? shuffle([truth, ...decoysFor(cards, odd, rule, rng)], rng) : [];
-    sets.push({
+    const reasons = reasonsOn && style === 'choose' ? shuffle([truth, ...decoysFor(cards, odd, rule, rng, listed)], rng) : [];
+    return {
       kind: rule.kind,
       style,
       answers: answersFor(rule.kind, rule),
@@ -359,12 +377,9 @@ function dealFrom(players, settings, pack, rng, recent, sharedOnly) {
       })),
       reasons,
       reason: reasons.length ? reasons.indexOf(truth) : -1,
-    });
-  }
+    };
+  });
 
-  if (sets.length < rounds) {
-    return { error: `These lists hold ${sets.length} round${sets.length === 1 ? '' : 's'}. This game needs ${rounds}.`, found: sets.length };
-  }
   return { deal: { mode: 'odd', rounds, size, reasonsOn, reasonStyle: style, sets } };
 }
 

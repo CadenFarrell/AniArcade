@@ -1,3 +1,4 @@
+import { CLUES } from './connections';
 import { DEFAULT_PREFS } from './prefs';
 import { GROUP_SIZE } from './groups';
 import { GROUP_POINTS, MIN_PLAYERS, PICK_POINTS, REASON_POINTS } from './rules';
@@ -13,7 +14,8 @@ export const HOW_TO = {
       title: 'A round',
       items: [
         'Pick the one who doesn’t belong. Then pick what the others share.',
-        'It could be a show, studio, year, source, genre, tag or voice actor.',
+        `It could be the ${CLUES}. Short lists add genre and tag.`,
+        'Looks don’t count, so ignore hair, clothes and gender.',
         'Picks stay secret until everyone is done.',
       ],
     },

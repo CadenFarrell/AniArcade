@@ -1,4 +1,5 @@
-import { Card, GhostButton, Mark } from '../../../shared/ui';
+import { Card, Mark } from '../../../shared/ui';
+import AcceptReason from './AcceptReason';
 import CardGrid from './CardGrid';
 
 // The reveal: the grid again with the odd one stamped and every card's show and
@@ -53,13 +54,11 @@ export default function RevealPanel({
                     <div className="mt-1 flex flex-wrap items-center gap-x-2">
                       <span className="min-w-0 flex-1 text-sm text-fg-body [overflow-wrap:anywhere]">“{pick.reasonText}”</span>
                       {overrulable && canAccept(p.id) && onAccept && (
-                        <GhostButton
-                          className="text-xs"
-                          aria-label={`${pick.accepted ? 'Undo accepting' : 'Accept'} ${p.name}’s reason`}
+                        <AcceptReason
+                          accepted={Boolean(pick.accepted)}
+                          what={`${p.name}’s reason`}
                           onClick={() => onAccept(p.id)}
-                        >
-                          {pick.accepted ? 'Undo' : 'Accept'}
-                        </GhostButton>
+                        />
                       )}
                     </div>
                   )}

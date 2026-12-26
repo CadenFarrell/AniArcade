@@ -9,7 +9,8 @@
 // header).
 //
 // Two tiers:
-//   - `rule` kinds can be what a round is ABOUT;
+//   - `rule` kinds can be what a round is ABOUT (genre and tag
+//     last of all in "Odd one out": `backup`, below);
 //   - every kind, rule or not, is CHECKED, so a round is never dealt where a
 //     second card is also out on something — gender and hair colour most of
 //     all, which every portrait gives away at a glance.
@@ -42,19 +43,25 @@ const GENDER_SENTENCES = {
  * - `weight`: how often the deal reaches for it. Source has five values and
  *   most anime are manga, so "all manga" would come up every game; the show
  *   round is the easy one and is capped separately.
+ * - `backup`: a rule in "Groups of four", and in "Odd one out" only once the
+ *   clear facts run out. What counts as an Action show, or carries a tag, is a
+ *   matter of opinion, so a round about one felt like it had two answers
+ *   (playtest, 2026-12-26). Dropped outright, a table with about 20 shows
+ *   between them could hardly fill a game; from 40 up, none is needed.
+ * - `clue`: the kind in the list every odd-one-out round prints (`CLUES`).
  * - `sentence(label)`: the reason as the picker and the reveal say it.
  */
 export const KINDS = [
-  { id: 'show', rule: true, show: true, weight: 1, sentence: (l) => `All from ${l}` },
-  { id: 'studio', rule: true, show: true, weight: 3, sentence: (l) => `All animated by ${l}` },
-  { id: 'year', rule: true, show: true, weight: 3, sentence: (l) => `All from shows that first aired in ${l}` },
+  { id: 'show', clue: 'show', rule: true, show: true, weight: 1, sentence: (l) => `All from ${l}` },
+  { id: 'studio', clue: 'studio', rule: true, show: true, weight: 3, sentence: (l) => `All animated by ${l}` },
+  { id: 'year', clue: 'year', rule: true, show: true, weight: 3, sentence: (l) => `All from shows that first aired in ${l}` },
   {
-    id: 'source', rule: true, show: true, weight: 1,
+    id: 'source', clue: 'source material', rule: true, show: true, weight: 1,
     sentence: (l, key) => SOURCE_SENTENCES[key] ?? `All adapted from ${l.toLowerCase()}`,
   },
-  { id: 'genre', rule: true, show: true, multi: true, weight: 2, sentence: (l) => `All from ${l} shows` },
-  { id: 'tag', rule: true, show: true, multi: true, weight: 2, sentence: (l) => `All from shows tagged “${l}”` },
-  { id: 'va', rule: true, weight: 3, sentence: (l) => `All voiced by ${l} in Japanese` },
+  { id: 'genre', clue: 'genre', rule: true, backup: true, show: true, multi: true, weight: 2, sentence: (l) => `All from ${l} shows` },
+  { id: 'tag', clue: 'tag', rule: true, backup: true, show: true, multi: true, weight: 2, sentence: (l) => `All from shows tagged “${l}”` },
+  { id: 'va', clue: 'voice actor', rule: true, weight: 3, sentence: (l) => `All voiced by ${l} in Japanese` },
   // Check-only. Gender is the one a table SEES, so a round where the odd one is
   // also the only man is a round with two answers — the deal refuses it.
   { id: 'gender', decoy: true, sentence: (l, key) => GENDER_SENTENCES[key] ?? `All ${l}` },
@@ -74,6 +81,20 @@ export const KINDS = [
 
 export const KIND = Object.fromEntries(KINDS.map((k) => [k.id, k]));
 export const RULE_KINDS = KINDS.filter((k) => k.rule);
+/** The clear facts an "Odd one out" round is about, and the two it falls back on. */
+export const ROUND_KINDS = RULE_KINDS.filter((k) => !k.backup);
+export const BACKUP_KINDS = RULE_KINDS.filter((k) => k.backup);
+
+const listOf = (kinds) => kinds.map((k) => k.clue).join(', ').replace(/, ([^,]*)$/, ' or $1');
+/** The clear facts as words: "show, studio, year, source material or voice actor". */
+export const CLUES = listOf(ROUND_KINDS);
+/**
+ * The kinds a match says it could be about. A match that needed a backup round
+ * lists those kinds in EVERY round: named only where they apply, they would
+ * give that round away.
+ */
+export const usesBackup = (sets = []) => sets.some((s) => KIND[s?.kind]?.backup);
+export const cluesFor = (sets) => (usesBackup(sets) ? listOf([...ROUND_KINDS, ...BACKUP_KINDS]) : CLUES);
 /** The kinds a "Groups of four" board is checked on (every kind but the `oddOnly` ones). */
 export const BOARD_KINDS = KINDS.filter((k) => !k.oddOnly);
 

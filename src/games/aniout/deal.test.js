@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { dealGame, dealtKeys, decoysFor, sharedValues, validRound } from './deal';
-import { KINDS } from './connections';
+import { CLUES, KINDS, ROUND_KINDS, RULE_KINDS, cluesFor, sentenceFor } from './connections';
 import { cardPool } from './utils/pool';
 import { indexPack } from '../../shared/utils/facts';
 
@@ -83,6 +83,39 @@ describe('dealGame', () => {
       expect(set.reasons.length).toBeGreaterThanOrEqual(2);
       expect(set.reasons.every((r) => r.startsWith('All '))).toBe(true);
     }
+  });
+
+  it('is only ever about what the screen lists, and so are its wrong reasons', () => {
+    expect(CLUES).toBe('show, studio, year, source material or voice actor');
+    const over = (i) => ({ characters: [{ ...show(i).characters[0], gender: i % 2 ? 'Male' : 'Female', genres: [i % 3 ? 'Action' : 'Drama'] }] });
+    const players = [profile('Ada', bigList(60, over))];
+    const listed = new Set(ROUND_KINDS.map((k) => k.id));
+    const allowed = new Set(cardPool(players).flatMap((c) => ROUND_KINDS.flatMap(({ id }) => (c.vals[id] ?? []).map((v) => sentenceFor(id, v)))));
+    for (const seed of [1, 2, 3, 4]) {
+      const { deal } = dealGame(players, SETTINGS, null, seeded(seed));
+      for (const set of deal.sets) {
+        expect(listed.has(set.kind)).toBe(true);
+        for (const r of set.reasons) expect(allowed.has(r)).toBe(true);
+      }
+      expect(cluesFor(deal.sets)).toBe(CLUES);
+    }
+  });
+
+  it('falls back on genre and tag when the clear facts run out, and lists them all match', () => {
+    // Every show its own studio and year, no source: only the genres hold rounds.
+    const over = (i) => ({ studio: `Studio ${i}`, seasonYear: 1980 + i, source: undefined, characters: [{ ...show(i).characters[0], genres: [i % 2 ? 'Action' : 'Drama', 'Comedy'] }] });
+    const pack = indexPack({
+      version: 7,
+      shows: Object.fromEntries(Array.from({ length: 40 }, (_, i) => [`show ${i}`, { tags: [i % 3 ? 'Pirates' : 'Ninja'] }])),
+      characters: {},
+    });
+    const { deal } = dealGame([profile('Ada', bigList(40, over))], { ...SETTINGS, rounds: 4 }, pack, seeded(3));
+    expect(deal.sets.every((s) => ['genre', 'tag'].includes(s.kind))).toBe(true);
+    expect(cluesFor(deal.sets)).toBe('show, studio, year, source material, voice actor, genre or tag');
+    // Never the only genre or tag on offer beside clear facts alone.
+    const loose = deal.sets.flatMap((s) => s.reasons.filter((r) => r !== s.sentence && /tagged|All from \w+ shows/.test(r)));
+    expect(loose.length).toBeGreaterThan(0);
+    expect(RULE_KINDS.length).toBe(ROUND_KINDS.length + 2);
   });
 
   it('deals no reasons with reasons off', () => {

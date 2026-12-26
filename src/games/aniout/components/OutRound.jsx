@@ -3,6 +3,7 @@ import RoundHeader from '../../../shared/components/RoundHeader';
 import ResultImpact from '../../../shared/components/ResultImpact';
 import { StartBar } from '../../../shared/components/SetupLayout';
 import { Backdrop, Button, Card, Screen } from '../../../shared/ui';
+import { cluesFor } from '../connections';
 import { currentSet } from '../rules';
 import CardGrid from './CardGrid';
 import PickPanel from './PickPanel';
@@ -46,9 +47,13 @@ export default function OutRound({
   else if (groups) {
     hint = `${set?.groups?.length ?? 4} hidden groups of four. Each group shares something.`
       + (deal.reasonsOn ? ` Sort them, and ${typed ? 'type' : 'say'} what joins each.` : ' Sort them.');
-  } else if (typed) hint = 'All but one share something. Pick who’s out, and type why.';
-  else if (deal.reasonsOn) hint = 'All but one share something. Pick who’s out, and why.';
-  else hint = 'All but one share something. Pick who’s out.';
+  } else {
+    // What it could be, every round (playtest, 2026-12-26: players could not
+    // tell whether hair or clothes counted). Not on a custom board, whose maker
+    // may have used anything.
+    hint = `All but one share something. ${set?.custom ? '' : `It could be the ${cluesFor(deal.sets)}. `}`
+      + (typed ? 'Pick who’s out, and type why.' : deal.reasonsOn ? 'Pick who’s out, and why.' : 'Pick who’s out.');
+  }
   // A custom board says so, and who made it — they are the one not playing.
   if (!revealed && set?.custom) {
     const maker = author ? (youId && author.id === youId ? 'You' : author.name) : 'One of you';

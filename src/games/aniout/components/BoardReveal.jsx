@@ -1,4 +1,5 @@
-import { Card, GhostButton, Mark } from '../../../shared/ui';
+import { Card, Mark } from '../../../shared/ui';
+import AcceptReason from './AcceptReason';
 import { Face } from './CardGrid';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -90,13 +91,11 @@ export default function BoardReveal({
                             </span>
                             <Mark yes={ok} label={pick.accepted?.[i] ? 'Accepted' : (ok ? 'Why' : 'Not why')} />
                             {!pick.matched?.[i] && canAccept(p.id) && onAccept && (
-                              <GhostButton
-                                className="text-xs"
-                                aria-label={`${pick.accepted?.[i] ? 'Undo accepting' : 'Accept'} ${p.name}’s reason for group ${LETTERS[i]}`}
+                              <AcceptReason
+                                accepted={Boolean(pick.accepted?.[i])}
+                                what={`${p.name}’s reason for group ${LETTERS[i]}`}
                                 onClick={() => onAccept(p.id, i)}
-                              >
-                                {pick.accepted?.[i] ? 'Undo' : 'Accept'}
-                              </GhostButton>
+                              />
                             )}
                           </li>
                         );

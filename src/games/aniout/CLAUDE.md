@@ -18,8 +18,14 @@ core.
 
 ## Connections (`connections.js`)
 
-**Rule kinds** are what a round can be about: same show, studio, debut year, source, genre,
-tag, and Japanese voice actor. **Check-only kinds** are gender, role, format and hair colour: a
+**Rule kinds** are what a round can be about: same show, studio, debut year, source and Japanese
+voice actor (`ROUND_KINDS`), plus genre and tag (`backup`). "Odd one out" reaches for those two only
+when the five run out (Caden, 2026-12-26): what counts as either is arguable, so a round felt like it
+had two answers, but without them a table with about 20 shows could hardly fill a game (from 40 up
+none is needed). "Groups of four" uses all seven. Every odd-one-out round prints what it could be
+(`cluesFor`, never on a custom board), and its decoys come only from that list, or the list would
+rule a decoy out unread. **One backup round puts genre and tag on the list for the whole match**:
+named only where they apply, they would give the answer away. **Check-only kinds** are gender, role, format and hair colour: a
 round is never built on one, but every round is checked against them. Gender and hair matter
 most, because every portrait shows them. Each card carries `vals[kind]`, an array of
 `{ key, label }` or `null`.
@@ -221,7 +227,7 @@ words:
 - the headings "Who's Out?" / "Who Was Out"
 - in "Groups of four": character toggles, "Make group", "Undo group <L>", "Group <L>
   reason: …", "Next board", the headings "Sort the Board" / "The Groups"
-- typed reasons: the "Why do the rest belong?" box, the "Group <L> reason" boxes, "Accept
+- typed reasons (Accept and Undo are `AcceptReason.jsx`, a full button since players missed the small one): the "Why do the rest belong?" box, the "Group <L> reason" boxes, "Accept
   <name>'s reason" / "Undo accepting …"
 - custom boards: "+ Odd one out board", "+ Groups of four board", "Add a character", "<name> is
   the odd one out", "What the rest share", "Answers that count", "Save board", the "Your own
