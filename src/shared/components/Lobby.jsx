@@ -8,6 +8,7 @@ import { chooseFaceItem, listItem } from './slotItems';
 import PortraitPicker from './PortraitPicker';
 import CrewInvite from './CrewInvite';
 import AddFriends from './AddFriends';
+import InviteFriends from './InviteFriends';
 import { ChangeGame } from './NextGame';
 import { Badge, Button, Card, Icon } from '../ui';
 
@@ -181,6 +182,7 @@ export function PlayerRoster({ room, players, active, statuses, tone, badgeFor, 
         })}
       </PlayerSlots>
       <ChangeGame room={room} />
+      <InviteFriends room={room} />
       <AddFriends room={room} />
       <CrewInvite room={room} />
       {choosing && canChoose && (

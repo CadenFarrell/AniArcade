@@ -37,7 +37,7 @@ import { prefersStill } from '../shared/utils/motion';
 import { preloadGames } from '../shared/utils/lazyGame';
 import {
   CreditsModal, FeedbackModal, HUB_VIEWS, HowToSheet, ListManager, PrivacyModal, ProfilePicker, RecordScreen, CrewScreen,
-  WelcomeModal,
+  GameInvite, WelcomeModal,
 } from './onDemand';
 import { nextGameChoices } from '../shared/utils/handoff';
 import { Backdrop, Badge, Banner, GhostButton, HubButton, Icon, Kana, Screen } from '../shared/ui';
@@ -380,6 +380,7 @@ export default function HubScreen() {
   const pageInvite = crewInvite != null || friendInvite != null;
   const [crewOpen, setCrewOpen] = useState(pageInvite);
   const [friendRequests, setFriendRequests] = useState(0);
+  const [invited, setInvited] = useState(false);
   const [titleSeen, setTitleSeen] = useState(() => invite != null || pageInvite || readTitleSeen());
   // gameId, not activeId — `activeId` in a profile-aware file means the main
   // profile everywhere else, and two different "active"s in one component is
@@ -482,7 +483,10 @@ export default function HubScreen() {
     let gone = false;
     import('../shared/services/friends').then((m) => {
       if (gone) return;
-      stop = m.subscribeFriends(() => setFriendRequests(m.friendsState().requests.length));
+      stop = m.subscribeFriends(() => {
+        setFriendRequests(m.friendsState().requests.length);
+        setInvited(m.friendsState().invites.length > 0);
+      });
       m.keepFriends();
     }).catch(() => {});
     return () => { gone = true; stop?.(); };
@@ -520,12 +524,17 @@ export default function HubScreen() {
   //
   // "Join a room" on the Friends page comes through here too, with a code somebody
   // typed: that is as deliberate as a handoff, so it also beats a saved room.
+  //
+  // A friend's invite too (GameInvite.jsx), which can be into the game that is
+  // already open: `visit` is what mounts it afresh there.
+  const [visit, setVisit] = useState(0);
   const followTable = ({ gameId: id, code = null, from = null, leave }) => {
     if (!GAME_IDS.includes(id)) return false;
     const swap = () => {
       leave?.();
       setInvite({ gameId: id, code, handoff: { from, create: code == null } });
       setGameId(id);
+      setVisit((n) => n + 1);
       if (!readHowToSeen(id)) setHowToFor(id);
     };
     if (!wipe(swap)) swap();
@@ -637,7 +646,7 @@ export default function HubScreen() {
                 <Backdrop />
                 <InviteContext.Provider value={inviteValue}>
                   <HowToContext.Provider value={openHowTo}>
-                    <Game onExit={backToMenu} />
+                    <Game key={visit} onExit={backToMenu} />
                   </HowToContext.Provider>
                 </InviteContext.Provider>
               </CoverGameContext.Provider>
@@ -882,6 +891,18 @@ export default function HubScreen() {
             <strong className="font-black">Lists updated.</strong> {refreshedText}
           </Banner>
         </div>
+      )}
+      {invited && titleSeen && (
+        <OnDemandDialog subject="your invite" onClose={() => setInvited(false)}>
+          <GameInvite
+            games={games}
+            inGame={Boolean(active)}
+            onJoin={({ leave, ...room }) => followTable({
+              ...room,
+              leave: () => { leave(); setCrewOpen(false); setRecordOf(null); setEditingListId(null); setShowPicker(false); },
+            })}
+          />
+        </OnDemandDialog>
       )}
       {wipeId != null && <PanelWipe key={wipeId} />}
     </PosterContext.Provider>

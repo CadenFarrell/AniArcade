@@ -208,7 +208,8 @@ the rules and the outbox: `.claude/rules/crews.md`.
 
 A friend is another DEVICE that may see this one online and join its room: `friends`,
 `friendRequests`, `friendCodes` and `status` in RTDB, through `services/friends.js`, which connects
-only on a device with a friend, a request or a code. `.claude/rules/friends.md`.
+only on a device with a friend, a request or a code. Any lobby can invite the ones who are online
+(`gameInvites`), and an invite never covers a turn. `.claude/rules/friends.md`.
 
 ### Crash reports, feedback, wake lock
 

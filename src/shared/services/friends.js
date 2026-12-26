@@ -1,12 +1,12 @@
 import { storage } from './storage';
 import {
-  FRIENDS_KEY, FRIEND_CODE_RE, HIDDEN_MS, cleanFriendCode, cleanFriendName, generateFriendCode,
-  normalizePeople, normalizeSaved, normalizeStatus,
+  FRIENDS_KEY, FRIEND_CODE_RE, HIDDEN_MS, INVITE_LASTS_MS, cleanFriendCode, cleanFriendName, generateFriendCode,
+  normalizeInvites, normalizePeople, normalizeSaved, normalizeStatus,
 } from '../utils/friends';
 
 // Friends' network half (the pure half and the design are in utils/friends.js;
-// the rules are database.rules.json's friendCodes, friends, friendRequests and
-// status).
+// the rules are database.rules.json's friendCodes, friends, friendRequests,
+// status, gameInvites and inviteGate).
 //
 // FIREBASE IS NEVER IMPORTED STATICALLY, for crew.js's reasons: the hub reaches
 // this file, and a device with no friends must touch no network.
@@ -51,8 +51,9 @@ function connect() {
 
 // --- The store ---------------------------------------------------------------
 
-const EMPTY = { phase: 'off', uid: null, code: null, friends: [], requests: [], seen: {} };
-let state = EMPTY;
+const EMPTY = { phase: 'off', uid: null, code: null, friends: [], requests: [], seen: {}, invites: [] };
+// `calm` and `invited` are this page's own, so they outlive a watch that stops.
+let state = { ...EMPTY, calm: false, invited: {} };
 const listeners = new Set();
 function publish(over) {
   state = { ...state, ...over };
@@ -62,7 +63,12 @@ export function subscribeFriends(fn) {
   listeners.add(fn);
   return () => listeners.delete(fn);
 }
-/** `{ phase: 'off'|'loading'|'ready'|'error', uid, code, friends, requests, seen }`. */
+/**
+ * `{ phase: 'off'|'loading'|'ready'|'error', uid, code, friends, requests, seen,
+ * invites, calm, invited }`: `invites` are the live ones to this device, newest
+ * first; `calm` is "this room is between games"; `invited` is `{ [uid]: when }`,
+ * this device's clock, for who it has asked.
+ */
 export const friendsState = () => state;
 
 // --- The watch ---------------------------------------------------------------
@@ -71,6 +77,7 @@ let holds = 0;
 let standing = false;
 let watch = null; // { stop } while live, with `stopped` read by the async start
 let myRoom = null; // { game, room, joinable }, from useRoomCore
+let leaveRoom = null; // and its way out, for an invite accepted from inside a room
 
 const wanted = () => standing || holds > 0;
 function settle() {
@@ -109,21 +116,33 @@ export function retryFriends() {
 }
 
 /** The room this device is in, or null. Only told: nothing is loaded or sent for it unless the watch is on. */
-export function setMyRoom(room) {
+export function setMyRoom(room, leave = null) {
+  leaveRoom = room ? leave : null;
   const same = myRoom?.game === room?.game && myRoom?.room === room?.room && myRoom?.joinable === room?.joinable;
   myRoom = room;
   if (!same) watch?.sendStatus?.();
+  if (!same) watch?.checkInvites?.();
+}
+
+/** Leaves the room this device is in, if it is in one. */
+export const leaveMyRoom = () => leaveRoom?.();
+
+/** Whether the room is on its lobby or final results, from RoomShell: an invite may show itself there, and never over a turn. */
+export function setCalm(calm) {
+  if (state.calm !== calm) publish({ calm });
 }
 
 function start() {
   const stops = [];
   const statuses = new Map(); // uid → { at, stop }
-  const me = { stopped: false, sendStatus: null };
+  const invites = new Map(); // from → { invite, open, stop }
+  const me = { stopped: false, sendStatus: null, checkInvites: null };
   me.stop = () => {
     me.stopped = true;
     if (watch === me) watch = null;
     for (const stop of stops) stop();
     for (const s of statuses.values()) s.stop();
+    for (const i of invites.values()) i.stop();
     publish(EMPTY);
   };
   watch = me;
@@ -215,6 +234,49 @@ function start() {
       publish({ requests: normalizePeople(snap.val()) });
       changed('requests');
     }, failed));
+
+    // Invites. Whether one still stands is worked out HERE, from the room's own
+    // `open` (anyone signed in may read it): false is a game that started, and
+    // nothing at all is a room that closed. So no game and no sender has to take
+    // an invite back, and a sender's closed tab cannot leave one standing.
+    let ahead = 0; // the server's clock less this one
+    stops.push(fb.onValue(fb.at('.info/serverTimeOffset'), (snap) => { ahead = snap.val() || 0; }));
+    const drop = (from) => {
+      const i = invites.get(from);
+      if (!i) return;
+      i.stop();
+      invites.delete(from);
+      fb.remove(fb.at(`gameInvites/${fb.uid}/${from}`)).catch(() => {});
+    };
+    me.checkInvites = () => {
+      for (const [from, { invite, open }] of invites) if (open === false || invite.room === myRoom?.room) drop(from);
+      const live = [...invites.values()].filter((i) => i.open).map((i) => i.invite).sort((a, b) => b.at - a.at);
+      if (JSON.stringify(live) !== JSON.stringify(state.invites)) publish({ invites: live });
+    };
+    stops.push(fb.onValue(fb.at(`gameInvites/${fb.uid}`), (snap) => {
+      const now = normalizeInvites(snap.val());
+      for (const [from, i] of invites) {
+        if (now.some((n) => n.from === from && n.at === i.invite.at)) continue;
+        i.stop();
+        invites.delete(from);
+      }
+      for (const invite of now) {
+        if (invites.has(invite.from)) continue;
+        const entry = { invite, open: null, stop: () => {} };
+        invites.set(invite.from, entry);
+        const answer = (open) => {
+          if (me.stopped || invites.get(invite.from) !== entry) return;
+          entry.open = open;
+          me.checkInvites();
+        };
+        const timer = setTimeout(() => answer(false), Math.max(0, invite.at + INVITE_LASTS_MS - Date.now() - ahead));
+        const unwatch = fb.onValue(fb.at(`rooms/${invite.room}/open`), (s) => answer(s.val() === true), () => answer(false));
+        entry.stop = () => { clearTimeout(timer); unwatch(); };
+        // The first answer can come from the SDK's cache, before onValue returned.
+        if (invites.get(invite.from) !== entry) entry.stop();
+      }
+      me.checkInvites();
+    }, () => { /* rules older than this page: no invites */ }));
 
     stops.push(restWhileHidden(fb));
   })().catch(() => { if (!me.stopped) publish({ phase: 'error' }); });
@@ -351,5 +413,37 @@ export async function removeFriend(uid) {
     ].map((path) => fb.remove(fb.at(path)).catch((e) => { if (!isPermissionDenied(e)) throw e; })));
   } catch (e) {
     say(e, TRY_AGAIN);
+  }
+}
+
+/** Asks a friend into the room this device is in. The rules allow one a minute. */
+export async function inviteToRoom({ uid, name }, myName) {
+  const room = myRoom;
+  try {
+    if (!room) throw forPlayer('You’re not in a room any more.');
+    const fb = await connect();
+    const invite = fb.at(`gameInvites/${uid}/${fb.uid}`);
+    // The disconnect write first, usePresence's order and reason: closing this
+    // tab takes the invite with it.
+    await fb.onDisconnect(invite).remove();
+    // One write: the invite's rule reads the gate's new value.
+    await fb.update(fb.at('/'), {
+      [`gameInvites/${uid}/${fb.uid}`]: { ...entry(fb, myName), game: room.game, room: room.room },
+      [`inviteGate/${fb.uid}/${uid}`]: fb.serverTimestamp(),
+    });
+    publish({ invited: { ...state.invited, [uid]: Date.now() } });
+  } catch (e) {
+    say(isPermissionDenied(e) ? forPlayer(`Couldn’t invite ${name}. If you just asked them, wait a minute first.`) : e, TRY_AGAIN);
+  }
+}
+
+/** "Not now", or answered by joining. The one-minute wait stands either way: it is kept apart, in inviteGate. */
+export async function dismissInvite(from) {
+  publish({ invites: state.invites.filter((i) => i.from !== from) });
+  try {
+    const fb = await connect();
+    await fb.remove(fb.at(`gameInvites/${fb.uid}/${from}`));
+  } catch {
+    // It goes by itself when the game starts.
   }
 }

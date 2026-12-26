@@ -43,6 +43,7 @@ vi.mock('firebase/database', () => {
     get: async (path) => { if (!mayRead(path)) throw denied(); return snap(path); },
     set: async (path, value) => write(path, value),
     remove: async (path) => write(path, null),
+    update: async (_root, paths) => { for (const [path, value] of Object.entries(paths)) write(path, value); },
     onDisconnect: () => ({ remove: async () => {}, cancel: async () => {} }),
     goOffline: () => { db.online = false; },
     goOnline: () => { db.online = true; },
@@ -67,6 +68,8 @@ const KEY = 'aniarcade_friends';
 let service;
 let FriendsList;
 let AddFriends;
+let InviteFriends;
+let GameInvite;
 const other = (path, value) => act(async () => {
   const p = path.split('/');
   let at = db.tree;
@@ -84,6 +87,8 @@ beforeEach(async () => {
   service = await import('../shared/services/friends');
   ({ default: FriendsList } = await import('./FriendsList'));
   ({ default: AddFriends } = await import('../shared/components/AddFriends'));
+  ({ default: InviteFriends } = await import('../shared/components/InviteFriends'));
+  ({ default: GameInvite } = await import('./GameInvite'));
 });
 afterEach(cleanup);
 
@@ -196,5 +201,105 @@ describe('adding friends at a table', () => {
     const { container } = render(<AddFriends room={{ ...room, handoff: {} }} />);
     expect(container.textContent).toBe('');
     expect(db.signIns).toBe(0);
+  });
+});
+
+describe('inviting friends to a game', () => {
+  const room = {
+    roomCode: 'ABCDE',
+    myPlayerId: 'caden',
+    players: [{ id: 'caden', name: 'Caden' }, { id: 'ayu', name: 'Ayu' }],
+    playerStatuses: {},
+    handoff: { uid: 'me' },
+  };
+  const said = (name) => ({ name, at: 1 });
+  const invite = (over) => ({ name: 'Ayu', game: 'aniname', room: 'QRSTU', at: Date.now(), ...over });
+
+  it('lists the friends who are on and not here, and asks each once a minute', async () => {
+    const user = userEvent.setup();
+    const everyone = { ayu: said('Ayu'), bo: said('Bo'), cy: said('Cy') };
+    db.tree = {
+      rooms: { ABCDE: { claims: { caden: 'me', ayu: 'ayu' }, open: true } },
+      friends: { me: everyone, ayu: { me: said('Caden') }, bo: { me: said('Caden') }, cy: { me: said('Caden') } },
+      status: { ayu: { at: 1 }, bo: { at: 1 } },
+    };
+    service.setMyRoom({ game: 'aniname', room: 'ABCDE', joinable: true });
+    render(<InviteFriends room={room} />);
+    await user.click(await screen.findByRole('button', { name: 'Invite Bo' }));
+    expect(await screen.findByText('Invited')).toBeTruthy();
+    expect(db.tree.gameInvites.bo.me).toMatchObject({ name: 'Caden', game: 'aniname', room: 'ABCDE' });
+    expect(db.tree.inviteGate.me.bo).toEqual(expect.any(Number));
+    expect(screen.queryByRole('button', { name: /^Invite/ })).toBe(null); // Ayu is here, Cy is offline
+    await other('status/bo', null);
+    expect(await screen.findByText(/None of your friends are online/)).toBeTruthy();
+  });
+
+  it('draws nothing for a player with no friends', async () => {
+    db.tree = { rooms: { ABCDE: { claims: { caden: 'me' } } } };
+    const { container } = render(<InviteFriends room={room} />);
+    await waitFor(() => expect(service.friendsState().phase).toBe('ready'));
+    expect(container.textContent).toBe('');
+  });
+
+  const receive = async (props) => {
+    localStorage.setItem(KEY, JSON.stringify({ on: true }));
+    db.tree = {
+      friends: { me: { ayu: said('Ayu') } },
+      rooms: { QRSTU: { open: true } },
+      gameInvites: { me: { ayu: invite() } },
+    };
+    service.keepFriends();
+    const onJoin = vi.fn();
+    render(<GameInvite games={games} inGame={false} onJoin={onJoin} {...props} />);
+    expect((await screen.findAllByText('Ayu invited you to AniName')).length).toBeGreaterThan(0);
+    return onJoin;
+  };
+
+  it('joins in one press from the menu, and deletes the invite', async () => {
+    const user = userEvent.setup();
+    const onJoin = await receive();
+    await user.click(screen.getByRole('button', { name: 'Join' }));
+    expect(onJoin).toHaveBeenCalledWith({ gameId: 'aniname', code: 'QRSTU', leave: service.leaveMyRoom });
+    await waitFor(() => expect(db.tree.gameInvites.me.ayu).toBe(undefined));
+    expect(screen.queryByText(/invited you/)).toBe(null);
+  });
+
+  it('is only a strip during a game, and asks before leaving it', async () => {
+    const user = userEvent.setup();
+    const onJoin = await receive({ inGame: true });
+    expect(screen.queryByRole('button', { name: 'Join' })).toBe(null);
+    await user.click(screen.getByRole('button', { name: 'Ayu invited you to AniName' }));
+    await user.click(screen.getByRole('button', { name: 'Join' }));
+    expect(onJoin).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Leave and join' }));
+    expect(onJoin).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows in full in a lobby, and "Not now" ends it', async () => {
+    const user = userEvent.setup();
+    act(() => service.setCalm(true));
+    await receive({ inGame: true });
+    await user.click(screen.getByRole('button', { name: 'Not now' }));
+    await waitFor(() => expect(db.tree.gameInvites.me.ayu).toBe(undefined));
+  });
+
+  it.each([
+    ['its game starts', () => other('rooms/QRSTU/open', false)],
+    ['its room closes', () => other('rooms/QRSTU', null)],
+    ['the sender takes it back', () => other('gameInvites/me/ayu', null)],
+    ['this device is already in that room', () => act(async () => service.setMyRoom({ game: 'aniname', room: 'QRSTU', joinable: true }))],
+  ])('goes when %s', async (_why, end) => {
+    await receive();
+    await end();
+    await waitFor(() => expect(screen.queryByText(/invited you/)).toBe(null));
+  });
+
+  it('never shows one that is half an hour old', async () => {
+    await receive();
+    await other('gameInvites/me/bo', invite({ name: 'Bo', at: Date.now() - 31 * 60_000 }));
+    await waitFor(() => expect(db.tree.gameInvites.me.bo).toBe(undefined));
+    expect(screen.queryByText('and 1 more')).toBe(null);
+    await other('gameInvites/me/cy', invite({ name: 'Cy', at: Date.now() - 60_000 }));
+    expect(await screen.findByText('and 1 more')).toBeTruthy();
   });
 });

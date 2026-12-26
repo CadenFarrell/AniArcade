@@ -99,6 +99,10 @@ export default function PrivacyModal({ onClose }) {
           Removing a friend ends it for both of you. Your friend code stays yours, and anyone who has
           it can ask to be friends.
         </li>
+        <li className="text-fg-body">
+          Inviting a friend to a game sends them your name, the game and the room code. The invite is
+          deleted when they answer, or when the game starts.
+        </li>
       </Section>
 
       <Section title="Crews">

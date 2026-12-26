@@ -189,6 +189,37 @@
         }
       }
     },
+    "inviteGate": {
+      "$from": {
+        "$to": {
+          ".write": "auth != null && auth.uid === $from && newData.val() === now && (!data.exists() || data.val() < now - 60000)"
+        }
+      }
+    },
+    "gameInvites": {
+      "$to": {
+        ".read": "auth != null && auth.uid === $to",
+        "$from": {
+          ".write": "auth != null && ((!newData.exists() && (auth.uid === $from || auth.uid === $to)) || (newData.exists() && auth.uid === $from && root.child('friends/'+$to+'/'+$from).exists() && root.child('rooms/'+newData.child('room').val()+'/memberUids/'+auth.uid).exists() && root.child('rooms/'+newData.child('room').val()+'/open').val() === true && newData.parent().parent().parent().child('inviteGate/'+$from+'/'+$to).val() === now))",
+          ".validate": "newData.hasChildren(['name', 'game', 'room', 'at'])",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+          },
+          "game": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+          },
+          "room": {
+            ".validate": "newData.isString() && newData.val().matches(/^[A-HJ-NP-Z2-9]{5}$/)"
+          },
+          "at": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
     "rooms": {
       "$code": {
         ".write": "auth != null && !newData.exists() && (root.child('rooms/'+$code+'/memberUids/'+auth.uid).exists() || data.child('createdAt').val() < now - 86400000)",

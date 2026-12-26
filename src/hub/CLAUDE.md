@@ -201,7 +201,8 @@ pending. A link to a game this build does not have opens the plain hub.
 The bar's Friends button (`CrewButton.jsx`, its word shown at every width: it is the menu's only way
 to a room code) opens `CrewScreen.jsx`. `FriendsList.jsx` is first (`friends.md`), then `JoinRoomCard.jsx`: it takes a code and opens the
 right game (`online-rooms.md` has the lookup) through `followTable`, like "Next game", so the player
-lands in the room or on the profile picker. The crew board is under it (`crews.md`). Join a room was a
+lands in the room or on the profile picker. A friend's invite (`GameInvite.jsx`, over any view, on demand)
+goes the same way. The crew board is under it (`crews.md`). Join a room was a
 wide button under the hero for a day; Caden moved it here on 2026-12-26. The bots deny the button.
 
 ## The first-visit welcome

@@ -730,9 +730,12 @@ export function useRoomCore({
   // room gone, or a hook unmounted by a trip to the menu, is "Online" again.
   const lobbyOpen = LOBBY_VIEWS.includes(state?.view);
   const inRoom = roomCode != null && state != null;
+  const leaveRef = useRef(leaveRoom);
+  useEffect(() => { leaveRef.current = leaveRoom; }, [leaveRoom]);
   useEffect(() => {
     if (!inRoom || !gameIdRef.current) return undefined;
-    setMyRoom({ game: gameIdRef.current, room: roomCode, joinable: lobbyOpen });
+    // The way out goes along for a friend's invite, accepted from in here.
+    setMyRoom({ game: gameIdRef.current, room: roomCode, joinable: lobbyOpen }, () => leaveRef.current());
     return () => setMyRoom(null);
   }, [inRoom, roomCode, lobbyOpen]);
 

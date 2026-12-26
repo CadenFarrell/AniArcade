@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { useCoverGame } from '../context/coverGameContext';
 import { HistoryScopeContext } from '../context/historyScopeContext';
@@ -8,6 +8,7 @@ import { useTopBar } from '../context/topBarContext';
 import { useConfirm } from '../hooks/useConfirm';
 import { useLeaveNotices } from '../hooks/useLeaveNotices';
 import { useSoundCue } from '../hooks/useSoundCue';
+import { setCalm } from '../services/friends';
 import { Banner, HubButton } from '../ui';
 import AloneScreen from './AloneScreen';
 import TablePortraits from './TablePortraits';
@@ -102,6 +103,12 @@ export default function RoomShell({ room, onExit, codeInPage = false, nextGame =
     .filter((n) => !next && !(alone && n.left));
   const latest = notices.at(-1) ?? null;
   useSoundCue(latest?.left ? 'close' : 'open', latest?.key ?? null);
+  // A friend's invite shows itself in full only between games (GameInvite.jsx).
+  const calm = codeInPage || nextGame;
+  useEffect(() => {
+    setCalm(calm);
+    return () => setCalm(false);
+  }, [calm]);
   // Leave asks on the game's pause screen, as Hub does (HubButton): rendered
   // below in the shell, never in the bar's portal, whose backdrop-blur would
   // trap the fixed sheet inside the bar.

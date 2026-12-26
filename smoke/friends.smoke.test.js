@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { ref, get, set, remove, serverTimestamp, goOffline } from 'firebase/database';
+import { ref, get, set, update, remove, serverTimestamp, goOffline } from 'firebase/database';
 import {
   FIREBASE_MODULE, REPO, STORAGE_MODULE, device, firebaseDevice, memStorage, profile, seatTable, until,
 } from './harness';
@@ -109,6 +109,72 @@ describe('friends', () => {
     await refused(set(eve.at(`friends/${eve.uid}/${eve.uid}`), said('Me')));
     await refused(set(eve.at(`status/${eve.uid}`), { at: serverTimestamp(), room: 'nope' }));
     await refused(set(eve.at(`status/${eve.uid}`), { at: serverTimestamp(), extra: 1 }));
+  });
+
+  // Two friends and a real room of the first one's, opened by the rules' own path.
+  async function hostWithRoom(labels, code) {
+    const [a, b] = [await friendDevice(labels[0]), await friendDevice(labels[1])];
+    await befriend(a, b, labels);
+    await set(a.at(`rooms/${code}/createdAt`), Date.now());
+    await set(a.at(`rooms/${code}/memberUids/${a.uid}`), 'host');
+    await set(a.at(`rooms/${code}/open`), true);
+    a.friends.setMyRoom({ game: 'aniname', room: code, joinable: true });
+    return [a, b];
+  }
+  const invitesOf = (d) => d.friends.friendsState().invites;
+
+  it('invites a friend, once a minute, and ends with the game or the room', async () => {
+    const [jo, kit] = await hostWithRoom(['jo', 'kit'], 'JKMNP');
+    await jo.friends.inviteToRoom({ uid: kit.uid, name: 'Kit' }, 'Jo');
+    await until(() => invitesOf(kit).length === 1, { what: 'the invite arrives' });
+    expect(invitesOf(kit)[0]).toMatchObject({ from: jo.uid, name: 'Jo', game: 'aniname', room: 'JKMNP' });
+    // "Not now" deletes it, and does not shorten the wait.
+    await kit.friends.dismissInvite(jo.uid);
+    await expect(jo.friends.inviteToRoom({ uid: kit.uid, name: 'Kit' }, 'Jo')).rejects.toThrow(/wait a minute/);
+    expect(invitesOf(kit)).toEqual([]);
+
+    const [lou, max] = await hostWithRoom(['lou', 'max'], 'QRSTU');
+    await lou.friends.inviteToRoom({ uid: max.uid, name: 'Max' }, 'Lou');
+    await until(() => invitesOf(max).length === 1, { what: 'the invite arrives' });
+    await set(lou.at('rooms/QRSTU/open'), false);
+    await until(() => invitesOf(max).length === 0, { what: 'it goes when the game starts' });
+    // And is deleted, not only hidden. (`until` takes no async test.)
+    await vi.waitFor(async () => expect((await get(max.at(`gameInvites/${max.uid}`))).exists()).toBe(false), 10_000);
+  });
+
+  it('takes an invite away with its room, or with its sender’s tab', async () => {
+    const [ned, oz] = await hostWithRoom(['ned', 'oz'], 'VWXYZ');
+    await ned.friends.inviteToRoom({ uid: oz.uid, name: 'Oz' }, 'Ned');
+    await until(() => invitesOf(oz).length === 1, { what: 'the invite arrives' });
+    await remove(ned.at('rooms/VWXYZ'));
+    await until(() => invitesOf(oz).length === 0, { what: 'it goes when the room closes' });
+
+    const [pia, quin] = await hostWithRoom(['pia', 'quin'], 'ABCDF');
+    await pia.friends.inviteToRoom({ uid: quin.uid, name: 'Quin' }, 'Pia');
+    await until(() => invitesOf(quin).length === 1, { what: 'the invite arrives' });
+    goOffline(pia.db);
+    await until(() => invitesOf(quin).length === 0, { what: 'it goes with the sender' });
+  });
+
+  it('refuses an invite from a stranger, to a room the sender is not in, or with no wait behind it', async () => {
+    const [ray, sue] = await hostWithRoom(['ray', 'sue'], 'GHJKL');
+    const tom = await friendDevice('tom');
+    const send = (d, to, over = {}, gate = serverTimestamp()) => update(d.at('/'), {
+      [`gameInvites/${to.uid}/${d.uid}`]: { name: 'X', game: 'aniname', room: 'GHJKL', at: serverTimestamp(), ...over },
+      ...(gate && { [`inviteGate/${d.uid}/${to.uid}`]: gate }),
+    });
+    const refused = (p) => expect(p).rejects.toThrow(PERMISSION);
+    await get(tom.at('friendCodes/AAAAA')); // the connection is signed in: a refusal below is a real one
+    await refused(send(tom, sue));
+    await refused(send(sue, ray)); // a friend, but not in that room
+    await refused(send(ray, sue, {}, null));
+    await refused(send(ray, sue, { extra: 1 }));
+    await refused(send(ray, sue, { room: 'nope' }));
+    await refused(set(ray.at(`inviteGate/${ray.uid}/${sue.uid}`), 5));
+    await refused(get(tom.at(`gameInvites/${sue.uid}`)));
+    await send(ray, sue);
+    await refused(remove(tom.at(`gameInvites/${sue.uid}/${ray.uid}`)));
+    await refused(send(ray, sue));
   });
 
   it('finds the table’s devices from the room, and joins a friend’s lobby from their status', async () => {

@@ -5,6 +5,8 @@ paths:
   - "src/shared/hooks/useFriends.js"
   - "src/shared/hooks/useRoomCore.js"
   - "src/shared/components/AddFriends.jsx"
+  - "src/shared/components/InviteFriends.jsx"
+  - "src/hub/GameInvite.jsx"
   - "src/shared/components/FriendRequest.jsx"
   - "src/hub/FriendsList*.jsx"
   - "database.rules.json"
@@ -22,6 +24,8 @@ friendCodes/{CODE}          → uid           claimed once, on "Get my code"
 friends/{uid}/{friendUid}   → { name, at }  "this person may see my status"
 friendRequests/{to}/{from}  → { name, at }
 status/{uid}                → { at, game?, room?, joinable? }
+gameInvites/{to}/{from}     → { name, game, room, at }
+inviteGate/{from}/{to}      → when
 ```
 
 - **One entry is one permission, and only its owner creates it.** Asking writes your own entry (so
@@ -51,8 +55,26 @@ The free plan allows 100 at once, so `services/friends.js` opens one watch a pag
 without a friend. **A local game is never reported.** Two tabs share one status: closing either
 clears it until the other next changes.
 
+## Game invites
+
+Settled with Caden 2026-12-26. Only friends who have AniArcade open: no phone notifications.
+
+- **The receiver's device decides when an invite is over**, by listening to `rooms/{code}/open`:
+  false is a game that started, missing is a room that closed. So no game hook and no sender has to
+  take one back. The sender's `onDisconnect` deletes theirs, and `INVITE_LASTS_MS` (30 minutes) is the
+  backstop for a room everybody crashed out of.
+- **The one-minute wait is its own node**, written in the same update (`reportGate`'s pattern),
+  because "Not now" deletes the invite and must not reset the wait.
+- **It never covers a turn, moves one, or pulls anyone out.** The card shows on the menu, in a lobby
+  and over final results (`setCalm`, from `RoomShell`). Any other time a game is open, local ones
+  too, it is a strip in the 24px between the top bar (`h-14`) and a Screen's first line (`pt-20`),
+  `absolute` so it scrolls away. Change either height and it covers something.
+- Joining goes through `followTable`, which bumps `visit` so an invite into the game already open
+  mounts it afresh. `setMyRoom` carries the room's `leaveRoom`, which never reaches the database.
+
 ## Screens
 
+- `InviteFriends.jsx`: in every lobby (`PlayerRoster`), friends who are online and not at the table.
 - `FriendsList.jsx` tops the Friends page: requests, friends (the ones to join first), add by code,
   your code. Then the room code box and the crew board. Join goes through `followTable`.
 - `AddFriends.jsx`: "Add friend" beside each player in every lobby and under final results, never

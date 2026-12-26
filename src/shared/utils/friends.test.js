@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleanFriendName, friendRows, normalizePeople, normalizeSaved, normalizeStatus } from './friends';
+import { cleanFriendName, friendRows, normalizeInvites, normalizePeople, normalizeSaved, normalizeStatus } from './friends';
 
 const games = [{ id: 'aniname', title: 'AniName' }];
 
@@ -19,6 +19,13 @@ describe('friends', () => {
     expect(normalizeStatus({ at: 1, game: 'aniname', joinable: true })).toEqual({ game: null, room: null, joinable: false });
     expect(normalizeStatus({ at: 1, game: 'aniname', room: 'ABCDE', joinable: true }))
       .toEqual({ game: 'aniname', room: 'ABCDE', joinable: true });
+  });
+
+  it('reads invites newest first, and only whole ones', () => {
+    const ok = { name: 'Bo', game: 'aniname', room: 'ABCDE', at: 5 };
+    expect(normalizeInvites(null)).toEqual([]);
+    expect(normalizeInvites({ b: ok, a: { ...ok, at: 9 }, c: { ...ok, room: 'nope' }, d: { ...ok, name: '' }, e: { name: 'E' } })
+      .map((i) => i.from)).toEqual(['a', 'b']);
   });
 
   it('puts the friend you can join first and says where everyone is', () => {

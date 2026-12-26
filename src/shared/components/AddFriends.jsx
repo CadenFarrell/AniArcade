@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
-import { addFriend, readRoomUids } from '../services/friends';
-import { useFriends } from '../hooks/useFriends';
+import { useState } from 'react';
+import { addFriend } from '../services/friends';
+import { useFriends, useTable } from '../hooks/useFriends';
 import { Banner, Button, Card } from '../ui';
 import FriendRequest from './FriendRequest';
 
@@ -19,23 +19,9 @@ export default function AddFriends({ room }) {
 
 function Table({ room }) {
   const { phase, friends, requests, seen } = useFriends({ hold: true });
-  const roster = room.players ?? room.gameSession?.players ?? [];
-  const here = roster.filter((p) => ['active', 'dropping'].includes(room.playerStatuses?.[p.id] ?? 'active'));
-  const myName = roster.find((p) => p.id === room.myPlayerId)?.name ?? '';
-  const others = here.filter((p) => p.id !== room.myPlayerId);
-  const [uids, setUids] = useState({});
+  const { others, uids, myName } = useTable(room);
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState('');
-
-  // A seat is claimed before its player appears in the roster, so every
-  // newcomer is in the read their arrival causes.
-  const ids = others.map((p) => p.id).join('|');
-  useEffect(() => {
-    if (!ids) return undefined;
-    let current = true;
-    readRoomUids(room.roomCode).then((read) => { if (current) setUids(read); }).catch(() => {});
-    return () => { current = false; };
-  }, [room.roomCode, ids]);
 
   if (phase !== 'ready') return null;
   const table = others.flatMap((p) => {
