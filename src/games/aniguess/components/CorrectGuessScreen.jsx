@@ -20,7 +20,8 @@ const ORDINALS = { 1: '1st', 2: '2nd', 3: '3rd' };
 //
 // `lastLocked.unsolved` is the other ending: out of final chances, or given
 // up. Same screen, a miss frame instead of the hit, no place and no points.
-export default function CorrectGuessScreen({ lastLocked, lockedPositions, onContinue, mine = true }) {
+// `onUndo` is talk mode's: a mis-tapped "Got it!" or "Wrong" lands here.
+export default function CorrectGuessScreen({ lastLocked, lockedPositions, onContinue, mine = true, onUndo = null }) {
   const unsolved = Boolean(lastLocked.unsolved);
   const tied = !unsolved && lockedPositions.filter(
     (lp) => !lp.unsolved && lp.turnsUsed === lastLocked.turnsUsed && lp.playerId !== lastLocked.playerId
@@ -70,6 +71,11 @@ export default function CorrectGuessScreen({ lastLocked, lockedPositions, onCont
       <Button variant="primary" size="xl" fullWidth onClick={onContinue}>
         Continue Game →
       </Button>
+      {onUndo && (
+        <Button variant="neutral" size="md" fullWidth className="mt-3" onClick={onUndo}>
+          Undo last tap
+        </Button>
+      )}
     </Screen>
   );
 }

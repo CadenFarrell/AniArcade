@@ -73,13 +73,21 @@ export default makeStrategy({
     if (away) memory.assigning = seatedName(away[1], scenario.names);
     const random = find(snap, /^pick random/i);
     const manual = find(snap, /^pick manually/i);
+    // Online everyone's picks stay up and all must approve the same one. Every
+    // bot backs the TOP card, or two of them would swap votes for ever; now and
+    // then one adds a pick of its own first. The board is in seat order, so a
+    // late pick can become the top one, and the bots follow it.
+    const top = find(snap, /^(approve this pick|you approved)/i);
+    if (top) {
+      if (random && !memory.pickedOver && rng.chance(0.2)) {
+        memory.pickedOver = true;
+        return click(random, 'add a pick of my own');
+      }
+      if (/^approve/i.test(top.name)) return click(top, 'approve the top pick');
+      return null;
+    }
+    memory.pickedOver = false;
     if (random && manual) return click(rng.chance(0.75) ? random : manual, 'how to pick');
-
-    // Online, a pick is a proposal everyone else approves.
-    const approve = find(snap, /^approve this pick/i);
-    if (approve) return click(approve, 'approve the pick');
-    const lockIn = find(snap, /^lock (it )?in/i);
-    if (lockIn && has(snap, /approvals/i)) return click(lockIn, 'lock in the pick');
 
     // Manual browse: open a show, then pick (online: propose) a character. A
     // show's row is named "<title>(<cast count>)" — the disclosure chevron is aria-hidden.

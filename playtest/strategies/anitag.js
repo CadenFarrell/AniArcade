@@ -44,23 +44,29 @@ export default makeStrategy({
     if (has(snap, /Everyone else is choosing your category/)) return null;
     const pickingFor = snap.text.match(/Pick a category for ([A-Z][a-z]+)/)?.[1] ?? null;
     if (pickingFor) {
-      // Online: a proposal on the table. Usually approve; sometimes counter.
-      const approve = find(snap, /^approve$/i);
-      if (approve && rng.chance(0.85)) return click(approve, 'approve the proposal');
-      // Already approved: wait for the rest of the table.
-      if (!approve && has(snap, /Take back my approval/)) return null;
+      // Online: everyone's picks, and all must approve the same one. Every bot
+      // backs the TOP card or they would swap votes for ever; one that has put
+      // nothing up yet sometimes adds its own.
+      const top = find(snap, /^(approve this pick|you approved)/i);
+      const picked = has(snap, /your pick/i);
+      const counter = memory.counter ??= {};
+      if (top && !picked) counter[pickingFor] ??= rng.chance(0.15);
+      if (top && (picked || !counter[pickingFor])) {
+        if (/^approve/i.test(top.name)) return click(top, 'approve the top pick');
+        return null;
+      }
       const commit = find(snap, /^(lock in|propose) “/i);
       if (commit && !commit.disabled) {
         memory.cat[pickingFor] = commit.name.match(/“(.+)”/)?.[1];
         return click(commit, 'commit a category');
       }
-      const box = find(snap, /'s category — type one|^propose a different one/i, { role: 'combobox' })
-        ?? find(snap, /'s category — type one|^propose a different one/i, { role: 'textbox' });
+      const box = find(snap, /'s category — type one/i, { role: 'combobox' })
+        ?? find(snap, /'s category — type one/i, { role: 'textbox' });
       if (box) {
         const random = find(snap, /^deal one at random$/i);
         if (random && rng.chance(0.3)) return click(random, 'deal one at random');
         const listed = snap.controls.filter((c) => c.role === 'button' && !c.disabled && /^[A-Z]/.test(c.name)
-          && !DENY.test(c.name) && !/lock in|propose|approve|take back|deal one|quit|hub|^your |^end |^give up|names\d/i.test(c.name)
+          && !DENY.test(c.name) && !/lock in|propose|approve|deal one|quit|hub|^your |^end |^give up|names\d/i.test(c.name)
           && c.name.length < 50);
         if (listed.length && rng.chance(0.7)) return click(rng.pick(listed), 'pick a category');
         return fill(box, rng.pick(['Has a pet', 'Wears a hat', 'Can fly', 'Is a teacher']), 'write a category');

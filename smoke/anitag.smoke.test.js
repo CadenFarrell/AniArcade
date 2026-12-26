@@ -12,7 +12,7 @@ afterAll(() => all.forEach((d) => d.unmount()));
 const denied = (p) => p.then(() => 'READ', (e) => String(e.message));
 
 describe('AniTag online', () => {
-  it('the table picks: proposals, a counter-proposal resets approvals, the target is refused, and the round plays', async () => {
+  it('the table picks: every pick stays up, the target is refused, and the round plays', async () => {
     const devs = [mk('h'), mk('b'), mk('c'), mk('d')];
     const [A] = devs;
     await seatTable(devs, [profile('Ann'), profile('Ben'), profile('Cat'), profile('Dot')]);
@@ -20,30 +20,32 @@ describe('AniTag online', () => {
     await until(() => devs.every((d) => d.r.game?.phase === 'picking'), { what: 'picking phase' });
     const code = A.r.roomCode;
 
-    // The first target: everyone else sees one shared proposal; the target sees
-    // nothing and is refused the node by the rules, not by the screen.
+    // The first target: everyone else sees the picks; the target sees nothing
+    // and is refused the node by the rules, not by the screen.
     const target = devs.find((d) => d.r.iAmPickTarget);
     const others = devs.filter((d) => d !== target);
     expect(others.every((d) => d.r.pickTarget?.id === target.r.myPlayerId)).toBe(true);
     await others[0].act((r) => r.proposeCategory('glasses'));
-    await until(() => others.every((d) => d.r.proposal?.label), { what: 'proposal everywhere' });
-    expect(target.r.proposal).toBeNull();
+    await until(() => others.every((d) => d.r.pickBoard.length === 1), { what: 'pick everywhere' });
+    expect(target.r.pickBoard).toEqual([]);
     expect(await denied(get(ref(target.db, `rooms/${code}/assignments/${target.r.myPlayerId}`)))).toMatch(/permission/i);
+    const pickOf = (d) => others[0].r.pickBoard.find((p) => p.by === d.r.myPlayerId);
+    const votes = (d) => pickOf(d)?.approvedBy.length ?? 0;
     // Proposing is approving.
-    expect(others[0].r.iApproved).toBe(true);
-    await others[1].act((r) => r.approveProposal(true));
-    await until(() => others[0].r.approvedNames.length === 2, { what: 'second approval' });
+    expect(pickOf(others[0]).approvedBy).toEqual([others[0].r.myPlayerId]);
+    await others[1].act((r) => r.approvePick(pickOf(others[0]).id));
+    await until(() => votes(others[0]) === 2, { what: 'second approval' });
 
-    // A counter-proposal replaces the clause AND wipes the approvals given for
-    // the old one: only its proposer has approved what is now on the table.
+    // A second pick joins the first, whose approvals stand.
     await others[2].act((r) => r.proposeCategory('villain'));
-    await until(() => others.every((d) => d.r.proposal?.label && d.r.proposedBy === others[2].r.myName), { what: 'counter-proposal everywhere' });
-    expect(others[0].r.approvedNames).toEqual([others[2].r.myName]);
-    expect(others[0].r.iApproved).toBe(false);
+    await until(() => others.every((d) => d.r.pickBoard.length === 2), { what: 'both picks everywhere' });
+    expect(votes(others[0])).toBe(2);
+    expect(votes(others[2])).toBe(1);
     expect(others[0].r.approvalsNeeded).toBe(3);
-    // Still picking for the same player — nothing locked on a stale approval.
+    // Still picking for the same player — nothing locks on a split vote.
     expect(others[0].r.pickTarget.id).toBe(target.r.myPlayerId);
-    for (const d of [others[0], others[1]]) await d.act((r) => r.approveProposal(true));
+    const villain = pickOf(others[2]).id;
+    for (const d of [others[0], others[1]]) await d.act((r) => r.approvePick(villain));
     await until(() => devs.every((d) => d.r.pickTarget?.id !== target.r.myPlayerId), { what: 'first pick locked' });
     expect(A.r.game.picked[target.r.myPlayerId]).toBe(true);
     // The locked clause sits in the target's slot, readable by everyone else.
@@ -113,7 +115,7 @@ describe('AniTag online', () => {
     // Every slot was dealt for this round, the host's included.
     const other = devs[1];
     const hostSlot = await get(ref(other.db, `rooms/${code}/assignments/eve`));
-    expect(hostSlot.val()?.forRound).toBe(0);
+    expect(hostSlot.val()?.forRound).toMatch(/.:0$/);
 
     // A guess is voted on by everyone else: a 1–1 tie is a miss…
     await seat.act((r) => r.declare('wears glasses'));

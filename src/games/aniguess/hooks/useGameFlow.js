@@ -34,6 +34,12 @@ export function useGameFlow({ view, setView }) {
   // Every finished round's locks, for the final leaderboard's awards.
   const [roundHistory, setRoundHistory] = useState([]);
 
+  // The last thing the table tapped, so a mis-tap can be put right:
+  // { logEntry, playerId, name, before }. `before` is the turn as it stood,
+  // which talk mode's Undo restores whole; typed play only corrects the answer.
+  // Not saved with the session: it is about the tap that just happened.
+  const [lastTap, setLastTap] = useState(null);
+
   // Persistence
   const [showResumePrompt, setShowResumePrompt] = useState(false);
   const [savedSession, setSavedSession] = useState(null);
@@ -96,6 +102,7 @@ export function useGameFlow({ view, setView }) {
 
   const handleStartGame = useCallback((session) => {
     clearSession();
+    setLastTap(null);
     const initial = rules.startGame(session);
     setGameSession(initial.gameSession);
     setAssignmentIndex(initial.assignmentIndex);
@@ -146,13 +153,47 @@ export function useGameFlow({ view, setView }) {
     if (next) setView(next);
   }, [setView]);
 
+  // An expired clock or a typed guess was not a tap, so there is nothing to put
+  // right, and undoing the tap before it would take that turn away as well.
+  const noteTap = useCallback((logEntry) => {
+    const talk = gameSession.settings.talkMode ?? false;
+    if (logEntry.type !== 'question' && !(talk && logEntry.type === 'guess')) {
+      setLastTap(null);
+      return;
+    }
+    const { id, name } = gameSession.players[currentPlayerIndex];
+    setLastTap({
+      logEntry, playerId: id, name,
+      before: { currentPlayerIndex, lockedPositions, questionLogs, turnCounts },
+    });
+  }, [gameSession, currentPlayerIndex, lockedPositions, questionLogs, turnCounts]);
+
+  const undoLastTap = useCallback(() => {
+    if (!lastTap) return;
+    const { before } = lastTap;
+    setCurrentPlayerIndex(before.currentPlayerIndex);
+    setLockedPositions(before.lockedPositions);
+    setQuestionLogs(before.questionLogs);
+    setTurnCounts(before.turnCounts);
+    setLastTap(null);
+    setView('game');
+  }, [lastTap, setView]);
+
+  const fixAnswer = useCallback((answer) => {
+    if (!lastTap) return;
+    const { playerId, logEntry } = lastTap;
+    setQuestionLogs((prev) => ({ ...prev, [playerId]: rules.correctAnswer(prev[playerId], logEntry.id, answer) }));
+    setLastTap({ ...lastTap, corrected: true, logEntry: { ...logEntry, answer } });
+  }, [lastTap]);
+
   // Called when current player asks a question (question + answer already logged)
   const handleTurnComplete = useCallback((logEntry) => {
+    noteTap(logEntry);
     applyMiss(rules.turnComplete(
       { gameSession, currentPlayerIndex, lockedPositions, questionLogs, turnCounts }, logEntry, [],
       characterOf(currentPlayerIndex),
     ));
-  }, [gameSession, currentPlayerIndex, lockedPositions, questionLogs, turnCounts, characterOf, applyMiss]);
+  }, [gameSession, currentPlayerIndex, lockedPositions, questionLogs, turnCounts, characterOf, applyMiss, noteTap]);
 
   // The current guesser gives up (GameScreen confirms first).
   const handleGiveUp = useCallback(() => {
@@ -161,6 +202,7 @@ export function useGameFlow({ view, setView }) {
       { gameSession, currentPlayerIndex, lockedPositions, questionLogs, turnCounts }, [], characterOf(currentPlayerIndex),
     );
     if (!patch.lockedPositions) return;
+    setLastTap(null);
     setLockedPositions(patch.lockedPositions);
     if ('currentPlayerIndex' in patch) setCurrentPlayerIndex(patch.currentPlayerIndex);
     setView(next);
@@ -168,6 +210,7 @@ export function useGameFlow({ view, setView }) {
 
   // Called when current player guesses correctly
   const handleCorrectGuess = useCallback((logEntry) => {
+    noteTap(logEntry);
     const { patch } = rules.correctGuess(
       { gameSession, currentPlayerIndex, lockedPositions, questionLogs, turnCounts }, logEntry, [],
       characterOf(currentPlayerIndex),
@@ -177,17 +220,19 @@ export function useGameFlow({ view, setView }) {
     setLockedPositions(patch.lockedPositions);
     if ('currentPlayerIndex' in patch) setCurrentPlayerIndex(patch.currentPlayerIndex);
     setView('correctGuess');
-  }, [gameSession, currentPlayerIndex, lockedPositions, questionLogs, turnCounts, characterOf, setView]);
+  }, [gameSession, currentPlayerIndex, lockedPositions, questionLogs, turnCounts, characterOf, setView, noteTap]);
 
   // Called when current player guesses wrong — just advance turn
   const handleWrongGuess = useCallback((logEntry) => {
+    noteTap(logEntry);
     applyMiss(rules.wrongGuess(
       { gameSession, currentPlayerIndex, lockedPositions, questionLogs, turnCounts }, logEntry, [],
       characterOf(currentPlayerIndex),
     ));
-  }, [gameSession, currentPlayerIndex, lockedPositions, questionLogs, turnCounts, characterOf, applyMiss]);
+  }, [gameSession, currentPlayerIndex, lockedPositions, questionLogs, turnCounts, characterOf, applyMiss, noteTap]);
 
   const finishRound = useCallback((locked) => {
+    setLastTap(null);
     setTotalScores((prev) => rules.applyRoundScores(prev, locked));
     setRoundHistory((prev) => [...prev, locked]);
     setView('roundEnd');
@@ -242,6 +287,7 @@ export function useGameFlow({ view, setView }) {
     handleStartGame, handleCharacterAssigned, handleRevealDone,
     handleTurnComplete, handleCorrectGuess, handleWrongGuess, handleGiveUp,
     finishRound, handlePeek, handleNewRound, handleEndSession,
+    lastTap, undoLastTap, fixAnswer,
     currentGuesser, currentAssignment, hasPeeked, lastLocked,
     assignmentPlayer, assignmentCharacter,
   };

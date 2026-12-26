@@ -14,7 +14,7 @@ import SpeechBubble from '../../../shared/components/SpeechBubble';
 // the guesser's own device that read) and everything already asked this round.
 export default function OnlineAnswererView({
   guesser, players = [], lockedPositions = [], turnsLeft = null, myPlayerId, guesserCharacter, whoIsWho = [], questionLog = [], turnCount = 0,
-  pendingAction, lastOutcome, onAnswer, onUnsure, resolving,
+  pendingAction, lastOutcome, onFixAnswer = null, onAnswer, onUnsure, resolving,
 }) {
   const live = pendingAction && !pendingAction.resolved;
   const unsure = Boolean(pendingAction?.unsure?.[myPlayerId]);
@@ -27,7 +27,9 @@ export default function OnlineAnswererView({
       <TurnTracker players={players} currentPlayerId={guesser?.id} lockedPositions={lockedPositions} />
 
       {/* Stale once the new question is here, as on the asker's screen. */}
-      {!(live && lastOutcome?.kind === 'unsure') && <LastOutcomeBanner outcome={lastOutcome} />}
+      {!(live && lastOutcome?.kind === 'unsure') && (
+        <LastOutcomeBanner outcome={lastOutcome} onFix={lastOutcome?.playerId === myPlayerId ? null : onFixAnswer} />
+      )}
 
       <div className="mb-6 text-center">
         <h2 className="font-display text-3xl font-extrabold text-fg-strong">

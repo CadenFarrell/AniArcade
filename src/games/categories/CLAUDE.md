@@ -35,7 +35,7 @@ guesses, and the rule you are inducing is your own. `categorySource` in `prefs.j
 | --- | --- | --- |
 | who sets your clause | everyone else, while you look away | the deal |
 | round opens on | `picking`, one target at a time | the first go |
-| online | a shared proposal in `assignments/{target}`, approved by every other active player | two dealers write `assignments/` |
+| online | everyone's picks in `assignments/{target}`, until every other active player approves the same one | two dealers write `assignments/` |
 | local | a `Handoff` ("Look away", "<name> is looking away — Ready!"), then the picker | nothing to do |
 
 **The table pick is AniGuess's character assignment applied to a rule**, on purpose and down to
@@ -53,14 +53,12 @@ the folder, with its own judges, claims, reveal rule and owner points; all of it
 `mode`/`reveal`/`targetId`, and a room caught mid-way through a `chosen` round across the deploy
 is not repaired (its clauses were in `secrets/`) — returning to the lobby starts it clean.
 
-**Online, the proposal lives in the target's own `assignments/` slot**, under the very
-`category` field the round reads, so locking a pick is only `rules.recordPick`'s flag in
-`state/`: the clause is already where the seat listener looks, and the target's device never
-wrote or read it (the rule refuses both). A proposal is one whole-node write carrying a fresh
-`nonce` and its proposer's approval; an approval records the nonce it approved, so one landing
-just after a counter-proposal counts for nothing rather than for the new clause. Any device that
-can see the proposal locks it once every OTHER active player has approved (not only the host, who
-may be the target), in a transaction that re-checks the target; the last lock also opens the
+**Online, the picks live in the target's own `assignments/` slot** (`shared/utils/pickBoard.js`,
+AniGuess's too): each player writes only their own pick and vote, so nobody's is overwritten, and
+proposing is approving. Any device that can see them (not only the host, who may be the target)
+locks the one every OTHER active player approves: the clause to the slot's `category` field, which
+the round reads, THEN `rules.recordPick`'s flag in `state/`, in a transaction that re-checks the
+target. Stamped with the match id and round. The last lock also opens the
 round, and a host-only backstop opens it when the last player still waiting for a clause leaves.
 
 **It needs no AniList import, and that is the property to protect.** A profile stores no studios,
@@ -173,7 +171,7 @@ watched it be written, so once it has been solved it is the one clause the whole
 guess. The device that dealt it or proposed it retires it: locally an effect in
 `useCategoriesRound` over the clause map (the first deal happens in a lazy initializer, where
 nothing outside the hook may be written), online `noteDealt` in the room hook, after a deal or
-when the proposer's proposal is approved. `markPlayed` ignores ids it does not hold, which is
+when the table agrees on the proposer's pick. `markPlayed` ignores ids it does not hold, which is
 what makes a whole deal safe to pass. Played ones leave the suggestions, the deal and the pool
 count, and stay listed in the editor, struck through, with "Put back" / "Put them all back".
 **`played` never leaves the device**: a written clause travels as `publishable` (id, label,

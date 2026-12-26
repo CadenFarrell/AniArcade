@@ -29,6 +29,7 @@ export default function OnlineGameScreen({
   onSubmitGuess,
   pendingAction,
   lastOutcome,
+  onFixAnswer = null,
   sharedShowsOnly = true,
   // "Any popular show": no peek and no list suggestions, as on GameScreen.
   popular = false,
@@ -93,7 +94,11 @@ export default function OnlineGameScreen({
       {/* "Ask something else" is done once the next question is waiting, and beside
           "Waiting for an answer…" it reads as an order to ask again. */}
       {!(waiting && lastOutcome?.kind === 'unsure') && (
-        <LastOutcomeBanner outcome={lastOutcome} mine={lastOutcome?.playerId === guesser.id} />
+        <LastOutcomeBanner
+          outcome={lastOutcome}
+          mine={lastOutcome?.playerId === guesser.id}
+          onFix={lastOutcome?.playerId === guesser.id ? null : onFixAnswer}
+        />
       )}
 
       <RoundHeader title="Your Turn" tag={`Turn ${turnCount + 1}`} hint={lastTurn ? 'Make your guess' : 'Ask one question or make a guess'}>

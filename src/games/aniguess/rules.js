@@ -238,6 +238,18 @@ export function turnComplete(state, logEntry, skipIds = [], character = null) {
   return afterMiss(state, patch, player, skipIds, character);
 }
 
+// A mis-tapped Yes or No put right after the fact, in the asker's own log. It
+// sets the answer rather than flipping it, so two people correcting at once
+// cannot flip it back, and it never rewinds a turn: the next player may already
+// be asking. Before the lock, so roundStats counts the corrected answer.
+// Takes the log in either shape RTDB hands back (see roundStats).
+export function correctAnswer(log, entryId, answer) {
+  const fix = (e) => (e?.id === entryId && e.type === 'question' ? { ...e, answer } : e);
+  return Array.isArray(log)
+    ? log.map(fix)
+    : Object.fromEntries(Object.entries(log ?? {}).map(([k, e]) => [k, fix(e)]));
+}
+
 // Called when the current player guesses correctly. `character` is who they
 // were, for the solve screen (see characterCard).
 export function correctGuess(state, logEntry, skipIds = [], character = null) {

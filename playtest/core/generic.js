@@ -87,6 +87,9 @@ const DENY_START = [
   // The hub tiles' corner pins ("Pin AniGuess", src/hub/pinnedGames.js): they
   // only reorder the menu, and the board's order is the next run's start.
   'pin ',
+  // Taking back a mis-tap (AniGuess's TalkTurn; its "Change to No" is refused by
+  // 'change'): pressed at random it would rewind the game for ever.
+  'undo',
 ];
 // A name ending in a disclosure triangle opens or closes a panel and never
 // moves a game on; pressed at random it is the commonest way to look busy. And

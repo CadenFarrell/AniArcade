@@ -64,7 +64,7 @@ node whose **security rule** — not a client check — hides it. Pick by who mu
 
 | node | read | write | for | used by |
 | --- | --- | --- | --- | --- |
-| `assignments/{playerId}` | everyone **except** the owner | everyone except the owner | a value about you that you alone must not learn | AniGuess (your character, and the table's live proposal for it), AniTag (your category, dealt or picked by the table — the proposal lives here too) |
+| `assignments/{playerId}` | everyone **except** the owner | everyone except the owner | a value about you that you alone must not learn | AniGuess (your character) and AniTag (your category), with everyone's picks for you beside it (`shared/utils/pickBoard.js`: one pick and one vote per player, never a shared slot the next writer wipes) |
 | `secrets/{playerId}` | the owner **only** | any member | a value only you may learn | AniFake (your card), AniWave (target, `readroom`'s card — see its CLAUDE.md), AniTurf (each team's key, in its clue-giver's node), AniChain (the turn's card, in both givers' nodes), AniSketch (the drawer's offer and pick, dealt by the drawer's own device) |
 
 `secrets/` write is any member, not "the host", because the host is a `state/` value the rules

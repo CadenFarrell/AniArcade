@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import { Badge, Button, Card, Icon } from '../../../shared/ui';
+import { Badge, Card } from '../../../shared/ui';
 import CategoryPicker from './CategoryPicker';
+import PickBoard from '../../../shared/components/PickBoard';
+import { getCategory } from '../categories';
 import Handoff from '../../../shared/components/Handoff';
 
 /**
@@ -19,10 +21,10 @@ import Handoff from '../../../shared/components/Handoff';
  *   local   the device stays put and the TARGET turns round: a Handoff with
  *           their face, then the picker, then the next target's Handoff. The
  *           last lock opens the round, so nothing is ever left on screen.
- *   online  every device but the target's shows the one shared proposal, which
- *           lives in the target's assignments/ slot (unreadable to them), and
- *           the pick locks once everyone else still here has approved it — the
- *           shape of AniGuess's OnlineCharacterAssignment. The target's own
+ *   online  every device but the target's shows everyone's picks, which live
+ *           in the target's assignments/ slot (unreadable to them), and one
+ *           locks once everyone else still here approves it (PickBoard, as in
+ *           AniGuess's OnlineCharacterAssignment). The target's own
  *           device only says that the table is picking.
  *
  * The local gate RESETS DURING RENDER when the target changes, which is React's
@@ -35,8 +37,8 @@ export default function PickPhase({
   // local
   handover = false, onPick,
   // online
-  online = false, iAmTarget = false, proposal = null, proposedBy = null,
-  approvedNames = [], needed = 0, iApproved = false, onPropose, onApprove, busy = false,
+  online = false, iAmTarget = false, pickBoard = [], players = [], myPlayerId = null,
+  needed = 0, onPropose, onApprove, busy = false,
 }) {
   const name = target?.name ?? 'Someone';
   const [ready, setReady] = useState(!handover);
@@ -65,7 +67,7 @@ export default function PickPhase({
   );
 
   // Online, on the target's own device. Nothing to do and nothing it may see —
-  // the proposal is in a node this device is refused — so it says so by name
+  // the picks are in a node this device is refused — so it says so by name
   // rather than showing a spinner that reads as the room having stalled.
   if (iAmTarget) {
     return (
@@ -123,45 +125,27 @@ export default function PickPhase({
     );
   }
 
-  // Online, everybody but the target: the shared proposal, its approvals, and a
-  // picker for a counter-proposal. Changing the proposal wipes every approval,
-  // because what was approved is no longer what is on the table.
+  // Online, everybody but the target: the picks so far, and a picker for one of
+  // your own, which joins them rather than replacing anybody's.
   return (
     <>
       {header}
-      {proposal ? (
-        <Card padding="lg" className="mb-6 text-center">
-          <p className="mb-2 text-sm text-fg-helper">
-            Proposed{proposedBy ? ` by ${proposedBy}` : ''}
-          </p>
-          <p className="mb-4 font-display text-2xl font-extrabold text-fg-strong">
-            {proposal.label}
-          </p>
-          <div className="mb-4 flex items-center justify-between font-display font-bold text-fg-strong">
-            <span>Approvals</span>
-            <span>{approvedNames.length} / {needed}</span>
-          </div>
-          {approvedNames.length > 0 && (
-            <p className="mb-4 text-left text-base text-fg-body">
-              <Icon name="check" className="mr-2 text-pop-lime" />
-              {approvedNames.join(', ')}
-            </p>
-          )}
-          <Button
-            variant={iApproved ? 'secondary' : 'success'}
-            size="lg"
-            fullWidth
-            disabled={busy}
-            onClick={() => onApprove(!iApproved)}
-          >
-            {iApproved ? 'Take back my approval' : 'Approve'}
-          </Button>
-        </Card>
-      ) : lead}
+      {pickBoard.length === 0 && lead}
+      <PickBoard
+        picks={pickBoard}
+        players={players}
+        voterCount={needed}
+        myPlayerId={myPlayerId}
+        onApprove={onApprove}
+        labelOf={(spec) => getCategory(spec).label}
+        render={(spec) => (
+          <p className="font-display text-2xl font-extrabold text-fg-strong">{getCategory(spec).label}</p>
+        )}
+      />
       <CategoryPicker
         suggestions={suggestions}
         noun={noun}
-        title={proposal ? 'Propose a different one' : `${name}'s category`}
+        title={pickBoard.some((p) => p.by === myPlayerId) ? 'Change your pick' : `${name}'s category`}
         commitLabel="Propose"
         takenLabels={takenLabels}
         onPick={onPropose}

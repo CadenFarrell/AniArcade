@@ -1,7 +1,8 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { ref, onValue, get, set, runTransaction } from 'firebase/database';
 import { getFirebaseDb } from '../../../shared/services/firebase';
 import { useRoomCore } from '../../../shared/hooks/useRoomCore';
+import { isLocked, lockPick, newPick, readBoard, roundStamp } from '../../../shared/utils/pickBoard';
 import * as rules from '../rules';
 
 // Which room this device is in, so a refresh / accidental tab close drops the
@@ -77,8 +78,6 @@ const normalizeState = (val) => ({
 // state subscription, presence and host migration — lives in
 // shared/hooks/useRoomCore.js and is shared with every other online game.
 export function useRoom() {
-  const [currentProposal, setCurrentProposal] = useState(null); // live shared pick for the current assignee
-
   const core = useRoomCore({
     storageKey: ROOM_KEY,
     playersPath: 'gameSession/players',
@@ -92,34 +91,43 @@ export function useRoom() {
   } = core;
 
   // readAssignment runs inside effects that deliberately don't re-subscribe on
-  // every state change, so it reads the round through a ref instead of a dep.
+  // every state change, so it reads the stamp through a ref instead of a dep.
   // useRoom's effects flush before those of the component calling it, so this
   // is up to date by the time any readAssignment caller runs.
-  const roundRef = useRef(1);
-  useEffect(() => { roundRef.current = state?.roundNumber ?? 1; }, [state?.roundNumber]);
+  const stamp = roundStamp(state?.matchId, state?.roundNumber ?? 1);
+  const stampRef = useRef(stamp);
+  useEffect(() => { stampRef.current = stamp; }, [stamp]);
 
-  // During the assignment phase, non-assignee devices subscribe to the current
-  // assignee's live proposal (stored in the secret assignments/{playerId} slot,
-  // which the assignee's own device is denied from reading). The forRound stamp
-  // filters out a prior round's locked pick so it doesn't linger as a stale
-  // suggestion.
+  // During the assignment phase, non-assignee devices watch everyone's picks for
+  // the current assignee, in the secret assignments/{playerId} slot that the
+  // assignee's own device is denied (shared/utils/pickBoard.js).
+  const assigneeId = state?.view === 'assignment'
+    ? state?.gameSession?.players?.[state?.assignmentIndex]?.id ?? null
+    : null;
+  const [pickNode, setPickNode] = useState(null);
   useEffect(() => {
-    const view = state?.view;
-    const roundNumber = state?.roundNumber;
-    const assignmentPlayer = state?.gameSession?.players?.[state?.assignmentIndex];
-    // Only non-assignees during the assignment phase watch the live proposal.
-    // (Bailing without a setState here keeps the effect body render-safe; the
-    // cleanup below resets the proposal when we leave this phase — including
-    // when the room goes away entirely and `view` becomes undefined.)
-    if (view !== 'assignment' || !assignmentPlayer || assignmentPlayer.id === myPlayerId) return;
-    const db = getFirebaseDb();
-    const propRef = ref(db, `rooms/${roomCode}/assignments/${assignmentPlayer.id}`);
-    const unsub = onValue(propRef, (snap) => {
-      const v = snap.val();
-      setCurrentProposal(v && v.forRound === roundNumber ? { character: v.character, by: v.by, approvals: v.approvals ?? {} } : null);
-    });
-    return () => { unsub(); setCurrentProposal(null); };
-  }, [state?.view, state?.assignmentIndex, state?.roundNumber, state?.gameSession?.players, myPlayerId, roomCode]);
+    if (!roomCode || !assigneeId || assigneeId === myPlayerId) return undefined;
+    const unsub = onValue(
+      ref(getFirebaseDb(), `rooms/${roomCode}/assignments/${assigneeId}`),
+      (snap) => setPickNode(snap.val()),
+      () => setPickNode(null),
+    );
+    return () => { unsub(); setPickNode(null); };
+  }, [roomCode, assigneeId, myPlayerId]);
+
+  // Everyone here but the assignee has to approve. A departure shrinks it, so a
+  // closed tab cannot hold a pick open.
+  const seats = state?.gameSession?.players;
+  const { activeIds: hereIds } = roster;
+  const seatIds = useMemo(() => (seats ?? []).map((p) => p.id), [seats]);
+  const voterIds = useMemo(
+    () => (assigneeId ? hereIds.filter((id) => id !== assigneeId) : []),
+    [hereIds, assigneeId],
+  );
+  const pickBoard = useMemo(
+    () => readBoard(pickNode, { stamp, seatIds, voterIds }),
+    [pickNode, stamp, seatIds, voterIds],
+  );
 
   // The one secrecy-sensitive path: written by whoever assigns (never the
   // assignee), read by whoever needs it to render Reveal/resolve a guess
@@ -130,7 +138,7 @@ export function useRoom() {
     const db = getFirebaseDb();
     const snap = await get(ref(db, `rooms/${roomCode}/assignments/${playerId}`));
     const v = snap.val();
-    if (!v || v.forRound !== roundRef.current) return null;
+    if (!v || v.forRound !== stampRef.current) return null;
     return v.character ?? null;
   }, [roomCode]);
 
@@ -152,6 +160,8 @@ export function useRoom() {
         questionLogs: initial.questionLogs,
         turnCounts: initial.turnCounts,
         roundNumber: initial.roundNumber,
+        // Half of every assignment's stamp: rounds count from 1 again on a rematch.
+        matchId: crypto.randomUUID(),
         totalScores: initial.totalScores,
         roundHistory: null,
         lastOutcome: null,
@@ -176,34 +186,47 @@ export function useRoom() {
     });
   }, [isHost, roomCode, patchState, bestEffort]);
 
-  // Online "collective pick": every non-assignee shares ONE live proposal,
-  // written to the secret assignments/{playerId} slot so the assignee can't see
-  // it (the same rule that protects the final assignment). Anyone can propose or
-  // overwrite it; everyone else sees it via the currentProposal subscription.
+  // The table picks together: every non-assignee has a pick and a vote of their
+  // own, so this device never writes over anybody else's.
   const proposeCharacter = useCallback((character) => {
-    const db = getFirebaseDb();
-    const assignmentPlayer = state.gameSession.players[state.assignmentIndex];
-    return guard(set(ref(db, `rooms/${roomCode}/assignments/${assignmentPlayer.id}`), {
-      character,
-      by: myPlayerId,
-      forRound: state.roundNumber,
-    }));
-  }, [state, roomCode, myPlayerId, guard]);
+    if (!assigneeId) return Promise.resolve();
+    return guard(set(
+      ref(getFirebaseDb(), `rooms/${roomCode}/assignments/${assigneeId}/picks/${myPlayerId}`),
+      newPick(character, stamp),
+    ));
+  }, [assigneeId, roomCode, myPlayerId, stamp, guard]);
 
-  // The proposed character is already written — locking in just advances
-  // everyone to the reveal step. Triggered automatically once every non-assignee
-  // has approved (see OnlineGame), not by a manual button.
-  const lockInAssignment = useCallback(() => patchState({ view: 'reveal' }), [patchState]);
+  // This device's one approval: a pick's id, or null to take it back.
+  const approvePick = useCallback((pickId) => {
+    if (!assigneeId) return Promise.resolve();
+    return guard(set(
+      ref(getFirebaseDb(), `rooms/${roomCode}/assignments/${assigneeId}/votes/${myPlayerId}`), pickId,
+    ));
+  }, [assigneeId, roomCode, myPlayerId, guard]);
 
-  // Records (or clears) this device's approval of the current shared proposal.
-  // Stored under the same assignee-locked slot, so it's wiped whenever
-  // proposeCharacter overwrites the proposal — forcing everyone to re-approve a
-  // changed pick.
-  const setMyApproval = useCallback((approved) => {
+  // Once everyone approves one pick (OnlineGame watches for it): write it where
+  // readAssignment looks, then move everyone to the reveal. Every device may run
+  // it, and the first to commit decides which pick it was. False when it did not
+  // lock, a vote having moved or the write failed, so the caller can try again.
+  const lockInAssignment = useCallback(async () => {
+    if (!assigneeId) return false;
     const db = getFirebaseDb();
-    const assignmentPlayer = state.gameSession.players[state.assignmentIndex];
-    return guard(set(ref(db, `rooms/${roomCode}/assignments/${assignmentPlayer.id}/approvals/${myPlayerId}`), approved ? true : null));
-  }, [state, roomCode, myPlayerId, guard]);
+    try {
+      const res = await runTransaction(
+        ref(db, `rooms/${roomCode}/assignments/${assigneeId}`),
+        (node) => lockPick(node, { stamp, seatIds, voterIds, field: 'character' }),
+      );
+      if (!isLocked(res.snapshot.val(), stamp)) return false;
+      // Only from the assignment screen: a slow device must not pull the table back.
+      await runTransaction(ref(db, `rooms/${roomCode}/state/view`), (cur) => (
+        cur === 'assignment' || cur == null ? 'reveal' : undefined
+      ));
+      return true;
+    } catch (e) {
+      setSyncError(e?.message || 'Could not sync with the room — check your connection.');
+      return false;
+    }
+  }, [assigneeId, roomCode, stamp, seatIds, voterIds, setSyncError]);
 
   const handleRevealDone = useCallback(() => {
     const { patch, next } = rules.revealDone(state, rosterRef.current.departedIds);
@@ -224,6 +247,8 @@ export function useRoom() {
       kind: logEntry.type,
       text: logEntry.text,
       answer: logEntry.answer ?? null,
+      // Which log line this was, so a mis-tapped answer can be corrected.
+      entryId: logEntry.id ?? null,
       correct: logEntry.correct ?? null,
       at: Date.now(),
     };
@@ -389,6 +414,26 @@ export function useRoom() {
     });
   }, [resolvePendingAction, patchState, outcomeFor]);
 
+  // Somebody tapped Yes for No. Puts the asker's log right, then the banner
+  // every device shows; `at` is new, so the asker's phone sounds the answer it
+  // should have had. The banner is a transaction because the next result may
+  // have replaced it, and a correction must not bring the old one back.
+  const fixAnswer = useCallback((answer) => {
+    const { playerId, entryId } = state?.lastOutcome ?? {};
+    if (!playerId || !entryId) return Promise.resolve();
+    const base = `rooms/${roomCode}/state`;
+    const db = getFirebaseDb();
+    return guard((async () => {
+      await runTransaction(ref(db, `${base}/questionLogs/${playerId}`),
+        (log) => (log ? rules.correctAnswer(log, entryId, answer) : log));
+      await runTransaction(ref(db, `${base}/lastOutcome`), (cur) => {
+        if (!cur) return cur;
+        if (cur.entryId !== entryId || cur.answer === answer) return undefined; // abort
+        return { ...cur, answer, corrected: true, at: Date.now() };
+      });
+    })());
+  }, [state?.lastOutcome, roomCode, guard]);
+
   const clearPendingAction = useCallback(() => {
     return patchState({ turnState: { pendingAction: null } });
   }, [patchState]);
@@ -538,7 +583,7 @@ export function useRoom() {
     turnsLeft: state?.gameSession?.players ? rules.turnsLeft(state, core.departedIds) : null,
     pendingAction: state?.turnState?.pendingAction ?? null,
     lastOutcome: state?.lastOutcome ?? null,
-    currentProposal,
+    pickBoard, voterIds,
     currentGuesser, assignmentPlayer, hasPeeked, lastLocked,
     isMyAssignmentTurn, isMyTurn,
     // The roster minus anyone who left or timed out. Components should count
@@ -549,10 +594,10 @@ export function useRoom() {
     playerStatuses: core.playerStatuses,
     dropping: core.dropping,
     graceMs: core.graceMs,
-    handleStartGame, proposeCharacter, lockInAssignment, setMyApproval, handleRevealDone,
+    handleStartGame, proposeCharacter, lockInAssignment, approvePick, handleRevealDone,
     handleTurnComplete, handleCorrectGuess, handleWrongGuess, handleGiveUp,
     finishRound, handlePeek, handleNewRound, handleEndSession, returnToLobby,
-    submitPendingAction, resolvePendingAction, clearPendingAction, markUnsure,
+    submitPendingAction, resolvePendingAction, clearPendingAction, markUnsure, fixAnswer,
     readAssignment,
   };
 }

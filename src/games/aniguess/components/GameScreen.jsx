@@ -4,6 +4,7 @@ import QuestionLog from './QuestionLog';
 import PeekPanel from './PeekPanel';
 import WhoIsWhoPanel from './WhoIsWhoPanel';
 import TalkTurn from './TalkTurn';
+import LastOutcomeBanner from './LastOutcomeBanner';
 import { normalizeTitle } from '../../../shared/utils/ranking';
 import { isCorrectGuess as matchGuess } from '../utils/guessMatch';
 import { asQuestion } from '../utils/asQuestion';
@@ -45,6 +46,11 @@ export default function GameScreen({
   // unsolved. And the confirmed way out of the round (rules.giveUp).
   turnsLeft = null,
   onGiveUp = null,
+  // The last tap, and its way back (useGameFlow): talk mode undoes it whole,
+  // typed play corrects the answer.
+  lastTap = null,
+  onUndoTap = null,
+  onFixAnswer = null,
 }) {
   const [question, setQuestion] = useState('');
   const [guess, setGuess] = useState('');
@@ -229,6 +235,12 @@ export default function GameScreen({
     else onWrongGuess(logEntry);
   };
 
+  const undoTap = () => {
+    clearTimeout(timerRef.current);
+    resetTurn();
+    onUndoTap();
+  };
+
   return (
     <Screen width="md">
       <TurnTracker
@@ -267,6 +279,13 @@ export default function GameScreen({
         <WhoIsWhoPanel entries={whoIsWho} gated className="h-full" />
       </div>
 
+      {lastTap && !talkMode && !waitingForAnswer && (
+        <LastOutcomeBanner
+          outcome={{ ...lastTap.logEntry, kind: 'question', name: lastTap.name, corrected: lastTap.corrected, entryId: lastTap.logEntry.id }}
+          onFix={onFixAnswer}
+        />
+      )}
+
       {/* Action Area. Talk mode swaps the entire ask-or-guess choreography for
           one card, rather than threading a flag through each screen below: the
           spoken turn has no question to type, no guess to type and no verdict
@@ -279,6 +298,8 @@ export default function GameScreen({
           onJudgeGuess={judgeSpokenGuess}
           trail={trail}
           lastTurn={lastTurn}
+          lastTap={lastTap}
+          onUndo={undoTap}
         />
       ) : (
         <>

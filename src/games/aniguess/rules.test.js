@@ -3,7 +3,7 @@ import fc from 'fast-check';
 import {
   getNextPlayerIndex, firstActiveIndex, roundComplete, revealDone,
   skipDepartedAssignment, skipDepartedTurn, turnComplete, correctGuess, wrongGuess, newRound,
-  turnsLeft, giveUp, everyoneUnsure, matchAwards, LAST_STANDING_TURNS, startGame, applyRoundScores,
+  turnsLeft, giveUp, everyoneUnsure, matchAwards, LAST_STANDING_TURNS, startGame, applyRoundScores, correctAnswer,
 } from './rules';
 
 const player = (id) => ({ id, name: id });
@@ -418,5 +418,21 @@ describe('a whole round, played at random', () => {
       expect(sum(after)).toBe(sum(before) + lockedPositions.reduce((a, lp) => a + lp.points, 0));
       expect(before).toEqual(frozen); // a fresh object, never the caller's
     }));
+  });
+});
+
+describe('correctAnswer', () => {
+  const log = [{ id: 'b', type: 'guess', correct: false }, { id: 'a', type: 'question', text: 'Tall?', answer: 'Yes' }];
+
+  it('sets the answer on that question alone, however often it is pressed', () => {
+    const once = correctAnswer(log, 'a', 'No');
+    expect(once.map((e) => e.answer)).toEqual([undefined, 'No']);
+    expect(correctAnswer(once, 'a', 'No')).toEqual(once);
+    expect(log[1].answer).toBe('Yes');
+  });
+
+  it('takes the index-keyed shape RTDB can hand back, and leaves a guess alone', () => {
+    expect(correctAnswer({ 0: log[0], 1: log[1] }, 'a', 'No')[1].answer).toBe('No');
+    expect(correctAnswer(log, 'b', 'No')).toEqual(log);
   });
 });

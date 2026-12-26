@@ -7,6 +7,7 @@ vi.mock('../../../shared/services/firebase');
 
 import { renderArcade } from '../../../shared/testing/arcade';
 import GameScreen from './GameScreen';
+import OnlineCharacterAssignment from './OnlineCharacterAssignment';
 import OnlineAnswererView from './OnlineAnswererView';
 import OnlineGameScreen from './OnlineGameScreen';
 
@@ -105,5 +106,47 @@ describe('a turn online', () => {
     renderArcade(<OnlineAnswererView {...p} pendingAction={{ ...p.pendingAction, unsure: { Ben: true } }} />);
     expect(screen.getByRole('button', { name: 'Waiting for the others…' }).disabled).toBe(true);
     expect(screen.getByRole('button', { name: 'Yes' }).disabled).toBe(false);
+  });
+
+  it('lets anyone but the asker correct a mis-tapped answer, the next guesser included', async () => {
+    const user = userEvent.setup();
+    const lastOutcome = { kind: 'question', playerId: 'Cat', name: 'Cat', text: 'Am I tall?', answer: 'Yes', entryId: 'e1' };
+    const onFixAnswer = vi.fn();
+    const next = renderArcade(<OnlineGameScreen {...online({ lastOutcome, onFixAnswer })} />);
+    await user.click(screen.getByRole('button', { name: 'Change to No' }));
+    expect(onFixAnswer).toHaveBeenCalledWith('No');
+    next.rerender(<OnlineGameScreen {...online({ lastOutcome: { ...lastOutcome, playerId: 'Ann' }, onFixAnswer })} />);
+    expect(screen.queryByRole('button', { name: /Change to/ })).toBeNull();
+    cleanup();
+    const props = answering({ lastOutcome: { ...lastOutcome, corrected: true, answer: 'No' }, onFixAnswer });
+    const other = renderArcade(<OnlineAnswererView {...props} />);
+    expect(screen.getByText('Correction:')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Change to Yes' })).toBeTruthy();
+    other.rerender(<OnlineAnswererView {...props} myPlayerId="Cat" />);
+    expect(screen.queryByRole('button', { name: /Change to/ })).toBeNull();
+  });
+});
+
+describe('picking a character online', () => {
+  const pick = (by, name, approvedBy = []) => ({ id: `${by}-pick`, by, value: { name, series: 'Show' }, approvedBy });
+  const picking = (props) => ({
+    allPlayers: PLAYERS, voterCount: 2, myPlayerId: 'Ben', onPropose: vi.fn(), onApprove: vi.fn(),
+    assignmentNumber: 1, totalPlayers: 3, sharedShowsOnly: false, ...props,
+    guesser: { ...PLAYERS[0], animeList: [{ title: 'Show', characters: [{ id: 1, name: 'Zoro' }] }] },
+  });
+
+  it('keeps everyone’s pick up and approves one of them', async () => {
+    const user = userEvent.setup();
+    const props = picking({ pickBoard: [pick('Ben', 'Levi'), pick('Cat', 'Luffy', ['Cat'])] });
+    const { rerender } = renderArcade(<OnlineCharacterAssignment {...props} />);
+    expect(screen.getByText('Levi', { selector: 'p' })).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Approve this pick Luffy' }));
+    expect(props.onApprove).toHaveBeenCalledWith('Cat-pick');
+    // Mine is up, so the buttons change mine; nobody else's is touched.
+    expect(screen.getByRole('button', { name: 'Re-roll mine' })).toBeTruthy();
+    rerender(<OnlineCharacterAssignment {...props} pickBoard={[pick('Cat', 'Luffy', ['Ben', 'Cat'])]} />);
+    expect(screen.getByRole('button', { name: 'Pick Random' })).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: /You approved/ }));
+    expect(props.onApprove).toHaveBeenLastCalledWith(null);
   });
 });

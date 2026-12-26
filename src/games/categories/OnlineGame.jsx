@@ -114,13 +114,12 @@ export default function OnlineGame({ onBack, onExit }) {
             total={room.activeIds.length}
             online
             iAmTarget={room.iAmPickTarget}
-            proposal={room.proposal}
-            proposedBy={room.proposedBy}
-            approvedNames={room.approvedNames}
+            pickBoard={room.pickBoard}
+            players={room.players}
+            myPlayerId={room.myPlayerId}
             needed={room.approvalsNeeded}
-            iApproved={room.iApproved}
             onPropose={room.proposeCategory}
-            onApprove={room.approveProposal}
+            onApprove={room.approvePick}
           />
         </Screen>
       );

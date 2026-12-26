@@ -9,7 +9,7 @@ const all = [];
 const mk = (n) => { const d = device(n, ...HOOK); all.push(d); return d; };
 afterAll(() => all.forEach((d) => d.unmount()));
 
-// OnlineGame.jsx's orchestration, replayed: propose → everyone approves →
+// OnlineGame.jsx's orchestration, replayed: pick → everyone approves →
 // lockInAssignment → a non-assignee presses "start questioning".
 async function assignEveryone(devs, P) {
   for (let guard = 0; guard < 12; guard++) {
@@ -22,10 +22,11 @@ async function assignEveryone(devs, P) {
       const idx = devs[0].r.assignmentIndex;
       const char = P[0].animeList[idx].characters[0];
       await others[0].act((r) => r.proposeCharacter(char));
-      await until(() => others.every((d) => d.r.currentProposal?.character), { what: 'proposal visible to non-assignees' });
-      expect(assignee.r.currentProposal, 'assignee must not see their proposal').toBeNull();
-      for (const d of others) await d.act((r) => r.setMyApproval(true));
-      await until(() => others.every((d) => Object.keys(d.r.currentProposal?.approvals ?? {}).length === others.length), { what: 'approvals in' });
+      await until(() => others.every((d) => d.r.pickBoard.length === 1), { what: 'pick visible to non-assignees' });
+      expect(assignee.r.pickBoard, 'assignee must not see the picks').toEqual([]);
+      const { id } = others[0].r.pickBoard[0];
+      for (const d of others) await d.act((r) => r.approvePick(id));
+      await until(() => others.every((d) => d.r.pickBoard[0]?.approvedBy.length === others.length), { what: 'approvals in' });
       await others[0].act((r) => r.lockInAssignment());
       await until(() => devs.every((d) => d.r.view === 'reveal'), { what: 'reveal' });
       // The assignee's own slot is unreadable from their device.
@@ -47,7 +48,7 @@ async function askOne(devs) {
     const claimed = await r.resolvePendingAction();
     expect(claimed).toBeTruthy();
     await r.clearPendingAction();
-    await r.handleTurnComplete({ id: `q${Date.now()}`, type: 'question', text: claimed.text, answer: 'yes' });
+    await r.handleTurnComplete({ id: `q${Date.now()}`, type: 'question', text: claimed.text, answer: 'Yes' });
   });
   await until(() => devs.every((d) => d.r.currentPlayerIndex !== before), { what: 'turn moved on' });
 }
@@ -114,6 +115,61 @@ describe('AniGuess online', () => {
     await sleep(GRACE_WAIT);
     await until(() => last.r.view === 'leaderboard', { what: 'leaderboard when one player is left', timeout: 15_000 });
     expect(syncErrors([last])).toEqual([]);
+  });
+
+  it('keeps picks made at once, locks the one all approve, and corrects an answer everywhere', async () => {
+    const devs = [mk('k'), mk('l'), mk('m')];
+    const P = [profile('Kim'), profile('Lou'), profile('Mo')];
+    await seatTable(devs, P);
+    const [A] = devs;
+    await A.act((r) => r.handleStartGame({ players: r.activePlayers, settings: SETTINGS }));
+    await until(() => devs.every((d) => d.r.view === 'assignment'), { what: 'assignment' });
+    const assignee = devs.find((d) => d.r.isMyAssignmentTurn);
+    const [x, y] = devs.filter((d) => d !== assignee);
+    const [one, two] = P[0].animeList.flatMap((a) => a.characters);
+
+    // Two people picking at the same moment used to wipe each other's pick.
+    await Promise.all([x.act((r) => r.proposeCharacter(one)), y.act((r) => r.proposeCharacter(two))]);
+    await until(() => [x, y].every((d) => d.r.pickBoard.length === 2), { what: 'both picks up' });
+    const pickOf = (d) => x.r.pickBoard.find((p) => p.by === d.r.myPlayerId);
+    await x.act((r) => r.approvePick(pickOf(x).id));
+    await y.act((r) => r.approvePick(pickOf(y).id));
+    await until(() => x.r.pickBoard.every((p) => p.approvedBy.length === 1), { what: 'a split vote' });
+    let locked;
+    await x.act(async (r) => { locked = await r.lockInAssignment(); });
+    expect(locked).toBe(false);
+    expect(A.r.view).toBe('assignment');
+    // Changing my own pick drops the votes for it and nobody else's.
+    await x.act((r) => r.proposeCharacter(one));
+    await until(() => pickOf(x).approvedBy.length === 0 && pickOf(y).approvedBy.length === 1, { what: 'my votes only' });
+    await x.act((r) => r.approvePick(pickOf(y).id));
+    await until(() => x.r.pickBoard.some((p) => p.approvedBy.length === 2), { what: 'agreed' });
+    await Promise.all([x, y].map((d) => d.act((r) => r.lockInAssignment())));
+    await until(() => devs.every((d) => d.r.view === 'reveal'), { what: 'reveal' });
+    expect((await x.r.readAssignment(assignee.r.myPlayerId)).name).toBe(two.name);
+    await x.act((r) => r.handleRevealDone());
+    await until(() => devs.every((d) => d.r.view !== 'reveal'), { what: 'past reveal' });
+    await assignEveryone(devs, P);
+
+    // A mis-tapped answer, put right after the turn has moved on.
+    const asker = devs.find((d) => d.r.isMyTurn);
+    const askerId = asker.r.myPlayerId;
+    await askOne(devs);
+    await until(() => devs.every((d) => d.r.lastOutcome?.entryId), { what: 'answer everywhere' });
+    const next = A.r.currentGuesser.id;
+    await devs.find((d) => d !== asker).act((r) => r.fixAnswer('No'));
+    await until(() => devs.every((d) => d.r.lastOutcome?.corrected && d.r.questionLogs[askerId]?.[0]?.answer === 'No'), { what: 'corrected everywhere' });
+    expect(A.r.currentGuesser.id).toBe(next);
+    expect(A.r.turnCounts[askerId]).toBe(1);
+
+    // A rematch counts from round 1 again: last match's picks must not come back.
+    await A.act((r) => r.returnToLobby());
+    await until(() => devs.every((d) => d.r.view === 'setup'), { what: 'lobby' });
+    await A.act((r) => r.handleStartGame({ players: r.activePlayers, settings: SETTINGS }));
+    await until(() => devs.every((d) => d.r.view === 'assignment'), { what: 'the rematch' });
+    await sleep(500);
+    expect(devs.every((d) => d.r.pickBoard.length === 0)).toBe(true);
+    expect(syncErrors(devs)).toEqual([]);
   });
 
   it('a solve and a give-up carry the character, and the round is kept for the awards', async () => {

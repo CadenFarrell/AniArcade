@@ -37,6 +37,7 @@ function App({ onExit, onBack }) {
     handleStartGame, handleCharacterAssigned, handleRevealDone,
     handleTurnComplete, handleCorrectGuess, handleWrongGuess, handleGiveUp,
     finishRound, handlePeek, handleNewRound, handleEndSession,
+    lastTap, undoLastTap, fixAnswer,
     currentGuesser, currentAssignment, hasPeeked, lastLocked,
     assignmentPlayer, assignmentCharacter,
   } = useGameFlow({ view, setView });
@@ -177,6 +178,9 @@ function App({ onExit, onBack }) {
             talkMode={gameSession.settings.talkMode ?? false}
             turnsLeft={turnsLeft({ gameSession, lockedPositions, turnCounts })}
             onGiveUp={handleGiveUp}
+            lastTap={lastTap}
+            onUndoTap={undoLastTap}
+            onFixAnswer={fixAnswer}
           />
         )}
 
@@ -184,6 +188,8 @@ function App({ onExit, onBack }) {
           <CorrectGuessScreen
             lastLocked={lastLocked}
             lockedPositions={lockedPositions}
+            // Set here only when a tap landed this: talk mode's "Got it!" or "Wrong".
+            onUndo={gameSession.settings.talkMode && lastTap ? undoLastTap : null}
             onContinue={() => {
               if (lockedPositions.length >= gameSession.players.length) {
                 finishRound(lockedPositions);

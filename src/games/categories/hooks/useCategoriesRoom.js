@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ref, onValue, get, set, runTransaction } from 'firebase/database';
+import { ref, onValue, get, set, update, runTransaction } from 'firebase/database';
 import { getFirebaseDb } from '../../../shared/services/firebase';
 import { useRoomCore } from '../../../shared/hooks/useRoomCore';
 import { useCustomCategories } from './useCustomCategories';
 import { customIdsIn, dealCategories, getCategory } from '../categories';
 import { readRecentDeals, rememberDealt } from '../../../shared/utils/recentDeals';
+import {
+  agreedPick, isLocked, lockPick, newPick, readBoard, roundStamp,
+} from '../../../shared/utils/pickBoard';
 import * as rules from '../rules';
 
 const ROOM_KEY = 'anitag_online_room';
@@ -19,20 +22,13 @@ const ROOM_KEY = 'anitag_online_room';
 // the owner reads it — and putting a clause there would show it to exactly the
 // one player it is hidden from.)
 //
-// THE TABLE PICKS (the default): ONE SHARED PROPOSAL PER TARGET, in the
-// target's own slot. AniGuess's OnlineCharacterAssignment, applied to a rule:
-// every device but the target's watches assignments/{target}, anyone may write
-// a proposal there (which wipes the approvals, because what was approved is no
-// longer what is on the table), and the pick locks once every OTHER active
-// player has approved it. The proposal's `category` field is the very field the
-// round reads, so locking is only a flag in state/ (rules.recordPick) — the
-// clause is already where it needs to be, and the target's device never wrote
-// or read it. The proposer's approval rides in with the proposal, so at two
-// players a pick is one tap.
-//
-// Each proposal carries a fresh `nonce` and an approval records the nonce it
-// approved, so an approval that lands just after somebody else's
-// counter-proposal counts for nothing rather than for the new one.
+// THE TABLE PICKS (the default): everyone but the target can put a clause up in
+// the target's own slot and approve one, and all of them stay up until everybody
+// still here approves the same one (shared/utils/pickBoard.js, AniGuess's too).
+// Locking writes the agreed clause to the slot's `category`, the field the round
+// reads, then the flag in state/ (rules.recordPick); the target's device never
+// wrote or read any of it. Putting a clause up approves it, so at two players a
+// pick is one tap.
 //
 // RANDOM: NOBODY DEALS THEIR OWN, and the deal is split across two devices to
 // guarantee it. The host writes every slot except its own; the first other
@@ -115,6 +111,10 @@ export function useCategoriesRoom() {
   const activeIds = roster.activeIds;
   const departedIds = roster.departedIds;
 
+  // What every clause is stamped with. The match id because rounds count from 0
+  // again on a rematch (pickBoard.js).
+  const stamp = roundStamp(state?.matchId, game?.round ?? 0);
+
   const seatId = game?.seatId ?? null;
   const iAmSeat = !!seatId && seatId === myPlayerId;
 
@@ -159,13 +159,13 @@ export function useCategoriesRoom() {
   // previous answer readable. Same trick as AniGuess's assignment stamp and
   // AniFake's forRound/forDeal pair.
   const seatCategory = (
-    game && game.phase !== 'picking' && seatSpec && seatSpec.forRound === game.round
+    game && game.phase !== 'picking' && seatSpec && seatSpec.forRound === stamp
       && rules.toSpec(seatSpec.category)
       ? getCategory(seatSpec.category)
       : null
   );
 
-  // --- the table picks: the shared proposal ----------------------------------
+  // --- the table picks: everyone's picks ------------------------------------
   //
   // Whose clause the table is picking right now. Derived from the picks and the
   // ACTIVE roster on every render — a target who closes their tab is simply
@@ -173,58 +173,40 @@ export function useCategoriesRoom() {
   const pickTargetId = game ? rules.pickingFor(game, playerIds, departedIds) : null;
   const iAmPickTarget = !!pickTargetId && pickTargetId === myPlayerId;
 
-  // The live proposal, on every device EXCEPT the target's — whose device is
+  // The picks, on every device EXCEPT the target's — whose device is
   // refused the node, so the subscription is simply never opened there, exactly
   // as the seat's own clause is never read on the seat's device.
-  const [proposalRaw, setProposalRaw] = useState(null);
+  const [pickNode, setPickNode] = useState(null);
   useEffect(() => {
     if (!roomCode || !pickTargetId || pickTargetId === myPlayerId) return undefined;
     const db = getFirebaseDb();
     const node = ref(db, `rooms/${roomCode}/assignments/${pickTargetId}`);
-    const unsub = onValue(node, (snap) => setProposalRaw(snap.val() ?? null), () => setProposalRaw(null));
-    return () => { unsub(); setProposalRaw(null); };
+    const unsub = onValue(node, (snap) => setPickNode(snap.val() ?? null), () => setPickNode(null));
+    return () => { unsub(); setPickNode(null); };
   }, [roomCode, pickTargetId, myPlayerId]);
 
-  // Stamped with the round like every assignment, so last round's clause in
-  // the same slot reads as "nothing proposed yet" rather than as a proposal.
-  // Memoized because it feeds a callback and an effect: a fresh object on
-  // every render would rebuild both every time.
-  const currentRound = game?.round;
-  const proposal = useMemo(() => (
-    currentRound != null && proposalRaw && proposalRaw.forRound === currentRound
-      && rules.toSpec(proposalRaw.category) && typeof proposalRaw.nonce === 'string'
-      ? {
-        spec: rules.toSpec(proposalRaw.category),
-        by: typeof proposalRaw.by === 'string' ? proposalRaw.by : null,
-        nonce: proposalRaw.nonce,
-        approvals: proposalRaw.approvals ?? {},
-      }
-      : null
-  ), [proposalRaw, currentRound]);
   // Everybody whose approval the pick needs: every active player but the
   // target. A departure shrinks it, so a closed tab cannot hold a pick open.
   const approverIds = useMemo(
     () => (pickTargetId ? activeIds.filter((id) => id !== pickTargetId) : []),
     [activeIds, pickTargetId],
   );
-  // Approvals count only against the nonce they were given for — see the
-  // header — and only from players still here.
-  const approvedIds = proposal
-    ? approverIds.filter((id) => proposal.approvals[id] === proposal.nonce)
-    : [];
-  const allApproved = !!proposal && approverIds.length > 0
-    && approvedIds.length === approverIds.length;
+  const pickBoard = useMemo(
+    () => readBoard(pickNode, { stamp, seatIds: playerIds, voterIds: approverIds })
+      .filter((p) => rules.toSpec(p.value)),
+    [pickNode, stamp, playerIds, approverIds],
+  );
+  const agreed = agreedPick(pickBoard, approverIds);
 
   // The clauses already locked in this round that this device can read, so
   // "Deal one at random" does not hand two players the same one. Read once per
   // target rather than subscribed: a locked clause does not change, and the
   // set only grows when the target moves on.
   //
-  // Keyed on primitives (a joined id list, the round) rather than on `game`,
+  // Keyed on primitives (a joined id list, the stamp) rather than on `game`,
   // which is a new object on every write and would re-read them all each time.
   const [takenLabels, setTakenLabels] = useState([]);
   const picking = game?.phase === 'picking';
-  const pickRound = game?.round ?? 0;
   const pickedKey = game ? Object.keys(game.picked ?? {}).sort().join(',') : '';
   useEffect(() => {
     if (!roomCode || !picking || iAmPickTarget) return undefined;
@@ -236,13 +218,13 @@ export function useCategoriesRoom() {
         if (!live) return;
         setTakenLabels(snaps
           .map((snap) => snap.val())
-          .filter((v) => v?.forRound === pickRound && rules.toSpec(v.category))
+          .filter((v) => v?.forRound === stamp && rules.toSpec(v.category))
           .map((v) => getCategory(v.category).label));
       })
       // A failed read only means the random button might repeat a clause.
       .catch(() => {});
     return () => { live = false; };
-  }, [roomCode, picking, pickRound, pickedKey, iAmPickTarget, myPlayerId]);
+  }, [roomCode, picking, stamp, pickedKey, iAmPickTarget, myPlayerId]);
 
   // --- what this device put in play -------------------------------------------
   //
@@ -290,7 +272,7 @@ export function useCategoriesRoom() {
       // Self-healing rather than trusting the latch: if a slot this device is
       // responsible for is already stamped for this round, the deal happened.
       const probe = await get(ref(db, `rooms/${roomCode}/assignments/${others[0]}`));
-      if (probe.val()?.forRound === game.round) return;
+      if (probe.val()?.forRound === stamp) return;
       const dealt = dealCategories(others, Math.random, {
         pool: settings?.categoryPool,
         extra: extraCategories,
@@ -300,11 +282,11 @@ export function useCategoriesRoom() {
       });
       await Promise.all(others.map((id) => set(
         ref(db, `rooms/${roomCode}/assignments/${id}`),
-        { category: dealt[id], forRound: game.round },
+        { category: dealt[id], forRound: stamp },
       )));
       noteDealt(Object.values(dealt), game.round);
     });
-  }, [roomCode, game, tablePicks, isHost, hostId, seated, settings, extraCategories, state?.view, state?.seenCategories, once,
+  }, [roomCode, game, stamp, tablePicks, isHost, hostId, seated, settings, extraCategories, state?.view, state?.seenCategories, once,
       noteDealt]);
 
   // One other device deals the host's, because the host may not deal its own.
@@ -317,7 +299,7 @@ export function useCategoriesRoom() {
       const db = getFirebaseDb();
       const hostSlot = ref(db, `rooms/${roomCode}/assignments/${hostId}`);
       const existing = await get(hostSlot);
-      if (existing.val()?.forRound === game.round) return;
+      if (existing.val()?.forRound === stamp) return;
       // Everything this device is ALLOWED to see, so the host does not get a
       // clause somebody else already holds. Its own is the one it cannot rule
       // out — see the header for why that is unfixable without a server.
@@ -336,10 +318,10 @@ export function useCategoriesRoom() {
         opinion: settings?.opinionCategories === true,
         recent: readRecentDeals('anitag'),
       });
-      await set(hostSlot, { category: dealt[hostId], forRound: game.round });
+      await set(hostSlot, { category: dealt[hostId], forRound: stamp });
       noteDealt(Object.values(dealt), game.round);
     });
-  }, [roomCode, game, tablePicks, hostId, myPlayerId, secondDealerId, seated, settings,
+  }, [roomCode, game, stamp, tablePicks, hostId, myPlayerId, secondDealerId, seated, settings,
       extraCategories, state?.view, state?.seenCategories, once, noteDealt]);
 
   // --- round mutations --------------------------------------------------------
@@ -372,6 +354,7 @@ export function useCategoriesRoom() {
       bankedRound: null,
       seenCategories: null,
       roundLog: null,
+      matchId: crypto.randomUUID(),
       game: rules.startRound(ids.length ? ids : playerIds, {
         round: 0,
         cap: nextSettings.proposalCap,
@@ -382,39 +365,33 @@ export function useCategoriesRoom() {
   }, [isHost, patchState, roster, playerIds]);
 
   /**
-   * THE TABLE PICKS: this device proposes a clause for the current target.
-   *
-   * ONE WRITE OF THE WHOLE NODE, deliberately: it replaces the previous
-   * proposal AND its approvals in one go, so nothing approved for one clause can
-   * survive onto another. Carries this device's own approval, under a fresh
-   * nonce — proposing is approving.
+   * THE TABLE PICKS: this device puts a clause up for the current target, or
+   * swaps its own for another, and approves it. Only this device's own two
+   * paths, so it never touches anyone else's pick.
    */
   const proposeCategory = useCallback(async (spec) => {
     const category = rules.toSpec(spec);
     if (!category || !roomCode || !myPlayerId || !game || !pickTargetId) return;
     if (pickTargetId === myPlayerId) return;
-    const nonce = Math.random().toString(36).slice(2, 10);
+    const pick = newPick(category, stamp);
     try {
-      await set(ref(getFirebaseDb(), `rooms/${roomCode}/assignments/${pickTargetId}`), {
-        category, by: myPlayerId, forRound: game.round, nonce, approvals: { [myPlayerId]: nonce },
+      await update(ref(getFirebaseDb(), `rooms/${roomCode}/assignments/${pickTargetId}`), {
+        [`picks/${myPlayerId}`]: pick, [`votes/${myPlayerId}`]: pick.id,
       });
     } catch (e) {
       setSyncError(e?.message || 'Could not save that category — check your connection.');
     }
-  }, [roomCode, myPlayerId, game, pickTargetId, setSyncError]);
+  }, [roomCode, myPlayerId, game, stamp, pickTargetId, setSyncError]);
 
-  /** Approves — or takes back approval of — the proposal on screen. */
-  const approveProposal = useCallback(async (approve) => {
-    if (!roomCode || !myPlayerId || !pickTargetId || !proposal) return;
+  /** This device's one approval: a pick's id, or null to take it back. */
+  const approvePick = useCallback(async (pickId) => {
+    if (!roomCode || !myPlayerId || !pickTargetId) return;
     try {
-      await set(
-        ref(getFirebaseDb(), `rooms/${roomCode}/assignments/${pickTargetId}/approvals/${myPlayerId}`),
-        approve ? proposal.nonce : null,
-      );
+      await set(ref(getFirebaseDb(), `rooms/${roomCode}/assignments/${pickTargetId}/votes/${myPlayerId}`), pickId);
     } catch (e) {
       setSyncError(e?.message || 'Could not save your approval — check your connection.');
     }
-  }, [roomCode, myPlayerId, pickTargetId, proposal, setSyncError]);
+  }, [roomCode, myPlayerId, pickTargetId, setSyncError]);
 
   const propose = useCallback((text) => (
     applyRound((g) => rules.proposeName(g, myPlayerId, text))
@@ -499,35 +476,41 @@ export function useCategoriesRoom() {
 
   // --- locking a pick ------------------------------------------------------------
   //
-  // Once every other active player has approved the proposal on screen, any
-  // device that can see it locks it in — not only the host, who may be the
-  // target and so cannot see it at all. Keyed on the nonce, so a
-  // counter-proposal re-arms it, and the transaction re-checks that the target
-  // is still the one being picked for, so two devices racing lock it once.
-  // Opening the round rides in the same write when this was the last pick.
+  // Once every other active player approves one clause, any device that can see
+  // it locks it in — not only the host, who may be the target and so cannot see
+  // it at all. The clause first and the flag second, since the round reads the
+  // clause the moment the flag lands. Keyed on the pick, and false gives the key
+  // back when a vote moved before the lock landed. The state transaction checks
+  // the target is still the one being picked for, so two devices racing lock it
+  // once. Opening the round rides in the same write when this was the last pick.
   useEffect(() => {
     if (!game || state?.view !== 'round' || game.phase !== 'picking') return;
-    if (!allApproved || !pickTargetId || iAmPickTarget) return;
+    if (!agreed || !pickTargetId || iAmPickTarget) return;
     const target = pickTargetId;
-    once(`pick:${game.round}:${target}:${proposal.nonce}`, () => applyRound((g) => {
-      if (rules.pickingFor(g, playerIds, departedIds) !== target) return { patch: {} };
-      const picked = rules.recordPick(g, target);
-      if (!Object.keys(picked.patch).length) return picked;
-      const begun = rules.beginNaming({ ...g, ...picked.patch }, activeIds);
-      return { patch: { ...picked.patch, ...begun.patch } };
-    }));
-  }, [game, state?.view, allApproved, pickTargetId, iAmPickTarget, proposal, once, applyRound,
-      playerIds, departedIds, activeIds]);
+    once(`pick:${stamp}:${target}:${agreed.id}`, async () => {
+      const res = await runTransaction(
+        ref(getFirebaseDb(), `rooms/${roomCode}/assignments/${target}`),
+        (node) => lockPick(node, { stamp, seatIds: playerIds, voterIds: approverIds, field: 'category' }),
+      );
+      if (!isLocked(res.snapshot.val(), stamp)) return false;
+      return applyRound((g) => {
+        if (rules.pickingFor(g, playerIds, departedIds) !== target) return { patch: {} };
+        const picked = rules.recordPick(g, target);
+        if (!Object.keys(picked.patch).length) return picked;
+        const begun = rules.beginNaming({ ...g, ...picked.patch }, activeIds);
+        return { patch: { ...picked.patch, ...begun.patch } };
+      });
+    });
+  }, [game, stamp, state?.view, agreed, pickTargetId, iAmPickTarget, once, applyRound, roomCode,
+      playerIds, approverIds, departedIds, activeIds]);
 
-  // The proposer's device notes a proposal once the table has approved it —
-  // which is the moment it locks (above). Only the proposer: theirs is the
-  // list it came from. Keyed on the nonce, so a counter-proposal that wins
-  // instead is the one noted.
+  // Whoever put the clause up notes it once the table agrees, the moment it
+  // locks (above): theirs is the list it came from.
   useEffect(() => {
-    if (!game || game.phase !== 'picking' || !allApproved || !proposal) return;
-    if (proposal.by !== myPlayerId) return;
-    once(`noted:${game.round}:${pickTargetId}:${proposal.nonce}`, () => noteDealt([proposal.spec]));
-  }, [game, allApproved, proposal, myPlayerId, pickTargetId, once, noteDealt]);
+    if (!game || game.phase !== 'picking' || !agreed) return;
+    if (agreed.by !== myPlayerId) return;
+    once(`noted:${stamp}:${pickTargetId}:${agreed.id}`, () => noteDealt([agreed.value]));
+  }, [game, stamp, agreed, myPlayerId, pickTargetId, once, noteDealt]);
 
   // --- opening the first go ------------------------------------------------------
   //
@@ -664,15 +647,12 @@ export function useCategoriesRoom() {
     // Null on the hot seat's own device, always — and by a Firebase rule rather
     // than by this line. Every other device holds it from the deal or the pick.
     seatCategory,
-    // THE TABLE PICKS: who for, the proposal on screen and its approvals. All
-    // null or empty on the target's own device, which is refused the node.
+    // THE TABLE PICKS: who for, and everyone's picks with their approvals. Empty
+    // on the target's own device, which is refused the node.
     pickTarget: byId.get(pickTargetId) ?? null,
     iAmPickTarget,
-    proposal: proposal ? getCategory(proposal.spec) : null,
-    proposedBy: proposal?.by ? (byId.get(proposal.by)?.name ?? null) : null,
-    approvedNames: toPlayers(approvedIds).map((p) => p.name),
+    pickBoard,
     approvalsNeeded: approverIds.length,
-    iApproved: !!proposal && !!myPlayerId && proposal.approvals[myPlayerId] === proposal.nonce,
     takenLabels,
     pickedCount: game ? activeIds.filter((id) => rules.hasPicked(game, id)).length : 0,
     // Whether this device has what it needs to play its part of the go. The seat
@@ -711,7 +691,7 @@ export function useCategoriesRoom() {
     isFinalRound: (game?.round ?? 0) + 1 >= (settings?.rounds ?? 0),
     startGame,
     proposeCategory,
-    approveProposal,
+    approvePick,
     propose,
     declare,
     rule,

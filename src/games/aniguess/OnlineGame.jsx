@@ -5,6 +5,7 @@ import { earlierCharacters } from './utils/characterPool';
 import { isCorrectGuess } from './utils/guessMatch';
 import { buildWhoIsWho } from './utils/whoIsWho';
 import { roundComplete } from './rules';
+import { agreedPick } from '../../shared/utils/pickBoard';
 import RoomSetup from '../../shared/components/RoomSetup';
 import descriptor from './index';
 import { countCharacters } from '../../shared/utils/profileStats';
@@ -171,28 +172,17 @@ export default function OnlineGame({ onBack, onExit }) {
       : null,
   );
 
-  // Unanimous approval: once every non-assignee has approved the current shared
-  // proposal, lock it in (advance to reveal). Any present device can trigger the
-  // write (it's idempotent); the ref guards each device to one trigger per
-  // assignment so we don't spam identical writes.
-  const lockedForRef = useRef(null);
+  // Everyone here approves the same pick: lock it in and go to the reveal. Any
+  // device may, since the hook's transaction settles who does; the ref keeps each
+  // to one try per pick, given back if the lock did not take.
+  const lockingRef = useRef(null);
+  const agreedId = room.isMyAssignmentTurn ? null : agreedPick(room.pickBoard, room.voterIds)?.id ?? null;
+  const { lockInAssignment } = room;
   useEffect(() => {
-    if (room.view !== 'assignment' || room.isMyAssignmentTurn || !room.gameSession) return;
-    const prop = room.currentProposal;
-    if (!prop?.character) return;
-    // Count only the players still here. A departed player can never approve,
-    // and their stale approval shouldn't stand in for someone who's present —
-    // so both sides of this comparison are filtered to the active roster.
-    const needed = room.activePlayers.filter((p) => p.id !== room.assignmentPlayer?.id).length;
-    const approved = Object.entries(prop.approvals ?? {})
-      .filter(([id, ok]) => ok && room.activeIds.includes(id)).length;
-    const key = `${room.roundNumber}:${room.assignmentIndex}:${room.activeIds.join(',')}`;
-    if (approved >= needed && lockedForRef.current !== key) {
-      lockedForRef.current = key;
-      room.lockInAssignment();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [room.view, room.isMyAssignmentTurn, room.currentProposal, room.assignmentIndex, room.roundNumber, room.activeIds]);
+    if (!agreedId || lockingRef.current === agreedId) return;
+    lockingRef.current = agreedId;
+    lockInAssignment().then((ok) => { if (!ok) lockingRef.current = null; });
+  }, [agreedId, lockInAssignment]);
 
   if (!room.roomCode) {
     // Not in a room yet, so leaving costs nothing — no confirm.
@@ -267,10 +257,12 @@ export default function OnlineGame({ onBack, onExit }) {
         twoStepRandom={room.gameSession.settings.twoStepRandom}
         popular={room.gameSession.settings.pool === 'popular' ? room.gameSession.settings : null}
         earlier={earlierCharacters(room.roundHistory, room.assignmentPlayer?.id)}
-        currentProposal={room.currentProposal}
+        players={room.gameSession.players}
+        pickBoard={room.pickBoard}
+        voterCount={room.voterIds.length}
         myPlayerId={room.myPlayerId}
         onPropose={room.proposeCharacter}
-        onToggleApproval={room.setMyApproval}
+        onApprove={room.approvePick}
         assignmentNumber={assignmentNumber}
         totalPlayers={room.activePlayers.length}
       />
@@ -316,6 +308,7 @@ export default function OnlineGame({ onBack, onExit }) {
           onSubmitGuess={(text) => room.submitPendingAction('guess', text)}
           pendingAction={room.pendingAction}
           lastOutcome={room.lastOutcome}
+          onFixAnswer={room.fixAnswer}
           sharedShowsOnly={room.gameSession.settings.sharedShowsOnly ?? true}
           popular={room.gameSession.settings.pool === 'popular'}
           turnsLeft={room.turnsLeft}
@@ -339,6 +332,7 @@ export default function OnlineGame({ onBack, onExit }) {
         turnCount={room.turnCounts[room.currentGuesser?.id] || 0}
         pendingAction={room.pendingAction}
         lastOutcome={room.lastOutcome}
+        onFixAnswer={room.fixAnswer}
         onAnswer={handleAnswerQuestion}
         onUnsure={() => room.markUnsure(room.pendingAction?.id)}
         resolving={resolving}

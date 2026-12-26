@@ -36,6 +36,12 @@ the turn is neither counted nor passed. Local typed play just resets the turn. O
 answerer still here must press it (`rules.everyoneUnsure`, marks in `pendingAction/unsure`); the
 effect in `useRoom` drops the question, so a leaver cannot hold it open. Any Yes or No still wins.
 
+**A mis-tapped answer can be put right (Caden, 2026-12-26).** `rules.correctAnswer` sets the answer
+in the asker's log and never rewinds a turn, since the next player may already be asking. Online the
+last-outcome banner offers "Change to No" to everyone but the asker until the next result; local
+typed play shows the same banner. Talk mode has "Undo last tap", which restores the whole turn
+(`useGameFlow`'s `lastTap`), because "Got it!" and "Wrong" are tapped there too.
+
 **A lock carries the character (`characterCard`) and the round's stats (`roundStats`).** The
 solve screen shows who you were. That was the punchline the game never used to show.
 Putting it in `state/` is safe because everyone except the solver already knew it. The stats
@@ -116,12 +122,13 @@ pattern is explained in `.claude/rules/online-rooms.md`.
   and resolves it: a question is answered by a human (`OnlineAnswererView`), a guess is graded
   automatically by whichever answering device wins the claim. A give-up goes the same way, so
   the lock can carry the character the guesser cannot read.
-- **Assignment is a collective pick.** Every non-assignee shares ONE live proposal in the
-  assignee's `assignments/` slot. Proposing overwrites the slot, which wipes every approval,
-  so a changed pick must be re-approved. Once every non-assignee approves, any device locks it
-  in (idempotent; a ref limits each device to one write).
-- **Stamped, never cleared:** assignments carry `forRound`, so a stale pick from last round is
-  unreadable rather than silently wrong.
+- **Assignment is a collective pick, and nobody's pick can be overwritten** (Caden, 2026-12-26;
+  one shared proposal used to be wiped by the next). Each non-assignee has ONE pick and ONE vote
+  of their own in the assignee's `assignments/` slot, all shown side by side (`PickBoard`), and it
+  locks when everyone here approves the same one: `shared/utils/pickBoard.js`, AniTag's too.
+  Picking does not approve, or a table of two would lock its first roll.
+- **Stamped, never cleared:** picks and the locked character carry the match id AND the round, so a
+  stale one is unreadable rather than silently wrong. The match id because rounds restart on a rematch.
 - **`lastOutcome`** is the shared "what just happened" line. A remote guesser's turn ends the
   instant they act, so without it the answer would never reach their screen.
 - **Banking a round is claimed (`claimRoundBanking`, keyed by round number).** `finishRound`
@@ -138,7 +145,7 @@ Sounds are per phone: each phone sounds only for its own result, so a room of ph
 chime at once for one player's answer.
 
 Words the playtest strategy (`playtest/strategies/aniguess.js`) presses: "Resume game", "Pick
-random", "Pick manually", "Re-roll", "Confirm", "Approve this pick", "Lock in", "Ask a
+random", "Pick manually", "Re-roll", "Confirm", "Approve this pick", "You approved", "Ask a
 Question", "Submit Guess", the "Your question" / "Your guess" boxes with "Ask" / "Guess",
 "Back", "Yes", "No", "Got it", "Wrong", "Pass the device", "Not sure", "Forgot a character?", "Peek at my anime
 list", "New round", "End & see leaderboard", "Final results".

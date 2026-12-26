@@ -8,9 +8,9 @@ import { Button, Card, Icon } from '../../../shared/ui';
 // screen at once and the table taps what actually happened.
 //
 // There is deliberately no "← Back": nothing is staged, so there is nothing to
-// back out of. That also retires the old trap where tapping "Ask a Question"
+// back out of; a tap that was wrong is undone after the fact. That also retires the old trap where tapping "Ask a Question"
 // committed you to spending the turn, with no way out but answering.
-export default function TalkTurn({ guesserName, onAnswer, onJudgeGuess, trail = [], lastTurn = false }) {
+export default function TalkTurn({ guesserName, onAnswer, onJudgeGuess, trail = [], lastTurn = false, lastTap = null, onUndo = null }) {
   return (
     <div className="mb-5">
       <div className="card-pop p-6 text-center">
@@ -46,6 +46,15 @@ export default function TalkTurn({ guesserName, onAnswer, onJudgeGuess, trail = 
           </Button>
         </Group>
       </div>
+
+      {lastTap && (
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-base text-fg-helper">
+          <span>
+            {lastTap.name}: {lastTap.logEntry.type === 'guess' ? 'Wrong' : lastTap.logEntry.answer}
+          </span>
+          <Button variant="neutral" size="sm" onClick={onUndo}>Undo last tap</Button>
+        </div>
+      )}
 
       {trail.length > 0 && (
         <Card title={`${guesserName}'s answers so far`} padding="sm" className="mt-4">
