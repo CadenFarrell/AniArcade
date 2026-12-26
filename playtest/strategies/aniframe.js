@@ -27,7 +27,10 @@ export default makeStrategy({
 
     // Dealing, or a frame still covered (online, the room waits for every phone
     // before it uncovers the frame for all of them at once).
-    const covered = /frame \d+\/\d+/i.test(snap.text) && /loading the frame|get ready|waiting for /i.test(snap.text);
+    // Not the reveal, whose Ready line (HostNext.jsx) says "Waiting for" too:
+    // read as a covered frame, every bot waited there until the run timed out.
+    const reveal = find(snap, /^(ready( ✓)?|next frame|see results)/i);
+    const covered = !reveal && /frame \d+\/\d+/i.test(snap.text) && /loading the frame|get ready|waiting for /i.test(snap.text);
     if ((/dealing frames/i.test(snap.text) || covered)
       && !find(snap, /which anime is this/i) && !findAll(snap, /^buzz /i).some((b) => !b.disabled)) {
       return wait(500, 'wait for the frame');
