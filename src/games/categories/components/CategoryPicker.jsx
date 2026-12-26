@@ -22,12 +22,13 @@ import {
  * — two pieces of state for one decision is how a picker ends up committing the
  * thing the player had typed over.
  *
- * THE WHOLE LIST IS ON SCREEN, under headings, and typing narrows it. It was a
- * typeahead over a shuffled strip of six with "Show others", which hid the list
- * from nobody who kept pressing and made finding a good clause slow (Caden,
- * 2026-12-26). The list scrolls inside its own box so the confirm button stays
- * near, and the text box does not take focus on arrival: a phone's keyboard
- * would cover the list.
+ * EVERY CLAUSE IS HERE, IN SECTIONS THAT OPEN ONE AT A TIME; typing searches
+ * them all and shows the matches opened. It was a typeahead over a shuffled six
+ * with "Show others", which made finding a good clause slow, then briefly the
+ * whole list in a scrolling box, which on a phone was a scroll inside a scroll
+ * (Caden, 2026-12-26). The text box does not take focus on arrival: a phone's
+ * keyboard would cover the sections. Which one is open is this mount's alone,
+ * and a shared device's Handoff unmounts it, so it never hints at the last pick.
  *
  * TYPING FILTERS; TAKING ONE DOES NOT. `filter` is separate from `draft` so a
  * tap marks the clause where it stands instead of collapsing the list to it.
@@ -63,6 +64,8 @@ export default function CategoryPicker({
   const [draft, setDraft] = useState('');
   const query = draft.trim().toLowerCase();
   const [filter, setFilter] = useState('');
+  // Written ones start open; without any, everything starts closed.
+  const [openName, setOpenName] = useState('Your own');
   // Online the picker reads its own device's memory, once per mount.
   const [own] = useState(() => given ?? readRecentDeals('anitag'));
   const recent = given ?? own;
@@ -70,7 +73,9 @@ export default function CategoryPicker({
     () => groupSuggestions(suggestions, { query: filter, recent }),
     [suggestions, filter, recent],
   );
-  const anyStale = groups.some((g) => g.items.some((c) => c.stale));
+  const searching = filter.trim() !== '';
+  const isOpen = (g) => searching || g.name === openName;
+  const anyStale = groups.some((g) => isOpen(g) && g.items.some((c) => c.stale));
 
   // Exact-label match: a player who typed a clause out in full should still
   // get the built-in.
@@ -101,6 +106,30 @@ export default function CategoryPicker({
     setDraft(from[Math.floor(Math.random() * from.length)].label);
   };
 
+  const chips = (items) => (
+    <div className="flex flex-wrap gap-2">
+      {items.map((c) => {
+        const chosen = c.label.toLowerCase() === query;
+        return (
+          <button
+            key={c.id}
+            type="button"
+            aria-pressed={chosen}
+            onClick={() => setDraft(c.label)}
+            className={`focus-pop rounded-pop-sm border-2 px-3 py-2 text-left text-base
+              transition-colors ${chosen
+                ? 'border-pop-pink bg-pop-pink/15 text-fg-strong'
+                : `border-line hover:text-fg-strong ${c.stale
+                  ? 'text-fg-subtle' : 'bg-wash-soft text-fg-strong'}`}`}
+          >
+            {c.custom && <Icon name="pencil" label="Your own" className="mr-1.5 text-pop-purple" />}
+            {c.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+
   return (
     <>
       <Card title={title} padding="md" className="mb-6">
@@ -117,38 +146,45 @@ export default function CategoryPicker({
         <Button variant="secondary" size="md" className="mt-3" onClick={dealRandom}>
           Deal one at random
         </Button>
-        {groups.length > 0 ? (
-          <div className="mt-3 max-h-[45dvh] space-y-4 overflow-y-auto rounded-pop-sm border border-ink p-3">
-            {groups.map((g) => (
-              <section key={g.name} aria-label={g.name}>
-                <h4 className="mb-2 font-display text-sm font-extrabold text-fg-helper">{g.name}</h4>
-                <div className="flex flex-wrap gap-2">
-                  {g.items.map((c) => {
-                    const chosen = c.label.toLowerCase() === query;
-                    return (
-                      <button
-                        key={c.id}
-                        type="button"
-                        aria-pressed={chosen}
-                        onClick={() => setDraft(c.label)}
-                        className={`focus-pop rounded-pop-sm border-2 px-3 py-2 text-left text-base
-                          transition-colors ${chosen
-                            ? 'border-pop-pink bg-pop-pink/15 text-fg-strong'
-                            : `border-line hover:text-fg-strong ${c.stale
-                              ? 'text-fg-subtle' : 'bg-wash-soft text-fg-strong'}`}`}
-                      >
-                        {c.custom && <Icon name="pencil" label="Your own" className="mr-1.5 text-pop-purple" />}
-                        {c.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </section>
-            ))}
-          </div>
-        ) : (
+        {groups.length === 0 && (
           <p className="mt-3 text-base text-fg-body">Not on the list, so this one is your own.</p>
         )}
+        <div className="mt-3 space-y-2">
+          {groups.map((g) => {
+            if (searching) {
+              return (
+                <section key={g.name} aria-label={g.name} className="pt-1">
+                  <h4 className="mb-2 font-display text-sm font-extrabold text-fg-helper">{g.name}</h4>
+                  {chips(g.items)}
+                </section>
+              );
+            }
+            const open = isOpen(g);
+            const holdsPick = g.items.some((c) => c.label.toLowerCase() === query);
+            return (
+              <section
+                key={g.name}
+                aria-label={g.name}
+                className={`rounded-pop-sm border-2 ${holdsPick ? 'border-pop-pink' : 'border-line'}`}
+              >
+                <button
+                  type="button"
+                  aria-expanded={open}
+                  onClick={() => setOpenName(open ? null : g.name)}
+                  className="focus-pop flex w-full items-center justify-between gap-3 rounded-pop-sm
+                    px-3 py-2.5 text-left font-display text-base font-extrabold text-fg-strong"
+                >
+                  <span>
+                    {g.name} <span className="text-fg-helper">({g.items.length})</span>
+                    {holdsPick && <span className="sr-only">, has your choice</span>}
+                  </span>
+                  <Icon name="chevron" className={`text-fg-icon transition-transform ${open ? 'rotate-90' : ''}`} />
+                </button>
+                {open && <div className="px-3 pb-3 pt-1">{chips(g.items)}</div>}
+              </section>
+            );
+          })}
+        </div>
         {anyStale && <p className="mt-3 text-sm text-fg-subtle">Dimmed ones were used lately.</p>}
         <p className="mt-3 text-sm text-fg-subtle">
           Write anything you can answer yes or no to.

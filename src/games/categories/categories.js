@@ -114,6 +114,9 @@ export const CATEGORIES = [
     C('childstart', 'Starts their story as a child'),
     C('revenge', 'Wants revenge'),
     C('thebest', 'Wants to be the best at something'),
+    C('bigloss', 'Has lost a big fight'),
+  ]),
+  ...group('Secrets and crimes', [
     C('hiding', 'Is hiding something'),
     C('alias', 'Has a secret identity'),
     C('liar', 'Lies a lot'),
@@ -122,7 +125,6 @@ export const CATEGORIES = [
     C('wanted', 'Is a wanted criminal'),
     C('captured', 'Has been locked up or captured'),
     C('killer', 'Has killed somebody'),
-    C('bigloss', 'Has lost a big fight'),
   ]),
   ...group('Family and friends', [
     C('sibling', 'Has a brother or sister'),

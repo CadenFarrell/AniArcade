@@ -65,10 +65,13 @@ export default makeStrategy({
       if (box) {
         const random = find(snap, /^deal one at random$/i);
         if (random && rng.chance(0.3)) return click(random, 'deal one at random');
-        const listed = snap.controls.filter((c) => c.role === 'button' && !c.disabled && /^[A-Z]/.test(c.name)
+        const listed = snap.controls.filter((c) => c.role === 'button' && !c.disabled && c.expanded == null && /^[A-Z]/.test(c.name)
           && !DENY.test(c.name) && !/lock in|propose|approve|deal one|quit|hub|^your |^end |^give up|names\d/i.test(c.name)
           && c.name.length < 50);
         if (listed.length && rng.chance(0.7)) return click(rng.pick(listed), 'pick a category');
+        // The list is folded into sections ("Looks (12)"), one open at a time.
+        const closed = snap.controls.filter((c) => c.expanded === false && /\(\d+\)/.test(c.name));
+        if (closed.length && rng.chance(0.7)) return click(rng.pick(closed), 'open a section');
         return fill(box, rng.pick(['Has a pet', 'Wears a hat', 'Can fly', 'Is a teacher']), 'write a category');
       }
     }

@@ -171,9 +171,10 @@ written category carries no tone, so it is never filtered, the same rule as pool
 **Fresh first, everywhere a clause is chosen.** The deal (`dealCategories`' `recent`), the
 picker's random button (`preferFresh`) and its list (`groupSuggestions`: dimmed and last under
 their heading) all prefer what this device has not dealt lately (`recentDeals` under `anitag`).
-**The picker shows the whole list, under headings** (`group(...)` in `categories.js`), and typing
-narrows it. It was six at a time with "Show others" until 2026-12-26; that kept the list from
-nobody who kept pressing, and knowing 67 clauses still leaves the working out. **Locally the list
+**The picker holds the whole list in sections, one open at a time** (`group(...)` in
+`categories.js`), and typing searches them all. It was six at a time with "Show others" until
+2026-12-26; that kept the list from nobody who kept pressing, and knowing 67 clauses still leaves
+the working out. **Locally the list
 and what is dimmed are held from the start of the round** (`LocalSession`'s `held`): a clause that
 dimmed or vanished as it locked would tell its owner their answer. Only the device that dealt
 or proposed a clause remembers it, and the session's first note starts a recent-deals entry
