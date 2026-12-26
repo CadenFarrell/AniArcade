@@ -240,11 +240,11 @@
    colour is the caller's and only the geometry is shared. */
 @utility btn-pop {
   @apply font-display font-bold rounded-pop border shadow-pop-sm
-         transition-[transform,box-shadow] duration-100
+         transition-shadow duration-100
          disabled:cursor-not-allowed disabled:shadow-none;
 
   &:hover:not(:disabled) {
-    @apply -translate-y-0.5;
+    translate: 0 -2px;
     box-shadow: 0 10px 28px rgb(116 70 240 / 0.45);
   }
   /* The lift must not carry the button out from under the pointer: resting on
@@ -263,7 +263,7 @@
     translate: none;
   }
   &:active:not(:disabled) {
-    @apply translate-y-0.5;
+    translate: 0 2px;
     box-shadow: none;
   }
 }
@@ -632,10 +632,6 @@
 @media (prefers-reduced-motion: reduce) {
   .btn-pop {
     transition: none;
-  }
-  .btn-pop:hover:not(:disabled),
-  .btn-pop:active:not(:disabled) {
-    transform: none;
   }
   .screen-in,
   .panel-wipe,
