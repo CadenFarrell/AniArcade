@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import { flushCrewOutbox, readCrew, readCrews } from '../services/crew';
-import { crewStandings, monthLabel, monthRange } from '../utils/crew';
+import { crewStandings } from '../utils/crew';
+import { monthLabel, monthRange } from '../utils/months';
 import { Badge, Banner, Button, Label, Modal, PlaceMark, Select } from '../ui';
 
 /** What a crew is, in the one set of words the board and the room invite both use. */

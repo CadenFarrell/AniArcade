@@ -87,6 +87,11 @@ export default function PrivacyModal({ onClose }) {
           an anonymous id. It is deleted when the last player leaves. A room left behind is cleared
           once it is a day old.
         </li>
+        <li className="text-fg-body">
+          When an online game ends, the game, the time, the room code and everyone’s place are kept
+          under each player’s anonymous id, with no names or lists. Only the people who played can
+          see it.
+        </li>
       </Section>
 
       <Section title="Friends">

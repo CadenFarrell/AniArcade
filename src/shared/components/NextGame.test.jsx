@@ -245,13 +245,15 @@ describe('the night\'s table', () => {
     },
   });
 
-  it('stays off the screen after one game, which the standings above already show', () => {
+  it('is up from the first game, and not before it', () => {
     results(nightRoom({ ...two, games: two.games.slice(0, 1) }), invite());
+    expect(screen.getByRole('heading', { name: 'Tonight · 1 game' })).toBeTruthy();
+    cleanup();
+    results(nightRoom(null), invite());
     expect(screen.queryByRole('region', { name: 'Tonight' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'End the night' })).toBeNull();
   });
 
-  it('shows everyone the table from the second game, with who has left it', () => {
+  it('shows everyone the table, with who has left it', () => {
     results(nightRoom(two, { isHost: false, myPlayerId: 'ben' }), invite());
     const card = within(screen.getByRole('region', { name: 'Tonight' }));
     expect(card.getByRole('heading', { name: 'Tonight · 2 games' })).toBeTruthy();

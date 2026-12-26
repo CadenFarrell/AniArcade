@@ -5,7 +5,7 @@
 // rules that matter here (whose status may be read, who may write an entry).
 // The rules themselves are smoke/friends.smoke.test.js's.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 const db = vi.hoisted(() => ({ tree: {}, watchers: new Set(), signIns: 0, online: true }));
@@ -40,7 +40,19 @@ vi.mock('firebase/database', () => {
   return {
     ref: (_db, path) => path,
     serverTimestamp: () => Date.now(),
-    get: async (path) => { if (!mayRead(path)) throw denied(); return snap(path); },
+    get: async (path) => {
+      if (typeof path === 'object') {
+        const { from, to } = path;
+        const inside = Object.entries(read(path.path) ?? {}).filter(([k]) => k >= from && k <= to);
+        return { val: () => (inside.length ? Object.fromEntries(inside) : null) };
+      }
+      if (!mayRead(path)) throw denied();
+      return snap(path);
+    },
+    query: (path, ...by) => Object.assign({ path }, ...by),
+    orderByKey: () => ({}),
+    startAt: (from) => ({ from }),
+    endAt: (to) => ({ to }),
     set: async (path, value) => write(path, value),
     remove: async (path) => write(path, null),
     update: async (_root, paths) => { for (const [path, value] of Object.entries(paths)) write(path, value); },
@@ -169,6 +181,29 @@ describe('the friends list', () => {
     await user.type(screen.getByLabelText('Friend code'), code === 'ZZZZZ' ? 'YYYYY' : 'ZZZZZ');
     await user.click(screen.getByRole('button', { name: 'Add' }));
     expect(await screen.findByText(/Nobody has the code/)).toBeTruthy();
+  });
+});
+
+describe('you and a friend', () => {
+  it('adds up the games both played, this month or all time', async () => {
+    const user = userEvent.setup();
+    const game = (at, players) => ({ [`${at}_ABCDE`]: { at, room: 'ABCDE', game: 'aniname', players } });
+    const now = Date.now();
+    const old = now - 40 * 24 * 60 * 60 * 1000;
+    db.tree = {
+      friends: { me: { ayu: { name: 'Ayu', at: 1 } }, ayu: { me: { name: 'Caden', at: 1 } } },
+      results: { me: { ...game(now, { me: 1, ayu: 2 }), ...game(now + 1, { me: 1, bo: 2 }), ...game(old, { me: 2, ayu: 1, bo: 2 }), ...game(old + 1, { me: 3, ayu: 1 }) } },
+    };
+    localStorage.setItem(KEY, JSON.stringify({ on: true }));
+    service.keepFriends();
+    show();
+    await user.click(await screen.findByRole('button', { name: 'You and Ayu' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'You and Ayu' }));
+    expect(await dialog.findByText(/1 online game together/)).toBeTruthy();
+    expect(dialog.getAllByRole('listitem').map((li) => li.textContent)).toEqual(['You1', 'Ayu0']);
+    await user.click(dialog.getByRole('button', { name: 'All time' }));
+    expect(await dialog.findByText(/3 online games together/)).toBeTruthy();
+    expect(dialog.getAllByRole('listitem').map((li) => li.textContent)).toEqual(['You1', 'Ayu2']);
   });
 });
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  LOBBY_VIEWS, addNightLine, carriedNight, lineWinners, nightLatchStale, nightPoints, nightStandings, normalizeNight,
+  LOBBY_VIEWS, addNightLine, carriedNight, countedGameId, lineWinners, nightLatchStale, nightPoints, nightStandings, normalizeNight,
 } from './night';
 
 const table = [
@@ -189,5 +189,16 @@ describe('lineWinners', () => {
   it('names everyone on the top score, and nobody when nobody beat anyone', () => {
     expect(lineWinners(line('x', { Ana: 2, Ben: 2, Cy: 0 }))).toEqual(['Ana', 'Ben']);
     expect(lineWinners(line('x', { Ana: 0, Ben: 0 }))).toEqual([]);
+  });
+});
+
+describe('countedGameId: the one id a table saves its game under', () => {
+  it('is the winning line’s, whoever asks, and none once the room is back in its lobby', () => {
+    const night = addNightLine(null, { ...line('aniwave', { Ana: 1, Ben: 0 }), id: 'first' });
+    expect(addNightLine(night, { ...line('aniwave', { Ana: 1, Ben: 0 }), id: 'second' })).toBeUndefined();
+    expect(countedGameId(night)).toBe('first');
+    expect(countedGameId({ games: night.games })).toBeNull();
+    expect(countedGameId(addNightLine(carriedNight(night), line('anitag', { Ana: 1, Ben: 0 })))).toBeNull();
+    expect(countedGameId(null)).toBeNull();
   });
 });

@@ -14,10 +14,6 @@ import { StartBar } from './SetupLayout';
 // Both read `room.handoff.night`, which every game's room hook passes through
 // from useRoomCore, so no game knows either exists.
 
-// The card is worth showing from the second game: after one, it would only
-// repeat the standings printed just above it.
-export const NIGHT_MIN_GAMES = 2;
-
 // The brand, where a results banner prints its game: the night belongs to the
 // arcade, not to whichever game happened to be last.
 const ARCADE = { id: 'night', title: 'AniArcade', accent: 'pink' };
@@ -87,7 +83,9 @@ export function TonightCard({ room }) {
   // Scoped to the night as it stands: a question left open while another game
   // finishes is about a table that has since changed.
   const { ask, dialog } = useConfirm(`${room.roomCode}:${count}`);
-  if (count < NIGHT_MIN_GAMES) return null;
+  // From the first game (Caden, 2026-12-26), though it then repeats the standings
+  // above: it is how a table learns the night is being counted.
+  if (!count) return null;
 
   const end = () => ask({
     title: 'End the night?',

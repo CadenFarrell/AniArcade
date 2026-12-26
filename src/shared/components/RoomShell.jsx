@@ -9,6 +9,7 @@ import { useConfirm } from '../hooks/useConfirm';
 import { useLeaveNotices } from '../hooks/useLeaveNotices';
 import { useSoundCue } from '../hooks/useSoundCue';
 import { setCalm } from '../services/friends';
+import { saveResult } from '../services/results';
 import { Banner, HubButton } from '../ui';
 import AloneScreen from './AloneScreen';
 import TablePortraits from './TablePortraits';
@@ -46,7 +47,7 @@ import { NightChampion, TonightCard } from './Night';
 //   host's shows FollowScreen in place of whatever the room was on, whatever
 //   the view, and moves on by itself when the new room's code lands.
 // - Game night (shared/utils/night.js). The same final results screen carries
-//   the table's running score above that picker, from its second game on, and
+//   the table's running score above that picker, and
 //   the shell is where a finished game becomes a line in it: useRecordResult
 //   reports the outcome through the history scope, and the points and the
 //   game's name and ink are added here. Once the host ends the night, every
@@ -80,9 +81,12 @@ export default function RoomShell({ room, onExit, codeInPage = false, nextGame =
       const named = cover?.id === game ? { title: cover.title, accent: cover.accent } : {};
       // Best effort: a night that misses a line is a smaller loss than a
       // results screen that reports an error about something it never showed.
-      recordNight({ game, ...named, results }).catch(() => {});
+      recordNight({ game, ...named, results })
+        // The same game, kept for good: what friends' and groups' scores add up.
+        .then((id) => (id ? saveResult({ id, room: room.roomCode, game, table, winnerIds, places }) : null))
+        .catch(() => {});
     } : null,
-  }), [room.myPlayerId, recordNight, cover]);
+  }), [room.myPlayerId, room.roomCode, recordNight, cover]);
   // Who moves the room on, for HostNext on whatever screen is up.
   const { ready, markReady } = room.handoff ?? {};
   const roster = room.players ?? room.gameSession?.players;

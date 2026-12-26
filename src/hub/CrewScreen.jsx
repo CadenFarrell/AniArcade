@@ -3,9 +3,10 @@ import {
   createCrew, flushCrewOutbox, joinCrew, leaveCrew, readCrew, readCrews, undoCrewLines,
 } from '../shared/services/crew';
 import {
-  CREW_CODE_RE, CREW_NAME_MAX, cleanCrewCode, crewStandings, defaultCrewName, firstMonth, monthLabel,
-  monthRange, shiftMonth, undoableGames,
+  CREW_CODE_RE, CREW_NAME_MAX, cleanCrewCode, crewStandings, defaultCrewName, firstMonth, undoableGames,
 } from '../shared/utils/crew';
+import { monthLabel, monthRange, shiftMonth } from '../shared/utils/months';
+import PeriodToggle from './PeriodToggle';
 import FriendsList from './FriendsList';
 import JoinRoomCard from './JoinRoomCard';
 import { CrewPitch, CrewStandings } from '../shared/components/CrewBoard';
@@ -151,28 +152,6 @@ function ShareCrew({ code }) {
       </Button>
       <span role="status" className="min-h-4 text-xs font-bold">{note}</span>
     </span>
-  );
-}
-
-// "This month" or "All time", as two pressed-or-not buttons: a choice of view,
-// not a setting, so no radio group to arrow through.
-function PeriodToggle({ allTime, onChange }) {
-  const option = (on, label, value) => (
-    <button
-      type="button"
-      aria-pressed={on}
-      onClick={() => onChange(value)}
-      className={`focus-pop flex-1 rounded-pop border border-ink px-3 py-2 font-display text-sm font-bold
-        ${on ? 'bg-ink text-paper' : 'bg-surface text-fg-strong hover:bg-surface-2'}`}
-    >
-      {label}
-    </button>
-  );
-  return (
-    <div className="flex">
-      {option(!allTime, 'By month', false)}
-      {option(allTime, 'All time', true)}
-    </div>
   );
 }
 

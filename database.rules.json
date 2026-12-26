@@ -189,6 +189,32 @@
         }
       }
     },
+    "results": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$id": {
+          ".write": "auth != null && !data.exists() && newData.exists() && newData.child('players/'+auth.uid).exists() && newData.child('players/'+$uid).exists() && root.child('rooms/'+newData.child('room').val()+'/memberUids/'+auth.uid).exists()",
+          ".validate": "newData.hasChildren(['at', 'room', 'game', 'players']) && $id === newData.child('at').val() + '_' + newData.child('room').val()",
+          "at": {
+            ".validate": "newData.isNumber() && newData.val() <= now + 60000 && newData.val() >= now - 3600000"
+          },
+          "room": {
+            ".validate": "newData.isString() && newData.val().matches(/^[A-HJ-NP-Z2-9]{5}$/)"
+          },
+          "game": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+          },
+          "players": {
+            "$player": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100 && root.child('rooms/'+newData.parent().parent().child('room').val()+'/memberUids/'+$player).exists()"
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
     "inviteGate": {
       "$from": {
         "$to": {

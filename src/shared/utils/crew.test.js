@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   CREW_CODE_RE, OUTBOX_MAX, cleanCrewName, crewLinesForGame, crewStandings, defaultCrewName, dropStale,
-  firstMonth, generateCrewCode, lineKey, monthRange, normalizeCrew, normalizeCrews, normalizeOutbox,
-  queueCrewLines, shiftMonth, undoableGames, LATE_MAX_MS, UNDO_MS,
+  firstMonth, generateCrewCode, lineKey, normalizeCrew, normalizeCrews, normalizeOutbox,
+  queueCrewLines, undoableGames, LATE_MAX_MS, UNDO_MS,
 } from './crew';
+import { monthRange, shiftMonth } from './months';
 
 const table = [{ id: 'a', name: 'Aki' }, { id: 'b', name: 'Bo' }, { id: 'c', name: 'Cy' }];
 const AT = new Date(2026, 11, 10, 20).getTime();

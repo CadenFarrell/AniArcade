@@ -10,7 +10,10 @@ import { computeRankedPlayers } from './ranking';
 // The whole of it is one node in the room, beside `state/next`:
 //
 //   state/night = {
-//     games: [ { game, title, accent, results: [ { name, pts } ] } ],  oldest first
+//     games: [ { id, game, title, accent, results: [ { name, pts } ] } ],  oldest first
+//                        `id` is the saved game's (results.js), which every
+//                        device reads back from here: the latch is what makes
+//                        the whole table agree on one
 //     counted: true      the latch below: this room's current game is in `games`
 //     ended: { by, byName }   the host called it; every device shows the champion
 //   }
@@ -65,16 +68,24 @@ const cleanPlace = (p) => (typeof p === 'number' && Number.isFinite(p) && p > 0 
  * level with the other unplaced. So a team game's winners (AniTurf writes 1
  * and 2) each beat every loser, and a tie beats nobody inside it.
  */
-export function nightPoints({ table = [], winnerIds = [], places = {} }) {
+export function nightPoints(outcome) {
+  const placed = tablePlaces(outcome);
+  if (!placed) return null;
+  const pts = placePoints(placed);
+  return outcome.table.map((p, i) => ({ name: p.name, pts: pts[i] }));
+}
+
+/** Everyone's place in table order, null for the unplaced, or null for a game that ranks nobody. */
+export function tablePlaces({ table = [], winnerIds = [], places = {} }) {
   if (table.length < 2) return null;
-  const placeOf = (p) => cleanPlace(places[p.id]) ?? (winnerIds.includes(p.id) ? 1 : null);
-  const placed = table.map((p) => placeOf(p));
-  if (placed.every((place) => place == null)) return null;
-  const rank = placed.map((place) => place ?? Infinity);
-  return table.map((p, i) => ({
-    name: p.name,
-    pts: rank.filter((other) => other > rank[i]).length,
-  }));
+  const placed = table.map((p) => cleanPlace(places[p.id]) ?? (winnerIds.includes(p.id) ? 1 : null));
+  return placed.every((place) => place == null) ? null : placed;
+}
+
+/** THE scoring, for tonight and every saved board alike: a point for each player finished above. Unplaced is last. */
+export function placePoints(placed) {
+  const rank = placed.map((place) => place || Infinity);
+  return rank.map((mine) => rank.filter((other) => other > mine).length);
 }
 
 // A stored list back as a dense array. Realtime Database hands a list back
@@ -100,6 +111,7 @@ function cleanLine(raw) {
     .map((r) => ({ name: r.name, pts: typeof r.pts === 'number' && Number.isFinite(r.pts) && r.pts > 0 ? r.pts : 0 }));
   if (results.length < 2) return null;
   return {
+    ...(typeof raw.id === 'string' && raw.id ? { id: raw.id } : {}),
     game: raw.game,
     title: typeof raw.title === 'string' && raw.title ? raw.title : raw.game,
     // Absent rather than null when unknown: this object is written back by the
@@ -144,6 +156,12 @@ export function addNightLine(night, line) {
     counted: true,
     ended: current?.ended ?? null,
   });
+}
+
+/** The id of the game this room has just counted, or null: none yet, or a line from a page older than saved games. */
+export function countedGameId(night) {
+  const current = normalizeNight(night);
+  return current?.counted ? current.games.at(-1).id ?? null : null;
 }
 
 /** Whether the room is back in its lobby with the last game's latch still set. */

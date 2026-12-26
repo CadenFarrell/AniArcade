@@ -24,7 +24,8 @@ async function friendDevice(label) {
   vi.doMock(STORAGE_MODULE, () => ({ storage }));
   const { whenAuthed } = await import(/* @vite-ignore */ `${REPO}/src/shared/services/whenAuthed.js`);
   const friends = await import(/* @vite-ignore */ `${REPO}/src/shared/services/friends.js`);
-  friends.provideFirebase({ getFirebaseDb: () => fb.db, ensureSignedIn: fb.ensureSignedIn, whenAuthed });
+  const { provideFirebase } = await import(/* @vite-ignore */ `${REPO}/src/shared/services/connection.js`);
+  provideFirebase({ getFirebaseDb: () => fb.db, ensureSignedIn: fb.ensureSignedIn, whenAuthed });
   const uid = await fb.ensureSignedIn();
   return {
     ...fb, uid, friends,

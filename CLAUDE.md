@@ -204,6 +204,12 @@ player's points (game night's scoring) through that same `useRecordResult` call,
 outbox so offline games post later. On trust, no admin, this month or all time. The design,
 the rules and the outbox: `.claude/rules/crews.md`.
 
+### Saved games
+
+Every finished ONLINE game is kept once in RTDB, by device id and place, never by name:
+`results/{uid}/{id}`, saved from `RoomShell`. Every shared scoreboard adds up those same games with
+one scoring (`placePoints` in `night.js`). `.claude/rules/results.md`.
+
 ### Friends
 
 A friend is another DEVICE that may see this one online and join its room: `friends`,

@@ -11,7 +11,8 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import CrewScreen from './CrewScreen';
 import { flushCrewOutbox, lastCrewPost, postCrewGame, readCrews, undoCrewLines } from '../shared/services/crew';
-import { CREWS_KEY, OUTBOX_KEY, UNDO_MS, shiftMonth } from '../shared/utils/crew';
+import { CREWS_KEY, OUTBOX_KEY, UNDO_MS } from '../shared/utils/crew';
+import { shiftMonth } from '../shared/utils/months';
 
 const db = vi.hoisted(() => ({ tree: {}, signIns: 0 }));
 

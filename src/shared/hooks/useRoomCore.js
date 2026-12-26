@@ -5,16 +5,18 @@ import {
 import { getFirebaseDb, ensureSignedIn } from '../services/firebase';
 import { whenAuthed } from '../services/whenAuthed';
 import { storage } from '../services/storage';
-import { provideFirebase, setMyRoom } from '../services/friends';
+import { provideFirebase } from '../services/connection';
+import { setMyRoom } from '../services/friends';
 import { usePresence } from './usePresence';
 import { useInvite } from '../context/inviteContext';
 import { GRACE_MS, rosterSnapshot, holdRoster, nextHostId, isLastToLeave } from '../utils/presence';
 import { makeCrewInvite, normalizeCrewInvite } from '../utils/crewInvite';
 import { normalizeNext, normalizeWishes } from '../utils/handoff';
 import { normalizeReady } from '../utils/ready';
-import { LOBBY_VIEWS, addNightLine, carriedNight, nightLatchStale, normalizeNight } from '../utils/night';
+import { LOBBY_VIEWS, addNightLine, carriedNight, countedGameId, nightLatchStale, normalizeNight } from '../utils/night';
+import { resultId } from '../utils/results';
 
-// The friends service uses this connection rather than opening its own.
+// Friends and saved results use this connection rather than opening their own.
 provideFirebase({
   getFirebaseDb: () => getFirebaseDb(), ensureSignedIn: () => ensureSignedIn(), whenAuthed: (call) => whenAuthed(call),
 });
@@ -627,11 +629,13 @@ export function useRoomCore({
   // leaving, which this device may still read (leaving keeps memberUids) and
   // which the followers are holding open.
   const recordNight = useCallback((line) => {
-    if (!roomCode) return Promise.resolve();
+    if (!roomCode) return Promise.resolve(null);
+    const id = resultId(Date.now() + serverOffsetRef.current, roomCode);
     return runTransaction(
       ref(getFirebaseDb(), `rooms/${roomCode}/state/night`),
-      (cur) => addNightLine(cur, line),
-    );
+      (cur) => addNightLine(cur, { ...line, id }),
+      // The winner's id, for the loser of the race too: see results.js.
+    ).then(({ snapshot }) => countedGameId(snapshot.val()));
   }, [roomCode]);
   const endNight = useCallback(async () => {
     if (!roomCode || !myPlayerId) throw new Error('Not in a room.');

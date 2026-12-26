@@ -250,11 +250,11 @@ host can switch again before their friends arrive, and those friends join the ke
 
 **Game night** (`shared/utils/night.js`, `Night.jsx`; settled with Caden 2026-11-16): a running
 table across every game one online table plays — a point for every player you finish above —
-shown under a room's final results from the second game on ("Tonight"), until the host presses
+shown under a room's final results from the first game on ("Tonight"), until the host presses
 "End the night" and every device shows `NightChampion`. Online only, and nothing of it reaches
 history or achievements.
 
-- **One more node beside `next`, `state/night`**: `{ games: [{ game, title, accent, results:
+- **One more node beside `next`, `state/night`**: `{ games: [{ id, game, title, accent, results:
   [{ name, pts }] }], open, ended }`, read off the raw snapshot like `next` and handed out on
   the same `handoff` object, so no game's hook or results screen knows it exists. `results` is
   a LIST: a folded name can hold `.`, `$`, `/` or `[`, which RTDB refuses in a key. A player is
@@ -267,6 +267,8 @@ history or achievements.
   on "the view changed": AniQuiz's results come up on `round` and the view turns to `results`
   a moment later, which counted one game three times. `night.test.js` fails a game whose
   `returnToLobby` goes to a view not in the list.
+- **It also names the saved game.** The winning line's `id` is read back by every device, so the whole
+  table saves one record (`.claude/rules/results.md`).
 - **The host's device carries it** (`handoff.carry`, in `RoomSetup` between `createRoom` and
   `announce`): read from the room the table is leaving, written without `open` or `ended`.
 - A game that ranks nobody (`winnerIds = []` with no places, a table of one) adds no line.

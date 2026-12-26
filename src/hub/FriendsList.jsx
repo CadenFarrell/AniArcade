@@ -7,6 +7,7 @@ import { addFriendByCode, getFriendCode, removeFriend, retryFriends } from '../s
 import { FRIEND_CODE_RE, cleanFriendCode, friendRows } from '../shared/utils/friends';
 import { buildFriendUrl } from '../shared/utils/inviteLink';
 import { Badge, Banner, Button, Card, GhostButton, Icon, Input, Label } from '../shared/ui';
+import FriendScore from './FriendScore';
 
 // The top of the Friends page: who has asked, who is on, and how to add someone
 // (shared/utils/friends.js has the design). Opening the page connects nothing by
@@ -16,6 +17,7 @@ export default function FriendsList({ myName, games, invited = null, onRoom }) {
   const { phase, friends, requests, seen, code } = useFriends();
   const online = useOnline();
   const [error, setError] = useState('');
+  const [scoreOf, setScoreOf] = useState(null);
   const { ask, dialog } = useConfirm();
   const rows = friendRows(friends, seen, games);
 
@@ -52,7 +54,14 @@ export default function FriendsList({ myName, games, invited = null, onRoom }) {
             {rows.map((f) => (
               <li key={f.uid} className="flex items-center gap-3 border-b border-line py-2 last:border-0">
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-display font-bold leading-tight text-fg-strong">{f.name}</span>
+                  <button
+                    type="button"
+                    aria-label={`You and ${f.name}`}
+                    onClick={() => setScoreOf(f)}
+                    className="focus-pop block max-w-full truncate rounded-md text-left font-display font-bold leading-tight text-fg-strong underline decoration-2 underline-offset-2"
+                  >
+                    {f.name}
+                  </button>
                   <span className={`block truncate text-sm ${f.here ? 'font-bold text-pop-lime' : 'text-fg-helper'}`}>
                     {f.line}
                   </span>
@@ -69,11 +78,13 @@ export default function FriendsList({ myName, games, invited = null, onRoom }) {
             ))}
           </ul>
         )}
+        {rows.length > 0 && <p className="mt-3 text-sm text-fg-helper">Tap a name to see how you two compare.</p>}
         {error && <Banner tone="danger" className="mt-3">{error}</Banner>}
       </Card>
 
       <AddByCode myName={myName} invited={invited} online={online} />
       <MyCode code={code} online={online} />
+      {scoreOf && <FriendScore friend={scoreOf} onClose={() => setScoreOf(null)} />}
       {dialog}
     </>
   );

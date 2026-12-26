@@ -1,3 +1,4 @@
+import { TRY_AGAIN, connect, forPlayer, isPermissionDenied, say } from './connection';
 import { storage } from './storage';
 import {
   FRIENDS_KEY, FRIEND_CODE_RE, HIDDEN_MS, INVITE_LASTS_MS, cleanFriendCode, cleanFriendName, generateFriendCode,
@@ -8,8 +9,7 @@ import {
 // the rules are database.rules.json's friendCodes, friends, friendRequests,
 // status, gameInvites and inviteGate).
 //
-// FIREBASE IS NEVER IMPORTED STATICALLY, for crew.js's reasons: the hub reaches
-// this file, and a device with no friends must touch no network.
+// The connection itself is connection.js's, shared with results.js.
 //
 // One live watch a page, on while somebody wants it: `on` is saved once a
 // device has a friend, a request or a code, and holds it from the menu; a room
@@ -19,35 +19,6 @@ import {
 
 const readSaved = () => normalizeSaved(storage.getItem(FRIENDS_KEY));
 const save = (over) => storage.setItem(FRIENDS_KEY, { ...readSaved(), ...over });
-
-const isPermissionDenied = (e) => /permission/i.test(`${e?.code ?? ''} ${e?.message ?? ''}`);
-const say = (e, text) => { throw e?.forPlayer ? e : new Error(text); };
-const forPlayer = (text) => Object.assign(new Error(text), { forPlayer: true });
-const TRY_AGAIN = 'That didn’t go through. Check your connection and try again.';
-
-// --- The connection ----------------------------------------------------------
-
-// A room already has Firebase loaded, and hands it over (useRoomCore) so that
-// both are the same connection. In the smoke suite it is more than a saving:
-// this module's own import would fetch whichever simulated device was mocked
-// last, and act as the wrong player.
-let provided = null;
-export function provideFirebase(fb) { provided = fb; }
-
-let connection = null;
-function connect() {
-  connection ??= (async () => {
-    const [sdk, fb] = await Promise.all([
-      import('firebase/database'),
-      provided ?? Promise.all([import('./firebase'), import('./whenAuthed')]).then(([a, b]) => ({ ...a, ...b })),
-    ]);
-    const uid = await fb.ensureSignedIn();
-    const db = fb.getFirebaseDb();
-    return { ...sdk, db, uid, whenAuthed: fb.whenAuthed, at: (path) => sdk.ref(db, path) };
-  })();
-  connection.catch(() => { connection = null; });
-  return connection;
-}
 
 // --- The store ---------------------------------------------------------------
 

@@ -99,8 +99,8 @@ for (const { game, seed, chaos, chainTo } of cases) {
       expect(record.outcome, `${record.failure?.kind}: ${record.failure?.message}\n${record.lastScreen ?? ''}`).toBe('pass');
       if (chain) {
         const next = chain.game;
-        // One game is not a night yet: the table appears from the second.
-        await expect(seats[0].page.getByRole('region', { name: 'Tonight' })).toHaveCount(0);
+        // The night's table is up from the first game.
+        await expect(seats[0].page.getByRole('heading', { name: /Tonight · 1 game$/ })).toBeVisible({ timeout: 15_000 });
         await seats[0].page.getByRole('button', { name: `Play ${next.title} next` }).click();
         for (const s of seats) {
           // The lobby's banner, with every player in its roster: the host made
