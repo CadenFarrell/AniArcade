@@ -52,6 +52,7 @@ Codes are app-wide — every game shares `rooms/{code}` — claimed by a `runTra
 rooms/{code}/
   createdAt              claim marker
   open                   accepting joins
+  game                   the game's id, written once; anyone signed in may read it
   memberUids/{uid}       → playerId   (the membership check every other rule reads)
   claims/{playerId}      → uid        (stops two devices claiming one seat)
   state/                 what the whole room subscribes to (players, turn + score
@@ -188,8 +189,13 @@ player's profile):
 already wipe `state/`). A presence `onDisconnect` into a deleted room is refused, since
 `memberUids` went with it, so no stub is left. `smoke/cleanup.smoke.test.js` covers this.
 
-**Invite links** (`inviteLink.js`): `/?game=<id>&join=<CODE>` — the game rides along because a
-room does not record it. `HubScreen` reads it once, strips it with `replaceState`, skips the
+**"Join a room" on the menu** (`hub/JoinRoomModal.jsx`, `services/roomLookup.js`): the code alone finds
+the game, from the `game` label `createRoom` writes (its id is `useInvite().gameId`, so a hook mounted
+with no HubScreen labels nothing). It then takes the handoff path below with `create: false`, so a
+typed code beats a saved room. A room with no label (an app from before 2026-12-26) asks for the link.
+
+**Invite links** (`inviteLink.js`): `/?game=<id>&join=<CODE>` — the game rides along so a link
+opens its game before anything is read from the database. `HubScreen` reads it once, strips it with `replaceState`, skips the
 title and opens the game; `inviteContext.js` carries it in, plus the open game's id that the
 lobby's **Share invite** (`navigator.share`, else clipboard) builds from. `ModePicker` routes to
 online once (`routed`, so Back does not bounce forward); `RoomSetup` joins once there is a

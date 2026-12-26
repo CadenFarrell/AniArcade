@@ -13,7 +13,7 @@ export default function AcceptReason({ accepted, what, onClick }) {
       <Button
         variant={accepted ? 'secondary' : 'success'}
         size="sm"
-        className="w-full sm:ml-auto sm:w-auto"
+        className="w-full sm:w-auto"
         aria-label={`${accepted ? 'Undo accepting' : 'Accept'} ${what}`}
         onClick={onClick}
       >

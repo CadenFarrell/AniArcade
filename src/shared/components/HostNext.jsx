@@ -34,7 +34,7 @@ export default function HostNext({ readyKey, onClick, children, className = '', 
         </Button>
       )}
       {line && (
-        <p role="status" className={`text-sm leading-snug text-fg-helper ${fullWidth ? 'text-center' : 'max-w-64 text-right'}`}>
+        <p role="status" className={`text-sm leading-snug text-fg-helper ${fullWidth ? 'text-center' : 'max-w-xs text-right'}`}>
           {line}
         </p>
       )}

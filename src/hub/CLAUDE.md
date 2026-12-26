@@ -196,6 +196,12 @@ title seen for the session, and takes the invite off the address bar. The wipe d
 for it — there is nothing on screen to wipe from. `backToMenu` drops any invite still
 pending. A link to a game this build does not have opens the plain hub.
 
+## Joining a room from the menu
+
+"Join a room", under the hero on any build with a database, takes a code and opens the right game
+(`JoinRoomModal.jsx`; `online-rooms.md` has the lookup). It goes through `followTable`, like "Next
+game", so the player lands in the room or on the profile picker. The bots deny it by its first word.
+
 ## The first-visit welcome
 
 `WelcomeModal.jsx` opens over the board when this device has **no profiles at all**: "Add my

@@ -136,6 +136,11 @@
           ".read": "auth != null",
           ".write": "auth != null && root.child('rooms/'+$code+'/memberUids/'+auth.uid).exists()"
         },
+        "game": {
+          ".read": "auth != null",
+          ".write": "auth != null && !data.exists() && root.child('rooms/'+$code+'/memberUids/'+auth.uid).exists()",
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+        },
         "memberUids": {
           "$uid": {
             ".read": "auth != null && auth.uid === $uid",
