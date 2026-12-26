@@ -5,6 +5,8 @@
 //
 // Pure.
 import { characterNameKey } from './character.js';
+import { otherName } from './dubNames.js';
+import './dubNameTable.js';
 
 /** A name folded the way every identity in the arcade is (characterNameKey). */
 export const fold = (s) => characterNameKey(String(s ?? ''));
@@ -19,19 +21,30 @@ export const words = (s) => fold(s).replace(/[^\p{L}\p{N}\s]/gu, ' ').split(' ')
  * Naruto's cast, but "Uchiha" is three people and nothing guesses which.
  * Words of one letter are ignored, so an initial never narrows anything.
  * `typed` is already split (`words(text)`).
+ *
+ * A name that belongs to nobody here is tried once more as its dub or Japanese
+ * twin (dubNames.js), so "Satoshi" finds Ash whichever name the table reads.
  */
 export function uniqueByWords(typed, entries) {
+  const list = [...entries];
+  const { hit, several } = byWords(typed, list);
+  if (hit || several) return several ? null : hit;
+  const other = otherName(typed.join(' '));
+  return other ? byWords(words(other), list).hit : null;
+}
+
+function byWords(typed, entries) {
   const want = typed.filter((w) => w.length > 1);
-  if (!want.length) return null;
+  if (!want.length) return { hit: null, several: false };
   let hit = null;
   for (const [key, label] of entries) {
     const have = new Set(words(label));
     if (want.every((w) => have.has(w))) {
-      if (hit) return null;
+      if (hit) return { hit: null, several: true };
       hit = { key, label };
     }
   }
-  return hit;
+  return { hit, several: false };
 }
 
 // Said inside a name but never the name: "the" does not answer for "The Colossal
@@ -84,11 +97,15 @@ function fit(name, typed) {
  * Whether `typed` names `name`: all of it or whole words of it, in any order,
  * give or take one letter. Never a chunk of a word ("ack" for Ackerman).
  * `others` are the names it could be confused with: a guess that fits one of
- * those as well ("Ackerman", with Levi and Mikasa) names nobody.
+ * those as well ("Ackerman", with Levi and Mikasa) names nobody. A renamed
+ * character answers to both names (dubNames.js).
  */
 export function matchesName(name, typed, others = []) {
   const best = fit(name, typed);
-  if (!best) return false;
+  if (!best) {
+    const other = otherName(typed);
+    return Boolean(other) && fit(name, other) === 3;
+  }
   if (best === 3) return true;
   return !others.some((o) => fold(o) !== fold(name) && fit(o, typed) >= best);
 }

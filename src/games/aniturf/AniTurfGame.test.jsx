@@ -6,7 +6,7 @@
 // The rules tests prove a claim resolves correctly; this proves a couch can get
 // from Start to "Final Board" without a screen dead-ending.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, screen, waitFor } from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import AniTurfGame from './AniTurfGame';
 import { makeProfile, renderArcade, seedProfiles } from '../../shared/testing/arcade';
@@ -157,8 +157,10 @@ describe('AniTurf, played locally', { timeout: 60000 }, () => {
     await user.click(await screen.findByRole('button', { name: /show me$/i }));
     expect(screen.getByRole('heading', { name: /your clue/i })).toBeTruthy();
     // A board name is refused as a clue, with the reason.
-    await user.type(screen.getByRole('textbox', { name: /^clue$/i }), 'HeroA');
-    expect(screen.getByText(/part of heroa/i)).toBeTruthy();
+    // One that is on it: the deal is random, and any single hero may sit out.
+    const onBoard = within(screen.getByRole('list', { name: 'Board' })).getAllByRole('img')[0].getAttribute('aria-label').split(' ')[0];
+    await user.type(screen.getByRole('textbox', { name: /^clue$/i }), onBoard);
+    expect(screen.getByText(new RegExp(`part of ${onBoard}`, 'i'))).toBeTruthy();
     expect(screen.getByRole('button', { name: /give the clue/i }).disabled).toBe(true);
     const seen = await playToResults(user);
     expect(seen).not.toContain('plant');

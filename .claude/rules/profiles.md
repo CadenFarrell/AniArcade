@@ -102,3 +102,21 @@ effort went into making the import fast instead (`.claude/rules/list-import.md`)
 `requestPersistentStorage` (`services/storage.js`) asks the browser to keep the site's data
 (Safari otherwise wipes it after seven days unvisited), from inside an import's Done, because
 Firefox asks the player, and only from a gesture.
+
+## English or Japanese names
+
+Pokémon, Yu-Gi-Oh! and Digimon characters were renamed for the English dub, and AniList's own name
+is the Japanese one. `shared/utils/dubNames.js` has the checked table (AniList id → both names;
+never keyed by name, since other shows have a Kasumi too). The device picks a style on the My List
+screen (`services/nameStyle.js`, `aniarcade_name_style`, English by default).
+
+- **`ProfileProvider` applies the style as it hands profiles out**, by id, so what is stored may
+  be in either and switching never needs a re-import. `mergeAnimeIntoProfile` matches by name, so
+  it turns both sides English first, or a re-import would add Satoshi beside Ash.
+- **The table (`dubNameTable.js`) is not in the hub's startup bundle**: the provider downloads it
+  once mounted. Code that merges, matches or enters a room imports it directly.
+- **A room has one style, the host's** (`state/names`, stamped by `createRoom`). `joinRoom` and
+  `updateMyProfile` put each list into it, or one table would hold Ash and Satoshi.
+  `smoke/names.smoke.test.js`.
+- **A typed answer may be either name.** `nameMatch.js` retries with `otherName` only when the
+  typed one belonged to nobody.

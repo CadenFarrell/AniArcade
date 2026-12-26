@@ -7,6 +7,9 @@ import { whenAuthed } from '../services/whenAuthed';
 import { storage } from '../services/storage';
 import { provideFirebase } from '../services/connection';
 import { setMyRoom } from '../services/friends';
+import { readNameStyle } from '../services/nameStyle';
+import { cleanNameStyle, inNameStyle } from '../utils/dubNames';
+import '../utils/dubNameTable';
 import { usePresence } from './usePresence';
 import { useInvite } from '../context/inviteContext';
 import { GRACE_MS, rosterSnapshot, holdRoster, nextHostId, isLastToLeave } from '../utils/presence';
@@ -139,6 +142,11 @@ export function useRoomCore({
   // The host's pick of the next game, read off the raw snapshot (see
   // shared/utils/handoff.js), or null.
   const [next, setNext] = useState(null);
+  // Which names this room reads for the characters a dub renamed: the host's
+  // choice, stamped at `state/names` when the room is made. Every list is put
+  // into it on the way in, because games tell characters apart by name, and a
+  // table with Ash on one list and Satoshi on another would hold him twice.
+  const namesRef = useRef('english');
   // The table's running score across the games it has played together
   // (shared/utils/night.js), read the same way and for the same reason.
   const [night, setNight] = useState(null);
@@ -241,6 +249,7 @@ export function useRoomCore({
           return;
         }
         setState(normalizeRef.current(val));
+        namesRef.current = cleanNameStyle(val.names);
         setNext(normalizeNext(val.next));
         setNight(normalizeNight(val.night));
         setCrewInvite(normalizeCrewInvite(val.crewInvite));
@@ -405,6 +414,7 @@ export function useRoomCore({
     // batch fails. Write memberUids first and await it so the dependent
     // writes see it as already-committed.
     const playerId = localProfile.id;
+    const names = readNameStyle();
     await update(ref(db), { [`rooms/${code}/memberUids/${myUid}`]: playerId });
     await update(ref(db), {
       [`rooms/${code}/claims/${playerId}`]: myUid,
@@ -414,7 +424,7 @@ export function useRoomCore({
       // same person — and stored as the *profile* id, because that is what
       // presence, claims and the turn rotation are all keyed by. The Firebase
       // uid never appears inside state/.
-      [`rooms/${code}/state`]: initialStateRef.current(localProfile),
+      [`rooms/${code}/state`]: { ...initialStateRef.current(inNameStyle(localProfile, names)), names },
     });
     await bestEffort(set(ref(db, `rooms/${code}/open`), true));
     // Which game this is, so the Friends page's "Join a room" can open the right one
@@ -468,15 +478,20 @@ export function useRoomCore({
     await update(ref(db), { [`rooms/${code}/memberUids/${myUid}`]: playerId });
     if (!isRejoin) await update(ref(db), { [`rooms/${code}/claims/${playerId}`]: myUid });
 
+    // In the room's names. Readable only now: state/ is for members. A room
+    // that cannot say reads as English, like one from before the setting.
+    const namesSnap = await bestEffort(get(ref(db, `rooms/${code}/state/names`)));
+    const mine = inNameStyle(localProfile, namesSnap?.val());
+
     // Transactional so two people joining at the same moment can't clobber each
     // other's append. Rejoining refreshes the stored profile, picking up any
     // characters imported since.
     await runTransaction(ref(db, `rooms/${code}/state/${playersPath}`), (current) => {
       const list = current || [];
       const idx = list.findIndex((p) => p.id === playerId);
-      if (idx === -1) return [...list, localProfile];
+      if (idx === -1) return [...list, mine];
       const next = [...list];
-      next[idx] = localProfile;
+      next[idx] = mine;
       return next;
     });
 
@@ -523,7 +538,7 @@ export function useRoomCore({
       const idx = list.findIndex((p) => p.id === profile.id);
       if (idx === -1) return list;
       const next = [...list];
-      next[idx] = profile;
+      next[idx] = inNameStyle(profile, namesRef.current);
       return next;
     }));
   }, [roomCode, guard, playersPath]);

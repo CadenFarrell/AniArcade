@@ -24,8 +24,9 @@ Check `GAME_IDEAS.md` for an existing write-up of the idea.
 
 ## 1. Menu entry and identity
 
-- `src/games/<id>/index.js`: the descriptor `{ id, title, kana, blurb, shortBlurb, accent, available,
-  Component, howTo }`. **`Component: lazyGame(() => import('./<Title>Game'))`**, never a
+- `src/games/<id>/index.js`: the descriptor `{ id, title, kana, blurb, shortBlurb, accent, players,
+  available, Component, howTo }`. `players: { min, max? }` is the count on the hub tile, as plain
+  numbers (importing `rules.js` here would pull the game into the hub's bundle). **`Component: lazyGame(() => import('./<Title>Game'))`**, never a
   static import (root `CLAUDE.md` "Hub and game registration"; mechanics in
   `src/hub/CLAUDE.md`). `kana` is katakana only — the font is cut to that block
   (`.claude/rules/styling-assets.md`; `kanaText.test.js` fails anything else).

@@ -1741,8 +1741,9 @@ export const FAMOUS_LINES = [
   },
   {
     show: 'Pokémon',
-    by: 'Satoshi',
-    aka: ['Ash Ketchum', 'Ash'],
+    by: 'Ash Ketchum',
+    pack: 'Satoshi',
+    aka: ['Ash'],
     line: 'Pikachu, [I choose you]!',
     decoys: ['come back', 'let’s go home', 'use Thunderbolt'],
     fame: 1,

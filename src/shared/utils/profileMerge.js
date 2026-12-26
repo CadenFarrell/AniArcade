@@ -1,5 +1,6 @@
 import { normalizeTitle } from './ranking';
 import { characterNameKey } from './character';
+import { inNameStyle } from './dubNames';
 import { franchiseTitleKey } from './franchise';
 
 // Which of two entries should name the merged show. Shortest title wins, since
@@ -185,7 +186,14 @@ function backfillStats(entry, imported) {
 // the case for hand-entered entries and profiles from generateProfiles.js). All
 // such entries are folded into one canonical entry, keeping their characters,
 // before the imported characters are merged in.
-export function mergeAnimeIntoProfile(profile, importedAnimeList) {
+//
+// Both sides in English names first (dubNames.js): AniList hands over "Satoshi",
+// and matched by name he would join the list beside the Ash already on it. The
+// merged profile comes back in English. Whoever calls this has imported
+// dubNameTable.js, which this file cannot: it is in the hub's startup bundle.
+export function mergeAnimeIntoProfile(shown, fetched) {
+  const profile = inNameStyle(shown, 'english');
+  const importedAnimeList = inNameStyle({ animeList: fetched }, 'english').animeList;
   let animeList = profile.animeList.map((a) => ({ ...a, characters: [...a.characters] }));
   let addedAnime = 0;
   let addedChars = 0;

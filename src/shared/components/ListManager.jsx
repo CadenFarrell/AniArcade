@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useProfileStore } from '../context/profileContext';
 import AnimeSearch from './AnimeSearch';
 import ListImport from './ListImport';
-import { Button, Icon } from '../ui';
+import SettingHelp from './SettingHelp';
+import { Button, Field, Icon, Select } from '../ui';
 import { useConfirm } from '../hooks/useConfirm';
 
 // `className` carries the top padding, because the two callers genuinely differ:
@@ -15,7 +16,7 @@ export default function ListManager({ profile, onProfileUpdated, className = '' 
   // Through the store, not useProfile directly: an edit here has to reach the
   // hub's profile chip and any game holding the same profile, which a bare
   // localStorage write does not do.
-  const { saveProfile } = useProfileStore();
+  const { saveProfile, nameStyle, setNameStyle } = useProfileStore();
   const hasProfile = Boolean(profile);
   const [expandedAnime, setExpandedAnime] = useState(null);
   const { ask, dialog } = useConfirm();
@@ -90,6 +91,17 @@ export default function ListManager({ profile, onProfileUpdated, className = '' 
           }}
         />
       )}
+
+      {/* The device's, not this list's: everyone playing on it reads one name. */}
+      <Field label="Character names" htmlFor="name-style" className="mb-2">
+        <Select id="name-style" value={nameStyle} onChange={(e) => setNameStyle(e.target.value)}>
+          <option value="english">English dub (Ash, Misty)</option>
+          <option value="japanese">Japanese (Satoshi, Kasumi)</option>
+        </Select>
+      </Field>
+      <SettingHelp className="mb-6">
+        For Pokémon, Yu-Gi-Oh! and Digimon. Online, everyone sees the names the host picked.
+      </SettingHelp>
 
       {/* Anime List */}
       {profile.animeList.length === 0 ? (

@@ -1,3 +1,6 @@
+import { readNameStyle } from '../services/nameStyle';
+import { inNameStyle } from '../utils/dubNames';
+import '../utils/dubNameTable';
 import { useContext, useState, useMemo, useEffect, useRef } from 'react';
 import { ProfileContext } from '../context/profileContext';
 import { buildImportedAnime } from '../services/importGroups';
@@ -307,7 +310,8 @@ export default function ListImport({ profile, onClose, onImported }) {
     // The list was just read, so the hub's background refresh need not read it
     // again for another six hours.
     stampRefresh(mergedProfile.id, Date.now());
-    onImported(mergedProfile, stats);
+    // As this device reads names, since a setup screen seats what it is handed.
+    onImported(inNameStyle(mergedProfile, readNameStyle()), stats);
   };
 
   const cancelImport = () => {

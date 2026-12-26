@@ -1,6 +1,8 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Banner } from '../ui';
 import { useProfile } from '../hooks/useProfile';
+import { readNameStyle, writeNameStyle } from '../services/nameStyle';
+import { NAME_STYLES, cleanNameStyle, inNameStyle } from '../utils/dubNames';
 import { resolveActiveProfileId } from '../utils/profileStats';
 import { ProfileContext } from './profileContext';
 
@@ -24,7 +26,31 @@ export default function ProfileProvider({ children }) {
     setActiveProfileId: persistActiveId,
   } = useProfile();
 
-  const [profiles, setProfiles] = useState(() => getAllProfiles());
+  // As stored. Everything handed OUT below has its characters in the names this
+  // device reads (utils/dubNames.js), whichever they were saved under.
+  const [saved, setProfiles] = useState(() => getAllProfiles());
+  const [nameStyle, setStyle] = useState(readNameStyle);
+  // The name table downloads after the hub has painted. Only a device with one
+  // of those characters saved has anything to redraw when it lands. A failed
+  // download leaves the names as they were saved.
+  const [tableHere, setTableHere] = useState(false);
+  useEffect(() => {
+    let gone = false;
+    import('../utils/dubNameTable').then(() => {
+      const renamed = (p) => NAME_STYLES.some((style) => inNameStyle(p, style) !== p);
+      if (!gone && Object.values(profilesRef.current).some(renamed)) setTableHere(true);
+    }).catch(() => {});
+    return () => { gone = true; };
+  }, []);
+  const profiles = useMemo(
+    () => Object.fromEntries(Object.entries(saved).map(([id, p]) => [id, inNameStyle(p, nameStyle)])),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the table arriving changes what inNameStyle answers
+    [saved, nameStyle, tableHere],
+  );
+  const setNameStyle = useCallback((style) => {
+    writeNameStyle(style);
+    setStyle(cleanNameStyle(style));
+  }, []);
   const [activeId, setActiveId] = useState(() =>
     resolveActiveProfileId(getAllProfiles(), getActiveProfileId())
   );
@@ -42,7 +68,7 @@ export default function ProfileProvider({ children }) {
   // same render's `profiles`. Without the ref the second call reads the stale
   // pre-merge profile, re-stamps it, and persists it back over the first write,
   // silently throwing away everything the merge just added.
-  const profilesRef = useRef(profiles);
+  const profilesRef = useRef(saved);
 
   const commitProfiles = useCallback((next) => {
     profilesRef.current = next;
@@ -78,8 +104,8 @@ export default function ProfileProvider({ children }) {
   const ensureProfile = useCallback((name) => {
     const { profile, isNew } = loadOrCreateProfile(name);
     commitProfiles({ ...profilesRef.current, [profile.id]: profile });
-    return { profile, isNew };
-  }, [loadOrCreateProfile, commitProfiles]);
+    return { profile: inNameStyle(profile, nameStyle), isNew };
+  }, [loadOrCreateProfile, commitProfiles, nameStyle]);
 
   // Returns the profile either way — an existing one if the name folds onto it,
   // which is exactly the near-miss case the picker exists to prevent. Callers
@@ -91,8 +117,8 @@ export default function ProfileProvider({ children }) {
     commitProfiles({ ...profilesRef.current, [stamped.id]: stamped });
     setActiveId(stamped.id);
     persistActiveId(stamped.id);
-    return { profile: stamped, isNew };
-  }, [loadOrCreateProfile, persistProfile, persistActiveId, commitProfiles]);
+    return { profile: inNameStyle(stamped, nameStyle), isNew };
+  }, [loadOrCreateProfile, persistProfile, persistActiveId, commitProfiles, nameStyle]);
 
   const removeProfile = useCallback((id) => {
     purgeProfile(id);
@@ -106,7 +132,7 @@ export default function ProfileProvider({ children }) {
     persistActiveId(nextActive);
   }, [purgeProfile, activeId, persistActiveId, commitProfiles]);
 
-  // A profile as of the last write, for code that waited on the network and is
+  // A profile as of the last write, as it is stored, for code that waited on the network and is
   // about to merge into it (useAutoRefreshList). Merging into the copy it
   // started with would undo whatever changed during the wait, for the
   // profilesRef reason above.
@@ -122,7 +148,9 @@ export default function ProfileProvider({ children }) {
     ensureProfile,
     saveProfile,
     removeProfile,
-  }), [profiles, activeId, getProfile, selectProfile, createProfile, ensureProfile, saveProfile, removeProfile]);
+    nameStyle,
+    setNameStyle,
+  }), [nameStyle, setNameStyle, profiles, activeId, getProfile, selectProfile, createProfile, ensureProfile, saveProfile, removeProfile]);
 
   return (
     <ProfileContext.Provider value={value}>

@@ -1,3 +1,6 @@
+import { readNameStyle } from '../services/nameStyle';
+import { inNameStyle } from '../utils/dubNames';
+import '../utils/dubNameTable';
 import { useEffect, useRef, useState } from 'react';
 import { searchAnime } from '../services/anilist';
 import { buildImportedAnime } from '../services/importGroups';
@@ -76,7 +79,7 @@ export default function AnimeSearch({ profile, onAdded }) {
       // Recorded so the next full import's checklist knows this show is paid
       // for. listSource and the import settings are left alone: one show added
       // by hand says nothing about where the rest of the list comes from.
-      onAdded({ ...merged, anilistImportedIds: mergeImportedAnilistIds(profile.anilistImportedIds, memberIds) });
+      onAdded(inNameStyle({ ...merged, anilistImportedIds: mergeImportedAnilistIds(profile.anilistImportedIds, memberIds) }, readNameStyle()));
       setNotice(addedChars > 0 || updatedChars === 0
         ? `Added ${hit.title} with ${addedChars} character${addedChars === 1 ? '' : 's'}.`
         : `Updated ${updatedChars} character${updatedChars === 1 ? '' : 's'} in ${hit.title}.`);

@@ -252,7 +252,9 @@ table in `.claude/rules/profiles.md` before relying on a field. The stats are **
 null,** on profiles imported before them, and a character's
 `favourites` is written `?? 0`: anything that ranks or filters by them must treat missing as
 "not eligible" and say so on screen. Online, the room holds a *copy* of each profile, and a
-lobby that reads a list calls `useRepublishProfile`. Identity is by folded name, never id
+lobby that reads a list calls `useRepublishProfile`. Renamed dub characters
+(Ash/Satoshi) are shown in the device's chosen names, online the host's (same file).
+Identity is by folded name, never id
 (`characterNameKey`, `profileIdFromName`), so no screen gets a "type your name" box and
 nothing on a list is typed in by hand. The two layers, the room copy, auto-seating and why
 ids do not line up: `.claude/rules/profiles.md`.

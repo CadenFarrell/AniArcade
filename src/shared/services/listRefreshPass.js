@@ -16,6 +16,7 @@ import {
   readRefreshStamps,
   stampRefresh,
 } from '../utils/listRefresh';
+import '../utils/dubNameTable'; // for the merge: both lists' names in English
 
 function sameSource(a, b) {
   const x = listSourceOf(a);
