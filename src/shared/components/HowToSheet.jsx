@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Badge, Button, Kana, Modal, SheetSection } from '../ui';
+import { Badge, Button, Modal, SheetSection } from '../ui';
 
 // A game's rules, as one dialog: the goal, a round, the scoring, and only the
 // settings that change how it plays. The text is the game's own `howTo.js`
@@ -42,14 +42,11 @@ export default function HowToSheet({ game, onClose, onFeedback }) {
     // max-h-full against Modal's fixed scrim (inset-0, py-8): the panel never
     // runs past the screen, and the flex column hands any shortfall to the
     // rules alone.
-    <Modal onClose={onClose} width="lg" className="flex max-h-full flex-col max-sm:p-5">
+    <Modal onClose={onClose} width="lg" className="flex max-h-full flex-col">
       {/* One line, name and all: every line up here costs a phone a rule. */}
       <div className="mb-2 flex shrink-0 flex-wrap items-baseline justify-between gap-x-3">
         <h2 className="font-display text-2xl font-bold text-fg-strong sm:text-3xl">How to play</h2>
-        <p className="flex items-baseline gap-2 font-display text-base font-bold text-fg-body">
-          {game.kana && <Kana className="hidden text-sm text-pop-pink sm:inline">{game.kana}</Kana>}
-          {game.title}
-        </p>
+        <p className="font-display text-base font-bold text-fg-body">{game.title}</p>
       </div>
 
       {/* Focusable, so a keyboard can scroll it on a screen too short for it. */}
@@ -60,7 +57,7 @@ export default function HowToSheet({ game, onClose, onFeedback }) {
             <p className="mb-2 text-base text-fg-strong">{howTo.goal}</p>
             {howTo.players && <Badge>{howTo.players}</Badge>}
             {/* Two columns where there is room, so a computer never scrolls. */}
-            <div className="mt-3 gap-x-8 sm:columns-2">
+            <div className="mt-3 gap-x-6 sm:columns-2">
               {howTo.sections.map((section) => (
                 <SheetSection key={section.title} title={section.title} className="mb-3 break-inside-avoid">
                   {section.items.map((item) => (

@@ -647,18 +647,12 @@
    and flat, so nobody tries to press them; the headings and notes beside them are
    not controls and keep full contrast. 0.6 and not the usual 0.4: the picked
    value is still something to read. Unlayered, so it beats the
-   `disabled:opacity-*` utilities the controls carry. */
-.host-settings :disabled {
-  opacity: 0.6;
-  filter: grayscale(1);
-  box-shadow: none;
-  cursor: not-allowed;
-}
-/* A checkbox draws its box beside the input, so its whole row goes instead. */
+   `disabled:opacity-*` utilities the controls carry. A checkbox
+   draws its box beside the input, so its whole row goes. */
+.host-settings :disabled,
 .host-settings label:has(:disabled) {
   opacity: 0.6;
   filter: grayscale(1);
-  cursor: not-allowed;
 }
 .host-settings label :disabled {
   opacity: 1;
