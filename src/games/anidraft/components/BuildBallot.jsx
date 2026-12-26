@@ -32,16 +32,18 @@ export default function BuildBallot({ game, players, voter, onCast, title = 'You
               aria-label={`${nameOf(id)}’s build`}
               aria-describedby={`anidraft-build-${id}`}
               onClick={() => setChoice(id)}
-              className={`btn-pop focus-pop flex w-full flex-col items-stretch justify-start rounded-none! p-3! text-left
+              className={`btn-pop focus-pop flex w-full flex-col items-stretch justify-start rounded-none! p-0! text-left
                 ${on ? 'border-ink bg-ink text-paper' : 'border-ink bg-surface text-fg-strong'}`}
             >
-              <span className="mb-1 flex items-center justify-between gap-2 font-display text-lg font-bold">
-                <span className="min-w-0 [overflow-wrap:anywhere]">{nameOf(id)}’s build</span>
-                {on && (
-                  <span aria-hidden="true" className="shrink-0 border border-ink bg-pop-magenta px-1.5 py-0.5 text-xs text-paper">Vote</span>
-                )}
+              <span className="block p-3">
+                <span className="mb-1 flex items-center justify-between gap-2 font-display text-lg font-bold">
+                  <span className="min-w-0 [overflow-wrap:anywhere]">{nameOf(id)}’s build</span>
+                  {on && (
+                    <span aria-hidden="true" className="shrink-0 border border-ink bg-pop-magenta px-1.5 py-0.5 text-xs text-paper">Vote</span>
+                  )}
+                </span>
+                <BuildParts id={`anidraft-build-${id}`} roles={game.roles} slots={teamSlots(game, id)} inverse={on} />
               </span>
-              <BuildParts id={`anidraft-build-${id}`} roles={game.roles} slots={teamSlots(game, id)} inverse={on} />
             </button>
           );
         })}

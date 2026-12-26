@@ -84,9 +84,11 @@ export default function DraftScreen({
           {onReshuffle && (
             <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
               <label htmlFor="anidraft-round-theme" className="sr-only">Theme</label>
-              <Select id="anidraft-round-theme" className="w-auto!" value={game.theme ?? ''} onChange={(e) => onReshuffle(e.target.value)}>
-                {THEMES.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-              </Select>
+              <div>
+                <Select id="anidraft-round-theme" value={game.theme ?? ''} onChange={(e) => onReshuffle(e.target.value)}>
+                  {THEMES.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                </Select>
+              </div>
               {/* Called bare: the click event would arrive as a theme. */}
               <Button variant="neutral" onClick={() => onReshuffle()}>Shuffle theme</Button>
             </div>

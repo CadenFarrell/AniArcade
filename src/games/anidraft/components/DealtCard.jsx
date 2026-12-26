@@ -8,7 +8,9 @@ export default function DealtCard({ card, title }) {
   return (
     <Card title={title} padding="sm" className="mb-5">
       <div className="flex items-center gap-4 p-1">
-        <CardFace card={card} className="w-28! shrink-0 rounded-pop border border-ink sm:w-36!" />
+        <div className="w-28 shrink-0">
+          <CardFace card={card} className="rounded-pop border border-ink" />
+        </div>
         <div className="min-w-0">
           <p className="font-display text-2xl font-bold leading-tight text-fg-strong [overflow-wrap:anywhere]">{card.name}</p>
           {card.series && <p className="mt-1 text-sm text-fg-helper [overflow-wrap:anywhere]">{card.series}</p>}
