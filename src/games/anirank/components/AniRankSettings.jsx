@@ -1,3 +1,4 @@
+import { HostNote } from '../../../shared/components/LobbySettings';
 import MoreSettings from '../../../shared/components/MoreSettings';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
 import ShowPicker, { SharedSwitch } from '../../../shared/components/ShowPicker';
@@ -121,9 +122,7 @@ export default function AniRankSettings({
       )}
 
       {hostNote && (
-        <p className="mt-4 text-sm text-fg-subtle">
-          You&apos;re the host — your settings apply to everyone.
-        </p>
+        <HostNote />
       )}
 
       <SettingsFooter values={remembered} defaults={DEFAULT_PREFS} onReset={onReset} />

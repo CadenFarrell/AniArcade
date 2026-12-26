@@ -36,7 +36,7 @@ settings right (stacked on a phone), and a `StartBar` pinned to the viewport bot
 status line — what is ready, or the first thing that is not. A screen supplies `left`,
 `right` and `start`; its warnings stay in its own `left`. `Lobby.jsx` draws what every lobby
 shares (`RoomCode`, `PlayerRoster` with the game's `badgeFor` — omitted where nothing reads a
-list — `LobbyImport`, the guest's `HostWaitCard`); each lobby keeps its settings, gates and Start.
+list — `LobbyImport`, and `LobbySettings`, the host's card or a guest's read-only copy); each lobby keeps its settings, gates and Start.
 
 **Players are character-select slots** (`PlayerSlots.jsx`: `LocalRoster` locally,
 `PlayerRoster` in a lobby). `portraitsFor` gives each player their best-known character that
@@ -73,7 +73,7 @@ and shares portraits with `portraitsFor`, so a winner wears their setup slot's f
 (`Portrait.jsx` draws both). The stamp's `stamp-in` is from-state, so reduced motion leaves it
 stamped. Online, a FINAL results screen also carries the "Next game" card under the recap
 (`NextGame.jsx`, slotted in by `RoomShell` — `.claude/rules/online-rooms.md`); its buttons are
-"Play <Game> next", which the bots' fallback never presses. Above it, from a table's second
+"Play <Game> next" for the host and "Suggest <Game>" for anyone else, which the bots' fallback never presses. Above it, from a table's second
 game, sits the night's running score (`Night.jsx`'s `TonightCard`, a region named "Tonight")
 with the host's "End the night"; that puts `NightChampion` ("Night Champion", "Keep the night
 going") over the room on every device. The bots press neither button.

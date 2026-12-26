@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { useReadOnly } from '../context/readOnlyContext';
 import { Icon } from '../ui';
 
 // The fold under a settings card: the options most tables never touch, one tap
@@ -26,7 +27,22 @@ export default function MoreSettings({ children, about = '', className = '' }) {
   const [open, setOpen] = useState(false);
   const id = useId();
 
+  const readOnly = useReadOnly();
   const toggle = () => setOpen((o) => !o);
+
+  // A guest's copy of the card sits in a disabled fieldset (LobbySettings),
+  // which would take a button with it. <summary> is not a form control.
+  if (readOnly) {
+    return (
+      <details className={`mt-2 border-t-2 border-line pt-3 ${className}`}>
+        <summary className="focus-pop -mx-1 cursor-pointer px-1 py-1 font-display text-sm font-bold text-fg-body hover:text-fg-strong">
+          More settings
+          {about && <span className="sr-only"> for {about}</span>}
+        </summary>
+        <div className="pt-4">{children}</div>
+      </details>
+    );
+  }
 
   return (
     <div className={`mt-2 border-t-2 border-line pt-3 ${className}`}>

@@ -53,15 +53,15 @@ async function askOne(devs) {
 }
 
 describe('AniGuess online', () => {
-  it("shows a guest's lobby the pool the host picked", async () => {
+  it("shows a guest's lobby the settings the host picked", async () => {
     const devs = [mk('p1'), mk('p2')];
     const [A, B] = devs;
     await seatTable(devs, [profile('Pam'), profile('Quin')]);
-    // What useHostPool does from the host's lobby, which this suite never mounts.
-    await A.act((r) => r.lobbyPool.share('popular'));
-    await until(() => B.r.lobbyPool.value === 'popular', { what: "the host's pool" });
-    await A.act((r) => r.lobbyPool.share('lists'));
-    await until(() => B.r.lobbyPool.value === 'lists', { what: 'the change' });
+    // What useLobbySettings does from the host's lobby, which this suite never mounts.
+    await A.act((r) => r.lobbySettings.share('{"rounds":3}'));
+    await until(() => B.r.lobbySettings.value === '{"rounds":3}', { what: "the host's settings" });
+    await A.act((r) => r.lobbySettings.share('{"rounds":1}'));
+    await until(() => B.r.lobbySettings.value === '{"rounds":1}', { what: 'the change' });
     expect(syncErrors(devs)).toEqual([]);
   });
 

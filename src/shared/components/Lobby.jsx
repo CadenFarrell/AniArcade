@@ -251,11 +251,9 @@ export function LobbyImport() {
  * free-for-all — whoever hit Start first silently imposed their choices on the
  * whole table.
  *
- * `needsList` adds the nudge to import, and only where the lobby offers an
- * import: telling somebody to use a button that is not on the screen is worse
- * than saying nothing.
+ * Only until the host's settings arrive: LobbySettings.jsx shows those instead.
  */
-export function HostWaitCard({ hostName, needsList = false }) {
+export function HostWaitCard({ hostName }) {
   return (
     <Card padding="lg" className="mb-6 text-center">
       <div className="mb-2 text-4xl text-pop-amber"><Icon name="crown" /></div>
@@ -264,7 +262,6 @@ export function HostWaitCard({ hostName, needsList = false }) {
       </p>
       <p className="mt-1 text-fg-helper">
         The host picks the settings and starts the game.
-        {needsList && <> Import your list above so you&apos;re ready.</>}
       </p>
     </Card>
   );

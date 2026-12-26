@@ -642,3 +642,13 @@
     transition: none;
   }
 }
+
+/* A guest reading the host's settings (LobbySettings.jsx). Every control there
+   is disabled, but it is the text of the card, not a control waiting for
+   something, so it keeps full contrast. Unlayered, so it beats the
+   `disabled:opacity-*` utilities the controls carry. */
+.host-settings :disabled {
+  opacity: 1;
+  cursor: default;
+  pointer-events: none;
+}

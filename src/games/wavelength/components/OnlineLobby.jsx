@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
 import { useGamePrefs } from '../../../shared/hooks/useGamePrefs';
 import { useRepublishProfile } from '../../../shared/hooks/useRepublishProfile';
-import { HostWaitCard, ListBadge, PlayerRoster, RoomCode } from '../../../shared/components/Lobby';
+import { ListBadge, PlayerRoster, RoomCode } from '../../../shared/components/Lobby';
+import LobbySettings from '../../../shared/components/LobbySettings';
+import { useLobbySettings } from '../../../shared/hooks/useLobbySettings';
 import SetupLayout, { StartBar } from '../../../shared/components/SetupLayout';
 import { Banner, Button } from '../../../shared/ui';
 import ClueModePicker from './ClueModePicker';
@@ -27,7 +29,7 @@ export default function OnlineLobby({ room }) {
   // the host's device, so a key missing from it never reaches the room at all.
   // clueMode in particular — without it every room would play a typed clue
   // whatever the host chose, and nothing on any screen would look wrong.
-  const [settings, setSettings] = useState(() => ({
+  const [own, setSettings] = useState(() => ({
     laps: prefs.laps,
     timed: prefs.timed,
     guessSeconds: prefs.guessSeconds,
@@ -36,6 +38,8 @@ export default function OnlineLobby({ room }) {
     sharedOnly: prefs.sharedOnly,
     showsOff: prefs.showsOff,
   }));
+  // What this room will play: these on the host's phone, the host's on a guest's.
+  const settings = useLobbySettings(room, own, DEFAULT_PREFS);
   const change = (key, value) => setSettings((s) => ({ ...s, [key]: value }));
   const { clueMode, cardPool, sharedOnly, showsOff } = settings;
 
@@ -116,21 +120,21 @@ export default function OnlineLobby({ room }) {
           )}
         </>
       )}
-      right={room.isHost ? (
-        <>
-          <ClueModePicker value={clueMode} onChange={(m) => change('clueMode', m)} />
-          <WavelengthSettings
-            values={settings}
-            players={active}
-            onChange={change}
-            eligible={eligible}
-            playerCount={active.length}
-            online
-            onReset={applyDefaults}
-          />
-        </>
-      ) : (
-        <HostWaitCard hostName={room.hostName} />
+      right={(
+        <LobbySettings room={room}>
+          <>
+            <ClueModePicker value={clueMode} onChange={(m) => change('clueMode', m)} />
+            <WavelengthSettings
+              values={settings}
+              players={active}
+              onChange={change}
+              eligible={eligible}
+              playerCount={active.length}
+              online
+              onReset={applyDefaults}
+            />
+          </>
+        </LobbySettings>
       )}
       start={(
         <StartBar status={status} ready={room.isHost && canStart}>

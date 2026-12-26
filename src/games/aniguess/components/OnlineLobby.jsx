@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { HostWaitCard, ListBadge, LobbyImport, PlayerRoster, RoomCode } from '../../../shared/components/Lobby';
+import { ListBadge, LobbyImport, PlayerRoster, RoomCode } from '../../../shared/components/Lobby';
 import { useGamePrefs } from '../../../shared/hooks/useGamePrefs';
-import { useHostPool } from '../../../shared/hooks/useHostPool';
 import { useRepublishProfile } from '../../../shared/hooks/useRepublishProfile';
 import { normalizeTitle } from '../../../shared/utils/ranking';
 import { withoutShows } from '../../../shared/utils/showFilter';
 import AniGuessSettings from './AniGuessSettings';
 import { DEFAULT_PREFS } from '../prefs';
+import LobbySettings from '../../../shared/components/LobbySettings';
+import { useLobbySettings } from '../../../shared/hooks/useLobbySettings';
 import SetupLayout, { StartBar } from '../../../shared/components/SetupLayout';
 import descriptor from '../index';
 import { Banner, Button } from '../../../shared/ui';
@@ -19,7 +20,7 @@ export default function OnlineLobby({ room }) {
   // ONE OBJECT, because it IS what leaves the host's device: a key missing from
   // it never reaches the room. No timer or talk mode — see AniGuessSettings'
   // `local`.
-  const [settings, setSettings] = useState(() => ({
+  const [own, setSettings] = useState(() => ({
     rounds: prefs.rounds,
     pool: prefs.pool,
     popularity: prefs.popularity,
@@ -32,6 +33,8 @@ export default function OnlineLobby({ room }) {
     pointsPerPosition: prefs.pointsPerPosition,
     showsOff: prefs.showsOff,
   }));
+  // What this room will play: these on the host's phone, the host's on a guest's.
+  const settings = useLobbySettings(room, own, DEFAULT_PREFS);
   const change = (key, value) => setSettings((s) => ({ ...s, [key]: value }));
   const { sharedShowsOnly } = settings;
 
@@ -75,7 +78,7 @@ export default function OnlineLobby({ room }) {
       p.animeList.some((a) => other.animeList.some((o) => normalizeTitle(o.title) === normalizeTitle(a.title))))
   );
   // "Any popular show" deals from the packs, so nobody needs a list.
-  const popular = useHostPool(room, settings.pool) === 'popular';
+  const popular = settings.pool === 'popular';
   const canStart = active.length >= 2 && (popular || (allHaveChars && (!sharedShowsOnly || hasSharedAnime)));
 
   const handleStart = () => {
@@ -126,9 +129,11 @@ export default function OnlineLobby({ room }) {
           )}
         </>
       )}
-      right={room.isHost
-        ? <AniGuessSettings values={settings} players={active} onChange={change} local={false} onReset={applyDefaults} />
-        : <HostWaitCard hostName={room.hostName} needsList={!popular} />}
+      right={(
+        <LobbySettings room={room}>
+          <AniGuessSettings values={settings} players={active} onChange={change} local={false} onReset={applyDefaults} />
+        </LobbySettings>
+      )}
       start={(
         <StartBar status={status} ready={room.isHost && canStart}>
           {room.isHost && (

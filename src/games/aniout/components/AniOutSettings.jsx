@@ -1,3 +1,5 @@
+import { useReadOnly } from '../../../shared/context/readOnlyContext';
+import { HostNote } from '../../../shared/components/LobbySettings';
 import MoreSettings from '../../../shared/components/MoreSettings';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
 import ShowPicker from '../../../shared/components/ShowPicker';
@@ -66,6 +68,7 @@ function Choice({ label, options, value, onPick }) {
 export default function AniOutSettings({
   values, onChange, onReset, players = [], host = false, boardCount = 0,
 }) {
+  const readOnly = useReadOnly();
   const groups = values.mode === 'groups';
   const noun = groups ? 'Groups of four' : 'Odd one out';
   return (
@@ -175,7 +178,7 @@ export default function AniOutSettings({
           <Choice label="Your own boards" options={SOURCES} value={values.customBoards} onPick={(v) => onChange('customBoards', v)} />
         </Field>
         <SettingHelp className="mb-5" more="Build boards under “Your boards” below. Whoever made a board sits that round out, since they know the answer. Online, each player’s boards come from their own phone.">
-          {boardsLine(values.customBoards, boardCount, noun)}
+          {boardsLine(values.customBoards, readOnly ? null : boardCount, noun)}
         </SettingHelp>
 
         {values.customBoards !== 'only' && (
@@ -197,7 +200,7 @@ export default function AniOutSettings({
       </MoreSettings>
 
       {host && (
-        <p className="mt-4 text-sm text-fg-subtle">You&apos;re the host — your settings apply to everyone.</p>
+        <HostNote />
       )}
 
       <SettingsFooter values={values} defaults={DEFAULT_PREFS} onReset={onReset} />
@@ -205,7 +208,11 @@ export default function AniOutSettings({
   );
 }
 
+// `count` is null on a guest's phone, which cannot see how many the table has.
 function boardsLine(use, count, noun) {
+  if (count == null) {
+    return use === 'off' ? 'Off.' : use === 'only' ? 'Only boards the table made.' : 'Boards the table made join the match.';
+  }
   const have = `${count} ${noun} board${count === 1 ? '' : 's'} ready.`;
   if (use === 'off') return count ? `Off. ${have}` : 'Off. Build some under “Your boards”.';
   if (use === 'only') return `A match of nothing but your boards. ${have}`;

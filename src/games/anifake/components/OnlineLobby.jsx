@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react';
-import { HostWaitCard, ListBadge, LobbyImport, PlayerRoster, RoomCode } from '../../../shared/components/Lobby';
+import { ListBadge, LobbyImport, PlayerRoster, RoomCode } from '../../../shared/components/Lobby';
 import { useGamePrefs } from '../../../shared/hooks/useGamePrefs';
 import { useRepublishProfile } from '../../../shared/hooks/useRepublishProfile';
-import { useHostPool } from '../../../shared/hooks/useHostPool';
 import { useStillsIndex } from '../../../shared/hooks/useStillsIndex';
 import { popularShows } from '../../../shared/showGuess/popularPool';
 import { usePackBackfill } from '../../../shared/hooks/usePackBackfill';
@@ -12,6 +11,8 @@ import { eligibleCharacters, fameReport } from '../utils/pool';
 import { getFame } from '../fame';
 import { DEFAULT_PREFS } from '../prefs';
 import { minPool, MIN_PLAYERS } from '../rules';
+import LobbySettings from '../../../shared/components/LobbySettings';
+import { useLobbySettings } from '../../../shared/hooks/useLobbySettings';
 import SetupLayout, { StartBar } from '../../../shared/components/SetupLayout';
 import descriptor from '../index';
 import { Banner, Button } from '../../../shared/ui';
@@ -26,7 +27,7 @@ export default function OnlineLobby({ room }) {
   const { prefs, savePrefs, resetPrefs } = useGamePrefs('anifake', DEFAULT_PREFS);
   // ONE OBJECT, because it IS what leaves the host's device: a key missing from
   // it never reaches the room. No talkMode — see AniFakeSettings' `local`.
-  const [settings, setSettings] = useState(() => ({
+  const [own, setSettings] = useState(() => ({
     mode: prefs.mode,
     laps: prefs.laps,
     pool: prefs.pool,
@@ -40,6 +41,8 @@ export default function OnlineLobby({ room }) {
     clueSeconds: prefs.clueSeconds,
     showsOff: prefs.showsOff,
   }));
+  // What this room will play: these on the host's phone, the host's on a guest's.
+  const settings = useLobbySettings(room, own, DEFAULT_PREFS);
   const change = (key, value) => setSettings((s) => ({ ...s, [key]: value }));
   const { mode, sharedOnly, fame, showsOff } = settings;
 
@@ -81,7 +84,7 @@ export default function OnlineLobby({ room }) {
   const enough = eligible >= needed;
   // "Any popular show", as in AniFakeSetup. The host's choice on every device;
   // only the host counts the shows, since only the host sets the dials.
-  const popular = useHostPool(room, settings.pool) === 'popular';
+  const popular = settings.pool === 'popular';
   const index = useStillsIndex(popular && room.isHost);
   const popularCount = useMemo(
     () => (index ? popularShows(index, settings).length : null),
@@ -135,20 +138,20 @@ export default function OnlineLobby({ room }) {
           )}
         </>
       )}
-      right={room.isHost ? (
-        <>
-          <ModePicker value={mode} onChange={(m) => change('mode', m)} />
-          <AniFakeSettings
-            values={settings}
-            onChange={change}
-            poolEntries={poolEntries}
-            players={active}
-            local={false}
-            onReset={applyDefaults}
-          />
-        </>
-      ) : (
-        <HostWaitCard hostName={room.hostName} needsList={!popular} />
+      right={(
+        <LobbySettings room={room}>
+          <>
+            <ModePicker value={mode} onChange={(m) => change('mode', m)} />
+            <AniFakeSettings
+              values={settings}
+              onChange={change}
+              poolEntries={poolEntries}
+              players={active}
+              local={false}
+              onReset={applyDefaults}
+            />
+          </>
+        </LobbySettings>
       )}
       start={(
         <StartBar status={status} ready={room.isHost && canStart}>

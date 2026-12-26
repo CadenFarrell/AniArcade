@@ -1,4 +1,5 @@
 import { useHelpDetail } from '../context/helpDetailContext';
+import { useReadOnly } from '../context/readOnlyContext';
 
 /**
  * The note under one setting, in two tiers: what it does, and — only when the
@@ -61,7 +62,8 @@ export default function SettingHelp({ indent = false, more, className = '', chil
  */
 export function DetailToggle({ className = '' }) {
   const { detail, setDetail } = useHelpDetail();
-  if (!setDetail) return null;
+  const readOnly = useReadOnly();
+  if (!setDetail || readOnly) return null;
 
   return (
     <button

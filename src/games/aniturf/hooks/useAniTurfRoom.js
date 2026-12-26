@@ -363,6 +363,8 @@ export function useAniTurfRoom() {
     createRoom: core.createRoom, joinRoom: core.joinRoom, leaveRoom: core.leaveRoom,
     // Next game, same table: shared/utils/handoff.js.
     handoff: core.handoff,
+    // The host's settings, for a guest's lobby: hooks/useLobbySettings.js.
+    lobbySettings: core.lobbySettings,
     updateMyProfile: core.updateMyProfile, setView: core.setView,
     view: state?.view,
     hostId: core.hostId, isHost, hostName: core.hostName,

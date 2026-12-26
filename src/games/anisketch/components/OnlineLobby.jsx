@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { HostWaitCard, ListBadge, LobbyImport, PlayerRoster, RoomCode } from '../../../shared/components/Lobby';
+import { ListBadge, LobbyImport, PlayerRoster, RoomCode } from '../../../shared/components/Lobby';
+import LobbySettings from '../../../shared/components/LobbySettings';
+import { useLobbySettings } from '../../../shared/hooks/useLobbySettings';
 import SetupLayout, { StartBar } from '../../../shared/components/SetupLayout';
 import { useGamePrefs } from '../../../shared/hooks/useGamePrefs';
 import { useRepublishProfile } from '../../../shared/hooks/useRepublishProfile';
@@ -17,7 +19,9 @@ import descriptor from '../index';
 export default function OnlineLobby({ room }) {
   const { prefs, savePrefs, resetPrefs } = useGamePrefs(descriptor.id, DEFAULT_PREFS);
   // ONE OBJECT, because it IS what leaves the host's device at Start.
-  const [settings, setSettings] = useState(() => cleanPrefs(prefs));
+  const [own, setSettings] = useState(() => cleanPrefs(prefs));
+  // What this room will play: these on the host's phone, the host's on a guest's.
+  const settings = useLobbySettings(room, own, DEFAULT_PREFS);
 
   const players = room.players ?? [];
   const me = players.find((p) => p.id === room.myPlayerId) ?? null;
@@ -48,17 +52,17 @@ export default function OnlineLobby({ room }) {
           <LobbyImport />
         </>
       )}
-      right={room.isHost ? (
-        <AniSketchSettings
-          values={settings}
-          players={active}
-          host
-          playerCount={active.length}
-          onChange={(key, value) => setSettings((s) => ({ ...s, [key]: value }))}
-          onReset={() => { setSettings({ ...DEFAULT_PREFS }); resetPrefs(); }}
-        />
-      ) : (
-        <HostWaitCard hostName={room.hostName} needsList />
+      right={(
+        <LobbySettings room={room}>
+          <AniSketchSettings
+            values={settings}
+            players={active}
+            host
+            playerCount={active.length}
+            onChange={(key, value) => setSettings((s) => ({ ...s, [key]: value }))}
+            onReset={() => { setSettings({ ...DEFAULT_PREFS }); resetPrefs(); }}
+          />
+        </LobbySettings>
       )}
       start={(
         <StartBar status={status} ready={room.isHost && gate.ready}>

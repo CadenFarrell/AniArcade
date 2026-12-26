@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useInvite } from '../context/inviteContext';
 import { playSound } from '../services/sound';
 import { accentBg } from '../ui/accents';
-import { splitTitle } from '../utils/splitTitle';
-import { Banner, Button, Card } from '../ui';
+import { Banner, Button, Card, Icon } from '../ui';
 import WaitingScreen from './WaitingScreen';
 
 // Next game, same table (shared/utils/handoff.js): the two screens of it that
@@ -16,11 +15,14 @@ import WaitingScreen from './WaitingScreen';
 export const FOLLOW_PATIENCE_MS = 20000;
 
 /**
- * The panel under a room's final results. The host gets a button per game,
- * each in that game's ink with the hub tile's split title, so it reads as the
- * board; everyone else gets the line saying who decides. Pressing one writes
- * the pick into this room and then leaves it for the new game, whose
- * RoomSetup makes the room.
+ * The panel under a room's final results: every other game with its one-line
+ * description, for the whole table. A guest used to see only "waiting for the
+ * host", and went back to the hub to read what there was to ask for.
+ *
+ * The host's tap is the pick: it writes it into this room and then leaves for
+ * the new game, whose RoomSetup makes the room. Anyone else's tap is a
+ * suggestion (`state/wishes`), and their name shows on that game for everyone.
+ * One suggestion each, so a tap on another game moves it.
  */
 export function NextGamePicker({ room }) {
   const invite = useInvite();
@@ -30,14 +32,10 @@ export function NextGamePicker({ room }) {
   // No hub around the game (a component test) or nothing else to play.
   if (!invite?.follow || !room.handoff || choices.length === 0) return null;
 
-  if (!room.isHost) {
-    return (
-      <Card title="Next game" className="mb-6">
-        <p className="text-fg-body">Waiting for the host to pick the next game.</p>
-      </Card>
-    );
-  }
-
+  const { wishes = {}, wish } = room.handoff;
+  const here = room.activePlayers ?? room.players ?? [];
+  const wantedBy = (id) => here.filter((p) => wishes[p.id] === id).map((p) => (p.id === room.myPlayerId ? 'You' : p.name));
+  const mine = wishes[room.myPlayerId] ?? null;
   const pick = async (game) => {
     setBusy(game.id);
     setError('');
@@ -55,38 +53,47 @@ export function NextGamePicker({ room }) {
   return (
     <Card title="Next game" className="mb-6">
       <p className="mb-4 text-sm text-fg-body">
-        Pick another game and everyone here moves with you. No new code to share.
+        {room.isHost
+          ? 'Pick a game and everyone here moves with you.'
+          : `Tap the one you want. ${room.hostName || 'The host'} makes the pick.`}
       </p>
       {error && <Banner tone="danger" className="mb-4">{error}</Banner>}
-      {/* Three across on a phone, in short buttons: two across at min-h-16 was
-          seven rows of the whole arcade under the recap, the longest part of a
-          final screen. Dense rather than folded behind "Show all": every game
-          stays one tap away, and the bots press whichever the chain names. */}
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3">
+      <ul className="grid gap-2 sm:grid-cols-2">
         {choices.map((game) => {
-          const title = splitTitle(game.title);
+          const wanted = wantedBy(game.id);
+          const picked = !room.isHost && mine === game.id;
           return (
-            <button
-              key={game.id}
-              type="button"
-              onClick={() => pick(game)}
-              disabled={busy != null}
-              // Named in words, for the playtest bots and a screen reader alike;
-              // the split title is drawn for eyes only, as on the hub's tiles.
-              aria-label={`Play ${game.title} next`}
-              className={`btn-pop focus-pop flex min-h-12 flex-col justify-center border-ink px-2 py-1.5 text-left sm:min-h-16 sm:px-3 sm:py-2
-                leading-none text-paper disabled:opacity-60 ${accentBg(game.accent)}`}
-            >
-              <span aria-hidden="true">
-                {title.prefix && <span className="block text-[10px] sm:text-[11px]">{title.prefix}</span>}
-                <span className="block text-lg sm:text-xl">
-                  {busy === game.id ? 'Opening…' : title.word}
+            <li key={game.id}>
+              <button
+                type="button"
+                onClick={() => (room.isHost ? pick(game) : wish?.(picked ? null : game.id))}
+                disabled={busy != null}
+                // Named by what a press does, for the playtest bots and a
+                // screen reader alike; the description is read after it.
+                aria-label={room.isHost ? `Play ${game.title} next` : `Suggest ${game.title}`}
+                aria-describedby={`next-${game.id}`}
+                aria-pressed={room.isHost ? undefined : picked}
+                className={`focus-pop flex h-full w-full items-stretch gap-3 rounded-pop-sm border-2 p-3 text-left
+                  transition-colors disabled:opacity-60
+                  ${picked ? 'border-ink bg-surface-2' : 'border-line bg-surface hover:border-line-loud'}`}
+              >
+                <span aria-hidden="true" className={`w-1.5 flex-shrink-0 rounded-full ${accentBg(game.accent)}`} />
+                <span id={`next-${game.id}`} className="min-w-0">
+                  <span className="block font-display text-lg font-bold leading-tight text-fg-strong">
+                    {busy === game.id ? 'Opening…' : game.title}
+                  </span>
+                  <span className="mt-0.5 block text-sm text-fg-helper">{game.blurb}</span>
+                  {wanted.length > 0 && (
+                    <span className="mt-1 block text-sm font-bold text-pop-lime">
+                      <Icon name="check" /> {wanted.join(', ')}
+                    </span>
+                  )}
                 </span>
-              </span>
-            </button>
+              </button>
+            </li>
           );
         })}
-      </div>
+      </ul>
     </Card>
   );
 }

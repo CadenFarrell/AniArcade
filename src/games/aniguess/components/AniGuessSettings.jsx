@@ -1,3 +1,4 @@
+import { HostNote } from '../../../shared/components/LobbySettings';
 import MoreSettings from '../../../shared/components/MoreSettings';
 import ShowPicker from '../../../shared/components/ShowPicker';
 import { showKeysOf } from '../../../shared/utils/showFilter';
@@ -178,9 +179,7 @@ export default function AniGuessSettings({ values, onChange, local, onReset, pla
       </MoreSettings>
 
       {!local && (
-        <p className="mt-4 text-sm text-fg-subtle">
-          You&apos;re the host. Your settings apply to everyone.
-        </p>
+        <HostNote />
       )}
 
       <SettingsFooter values={values} defaults={DEFAULT_PREFS} onReset={onReset} />

@@ -1,3 +1,4 @@
+import { HostNote } from '../../../shared/components/LobbySettings';
 import MoreSettings from '../../../shared/components/MoreSettings';
 import ShowPicker from '../../../shared/components/ShowPicker';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
@@ -170,9 +171,7 @@ export default function AniFakeSettings({ values, onChange, poolEntries, local, 
       </MoreSettings>
 
       {!local && (
-        <p className="mt-4 text-sm text-fg-subtle">
-          You&apos;re the host — your settings apply to everyone.
-        </p>
+        <HostNote />
       )}
 
       {/* After the fold, never inside it: a warning about a folded-away

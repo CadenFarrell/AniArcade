@@ -63,6 +63,13 @@ games is a rule about characters no show tick can say. AniRank's tier lists igno
 there the switch stands alone as `SharedSwitch`; AniQuiz's pool select already sits directly
 above its picker and is left as it is.
 
+**A guest reads the same card** (`LobbySettings.jsx`; Caden, 2026-12-26): one `<fieldset
+disabled>` around it, so a new option can never be left editable by mistake. `useReadOnly()` is
+true inside: the footer, the Detail switch and `HostNote` leave, and `MoreSettings` becomes a
+native `<details>`, since a button in there would be dead. A note counting something saved on this
+device (own roles, boards, categories) must check it, or a guest reads their own count as the
+host's. Editors everyone may use (AniOut's boards, AniTag's categories) stay outside it.
+
 ## Setting notes, folds and the detail toggle
 
 **A note has two tiers and `SettingHelp.jsx` is the only place either is styled:** the first

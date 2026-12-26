@@ -7,10 +7,11 @@ import { storage } from '../services/storage';
 import { usePresence } from './usePresence';
 import { useInvite } from '../context/inviteContext';
 import { GRACE_MS, rosterSnapshot, nextHostId, isLastToLeave } from '../utils/presence';
-import { normalizeNext } from '../utils/handoff';
+import { normalizeNext, normalizeWishes } from '../utils/handoff';
 import { addNightLine, carriedNight, nightLatchStale, normalizeNight } from '../utils/night';
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no ambiguous 0/O/1/I
+const NO_WISHES = {};
 const EMPTY_PLAYERS = []; // stable identity so the roster memo doesn't churn
 
 function generateRoomCode() {
@@ -173,9 +174,11 @@ export function useRoomCore({
   // The table's running score across the games it has played together
   // (shared/utils/night.js), read the same way and for the same reason.
   const [night, setNight] = useState(null);
-  // Where the host's lobby is set to deal from (hooks/useHostPool.js), read off
-  // the raw snapshot too, or null before a host has said.
-  const [hostPool, setHostPool] = useState(null);
+  // Which game each player would like next, { [playerId]: gameId }.
+  const [wishes, setWishes] = useState(NO_WISHES);
+  // The host's lobby settings as one JSON string (hooks/useLobbySettings.js),
+  // read off the raw snapshot too, or null before a host has shared any.
+  const [lobbyJson, setLobbyJson] = useState(null);
 
   // A handoff into this game (shared/utils/handoff.js), as it stood when this
   // hook mounted. It beats a saved room: a device that once closed a tab in
@@ -205,7 +208,8 @@ export function useRoomCore({
     setState(null);
     setNext(null);
     setNight(null);
-    setHostPool(null);
+    setWishes(NO_WISHES);
+    setLobbyJson(null);
     onExitRef.current?.();
   }, [forgetSavedRoom]);
 
@@ -263,7 +267,8 @@ export function useRoomCore({
         setState(normalizeRef.current(val));
         setNext(normalizeNext(val.next));
         setNight(normalizeNight(val.night));
-        setHostPool(typeof val.hostPool === 'string' ? val.hostPool : null);
+        setWishes(normalizeWishes(val.wishes));
+        setLobbyJson(typeof val.lobbySettings === 'string' ? val.lobbySettings : null);
       },
       () => {
         // Permission denied — usually a saved room this device's uid no longer
@@ -526,13 +531,16 @@ export function useRoomCore({
 
   const setView = useCallback((view) => patchState({ view }), [patchState]);
 
-  // Quiet on failure: a guest's lobby then keeps its last hint, which is not
+  // Quiet on failure: a guest's lobby then keeps the last ones, which is not
   // worth a "could not sync" banner.
-  const shareHostPool = useCallback((pool) => {
+  const shareLobbySettings = useCallback((json) => {
     if (!roomCode) return Promise.resolve();
-    return set(ref(getFirebaseDb(), `rooms/${roomCode}/state/hostPool`), pool).catch(() => {});
+    return set(ref(getFirebaseDb(), `rooms/${roomCode}/state/lobbySettings`), json).catch(() => {});
   }, [roomCode]);
-  const lobbyPool = useMemo(() => ({ value: hostPool, share: shareHostPool }), [hostPool, shareHostPool]);
+  const lobbySettings = useMemo(
+    () => ({ value: lobbyJson, share: shareLobbySettings }),
+    [lobbyJson, shareLobbySettings],
+  );
 
   // For the end of a round, where every device races for one banking claim and
   // the winner writes the totals and then the view. A device that LOST the claim
@@ -584,6 +592,17 @@ export function useRoomCore({
     remove(ref(getFirebaseDb(), `rooms/${fromCode}/state/next`))
   ), []);
 
+  // "I'd play this next", from anyone at the table: a suggestion the host sees
+  // beside the game, never a pick. Null takes it back.
+  const wish = useCallback((gameId) => {
+    if (!roomCode || !myPlayerId) return Promise.resolve();
+    return guard(set(ref(getFirebaseDb(), `rooms/${roomCode}/state/wishes/${myPlayerId}`), gameId));
+  }, [roomCode, myPlayerId, guard]);
+  const clearWishes = useCallback(() => {
+    if (!roomCode) return Promise.resolve();
+    return set(ref(getFirebaseDb(), `rooms/${roomCode}/state/wishes`), null).catch(() => {});
+  }, [roomCode]);
+
   // --- Game night (shared/utils/night.js) -------------------------------------
   //
   // The night rides on `handoff` because every game's room hook already passes
@@ -618,8 +637,9 @@ export function useRoomCore({
 
   const handoff = useMemo(() => ({
     next, start: startNext, announce: announceNext, cancel: cancelNext,
+    wishes, wish, clearWishes,
     night, recordNight, endNight, resumeNight, carry: carryNight,
-  }), [next, startNext, announceNext, cancelNext, night, recordNight, endNight, resumeNight, carryNight]);
+  }), [next, startNext, announceNext, cancelNext, wishes, wish, clearWishes, night, recordNight, endNight, resumeNight, carryNight]);
 
   // --- Departure reconciliation ----------------------------------------------
   //
@@ -703,7 +723,7 @@ export function useRoomCore({
     error, syncError, setSyncError, dismissError, dismissSyncError,
     createRoom, joinRoom, leaveRoom, exitRoom, updateMyProfile,
     patchState, setView, viewLeft, guard, bestEffort, once,
-    handoff, lobbyPool,
+    handoff, lobbySettings,
     view: state?.view,
     hostId, isHost, hostName,
     players,

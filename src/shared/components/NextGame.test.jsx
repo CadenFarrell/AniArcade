@@ -24,7 +24,7 @@ vi.mock('../services/firebase', () => ({
 }));
 
 const anipeek = { id: 'anipeek', title: 'AniPeek', accent: 'slate', available: true };
-const anitune = { id: 'anitune', title: 'AniTune', accent: 'blue', available: true };
+const anitune = { id: 'anitune', title: 'AniTune', accent: 'blue', available: true, blurb: 'Name the song.' };
 const players = [{ id: 'ana', name: 'Ana' }, { id: 'ben', name: 'Ben' }];
 
 const stubRoom = (over = {}) => ({
@@ -93,10 +93,29 @@ describe('the host picks the next game', () => {
     expect(value.follow).not.toHaveBeenCalled();
   });
 
-  it('tells everyone else who decides', () => {
-    results(stubRoom({ isHost: false }), invite());
-    expect(screen.getByText('Waiting for the host to pick the next game.')).toBeTruthy();
+  it('lets everyone else read the games and suggest one', () => {
+    const wish = vi.fn(async () => {});
+    const value = invite();
+    results(stubRoom({ isHost: false, myPlayerId: 'ben', hostName: 'Ana', handoff: { wish } }), value);
+    expect(screen.getByText('Name the song.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /next$/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Suggest AniTune' }));
+    expect(wish).toHaveBeenCalledWith('anitune');
+    expect(value.follow).not.toHaveBeenCalled();
+  });
+
+  it('takes a suggestion back on a second tap', () => {
+    const wish = vi.fn(async () => {});
+    results(stubRoom({ isHost: false, myPlayerId: 'ben', handoff: { wish, wishes: { ben: 'anitune' } } }), invite());
+    const mine = screen.getByRole('button', { name: 'Suggest AniTune' });
+    expect(mine.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(mine);
+    expect(wish).toHaveBeenCalledWith(null);
+  });
+
+  it('shows the host who wants what, and nobody who left', () => {
+    results(stubRoom({ handoff: { wishes: { ben: 'anitune', gone: 'anitune' } } }), invite());
+    expect(screen.getByText('Ben')).toBeTruthy();
   });
 
   it('is only on a screen marked as the final results', () => {

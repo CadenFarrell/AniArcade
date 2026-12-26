@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { HostWaitCard, ListBadge, LobbyImport, PlayerRoster, RoomCode } from '../../../shared/components/Lobby';
+import { ListBadge, LobbyImport, PlayerRoster, RoomCode } from '../../../shared/components/Lobby';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
+import LobbySettings, { HostNote } from '../../../shared/components/LobbySettings';
+import { useLobbySettings } from '../../../shared/hooks/useLobbySettings';
 import SetupLayout, { StartBar } from '../../../shared/components/SetupLayout';
 import { useGamePrefs } from '../../../shared/hooks/useGamePrefs';
-import { useHostPool } from '../../../shared/hooks/useHostPool';
 import { useRepublishProfile } from '../../../shared/hooks/useRepublishProfile';
 import { usePackBackfill } from '../../../shared/hooks/usePackBackfill';
 import { useStillsIndex } from '../../../shared/hooks/useStillsIndex';
@@ -22,7 +23,9 @@ import { Banner, Button } from '../../../shared/ui';
 export default function OnlineLobby({ room }) {
   // One saved set shared with AniTuneSetup, which offers the same options.
   const { prefs, savePrefs, resetPrefs } = useGamePrefs('anitune', DEFAULT_PREFS);
-  const [settings, setSettings] = useState(prefs);
+  const [own, setSettings] = useState(prefs);
+  // What this room will play: these on the host's phone, the host's on a guest's.
+  const settings = useLobbySettings(room, own, DEFAULT_PREFS);
 
   const applyDefaults = () => {
     setSettings(DEFAULT_PREFS);
@@ -47,7 +50,7 @@ export default function OnlineLobby({ room }) {
 
   // As AniTuneSetup: the popular pool needs no list, and its count waits on
   // the stills index (a failed load does not block Start; the deal retries).
-  const popular = useHostPool(room, settings.pool) === 'popular';
+  const popular = settings.pool === 'popular';
   const index = useStillsIndex(popular && room.isHost);
   const showCount = (p) => (p.animeList || []).length;
   const everyoneHasShows = active.every((p) => showCount(p) > 0);
@@ -96,24 +99,24 @@ export default function OnlineLobby({ room }) {
           )}
         </>
       )}
-      right={room.isHost ? (
-        <>
-          <AniTuneSettings
-            players={active}
-            values={settings}
-            index={index}
-            onChange={(key, value) => setSettings((s) => ({ ...s, [key]: value }))}
-          />
-          {noKinds && (
-            <Banner tone="warning" className="mb-4">
-              Pick openings, endings, or both.
-            </Banner>
-          )}
-          <p className="rounded-md bg-canvas px-2 py-1 text-sm text-fg-subtle">You&apos;re the host — your settings apply to everyone.</p>
-          <SettingsFooter values={settings} defaults={DEFAULT_PREFS} onReset={applyDefaults} />
-        </>
-      ) : (
-        <HostWaitCard hostName={hostName} needsList={!popular} />
+      right={(
+        <LobbySettings room={room}>
+          <>
+            <AniTuneSettings
+              players={active}
+              values={settings}
+              index={index}
+              onChange={(key, value) => setSettings((s) => ({ ...s, [key]: value }))}
+            />
+            {noKinds && (
+              <Banner tone="warning" className="mb-4">
+                Pick openings, endings, or both.
+              </Banner>
+            )}
+            <HostNote className="rounded-md bg-canvas px-2 py-1 text-sm text-fg-subtle" />
+            <SettingsFooter values={settings} defaults={DEFAULT_PREFS} onReset={applyDefaults} />
+          </>
+        </LobbySettings>
       )}
       start={(
         <StartBar status={status} ready={room.isHost && canStart}>

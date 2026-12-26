@@ -1,3 +1,4 @@
+import { HostNote } from '../../../shared/components/LobbySettings';
 import LapsSetting from '../../../shared/components/LapsSetting';
 import MoreSettings from '../../../shared/components/MoreSettings';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
@@ -77,7 +78,7 @@ export default function AniSketchSettings({ values, playerCount, onChange, onRes
         </SettingHelp>
       </MoreSettings>
 
-      {host && <p className="mt-4 text-sm text-fg-subtle">You&apos;re the host — your settings apply to everyone.</p>}
+      {host && <HostNote />}
 
       <SettingsFooter values={values} defaults={DEFAULT_PREFS} onReset={onReset} />
     </Card>

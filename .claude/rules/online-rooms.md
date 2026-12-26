@@ -109,10 +109,12 @@ knowledge the hidden role lacks, so publish the discard.
 the repeating value in the key (`redeal:${round}:${game.deal}`) or it fires once and wedges the
 room. Host migration and the card check are the two such cases so far.
 
-**A guest's lobby knows one setting before Start, the pool** (`state/hostPool`, through
-`hooks/useHostPool.js`): the rest live on the host's device until Start, and a guest's own saved
-pool once told them to import a list for a game that needed none. Read off the raw snapshot like
-`next`; a game offering "Any popular show" passes `lobbyPool: core.lobbyPool`.
+**A guest's lobby shows the host's settings, read-only** (Caden, 2026-12-26). The host's lobby
+writes its whole settings object to `state/lobbySettings` as one JSON string
+(`hooks/useLobbySettings.js`), and every lobby reads `settings` from that hook, so a guest's counts
+and warnings are about the game being played, never their own saved options. Read off the raw
+snapshot like `next`; a hook that names its fields passes `lobbySettings: core.lobbySettings`.
+`LobbySettings.jsx` draws the card (`settings-cards.md`).
 
 **Only the device that won the banking claim moves the room to the results.** When any device may
 end a round, one transaction (`bankedAt`/`bankedRound`) picks who writes the totals, and the
@@ -218,6 +220,11 @@ hands `ResultsLayout` the picker through `NextGameSlotContext`, so no results co
 and between-rounds screens never show it. A new game's room hook that lists fields rather than
 spreading `core` must pass `handoff: core.handoff`. `smoke/handoff.smoke.test.js` and
 `NextGame.test.jsx` cover it; the browser layer's online spec chains AniWave into AniTag.
+
+**Anyone may suggest the next game** (`state/wishes/{playerId}`, a game id; Caden, 2026-12-26).
+Everyone sees the same list with each game's blurb; the host's tap picks, anyone else's puts their
+name on it. It rides on `handoff` (`wishes`, `wish`, `clearWishes`), only active players' names are
+drawn, and the host's lobby clears it on a rematch (`useLobbySettings`).
 
 **Game night** (`shared/utils/night.js`, `Night.jsx`; settled with Caden 2026-11-16): a running
 table across every game one online table plays — a point for every player you finish above —

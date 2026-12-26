@@ -1,3 +1,4 @@
+import { HostNote } from '../../../shared/components/LobbySettings';
 import MoreSettings from '../../../shared/components/MoreSettings';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
 import ShowPicker from '../../../shared/components/ShowPicker';
@@ -38,7 +39,7 @@ export default function AniTurfSettings({ values, onChange, onReset, players = [
       />
 
       {host && (
-        <p className="mt-4 text-sm text-fg-subtle">You&apos;re the host — your settings apply to everyone.</p>
+        <HostNote />
       )}
 
       <MoreSettings>

@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react';
-import { HostWaitCard, ListBadge, LobbyImport, PlayerRoster, RoomCode } from '../../../shared/components/Lobby';
+import { ListBadge, LobbyImport, PlayerRoster, RoomCode } from '../../../shared/components/Lobby';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
 import { useGamePrefs } from '../../../shared/hooks/useGamePrefs';
-import { useHostPool } from '../../../shared/hooks/useHostPool';
 import { useRepublishProfile } from '../../../shared/hooks/useRepublishProfile';
 import { usePackBackfill } from '../../../shared/hooks/usePackBackfill';
 import AniRankSettings from './AniRankSettings';
@@ -16,9 +15,14 @@ import { usePopularShowList } from '../hooks/usePopularShowList';
 import { POOLS } from '../../../shared/showGuess/popularPool';
 import SettingHelp from '../../../shared/components/SettingHelp';
 import { BOARD_SIZE } from '../rules';
+import LobbySettings, { HostNote } from '../../../shared/components/LobbySettings';
+import { useLobbySettings } from '../../../shared/hooks/useLobbySettings';
 import SetupLayout, { StartBar } from '../../../shared/components/SetupLayout';
 import descriptor from '../index';
 import { Banner, Button, Card, Field, Select } from '../../../shared/ui';
+
+// Everything a guest reads: the saved options, plus the mode's name.
+const SHARED_PREFS = { ...DEFAULT_PREFS, axisLabel: '' };
 
 // The online lobby. The room code, roster, list import and guest wait card are
 // shared/components/Lobby.jsx; what lives here is AniRank's own host-only
@@ -28,21 +32,32 @@ export default function OnlineLobby({ room }) {
   // back into a spec means looking it up among them. Same order as AniRankSetup.
   const { prompts, savePrompt, deletePrompt } = useCustomPrompts();
   const { prefs, savePrefs, resetPrefs } = useGamePrefs('anirank', DEFAULT_PREFS);
-  const [pool, setPool] = useState(prefs.pool);
-  const [sharedOnly, setSharedOnly] = useState(prefs.sharedOnly);
-  const [showsOff, setShowsOff] = useState(prefs.showsOff);
+  const [ownPool, setPool] = useState(prefs.pool);
+  const [ownSharedOnly, setSharedOnly] = useState(prefs.sharedOnly);
+  const [ownShowsOff, setShowsOff] = useState(prefs.showsOff);
   // An axis SPEC — a string for a built-in, the stored prompt object for a
   // custom one. The object is the whole point online: a guest has never seen the
   // host's prompt text, so the definition has to ride into the room with it.
   const savedAxis = resolveSavedAxis(prefs.axisId, prompts);
-  const [axis, setAxis] = useState(savedAxis);
-  const [scoring, setScoring] = useState(prefs.scoring);
-  const [rounds, setRounds] = useState(prefs.rounds);
+  const [ownAxis, setAxis] = useState(savedAxis);
+  const [ownScoring, setScoring] = useState(prefs.scoring);
+  const [ownRounds, setRounds] = useState(prefs.rounds);
   // Saved `blind` only counts if the axis came back too — see AniRankSetup.
-  const [blind, setBlind] = useState(
+  const [ownBlind, setBlind] = useState(
     () => (axisIdOf(savedAxis) === prefs.axisId ? prefs.blind : getAxis(savedAxis).defaultBlind)
   );
-  const [format, setFormat] = useState(prefs.format);
+  const [ownFormat, setFormat] = useState(prefs.format);
+
+  const remembered = {
+    pool: ownPool, sharedOnly: ownSharedOnly, showsOff: ownShowsOff, scoring: ownScoring,
+    blind: ownBlind, format: ownFormat, rounds: ownRounds, axisId: axisIdOf(ownAxis),
+  };
+  // What this room will play: these on the host's phone, the host's on a
+  // guest's. The mode's name goes along, since a prompt the host wrote is on
+  // their phone alone and its id means nothing here.
+  const shown = useLobbySettings(room, { ...remembered, axisLabel: getAxis(ownAxis).label }, SHARED_PREFS);
+  const { pool, sharedOnly, showsOff, scoring, blind, format, rounds } = shown;
+  const axis = room.isHost ? ownAxis : resolveSavedAxis(shown.axisId, []);
 
   // Picking a mode resets how it is dealt to that mode's default — see the same
   // handler in AniRankSetup.
@@ -59,7 +74,7 @@ export default function OnlineLobby({ room }) {
   // silently rewrites a choice only the local builder can express.
   // "Any popular show" is rounds of facts only (axes.js popularAllows), as in
   // AniRankSetup: picking it leaves the comparison and any opinion mode.
-  const popular = useHostPool(room, pool) === 'popular';
+  const popular = pool === 'popular';
   const comparing = !popular && format !== 'round';
   const handlePoolChange = (next) => {
     setPool(next);
@@ -69,8 +84,6 @@ export default function OnlineLobby({ room }) {
     }
   };
   const savedTierFormat = prefs.format !== 'round' ? prefs.format : 'tiers';
-
-  const remembered = { pool, sharedOnly, showsOff, scoring, blind, format, rounds, axisId: axisIdOf(axis) };
 
   // The settings card reports every change as (key, value); the axis-coupled
   // state stays here, because an axis change resets `blind`.
@@ -186,10 +199,8 @@ export default function OnlineLobby({ room }) {
           )}
         </>
       )}
-      right={!room.isHost ? (
-        <HostWaitCard hostName={room.hostName} needsList={!popular} />
-      ) : (
-        <>
+      right={(
+        <LobbySettings room={room}>
           {/* Above the mode picker because it decides how much of the picker
               applies — the same order and the same reason as AniRankSetup. */}
           <Card title="Format" padding="lg" className="mb-6">
@@ -231,22 +242,28 @@ export default function OnlineLobby({ room }) {
                 Lists are built in local play and saved to each player&rsquo;s own device.
                 Start, and everyone picks one to send.
               </p>
-              <p className="mt-3 text-sm text-fg-subtle">
-                You&apos;re the host — your settings apply to everyone.
-              </p>
+              <HostNote className="mt-3 text-sm text-fg-subtle" />
               <SettingsFooter values={remembered} defaults={DEFAULT_PREFS} onReset={applyDefaults} />
             </Card>
           ) : (
             <>
-              <AxisPicker
-                value={axis}
-                onChange={handleAxisChange}
-                counts={active.length ? counts : undefined}
-                popularOnly={popular}
-                prompts={prompts}
-                onSavePrompt={savePrompt}
-                onDeletePrompt={deletePrompt}
-              />
+              {/* A guest reads the one mode picked, not a page of the ones
+                  that weren't. */}
+              {room.isHost ? (
+                <AxisPicker
+                  value={axis}
+                  onChange={handleAxisChange}
+                  counts={active.length ? counts : undefined}
+                  popularOnly={popular}
+                  prompts={prompts}
+                  onSavePrompt={savePrompt}
+                  onDeletePrompt={deletePrompt}
+                />
+              ) : (
+                <Card title="Mode" className="mb-6">
+                  <p className="text-lg text-fg-strong">{shown.axisLabel}</p>
+                </Card>
+              )}
               {/* Never `tiering` here: this card renders only for a round, so it
                   always takes the round wording. */}
               <AniRankSettings
@@ -262,7 +279,7 @@ export default function OnlineLobby({ room }) {
               />
             </>
           )}
-        </>
+        </LobbySettings>
       )}
       start={(
         <StartBar status={status} ready={room.isHost && canStart}>

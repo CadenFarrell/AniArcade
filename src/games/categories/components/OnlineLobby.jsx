@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useGamePrefs } from '../../../shared/hooks/useGamePrefs';
 import { useRepublishProfile } from '../../../shared/hooks/useRepublishProfile';
-import { HostWaitCard, PlayerRoster, RoomCode } from '../../../shared/components/Lobby';
+import { PlayerRoster, RoomCode } from '../../../shared/components/Lobby';
+import LobbySettings from '../../../shared/components/LobbySettings';
+import { useLobbySettings } from '../../../shared/hooks/useLobbySettings';
 import SetupLayout, { StartBar } from '../../../shared/components/SetupLayout';
 import { Banner, Button } from '../../../shared/ui';
 import AniTagSettings from './AniTagSettings';
@@ -46,7 +48,7 @@ export default function OnlineLobby({ room }) {
   // assembling it from five separate pieces at the call site is how one goes
   // missing. `customCategories` is deliberately not among them — see
   // useCategoriesRoom.
-  const [settings, setSettings] = useState(() => ({
+  const [own, setSettings] = useState(() => ({
     rounds: prefs.rounds,
     proposalCap: prefs.proposalCap,
     categoryPool: prefs.categoryPool,
@@ -54,6 +56,8 @@ export default function OnlineLobby({ room }) {
     useCustom: prefs.useCustom,
     opinionCategories: prefs.opinionCategories,
   }));
+  // What this room will play: these on the host's phone, the host's on a guest's.
+  const settings = useLobbySettings(room, own, DEFAULT_PREFS);
   const change = (key, value) => setSettings((s) => ({ ...s, [key]: value }));
 
   const players = room.players ?? [];
@@ -98,17 +102,15 @@ export default function OnlineLobby({ room }) {
       )}
       right={(
         <>
-          {room.isHost ? (
+          <LobbySettings room={room}>
             <AniTagSettings
               values={settings}
               onChange={change}
               playerCount={active.length}
-              customCategories={categories}
+              customCategories={room.isHost ? categories : []}
               onReset={() => { setSettings({ ...DEFAULT_PREFS }); resetPrefs(); }}
             />
-          ) : (
-            <HostWaitCard hostName={room.hostName} />
-          )}
+          </LobbySettings>
           {/* For everyone, host or not — see the note at the top of the file. */}
           <CategoryEditor
             categories={categories}

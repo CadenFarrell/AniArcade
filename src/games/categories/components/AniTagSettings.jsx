@@ -1,3 +1,4 @@
+import { useReadOnly } from '../../../shared/context/readOnlyContext';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
 import MoreSettings from '../../../shared/components/MoreSettings';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
@@ -36,6 +37,8 @@ export default function AniTagSettings({
 }) {
   const { rounds, proposalCap, categoryPool, categorySource, useCustom, opinionCategories } = values;
   const picked = categorySource === 'table';
+  // A guest's phone knows its own written categories, never the host's.
+  const readOnly = useReadOnly();
   const size = poolSize(categoryPool, useCustom ? customCategories : [], { opinion: opinionCategories });
 
   return (
@@ -141,7 +144,7 @@ export default function AniTagSettings({
             className="mb-2"
           />
           <SettingHelp indent more={SETTING_HELP.useCustom.more}>
-            {SETTING_HELP.useCustom.short} {customCount(customCategories)}
+            {SETTING_HELP.useCustom.short} {!readOnly && customCount(customCategories)}
           </SettingHelp>
         </MoreSettings>
 

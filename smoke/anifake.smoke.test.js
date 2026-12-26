@@ -81,8 +81,8 @@ describe('AniFake online', () => {
     const devs = ['h4', 'b4', 'c4'].map((n) => mk(n, { extraMocks: popularMocks }));
     const [A, B] = devs;
     await seatTable(devs, [profile('Lou', 0), profile('Mim', 0), profile('Ned', 0)]);
-    await A.act((r) => r.lobbyPool.share('popular'));
-    await until(() => B.r.lobbyPool.value === 'popular', { what: "the host's pool in a guest's lobby" });
+    await A.act((r) => r.lobbySettings.share('{"pool":"popular"}'));
+    await until(() => B.r.lobbySettings.value === '{"pool":"popular"}', { what: "the host's settings in a guest's lobby" });
     await A.act((r) => r.startGame({ ...SETTINGS, pool: 'popular', popularity: 'any', yearFrom: 1960, yearTo: 2100 }));
     await until(() => devs.every((d) => d.r.view === 'check' && d.r.card), { what: 'cards for a table with no lists' });
     const fakeId = devs.find((d) => d.r.card.isFake).r.myPlayerId;

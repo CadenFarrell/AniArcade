@@ -1,3 +1,5 @@
+import { useReadOnly } from '../../../shared/context/readOnlyContext';
+import { HostNote } from '../../../shared/components/LobbySettings';
 import MoreSettings from '../../../shared/components/MoreSettings';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
 import ShowPicker from '../../../shared/components/ShowPicker';
@@ -23,6 +25,8 @@ const BUILT_IN_COUNT = ROLE_DECK.length;
  * this card), which the Roles note counts so the choice says what it deals.
  */
 export default function AniDraftSettings({ values, onChange, onReset, players = [], host = false, online = false, ownRoles = 0 }) {
+  // A guest's phone knows its own written roles, never the host's.
+  const readOnly = useReadOnly();
   // The footer compares against what this screen can reach: locally the clock
   // is not on the card, so a saved online clock must not read as "changed".
   const shown = online ? values : { ...values, pickClock: DEFAULT_PREFS.pickClock };
@@ -49,7 +53,7 @@ export default function AniDraftSettings({ values, onChange, onReset, players = 
         className="mb-5"
         more={`Write roles in “Your own roles” below. “Only mine” needs at least ${ROLES_PER_ROUND}; with fewer than ${ROLES_PER_ROUND} for each round, some come back in a later round.`}
       >
-        {rolesNote(values.roleDeck, ownRoles)}
+        {readOnly ? guestRolesNote(values.roleDeck) : rolesNote(values.roleDeck, ownRoles)}
       </SettingHelp>
 
       {online && (
@@ -82,7 +86,7 @@ export default function AniDraftSettings({ values, onChange, onReset, players = 
       </MoreSettings>
 
       {host && (
-        <p className="mt-4 text-sm text-fg-subtle">You&apos;re the host — your settings apply to everyone.</p>
+        <HostNote />
       )}
 
       <SettingsFooter values={shown} defaults={DEFAULT_PREFS} onReset={onReset} />
@@ -92,6 +96,11 @@ export default function AniDraftSettings({ values, onChange, onReset, players = 
 
 // What the chosen deck deals, counted, so "Built-in + mine" with nothing
 // written does not read as though something of yours is in it.
+function guestRolesNote(deck) {
+  if (deck === 'mine') return 'Only roles the host wrote.';
+  return `${BUILT_IN_COUNT} built-in roles${deck === 'builtin' ? '' : ', plus any the host wrote'}.`;
+}
+
 function rolesNote(deck, own) {
   const yours = `${own} of your own`;
   if (deck === 'builtin') return `${BUILT_IN_COUNT} built-in roles${own ? ` — your ${own} sit this one out` : ''}.`;

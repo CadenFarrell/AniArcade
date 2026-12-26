@@ -43,6 +43,13 @@ export function normalizeNext(raw) {
   };
 }
 
+// Who would like which game next, `state/wishes/{playerId}` → game id, from the
+// raw snapshot like `next`. Anything that is not a game id is dropped.
+export function normalizeWishes(raw) {
+  if (!raw || typeof raw !== 'object') return {};
+  return Object.fromEntries(Object.entries(raw).filter(([, id]) => typeof id === 'string' && id));
+}
+
 // The games a host may take the table on to: every available one except the
 // game they are finishing (whose own "Back to lobby" already replays it).
 export function nextGameChoices(games, currentId) {

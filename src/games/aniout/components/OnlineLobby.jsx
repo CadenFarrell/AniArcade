@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { HostWaitCard, ListBadge, LobbyImport, PlayerRoster, RoomCode } from '../../../shared/components/Lobby';
+import { ListBadge, LobbyImport, PlayerRoster, RoomCode } from '../../../shared/components/Lobby';
+import LobbySettings from '../../../shared/components/LobbySettings';
+import { useLobbySettings } from '../../../shared/hooks/useLobbySettings';
 import SetupLayout, { StartBar } from '../../../shared/components/SetupLayout';
 import { useGamePrefs } from '../../../shared/hooks/useGamePrefs';
 import { useRepublishProfile } from '../../../shared/hooks/useRepublishProfile';
@@ -27,7 +29,9 @@ import descriptor from '../index';
 export default function OnlineLobby({ room, pack }) {
   const { prefs, savePrefs, resetPrefs } = useGamePrefs(descriptor.id, DEFAULT_PREFS);
   // ONE OBJECT, because it IS what leaves the host's device at Start.
-  const [settings, setSettings] = useState(prefs);
+  const [own, setSettings] = useState(prefs);
+  // What this room will play: these on the host's phone, the host's on a guest's.
+  const settings = useLobbySettings(room, own, DEFAULT_PREFS);
 
   const players = room.players ?? [];
   const me = players.find((p) => p.id === room.myPlayerId) ?? null;
@@ -93,7 +97,7 @@ export default function OnlineLobby({ room, pack }) {
       )}
       right={(
         <>
-          {room.isHost ? (
+          <LobbySettings room={room}>
             <AniOutSettings
               values={settings}
               players={active}
@@ -102,9 +106,7 @@ export default function OnlineLobby({ room, pack }) {
               onChange={(key, value) => setSettings((s) => ({ ...s, [key]: value }))}
               onReset={() => { setSettings({ ...DEFAULT_PREFS }); resetPrefs(); }}
             />
-          ) : (
-            <HostWaitCard hostName={room.hostName} needsList />
-          )}
+          </LobbySettings>
           {/* Online the author is this phone's seat, whatever profile the
               board was saved under — the room hook sets authorId by seat. */}
           <BoardEditor boards={boards} onSave={saveBoard} onDelete={deleteBoard} fixedAuthor={fold(me?.name ?? '')} />

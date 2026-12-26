@@ -124,6 +124,12 @@ describe('next game, same table', () => {
   it('a pick can be taken back, and only the table can write one', async () => {
     const [A, B] = [dev('h4'), dev('h5')];
     const from = await seatTable([A, B], [profile('Di'), profile('Ed')]);
+    // A guest's suggestion reaches the host, and the host's lobby clears it.
+    await B.act((r) => r.handoff.wish('anitune'));
+    await until(() => A.r.handoff.wishes[B.r.myPlayerId] === 'anitune', { what: 'the suggestion' });
+    await A.act((r) => r.handoff.clearWishes());
+    await until(() => Object.keys(B.r.handoff.wishes).length === 0, { what: 'suggestions cleared' });
+
     await A.act((r) => r.handoff.start('anipeek'));
     await until(() => B.r.handoff.next != null, { what: 'the pick lands' });
     await B.act((r) => r.handoff.cancel(from));

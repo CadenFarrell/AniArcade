@@ -1,4 +1,5 @@
 import { GhostButton } from '../ui';
+import { useReadOnly } from '../context/readOnlyContext';
 import { arePrefsDefault } from '../utils/gamePrefs';
 
 /**
@@ -27,6 +28,8 @@ import { arePrefsDefault } from '../utils/gamePrefs';
  * "Reset to defaults" rather than "Reset these".
  */
 export default function SettingsFooter({ values, defaults, onReset }) {
+  // A guest reading the host's card has nothing here to save or reset.
+  if (useReadOnly()) return null;
   return (
     // Wraps rather than shrinking: on a narrow screen the sentence takes the
     // width it needs and the link drops beneath it, instead of the two squeezing
