@@ -250,8 +250,8 @@ export const isOpinion = (axis) => axis?.kind === 'opinion';
 export const isCustom = (axis) => axis?.custom === true;
 
 /**
- * The same kind of mode, in the other pool — the move behind AxisPicker's
- * Shows/Characters toggle.
+ * The same kind of mode, in the other pool — the move behind ModeCard's
+ * Shows/Characters question.
  *
  * `items` used to be a hidden property of whichever axis happened to be picked,
  * discoverable only from a grey line under each mode name. That made half the
@@ -276,6 +276,18 @@ export function axisForPool(spec, items) {
   const match = AXES.find((a) => a.items === want && a.kind === current.kind)
     ?? AXES.find((a) => a.items === want);
   return match?.id ?? DEFAULT_AXIS_ID;
+}
+
+/**
+ * The other way of judging, in the same pool: the move behind ModeCard's "How
+ * is it judged?". axisForPool's twin, with what it keeps and what it changes
+ * swapped round: Shows/Characters stays, taste/facts moves. Returns a spec.
+ */
+export function axisForKind(spec, kind) {
+  const current = getAxis(spec);
+  const want = kind === 'fact' ? 'fact' : 'opinion';
+  if (current.kind === want) return spec;
+  return AXES.find((a) => a.items === current.items && a.kind === want)?.id ?? DEFAULT_AXIS_ID;
 }
 
 /**

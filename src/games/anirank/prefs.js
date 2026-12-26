@@ -71,7 +71,7 @@ export const PACES = [
  *
  * Falling back matters more than it looks. getAxis never returns undefined — an
  * unknown id quietly resolves to DEFAULT_AXIS_ID — so without this check a saved
- * id pointing at a since-deleted prompt would play as "best" while AxisPicker
+ * id pointing at a since-deleted prompt would play as "best" while ModeCard
  * showed nothing selected at all.
  */
 export function resolveSavedAxis(axisId, prompts) {

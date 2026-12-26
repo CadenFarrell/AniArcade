@@ -6,20 +6,17 @@ import { useAutoSeat } from '../../../shared/hooks/useAutoSeat';
 import { useGamePrefs } from '../../../shared/hooks/useGamePrefs';
 import { usePackBackfill } from '../../../shared/hooks/usePackBackfill';
 import AniRankSettings from './AniRankSettings';
-import AxisPicker from './AxisPicker';
-import FormatOption from './FormatOption';
+import ModeCard from './ModeCard';
 import { useCustomPrompts } from '../hooks/useCustomPrompts';
 import { eligibleItems, opinionPoolCounts, popularItems } from '../utils/deck';
 import { DEFAULT_PREFS, axisIdOf, resolveSavedAxis } from '../prefs';
-import { AXES, axisForPool, axisForPopular, getAxis, isOpinion, popularAllows } from '../axes';
+import { AXES, axisForKind, axisForPopular, getAxis, isOpinion, popularAllows } from '../axes';
 import { usePopularShowList } from '../hooks/usePopularShowList';
-import { POOLS } from '../../../shared/showGuess/popularPool';
-import SettingHelp from '../../../shared/components/SettingHelp';
 import { BOARD_SIZE } from '../rules';
 import { LocalRoster } from '../../../shared/components/PlayerSlots';
 import SetupLayout, { StartBar } from '../../../shared/components/SetupLayout';
 import descriptor from '../index';
-import { Banner, Button, Card, Field, Select } from '../../../shared/ui';
+import { Banner, Button } from '../../../shared/ui';
 
 // Local setup. Same shape as AniTuneSetup — the couch you last started any game
 // with is already seated (shared/utils/autoSeat.js; your main profile alone on a
@@ -42,13 +39,18 @@ export default function AniRankSetup({ onStart, error, onBack }) {
   const [showsOff, setShowsOff] = useState(prefs.showsOff);
   // An axis SPEC, not an id — a string for a built-in, the stored prompt object
   // for one the player wrote. See getAxis.
-  const savedAxis = resolveSavedAxis(prefs.axisId, prompts);
+  // The popular pool only plays facts, so a saved pair that disagrees starts on
+  // the mode it can play: ModeCard asks about the pool only under facts.
+  const [savedAxis] = useState(() => {
+    const saved = resolveSavedAxis(prefs.axisId, prompts);
+    return prefs.pool === 'popular' ? axisForPopular(saved) : saved;
+  });
   const [axis, setAxis] = useState(savedAxis);
   const [scoring, setScoring] = useState(prefs.scoring);
   const [rounds, setRounds] = useState(prefs.rounds);
   const [pace, setPace] = useState(prefs.pace);
   // 'round' | 'tiers' | 'ranked' — which half of the game Start opens.
-  const [format, setFormat] = useState(prefs.format);
+  const [format, setFormat] = useState(prefs.pool === 'popular' ? 'round' : prefs.format);
   // The saved `blind` is only trusted when the axis it was saved beside is the
   // one we actually got back. resolveSavedAxis falls back when a custom prompt
   // has been deleted, and a blind flag chosen for that prompt says nothing about
@@ -63,6 +65,9 @@ export default function AniRankSetup({ onStart, error, onBack }) {
   const handleAxisChange = (spec) => {
     setAxis(spec);
     setBlind(getAxis(spec).defaultBlind);
+    // A mode the popular pool cannot deal goes back to the table's own lists,
+    // rather than the pool dragging the mode somewhere nobody picked.
+    if (!popularAllows(spec)) setPool('lists');
   };
 
   // Switching to a tier format has to drag the axis with it when the current one
@@ -70,13 +75,14 @@ export default function AniRankSetup({ onStart, error, onBack }) {
   // the pool by a stat older profiles do not carry), so leaving one selected
   // would show an empty picker while quietly ranking a fraction of the list.
   //
-  // Through axisForPool, not straight to DEFAULT_PREFS.axisId: that is a *shows*
+  // Through axisForKind, not straight to DEFAULT_PREFS.axisId: that is a *shows*
   // mode, so someone on "Character popularity" would be silently moved off their
   // characters as well as off facts. Only one of those two is the point.
   const handleFormatChange = (next) => {
     setFormat(next);
-    if (next !== 'round' && getAxis(axis).kind === 'fact') {
-      handleAxisChange(axisForPool(DEFAULT_PREFS.axisId, getAxis(axis).items));
+    if (next !== 'round') {
+      setPool('lists');
+      if (getAxis(axis).kind === 'fact') handleAxisChange(axisForKind(axis, 'opinion'));
     }
   };
 
@@ -208,6 +214,11 @@ export default function AniRankSetup({ onStart, error, onBack }) {
                   : sharedOnly && players.length > 1
                     ? ` Turn off “Shared ${noun} only”, or add more lists.`
                     : ' Tap a player’s face to add or update their list.'}
+                {!popular && !tiering && (
+                  <Button variant="secondary" size="sm" className="mt-3" onClick={() => handlePoolChange('popular')}>
+                    Play popular shows instead
+                  </Button>
+                )}
               </Banner>
             )}
 
@@ -223,53 +234,16 @@ export default function AniRankSetup({ onStart, error, onBack }) {
         )}
         right={(
           <>
-            {/* Above the mode picker because it decides how much of the picker
-                applies: a tier list has no fact axes, no blind deal and no score. */}
-            <Card title="Format" padding="lg" className="mb-6">
-              {/* First, because it decides what else applies: the popular pool
-                  is rounds of facts only. */}
-              <Field label="Cards from" htmlFor="anirank-pool" className="mb-2">
-                <Select id="anirank-pool" value={pool} onChange={(e) => handlePoolChange(e.target.value)}>
-                  {POOLS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
-                </Select>
-              </Field>
-              <SettingHelp className="mb-4">
-                {popular
-                  ? 'Well-known shows and their main characters, watched or not. No list needed. Fact rounds only.'
-                  : POOLS.find((p) => p.id === pool)?.blurb}
-              </SettingHelp>
-              <div className="flex flex-col gap-2">
-                <FormatOption
-                  active={format === 'round' || popular}
-                  onClick={() => handleFormatChange('round')}
-                  title="Round of ten"
-                  hint="Ten random cards, one board, scored against an answer key."
-                />
-                {!popular && (
-                  <>
-                    <FormatOption
-                      active={format === 'tiers'}
-                      onClick={() => handleFormatChange('tiers')}
-                      title="Tier list"
-                      hint={`Every ${noun.replace(/s$/, '')} you have, sorted into S–D rows. Saved and kept.`}
-                    />
-                    <FormatOption
-                      active={format === 'ranked'}
-                      onClick={() => handleFormatChange('ranked')}
-                      title="Full ranking"
-                      hint={`Every ${noun.replace(/s$/, '')} you have, in one strict order from 1 to N.`}
-                    />
-                  </>
-                )}
-              </div>
-            </Card>
-
-            <AxisPicker
-              value={axis}
-              onChange={handleAxisChange}
+            <ModeCard
+              format={popular ? 'round' : format}
+              onFormatChange={handleFormatChange}
+              axis={axis}
+              onAxisChange={handleAxisChange}
+              pool={pool}
+              onPoolChange={handlePoolChange}
+              rounds={rounds}
+              scoring={scoring}
               counts={players.length ? counts : undefined}
-              opinionOnly={tiering}
-              popularOnly={popular}
               minCount={need}
               prompts={prompts}
               onSavePrompt={savePrompt}
@@ -323,6 +297,3 @@ export default function AniRankSetup({ onStart, error, onBack }) {
     </>
   );
 }
-
-// One format. Same treatment as AxisPicker's AxisButton so the two cards read as
-// one set of choices rather than two unrelated widgets.

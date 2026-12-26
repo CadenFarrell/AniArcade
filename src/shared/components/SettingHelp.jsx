@@ -56,7 +56,7 @@ export default function SettingHelp({ indent = false, more, className = '', chil
  * is somewhere above the fold is a feature nobody finds.
  *
  * A real <button> with aria-pressed, matching every other toggle in the app
- * (FormatOption, ModePicker, AxisPicker's AxisButton) — a complete keyboard and
+ * (FormatOption, ModePicker, ModeCard's AxisButton) — a complete keyboard and
  * screen-reader story with no extra wiring. Renders nothing at all outside a
  * HelpDetailProvider, where it would be a control that does nothing.
  */

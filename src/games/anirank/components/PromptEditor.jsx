@@ -5,7 +5,7 @@ import {
 import { Button, Field, Icon, Input, Modal } from '../../../shared/ui';
 import { useConfirm } from '../../../shared/hooks/useConfirm';
 
-// Writes or edits one custom prompt. Used from AxisPicker, so both the local
+// Writes or edits one custom prompt. Used from ModeCard, so both the local
 // setup screen and the online lobby get it without either owning it.
 //
 // The player types a CLAUSE, not a sentence — "most likely to steal your food" —

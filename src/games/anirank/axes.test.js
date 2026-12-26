@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   AXES, DEFAULT_AXIS_ID, MAX_END_LABEL_LEN, MAX_PROMPT_LEN,
-  axesOfKind, axisForPool, axisForPopular, customAxis, getAxis, isCustom, itemKey, needsEndLabels,
+  axesOfKind, axisForKind, axisForPool, axisForPopular, customAxis, getAxis, isCustom, itemKey, needsEndLabels,
   normalizeCustomPrompt, popularAllows, promptFor,
 } from './axes';
 import { trueOrder } from './rules';
@@ -329,5 +329,24 @@ describe('the popular pool’s modes', () => {
     expect(getAxis(axisForPopular('best')).items).toBe('shows');
     expect(axisForPopular('fight')).toBe('favourites');
     expect(axisForPopular('watchtime')).toBe('year');
+  });
+});
+
+describe('axisForKind', () => {
+  it('switches taste and facts without leaving the pool', () => {
+    for (const spec of AXES.map((a) => a.id)) {
+      for (const kind of ['fact', 'opinion']) {
+        const to = getAxis(axisForKind(spec, kind));
+        expect(to.kind).toBe(kind);
+        expect(to.items).toBe(getAxis(spec).items);
+      }
+    }
+  });
+
+  it('leaves a mode already judged that way alone, a written prompt included', () => {
+    const mine = normalizeCustomPrompt({ text: 'most cursed', items: 'characters' });
+    expect(axisForKind('overrated', 'opinion')).toBe('overrated');
+    expect(axisForKind(mine, 'opinion')).toBe(mine);
+    expect(axisForKind(mine, 'fact')).toBe('favourites');
   });
 });
