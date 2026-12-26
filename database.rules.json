@@ -326,7 +326,7 @@
     "groupResults": {
       "$gid": {
         ".read": "auth != null && root.child('groups/'+$gid+'/members/'+auth.uid).exists()",
-        ".write": "auth != null && !newData.exists() && root.child('groups/'+$gid+'/maker').val() === auth.uid",
+        ".write": "auth != null && !newData.exists() && !newData.parent().parent().child('groups/'+$gid).exists() && root.child('groups/'+$gid+'/maker').val() === auth.uid",
         "$id": {
           ".write": "auth != null && !data.exists() && newData.exists() && root.child('groups/'+$gid+'/members/'+auth.uid).exists() && root.child('results/'+auth.uid+'/'+$id).exists()",
           ".validate": "newData.hasChildren(['at', 'room', 'game', 'players'])",

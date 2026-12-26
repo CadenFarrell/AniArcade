@@ -137,7 +137,7 @@ describe('next game, same table', () => {
     await A.act(async (r) => { code = await r.createRoom(table[0]); });
     await A.act((r) => r.handoff.carry(from, code));
     expect(await adminGet(`rooms/${code}/state/night`), 'the games, and nothing of the old room\'s moment')
-      .toEqual({ games: [line, line] });
+      .toEqual({ games: [line, line].map((l) => ({ ...l, id: expect.any(String) })) });
     await A.act((r) => r.handoff.announce(from, code));
     for (const [d, p] of [[B, table[1]], [C, table[2]]]) {
       await d.act((r) => r.leaveRoom());
