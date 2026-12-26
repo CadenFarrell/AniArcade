@@ -250,7 +250,8 @@ export default function OnlineGame({ onBack, onExit }) {
                 clipStarted={uncovered}
                 clipDone={wholeShown || (frameFor === 'failed' && uncovered)}
                 onBuzz={room.buzz}
-                onAnswer={(guess) => room.resolveBuzz(question, guess)}
+                onAnswer={(guess, season) => room.resolveBuzz(question, guess, season)}
+                seasonMode={g.seasonMode}
                 onGiveUp={room.giveUp}
                 words={FRAME_WORDS}
               />
@@ -268,7 +269,8 @@ export default function OnlineGame({ onBack, onExit }) {
                 lives={lastManStanding ? g.lives : null}
                 eliminated={g.eliminated}
                 clipStarted={uncovered}
-                onSubmit={(text) => room.submitAnswer(question, text)}
+                onSubmit={(text, season) => room.submitAnswer(question, text, season)}
+                seasonMode={g.seasonMode}
                 // The host's alone, as AniTune's: it charges nobody a life.
                 onReveal={room.isHost ? room.revealNow : null}
                 words={FRAME_WORDS}

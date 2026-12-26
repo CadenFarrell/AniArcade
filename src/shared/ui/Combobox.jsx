@@ -1,5 +1,10 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Input } from './Field';
+import { isTouch, useAboveKeyboard } from './useAboveKeyboard';
+
+// Over a phone's keyboard there is room for the box, this many rows, and
+// whatever is being guessed. The best matches come first.
+const TOUCH_ROWS = 4;
 
 // The typeahead shell: a text box with a ranked suggestion list under it.
 //
@@ -24,7 +29,7 @@ import { Input } from './Field';
 export default function Combobox({
   value,
   onChange,
-  suggestions = [],
+  suggestions: allSuggestions = [],
   onSelect,
   onSubmit,
   renderOption,
@@ -42,11 +47,17 @@ export default function Combobox({
 }) {
   const [activeIdx, setActiveIdx] = useState(-1);
   const [dismissed, setDismissed] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [touch] = useState(isTouch);
+  const suggestions = touch ? allSuggestions.slice(0, TOUCH_ROWS) : allSuggestions;
+  const rootRef = useRef(null);
+  const listRef = useRef(null);
   // Escape hides the current list; typing brings it back. Kept as state rather
   // than by clearing `suggestions` (which the caller owns) so the caller never
   // has to know the list was dismissed.
   const open = suggestions.length > 0 && !dismissed;
   const listId = useId();
+  useAboveKeyboard(rootRef, listRef, { focused, count: open ? suggestions.length : 0 });
   const optionId = (i) => `${listId}-opt-${i}`;
 
   const change = (text) => {
@@ -85,12 +96,14 @@ export default function Combobox({
   };
 
   return (
-    <div className={className}>
+    <div ref={rootRef} className={className}>
       <Input
         type={type}
         value={value}
         onChange={(e) => change(e.target.value)}
         onKeyDown={onKeyDown}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         placeholder={placeholder}
         maxLength={maxLength}
         autoFocus={autoFocus}
@@ -112,10 +125,11 @@ export default function Combobox({
           and only the second click submits. */}
       {open && (
         <div
+          ref={listRef}
           id={listId}
           role="listbox"
           aria-label={ariaLabel}
-          className="mt-3 max-h-72 w-full overflow-y-auto overflow-x-hidden rounded-pop
+          className="mt-3 max-h-72 w-full overflow-y-auto overflow-x-hidden
             rounded-pop border border-ink bg-surface shadow-pop-sm"
         >
           {suggestions.map((option, i) => (
@@ -131,7 +145,7 @@ export default function Combobox({
               // onMouseDown, not onClick: the input blurs first, and a list that
               // unmounts on blur would swallow the click entirely.
               onMouseDown={(e) => { e.preventDefault(); pick(option); }}
-              className={`flex cursor-pointer items-center gap-3 px-4 py-2
+              className={`flex min-h-12 cursor-pointer items-center gap-3 px-4 py-2
                 ${i === activeIdx ? 'bg-pop-pink/15' : 'hover:bg-wash'}`}
             >
               {renderOption(option)}

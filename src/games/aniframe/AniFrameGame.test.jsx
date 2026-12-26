@@ -31,8 +31,8 @@ const PACK = {
     },
     aliases: {},
   },
-  'stills/v1/1.json': { f: [[3, 'The Green Seat', 'mushi.jpg']] },
-  'stills/v1/2.json': { f: [[5, 'Murder Machine', 'trigun.jpg']] },
+  'stills/v1/1.json': { f: [[3, 'The Green Seat', 'mushi.jpg', 1]] },
+  'stills/v1/2.json': { f: [[5, 'Murder Machine', 'trigun.jpg', 1]] },
 };
 const TITLE_BY_IMAGE = { [`${STILL_PREFIX}mushi.jpg`]: 'Mushishi', [`${STILL_PREFIX}trigun.jpg`]: 'Trigun' };
 
@@ -99,7 +99,7 @@ describe('AniFrame, on one device', () => {
     await user.click(buzz);
     await user.type(screen.getByRole('combobox', { name: /which anime is this/i }), first);
     await user.click(screen.getByRole('button', { name: /lock in/i }));
-    expect(await screen.findByText(/^Episode \d+: /)).toBeTruthy();
+    expect(await screen.findByText(/^Season 1, episode \d+: /)).toBeTruthy();
     await user.click(screen.getByRole('button', { name: /next frame/i }));
 
     // Frame 2: the other show, and a miss ends it for a table of one.
@@ -113,5 +113,28 @@ describe('AniFrame, on one device', () => {
     expect(await screen.findByRole('heading', { name: 'Final Scores' })).toBeTruthy();
     expect(screen.getByText('The 2 frames')).toBeTruthy();
     expect(fetched.every((p) => /^(stills|facts)\//.test(p))).toBe(true);
+  });
+
+  it('asks for the season when it is required, and holds Lock in until one is picked', async () => {
+    const user = userEvent.setup();
+    seedProfiles([{ id: profileIdFromName('Ann'), name: 'Ann', animeList: [] }]);
+    localStorage.setItem('aniarcade_game_prefs', JSON.stringify({ aniframe: { pool: 'popular', roundSize: 2, mode: 'race', seasonMode: 'required' } }));
+    localStorage.setItem('aniarcade_last_tables', JSON.stringify({ aniframe: [profileIdFromName('Ann')] }));
+    renderArcade(<AniFrameGame onExit={() => {}} />);
+    await user.click(screen.getByRole('button', { name: /play on this device/i }));
+    const go = screen.getByRole('button', { name: /start game/i });
+    await waitFor(() => expect(go.disabled).toBe(false));
+    await user.click(go);
+    await waitFor(() => expect(frame()).toBeTruthy());
+    fireEvent.load(frame());
+    await user.click(screen.getByRole('button', { name: /buzz ann/i }));
+    await user.type(screen.getByRole('combobox', { name: /which anime is this/i }), TITLE_BY_IMAGE[frame().getAttribute('src')]);
+    const lock = screen.getByRole('button', { name: /lock in/i });
+    expect(lock.disabled).toBe(true);
+    await user.click(screen.getByRole('button', { name: 'Season 2' }));
+    await user.click(lock);
+    // Both shows' frames are season 1.
+    expect(await screen.findByText(/not season 2/)).toBeTruthy();
+    expect(screen.getByText(/^Season 1, episode \d+: /)).toBeTruthy();
   });
 });

@@ -56,6 +56,9 @@ export default function AniFrameRound({
   const aloud = !race && localEntry === 'aloud' && players.length > 1;
   const privateEntry = !race && !aloud;
   const doubled = songMultiplier(state) > 1;
+  const seasonMode = state.seasonMode ?? 'off';
+  // Out loud the answer is on screen: with no season to check, none is asked for.
+  const spokenSeason = question?.season ? seasonMode : 'off';
 
   useEffect(() => { onProgress?.(state); }, [state, onProgress]);
   useEffect(() => { setQuestion(question); }, [question, setQuestion]);
@@ -185,7 +188,8 @@ export default function AniFrameRound({
               lockedOut={state.lockedOut}
               buzzedBy={state.buzzedBy}
               question={question}
-              detail={question.year ? String(question.year) : null}
+              detail={[spokenSeason !== 'off' && `Season ${question.season}`, question.year].filter(Boolean).join(' · ') || null}
+              seasonMode={spokenSeason}
               clipDone={wholeShown}
               onClaim={claimSpoken}
               onAward={awardSpoken}
@@ -204,7 +208,8 @@ export default function AniFrameRound({
               // No buzzing a frame nobody can see yet.
               clipStarted={loaded || failed}
               onBuzz={buzz}
-              onAnswer={(guess) => resolveBuzz(question, guess)}
+              onAnswer={(guess, season) => resolveBuzz(question, guess, season)}
+              seasonMode={seasonMode}
               onGiveUp={giveUp}
               words={FRAME_WORDS}
             />
@@ -221,12 +226,14 @@ export default function AniFrameRound({
                   key={state.index}
                   players={players.filter((p) => livePlayerIds(state, players.map((x) => x.id)).includes(p.id))}
                   onDone={selfReport}
+                  bonusTitle={spokenSeason === 'bonus' ? 'Who got the season too?' : null}
                   hint={(
                     <>
                       <span className="mb-1 block font-display text-2xl font-bold text-fg-strong [overflow-wrap:anywhere]">
                         {question.animeTitle}
                       </span>
-                      Tick everyone who said it.
+                      {spokenSeason !== 'off' && <span className="mb-1 block">Season {question.season}</span>}
+                      {spokenSeason === 'required' ? 'Tick everyone who said the show and the season.' : 'Tick everyone who said it.'}
                     </>
                   )}
                 />
@@ -255,7 +262,8 @@ export default function AniFrameRound({
               eliminated={state.eliminated}
               onStartGuessing={startGuessing}
               onReady={beginEntry}
-              onSubmit={(text) => submitAnswer(question, text)}
+              onSubmit={(text, season) => submitAnswer(question, text, season)}
+              seasonMode={seasonMode}
               words={FRAME_WORDS}
             />
           )}

@@ -12,7 +12,7 @@ export default function OnlineSimultaneousRound({
   players, questions, question, game, myPlayerId,
   iHaveAnswered, iAmOut = false, lives = null, eliminated = [], clipStarted,
   onSubmit, onReveal,
-  words = TUNE_WORDS,
+  words = TUNE_WORDS, seasonMode = 'off',
 }) {
   const answers = game.answers || {};
   // Only players still in the running count toward the gate or the "waiting on"
@@ -117,7 +117,8 @@ export default function OnlineSimultaneousRound({
         placeholder="Type your answer…"
         submitLabel="Lock in"
         skipLabel="Pass"
-        onSubmit={(text) => onSubmit(text)}
+        seasonMode={seasonMode}
+        onSubmit={onSubmit}
         onSkip={() => onSubmit('')}
       />
       {strip}

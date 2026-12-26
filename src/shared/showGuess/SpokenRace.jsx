@@ -11,13 +11,15 @@ import { TUNE_WORDS } from './words';
  * (rules.awardSpoken). A wrong call ends the song: the answer is on the screen.
  *
  * Words the playtest bot presses: "Someone got it", "<name> said it first",
- * "Right", "Wrong", and the shared "Nobody got it. Reveal the answer".
+ * "Right" ("Show and season" when the season counts), "Just the show", "Wrong", and the shared "Nobody got it. Reveal the answer".
  */
 export default function SpokenRace({
   players, lockedOut = [], buzzedBy, question, clipDone, onClaim, onAward, onGiveUp,
   // The line under the title while the table checks it (AniTune: the theme
   // and year), and what this game's prompt is called (./words.js).
   detail = null, words = TUNE_WORDS,
+  // The season setting (rules.gradeGuess), 'off' where the frame has no season.
+  seasonMode = 'off',
 }) {
   const [picking, setPicking] = useState(false);
 
@@ -34,7 +36,20 @@ export default function SpokenRace({
         {detail && <p className="mt-1 text-sm text-fg-helper">{detail}</p>}
         <div className="mt-5 grid grid-cols-2 gap-3">
           <Button variant="danger" size="lg" sound="no" onClick={() => onAward(false)}>Wrong</Button>
-          <Button variant="success" size="lg" sound="yes" onClick={() => onAward(true)}>Right</Button>
+          <Button variant="success" size="lg" sound="yes" onClick={() => onAward(true, { bonus: seasonMode === 'bonus' })}>
+            {seasonMode === 'off' ? 'Right' : 'Show and season'}
+          </Button>
+          {seasonMode !== 'off' && (
+            <Button
+              variant="secondary"
+              size="lg"
+              sound={seasonMode === 'bonus' ? 'yes' : 'no'}
+              className="col-span-2"
+              onClick={() => onAward(seasonMode === 'bonus')}
+            >
+              Just the show
+            </Button>
+          )}
         </div>
       </Card>
     );

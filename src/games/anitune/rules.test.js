@@ -698,8 +698,8 @@ describe('scoreParts', () => {
   });
 
   it('has no speed half untimed, and nothing at all for a wrong answer', () => {
-    expect(scoreParts({ correct: true, ms: null }, null)).toEqual({ base: 1, speed: 0 });
-    expect(scoreParts({ correct: false, ms: 100 }, 20000)).toEqual({ base: 0, speed: 0 });
+    expect(scoreParts({ correct: true, ms: null }, null)).toEqual({ base: 1, speed: 0, season: 0 });
+    expect(scoreParts({ correct: false, ms: 100 }, 20000)).toEqual({ base: 0, speed: 0, season: 0 });
   });
 });
 

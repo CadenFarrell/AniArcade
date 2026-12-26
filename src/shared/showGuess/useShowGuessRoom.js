@@ -263,12 +263,12 @@ export function useShowGuessRoom({ storageKey, deal, orphanMessage }) {
     [applyGame, myPlayerId]
   );
 
-  const resolveBuzz = useCallback((question, guess) => applyGame((game) => {
+  const resolveBuzz = useCallback((question, guess, season) => applyGame((game) => {
     // Only the buzzer resolves, and only while still buzzed — guards a stale tap.
     if (game.phase !== 'buzzed' || game.buzzedBy !== myPlayerId) return { patch: {} };
     // Active roster: a wrong buzz should reveal once everyone *still here* is
     // locked out, not wait on players who have gone.
-    return rules.resolveBuzz(game, question, guess, rosterRef.current.active, nowRef.current());
+    return rules.resolveBuzz(game, question, guess, rosterRef.current.active, nowRef.current(), season);
   }), [applyGame, myPlayerId, rosterRef]);
 
   const giveUp = useCallback(
@@ -278,8 +278,8 @@ export function useShowGuessRoom({ storageKey, deal, orphanMessage }) {
 
   // --- Simultaneous ---
 
-  const submitAnswer = useCallback((question, text) => applyGame((game) =>
-    rules.submitOnlineAnswer(game, question, myPlayerId, text, liveIds(game), nowRef.current())
+  const submitAnswer = useCallback((question, text, season) => applyGame((game) =>
+    rules.submitOnlineAnswer(game, question, myPlayerId, text, liveIds(game), nowRef.current(), season)
   ), [applyGame, myPlayerId, liveIds]);
 
   // The manual escape hatch, used when someone has wandered off. Charges nobody

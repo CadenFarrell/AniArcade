@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { suggestTitles } from './titleMatch';
+import { SEASON_MAX, seasonLabel } from './rules';
 import { Button, Combobox } from '../ui';
 
 // The title entry field, shared by both modes. Owns its own draft text so the
@@ -19,6 +20,12 @@ import { Button, Combobox } from '../ui';
 // everyone watching. isCorrectTitleGuess is generous enough (4+ character
 // fragments, token subsets, either the list title or the romaji name) that
 // typing without autocomplete still works.
+//
+// `seasonMode` (AniFrame) adds the season buttons, and the season goes to
+// onSubmit beside the text. The same six for every show, so they say nothing
+// about how many this one has.
+const SEASONS = Array.from({ length: SEASON_MAX }, (_, i) => i + 1);
+
 export default function GuessInput({
   questions,
   masked = false,
@@ -26,11 +33,22 @@ export default function GuessInput({
   submitLabel = 'Guess',
   skipLabel,
   disabled = false,
+  seasonMode = 'off',
   onSubmit,
   onSkip,
 }) {
   const [guess, setGuess] = useState('');
   const [suggestions, setSuggestions] = useState([]);
+  const [season, setSeason] = useState(null);
+  const needsSeason = seasonMode === 'required' && season == null;
+
+  // Splitting some nine hundred titles into their abbreviations is done once
+  // per title and kept; done here, it is not the first letter typed that waits.
+  useEffect(() => {
+    if (masked) return undefined;
+    const id = setTimeout(() => suggestTitles(questions, 'zz'), 0);
+    return () => clearTimeout(id);
+  }, [questions, masked]);
 
   const updateGuess = (value) => {
     setGuess(value);
@@ -38,9 +56,10 @@ export default function GuessInput({
   };
 
   const submit = () => {
-    if (!guess.trim() || disabled) return;
+    if (!guess.trim() || disabled || needsSeason) return;
     setSuggestions([]);
-    onSubmit(guess);
+    if (seasonMode === 'off') onSubmit(guess);
+    else onSubmit(guess, season);
   };
 
   return (
@@ -67,6 +86,30 @@ export default function GuessInput({
         className="mb-3"
       />
 
+      {seasonMode !== 'off' && (
+        <div className="mb-3" role="group" aria-label="Season">
+          <p className="mb-1.5 text-sm text-fg-helper">
+            {seasonMode === 'required' ? 'Which season? You need it to score.' : 'Which season? It’s worth a bonus.'}
+          </p>
+          <div className="grid grid-cols-6 gap-2">
+            {SEASONS.map((n) => (
+              <button
+                key={n}
+                type="button"
+                aria-label={`Season ${seasonLabel(n)}`}
+                aria-pressed={season === n}
+                disabled={disabled}
+                onClick={() => setSeason((s) => (s === n ? null : n))}
+                className={`focus-pop min-h-12 rounded-pop-sm border font-display text-lg font-bold ${
+                  season === n ? 'border-ink bg-ink text-paper' : 'border-ink bg-surface text-fg-strong hover:bg-wash'}`}
+              >
+                {seasonLabel(n)}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="flex gap-3">
         {onSkip && (
           <Button
@@ -83,7 +126,7 @@ export default function GuessInput({
           size="lg"
           fullWidth
           onClick={submit}
-          disabled={disabled || !guess.trim()}
+          disabled={disabled || !guess.trim() || needsSeason}
         >
           {submitLabel}
         </Button>

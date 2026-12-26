@@ -15,7 +15,7 @@ export default makeStrategy({
     pool: ['lists', 'popular'],
     sharedOnly: [true, false],
     popularity: ['any', 'known', 'popular'],
-    laterSeasons: [false, true],
+    seasonMode: ['off', 'bonus', 'required'],
     // One device only (online ignores them).
     localRace: ['buzz', 'shout'],
     localEntry: ['private', 'aloud'],
@@ -37,8 +37,10 @@ export default makeStrategy({
     }
 
     // Shout it: a claimed frame is checked by the table, right about half the time.
-    const right = find(snap, /^right$/i);
+    const right = find(snap, /^(right|show and season)$/i);
     const wrong = find(snap, /^wrong$/i);
+    const justShow = find(snap, /^just the show$/i);
+    if (justShow && rng.chance(0.3)) return click(justShow, 'right show, no season');
     if (right && wrong) return click(rng.chance(0.5) ? right : wrong, 'check the shouted answer');
     const first = findAll(snap, / said it first$/i);
     if (first.length) return click(rng.pick(first), 'who said it first');
@@ -55,6 +57,8 @@ export default makeStrategy({
       if (!pressed.length && rng.chance(0.25)) return click(find(snap, /^nobody got it$/i), 'nobody got it');
       const unpressed = ticks.filter((c) => !c.pressed);
       if (unpressed.length && (!pressed.length || rng.chance(0.4))) return click(rng.pick(unpressed), 'tick who got it');
+      const too = findAll(snap, / got that too$/i).filter((c) => !c.pressed);
+      if (too.length && rng.chance(0.4)) return click(rng.pick(too), 'got the season too');
       if (done && !done.disabled) return click(done, 'done ticking');
     }
 
@@ -62,6 +66,11 @@ export default makeStrategy({
     const box = find(snap, /which anime is this/i);
     if (box) {
       const lock = find(snap, /^lock in/i);
+      // The season buttons: picked before locking in, always when required.
+      const seasons = findAll(snap, /^season \d/i).filter((c) => c.role === 'button');
+      if (box.value && seasons.length && !seasons.some((c) => c.pressed) && (lock?.disabled || rng.chance(0.6))) {
+        return click(rng.pick(seasons), 'pick a season');
+      }
       if (box.value && lock) return click(lock, 'lock in answer');
       const options = snap.controls.filter((c) => c.role === 'option' && !c.disabled);
       if (options.length) return click(rng.pick(options), 'pick a suggestion');

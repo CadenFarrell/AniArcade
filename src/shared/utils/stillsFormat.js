@@ -5,12 +5,11 @@
 // means. Explicit `.js` extensions for the same reason facts.js carries them:
 // plain Node imports this module, and it does no extensionless resolution.
 //
-// Where the frames come from: AniList's `streamingEpisodes`, each linked
-// streaming site's episode list, whose `thumbnail` is a real 640×360 frame from
-// the episode (Crunchyroll's CDN, nearly always). Measured on 2026-12-08: 24 of
-// 24 sampled links answered, 35–90 KB each. The images are never copied here —
-// the pack holds links, and a player's browser loads the frame from the CDN as
-// a plain <img>, exactly as every portrait in the arcade loads from AniList's.
+// Where the frames come from: Kitsu's episode thumbnails and AniList's
+// `streamingEpisodes` (Crunchyroll's CDN, 640×360, 35–90 KB); generateStills.js
+// says which when. The images are never copied here — the pack holds links, and
+// a player's browser loads the frame as a plain <img>, exactly as every
+// portrait in the arcade loads from AniList's.
 //
 // WHY ONE FILE A SHOW and not one pack: a frame link is a 32-digit hash, which
 // does not compress, and a thousand shows of them came to well over a megabyte.
@@ -21,8 +20,8 @@ import { EPISODE_TITLE_PATTERN } from './facts.js';
 // Stored paths drop these prefixes, the way castPackFormat.js drops AniList's
 // portrait prefix: every link in the pack starts with one of them, so writing
 // it a few thousand times is the whole size of the file for nothing. A link
-// that does NOT start with its prefix is stored whole (it starts "http"), so a
-// second streaming site's CDN costs size, never correctness.
+// that does NOT start with its prefix is stored whole (it starts "http"), so another site's (Kitsu's)
+// costs size, never correctness.
 export const STILL_PREFIX = 'https://img1.ak.crunchyroll.com/i/';
 export const COVER_PREFIX = 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/';
 
@@ -37,10 +36,12 @@ export const expandStill = (path) => expand(path, STILL_PREFIX);
 export const compactCover = (url) => compact(url, COVER_PREFIX);
 export const expandCover = (path) => expand(path, COVER_PREFIX);
 
-// Frames kept per season group. A dozen is plenty of variety for one show over
-// many games (recent deals steer away from the frame shown last time), and the
+// Frames kept per season. A dozen is plenty of variety for one show over
+// many games (the deal steers away from frames already shown), and the
 // number is what sets a show file's size.
 export const STILLS_PER_GROUP = 12;
+// And per show, so a ten-season show's file stays a couple of KB.
+export const STILLS_PER_SHOW = 60;
 
 // The spoiler guard: a season's last episodes are where its ending is, so a
 // frame from one can give away the ending to a player who has not watched it —
@@ -150,19 +151,21 @@ export function showFor(index, key) {
 
 // ── A show's file ─────────────────────────────────────────────────────────
 //
-// { f: [[n, title, path], …], l: [[n, title, path], …] }
+// { f: [[n, title, path, season], …], l: [[n, title, path, season], …] }
 //
 // `f` is the franchise's first season (its canonical member, as an import
-// groups it), `l` every later season's frames together. Kept apart because
-// later seasons are behind the spoiler setting (prefs `laterSeasons`): a frame
-// from season four shows who is still alive in season four.
+// groups it), `l` every later season's frames together. The game deals from
+// both (Caden, 2026-12-26). They stay two lists because a tab still open on an
+// app from before that reads them as two. `season` is seasonNumber.js's, left
+// off where it could not say; an older app ignores it, and a file from before
+// it existed reads as "unknown".
 
 const decodeStill = (row) => {
   if (!Array.isArray(row)) return null;
-  const [n, title, path] = row;
+  const [n, title, path, season] = row;
   const url = expandStill(path);
   if (!url) return null;
-  return { n: Number.isInteger(n) && n > 0 ? n : null, title: typeof title === 'string' && title ? title : null, url };
+  return { n: Number.isInteger(n) && n > 0 ? n : null, title: typeof title === 'string' && title ? title : null, season: Number.isInteger(season) && season > 0 ? season : null, url };
 };
 
 /** A stored show file → `{ first: Still[], later: Still[] }`. */
@@ -171,8 +174,16 @@ export function decodeShowFile(raw) {
   return { first: list(raw?.f), later: list(raw?.l) };
 }
 
-/** The frames a deal may choose from, by the spoiler setting. */
-export function stillsToDeal(file, { laterSeasons = false } = {}) {
+/** One frame as a file stores it, with its season where that is known. */
+export const withSeason = (still, season) => (season ? [...still.slice(0, 3), season] : still);
+
+/**
+ * The frames a deal may choose from: every season's. `numbered` (the season
+ * setting is on) keeps to frames whose season is known, unless the show has none.
+ */
+export function stillsToDeal(file, { numbered = false } = {}) {
   if (!file) return [];
-  return laterSeasons ? [...file.first, ...file.later] : file.first;
+  const all = [...file.first, ...file.later];
+  const known = numbered ? all.filter((s) => s.season != null) : [];
+  return known.length ? known : all;
 }

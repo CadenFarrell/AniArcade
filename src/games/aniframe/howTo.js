@@ -1,6 +1,6 @@
 import { MODES } from './modes';
 import { DEFAULT_PREFS } from './prefs';
-import { FINAL_MULTIPLIER } from './rules';
+import { FINAL_MULTIPLIER, SEASON_POINTS } from './rules';
 import { QUESTION_POINTS } from '../../shared/utils/deadline';
 import { SKIP_LAST_EPISODES } from '../../shared/utils/stillsFormat';
 
@@ -15,7 +15,7 @@ export const HOW_TO = {
       title: 'A game',
       items: [
         `${DEFAULT_PREFS.roundSize} frames. Each starts close up and zooms out over ${DEFAULT_PREFS.guessSeconds} seconds.`,
-        'Any season of the right show counts, in English or romaji.',
+        'Name the show, in English or romaji.',
       ],
     },
     {
@@ -36,7 +36,8 @@ export const HOW_TO = {
       items: [
         'Frames from: any popular show, or your own lists.',
         'Choose shows: turn off shows you don’t want (with Our lists).',
-        `Spoilers: first seasons only, without the last ${SKIP_LAST_EPISODES} episodes.`,
+        `Season: worth ${SEASON_POINTS} extra, or required.`,
+        `Spoilers: any season, without its last ${SKIP_LAST_EPISODES} episodes.`,
       ],
     },
   ],

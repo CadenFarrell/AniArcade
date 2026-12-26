@@ -10,7 +10,7 @@ export default function OnlineRaceRound({
   players, questions, question, game, myPlayerId,
   isMyBuzz, clipStarted, clipDone,
   onBuzz, onAnswer, onGiveUp,
-  words = TUNE_WORDS,
+  words = TUNE_WORDS, seasonMode = 'off',
 }) {
   const lockedOut = game.lockedOut || [];
   const amLockedOut = lockedOut.includes(myPlayerId);
@@ -27,6 +27,7 @@ export default function OnlineRaceRound({
             questions={questions}
             onSubmit={onAnswer}
             submitLabel="Lock in"
+            seasonMode={seasonMode}
           />
           <p className="mt-3 text-center text-sm text-fg-subtle">
             {words.missLine}

@@ -2,7 +2,7 @@
 export function episodeLine(question) {
   const n = question?.episode?.n;
   const title = question?.episode?.title;
-  if (n && title) return `Episode ${n}: ${title}`;
-  if (n) return `Episode ${n}`;
-  return '';
+  const season = question?.season ? `Season ${question.season}` : '';
+  const episode = n ? `${season ? 'episode' : 'Episode'} ${n}${title ? `: ${title}` : ''}` : '';
+  return [season, episode].filter(Boolean).join(', ');
 }

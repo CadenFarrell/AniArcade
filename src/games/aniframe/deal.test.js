@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dealOrder, framePool, makeQuestion, suggestionPool, withLookalikes } from './deal';
+import { dealOrder, frameKey, framePool, makeQuestion, suggestionPool, withLookalikes } from './deal';
 import { decodeIndex, decodeShowFile, STILL_PREFIX } from '../../shared/utils/stillsFormat';
 
 const index = decodeIndex({
@@ -49,25 +49,40 @@ describe('makeQuestion', () => {
   const entry = { key: 'mushishi', file: '3', animeTitle: 'Mushishi', displayTitle: 'Mushishi', owners: [] };
 
   it('draws a frame and a focal point in the middle of the picture', () => {
-    const q = makeQuestion(entry, file, { rng: fixed(0.99) });
+    const q = makeQuestion(entry, file, { rng: fixed(0.4) });
     expect(q.stillUrl).toBe(`${STILL_PREFIX}b.jpg`);
     expect(q.episode).toEqual({ n: 2, title: 'It Didn’t Have to Be Magic' });
     expect(q.focus.x).toBeGreaterThanOrEqual(0.2);
     expect(q.focus.x).toBeLessThanOrEqual(0.8);
   });
 
-  it('keeps later seasons behind the spoiler setting', () => {
-    const lateOnly = decodeShowFile({ l: [[30, 'Later', 'c.jpg']] });
-    expect(makeQuestion(entry, lateOnly)).toBeNull();
-    expect(makeQuestion(entry, lateOnly, { laterSeasons: true }).episode.n).toBe(30);
+  it('deals every season, and prefers a frame whose season is known when it counts', () => {
+    const mixed = decodeShowFile({ f: [[1, 'One', 'a.jpg']], l: [[30, 'Later', 'c.jpg', 2]] });
+    expect(makeQuestion(entry, mixed, { rng: fixed(0) }).season).toBeNull();
+    expect(makeQuestion(entry, mixed, { rng: fixed(0.99) }).season).toBe(2);
+    expect(makeQuestion(entry, mixed, { numbered: true, rng: fixed(0) }).season).toBe(2);
+    expect(makeQuestion(entry, decodeShowFile({}))).toBeNull();
+  });
+
+  it('repeats no frame until the show runs out, then takes the one seen longest ago', () => {
+    let seen = [];
+    const dealt = [];
+    for (let i = 0; i < 6; i++) {
+      const key = frameKey(makeQuestion(entry, file, { seen: new Set(seen) }));
+      dealt.push(key);
+      seen = [key, ...seen.filter((k) => k !== key)];
+    }
+    expect(new Set(dealt.slice(0, 3)).size).toBe(3);
+    expect(dealt.slice(3)).toEqual(dealt.slice(0, 3));
   });
 });
 
 describe('dealing', () => {
-  it('pushes recent shows out while enough fresh ones are left', () => {
-    const pool = [{ key: 'a' }, { key: 'b' }, { key: 'c' }];
-    expect(dealOrder(pool, { recent: new Set(['a']), count: 2 }).map((e) => e.key).sort()).toEqual(['b', 'c']);
-    expect(dealOrder(pool, { recent: new Set(['a', 'b']), count: 2 })).toHaveLength(3);
+  it('puts shows dealt lately after the rest, the longest ago first', () => {
+    const pool = ['a', 'b', 'c', 'd'].map((key) => ({ key }));
+    const keys = dealOrder(pool, { recent: new Set(['a', 'b', 'c']) }).map((e) => e.key);
+    expect(keys).toEqual(['d', 'c', 'b', 'a']);
+    expect(dealOrder(pool)).toHaveLength(4);
   });
 
   it('suggests every show in the pack and on the lists, once each', () => {

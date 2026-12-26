@@ -63,7 +63,7 @@ export function useShowGuessRound(players, mode, roundLength, settings = {}, ini
 
     buzz: useCallback((playerId) => apply((s) => rules.buzz(s, playerId, Date.now())), [apply]),
     resolveBuzz: useCallback(
-      (question, guess) => apply((s) => rules.resolveBuzz(s, question, guess, players, Date.now())),
+      (question, guess, season) => apply((s) => rules.resolveBuzz(s, question, guess, players, Date.now(), season)),
       [apply, players]
     ),
     giveUp: useCallback(
@@ -73,9 +73,9 @@ export function useShowGuessRound(players, mode, roundLength, settings = {}, ini
 
     // One device, out loud (rules.claimSpoken / awardSpoken / selfReport).
     claimSpoken: useCallback((playerId) => apply((s) => rules.claimSpoken(s, playerId, Date.now())), [apply]),
-    awardSpoken: useCallback((correct) => apply((s) => rules.awardSpoken(s, correct)), [apply]),
+    awardSpoken: useCallback((correct, extra) => apply((s) => rules.awardSpoken(s, correct, extra)), [apply]),
     selfReport: useCallback(
-      (gotIds) => apply((s) => rules.selfReport(s, gotIds, players.map((p) => p.id))),
+      (gotIds, seasonIds) => apply((s) => rules.selfReport(s, gotIds, players.map((p) => p.id), seasonIds)),
       [apply, players]
     ),
 
@@ -87,7 +87,7 @@ export function useShowGuessRound(players, mode, roundLength, settings = {}, ini
     startGuessing: useCallback(() => apply(rules.startGuessing), [apply]),
     beginEntry: useCallback(() => apply((s) => rules.beginEntry(s, Date.now())), [apply]),
     submitAnswer: useCallback(
-      (question, text) => apply((s) => rules.submitAnswer(s, question, text, Date.now())),
+      (question, text, season) => apply((s) => rules.submitAnswer(s, question, text, Date.now(), season)),
       [apply]
     ),
 

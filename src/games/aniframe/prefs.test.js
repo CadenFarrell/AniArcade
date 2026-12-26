@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_PREFS, LOCAL_ENTRY_STYLES, LOCAL_RACE_STYLES, POOLS } from './prefs';
+import { DEFAULT_PREFS, LOCAL_ENTRY_STYLES, LOCAL_RACE_STYLES, POOLS, SEASON_MODES } from './prefs';
 import { MODES } from './modes';
 import { mergePrefs } from '../../shared/utils/gamePrefs';
 
@@ -9,10 +9,11 @@ describe('AniFrame prefs', () => {
     expect(POOLS.map((p) => p.id)).toContain(DEFAULT_PREFS.pool);
     expect(LOCAL_RACE_STYLES.map((s) => s.id)).toContain(DEFAULT_PREFS.localRace);
     expect(LOCAL_ENTRY_STYLES.map((s) => s.id)).toContain(DEFAULT_PREFS.localEntry);
+    expect(SEASON_MODES.map((s) => s.id)).toContain(DEFAULT_PREFS.seasonMode);
   });
 
-  it('keeps the spoiler guard on, and drops a saved value of the wrong type', () => {
-    expect(DEFAULT_PREFS.laterSeasons).toBe(false);
-    expect(mergePrefs({ laterSeasons: 'yes', roundSize: 12 }, DEFAULT_PREFS)).toEqual({ ...DEFAULT_PREFS, roundSize: 12 });
+  it('asks for the show only until told otherwise, and drops the old spoiler switch', () => {
+    expect(DEFAULT_PREFS.seasonMode).toBe('off');
+    expect(mergePrefs({ laterSeasons: false, seasonMode: 3, roundSize: 12 }, DEFAULT_PREFS)).toEqual({ ...DEFAULT_PREFS, roundSize: 12 });
   });
 });

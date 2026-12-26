@@ -1,6 +1,6 @@
 import { hasLives, isRace, RACE } from '../rules';
 import { MODES } from '../modes';
-import { LOCAL_ENTRY_STYLES, LOCAL_RACE_STYLES, POOLS } from '../prefs';
+import { LOCAL_ENTRY_STYLES, LOCAL_RACE_STYLES, POOLS, SEASON_MODES } from '../prefs';
 import { framePool } from '../deal';
 import { eligibleEntries, YEAR_MIN, YEAR_MAX, yearRangeIsOpen } from '../../../shared/showGuess/showPool';
 import { POPULARITY_LEVELS, getPopularityLevel } from '../../../shared/showGuess/popularity';
@@ -8,7 +8,7 @@ import MoreSettings from '../../../shared/components/MoreSettings';
 import ShowPicker from '../../../shared/components/ShowPicker';
 import { showKeysOf } from '../../../shared/utils/showFilter';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
-import { Banner, Card, Checkbox, Field, Icon, NumberInput, Select } from '../../../shared/ui';
+import { Banner, Card, Field, Icon, NumberInput, Select } from '../../../shared/ui';
 
 // AniFrame's one settings card, rendered by the local setup screen and the
 // online lobby alike (.claude/rules/settings-cards.md): the mode, the round, and
@@ -107,6 +107,23 @@ export default function AniFrameSettings({ players, values, index, onChange, dis
           </Field>
         )}
 
+        <Field label="Season" htmlFor="aniframe-season" className="mb-2">
+          <Select
+            id="aniframe-season"
+            value={values.seasonMode}
+            disabled={disabled}
+            onChange={(e) => onChange('seasonMode', e.target.value)}
+          >
+            {SEASON_MODES.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+          </Select>
+        </Field>
+        <SettingHelp
+          className="mb-5"
+          more="Long shows like One Piece have no clear seasons, so only the show counts for those."
+        >
+          {SEASON_MODES.find((o) => o.id === values.seasonMode)?.blurb}
+        </SettingHelp>
+
         {local && (players?.length ?? 0) > 1 && (
           <MoreSettings about="the round">
             {values.mode === RACE ? (
@@ -176,21 +193,6 @@ export default function AniFrameSettings({ players, values, index, onChange, dis
         )}
 
         <MoreSettings about="the frames">
-          <Checkbox
-            label="Later seasons too"
-            checked={Boolean(values.laterSeasons)}
-            disabled={disabled}
-            onChange={(e) => onChange('laterSeasons', e.target.checked)}
-            className="mb-2"
-          />
-          <SettingHelp
-            indent
-            className="mb-5"
-            more="Later seasons can give away what happens. With this off, frames only come from first seasons, and never the last two episodes."
-          >
-            Frames from every season, not just the first. Spoilers possible.
-          </SettingHelp>
-
           <Field label="How well known" htmlFor="aniframe-popularity" className="mb-2">
             <Select
               id="aniframe-popularity"

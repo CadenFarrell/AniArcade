@@ -79,7 +79,7 @@ src/games/aniout/CLAUDE.md.
 ## Built: AniFrame (Caden's idea 3, 2026-12-08)
 Name the anime from one frame of a random episode, which zooms out in four steps over the
 answer window. AniTune's three modes, sharing its round in src/shared/showGuess/; frames from
-the table's lists or any popular show; first season only unless "Later seasons too". Notes in
+the table's lists or any popular show; every season, with a setting for naming it. Notes in
 src/games/aniframe/CLAUDE.md.
 
 ## Built: AniDodge (Caden's "Dodge the judge", 2026-12-10)

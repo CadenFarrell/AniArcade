@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   COVER_PREFIX, STILL_PREFIX, decodeIndex, decodeShowFile, encodeShow, expandStill, showFor, spread, stillsFrom,
-  stillsToDeal,
+  stillsToDeal, withSeason,
 } from './stillsFormat';
 
 const ep = (n, title = `Title ${n}`, hash = `h${n}`) => ({
@@ -69,11 +69,18 @@ describe('a show file', () => {
   it('expands paths, keeps whole links whole, and splits first and later seasons', () => {
     const file = decodeShowFile({ f: [[1, 'One', 'a.jpg'], [0, '', 'https://other.cdn/b.jpg'], 'junk'], l: [[3, 'Three', 'c.jpg']] });
     expect(file.first).toEqual([
-      { n: 1, title: 'One', url: expandStill('a.jpg') },
-      { n: null, title: null, url: 'https://other.cdn/b.jpg' },
+      { n: 1, title: 'One', season: null, url: expandStill('a.jpg') },
+      { n: null, title: null, season: null, url: 'https://other.cdn/b.jpg' },
     ]);
-    expect(stillsToDeal(file)).toHaveLength(2);
-    expect(stillsToDeal(file, { laterSeasons: true })).toHaveLength(3);
+    expect(stillsToDeal(file)).toHaveLength(3);
     expect(stillsToDeal(null)).toEqual([]);
+  });
+
+  it('carries each frame’s season, and keeps to known ones when the season counts', () => {
+    const file = decodeShowFile({ f: [withSeason([1, 'One', 'a.jpg'], 1)], l: [withSeason([3, 'Three', 'c.jpg'], 2), withSeason([1, 'OVA', 'd.jpg'], null)] });
+    expect(stillsToDeal(file).map((s) => s.season)).toEqual([1, 2, null]);
+    expect(stillsToDeal(file, { numbered: true }).map((s) => s.season)).toEqual([1, 2]);
+    // A show with no numbered frame still deals.
+    expect(stillsToDeal(decodeShowFile({ f: [[1, 'One', 'a.jpg']] }), { numbered: true })).toHaveLength(1);
   });
 });

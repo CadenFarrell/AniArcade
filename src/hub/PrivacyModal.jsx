@@ -25,8 +25,8 @@ import { KANA } from '../shared/ui/kanaText';
 //                                Portraits and covers are AniList's CDN (a
 //                                visitor with no list too: hub/popularArt.js);
 //                                AniTune's songs are AnimeThemes;
-//                                AniFrame's episode stills are
-//                                Crunchyroll's CDN (public/stills/ names them)
+//                                AniFrame's episode stills are Kitsu's
+//                                and Crunchyroll's CDNs (public/stills/ names them)
 //   playing online               the room copies each player's profile into
 //                                rooms/{code} (.claude/rules/online-rooms.md);
 //                                the last one out deletes it, and the next room
@@ -71,7 +71,7 @@ export default function PrivacyModal({ onClose }) {
         </li>
         <li className="text-fg-body">
           Portraits and show covers load from AniList, AniTune’s songs from AnimeThemes, and AniFrame’s episode stills
-          from Crunchyroll.
+          from Kitsu and Crunchyroll.
         </li>
       </Section>
 

@@ -14,7 +14,7 @@ export default function RaceRound({
   clipStarted = true,
   onBuzz, onAnswer, onGiveUp,
   // What this game's prompt is called (./words.js).
-  words = TUNE_WORDS,
+  words = TUNE_WORDS, seasonMode = 'off',
 }) {
   // A laptop on the coffee table: number keys buzz the matching pad (1 is the
   // first seat), so a table can crowd a keyboard instead of one trackpad.
@@ -47,6 +47,7 @@ export default function RaceRound({
           questions={questions}
           onSubmit={onAnswer}
           submitLabel="Lock in"
+          seasonMode={seasonMode}
         />
         <p className="mt-3 text-center text-sm text-fg-subtle">
           {words.missLine}

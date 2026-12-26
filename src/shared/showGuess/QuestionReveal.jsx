@@ -1,4 +1,4 @@
-import { isRace, scoreParts, answerElapsedMs } from './rules';
+import { isRace, scoreParts, answerElapsedMs, seasonLabel } from './rules';
 import { formatPoints, formatSeconds } from '../utils/deadline';
 import HostNext from '../components/HostNext';
 import { Avatar, Badge, Card, CardRow, Icon } from '../ui';
@@ -32,10 +32,14 @@ function nameList(names) {
 
 // "1 + 0.6 speed ×2" — what a row's points were made of, under the badge. Only
 // worth printing when there is more than the flat point to explain.
-function breakdown({ base, speed }, multiplier) {
+function breakdown({ base, speed, season }, multiplier) {
   if (!base) return '';
-  if (!(speed > 0) && multiplier === 1) return '';
-  const sum = speed > 0 ? `${formatPoints(base)} + ${formatPoints(speed)} speed` : formatPoints(base);
+  if (!(speed > 0) && !season && multiplier === 1) return '';
+  const sum = [
+    formatPoints(base),
+    speed > 0 && `${formatPoints(speed)} speed`,
+    season > 0 && `${formatPoints(season)} season`,
+  ].filter(Boolean).join(' + ');
   return multiplier > 1 ? `${sum} ×${multiplier}` : sum;
 }
 
@@ -92,7 +96,7 @@ export default function QuestionReveal({
         player: p,
         answer: answers[p.id],
         ms: answerElapsedMs(answers[p.id]),
-        points: (parts.base + parts.speed) * multiplier,
+        points: (parts.base + parts.speed + parts.season) * multiplier,
         detail: breakdown(parts, multiplier),
         // In words, beside the hearts: the hearts alone made the table count.
         life: lostIds.includes(p.id) ? (eliminated.includes(p.id) ? 'out' : 'lost a life') : null,
@@ -186,6 +190,7 @@ export default function QuestionReveal({
                 {answer?.aloud
                   ? (answer.correct ? 'said it' : 'missed it')
                   : answer?.text?.trim() ? `“${answer.text}”` : 'passed'}
+                {answer?.season != null && ` · ${answer.wrongSeason ? 'not ' : ''}season ${seasonLabel(answer.season)}`}
                 {life && (
                   <span className="font-bold text-pop-red">
                     {' · '}{life === 'out' ? <><Icon name="skull" /> out</> : 'lost a life'}

@@ -15,9 +15,10 @@
 // list finds its frames by the key their profile already folds to, and the
 // popularity rank the "Any popular show" pool sorts by is the fact pack's.
 //
-// The frames are LINKS, never copies: each is a streaming site's thumbnail URL
-// from AniList's `streamingEpisodes` (Crunchyroll's CDN, nearly always), and a
-// player's browser loads it as a plain <img>. Nothing from the images ships.
+// The frames are LINKS, never copies: Kitsu's episode thumbnails (its header,
+// factSources/kitsuStills.js, says why it comes first), or, where it has none,
+// a streaming site's from AniList's `streamingEpisodes` (Crunchyroll's CDN,
+// nearly always). A player's browser loads each as a plain <img>. Nothing from the images ships.
 //
 // Caches in .facts-cache/ beside the fact generator's, under their own names:
 // `anilist-stills-v1-<id>.json` (the query below; bump the suffix if it
@@ -33,9 +34,12 @@ import { fetchMediaByIds } from './src/shared/services/anilist.js';
 import { groupIntoFranchises } from './src/shared/utils/franchise.js';
 import { summarizeGroupStats } from './src/shared/utils/anilistFormat.js';
 import { subjectKeyForShow } from './src/shared/utils/facts.js';
-import { encodeShow, expandStill, spread, stillsFrom, STILLS_PER_GROUP } from './src/shared/utils/stillsFormat.js';
+import { encodeShow, expandStill, spread, stillsFrom, withSeason, SKIP_LAST_EPISODES, STILLS_PER_SHOW } from './src/shared/utils/stillsFormat.js';
+import { episodesBefore, seasonNumbers } from './src/shared/utils/seasonNumber.js';
+import { STILLS_SEASONS } from './stillsSeasons.js';
 import { ANIME_CATALOG } from './animeCatalog.js';
 import { popularIds } from './factSources/anilist.js';
+import { kitsuEpisodes } from './factSources/kitsuStills.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(ROOT, 'public', 'stills');
@@ -106,6 +110,10 @@ async function stillsMedia(ids) {
 // thousand requests to somebody else's CDN, so it spot-checks each season's
 // first and last kept frame and drops the season if either fails — the frames
 // of one season live and die together on one path.
+//
+// Kitsu's are uploads, each its own file and some of them 2 MB PNGs, so every
+// one of those is checked, and one too big for a phone's connection is dropped.
+const MAX_BYTES = 500 * 1024;
 const HEAD_CACHE = 'stills-head-v1.json';
 const headCache = cache.read(HEAD_CACHE) ?? {};
 let headChecks = 0;
@@ -116,15 +124,56 @@ async function answers(url) {
   let ok = false;
   try {
     const res = await fetch(url, { method: 'HEAD', headers: { 'User-Agent': 'AniArcade-stills-generator' } });
-    ok = res.ok && /^image\//.test(res.headers.get('content-type') ?? '');
+    ok = res.ok && /^image\//.test(res.headers.get('content-type') ?? '')
+      && Number(res.headers.get('content-length') ?? 0) <= MAX_BYTES;
   } catch { ok = false; }
   headCache[url] = ok;
   return ok;
 }
 
+const endsOf = (stills) => (stills.length ? [stills[0], stills[stills.length - 1]] : []);
+
+// Every season's check up front, a few at a time: one after another they are
+// half an hour of waiting on a cold cache. Saved as it goes, so a stopped run
+// keeps what it learned.
+const HEAD_AT_ONCE = 8;
+async function checkLinks(allMedia, kitsu) {
+  const rows = [
+    ...allMedia.flatMap((m) => endsOf(stillsFrom(m?.streamingEpisodes))),
+    ...[...kitsu.values()].flatMap(kitsuRows),
+  ];
+  const urls = [...new Set(rows.map(([, , p]) => expandStill(p)))].filter((url) => !(url in headCache));
+  let at = 0;
+  await Promise.all(Array.from({ length: HEAD_AT_ONCE }, async () => {
+    while (at < urls.length) {
+      const n = ++at;
+      await answers(urls[n - 1]);
+      if (n % 200 === 0) { cache.write(HEAD_CACHE, headCache); log(`  links: ${n}/${urls.length} checked`); }
+    }
+  }));
+  cache.write(HEAD_CACHE, headCache);
+}
+
+// Kitsu's episodes as pack rows: a season's dozen, by stillsFrom's own rules.
+// The spoiler guard counts from the season's real length, because the frames
+// Kitsu has may stop well short of it.
+function kitsuRows({ total, episodes }) {
+  const safe = total >= 6 ? episodes.filter((e) => e.n <= total - SKIP_LAST_EPISODES) : episodes;
+  return stillsFrom(safe.map((e) => ({
+    thumbnail: e.url,
+    title: `Episode ${e.n} - ${/^episode \d+$/i.test(e.title) || !e.title ? e.n : e.title}`,
+  })), { skipLast: 0 });
+}
+
+async function liveKitsu(found) {
+  const out = [];
+  for (const row of found ? kitsuRows(found) : []) if (await answers(expandStill(row[2]))) out.push(row);
+  return out;
+}
+
 async function liveSeason(stills) {
   if (!stills.length) return [];
-  const ends = [stills[0], stills[stills.length - 1]];
+  const ends = endsOf(stills);
   for (const [, , p] of ends) if (!(await answers(expandStill(p)))) return [];
   return stills;
 }
@@ -141,6 +190,9 @@ function nextVersion() {
     return 'v1';
   }
 }
+
+// Fewer than this from Kitsu, and AniList's list is worth a look.
+const MIN_KITSU = 4;
 
 async function main() {
   const started = Date.now();
@@ -159,6 +211,10 @@ async function main() {
 
   log('Episode frames (AniList streamingEpisodes)…');
   const media = await stillsMedia(entries.map((e) => e.id));
+  log('Episode frames (Kitsu)…');
+  const kitsu = await kitsuEpisodes(entries.map((e) => e.id), { cache, log });
+  log(`  ${kitsu.size} seasons on Kitsu`);
+  await checkLinks([...media.values()], kitsu);
 
   const version = nextVersion();
   const dir = path.join(OUT, version);
@@ -168,6 +224,7 @@ async function main() {
   let bytes = 0;
   let gzipped = 0;
   let withLater = 0;
+  const numbering = [];
 
   let done = 0;
   for (const group of groups) {
@@ -182,19 +239,47 @@ async function main() {
       .sort((a, b) => (a.id === group.key ? -1 : b.id === group.key ? 1 : airDateKey(a.startDate) - airDateKey(b.startDate)));
     if (!ordered.length) continue;
 
+    const parts = ordered.map((m) => ({
+      id: m.id,
+      titles: [m.title, media.get(m.id)?.title?.romaji],
+      format: m.format,
+      startDate: m.startDate,
+      episodes: m.episodes ?? media.get(m.id)?.streamingEpisodes?.length ?? 0,
+    }));
+    const seasons = seasonNumbers(parts, STILLS_SEASONS);
+    const before = episodesBefore(parts, seasons);
+    // Kitsu's frames for a season, or AniList's where it has next to none.
+    //
+    // AniList's list is often another season's, so it counts only once (`used`
+    // starts with the first season's, whichever source that season's frames
+    // come from), and it gets a season number only where there is no other
+    // season it could be: one run, and no more episodes listed than it has.
+    const used = new Set();
+    const alone = ordered.filter((m) => seasons.get(m.id) != null).length === 1;
+    const seasonStills = async (m) => {
+      const own = await liveKitsu(kitsu.get(m.id));
+      const listed = stillsFrom(media.get(m.id)?.streamingEpisodes);
+      const theirs = own.length >= MIN_KITSU ? [] : (await liveSeason(listed)).filter(([, , p]) => !used.has(p));
+      for (const [, , p] of listed) used.add(p);
+      if (own.length >= theirs.length) return own.map(([n, ...rest]) => withSeason([n + before.get(m.id), ...rest], seasons.get(m.id)));
+      const sure = alone && theirs.every(([n]) => n > 0)
+        && (media.get(m.id)?.streamingEpisodes?.length ?? 0) <= (m.episodes ?? 0);
+      return theirs.map((s) => withSeason(s, sure ? seasons.get(m.id) : null));
+    };
+
     // "First season" is the first member, in that order, that has frames.
     let firstAt = -1;
     let first = [];
     for (let i = 0; i < ordered.length && !first.length; i++) {
-      first = await liveSeason(stillsFrom(media.get(ordered[i].id)?.streamingEpisodes));
+      first = await seasonStills(ordered[i]);
       firstAt = i;
     }
     if (!first.length) continue;
     const laterAll = [];
     for (const m of ordered.slice(firstAt + 1)) {
-      laterAll.push(...await liveSeason(stillsFrom(media.get(m.id)?.streamingEpisodes)));
+      laterAll.push(...await seasonStills(m));
     }
-    const later = spread(laterAll, STILLS_PER_GROUP);
+    const later = spread(laterAll, STILLS_PER_SHOW - first.length);
 
     const canonical = media.get(group.key)?.title ?? {};
     const stats = summarizeGroupStats(group);
@@ -204,7 +289,12 @@ async function main() {
     files++;
     bytes += body.length;
     gzipped += zlib.gzipSync(body).length;
-    if (later.length) withLater++;
+    if (later.length) {
+      withLater++;
+      numbering.push({ rank: Math.min(...group.memberIds.map((id) => ranks.get(id) ?? Infinity)), lines: ordered
+        .filter((m) => m.format === 'TV' || m.format === 'ONA')
+        .map((m) => `      ${m.id}  S${seasons.get(m.id) ?? '-'}  ${m.startDate?.year ?? '?'}  ${m.title}`) });
+    }
 
     index.shows[key] = encodeShow({
       file: group.key,
@@ -242,6 +332,10 @@ async function main() {
   for (const old of fs.readdirSync(OUT)) {
     if (old !== version && /^v\d+$/.test(old)) fs.rmSync(path.join(OUT, old), { recursive: true, force: true });
   }
+
+  // To read by eye: no source checks these, and stillsSeasons.js is the fix.
+  log('\nSeason numbers, best-known shows first:');
+  for (const { rank, lines } of numbering.sort((a, b) => a.rank - b.rank)) log(`  #${rank}\n${lines.join('\n')}`);
 
   const kb = (n) => `${Math.round(n / 1024)} KB`;
   // Coverage printed every run: the frames come from a source this repo does

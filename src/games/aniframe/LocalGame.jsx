@@ -34,6 +34,7 @@ const packSession = (game, state) => ({
     mode: game.mode, guessSeconds: game.guessSeconds,
     answerSeconds: game.answerSeconds, startingLives: game.startingLives,
     localRace: game.localRace, localEntry: game.localEntry,
+    seasonMode: game.seasonMode,
   },
   round: game.round,
   questions: game.questions,
@@ -158,6 +159,7 @@ export default function LocalGame({ onExit, onBack }) {
             guessSeconds: game.guessSeconds,
             answerSeconds: game.answerSeconds,
             startingLives: game.startingLives,
+            seasonMode: game.seasonMode,
           }}
           initialState={resumed}
           localRace={game.localRace}

@@ -7,7 +7,8 @@
 // and "song": read either as "the prompt".
 //
 // Nothing here reads a prompt's fields. Grading goes through
-// isCorrectTitleGuess, which reads only a question's titles and lookalikes.
+// isCorrectTitleGuess, which reads only a question's titles and lookalikes, and
+// gradeGuess, which adds AniFrame's season.
 //
 // Modelled on src/games/aniguess/rules.js — no React, no storage, no network —
 // so the same logic can back local (useState) play and a Firebase-backed room
@@ -49,6 +50,37 @@ export function songMultiplier(state) {
 // Lives layers elimination on top of that shape. Kept separate from isRace so
 // adding a fourth mode is one entry here, not a scan for `=== SIMULTANEOUS`.
 export const hasLives = (mode) => mode === LIVES;
+
+// --- The season (AniFrame's `seasonMode`; AniTune never sets it) ---------------
+//
+// 'off'      the show is the answer
+// 'bonus'    the show scores, and its season is worth SEASON_POINTS more
+// 'required' the show and its season are one answer: miss either, miss both
+export const SEASON_POINTS = 0.5;
+// The last button stands for every season from here up ("6+").
+export const SEASON_MAX = 6;
+export const seasonLabel = (n) => (n >= SEASON_MAX ? `${SEASON_MAX}+` : String(n));
+
+/**
+ * One answer, graded: `{ text, correct }`, plus what the season setting adds.
+ * A prompt with no known season is graded on the show alone. Absent fields stay
+ * absent, because RTDB refuses `undefined`.
+ */
+export function gradeGuess(state, question, text, season = null) {
+  const show = isCorrectTitleGuess(question, text);
+  const mode = state.seasonMode ?? 'off';
+  if (mode === 'off') return { text, correct: show };
+  const known = question?.season ?? null;
+  const right = known != null && season != null && Math.min(known, SEASON_MAX) === Math.min(season, SEASON_MAX);
+  const correct = show && (mode !== 'required' || known == null || right);
+  return {
+    text,
+    correct,
+    ...(season != null ? { season } : {}),
+    ...(mode === 'bonus' && show && right ? { bonus: true } : {}),
+    ...(show && !correct ? { wrongSeason: true } : {}),
+  };
+}
 
 // Phases, shared by every mode:
 //   listening — the clip is playing for the room
@@ -110,6 +142,7 @@ export function startRound(players, mode = RACE, {
   startingLives = 3,
   // How many songs were dealt, so the last one can score double (songMultiplier).
   roundLength = null,
+  seasonMode = 'off',
 } = {}) {
   return {
     mode,
@@ -119,6 +152,7 @@ export function startRound(players, mode = RACE, {
     log: [],
     scores: Object.fromEntries(players.map((p) => [p.id, 0])),
     timed: Boolean(timed),
+    seasonMode,
     guessMs: timed ? guessSeconds * 1000 : null,
     // Race only: how long the buzzer gets to type once they have the clip.
     answerMs: timed ? answerSeconds * 1000 : null,
@@ -204,7 +238,7 @@ function elapsedIn(state, now) {
  * it is lying.
  *
  * A correct answer is always worth at least QUESTION_POINTS. The bonus is on top
- * and can only ever reach 1, so a slow correct answer beats a fast wrong one by
+ * for speed can only ever reach 1, so a slow correct answer beats a fast wrong one by
  * construction — being quick is worth less than being right, which is the only
  * ordering that keeps a recognition game about recognition.
  *
@@ -213,20 +247,21 @@ function elapsedIn(state, now) {
  * clock existed and is what an untimed round still pays.
  */
 export function scoreAnswer(answer, windowMs) {
-  const { base, speed } = scoreParts(answer, windowMs);
-  return base + speed;
+  const { base, speed, season } = scoreParts(answer, windowMs);
+  return base + speed + season;
 }
 
 /**
- * scoreAnswer's two halves, for the reveal that explains a score: the flat
- * point for being right, and the speed bonus on top. Kept as the one place the
+ * scoreAnswer's parts, for the reveal that explains a score: the flat point
+ * for being right, the speed bonus, and the season's (gradeGuess). Kept as the one place the
  * arithmetic happens, so scoreAnswer is literally their sum and the "1 + 0.6"
  * a row prints can never disagree with the "+1.6" beside it.
  */
 export function scoreParts(answer, windowMs) {
-  if (!answer?.correct) return { base: 0, speed: 0 };
-  if (!windowMs || answer.ms == null) return { base: QUESTION_POINTS, speed: 0 };
-  return { base: QUESTION_POINTS, speed: speedBonus(answer.ms, windowMs) };
+  if (!answer?.correct) return { base: 0, speed: 0, season: 0 };
+  const season = answer.bonus ? SEASON_POINTS : 0;
+  if (!windowMs || answer.ms == null) return { base: QUESTION_POINTS, speed: 0, season };
+  return { base: QUESTION_POINTS, speed: speedBonus(answer.ms, windowMs), season };
 }
 
 // How fast an answer was, in ms, or null when there was nothing to measure
@@ -254,6 +289,13 @@ export function livePlayerIds(state, activeIds) {
 export function isEliminated(state, playerId) {
   return (state?.eliminated ?? []).includes(playerId);
 }
+
+// A miss as the final awards quote it. The right show with the wrong season
+// carries the season, or the roast reads "Said Bleach for Bleach".
+const missText = ({ text, wrongSeason, season }) => {
+  const said = String(text).slice(0, 60);
+  return wrongSeason && season != null ? `${said}, season ${seasonLabel(season)}` : said;
+};
 
 /**
  * Turns a settled set of answers into scores, and in Lives mode into lives lost.
@@ -287,7 +329,7 @@ function settle(state, answers, graded) {
   const blank = [];
   for (const [id, answer] of Object.entries(answers)) {
     if (answer?.correct) got[id] = answer.ms ?? -1;
-    else if (answer?.aloud || answer?.text) miss[id] = answer.aloud ? '' : String(answer.text).slice(0, 60);
+    else if (answer?.aloud || answer?.text) miss[id] = answer.aloud ? '' : missText(answer);
     else if (answer) blank.push(id);
   }
   const line = { i: state.index, got, miss, blank };
@@ -357,11 +399,12 @@ export function buzz(state, playerId, now) {
 // Speed is measured to the *buzz*, not to this submit. You won the race the
 // moment you hit the button; making you race your own typing afterwards would
 // punish long titles and reward abbreviations, which is a spelling contest.
-export function resolveBuzz(state, question, guess, players, now) {
+export function resolveBuzz(state, question, guess, players, now, season = null) {
   if (state.phase !== 'buzzed' || !state.buzzedBy) return { patch: {} };
   const playerId = state.buzzedBy;
-  const correct = isCorrectTitleGuess(question, guess);
-  const answer = { text: guess, correct, ms: elapsedIn(state, state.buzzedAt ?? now) };
+  const graded = gradeGuess(state, question, guess, season);
+  const { correct } = graded;
+  const answer = { ...graded, ms: elapsedIn(state, state.buzzedAt ?? now) };
   const answers = { ...state.answers, [playerId]: answer };
 
   if (correct) {
@@ -416,14 +459,14 @@ export function claimSpoken(state, playerId, now) {
  * dropped for exactly that: they would all have just read the title.) The mode
  * card and the rules sheet say so, since it is the one place the two race
  * styles differ. The answer is marked `aloud`, so the reveal says "said it"
- * rather than quoting text nobody typed.
+ * rather than quoting text nobody typed. `bonus`: they said the season too.
  */
-export function awardSpoken(state, correct) {
+export function awardSpoken(state, correct, { bonus = false } = {}) {
   if (state.phase !== 'buzzed' || !state.buzzedBy) return { patch: {} };
   const playerId = state.buzzedBy;
   const answers = {
     ...state.answers,
-    [playerId]: { text: '', correct: Boolean(correct), ms: elapsedIn(state, state.buzzedAt), aloud: true },
+    [playerId]: { text: '', correct: Boolean(correct), ms: elapsedIn(state, state.buzzedAt), aloud: true, ...(correct && bonus ? { bonus: true } : {}) },
   };
   return {
     patch: {
@@ -442,13 +485,16 @@ export function awardSpoken(state, correct) {
  * everyone said their answer, the answer is on screen, and the table ticked who
  * got it. One flat point each — nobody typed, so there is no time to score —
  * and in Lives everyone still in who was not ticked loses one, exactly as an
- * unanswered entry would.
+ * unanswered entry would. `seasonIds` are the ones who said the season too.
  */
-export function selfReport(state, gotIds = [], activeIds = []) {
+export function selfReport(state, gotIds = [], activeIds = [], seasonIds = []) {
   if (state.phase === 'revealed' || isRace(state.mode)) return { patch: {} };
   const live = livePlayerIds(state, activeIds);
   const answers = {};
-  for (const id of live) answers[id] = { text: '', correct: gotIds.includes(id), ms: null, aloud: true };
+  for (const id of live) {
+    const correct = gotIds.includes(id);
+    answers[id] = { text: '', correct, ms: null, aloud: true, ...(correct && seasonIds.includes(id) ? { bonus: true } : {}) };
+  }
   return {
     patch: {
       answers,
@@ -537,12 +583,12 @@ export function beginEntry(state, now) {
 //
 // Scoring is deferred to the final submit for the same reason it always was: a
 // running total updated mid-pass would leak each answer as it landed.
-export function submitAnswer(state, question, text, now) {
+export function submitAnswer(state, question, text, now, season = null) {
   if (state.phase !== 'entry') return { patch: {} };
   const playerId = state.entryOrder[state.entryIndex];
   const answers = {
     ...state.answers,
-    [playerId]: { text, correct: isCorrectTitleGuess(question, text), ms: elapsedIn(state, now) },
+    [playerId]: { ...gradeGuess(state, question, text, season), ms: elapsedIn(state, now) },
   };
   const entryIndex = state.entryIndex + 1;
 
@@ -573,11 +619,11 @@ export function submitAnswer(state, question, text, now) {
 // `allPlayerIds` is the roster the room is actually waiting on — active, and in
 // Lives mode not eliminated (see livePlayerIds). Anyone who cannot submit must
 // not be counted, or the reveal never comes.
-export function submitOnlineAnswer(state, question, playerId, text, allPlayerIds, now) {
+export function submitOnlineAnswer(state, question, playerId, text, allPlayerIds, now, season = null) {
   if (state.phase === 'revealed' || state.answers[playerId]) return { patch: {} };
   const answers = {
     ...state.answers,
-    [playerId]: { text, correct: isCorrectTitleGuess(question, text), ms: elapsedIn(state, now) },
+    [playerId]: { ...gradeGuess(state, question, text, season), ms: elapsedIn(state, now) },
   };
 
   if (!allPlayerIds.every((id) => answers[id])) {

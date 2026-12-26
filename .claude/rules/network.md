@@ -33,7 +33,8 @@ with no list (`src/hub/popularArt.js`), and in an "Any popular show" pool (AniFr
 ## The four exceptions
 
 - **AniTune**: its songs come from AnimeThemes even on one device (`src/games/anitune/CLAUDE.md`).
-- **AniFrame**: its episode stills are Crunchyroll's images, loaded as
+- **AniFrame**: its episode stills are Kitsu's (`media.kitsu.app`, added with Caden's OK 2026-12-26) and
+  Crunchyroll's images, loaded as
   `<img referrerPolicy="no-referrer">` (`src/games/aniframe/CLAUDE.md`).
 - **The hub's background list refresh**: re-reads a list imported BY USERNAME from its own site
   every six hours while the hub is open (`useAutoRefreshList`, `.claude/rules/list-import.md`).

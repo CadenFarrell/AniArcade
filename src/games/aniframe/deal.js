@@ -4,10 +4,9 @@
 // choices are testable against a fake index.
 import { franchiseTitleKey } from '../../shared/utils/franchise';
 import { shuffle } from '../../shared/utils/random';
-import { preferFresh } from '../../shared/utils/recentDeals';
 import { eligibleEntries, lookalikeIndex, releaseYear } from '../../shared/showGuess/showPool';
 import { popularShows, popularSuggestions } from '../../shared/showGuess/popularPool';
-import { showFor, stillsToDeal } from '../../shared/utils/stillsFormat';
+import { compactStill, showFor, stillsToDeal } from '../../shared/utils/stillsFormat';
 
 // Each frame's crop centres on a point drawn from the middle of the frame. Not
 // the exact centre every time (that would teach the table where to look), and
@@ -74,31 +73,58 @@ export function framePool(players, prefs = {}, index) {
 // AniTune's popular pool reads it too.
 export const suggestionPool = popularSuggestions;
 
-/** The order to try shows in: shuffled, with shows dealt lately pushed out when enough are left. */
-export function dealOrder(pool, { recent = null, count = 10, rng = Math.random } = {}) {
-  return preferFresh(shuffle(pool, rng), (e) => e.key, recent, count);
+/**
+ * The order to try shows in: shuffled, with the ones dealt lately (`recent`, a
+ * Set newest first) after all the rest, longest ago first. Not preferFresh,
+ * which gives up on its memory once too few fresh shows are left: two friends
+ * share few shows, so that is every second game, and they got last game's back.
+ */
+export function dealOrder(pool, { recent = null, rng = Math.random } = {}) {
+  const shuffled = shuffle(pool, rng);
+  if (!recent?.size) return shuffled;
+  const ages = [...recent];
+  const age = (e) => ages.indexOf(e.key);
+  return [
+    ...shuffled.filter((e) => !recent.has(e.key)),
+    ...shuffled.filter((e) => recent.has(e.key)).sort((a, b) => age(b) - age(a)),
+  ];
+}
+
+/** What the device remembers a dealt frame by: its image, which outlives a regenerated pack. */
+export const frameKey = (question) => compactStill(question.stillUrl);
+
+// A frame this device has not shown lately, or, once a show has none left, the
+// one shown longest ago. `seen` is a Set of frameKeys, newest first. Picked at
+// random, a show's dozen frames repeated about one time in ten (Caden's
+// playtest, 2026-12-26).
+function pickStill(stills, seen, rng) {
+  const at = new Map([...(seen ?? [])].map((k, i) => [k, i]));
+  const fresh = stills.filter((s) => !at.has(compactStill(s.url)));
+  if (fresh.length) return fresh[Math.floor(rng() * fresh.length)];
+  return stills.reduce((old, s) => (at.get(compactStill(s.url)) > at.get(compactStill(old.url)) ? s : old));
 }
 
 /**
  * One pool entry and its show file → a question, or null when the file holds
- * no frame the spoiler setting allows. The frame and its crop are drawn here,
- * at the deal, so every device in a room — and a resumed local game — shows
- * the same picture zoomed on the same spot.
+ * no frame. The frame and its crop are drawn here, at the deal, so every
+ * device in a room — and a resumed local game — shows the same picture zoomed
+ * on the same spot. `numbered`: the season counts, so prefer frames that have one.
  */
-export function makeQuestion(entry, file, { laterSeasons = false, rng = Math.random } = {}) {
-  const stills = stillsToDeal(file, { laterSeasons });
+export function makeQuestion(entry, file, { numbered = false, seen = null, rng = Math.random } = {}) {
+  const stills = stillsToDeal(file, { numbered });
   if (!stills.length) return null;
-  const at = Math.floor(rng() * stills.length);
-  const still = stills[at];
+  const still = pickStill(stills, seen, rng);
   const span = FOCUS_MAX - FOCUS_MIN;
   return {
-    id: `${entry.file}:${at}`,
+    id: `${entry.file}:${stills.indexOf(still)}`,
     // `slug` is what the shared pool helpers group a show by (lookalikeIndex).
     slug: entry.key,
     animeTitle: entry.animeTitle,
     displayTitle: entry.displayTitle,
     stillUrl: still.url,
     episode: { n: still.n ?? null, title: still.title ?? null },
+    // What the season setting grades against; null is graded on the show alone.
+    season: still.season ?? null,
     focus: { x: +(FOCUS_MIN + rng() * span).toFixed(3), y: +(FOCUS_MIN + rng() * span).toFixed(3) },
     coverImageUrl: entry.coverImageUrl || null,
     year: entry.year ?? null,

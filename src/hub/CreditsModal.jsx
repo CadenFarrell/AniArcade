@@ -30,8 +30,8 @@ export default function CreditsModal({ onClose }) {
 
       <Section title="Episode stills">
         <li className="text-fg-body">
-          AniFrame’s frames are episode stills listed on AniList and loaded from Crunchyroll. They belong
-          to their creators.
+          AniFrame’s frames are episode stills listed on Kitsu and AniList, and loaded from Kitsu and
+          Crunchyroll. They belong to their creators.
         </li>
       </Section>
 

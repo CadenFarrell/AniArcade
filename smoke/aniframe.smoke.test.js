@@ -10,7 +10,7 @@ const HOOK = ['src/games/aniframe/hooks/useAniFrameRoom.js', 'useAniFrameRoom'];
 const FRAMES = ['Smoke Show A', 'Smoke Show B', 'Smoke Show C'].map((t, i) => ({
   id: `${i + 1}:0`, slug: t.toLowerCase(), animeTitle: t, displayTitle: t,
   stillUrl: `https://example.invalid/${i}.jpg`, episode: { n: i + 1, title: `Episode title ${i}` },
-  focus: { x: 0.3, y: 0.6 }, coverImageUrl: null, year: 2001, owners: [], lookalikes: [],
+  focus: { x: 0.3, y: 0.6 }, coverImageUrl: null, year: 2001, owners: [], lookalikes: [], season: 2,
 }));
 // The real deal reads the stills pack; the room logic is what's under test.
 const mocks = {
@@ -20,7 +20,7 @@ const mocks = {
 };
 const BASE = {
   mode: 'race', roundSize: 3, guessSeconds: 20, answerSeconds: 10, startingLives: 3, pool: 'popular',
-  sharedOnly: true, popularity: 'any', yearFrom: 1960, yearTo: 2100, laterSeasons: false, showsOff: [],
+  sharedOnly: true, popularity: 'any', yearFrom: 1960, yearTo: 2100, seasonMode: 'off', showsOff: [],
   timed: true,
 };
 
@@ -81,5 +81,22 @@ describe('AniFrame online', () => {
     await A.act((r) => r.advance());
     await until(() => [A, B].every((d) => d.r.game.index === 1 && d.r.game.windowStartAt == null), { what: 'frame 2, window closed' });
     expect(syncErrors([A, B])).toEqual([]);
+  });
+
+  it('season required: the setting reaches every phone, and the right show with the wrong season misses', async () => {
+    const devs = [mk('h3'), mk('b3')];
+    const [A, B] = devs;
+    await seatTable(devs, [profile('Gus'), profile('Hal')]);
+    await A.act((r) => r.startGame({ ...BASE, mode: 'simultaneous', seasonMode: 'required' }));
+    await until(() => devs.every((d) => d.r.view === 'round' && d.r.game?.seasonMode === 'required'), { what: 'round' });
+    await uncover(devs);
+    await A.act((r) => r.submitAnswer(q(r), 'Smoke Show A', 2));
+    await B.act((r) => r.submitAnswer(q(r), 'Smoke Show A', 1));
+    await until(() => devs.every((d) => d.r.game.phase === 'revealed'), { what: 'revealed' });
+    const { answers } = B.r.game;
+    expect(answers[A.r.myPlayerId]).toMatchObject({ correct: true, season: 2 });
+    expect(answers[B.r.myPlayerId]).toMatchObject({ correct: false, season: 1, wrongSeason: true });
+    // A pass carries no season, and the database refuses `undefined`.
+    expect(syncErrors(devs)).toEqual([]);
   });
 });

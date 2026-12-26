@@ -11,7 +11,7 @@ export default function SimultaneousRound({
   players, questions, phase, entryOrder, entryIndex, answers,
   lives = null, eliminated = [],
   onStartGuessing, onReady, onSubmit,
-  words = TUNE_WORDS,
+  words = TUNE_WORDS, seasonMode = 'off',
 }) {
   const currentId = entryOrder[entryIndex];
   const current = players.find((p) => p.id === currentId);
@@ -87,7 +87,8 @@ export default function SimultaneousRound({
         placeholder="Type your answer…"
         submitLabel="Lock in"
         skipLabel="Pass"
-        onSubmit={(text) => onSubmit(text)}
+        seasonMode={seasonMode}
+        onSubmit={onSubmit}
         onSkip={() => onSubmit('')}
       />
       {strip}

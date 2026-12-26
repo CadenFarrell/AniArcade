@@ -2,11 +2,14 @@
 // (deal.js decides which), and load only the dealt shows' frame files. Used by
 // local play and by the host's device online (useAniFrameRoom), so both deal
 // the same way.
-import { dealOrder, framePool, makeQuestion, suggestionPool, withLookalikes } from '../deal';
+import { dealOrder, frameKey, framePool, makeQuestion, suggestionPool, withLookalikes } from '../deal';
 import { loadShowStills, loadStillsIndex } from '../../../shared/services/stillsPack';
 import { readRecentDeals, rememberDealt } from '../../../shared/utils/recentDeals';
 
 const GAME_ID = 'aniframe';
+// The frames shown, beside the shows. Kept as one ever-growing "game" (extend),
+// so it holds the last 200 rather than the last three games.
+const FRAMES_ID = 'aniframe:frames';
 
 // Why a deal came back empty, in the words the setup screen shows.
 export const NO_PACK = 'Couldn’t load the frames. Check your connection and try again.';
@@ -26,10 +29,12 @@ export async function dealFrames(players, prefs, { onProgress, rng = Math.random
     return { round: [], suggestions: [], message: prefs.pool === 'popular' ? NO_POPULAR_FRAMES : NO_LIST_FRAMES };
   }
 
-  // Tried a round's worth at a time: a show whose file fails or holds nothing
-  // the spoiler setting allows is replaced by the next one in the order, so a
+  // Tried a round's worth at a time: a show whose file fails or holds no
+  // frame is replaced by the next one in the order, so a
   // dead file costs a frame from elsewhere rather than a short round.
-  const order = dealOrder(pool, { recent: readRecentDeals(GAME_ID), count, rng });
+  const order = dealOrder(pool, { recent: readRecentDeals(GAME_ID), rng });
+  const numbered = (prefs.seasonMode ?? 'off') !== 'off';
+  const seen = readRecentDeals(FRAMES_ID);
   const round = [];
   let failed = 0;
   let at = 0;
@@ -39,7 +44,7 @@ export async function dealFrames(players, prefs, { onProgress, rng = Math.random
     const files = await Promise.all(batch.map((e) => loadShowStills(e.file)));
     batch.forEach((entry, i) => {
       if (!files[i]) failed++;
-      const q = files[i] ? makeQuestion(entry, files[i], { laterSeasons: prefs.laterSeasons, rng }) : null;
+      const q = files[i] ? makeQuestion(entry, files[i], { numbered, seen, rng }) : null;
       if (q && round.length < count) round.push(q);
     });
     onProgress?.({ done: round.length, total: count });
@@ -47,5 +52,6 @@ export async function dealFrames(players, prefs, { onProgress, rng = Math.random
 
   if (!round.length) return { round: [], suggestions: [], message: failed ? NO_PACK : NO_LIST_FRAMES };
   rememberDealt(GAME_ID, round.map((q) => q.slug));
+  rememberDealt(FRAMES_ID, round.map(frameKey), { extend: true });
   return { round: withLookalikes(round, pool), suggestions: suggestionPool(players, index), message: null };
 }

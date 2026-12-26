@@ -23,6 +23,21 @@ describe('SelfReport', () => {
     expect(onDone).toHaveBeenCalledWith(['c']);
   });
 
+  it('asks a second thing only of the players ticked', async () => {
+    const onDone = vi.fn();
+    render(<SelfReport players={players} onDone={onDone} bonusTitle="Who got the season too?" />);
+    const user = userEvent.setup();
+    expect(screen.queryByText('Who got the season too?')).toBeNull();
+    await user.click(screen.getByRole('button', { name: /Ann got it/ }));
+    await user.click(screen.getByRole('button', { name: /Ben got it/ }));
+    expect(screen.queryByRole('button', { name: 'Cat got that too' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Ann got that too' }));
+    await user.click(screen.getByRole('button', { name: 'Ben got that too' }));
+    await user.click(screen.getByRole('button', { name: /Ben got it/ }));
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+    expect(onDone).toHaveBeenCalledWith(['a'], ['a']);
+  });
+
   it('"Nobody got it" is its own answer', async () => {
     const onDone = vi.fn();
     render(<SelfReport players={players} onDone={onDone} />);

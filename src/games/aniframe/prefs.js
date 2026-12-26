@@ -1,4 +1,4 @@
-import { RACE } from './rules';
+import { RACE, SEASON_POINTS } from './rules';
 import { DEFAULT_POPULARITY_ID } from '../../shared/showGuess/popularity';
 import { YEAR_MIN, YEAR_MAX } from '../../shared/showGuess/showPool';
 
@@ -22,6 +22,9 @@ export const DEFAULT_PREFS = {
   answerSeconds: 10,
   // Lives mode only.
   startingLives: 3,
+  // Whether naming the season counts (rules.gradeGuess): 'off', 'bonus' or
+  // 'required'. Frames come from every season either way (Caden, 2026-12-26).
+  seasonMode: 'off',
 
   // --- the frames ---
   // Whose shows the frames come from: 'lists' — the table's own (AniTune's
@@ -33,10 +36,6 @@ export const DEFAULT_PREFS = {
   popularity: DEFAULT_POPULARITY_ID,
   yearFrom: YEAR_MIN,
   yearTo: YEAR_MAX,
-  // The spoiler guard. Off, frames come only from a show's first season (and
-  // never its last two episodes; stillsFormat.js). On, every season — which
-  // can show who is still standing in season four.
-  laterSeasons: false,
   // The shows the table left out (ShowPicker, shared/utils/showFilter.js).
   showsOff: [],
 
@@ -49,6 +48,12 @@ export const DEFAULT_PREFS = {
 
 // The pool select is shared with every game that offers it (popularPool.js).
 export { POOLS } from '../../shared/showGuess/popularPool';
+
+export const SEASON_MODES = [
+  { id: 'off', label: 'Show only', blurb: 'Just name the show. The season doesn’t matter.' },
+  { id: 'bonus', label: 'Bonus for the season', blurb: `Name the show, then pick its season for ${SEASON_POINTS} extra. A wrong season costs nothing.` },
+  { id: 'required', label: 'Season required', blurb: 'You need the show and its season to score.' },
+];
 
 export const LOCAL_RACE_STYLES = [
   { id: 'buzz', label: 'Buzz pads', blurb: 'A button for each player on the screen. On a laptop, number keys 1–9 buzz too.' },
