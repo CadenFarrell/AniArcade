@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import {
   CATEGORIES, DEFAULT_CATEGORY_ID, MAX_LABEL_LEN,
-  TONES, browseOrder, categoryIdOf, categoryInPool, categoryInTone, categoryLabel, customCategory,
+  TONES, categoryIdOf, categoryInPool, categoryInTone, categoryLabel, customCategory,
   customIdsIn, dealCategories, getCategory, isCustom, normalizeCustomCategory, poolSize, publishable,
-  seededRng, suggestionsFor, unplayed,
+  groupSuggestions, suggestionsFor, unplayed,
 } from './categories';
 
 // A stand-in for Math.random that walks a fixed list, so a draw is reproducible
@@ -322,13 +322,27 @@ describe('fresh first', () => {
     expect(Object.keys(many)).toHaveLength(5);
   });
 
-  it('orders the browse strip fresh first, shuffled, and the same for one seed', () => {
-    const list = CATEGORIES.slice(0, 20);
-    const recent = new Set(list.slice(0, 5).map((c) => c.id));
-    const order = browseOrder(list, recent, seededRng(7));
-    expect(order).toHaveLength(20);
-    expect(order.slice(-5).every((c) => recent.has(c.id))).toBe(true);
-    expect(browseOrder(list, recent, seededRng(7))).toEqual(order);
-    expect(browseOrder(list, null, seededRng(8)).map((c) => c.id)).not.toEqual(list.map((c) => c.id));
+  it('lists everything under its heading, with what was used lately flagged and last', () => {
+    const list = suggestionsFor('characters', [], { opinion: true });
+    const recent = new Set(['glasses']);
+    const groups = groupSuggestions(list, { recent });
+    expect(groups.flatMap((g) => g.items)).toHaveLength(list.length);
+    const looks = groups.find((g) => g.name === 'Looks').items;
+    expect(looks.at(-1)).toMatchObject({ id: 'glasses', stale: true });
+    expect(looks.filter((c) => c.stale)).toHaveLength(1);
+  });
+
+  it('gives every built-in a heading', () => {
+    for (const c of CATEGORIES) expect(c.group, c.id).toBeTruthy();
+  });
+
+  it('puts written ones first, and narrows to what was typed', () => {
+    const mine = normalizeCustomCategory({ label: 'Wears a hat' });
+    const list = suggestionsFor('characters', [mine]);
+    expect(groupSuggestions(list)[0]).toMatchObject({ name: 'Your own', items: [{ label: 'Wears a hat' }] });
+    const found = groupSuggestions(list, { query: ' WEARS ' }).flatMap((g) => g.items);
+    expect(found.length).toBeGreaterThan(1);
+    expect(found.every((c) => /wears/i.test(c.label))).toBe(true);
+    expect(groupSuggestions(list, { query: 'zzz' })).toEqual([]);
   });
 });

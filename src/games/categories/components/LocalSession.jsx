@@ -1,5 +1,6 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Backdrop, Banner, Screen } from '../../../shared/ui';
+import { readRecentDeals } from '../../../shared/utils/recentDeals';
 import { useCategoriesRound } from '../hooks/useCategoriesRound';
 import { getCategory, suggestionsFor } from '../categories';
 import { useCustomCategories } from '../hooks/useCustomCategories';
@@ -48,6 +49,13 @@ export default function LocalSession({
     () => suggestionsFor(categoryPool, customCategories, { opinion: opinionCategories }),
     [categoryPool, customCategories, opinionCategories],
   );
+  // WHAT THE PICKER SHOWS IS HELD FOR THE WHOLE ROUND. A pick is remembered and
+  // a written clause retired the moment it locks, and the player it was picked
+  // for is the next one looking at this list: a clause freshly dimmed, or gone,
+  // would be their answer.
+  const hold = () => ({ round: round.roundNumber, suggestions, recent: readRecentDeals('anitag') });
+  const [held, setHeld] = useState(hold);
+  if (held.round !== round.roundNumber) setHeld(hold());
 
   const body = () => {
     // Only a table pick reaches this phase; a random deal opens straight onto
@@ -59,7 +67,8 @@ export default function LocalSession({
       return (
         <PickPhase
           target={target}
-          suggestions={suggestions}
+          suggestions={held.suggestions}
+          recent={held.recent}
           noun={noun}
           takenLabels={round.takenLabels}
           handover

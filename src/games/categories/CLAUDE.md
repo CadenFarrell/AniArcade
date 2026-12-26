@@ -169,10 +169,13 @@ which is why a table reported those as near-impossible. `categoryInTone` is the 
 written category carries no tone, so it is never filtered, the same rule as pools.
 
 **Fresh first, everywhere a clause is chosen.** The deal (`dealCategories`' `recent`), the
-picker's random button (`preferFresh`) and its browse strip (`browseOrder`: the whole eligible
-list shuffled by a seed held in state, unseen-lately first, paged six at a time with "Show
-others") all prefer what this device has not dealt lately (`recentDeals` under `anitag`). The
-strip used to be the list's first six, the same six every round. Only the device that dealt
+picker's random button (`preferFresh`) and its list (`groupSuggestions`: dimmed and last under
+their heading) all prefer what this device has not dealt lately (`recentDeals` under `anitag`).
+**The picker shows the whole list, under headings** (`group(...)` in `categories.js`), and typing
+narrows it. It was six at a time with "Show others" until 2026-12-26; that kept the list from
+nobody who kept pressing, and knowing 67 clauses still leaves the working out. **Locally the list
+and what is dimmed are held from the start of the round** (`LocalSession`'s `held`): a clause that
+dimmed or vanished as it locked would tell its owner their answer. Only the device that dealt
 or proposed a clause remembers it, and the session's first note starts a recent-deals entry
 that the rest **extend** (`withDealt`'s `extend`): one pick per entry would keep only three.
 

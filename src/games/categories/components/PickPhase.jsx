@@ -35,7 +35,7 @@ import Handoff from '../../../shared/components/Handoff';
 export default function PickPhase({
   target, suggestions, noun, takenLabels = [], picked = 0, total = 0,
   // local
-  handover = false, onPick,
+  handover = false, onPick, recent = null,
   // online
   online = false, iAmTarget = false, pickBoard = [], players = [], myPlayerId = null,
   needed = 0, onPropose, onApprove, busy = false,
@@ -119,6 +119,7 @@ export default function PickPhase({
           commitLabel="Lock in"
           takenLabels={takenLabels}
           onPick={onPick}
+          recent={recent}
           busy={busy}
         />
       </>

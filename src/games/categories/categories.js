@@ -71,157 +71,176 @@ export const MAX_LABEL_LEN = 48;
 const C = (id, label, tone = 'fact') => ({ id, pool: 'characters', label, tone });
 const S = (id, label, tone = 'fact') => ({ id, pool: 'shows', label, tone });
 
+// The heading an entry sits under in the picker (see groupSuggestions). Order
+// here is the order on screen.
+const group = (name, entries) => entries.map((c) => ({ ...c, group: name }));
+
 export const CATEGORIES = [
-  // ---- characters: facts ----
-  C('glasses', 'Wears glasses'),
-  C('whitehair', 'Has white or silver hair'),
-  C('blond', 'Is blond'),
-  C('redhair', 'Has red hair'),
-  C('longhair', 'Has long hair'),
-  C('eyes', 'Has unusual eyes'),
-  C('scar', 'Has a visible scar'),
-  C('hiddenface', 'Covers part of their face'),
-  C('cape', 'Wears a cape or a cloak'),
-  C('uniform', 'Wears a school uniform'),
-  C('jewellery', 'Wears earrings or other jewellery'),
-  C('tattoo', 'Has a tattoo or a marking'),
-  C('sword', 'Fights with a blade'),
-  C('weapon', 'Carries a weapon'),
-  C('fists', 'Fights with their bare hands'),
-  C('attacks', 'Shouts the names of their attacks'),
-  C('magic', 'Uses magic'),
-  C('fly', 'Can fly'),
-  C('transform', 'Has a transformation'),
-  C('powerless', 'Has no powers at all'),
-  C('heals', 'Heals faster than anyone should'),
-  C('inside', 'Has something living inside them'),
-  C('nothuman', 'Is not human'),
-  C('lostpart', 'Has lost part of their body'),
-  C('cameback', 'Has died and come back'),
-  C('dies', 'Dies in their own show'),
-  C('lead', 'Is the main character'),
-  C('villain', 'Is a villain'),
-  C('redeemed', 'Was an enemy first'),
-  C('glowup', 'Starts weak and ends strong'),
-  C('childstart', 'Starts their story as a child'),
-  C('sibling', 'Has a brother or sister'),
-  C('raised', 'Was raised by someone else'),
-  C('outcast', 'Was bullied or shunned as a child'),
-  C('lostloved', 'Lost someone they loved'),
-  C('bigfamily', 'Comes from a famous family'),
-  C('rich', 'Comes from money'),
-  C('married', 'Is married by the end'),
-  C('inlove', 'Is in love with somebody'),
-  C('date', 'Has been on a date'),
-  C('rival', 'Has a rival'),
-  C('animalfriend', 'Has an animal friend'),
-  C('revenge', 'Wants revenge'),
-  C('thebest', 'Wants to be the best at something'),
-  C('hiding', 'Is hiding something'),
-  C('alias', 'Has a secret identity'),
-  C('liar', 'Lies a lot'),
-  C('betrays', 'Betrays somebody'),
-  C('rules', 'Breaks the rules'),
-  C('wanted', 'Is a wanted criminal'),
-  C('captured', 'Has been locked up or captured'),
-  C('killer', 'Has killed somebody'),
-  C('bigloss', 'Has lost a big fight'),
-  C('riskyjob', 'Has a job that could kill them'),
-  C('captain', 'Leads a team, a crew or an army'),
-  C('trainer', 'Teaches or trains somebody'),
-  C('known', 'Is famous in their world'),
-  C('genius', 'Gets called a genius'),
-  C('temper', 'Loses their temper easily'),
-  C('nosmile', 'Hardly ever smiles'),
-  C('cries', 'Cries easily'),
-  C('scares', 'Scares their own friends'),
-  C('showoff', 'Loves to show off'),
-  C('catchphrase', 'Has a catchphrase'),
-  C('hungry', 'Is always hungry'),
-  C('favefood', 'Has a favourite food everyone knows'),
-  C('cancook', 'Can actually cook'),
-
-  // ---- characters: opinions ----
-  C('loud', 'Never shuts up', 'opinion'),
-  C('roommate', 'Would be a nightmare roommate', 'opinion'),
-  C('overpowered', 'Is overpowered', 'opinion'),
-  C('deserved', 'Deserved better', 'opinion'),
-  C('design', 'Has the best design in their show', 'opinion'),
-  C('annoying', 'Is annoying', 'opinion'),
-  C('horror', 'Would survive a horror film', 'opinion'),
-  C('friend', 'Would make a good friend', 'opinion'),
-  C('arrested', 'Would get arrested in real life', 'opinion'),
-  C('groupproject', 'Would do all the work in a group project', 'opinion'),
-
-  // ---- shows: facts ----
-  S('school', 'Is set at a school'),
-  S('club', 'Is about a school club'),
-  S('sport', 'Is about a sport'),
-  S('romance', 'Is a romance'),
-  S('triangle', 'Has a love triangle'),
-  S('tsundere', 'Someone is mean to the person they like'),
-  S('comedy', 'Is mainly a comedy'),
-  S('scary', 'Would scare a little kid'),
-  S('fightblood', 'Shows a lot of blood'),
-  S('magicshow', 'Has magic in it'),
-  S('powers', 'Has a cast where nearly everyone has powers'),
-  S('modernmagic', 'Has magic or monsters in the modern day'),
-  S('fantasyworld', 'Is set in a fantasy world'),
-  S('isekai', 'Sends somebody to another world'),
-  S('vampires', 'Has vampires or demons'),
-  S('gods', 'Has a god in it'),
-  S('swords', 'Has sword fights'),
-  S('transforming', 'Has somebody who transforms'),
-  S('animals', 'Has a talking animal'),
-  S('war', 'Has a war in it'),
-  S('survive', 'Is about trying to stay alive'),
-  S('badfuture', 'Is set in a future gone wrong'),
-  S('past', 'Is set in the past'),
-  S('criminals', 'Is about criminals'),
-  S('coverup', 'The people in charge are hiding something'),
-  S('journey', 'Is mostly one long journey'),
-  S('mystery', 'Has a mystery at its centre'),
-  S('showrevenge', 'Someone wants revenge'),
-  S('newfamily', 'The heroes become a family'),
-  S('nothero', 'The hero isn’t really a good person'),
-  S('heroorphan', 'The hero has lost their parents'),
-  S('girllead', 'Has a girl or a woman as its lead'),
-  S('adultlead', 'Has a grown adult as its lead'),
-  S('traitor', 'Somebody betrays their friends'),
-  S('showmemory', 'Somebody loses their memory'),
-  S('showidentity', 'Somebody has a secret identity'),
-  S('maindeath', 'Kills off a main character'),
-  S('training', 'Has a training arc'),
-  S('tournament', 'Has a tournament arc'),
-  S('timeskip', 'Has a time skip'),
-  S('beachbath', 'Has a beach or hot spring episode'),
-  S('film', 'Has a film as well as a series'),
-  S('long', 'Runs more than fifty episodes'),
-  S('oneseason', 'Has only one season'),
-  S('unfinished', 'Has a story the anime never finished'),
-  S('nametitle', 'Has a character’s name in the title'),
-  S('longtitle', 'Has a title longer than five words'),
-  S('tens', 'First aired in the 2010s'),
-  S('noughties', 'First aired before 2005'),
-  S('recent', 'First aired in the last three years'),
-
-  // ---- shows: opinions ----
-  S('rewatch', 'You would rewatch it tomorrow', 'opinion'),
-  S('overrated', 'Is overrated', 'opinion'),
-  S('bestop', 'Has a great opening song', 'opinion'),
-  S('better', 'Got better as it went on', 'opinion'),
-  S('badending', 'Has a bad ending', 'opinion'),
-  S('starter', 'Is a good first anime', 'opinion'),
-  S('villainpoint', 'The villain has a point', 'opinion'),
-  S('bettervillain', 'The villain is better than the hero', 'opinion'),
-
-  // ---- shows: about the table ----
-  S('finished', 'Somebody here actually finished it', 'table'),
-  S('cried', 'Made somebody here cry', 'table'),
-  S('old', 'Aired before you were born', 'table'),
-  S('dropped', 'Somebody here dropped it', 'table'),
-  S('allseen', 'Everyone here has seen some of it', 'table'),
-  S('recommended', 'Somebody here has recommended it', 'table'),
+  ...group('Looks', [
+    C('glasses', 'Wears glasses'),
+    C('whitehair', 'Has white or silver hair'),
+    C('blond', 'Is blond'),
+    C('redhair', 'Has red hair'),
+    C('longhair', 'Has long hair'),
+    C('eyes', 'Has unusual eyes'),
+    C('scar', 'Has a visible scar'),
+    C('hiddenface', 'Covers part of their face'),
+    C('cape', 'Wears a cape or a cloak'),
+    C('uniform', 'Wears a school uniform'),
+    C('jewellery', 'Wears earrings or other jewellery'),
+    C('tattoo', 'Has a tattoo or a marking'),
+  ]),
+  ...group('Fighting and powers', [
+    C('sword', 'Fights with a blade'),
+    C('weapon', 'Carries a weapon'),
+    C('fists', 'Fights with their bare hands'),
+    C('attacks', 'Shouts the names of their attacks'),
+    C('magic', 'Uses magic'),
+    C('fly', 'Can fly'),
+    C('transform', 'Has a transformation'),
+    C('powerless', 'Has no powers at all'),
+    C('heals', 'Heals faster than anyone should'),
+    C('inside', 'Has something living inside them'),
+    C('nothuman', 'Is not human'),
+  ]),
+  ...group('Their story', [
+    C('lostpart', 'Has lost part of their body'),
+    C('cameback', 'Has died and come back'),
+    C('dies', 'Dies in their own show'),
+    C('lead', 'Is the main character'),
+    C('villain', 'Is a villain'),
+    C('redeemed', 'Was an enemy first'),
+    C('glowup', 'Starts weak and ends strong'),
+    C('childstart', 'Starts their story as a child'),
+    C('revenge', 'Wants revenge'),
+    C('thebest', 'Wants to be the best at something'),
+    C('hiding', 'Is hiding something'),
+    C('alias', 'Has a secret identity'),
+    C('liar', 'Lies a lot'),
+    C('betrays', 'Betrays somebody'),
+    C('rules', 'Breaks the rules'),
+    C('wanted', 'Is a wanted criminal'),
+    C('captured', 'Has been locked up or captured'),
+    C('killer', 'Has killed somebody'),
+    C('bigloss', 'Has lost a big fight'),
+  ]),
+  ...group('Family and friends', [
+    C('sibling', 'Has a brother or sister'),
+    C('raised', 'Was raised by someone else'),
+    C('outcast', 'Was bullied or shunned as a child'),
+    C('lostloved', 'Lost someone they loved'),
+    C('bigfamily', 'Comes from a famous family'),
+    C('rich', 'Comes from money'),
+    C('married', 'Is married by the end'),
+    C('inlove', 'Is in love with somebody'),
+    C('date', 'Has been on a date'),
+    C('rival', 'Has a rival'),
+    C('animalfriend', 'Has an animal friend'),
+  ]),
+  ...group('Role and personality', [
+    C('riskyjob', 'Has a job that could kill them'),
+    C('captain', 'Leads a team, a crew or an army'),
+    C('trainer', 'Teaches or trains somebody'),
+    C('known', 'Is famous in their world'),
+    C('genius', 'Gets called a genius'),
+    C('temper', 'Loses their temper easily'),
+    C('nosmile', 'Hardly ever smiles'),
+    C('cries', 'Cries easily'),
+    C('scares', 'Scares their own friends'),
+    C('showoff', 'Loves to show off'),
+    C('catchphrase', 'Has a catchphrase'),
+    C('hungry', 'Is always hungry'),
+    C('favefood', 'Has a favourite food everyone knows'),
+    C('cancook', 'Can actually cook'),
+  ]),
+  ...group('Matters of opinion', [
+    C('loud', 'Never shuts up', 'opinion'),
+    C('roommate', 'Would be a nightmare roommate', 'opinion'),
+    C('overpowered', 'Is overpowered', 'opinion'),
+    C('deserved', 'Deserved better', 'opinion'),
+    C('design', 'Has the best design in their show', 'opinion'),
+    C('annoying', 'Is annoying', 'opinion'),
+    C('horror', 'Would survive a horror film', 'opinion'),
+    C('friend', 'Would make a good friend', 'opinion'),
+    C('arrested', 'Would get arrested in real life', 'opinion'),
+    C('groupproject', 'Would do all the work in a group project', 'opinion'),
+  ]),
+  ...group('Kind of show', [
+    S('school', 'Is set at a school'),
+    S('club', 'Is about a school club'),
+    S('sport', 'Is about a sport'),
+    S('romance', 'Is a romance'),
+    S('comedy', 'Is mainly a comedy'),
+    S('fantasyworld', 'Is set in a fantasy world'),
+    S('isekai', 'Sends somebody to another world'),
+    S('modernmagic', 'Has magic or monsters in the modern day'),
+    S('badfuture', 'Is set in a future gone wrong'),
+    S('past', 'Is set in the past'),
+    S('criminals', 'Is about criminals'),
+    S('survive', 'Is about trying to stay alive'),
+    S('journey', 'Is mostly one long journey'),
+    S('mystery', 'Has a mystery at its centre'),
+  ]),
+  ...group('What’s in it', [
+    S('triangle', 'Has a love triangle'),
+    S('tsundere', 'Someone is mean to the person they like'),
+    S('scary', 'Would scare a little kid'),
+    S('fightblood', 'Shows a lot of blood'),
+    S('magicshow', 'Has magic in it'),
+    S('powers', 'Has a cast where nearly everyone has powers'),
+    S('vampires', 'Has vampires or demons'),
+    S('gods', 'Has a god in it'),
+    S('swords', 'Has sword fights'),
+    S('transforming', 'Has somebody who transforms'),
+    S('animals', 'Has a talking animal'),
+    S('war', 'Has a war in it'),
+    S('training', 'Has a training arc'),
+    S('tournament', 'Has a tournament arc'),
+    S('timeskip', 'Has a time skip'),
+    S('beachbath', 'Has a beach or hot spring episode'),
+  ]),
+  ...group('Story and heroes', [
+    S('coverup', 'The people in charge are hiding something'),
+    S('showrevenge', 'Someone wants revenge'),
+    S('newfamily', 'The heroes become a family'),
+    S('nothero', 'The hero isn’t really a good person'),
+    S('heroorphan', 'The hero has lost their parents'),
+    S('girllead', 'Has a girl or a woman as its lead'),
+    S('adultlead', 'Has a grown adult as its lead'),
+    S('traitor', 'Somebody betrays their friends'),
+    S('showmemory', 'Somebody loses their memory'),
+    S('showidentity', 'Somebody has a secret identity'),
+    S('maindeath', 'Kills off a main character'),
+  ]),
+  ...group('The show itself', [
+    S('film', 'Has a film as well as a series'),
+    S('long', 'Runs more than fifty episodes'),
+    S('oneseason', 'Has only one season'),
+    S('unfinished', 'Has a story the anime never finished'),
+    S('nametitle', 'Has a character’s name in the title'),
+    S('longtitle', 'Has a title longer than five words'),
+    S('tens', 'First aired in the 2010s'),
+    S('noughties', 'First aired before 2005'),
+    S('recent', 'First aired in the last three years'),
+  ]),
+  ...group('Matters of opinion', [
+    S('rewatch', 'You would rewatch it tomorrow', 'opinion'),
+    S('overrated', 'Is overrated', 'opinion'),
+    S('bestop', 'Has a great opening song', 'opinion'),
+    S('better', 'Got better as it went on', 'opinion'),
+    S('badending', 'Has a bad ending', 'opinion'),
+    S('starter', 'Is a good first anime', 'opinion'),
+    S('villainpoint', 'The villain has a point', 'opinion'),
+    S('bettervillain', 'The villain is better than the hero', 'opinion'),
+  ]),
+  ...group('About this table', [
+    S('finished', 'Somebody here actually finished it', 'table'),
+    S('cried', 'Made somebody here cry', 'table'),
+    S('old', 'Aired before you were born', 'table'),
+    S('dropped', 'Somebody here dropped it', 'table'),
+    S('allseen', 'Everyone here has seen some of it', 'table'),
+    S('recommended', 'Somebody here has recommended it', 'table'),
+  ]),
 ];
 
 export const TONES = ['fact', 'opinion', 'table'];
@@ -317,42 +336,30 @@ export const poolSize = (pool, extra = [], { opinion = false } = {}) => eligible
 export const publishable = (c) => ({ id: c.id, label: c.label, custom: true });
 
 /**
- * A seeded generator, so a screen can hold a shuffle in state as one number
- * and redraw it on demand without reaching Math.random during render
- * (mulberry32 — tiny, and plenty for ordering a list).
- */
-export function seededRng(seed) {
-  let a = (seed >>> 0) || 1;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-const shuffled = (list, rng) => {
-  const out = [...list];
-  for (let i = out.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(rng() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
-};
-
-/**
- * The order the picker's browse strip pages through: everything shuffled, with
- * what this device has not dealt lately first (shared/utils/recentDeals.js — a
- * preference, never a filter, so the familiar ones still turn up, last).
+ * The picker's list: every eligible clause whose label contains `query`, under
+ * its heading, with written ones first under "Your own".
  *
- * The strip used to be the list's first six, so a table saw the same six every
- * round and a hot seat who had picked for somebody else had seen them too.
+ * Within a heading, what this device has not used lately comes first
+ * (shared/utils/recentDeals.js: a preference, never a filter) and the rest are
+ * flagged `stale` so the screen can dim them. A heading with nothing in it is
+ * left out.
+ *
+ * It replaced a shuffled strip of six (2026-12-26). That hid the list only from
+ * people unwilling to press "Show others", and made finding a good one slow.
  */
-export function browseOrder(suggestions = [], recent = null, rng = Math.random) {
-  const all = shuffled(suggestions, rng);
-  if (!recent?.size) return all;
-  return [...all.filter((c) => !recent.has(c.id)), ...all.filter((c) => recent.has(c.id))];
+export function groupSuggestions(suggestions = [], { query = '', recent = null } = {}) {
+  const q = query.trim().toLowerCase();
+  const groups = new Map([['Your own', []]]);
+  for (const c of suggestions) {
+    const name = c.custom ? 'Your own' : c.group;
+    if (!groups.has(name)) groups.set(name, []);
+    if (c.label.toLowerCase().includes(q)) groups.get(name).push({ ...c, stale: !!recent?.has(c.id) });
+  }
+  return [...groups]
+    .filter(([, items]) => items.length)
+    .map(([name, items]) => ({
+      name, items: [...items.filter((c) => !c.stale), ...items.filter((c) => c.stale)],
+    }));
 }
 
 /**
