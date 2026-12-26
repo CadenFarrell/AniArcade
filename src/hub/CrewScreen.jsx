@@ -6,6 +6,7 @@ import {
   CREW_CODE_RE, CREW_NAME_MAX, cleanCrewCode, crewStandings, defaultCrewName, firstMonth, monthLabel,
   monthRange, shiftMonth, undoableGames,
 } from '../shared/utils/crew';
+import FriendsList from './FriendsList';
 import JoinRoomCard from './JoinRoomCard';
 import { CrewPitch, CrewStandings } from '../shared/components/CrewBoard';
 import { buildCrewInviteUrl } from '../shared/utils/inviteLink';
@@ -14,7 +15,8 @@ import {
   Badge, Banner, Button, Card, GhostButton, Icon, Input, Label, Modal, Screen, Select,
 } from '../shared/ui';
 
-// The Friends page: a friend's room code (JoinRoomCard.jsx) over the crew board.
+// The Friends page: friends (FriendsList.jsx), then a room code (JoinRoomCard.jsx),
+// then the crew board.
 //
 // The crew board (shared/utils/crew.js has the design): this device's crews,
 // one shown at a time, ranked by points (a point for each player finished
@@ -366,7 +368,7 @@ function CrewBoard({ crew, me, games, onLeft, onAdd }) {
   );
 }
 
-export default function CrewScreen({ profileName = '', invited = null, games = [], onRoom = null, onBack, backLabel = '← Hub' }) {
+export default function CrewScreen({ profileName = '', invited = null, friendCode = null, games = [], onRoom = null, onBack, backLabel = '← Hub' }) {
   const [crews, setCrews] = useState(readCrews);
   const known = (code) => crews.some((c) => c.code === code);
   const [code, setCode] = useState(() => (invited && known(invited) ? invited : crews[0]?.code ?? null));
@@ -392,7 +394,12 @@ export default function CrewScreen({ profileName = '', invited = null, games = [
       <h1 className="mb-5 font-display text-4xl font-bold leading-none text-fg-strong">Friends</h1>
       {/* Under the crew when an invite link brought them here to join one. */}
       <div className={`flex gap-8 ${invited ? 'flex-col-reverse' : 'flex-col'}`}>
-        {onRoom && <JoinRoomCard gameIds={games.map((g) => g.id)} onFound={onRoom} />}
+        {onRoom && (
+          <div className="flex flex-col gap-5">
+            <FriendsList myName={profileName} games={games} invited={friendCode} onRoom={onRoom} />
+            <JoinRoomCard gameIds={games.map((g) => g.id)} onFound={onRoom} />
+          </div>
+        )}
         <div>
           {adding || !crew ? (
             <CrewStart

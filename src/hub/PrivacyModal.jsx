@@ -40,6 +40,11 @@ import { KANA } from '../shared/ui/kanaText';
 //                                (database.rules.json, UNDO_MS)
 //                                An invite puts the crew's code and name in
 //                                the room (utils/crewInvite.js)
+//   friends                      services/friends.js: nothing on a device with no
+//                                friend, request or code; status/{uid} is
+//                                readable only by the people in that device's
+//                                own list, and is deleted by the server when
+//                                the connection drops (database.rules.json)
 //   crash reports and feedback   services/crashReport.js's buildCrashReport and
 //                                FeedbackModal's sendReport: those fields only
 //
@@ -81,6 +86,18 @@ export default function PrivacyModal({ onClose }) {
           A room holds each player’s name and list while you play, stored on Google Firebase under
           an anonymous id. It is deleted when the last player leaves. A room left behind is cleared
           once it is a day old.
+        </li>
+      </Section>
+
+      <Section title="Friends">
+        <li className="text-fg-body">
+          Only if you add a friend: people you add can see when this device is online, and which
+          online game and room it is in. They also get your name. You see the same about them once
+          they accept. Games played on one device are never shown.
+        </li>
+        <li className="text-fg-body">
+          Removing a friend ends it for both of you. Your friend code stays yours, and anyone who has
+          it can ask to be friends.
         </li>
       </Section>
 

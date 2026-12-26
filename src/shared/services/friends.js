@@ -1,0 +1,355 @@
+import { storage } from './storage';
+import {
+  FRIENDS_KEY, FRIEND_CODE_RE, HIDDEN_MS, cleanFriendCode, cleanFriendName, generateFriendCode,
+  normalizePeople, normalizeSaved, normalizeStatus,
+} from '../utils/friends';
+
+// Friends' network half (the pure half and the design are in utils/friends.js;
+// the rules are database.rules.json's friendCodes, friends, friendRequests and
+// status).
+//
+// FIREBASE IS NEVER IMPORTED STATICALLY, for crew.js's reasons: the hub reaches
+// this file, and a device with no friends must touch no network.
+//
+// One live watch a page, on while somebody wants it: `on` is saved once a
+// device has a friend, a request or a code, and holds it from the menu; a room
+// screen holds it while it is up (useFriends), because that is where a request
+// reaches a device that has never had a friend. A device with none of those
+// opens nothing, since the free plan allows 100 connections at once.
+
+const readSaved = () => normalizeSaved(storage.getItem(FRIENDS_KEY));
+const save = (over) => storage.setItem(FRIENDS_KEY, { ...readSaved(), ...over });
+
+const isPermissionDenied = (e) => /permission/i.test(`${e?.code ?? ''} ${e?.message ?? ''}`);
+const say = (e, text) => { throw e?.forPlayer ? e : new Error(text); };
+const forPlayer = (text) => Object.assign(new Error(text), { forPlayer: true });
+const TRY_AGAIN = 'That didn’t go through. Check your connection and try again.';
+
+// --- The connection ----------------------------------------------------------
+
+// A room already has Firebase loaded, and hands it over (useRoomCore) so that
+// both are the same connection. In the smoke suite it is more than a saving:
+// this module's own import would fetch whichever simulated device was mocked
+// last, and act as the wrong player.
+let provided = null;
+export function provideFirebase(fb) { provided = fb; }
+
+let connection = null;
+function connect() {
+  connection ??= (async () => {
+    const [sdk, fb] = await Promise.all([
+      import('firebase/database'),
+      provided ?? Promise.all([import('./firebase'), import('./whenAuthed')]).then(([a, b]) => ({ ...a, ...b })),
+    ]);
+    const uid = await fb.ensureSignedIn();
+    const db = fb.getFirebaseDb();
+    return { ...sdk, db, uid, whenAuthed: fb.whenAuthed, at: (path) => sdk.ref(db, path) };
+  })();
+  connection.catch(() => { connection = null; });
+  return connection;
+}
+
+// --- The store ---------------------------------------------------------------
+
+const EMPTY = { phase: 'off', uid: null, code: null, friends: [], requests: [], seen: {} };
+let state = EMPTY;
+const listeners = new Set();
+function publish(over) {
+  state = { ...state, ...over };
+  for (const fn of listeners) fn();
+}
+export function subscribeFriends(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+/** `{ phase: 'off'|'loading'|'ready'|'error', uid, code, friends, requests, seen }`. */
+export const friendsState = () => state;
+
+// --- The watch ---------------------------------------------------------------
+
+let holds = 0;
+let standing = false;
+let watch = null; // { stop } while live, with `stopped` read by the async start
+let myRoom = null; // { game, room, joinable }, from useRoomCore
+
+const wanted = () => standing || holds > 0;
+function settle() {
+  if (wanted() && !watch) start();
+  else if (!wanted() && watch) watch.stop();
+}
+
+/** The hub's call, once a visit: watch from the menu if this device has any reason to. */
+export function keepFriends() {
+  standing = readSaved().on;
+  settle();
+}
+function turnOn() {
+  save({ on: true });
+  standing = true;
+  settle();
+}
+
+/** Watch for as long as a room screen is up; returns the release. */
+export function holdFriends() {
+  holds += 1;
+  settle();
+  let held = true;
+  return () => {
+    if (!held) return;
+    held = false;
+    holds -= 1;
+    settle();
+  };
+}
+
+/** The Friends page's "Try again". */
+export function retryFriends() {
+  watch?.stop();
+  settle();
+}
+
+/** The room this device is in, or null. Only told: nothing is loaded or sent for it unless the watch is on. */
+export function setMyRoom(room) {
+  const same = myRoom?.game === room?.game && myRoom?.room === room?.room && myRoom?.joinable === room?.joinable;
+  myRoom = room;
+  if (!same) watch?.sendStatus?.();
+}
+
+function start() {
+  const stops = [];
+  const statuses = new Map(); // uid → { at, stop }
+  const me = { stopped: false, sendStatus: null };
+  me.stop = () => {
+    me.stopped = true;
+    if (watch === me) watch = null;
+    for (const stop of stops) stop();
+    for (const s of statuses.values()) s.stop();
+    publish(EMPTY);
+  };
+  watch = me;
+  publish({ phase: 'loading' });
+
+  (async () => {
+    const fb = await connect();
+    // Nothing below may be this connection's first read: a refusal on a
+    // status means "not accepted yet", and whenAuthed's race would look the same.
+    await fb.whenAuthed(() => fb.get(fb.at(`friends/${fb.uid}`)));
+    if (me.stopped) return;
+    const saved = readSaved();
+    // A cleared sign-in is a new uid, and the old one's code finds nobody.
+    if (saved.code && saved.uid !== fb.uid) save({ code: null, uid: null });
+    publish({ uid: fb.uid, code: saved.uid === fb.uid ? saved.code : null });
+
+    // My own status: only while somebody may read it.
+    const mine = fb.at(`status/${fb.uid}`);
+    let connected = false;
+    let shown = false;
+    me.sendStatus = () => {
+      if (!connected) return;
+      if (!state.friends.length) {
+        if (shown) fb.remove(mine).catch(() => {});
+        shown = false;
+        return;
+      }
+      shown = true;
+      // The disconnect write first, usePresence's order and reason.
+      fb.onDisconnect(mine).remove()
+        .then(() => (me.stopped ? null : fb.set(mine, { at: fb.serverTimestamp(), ...myRoom })))
+        .catch(() => { /* best effort: at worst a friend sees "Offline" */ });
+    };
+    stops.push(() => {
+      if (!shown) return;
+      fb.onDisconnect(mine).cancel().catch(() => {});
+      fb.remove(mine).catch(() => {});
+    });
+    stops.push(fb.onValue(fb.at('.info/connected'), (snap) => {
+      connected = snap.val() === true;
+      me.sendStatus();
+    }));
+
+    const failed = () => { if (!me.stopped) publish({ phase: 'error' }); };
+    const got = { friends: false, requests: false };
+    const changed = (which) => {
+      got[which] = true;
+      if (!got.friends || !got.requests) return;
+      publish({ phase: 'ready' });
+      // The last friend gone and no code out: nothing left to connect for.
+      const on = state.friends.length > 0 || state.requests.length > 0 || state.code != null;
+      if (on !== readSaved().on) {
+        save({ on });
+        standing = on;
+        // After this callback: settling may stop the listener it runs in.
+        queueMicrotask(settle);
+      }
+    };
+
+    stops.push(fb.onValue(fb.at(`friends/${fb.uid}`), (snap) => {
+      const friends = normalizePeople(snap.val());
+      const seen = {};
+      for (const [uid, s] of statuses) {
+        const f = friends.find((x) => x.uid === uid);
+        // `at` moves when they accept, and a refused listener never fires
+        // again by itself, so a new `at` asks again.
+        if (f && f.at === s.at) seen[uid] = state.seen[uid];
+        else { s.stop(); statuses.delete(uid); }
+      }
+      for (const uid of Object.keys(seen)) if (!seen[uid]) delete seen[uid];
+      publish({ friends, seen });
+      me.sendStatus();
+      for (const f of friends) {
+        if (statuses.has(f.uid)) continue;
+        const entry = { at: f.at, stop: () => {} };
+        statuses.set(f.uid, entry);
+        const see = (value) => {
+          if (!me.stopped && statuses.get(f.uid) === entry) publish({ seen: { ...state.seen, [f.uid]: value } });
+        };
+        entry.stop = fb.onValue(
+          fb.at(`status/${f.uid}`),
+          (s) => see({ waiting: false, status: normalizeStatus(s.val()) }),
+          () => see({ waiting: true, status: null }),
+        );
+      }
+      changed('friends');
+    }, failed));
+    stops.push(fb.onValue(fb.at(`friendRequests/${fb.uid}`), (snap) => {
+      publish({ requests: normalizePeople(snap.val()) });
+      changed('requests');
+    }, failed));
+
+    stops.push(restWhileHidden(fb));
+  })().catch(() => { if (!me.stopped) publish({ phase: 'error' }); });
+}
+
+// Gives the connection back after five minutes in a hidden tab. Never in a
+// room: there a dropped connection is a player who left.
+function restWhileHidden(fb) {
+  let timer = null;
+  let resting = false;
+  const onChange = () => {
+    clearTimeout(timer);
+    if (document.visibilityState === 'hidden') {
+      timer = setTimeout(() => {
+        if (myRoom) return;
+        resting = true;
+        fb.goOffline(fb.db);
+      }, HIDDEN_MS);
+    } else if (resting) {
+      resting = false;
+      fb.goOnline(fb.db);
+    }
+  };
+  document.addEventListener('visibilitychange', onChange);
+  onChange();
+  return () => {
+    clearTimeout(timer);
+    document.removeEventListener('visibilitychange', onChange);
+    if (resting) fb.goOnline(fb.db);
+  };
+}
+
+// --- What a player presses ---------------------------------------------------
+
+/** This device's friend code, claimed on the first ask. */
+export async function getFriendCode() {
+  try {
+    const fb = await connect();
+    const saved = readSaved();
+    let code = saved.uid === fb.uid ? saved.code : null;
+    for (let attempt = 0; attempt < 6 && !code; attempt++) {
+      const candidate = generateFriendCode();
+      try {
+        await fb.whenAuthed(() => fb.get(fb.at(`friendCodes/${candidate}`)));
+        // The rule refuses a code somebody has.
+        await fb.set(fb.at(`friendCodes/${candidate}`), fb.uid);
+        code = candidate;
+      } catch (e) {
+        if (!isPermissionDenied(e)) throw e;
+      }
+    }
+    if (!code) throw new Error('no free code');
+    save({ code, uid: fb.uid });
+    publish({ code });
+    turnOn();
+    return code;
+  } catch (e) {
+    return say(e, TRY_AGAIN);
+  }
+}
+
+/** Which device each player in a room is: `{ [playerId]: uid }`. */
+export async function readRoomUids(roomCode) {
+  const fb = await connect();
+  return (await fb.whenAuthed(() => fb.get(fb.at(`rooms/${roomCode}/claims`)))).val() ?? {};
+}
+
+const entry = (fb, name) => ({ name: cleanFriendName(name) || 'Friend', at: fb.serverTimestamp() });
+
+/** Asks someone to be friends, or accepts them if they asked first. */
+export async function addFriend({ uid, name }, myName) {
+  try {
+    const fb = await connect();
+    if (uid === fb.uid) throw forPlayer('That’s your own code. Send it to a friend instead.');
+    const asked = (await fb.whenAuthed(() => fb.get(fb.at(`friendRequests/${fb.uid}/${uid}`)))).val();
+    if (asked) {
+      await acceptFriend({ uid, name: asked.name ?? name }, myName);
+      return;
+    }
+    // One after the other: the request's rule reads the entry.
+    await fb.set(fb.at(`friends/${fb.uid}/${uid}`), entry(fb, name));
+    await fb.set(fb.at(`friendRequests/${uid}/${fb.uid}`), entry(fb, myName));
+    turnOn();
+  } catch (e) {
+    say(e, TRY_AGAIN);
+  }
+}
+
+/** Asks by code. Their name is not known until they accept, so the code stands in. */
+export async function addFriendByCode(typed, myName) {
+  const code = cleanFriendCode(typed);
+  if (!FRIEND_CODE_RE.test(code)) throw new Error('A friend code is 5 letters and numbers. Check it and try again.');
+  try {
+    const fb = await connect();
+    const uid = (await fb.whenAuthed(() => fb.get(fb.at(`friendCodes/${code}`)))).val();
+    if (typeof uid !== 'string') throw forPlayer(`Nobody has the code ${code}. Check it with your friend.`);
+    if ((await fb.get(fb.at(`friends/${fb.uid}/${uid}`))).exists()) {
+      throw forPlayer('You’ve already added them. They’re on your list.');
+    }
+    await addFriend({ uid, name: code }, myName);
+  } catch (e) {
+    say(e, TRY_AGAIN);
+  }
+}
+
+/** Accepts a request: they may see me, and their entry for me gets my name and a new `at`, which is what tells them. */
+export async function acceptFriend({ uid, name }, myName) {
+  try {
+    const fb = await connect();
+    await fb.set(fb.at(`friends/${fb.uid}/${uid}`), entry(fb, name));
+    try {
+      await fb.set(fb.at(`friends/${uid}/${fb.uid}`), entry(fb, myName));
+    } catch (e) {
+      if (!isPermissionDenied(e)) throw e;
+      // No entry left to update: they removed it after asking.
+      await removeFriend(uid);
+      throw forPlayer('They took the request back.');
+    }
+    await fb.remove(fb.at(`friendRequests/${fb.uid}/${uid}`));
+    turnOn();
+  } catch (e) {
+    say(e, TRY_AGAIN);
+  }
+}
+
+/** Ends it for both, and any request either way. Also "Not now", which leaves the asker free to ask again. */
+export async function removeFriend(uid) {
+  try {
+    const fb = await connect();
+    // My own entry first: that one is what lets them see me.
+    await fb.remove(fb.at(`friends/${fb.uid}/${uid}`));
+    await Promise.all([
+      `friends/${uid}/${fb.uid}`, `friendRequests/${fb.uid}/${uid}`, `friendRequests/${uid}/${fb.uid}`,
+    ].map((path) => fb.remove(fb.at(path)).catch((e) => { if (!isPermissionDenied(e)) throw e; })));
+  } catch (e) {
+    say(e, TRY_AGAIN);
+  }
+}

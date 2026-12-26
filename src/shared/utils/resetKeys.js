@@ -29,9 +29,11 @@
 // else. The crew board's two keys (utils/crew.js) too: the crews this device
 // joined (losing them silently stops it posting), and the outbox of games not
 // yet sent, which are results like history's and exist nowhere else either.
+// Friends (utils/friends.js) for the first half of that: the friend code this
+// device gave out, and the flag that connects it from the menu.
 export const PRESERVED_KEYS = [
   'aniguess_profiles', 'aniarcade_active_profile', 'aniarcade_history', 'aniarcade_achievements',
-  'aniarcade_crews', 'aniarcade_crew_outbox',
+  'aniarcade_crews', 'aniarcade_crew_outbox', 'aniarcade_friends',
 ];
 
 /**

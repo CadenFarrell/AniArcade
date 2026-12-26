@@ -5,6 +5,7 @@ import {
 import { getFirebaseDb, ensureSignedIn } from '../services/firebase';
 import { whenAuthed } from '../services/whenAuthed';
 import { storage } from '../services/storage';
+import { provideFirebase, setMyRoom } from '../services/friends';
 import { usePresence } from './usePresence';
 import { useInvite } from '../context/inviteContext';
 import { GRACE_MS, rosterSnapshot, holdRoster, nextHostId, isLastToLeave } from '../utils/presence';
@@ -12,6 +13,11 @@ import { makeCrewInvite, normalizeCrewInvite } from '../utils/crewInvite';
 import { normalizeNext, normalizeWishes } from '../utils/handoff';
 import { normalizeReady } from '../utils/ready';
 import { LOBBY_VIEWS, addNightLine, carriedNight, nightLatchStale, normalizeNight } from '../utils/night';
+
+// The friends service uses this connection rather than opening its own.
+provideFirebase({
+  getFirebaseDb: () => getFirebaseDb(), ensureSignedIn: () => ensureSignedIn(), whenAuthed: (call) => whenAuthed(call),
+});
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no ambiguous 0/O/1/I
 const NO_WISHES = {};
@@ -669,7 +675,9 @@ export function useRoomCore({
     wishes, wish, clearWishes, crew,
     ready, markReady,
     night, recordNight, endNight, resumeNight, carry: carryNight,
-  }), [next, startNext, announceNext, cancelNext, wishes, wish, clearWishes, crew, ready, markReady, night, recordNight, endNight, resumeNight, carryNight]);
+    // For AddFriends.jsx: a real room, whose players' uids can be looked up.
+    uid,
+  }), [uid, next, startNext, announceNext, cancelNext, wishes, wish, clearWishes, crew, ready, markReady, night, recordNight, endNight, resumeNight, carryNight]);
 
   // --- Departure reconciliation ----------------------------------------------
   //
@@ -716,6 +724,17 @@ export function useRoomCore({
     if (!roomCode || !anyReady || !LOBBY_VIEWS.includes(state?.view)) return;
     once('ready:clear', () => remove(ref(getFirebaseDb(), `rooms/${roomCode}/state/ready`)));
   }, [roomCode, anyReady, state?.view, once]);
+
+  // Friends see which room this device is in, and may join while it is a lobby
+  // (services/friends.js, which sends nothing on a device with no friends). A
+  // room gone, or a hook unmounted by a trip to the menu, is "Online" again.
+  const lobbyOpen = LOBBY_VIEWS.includes(state?.view);
+  const inRoom = roomCode != null && state != null;
+  useEffect(() => {
+    if (!inRoom || !gameIdRef.current) return undefined;
+    setMyRoom({ game: gameIdRef.current, room: roomCode, joinable: lobbyOpen });
+    return () => setMyRoom(null);
+  }, [inRoom, roomCode, lobbyOpen]);
 
   // The crown has to move before anything else: the host is the only one who
   // can start the game or move past a round end, so a room whose host has gone

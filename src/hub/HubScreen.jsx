@@ -5,7 +5,7 @@ import { games } from './registry';
 // about 1 KB more to start with (measured 2026-11-16).
 import { markHowToSeen, readHowToSeen } from './howToSeen';
 import GameLoading from './GameLoading';
-import { readCrewInvite, readInvite, stripInvite } from '../shared/utils/inviteLink';
+import { readCrewInvite, readFriendInvite, readInvite, stripInvite } from '../shared/utils/inviteLink';
 import PanelWipe from './PanelWipe';
 import RecordButton from './RecordButton';
 import CrewButton from './CrewButton';
@@ -375,8 +375,12 @@ export default function HubScreen() {
   // A crew invite (`/?crew=CODE`, CrewScreen.jsx) opens the crew board the
   // same way, straight past the title, with the code filled in but not joined.
   const [crewInvite] = useState(() => (crewsAvailable ? readCrewInvite(window.location.search) : null));
-  const [crewOpen, setCrewOpen] = useState(crewInvite != null);
-  const [titleSeen, setTitleSeen] = useState(() => invite != null || crewInvite != null || readTitleSeen());
+  // A friend's link (`/?friend=CODE`) opens the same page.
+  const [friendInvite] = useState(() => (crewsAvailable ? readFriendInvite(window.location.search) : null));
+  const pageInvite = crewInvite != null || friendInvite != null;
+  const [crewOpen, setCrewOpen] = useState(pageInvite);
+  const [friendRequests, setFriendRequests] = useState(0);
+  const [titleSeen, setTitleSeen] = useState(() => invite != null || pageInvite || readTitleSeen());
   // gameId, not activeId — `activeId` in a profile-aware file means the main
   // profile everywhere else, and two different "active"s in one component is
   // how you end up passing the wrong one.
@@ -407,7 +411,7 @@ export default function HubScreen() {
   // The first-visit welcome (WelcomeModal.jsx): only on a device with no
   // profiles, never over an invite (it already knows what the player came
   // for), and once answered, never again.
-  const [welcomeDone, setWelcomeDone] = useState(() => readWelcomeSeen() || invite != null || crewInvite != null);
+  const [welcomeDone, setWelcomeDone] = useState(() => readWelcomeSeen() || invite != null || pageInvite);
   const showWelcome = !welcomeDone && Object.keys(profiles).length === 0;
 
   // The tile characters: drawn once per visit to the menu, and again whenever
@@ -467,6 +471,21 @@ export default function HubScreen() {
     flush();
     window.addEventListener('online', flush);
     return () => window.removeEventListener('online', flush);
+  }, []);
+
+  // Friends (shared/services/friends.js): shows this device online to its
+  // friends, and counts their requests for the bar's button. On a device with
+  // no friends, requests or friend code it reads one saved flag and stops.
+  useEffect(() => {
+    if (!crewsAvailable) return undefined;
+    let stop = null;
+    let gone = false;
+    import('../shared/services/friends').then((m) => {
+      if (gone) return;
+      stop = m.subscribeFriends(() => setFriendRequests(m.friendsState().requests.length));
+      m.keepFriends();
+    }).catch(() => {});
+    return () => { gone = true; stop?.(); };
   }, []);
 
   // Off the address bar once read, so a refresh mid-game does not join the room
@@ -637,6 +656,7 @@ export default function HubScreen() {
             <CrewScreen
               profileName={activeProfile?.name ?? ''}
               invited={crewInvite}
+              friendCode={friendInvite}
               games={games}
               // Behind the slab, so leaving the game lands on the menu.
               onRoom={(room) => followTable({ ...room, leave: () => setCrewOpen(false) })}
@@ -707,7 +727,7 @@ export default function HubScreen() {
                 page under it is the games and nothing else (RecordButton.jsx). */}
             {/* The Friends page belongs to the device, so it shows with no
                 profile too (CrewButton.jsx). */}
-            {crewsAvailable && <CrewButton onClick={() => setCrewOpen(true)} />}
+            {crewsAvailable && <CrewButton onClick={() => setCrewOpen(true)} requests={friendRequests} />}
             {activeProfile && (
               <RecordButton onClick={() => setRecordOf({ id: activeProfile.id, from: 'hub' })} />
             )}

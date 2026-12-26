@@ -13,6 +13,9 @@ export const JOIN_PARAM = 'join';
 // A crew invite (the crew board, shared/utils/crew.js): `/?crew=ABCDE` opens
 // the board with the code filled in. No game: a crew is not played in.
 export const CREW_PARAM = 'crew';
+// A friend's code (shared/utils/friends.js): `/?friend=ABCDE` opens the Friends
+// page with it filled in.
+export const FRIEND_PARAM = 'friend';
 
 // useRoomCore's alphabet: no 0/O/1/I. A code outside it cannot name a room, so
 // it is refused here rather than sent off to fail a lookup.
@@ -50,13 +53,26 @@ export function readCrewInvite(search) {
   return CODE_RE.test(code) ? code : null;
 }
 
+export function buildFriendUrl(base, code) {
+  const url = new URL('/', base);
+  url.searchParams.set(FRIEND_PARAM, code);
+  return url.toString();
+}
+
+// The friend code a link carries, or null. Adding is still a press, since it
+// lets that person see when this device is online.
+export function readFriendInvite(search) {
+  const code = (new URLSearchParams(search).get(FRIEND_PARAM) ?? '').trim().toUpperCase();
+  return CODE_RE.test(code) ? code : null;
+}
+
 // The same address with the invite taken off, or null when there was none to
 // take. The hub reads an invite once and then removes it from the bar, so a
 // refresh mid-game does not join the room all over again — and a player who
 // left that room is not marched straight back into it.
 export function stripInvite(href) {
   const url = new URL(href);
-  const params = [GAME_PARAM, JOIN_PARAM, CREW_PARAM];
+  const params = [GAME_PARAM, JOIN_PARAM, CREW_PARAM, FRIEND_PARAM];
   if (!params.some((p) => url.searchParams.has(p))) return null;
   for (const p of params) url.searchParams.delete(p);
   return url.toString();

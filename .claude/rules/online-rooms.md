@@ -140,7 +140,7 @@ notices on any Playtest run.
 
 ## Outside `rooms/`: reports
 
-(The one READABLE node outside `rooms/` is `crews/`, the crew board: members read a crew
+(The READABLE nodes outside `rooms/` are friends', `.claude/rules/friends.md`, and `crews/`, the crew board: members read a crew
 whole and post create-only lines to it. `.claude/rules/crews.md`.)
 
 `reports/{crashes,feedback}/{uid}/{id}` and `reportGate/{uid}/{kind}` (`.claude/rules/reports.md`)

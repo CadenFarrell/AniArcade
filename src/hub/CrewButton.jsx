@@ -7,17 +7,20 @@ import { Icon } from '../shared/ui';
 // the menu's only way to a friend's room code. The playtest bots refuse it by
 // name (playtest/core/generic.js): the page has no game on it, and its buttons
 // write to the database the build points at.
-export default function CrewButton({ onClick }) {
+// `requests` is how many people have asked to be friends: the only sign of one
+// on the menu.
+export default function CrewButton({ onClick, requests = 0 }) {
   return (
     <button
       type="button"
       onClick={onClick}
+      aria-label={requests ? `Friends, ${requests} ${requests === 1 ? 'request' : 'requests'}` : undefined}
       className="focus-pop group flex h-10 min-w-10 flex-col items-center justify-center rounded-pop-sm px-1 text-fg-icon
         transition-colors hover:bg-wash hover:text-fg-strong sm:flex-row sm:gap-1.5 sm:px-2"
     >
       <Icon name="crew" className="text-xl" />
       <span className="font-display text-[10px] font-bold leading-none text-fg-subtle group-hover:text-fg-strong sm:text-sm">
-        Friends
+        Friends{requests > 0 && <span className="text-pop-pink"> ({requests})</span>}
       </span>
     </button>
   );

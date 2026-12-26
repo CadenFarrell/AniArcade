@@ -204,6 +204,12 @@ player's points (game night's scoring) through that same `useRecordResult` call,
 outbox so offline games post later. On trust, no admin, this month or all time. The design,
 the rules and the outbox: `.claude/rules/crews.md`.
 
+### Friends
+
+A friend is another DEVICE that may see this one online and join its room: `friends`,
+`friendRequests`, `friendCodes` and `status` in RTDB, through `services/friends.js`, which connects
+only on a device with a friend, a request or a code. `.claude/rules/friends.md`.
+
 ### Crash reports, feedback, wake lock
 
 Crash reports and feedback are write-only RTDB nodes sent through `shared/services/reports.js`.
@@ -263,8 +269,8 @@ fold a profile keys on (`franchiseTitleKey`, `characterNameKey`). Versions, outs
 
 **Local play touches no third-party network** (no `.env.local` → `firebaseEnabled` false,
 `ensureInitialized()` never called). Keep it that way: it requests same-origin static files and
-AniList CDN images, with four named exceptions (AniTune's songs, AniFrame's stills, the
-background list refresh, the crew board). What is allowed, the exceptions, the external
+AniList CDN images, with five named exceptions (AniTune's songs, AniFrame's stills, the
+background list refresh, the crew board, friends). What is allowed, the exceptions, the external
 clients' limits and the test that pins it: `.claude/rules/network.md`. Adding a request from
 anywhere else is a decision, not an edit.
 
