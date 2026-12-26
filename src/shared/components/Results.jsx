@@ -1,4 +1,4 @@
-import { useContext, useMemo, useState, useSyncExternalStore } from 'react';
+import { Fragment, useContext, useMemo, useState, useSyncExternalStore } from 'react';
 import { lastCrewPost, subscribeCrewPosts, undoCrewLines } from '../services/crew';
 import { accentBg } from '../ui/accents';
 import { useCalmScreen } from '../services/musicState';
@@ -414,11 +414,15 @@ function CrewLine({ className }) {
                     For <span className="font-bold text-fg-strong">{crews}</span>
                   </span>
                   <span className="block text-fg-body">
+                    {/* A real space between players, or the line has nowhere to
+                        break and runs under Undo on a phone. */}
                     {post.lines.map((l, i) => (
-                      <span key={l.name} className="whitespace-nowrap">
+                      <Fragment key={l.name}>
                         {i > 0 && <span className="text-fg-helper"> · </span>}
-                        <span className="font-bold text-fg-strong">{l.name}</span> {pts(l.pts)}
-                      </span>
+                        <span className="whitespace-nowrap">
+                          <span className="font-bold text-fg-strong">{l.name}</span> {pts(l.pts)}
+                        </span>
+                      </Fragment>
                     ))}
                   </span>
                 </>
