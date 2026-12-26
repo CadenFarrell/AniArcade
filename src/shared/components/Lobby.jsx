@@ -7,6 +7,7 @@ import { PlayerSlot, PlayerSlots } from './PlayerSlots';
 import { chooseFaceItem, listItem } from './slotItems';
 import PortraitPicker from './PortraitPicker';
 import CrewInvite from './CrewInvite';
+import { ChangeGame } from './NextGame';
 import { Badge, Button, Card, Icon } from '../ui';
 
 // The parts every online lobby draws identically: the code to share, the live
@@ -178,6 +179,7 @@ export function PlayerRoster({ room, players, active, statuses, tone, badgeFor, 
           );
         })}
       </PlayerSlots>
+      <ChangeGame room={room} />
       <CrewInvite room={room} />
       {choosing && canChoose && (
         <PortraitPicker profile={activeProfile} onClose={() => setChoosing(false)} onSave={saveProfile} />

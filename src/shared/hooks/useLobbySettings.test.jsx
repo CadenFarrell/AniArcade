@@ -55,4 +55,12 @@ describe('useLobbySettings', () => {
     renderHook(() => useLobbySettings(room(true, DEFAULTS, { handoff }), DEFAULTS, DEFAULTS));
     expect(clearWishes).toHaveBeenCalledTimes(1);
   });
+
+  it('keeps a suggestion made in the lobby itself', () => {
+    const clearWishes = vi.fn();
+    const at = (wishes) => room(true, DEFAULTS, { handoff: { wishes, clearWishes } });
+    const { rerender } = renderHook((p) => useLobbySettings(p.r, DEFAULTS, DEFAULTS), { initialProps: { r: at({}) } });
+    rerender({ r: at({ ben: 'anitune' }) });
+    expect(clearWishes).not.toHaveBeenCalled();
+  });
 });

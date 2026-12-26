@@ -31,10 +31,15 @@ export function useLobbySettings(room, own, defaults) {
     return () => clearTimeout(id);
   }, [isHost, share, shared, json]);
 
-  // Back in the lobby, the last game's "play this next" taps are answered.
+  // Back in the lobby, the last game's "play this next" taps are answered. Once,
+  // as the host's lobby opens: a lobby takes suggestions of its own (NextGame.jsx's
+  // ChangeGame), and clearing whenever there were any wiped each as it landed.
   const stale = isHost && Object.keys(handoff?.wishes ?? {}).length > 0;
   const clearWishes = handoff?.clearWishes;
-  useEffect(() => { if (stale) clearWishes?.(); }, [stale, clearWishes]);
+  useEffect(() => {
+    if (stale) clearWishes?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Keyed on the string: a guest's room object is new on every snapshot, and
   // the lobbies memoize whole pools on this.

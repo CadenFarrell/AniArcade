@@ -64,7 +64,10 @@ const DENY_START = [
   'how to play', 'feedback', 'send feedback', 'privacy',
   // A follower's way back from waiting on the host's next game (see the
   // `next$` pattern below).
-  'back to the results',
+  'back to the results', 'back to the lobby',
+  // A guest's half of the same list, and the lobby button that opens it
+  // ("Suggest a game"; the host's "Change game" is refused by 'change').
+  'suggest ',
   // Game night (src/shared/utils/night.js): the host's button under a room's
   // final results puts a champion screen over the whole table, and its way
   // back takes it down again. Neither is a step in a game.

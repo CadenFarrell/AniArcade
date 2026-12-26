@@ -24,6 +24,9 @@ describe('next game, same table', () => {
     const [A, B, C] = [dev('h1'), dev('h2'), dev('h3')];
     const table = [profile('Ada'), profile('Bo'), profile('Cy')];
     const from = await seatTable([A, B, C], table);
+    // From the final results: a room left from its LOBBY is kept (below).
+    await A.act((r) => r.setView('results'));
+    await until(() => [A, B, C].every((d) => d.r.view === 'results'), { what: 'the results reach everyone' });
 
     await A.act((r) => r.handoff.start('anipeek'));
     await until(() => [B, C].every((d) => d.r.handoff.next?.gameId === 'anipeek'), { what: 'the pick reaches everyone' });
@@ -48,6 +51,38 @@ describe('next game, same table', () => {
     let old = 'pending';
     for (let i = 0; i < 50 && old !== null; i++) { old = await adminGet(`rooms/${from}`); await sleep(100); }
     expect(old, 'the last one out deleted the old room').toBe(null);
+  });
+
+  // "Change game": the host switches again from the new lobby before the friend
+  // they brought has arrived, so they are the last one in a room somebody is
+  // still on their way to. It must outlive them.
+  it('a friend who arrives after the host changed game again still gets there', async () => {
+    const [A, B] = [dev('s1'), dev('s2')];
+    const table = [profile('Gus'), profile('Hal')];
+    const first = await seatTable([A, B], table);
+    const move = async (from, gameId, hook) => {
+      await A.act((r) => r.handoff.start(gameId));
+      await A.act((r) => r.leaveRoom());
+      await A.switchTo(...hook);
+      let code;
+      await A.act(async (r) => { code = await r.createRoom(table[0]); });
+      await A.act((r) => r.handoff.announce(from, code));
+      return code;
+    };
+    const second = await move(first, 'anipeek', PEEK);
+    await until(() => A.r.view === 'lobby', { what: 'the second lobby' });
+    const third = await move(second, 'anitag', TAG);
+
+    const follow = async (to, hook) => {
+      await until(() => B.r.handoff.next?.code === to, { what: `the way on to ${to}` });
+      await B.act((r) => r.leaveRoom());
+      await B.switchTo(...hook);
+      await B.act((r) => r.joinRoom(to, table[1]));
+    };
+    await follow(second, PEEK);
+    await follow(third, TAG);
+    await until(() => [A, B].every((d) => d.r.players.length === 2), { what: 'both in the last room' });
+    expect(A.r.isHost).toBe(true);
   });
 
   // Game night (src/shared/utils/night.js): one line per finished game however

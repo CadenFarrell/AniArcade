@@ -36,7 +36,7 @@ settings right (stacked on a phone), and a `StartBar` pinned to the viewport bot
 status line — what is ready, or the first thing that is not. A screen supplies `left`,
 `right` and `start`; its warnings stay in its own `left`. `Lobby.jsx` draws what every lobby
 shares (`RoomCode`, `PlayerRoster` with the game's `badgeFor` — omitted where nothing reads a
-list — `LobbyImport`, and `LobbySettings`, the host's card or a guest's read-only copy); each lobby keeps its settings, gates and Start.
+list — and "Change game" / "Suggest a game" under it, `LobbyImport`, and `LobbySettings`, the host's card or a guest's read-only copy); each lobby keeps its settings, gates and Start.
 
 **Players are character-select slots** (`PlayerSlots.jsx`: `LocalRoster` locally,
 `PlayerRoster` in a lobby). `portraitsFor` gives each player their best-known character that

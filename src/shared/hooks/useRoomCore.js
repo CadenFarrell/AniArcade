@@ -9,7 +9,7 @@ import { useInvite } from '../context/inviteContext';
 import { GRACE_MS, rosterSnapshot, nextHostId, isLastToLeave } from '../utils/presence';
 import { makeCrewInvite, normalizeCrewInvite } from '../utils/crewInvite';
 import { normalizeNext, normalizeWishes } from '../utils/handoff';
-import { addNightLine, carriedNight, nightLatchStale, normalizeNight } from '../utils/night';
+import { LOBBY_VIEWS, addNightLine, carriedNight, nightLatchStale, normalizeNight } from '../utils/night';
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no ambiguous 0/O/1/I
 const NO_WISHES = {};
@@ -500,9 +500,20 @@ export function useRoomCore({
   // subscription is already gone and doesn't report the deletion as "That room
   // no longer exists". "Last" counts only players who pressed Leave
   // (isLastToLeave): a crashed one may still refresh back in.
+  //
+  // Except a lobby the table is moving on from ("Change game"): the host can
+  // switch before their friends have arrived, and is then the last one here.
+  // Deleting it would strand them on a code that no longer exists. Kept, a late
+  // arrival joins it, reads `next` and follows on; the day-old sweep takes it.
+  const nextRef = useRef(next);
+  useEffect(() => { nextRef.current = next; }, [next]);
+  const viewRef = useRef(null);
+  useEffect(() => { viewRef.current = state?.view ?? null; }, [state?.view]);
   const leaveRoom = useCallback(() => {
     const code = roomCode;
-    const last = code != null && myPlayerId != null && isLastToLeave(rosterRef.current.statuses, myPlayerId);
+    const movingOn = nextRef.current != null && LOBBY_VIEWS.includes(viewRef.current);
+    const last = code != null && myPlayerId != null && !movingOn
+      && isLastToLeave(rosterRef.current.statuses, myPlayerId);
     const written = markLeft();
     exitRoom();
     if (!last) return written;

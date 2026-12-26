@@ -224,7 +224,14 @@ spreading `core` must pass `handoff: core.handoff`. `smoke/handoff.smoke.test.js
 **Anyone may suggest the next game** (`state/wishes/{playerId}`, a game id; Caden, 2026-12-26).
 Everyone sees the same list with each game's blurb; the host's tap picks, anyone else's puts their
 name on it. It rides on `handoff` (`wishes`, `wish`, `clearWishes`), only active players' names are
-drawn, and the host's lobby clears it on a rematch (`useLobbySettings`).
+drawn, and the host's lobby clears it ONCE, as it opens (`useLobbySettings`), so a suggestion made
+in the lobby stays.
+
+**Every lobby can change the game too** (`ChangeGame`, drawn by `PlayerRoster`; Caden, 2026-12-26):
+the same list and the same `state/next` move, from "Change game" (host) or "Suggest a game". Never
+mid-game. **A lobby left with `next` set is not deleted by its last one out** (`leaveRoom`): the
+host can switch again before their friends arrive, and those friends join the kept room, read
+`next` and follow on. The day-old sweep takes it.
 
 **Game night** (`shared/utils/night.js`, `Night.jsx`; settled with Caden 2026-11-16): a running
 table across every game one online table plays — a point for every player you finish above —

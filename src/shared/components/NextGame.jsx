@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useInvite } from '../context/inviteContext';
 import { playSound } from '../services/sound';
 import { accentBg } from '../ui/accents';
-import { Banner, Button, Card, Icon } from '../ui';
+import { Banner, Button, Card, Icon, Modal } from '../ui';
+import { LOBBY_VIEWS } from '../utils/night';
 import WaitingScreen from './WaitingScreen';
 
 // Next game, same table (shared/utils/handoff.js): the two screens of it that
@@ -25,13 +26,59 @@ export const FOLLOW_PATIENCE_MS = 20000;
  * One suggestion each, so a tap on another game moves it.
  */
 export function NextGamePicker({ room }) {
+  if (!useCanMove(room)) return null;
+  return (
+    <Card title="Next game" className="mb-6">
+      <GameChoices room={room} />
+    </Card>
+  );
+}
+
+// Whether this room can take its table anywhere: no hub around the game (a
+// component test), or nothing else to play, and there is no list to show.
+function useCanMove(room) {
+  const invite = useInvite();
+  return Boolean(invite?.follow && room.handoff && invite.nextGames?.length);
+}
+
+/**
+ * The same list from any online lobby, behind one button: picking a game used to
+ * be final, since only results screens carried the list. It is the same move
+ * (`state/next`), and RoomShell's FollowScreen takes everyone along from
+ * whatever view the room is on. Not offered mid-game.
+ */
+export function ChangeGame({ room }) {
+  const invite = useInvite();
+  const [open, setOpen] = useState(false);
+  const titleId = useId();
+  if (!useCanMove(room)) return null;
+  const label = room.isHost ? 'Change game' : 'Suggest a game';
+  const wishes = room.handoff.wishes ?? {};
+  const wants = (room.activePlayers ?? room.players ?? []).flatMap((p) => {
+    const game = invite.nextGames.find((g) => g.id === wishes[p.id]);
+    if (!game) return [];
+    return [p.id === room.myPlayerId ? `You want ${game.title}` : `${p.name} wants ${game.title}`];
+  });
+  return (
+    <div className="mb-6">
+      <Button variant="secondary" fullWidth onClick={() => setOpen(true)}>{label}</Button>
+      {wants.length > 0 && <p className="mt-2 text-sm text-fg-helper">{wants.join(' · ')}</p>}
+      {open && (
+        <Modal width="lg" labelledBy={titleId} onClose={() => setOpen(false)}>
+          <h2 id={titleId} className="mb-2 font-display text-2xl font-bold text-fg-strong">{label}</h2>
+          <GameChoices room={room} />
+          <Button variant="neutral" fullWidth className="mt-4" onClick={() => setOpen(false)}>Close</Button>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+function GameChoices({ room }) {
   const invite = useInvite();
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState('');
   const choices = invite?.nextGames ?? [];
-  // No hub around the game (a component test) or nothing else to play.
-  if (!invite?.follow || !room.handoff || choices.length === 0) return null;
-
   const { wishes = {}, wish } = room.handoff;
   const here = room.activePlayers ?? room.players ?? [];
   const wantedBy = (id) => here.filter((p) => wishes[p.id] === id).map((p) => (p.id === room.myPlayerId ? 'You' : p.name));
@@ -51,7 +98,7 @@ export function NextGamePicker({ room }) {
   };
 
   return (
-    <Card title="Next game" className="mb-6">
+    <>
       <p className="mb-4 text-sm text-fg-body">
         {room.isHost
           ? 'Pick a game and everyone here moves with you.'
@@ -94,7 +141,7 @@ export function NextGamePicker({ room }) {
           );
         })}
       </ul>
-    </Card>
+    </>
   );
 }
 
@@ -127,6 +174,7 @@ export function FollowScreen({ room, next }) {
     return () => clearTimeout(id);
   }, [next.code]);
 
+  const inLobby = LOBBY_VIEWS.includes(room.view);
   const who = next.byName || 'The host';
   // A pick this build has never heard of: the host is on a newer one.
   if (invite && !game) {
@@ -148,7 +196,7 @@ export function FollowScreen({ room, next }) {
         // Anyone may take the pick back out: a host whose phone died after
         // pressing it would otherwise hold the whole table on this screen.
         <Button variant="secondary" fullWidth onClick={() => room.handoff.cancel(room.roomCode).catch(() => {})}>
-          Back to the results
+          {inLobby ? 'Back to the lobby' : 'Back to the results'}
         </Button>
       )}
     </WaitingScreen>

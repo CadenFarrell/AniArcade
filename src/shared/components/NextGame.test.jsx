@@ -8,6 +8,7 @@
 import { StrictMode, useEffect, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { PlayerRoster } from './Lobby';
 import ModePicker from './ModePicker';
 import ResultsLayout from './Results';
 import RoomSetup from './RoomSetup';
@@ -121,6 +122,43 @@ describe('the host picks the next game', () => {
   it('is only on a screen marked as the final results', () => {
     results(stubRoom(), invite(), false);
     expect(screen.queryByRole('button', { name: 'Play AniTune next' })).toBeNull();
+  });
+});
+
+describe('changing the game from a lobby', () => {
+  const lobby = (room, value = invite()) => renderArcade(
+    <InviteContext.Provider value={value}>
+      <PlayerRoster room={room} players={players} active={players} statuses={{}} tone="slate" />
+    </InviteContext.Provider>,
+  );
+
+  it('lets the host pick again, and takes the table along', async () => {
+    const room = stubRoom({ view: 'lobby' });
+    const value = invite();
+    lobby(room, value);
+    fireEvent.click(screen.getByRole('button', { name: 'Change game' }));
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Change game' })).getByRole('button', { name: 'Play AniTune next' }));
+    await waitFor(() => expect(value.follow).toHaveBeenCalledWith({ gameId: 'anitune', from: 'AAAAA', leave: room.leaveRoom }));
+    expect(room.handoff.start).toHaveBeenCalledWith('anitune');
+  });
+
+  it('lets a guest suggest one, never pick it', () => {
+    const wish = vi.fn(async () => {});
+    lobby(stubRoom({ isHost: false, myPlayerId: 'ben', handoff: { wish } }));
+    expect(screen.queryByRole('button', { name: 'Change game' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Suggest a game' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Suggest AniTune' }));
+    expect(wish).toHaveBeenCalledWith('anitune');
+  });
+
+  it('shows the host a suggestion without opening the list', () => {
+    lobby(stubRoom({ handoff: { wishes: { ben: 'anitune' } } }));
+    expect(screen.getByText('Ben wants AniTune')).toBeTruthy();
+  });
+
+  it('is not there with no hub to move through', () => {
+    lobby(stubRoom(), null);
+    expect(screen.queryByRole('button', { name: 'Change game' })).toBeNull();
   });
 });
 
