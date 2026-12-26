@@ -6,9 +6,15 @@
 // round and the naming time), `game` holds everything that moves:
 //
 //   { order, scores, rounds, round, opener, phase, turnId, bid, passed,
-//     answers, deadlineAt, namingMs, result }
+//     answers, pick, picked, pickBy, readyBy, deadlineAt, namingMs, result }
 //
-//   phase: 'bidding' → 'naming' → ('review') → 'revealed' → … → 'finished'
+//   phase: ('picking') → 'bidding' → 'naming' → ('review') → 'revealed' → … → 'finished'
+//
+// **The pick.** With `pick` 'three' or 'any' the round's opener chooses the
+// category first (chooseCategory). The choice lives on the game as
+// `picked.r0`, `picked.r1`…: string keys, because RTDB hands a gappy list back
+// as something else. `currentCategory` reads it before the deal's own category,
+// which every deal still carries as the fallback.
 //
 // **The auction.** The opener (rotating each round) must open; round the table
 // everyone else raises or drops out, and a drop is for the round. When nobody
@@ -21,11 +27,13 @@
 // but only when they could change the result.
 //
 // **Time.** Nothing here reads a clock. A rule that needs "now" takes it as an
-// argument (server time online), so tests pin it. Locally the auction runs with
-// `now = null`, which leaves the naming clock UNSTARTED (deadlineAt null) until
-// the namer has the device and presses "Start my clock" (beginNaming): the
-// last drop-out used to start the minute while the phone was still in someone
-// else's hands.
+// argument (server time online), so tests pin it. The naming clock is always
+// left UNSTARTED (deadlineAt null) until the namer presses "Start my clock"
+// (beginNaming): the last drop-out used to start the minute before the namer was
+// looking (Caden's playtest, 2026-12-26; locally, while the phone was still in
+// someone else's hands). Online `readyBy` caps the wait, after which any device
+// may start it, so a namer who wandered off cannot hold the room. Locally the
+// auction runs with `now = null` and nothing is capped.
 //
 // **The table rules by majority online** (judgeAnswer's `vote`). Everyone but
 // the namer scores when a bid falls short, so one judge settling a name alone
@@ -33,6 +41,8 @@
 // the judges say yes (a tie goes to the namer) and rejected once more than half
 // say no. Locally the table rules in person and one tap stands for it.
 
+import { KINDS } from './answers';
+import { cleanShowsOff } from '../../shared/utils/showFilter';
 import { award, clearBest, clearLeader, sumBy, tally as countIds, times } from '../../shared/utils/awards';
 
 /** A bid's floor and ceiling. Thirty is more than anyone names in a minute. */
@@ -44,6 +54,10 @@ export const ONLINE_MIN_PLAYERS = 2;
 // Names typed in the last instant land before the round closes on them —
 // AniQuiz's REVEAL_GRACE_MS, for the same gap.
 export const NAME_GRACE_MS = 1000;
+// Online only: how long the namer has to press "Start my clock" before it starts
+// by itself, and how long the opener has to pick before the first offer is taken.
+export const READY_MS = 20_000;
+export const PICK_MS = { three: 30_000, any: 60_000 };
 
 /** Made it: the bidder scores the bid. */
 export const madePoints = (n) => n;
@@ -55,7 +69,26 @@ export const pendingCount = (answers) => (answers ?? []).filter((a) => a.verdict
 
 /** The round's category. */
 export function currentCategory(game, deal) {
-  return deal?.cats?.[game?.round ?? 0] ?? null;
+  return categoryAt(game?.picked, deal, game?.round ?? 0);
+}
+
+/** Any round's category: the one picked for it, else the one dealt. */
+export function categoryAt(picked, deal, round) {
+  return picked?.[`r${round}`] ?? deal?.cats?.[round] ?? null;
+}
+
+// What two categories are the same category by. A show's cast and its mains are
+// one, as in the deal: the same names answer both.
+const sameKey = (c) => (KINDS[c.kind]?.byShow ? `show:${c.key}` : `${c.kind}:${c.key}`);
+
+/** Whether an earlier round of this game already played `cat`. */
+export function isUsed(game, cat) {
+  return Object.values(game?.picked ?? {}).some((c) => sameKey(c) === sameKey(cat));
+}
+
+/** This round's offers that are still fresh ("any" can take a later round's early). */
+export function currentOffers(game, deal) {
+  return (deal?.offers?.[game?.round ?? 0] ?? []).filter((c) => c && !isUsed(game, c));
 }
 
 const roundReset = (opener) => ({
@@ -65,11 +98,22 @@ const roundReset = (opener) => ({
   bid: null,
   passed: {},
   answers: [],
+  pickBy: null,
+  readyBy: null,
   deadlineAt: null,
   result: null,
 });
 
-export function startGame(playerIds, deal) {
+// A round from its start: the opener picks the category, or the bidding opens
+// on the dealt one. Separate from roundReset, which also restarts an auction
+// whose category is already chosen.
+const openRound = (pick, opener, now) => ({
+  ...roundReset(opener),
+  ...(PICK_MS[pick] ? { phase: 'picking', pickBy: now != null ? now + PICK_MS[pick] : null } : {}),
+});
+
+export function startGame(playerIds, deal, now = null) {
+  const pick = PICK_MS[deal?.pick] ? deal.pick : 'random';
   return {
     order: [...playerIds],
     scores: Object.fromEntries(playerIds.map((id) => [id, 0])),
@@ -77,7 +121,37 @@ export function startGame(playerIds, deal) {
     log: [],
     round: 0,
     namingMs: deal?.namingMs ?? 60_000,
-    ...roundReset(playerIds[0] ?? null),
+    pick,
+    picked: {},
+    ...openRound(pick, playerIds[0] ?? null, now),
+  };
+}
+
+/**
+ * The opener picks this round's category. With 'three' it must be one of the
+ * offers; with 'any' it may be any category, bar one this game has played.
+ */
+export function chooseCategory(game, deal, playerId, cat) {
+  if (game.phase !== 'picking' || game.turnId !== playerId || !cat?.key || !KINDS[cat.kind]) return { patch: {} };
+  if (isUsed(game, cat)) return { patch: {} };
+  if (game.pick === 'three' && !currentOffers(game, deal).some((c) => sameKey(c) === sameKey(cat) && c.kind === cat.kind)) return { patch: {} };
+  return takeCategory(game, cat);
+}
+
+/** The pick clock ran out: the first offer, from any device. */
+export function pickExpired(game, deal, now) {
+  if (game.phase !== 'picking' || game.pickBy == null || now < game.pickBy + NAME_GRACE_MS) return { patch: {} };
+  const cat = currentOffers(game, deal)[0] ?? deal?.cats?.[game.round];
+  return cat ? takeCategory(game, cat) : { patch: { phase: 'bidding', pickBy: null } };
+}
+
+function takeCategory(game, { kind, key, label, known }) {
+  return {
+    patch: {
+      phase: 'bidding',
+      pickBy: null,
+      picked: { ...game.picked, [`r${game.round}`]: { kind, key, label, known: known ?? 0 } },
+    },
   };
 }
 
@@ -97,14 +171,14 @@ function nextBidder(game, fromId, activeIds) {
   return null;
 }
 
-// Nobody left to raise: the high bidder names. With no `now` (local play) the
-// clock waits for beginNaming.
+// Nobody left to raise: the high bidder names, once they start their clock.
 function toNaming(game, now) {
   return {
     phase: 'naming',
     turnId: game.bid.by,
     answers: [],
-    deadlineAt: now != null ? now + game.namingMs : null,
+    deadlineAt: null,
+    readyBy: now != null ? now + READY_MS : null,
   };
 }
 
@@ -187,12 +261,14 @@ export function addName(game, playerId, judged, activeIds = null, now = null) {
 }
 
 /**
- * Local play: the namer has the device and starts the clock. Only once — a
- * second press (or a clock already running) is refused.
+ * The namer is ready and starts the clock. Only once: a second press (or a
+ * clock already running) is refused. Past `readyBy` any device may start it.
  */
 export function beginNaming(game, playerId, now) {
-  if (game.phase !== 'naming' || game.bid?.by !== playerId || game.deadlineAt != null || now == null) return { patch: {} };
-  return { patch: { deadlineAt: now + game.namingMs } };
+  if (game.phase !== 'naming' || game.deadlineAt != null || now == null) return { patch: {} };
+  const waited = game.readyBy != null && now >= game.readyBy;
+  if (game.bid?.by !== playerId && !waited) return { patch: {} };
+  return { patch: { deadlineAt: now + game.namingMs, readyBy: null } };
 }
 
 /**
@@ -298,10 +374,10 @@ function recount(game, activeIds) {
 const quoteOf = (a, field) => (a?.text ? { [field]: String(a.text).slice(0, 60) } : {});
 
 /** From the reveal to the next round (the opener moves one seat), or the end. */
-export function nextRound(game, activeIds = null) {
+export function nextRound(game, activeIds = null, now = null) {
   if (game.phase !== 'revealed') return { patch: {} };
   // The round just revealed, for the final screen's recap: the category is
-  // `deal.cats[round]`, so only the result itself is kept — plus, for the
+  // categoryAt's to find, so only the result itself is kept — plus, for the
   // awards, the bidder's wrong names and repeats and who passed in the bidding.
   const r = game.result;
   const answers = game.answers ?? [];
@@ -324,7 +400,7 @@ export function nextRound(game, activeIds = null) {
     const id = game.order[(at + step) % game.order.length];
     if (seats.includes(id)) { opener = id; break; }
   }
-  return { patch: { round: game.round + 1, log, ...roundReset(opener) } };
+  return { patch: { round: game.round + 1, log, ...openRound(game.pick, opener, now) } };
 }
 
 /**
@@ -406,6 +482,7 @@ export function nameAwards(log = [], players = [], { categoryOf = () => '' } = {
 
 /**
  * Re-checks the round after the roster changed:
+ *   - picking, and the opener has gone: the next seat here picks instead;
  *   - bidding, and the seat whose turn it is has gone: they drop out (or,
  *     before any bid, the opening moves to the next seat here);
  *   - bidding, and the high bidder has gone: the auction starts over;
@@ -417,6 +494,11 @@ export function nameAwards(log = [], players = [], { categoryOf = () => '' } = {
 export function settleIfComplete(game, activeIds, now = null) {
   if (!game) return { patch: {} };
   const here = (id) => activeIds.includes(id);
+  if (game.phase === 'picking') {
+    if (here(game.turnId)) return { patch: {} };
+    const opener = nextBidder(game, game.turnId, activeIds);
+    return opener ? { patch: { opener, turnId: opener, pickBy: now != null ? now + PICK_MS[game.pick] : null } } : { patch: {} };
+  }
   if (game.phase === 'bidding') {
     if (game.bid && !here(game.bid.by)) {
       const opener = here(game.opener) ? game.opener : nextBidder({ ...game, bid: null, passed: {} }, game.opener, activeIds);
@@ -495,7 +577,12 @@ export function normalizeGame(raw) {
   const passed = {};
   for (const [id, v] of Object.entries(raw.passed ?? {})) if (v) passed[id] = true;
   const bid = raw.bid && raw.bid.by != null ? { by: raw.bid.by, n: numberOr(raw.bid.n, MIN_BID) } : null;
-  const phases = ['bidding', 'naming', 'review', 'revealed', 'finished'];
+  const picked = {};
+  for (const [k, c] of Object.entries(raw.picked ?? {})) {
+    const cat = normalizeCat(c);
+    if (cat) picked[k] = cat;
+  }
+  const phases = ['picking', 'bidding', 'naming', 'review', 'revealed', 'finished'];
   let phase = phases.includes(raw.phase) ? raw.phase : 'bidding';
   // A naming or review phase with no bid cannot be played; fall back to the auction.
   if (!bid && (phase === 'naming' || phase === 'review')) phase = 'bidding';
@@ -506,6 +593,10 @@ export function normalizeGame(raw) {
     rounds: numberOr(raw.rounds, 0),
     round: numberOr(raw.round, 0),
     namingMs: numberOr(raw.namingMs, 60_000),
+    pick: PICK_MS[raw.pick] ? raw.pick : 'random',
+    picked,
+    pickBy: numberOr(raw.pickBy, null),
+    readyBy: numberOr(raw.readyBy, null),
     opener: raw.opener ?? null,
     phase,
     turnId: raw.turnId ?? null,
@@ -528,6 +619,10 @@ export function normalizeGame(raw) {
   };
 }
 
+const normalizeCat = (c) => (c && typeof c === 'object' && c.kind
+  ? { kind: c.kind, key: String(c.key ?? ''), label: String(c.label ?? ''), known: numberOr(c.known, 0) }
+  : null);
+
 export function normalizeDeal(raw) {
   if (!raw || typeof raw !== 'object') return null;
   return {
@@ -535,9 +630,10 @@ export function normalizeDeal(raw) {
     namingMs: numberOr(raw.namingMs, 60_000),
     // No filter: `round` indexes this list, so a category that failed to
     // repair stays a null at its own index rather than shifting the rest.
-    cats: listOf(raw.cats).map((c) => (c && typeof c === 'object' && c.kind
-      ? { kind: c.kind, key: String(c.key ?? ''), label: String(c.label ?? ''), known: numberOr(c.known, 0) }
-      : null)),
+    cats: listOf(raw.cats).map(normalizeCat),
+    pick: PICK_MS[raw.pick] ? raw.pick : 'random',
+    offers: listOf(raw.offers).map((o) => listOf(o).map(normalizeCat).filter(Boolean)),
+    showsOff: cleanShowsOff(raw.showsOff),
   };
 }
 

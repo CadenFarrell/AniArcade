@@ -105,7 +105,8 @@ device's Firebase and act as the wrong uid. That happened: an "outsider" read a 
 
 ## Screens
 
-- **The button.** `CrewButton` is the bar's icon beside the trophy. It shows whenever the build has
+- **The button.** `CrewButton` is the bar's "Friends", beside the trophy: the board lives on the
+  Friends page, under the room code box (Caden, 2026-12-26). The group is still called a crew. It shows whenever the build has
   a database (`services/crewsAvailable.js` reads `import.meta.env`, never the SDK; the hub imports
   the crew service itself only on demand, for the startup budget), with or without a
   profile, because a crew is the device's.
@@ -134,5 +135,5 @@ device's Firebase and act as the wrong uid. That happened: an "outsider" read a 
 - **Invite links.** `/?crew=CODE` (`inviteLink.js`'s `readCrewInvite`) opens the board past the
   title with the code filled in. Joining is still a press: from then on the device posts every
   game it finishes, which a stranger's link must not switch on by itself.
-- **The bots stay out.** The playtest bots deny `crew board` and the room invite's buttons, so
+- **The bots stay out.** The playtest bots deny `friends` and the room invite's buttons, so
   they never wander in or make a crew.

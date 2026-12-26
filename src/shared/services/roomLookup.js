@@ -1,5 +1,5 @@
-// Which game a room code belongs to, for "Join a room" on the menu
-// (hub/JoinRoomModal.jsx). Codes are app-wide, so the code alone finds the room,
+// Which game a room code belongs to, for "Join a room" on the Friends
+// page (hub/JoinRoomCard.jsx). Codes are app-wide, so the code alone finds the room,
 // and the room says its game (`rooms/{code}/game`, written by createRoom).
 //
 // Firebase is imported when a player asks, never at the top: this file is

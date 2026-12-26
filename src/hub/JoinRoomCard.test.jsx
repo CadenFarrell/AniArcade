@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 //
-// "Join a room" on the menu: from a typed code to the right game's online
+// "Join a room" on the Friends page: from a typed code to the right game's online
 // screen, with the code handed on. The database is a stub here; the real rules
 // are smoke/roomLookup.smoke.test.js's.
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -8,7 +8,7 @@ import { cleanup, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import HubScreen from './HubScreen';
 import { games } from './registry';
-import { JoinRoomModal } from './onDemand';
+import { CrewScreen } from './onDemand';
 import { makeProfile, renderArcade, seedProfiles } from '../shared/testing/arcade';
 
 const rooms = vi.hoisted(() => ({}));
@@ -32,7 +32,7 @@ vi.mock('firebase/database', async (original) => ({
 }));
 
 const aniout = games.find((g) => g.id === 'aniout');
-beforeAll(() => Promise.all([aniout.Component.preload(), JoinRoomModal.preload()]), 60_000);
+beforeAll(() => Promise.all([aniout.Component.preload(), CrewScreen.preload()]), 60_000);
 beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
@@ -42,7 +42,7 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 async function typeCode(user, code) {
-  await user.click(screen.getByRole('button', { name: 'Join a room' }));
+  await user.click(screen.getByRole('button', { name: 'Friends' }));
   await user.type(await screen.findByRole('textbox', { name: 'Room code' }), `${code}{Enter}`);
 }
 

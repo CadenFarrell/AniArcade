@@ -41,7 +41,7 @@ with no list (`src/hub/popularArt.js`), and in an "Any popular show" pool (AniFr
 - **The crew board**: a device that JOINED a crew posts each finished game, local ones included,
   to the arcade's own Firebase; a device in none loads nothing (`.claude/rules/crews.md`).
 
-Not an exception, because it is online play: the menu's "Join a room" reads one room's `game` from
+Not an exception, because it is online play: the Friends page's "Join a room" reads one room's `game` from
 Firebase, only when a player presses Join (`services/roomLookup.js`, which loads the SDK then).
 
 ## The test that pins it

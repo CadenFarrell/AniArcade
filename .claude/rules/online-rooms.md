@@ -189,7 +189,7 @@ player's profile):
 already wipe `state/`). A presence `onDisconnect` into a deleted room is refused, since
 `memberUids` went with it, so no stub is left. `smoke/cleanup.smoke.test.js` covers this.
 
-**"Join a room" on the menu** (`hub/JoinRoomModal.jsx`, `services/roomLookup.js`): the code alone finds
+**"Join a room" on the Friends page** (`hub/JoinRoomCard.jsx`, `services/roomLookup.js`): the code alone finds
 the game, from the `game` label `createRoom` writes (its id is `useInvite().gameId`, so a hook mounted
 with no HubScreen labels nothing). It then takes the handoff path below with `create: false`, so a
 typed code beats a saved room. A room with no label (an app from before 2026-12-26) asks for the link.

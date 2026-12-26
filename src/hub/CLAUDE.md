@@ -196,11 +196,13 @@ title seen for the session, and takes the invite off the address bar. The wipe d
 for it — there is nothing on screen to wipe from. `backToMenu` drops any invite still
 pending. A link to a game this build does not have opens the plain hub.
 
-## Joining a room from the menu
+## The Friends page
 
-"Join a room", under the hero on any build with a database, takes a code and opens the right game
-(`JoinRoomModal.jsx`; `online-rooms.md` has the lookup). It goes through `followTable`, like "Next
-game", so the player lands in the room or on the profile picker. The bots deny it by its first word.
+The bar's Friends button (`CrewButton.jsx`, its word shown at every width: it is the menu's only way
+to a room code) opens `CrewScreen.jsx`. `JoinRoomCard.jsx` is first: it takes a code and opens the
+right game (`online-rooms.md` has the lookup) through `followTable`, like "Next game", so the player
+lands in the room or on the profile picker. The crew board is under it (`crews.md`). Join a room was a
+wide button under the hero for a day; Caden moved it here on 2026-12-26. The bots deny the button.
 
 ## The first-visit welcome
 

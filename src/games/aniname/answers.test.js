@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ROOTED_MIN, answersFor, buildIndex, categoriesFor, categoryText, judgeName } from './answers';
-import { dealGame, dealtKeys } from './deal';
+import { dealGame, dealtKeys, openCategories } from './deal';
 import { indexPack } from '../../shared/utils/facts';
 
 const char = (name, role = 'Main') => ({ id: name, name, role, gender: 'Male', genres: ['Action'] });
@@ -111,6 +111,36 @@ describe('categories and the deal', () => {
       const kinds = new Set(res.deal.cats.map((x) => x.kind));
       if (kinds.size > 1) expect(c.kind).not.toBe(res.deal.cats[i].kind);
     });
+  });
+});
+
+describe('the offers', () => {
+  const big = Array.from({ length: 30 }, (_, i) => show(`Show ${i}`, `Studio ${i % 3}`, 2000 + (i % 4),
+    Array.from({ length: 7 }, (__, j) => `Hero ${i}-${j}`)));
+  const table = [{ id: 'ada', name: 'Ada', animeList: big }];
+
+  it('gives each round three categories, none of them twice in the game', () => {
+    const { deal } = dealGame(table, { rounds: 4, pick: 'three' }, null, Math.random);
+    expect(deal.offers.map((o) => o.length)).toEqual([3, 3, 3, 3]);
+    deal.offers.forEach((o, i) => expect(o[0]).toEqual(deal.cats[i]));
+    const keys = deal.offers.flat().map((c) => (['cast', 'mains'].includes(c.kind) ? `show:${c.key}` : `${c.kind}:${c.key}`));
+    expect(new Set(keys).size).toBe(12);
+    expect(dealGame(table, { rounds: 4 }, null, Math.random).deal.offers).toBeUndefined();
+  });
+
+  it('offers fewer rather than failing on a list with just enough', () => {
+    const { found } = dealGame(table, { rounds: 999 }, null, Math.random);
+    const { deal } = dealGame(table, { rounds: found - 1, pick: 'any' }, null, Math.random);
+    expect(deal.offers).toHaveLength(found - 1);
+    expect(deal.offers.every((o) => o.length >= 1)).toBe(true);
+  });
+
+  it('opens every category but the played ones and the shows switched off', () => {
+    const idx = buildIndex(table, null);
+    const all = openCategories({ picked: {} }, {}, idx);
+    const some = openCategories({ picked: { r0: { kind: 'cast', key: 'show 1' } } }, { showsOff: ['show 2'] }, idx);
+    expect(all.some((c) => c.kind === 'cast' && c.key === 'show 1')).toBe(true);
+    expect(some.some((c) => c.key === 'show 1' || c.key === 'show 2')).toBe(false);
   });
 });
 

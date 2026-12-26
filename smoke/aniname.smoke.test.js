@@ -78,6 +78,8 @@ describe('AniName online', () => {
       await until(() => devs.every((d) => d.r.game.phase === 'naming'), { what: `round ${round + 1} naming` });
       const namer = byId(devs, A.r.game.bid.by);
       const [good] = rightAnswers(namer.r, 1);
+      await namer.act((r) => r.begin());
+      await until(() => devs.every((d) => d.r.game.deadlineAt != null), { what: 'clock started' });
 
       // A right name, then a stranger: one short, with one for the table.
       await namer.act((r) => r.name(null, good));
@@ -122,11 +124,32 @@ describe('AniName online', () => {
     await until(() => devs.every((d) => d.r.game.turnId === 'eve'), { what: "Eve's turn" });
     await B.act((r) => r.pass());
     await until(() => devs.every((d) => d.r.game.phase === 'naming'), { what: 'naming' });
-    // Dan names nothing; the clock (30s + grace) closes it as a miss.
+    expect(A.r.game.deadlineAt).toBeNull();
+    // Dan never presses start, so the clock starts itself after READY_MS; then
+    // Dan names nothing, and it (30s + grace) closes the round as a miss.
+    await until(() => devs.every((d) => d.r.game.deadlineAt != null), { what: 'clock started itself', timeout: 30_000 });
     await until(() => devs.every((d) => d.r.game.phase === 'revealed'), { what: 'timed out', timeout: 45_000 });
     expect(A.r.game.result).toMatchObject({ made: false, n: 5 });
     expect(A.r.game.scores).toEqual({ dan: 0, eve: 3 });
     expect(syncErrors(devs)).toEqual([]);
+  });
+
+  it('lets the opener pick one of three, and passes the pick on when they leave', async () => {
+    const devs = [mk('i'), mk('j'), mk('k')];
+    const [A, B, C] = devs;
+    await seatTable(devs, [lists('Ivy'), lists('Jon'), lists('Kim')]);
+    await A.act((r) => r.startGame({ ...BASE, pick: 'three' }, null));
+    await until(() => devs.every((d) => d.r.game?.phase === 'picking'), { what: 'picking' });
+    const offer = B.r.deal.offers[0].at(-1);
+    await B.act((r) => r.choose(null, offer));
+    expect(B.r.game.phase).toBe('picking');
+    await A.crash();
+    await sleep(GRACE_WAIT);
+    await until(() => [B, C].every((d) => d.r.game.turnId === 'jon'), { what: 'the pick passed on', timeout: 15_000 });
+    await B.act((r) => r.choose(null, offer));
+    await until(() => [B, C].every((d) => d.r.game.phase === 'bidding'), { what: 'picked' });
+    expect(C.r.game.picked.r0).toMatchObject({ kind: offer.kind, key: offer.key });
+    expect(syncErrors([B, C])).toEqual([]);
   });
 
   it('voids the round when the namer closes their tab', async () => {

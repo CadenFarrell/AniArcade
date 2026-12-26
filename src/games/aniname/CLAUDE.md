@@ -6,9 +6,9 @@ build on (rules.js, online rooms, presence, settings, profiles, styling) is in t
 
 ## The game
 
-`games/aniname/` (id `aniname`) is "I can name N". Each round deals a category, such as
-"characters from Naruto" or "anime animated by MAPPA". The opener (rotating each round) must
-open the bidding. Going round the table, everyone else raises or drops out, and dropping out
+`games/aniname/` (id `aniname`) is "I can name N". Each round has a category, such as
+"characters from Naruto" or "anime animated by MAPPA". The opener (rotating each round) picks it,
+then must open the bidding. Going round the table, everyone else raises or drops out, and dropping out
 lasts for the round. When nobody will raise, the high bidder has `seconds` (default 60) to
 type that many answers.
 
@@ -62,6 +62,13 @@ covers them too thinly to be fair.
   opener moves a seat a round, so the deal holds laps × the players dealt in, lifted to whole
   laps of at least `MIN_GAME_ROUNDS` for a table of one or two. A direct `rounds` (the smoke
   suite's) still wins.
+- **`pick` says who chooses (Caden, 2026-12-26):** `three` (the default) is the round's opener
+  taking one of three, `any` the same player searching everything `categoriesFor` finds, `random`
+  the deal alone. Every deal still carries `cats`; the two picking modes add `offers`, whose first
+  entry is that round's own category, dealt after every round has one so a small list gives fewer
+  offers instead of failing. The choice is `game.picked.r0`, `r1`…, read by `currentCategory` and
+  `categoryAt`: never read `deal.cats` directly on a screen. `isUsed` counts a show's cast and
+  mains as one.
 - `TAG_SKIP` drops census tags, as in AniOut.
 
 **Hair and eyes (2026-12-06)** are "characters with pink hair" / "with red eyes", answered
@@ -104,15 +111,18 @@ known character whose colour is clearly another.
   are per franchise (one studio, one debut year for all seasons), so a later season's studio or
   year can be ruled out wrongly; the `why` line on a wrong row is what tells the namer so. A
   name the table itself rejected cannot be challenged.
-- **Local clock handoff (`beginNaming`):** locally the auction runs with `now = null`, so the
-  last drop-out leaves `deadlineAt` null and `NameRound` shows a `Handoff` to the namer ("Start
-  my clock"); `addName` refuses with a `now` while the clock is unstarted. Online the clock
-  starts with the auction's close, as before.
+- **The namer starts the clock (`beginNaming`), online too since 2026-12-26.** The last drop-out
+  leaves `deadlineAt` null; `addName` refuses with a `now` until it is set. Locally `NameRound`
+  shows a `Handoff`. Online the namer has a button, and after `READY_MS` (`readyBy`) any device
+  starts it, so nobody can stall the room.
+- **The pick is capped online the same way** (`pickBy`, `PICK_MS`): `pickExpired` takes the first
+  offer. Locally neither wait has a limit.
 - **Time:** rules take `now`. Locally that is `Date.now()`, with the close on a timer set for
   the deadline. Online it is server time; the screen's clock drains to the deadline, and a
   second clock `NAME_GRACE_MS` later closes the round from any device (AniQuiz's
   arrangement), so a namer who closed their tab cannot hold the room.
 - **Departures** (`settleIfComplete`):
+  - a departed picker hands the pick to the next seat, with a fresh `pickBy`;
   - a departed seat whose turn it is drops out (before any bid, the opening moves on);
   - a departed high bidder restarts the auction;
   - a departed namer voids the round;
@@ -124,19 +134,21 @@ known character whose colour is clearly another.
 before its transaction (`useNameRoom`'s `name`), against its own index. A forged verdict is
 possible but visible, because every phone shows each answer as it lands.
 
-`smoke/aniname.smoke.test.js` covers three things: a three-device game through the review,
-the clock closing a round, and a namer leaving.
+`smoke/aniname.smoke.test.js` covers a three-device game through the review, a
+clock that starts and closes by itself, one of three with a picker leaving, and a namer leaving.
 
 The playtest strategy (`playtest/strategies/aniname.js`) and `AniNameGame.test.jsx` press
 these words:
 
+- "Pick “x”" (a category)
 - the "Count" stepper, "Bid N", "Drop out"
-- "Start my clock" (local), the "Your answer" box, "Add", "I'm done", "Challenge “x”"
+- "Start my clock", the "Your answer" box, "Add", "I'm done", "Challenge “x”"
 - "Accept “x”" / "Reject “x”" (online these are votes, `aria-pressed` on this phone's own)
 - "Next round", "See results"
 
 The headings are:
 
+- "<name>'s Pick" / "Your Pick"
 - "<name>'s Bid" / "Your Bid"
 - "<name>'s Turn" / "Your Turn"
 - "Table Decides"

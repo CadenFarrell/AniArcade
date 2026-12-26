@@ -83,6 +83,8 @@ async function start(user, names, prefs) {
 // one stranger, then stops; the table accepts every unknown name.
 async function step(user, log) {
   const q = (role, name) => screen.queryByRole(role, { name });
+  const pick = screen.queryAllByRole('button', { name: /^pick “/i });
+  if (pick.length) { await user.click(pick.at(-1)); return 'pick'; }
   const bid = q('button', /^bid \d+$/i);
   if (bid) {
     const drop = q('button', /^drop out$/i);
@@ -130,7 +132,7 @@ async function playToEnd(user) {
 describe('AniName, played locally', { timeout: 60000 }, () => {
   it('runs the auction, the naming, the table’s ruling and the reveal to the results', async () => {
     const user = userEvent.setup();
-    await start(user, ['Caden', 'Ayu'], { laps: 2, seconds: 60 });
+    await start(user, ['Caden', 'Ayu'], { laps: 2, seconds: 60, pick: 'random' });
     const log = await playToEnd(user);
     // Two laps of a table of two: four rounds, each player opening twice.
     expect(log.filter((s) => s === 'bid')).toHaveLength(4);
@@ -144,11 +146,26 @@ describe('AniName, played locally', { timeout: 60000 }, () => {
     expect(errors).not.toHaveBeenCalled();
   }, 30000);
 
+  it('lets the opener pick any category from the search', async () => {
+    const user = userEvent.setup();
+    await start(user, ['Caden', 'Ayu'], { laps: 1, seconds: 30, pick: 'any' });
+    expect(screen.getByRole('heading', { name: /caden's pick/i })).toBeTruthy();
+    await user.type(screen.getByRole('textbox', { name: 'Search categories' }), 'main characters from show 7');
+    await user.click(screen.getAllByRole('button', { name: 'Pick “Main characters from Show 7”' }).at(-1));
+    expect(screen.getByText(/main characters from show 7/i)).toBeTruthy();
+    const log = await playToEnd(user);
+    // The first round was picked by hand above.
+    expect(log.filter((s) => s === 'pick')).toHaveLength(3);
+    expect(errors).not.toHaveBeenCalled();
+  }, 30000);
+
   it('plays a table of one', async () => {
     const user = userEvent.setup();
     await start(user, ['Caden'], { laps: 1, seconds: 30 });
     const log = await playToEnd(user);
     expect(log).not.toContain('drop');
+    // One of three is the default.
+    expect(log).toContain('pick');
     expect(errors).not.toHaveBeenCalled();
   }, 30000);
 });

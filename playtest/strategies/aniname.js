@@ -21,11 +21,17 @@ export default makeStrategy({
   axes: {
     laps: [1, 2],
     seconds: [30, 60, 90],
+    pick: ['three', 'any', 'random'],
   },
   onBlocked: () => ({ expected: true }),
 
   act(snap, ctx) {
     const { rng } = ctx;
+
+    // The opener's category. With "any" the search is there too; the offers
+    // are named the same way, so any of the buttons will do.
+    const picks = findAll(snap, /^pick “/i);
+    if (picks.length) return click(rng.pick(picks), 'pick a category');
 
     const bid = find(snap, /^bid \d+$/i);
     if (bid) {
@@ -41,7 +47,7 @@ export default makeStrategy({
       return click(bid, 'bid');
     }
 
-    // One device: the clock waits for the namer to take it.
+    // The clock waits for the namer, online and off.
     const begin = find(snap, /^start my clock$/i);
     if (begin) return click(begin, 'start the clock');
 

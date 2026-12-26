@@ -27,7 +27,6 @@ import { InviteContext } from '../shared/context/inviteContext';
 import { TileCharacterContext } from '../shared/context/tileCharacterContext';
 import { HowToContext } from '../shared/context/howToContext';
 import { CoverGameContext } from '../shared/context/coverGameContext';
-import { useOnline } from '../shared/hooks/useOnline';
 import { useWakeLock } from '../shared/hooks/useWakeLock';
 import { useAutoRefreshList } from '../shared/hooks/useAutoRefreshList';
 import { refreshNotice } from '../shared/utils/listRefresh';
@@ -38,10 +37,10 @@ import { prefersStill } from '../shared/utils/motion';
 import { preloadGames } from '../shared/utils/lazyGame';
 import {
   CreditsModal, FeedbackModal, HUB_VIEWS, HowToSheet, ListManager, PrivacyModal, ProfilePicker, RecordScreen, CrewScreen,
-  JoinRoomModal, WelcomeModal,
+  WelcomeModal,
 } from './onDemand';
 import { nextGameChoices } from '../shared/utils/handoff';
-import { Backdrop, Badge, Banner, Button, GhostButton, HubButton, Icon, Kana, Screen } from '../shared/ui';
+import { Backdrop, Badge, Banner, GhostButton, HubButton, Icon, Kana, Screen } from '../shared/ui';
 import { accentBg } from '../shared/ui/accents';
 import { ART } from '../shared/ui/credits';
 import PosterWall from '../shared/ui/PosterWall';
@@ -385,8 +384,6 @@ export default function HubScreen() {
   const [showPicker, setShowPicker] = useState(false);
   const [showCredits, setShowCredits] = useState(false);
   const [showPrivacy, setShowPrivacy] = useState(false);
-  const [showJoin, setShowJoin] = useState(false);
-  const online = useOnline();
   // The How to play sheet: the id of the game it is open for, or null. It opens
   // by itself the first time a game is opened on this device (howToSeen.js) —
   // invite links included, since a friend joining by link is the newest player
@@ -502,7 +499,7 @@ export default function HubScreen() {
   // wipe already running would ignore it, and a follower that does not follow
   // is stranded in a room everyone else has left.
   //
-  // "Join a room" on the menu comes through here too, with a code somebody
+  // "Join a room" on the Friends page comes through here too, with a code somebody
   // typed: that is as deliberate as a handoff, so it also beats a saved room.
   const followTable = ({ gameId: id, code = null, from = null, leave }) => {
     if (!GAME_IDS.includes(id)) return false;
@@ -635,12 +632,14 @@ export default function HubScreen() {
       <TopBar>
         <Backdrop />
         <HubButton onClick={() => setCrewOpen(false)} />
-        <ErrorBoundary subject="the crew board" onBack={() => setCrewOpen(false)}>
+        <ErrorBoundary subject="your friends" onBack={() => setCrewOpen(false)}>
           <Suspense fallback={<ViewLoading />}>
             <CrewScreen
               profileName={activeProfile?.name ?? ''}
               invited={crewInvite}
               games={games}
+              // Behind the slab, so leaving the game lands on the menu.
+              onRoom={(room) => followTable({ ...room, leave: () => setCrewOpen(false) })}
               onBack={() => setCrewOpen(false)}
             />
           </Suspense>
@@ -706,7 +705,7 @@ export default function HubScreen() {
           <>
             {/* The record sits in the bar's corner beside whose it is, so the
                 page under it is the games and nothing else (RecordButton.jsx). */}
-            {/* The crew board belongs to the device, so it shows with no
+            {/* The Friends page belongs to the device, so it shows with no
                 profile too (CrewButton.jsx). */}
             {crewsAvailable && <CrewButton onClick={() => setCrewOpen(true)} />}
             {activeProfile && (
@@ -721,24 +720,6 @@ export default function HubScreen() {
             seven across needs. */}
         <Screen center width="xl">
           <Hero />
-
-          {/* A friend's code, without finding their game first (playtest,
-              2026-12-26). Any build with a database, which is what
-              crewsAvailable asks. */}
-          {crewsAvailable && (
-            <Button
-              variant="secondary"
-              fullWidth
-              disabled={!online}
-              onClick={() => setShowJoin(true)}
-              className="mb-6"
-            >
-              <span className="inline-flex items-center justify-center gap-2">
-                <Icon name="globe" className="text-xl" />
-                {online ? 'Join a room' : 'Join a room (you’re offline)'}
-              </span>
-            </Button>
-          )}
 
           {/* The only thing left of the old full-width profile card. It points at
               the bar once and then never appears again. It is also all a player
@@ -829,15 +810,6 @@ export default function HubScreen() {
         {showCredits && (
           <OnDemandDialog subject="the credits" onClose={() => setShowCredits(false)}>
             <CreditsModal onClose={() => setShowCredits(false)} />
-          </OnDemandDialog>
-        )}
-        {showJoin && (
-          <OnDemandDialog subject="the join box" onClose={() => setShowJoin(false)}>
-            <JoinRoomModal
-              gameIds={GAME_IDS}
-              onClose={() => setShowJoin(false)}
-              onFound={(room) => { setShowJoin(false); followTable(room); }}
-            />
           </OnDemandDialog>
         )}
         {showPrivacy && (

@@ -6,13 +6,13 @@ import { categoryText } from '../answers';
 import { splitPodium, ptsLabel } from '../../../shared/utils/podium';
 import { useRecordResult } from '../../../shared/hooks/useRecordResult';
 import { fromRanked } from '../../../shared/utils/history';
-import { nameAwards, standings } from '../rules';
+import { categoryAt, nameAwards, standings } from '../rules';
 import descriptor from '../index';
 
 // Final standings — the one screen that records the game (play-history rule:
 // final results only, never a between-rounds screen; AniName's reveal is one).
 export default function AniNameResults({
-  players, scores, log = [], deal = null, departedIds = [], onPlayAgain, onBack, againLabel = 'Play again',
+  players, scores, log = [], picked = null, deal = null, departedIds = [], onPlayAgain, onBack, againLabel = 'Play again',
 }) {
   const ranked = standings(players, scores);
   const { winners, rest, stamp, kana } = splitPodium(ranked);
@@ -45,15 +45,15 @@ export default function AniNameResults({
       )}
     >
       <Standings build ranked={rest} departedIds={departedIds} score={(p) => String(p.total)} />
-      <Awards awards={nameAwards(log, players, { categoryOf: (round) => deal?.cats?.[round]?.label ?? '' })} />
-      <Recap log={log} deal={deal} players={players} />
+      <Awards awards={nameAwards(log, players, { categoryOf: (round) => categoryAt(picked, deal, round)?.label ?? '' })} />
+      <Recap log={log} picked={picked} deal={deal} players={players} />
     </ResultsLayout>
   );
 }
 
 // Every round, told back: the category, who took it on and for how many, and
 // how far they got. The bids are the game's story, and totals alone forget it.
-function Recap({ log, deal, players }) {
+function Recap({ log, picked, deal, players }) {
   const lines = (log ?? []).filter(Boolean);
   const { isHidden, toggle } = useShowMore(lines.length, 3, { noun: 'rounds' });
   if (!lines.length) return null;
@@ -61,7 +61,7 @@ function Recap({ log, deal, players }) {
   return (
     <Card title="The rounds" padding="sm" className="mb-6">
       {lines.map((l, n) => {
-        const cat = deal?.cats?.[l.round];
+        const cat = categoryAt(picked, deal, l.round);
         const bidder = players.find((p) => p.id === l.by) ?? (l.by ? { id: l.by, name: nameOf(l.by) } : null);
         return (
           <CardRow key={l.round} hidden={isHidden(n)}>

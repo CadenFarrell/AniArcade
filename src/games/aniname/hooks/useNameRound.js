@@ -41,6 +41,7 @@ export function useNameRound(players, deal, pack) {
     game,
     index,
     clock,
+    choose: useCallback((id, cat) => apply((g) => rules.chooseCategory(g, deal, id, cat)), [apply, deal]),
     bid: useCallback((id, n) => apply((g) => rules.placeBid(g, id, n, ids, null)), [apply, ids]),
     pass: useCallback((id) => apply((g) => rules.pass(g, id, ids, null)), [apply, ids]),
     begin: useCallback((id) => apply((g) => rules.beginNaming(g, id, Date.now())), [apply]),

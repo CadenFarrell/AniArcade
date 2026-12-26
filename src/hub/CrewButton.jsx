@@ -1,22 +1,24 @@
 import { Icon } from '../shared/ui';
 
-// The crew board (CrewScreen.jsx), from the hub's top bar beside the trophy:
-// RecordButton's quiet glyph, for RecordButton's reason. Shown on any build
-// with a database (services/crewsAvailable.js), profile or not: a
-// crew belongs to the DEVICE, not to a profile. Its name is what the playtest
-// bots refuse (playtest/core/generic.js), since the board is a page with no
-// game on it and its buttons write to the database the build points at.
+// The Friends page (CrewScreen.jsx), from the hub's top bar beside the trophy.
+// Shown on any build with a database (services/crewsAvailable.js), profile or
+// not: a crew belongs to the DEVICE, not to a profile. Unlike the trophy it
+// wears its word at every width, small under the icon on a phone, because it is
+// the menu's only way to a friend's room code. The playtest bots refuse it by
+// name (playtest/core/generic.js): the page has no game on it, and its buttons
+// write to the database the build points at.
 export default function CrewButton({ onClick }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-label="Crew board"
-      title="Crew board"
-      className="focus-pop grid h-10 w-10 place-items-center rounded-pop-sm text-xl text-fg-icon
-        transition-colors hover:bg-wash hover:text-fg-strong"
+      className="focus-pop group flex h-10 min-w-10 flex-col items-center justify-center rounded-pop-sm px-1 text-fg-icon
+        transition-colors hover:bg-wash hover:text-fg-strong sm:flex-row sm:gap-1.5 sm:px-2"
     >
-      <Icon name="crew" />
+      <Icon name="crew" className="text-xl" />
+      <span className="font-display text-[10px] font-bold leading-none text-fg-subtle group-hover:text-fg-strong sm:text-sm">
+        Friends
+      </span>
     </button>
   );
 }

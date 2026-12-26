@@ -409,7 +409,7 @@ export function useRoomCore({
       [`rooms/${code}/state`]: initialStateRef.current(localProfile),
     });
     await bestEffort(set(ref(db, `rooms/${code}/open`), true));
-    // Which game this is, so the menu's "Join a room" can open the right one
+    // Which game this is, so the Friends page's "Join a room" can open the right one
     // from the code alone (services/roomLookup.js). Beside state/, because
     // whoever is typing the code is not a member yet and cannot read that.
     if (gameIdRef.current) await bestEffort(set(ref(db, `rooms/${code}/game`), gameIdRef.current));

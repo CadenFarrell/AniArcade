@@ -6,6 +6,7 @@ import {
   CREW_CODE_RE, CREW_NAME_MAX, cleanCrewCode, crewStandings, defaultCrewName, firstMonth, monthLabel,
   monthRange, shiftMonth, undoableGames,
 } from '../shared/utils/crew';
+import JoinRoomCard from './JoinRoomCard';
 import { CrewPitch, CrewStandings } from '../shared/components/CrewBoard';
 import { buildCrewInviteUrl } from '../shared/utils/inviteLink';
 import { profileIdFromName } from '../shared/utils/profileStats';
@@ -13,6 +14,8 @@ import {
   Badge, Banner, Button, Card, GhostButton, Icon, Input, Label, Modal, Screen, Select,
 } from '../shared/ui';
 
+// The Friends page: a friend's room code (JoinRoomCard.jsx) over the crew board.
+//
 // The crew board (shared/utils/crew.js has the design): this device's crews,
 // one shown at a time, ranked by points (a point for each player finished
 // above), this month by default, with All time beside it. A full hub view,
@@ -52,9 +55,9 @@ function CrewStart({ profileName, invited, hasCrews, onDone, onCancel }) {
   return (
     <div className="flex flex-col gap-5">
       <header>
-        <h1 className="font-display text-3xl font-bold leading-none text-fg-strong">
+        <h2 className="font-display text-2xl font-bold leading-none text-fg-strong">
           {hasCrews ? 'Add a crew' : 'Crew board'}
-        </h1>
+        </h2>
         <CrewPitch className="mt-2 text-fg-body" />
       </header>
 
@@ -261,9 +264,9 @@ function CrewBoard({ crew, me, games, onLeft, onAdd }) {
     <div className="flex flex-col gap-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <span className="min-w-0">
-          <h1 className="font-display text-3xl font-bold leading-none text-fg-strong">
+          <h2 className="font-display text-2xl font-bold leading-none text-fg-strong">
             {name}
-          </h1>
+          </h2>
           <span className="mt-1 block text-fg-body">
             Code <Badge tone="lime" className="ml-1 text-base">{crew.code}</Badge>
           </span>
@@ -284,9 +287,9 @@ function CrewBoard({ crew, me, games, onLeft, onAdd }) {
           >
             <Icon name="chevron" className="rotate-180" />
           </Button>
-          <h2 aria-live="polite" className="font-display text-xl font-bold text-fg-strong">
+          <h3 aria-live="polite" className="font-display text-xl font-bold text-fg-strong">
             {monthLabel(month)}
-          </h2>
+          </h3>
           <Button
             variant="secondary"
             size="sm"
@@ -363,7 +366,7 @@ function CrewBoard({ crew, me, games, onLeft, onAdd }) {
   );
 }
 
-export default function CrewScreen({ profileName = '', invited = null, games = [], onBack, backLabel = '← Hub' }) {
+export default function CrewScreen({ profileName = '', invited = null, games = [], onRoom = null, onBack, backLabel = '← Hub' }) {
   const [crews, setCrews] = useState(readCrews);
   const known = (code) => crews.some((c) => c.code === code);
   const [code, setCode] = useState(() => (invited && known(invited) ? invited : crews[0]?.code ?? null));
@@ -386,34 +389,41 @@ export default function CrewScreen({ profileName = '', invited = null, games = [
 
   return (
     <Screen width="md" onBack={onBack} backLabel={backLabel}>
-      {adding || !crew ? (
-        <CrewStart
-          profileName={profileName}
-          invited={invited && !known(invited) ? invited : null}
-          hasCrews={crews.length > 0}
-          onDone={joined}
-          onCancel={crews.length ? () => setAdding(false) : null}
-        />
-      ) : (
-        <>
-          {crews.length > 1 && (
-            <div className="mb-5">
-              <Label htmlFor={switchId}>Crew</Label>
-              <Select id={switchId} value={code} onChange={(e) => setCode(e.target.value)}>
-                {crews.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
-              </Select>
-            </div>
+      <h1 className="mb-5 font-display text-4xl font-bold leading-none text-fg-strong">Friends</h1>
+      {/* Under the crew when an invite link brought them here to join one. */}
+      <div className={`flex gap-8 ${invited ? 'flex-col-reverse' : 'flex-col'}`}>
+        {onRoom && <JoinRoomCard gameIds={games.map((g) => g.id)} onFound={onRoom} />}
+        <div>
+          {adding || !crew ? (
+            <CrewStart
+              profileName={profileName}
+              invited={invited && !known(invited) ? invited : null}
+              hasCrews={crews.length > 0}
+              onDone={joined}
+              onCancel={crews.length ? () => setAdding(false) : null}
+            />
+          ) : (
+            <>
+              {crews.length > 1 && (
+                <div className="mb-5">
+                  <Label htmlFor={switchId}>Crew</Label>
+                  <Select id={switchId} value={code} onChange={(e) => setCode(e.target.value)}>
+                    {crews.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
+                  </Select>
+                </div>
+              )}
+              <CrewBoard
+                key={crew.code}
+                crew={crew}
+                me={profileName ? profileIdFromName(profileName) : null}
+                games={games}
+                onLeft={left}
+                onAdd={() => setAdding(true)}
+              />
+            </>
           )}
-          <CrewBoard
-            key={crew.code}
-            crew={crew}
-            me={profileName ? profileIdFromName(profileName) : null}
-            games={games}
-            onLeft={left}
-            onAdd={() => setAdding(true)}
-          />
-        </>
-      )}
+        </div>
+      </div>
     </Screen>
   );
 }

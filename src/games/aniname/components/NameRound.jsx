@@ -5,6 +5,7 @@ import ResultImpact from '../../../shared/components/ResultImpact';
 import Handoff from '../../../shared/components/Handoff';
 import { StartBar } from '../../../shared/components/SetupLayout';
 import { Backdrop, Button, Card, Screen, TimerBar } from '../../../shared/ui';
+import CategoryPick from './CategoryPick';
 import { answersFor, categoryText } from '../answers';
 import { canJudge, currentCategory, judgesFor, missPoints, rightCount } from '../rules';
 import AnswerList from './AnswerList';
@@ -26,7 +27,8 @@ const SAMPLE = 12;
 // Every handler takes the acting player's id first; the online hook ignores it.
 export default function NameRound({
   game, deal, players, index, clock, departedIds = [], youId = null, canActAs, judgeAs = null,
-  onBid, onPass, onName, onDone, onJudge, onNext, onBegin = null, onChallenge = null,
+  pickClock = null, readyClock = null,
+  onChoose, onBid, onPass, onName, onDone, onJudge, onNext, onBegin, onChallenge = null,
 }) {
   const cat = currentCategory(game, deal);
   const nameOf = (id) => players.find((p) => p.id === id)?.name ?? 'Someone';
@@ -41,12 +43,16 @@ export default function NameRound({
 
   let title;
   let hint = null;
-  if (phase === 'bidding') {
+  if (phase === 'picking') {
+    title = `${possessive(game.turnId)} Pick`;
+    hint = 'They pick the category and bid first.';
+    if (youId && game.turnId === youId) hint = 'Pick the category. You bid first.';
+  } else if (phase === 'bidding') {
     title = `${possessive(game.turnId)} Bid`;
     hint = bid ? `Top bid: ${who(bid.by)}, ${bid.n}.` : 'No bid yet.';
   } else if (phase === 'naming') {
     title = `${possessive(bidder)} Turn`;
-    hint = game.deadlineAt == null ? 'Hand the device over.' : `${right} of ${bid.n} named.`;
+    hint = game.deadlineAt == null ? (youId ? `${bid.n} to name.` : 'Hand the device over.') : `${right} of ${bid.n} named.`;
   } else if (phase === 'review') {
     title = 'Table Decides';
     hint = `${right} of ${bid.n} right so far. Decide on the names the game doesn’t know.`;
@@ -61,7 +67,11 @@ export default function NameRound({
   );
 
   let panel;
-  if (phase === 'bidding') {
+  if (phase === 'picking') {
+    panel = canActAs(game.turnId)
+      ? <CategoryPick key={roundKey} game={game} deal={deal} index={index} onChoose={(c) => onChoose(game.turnId, c)} />
+      : waiting(`${nameOf(game.turnId)} is picking a category…`);
+  } else if (phase === 'bidding') {
     panel = canActAs(game.turnId) ? (
       <BidPanel
         key={`${roundKey}:${game.turnId}:${bid?.n ?? 'open'}`}
@@ -71,9 +81,17 @@ export default function NameRound({
         onPass={() => onPass(game.turnId)}
       />
     ) : waiting(`Waiting for ${nameOf(game.turnId)} to bid…`);
-  } else if (phase === 'naming' && game.deadlineAt == null && onBegin) {
-    // Local only (online the clock starts with the auction's close): the
-    // device goes to the namer first, and the minute starts when they say so.
+  } else if (phase === 'naming' && game.deadlineAt == null && youId) {
+    // Online the namer says when, or READY_MS says it for them.
+    const auto = readyClock?.secondsLeft > 0 ? ` It starts by itself in ${readyClock.secondsLeft}.` : '';
+    panel = canActAs(bidder) ? (
+      <Card padding="lg" className="mb-4 text-center">
+        <p className="mb-4 text-lg text-fg-body">Your bid won. Start when you’re ready.{auto}</p>
+        <Button variant="primary" size="xl" fullWidth onClick={() => onBegin(bidder)}>Start my clock</Button>
+      </Card>
+    ) : waiting(`Waiting for ${nameOf(bidder)} to start…`);
+  } else if (phase === 'naming' && game.deadlineAt == null) {
+    // The device goes to the namer first, and the minute starts when they say so.
     panel = (
       <Handoff
         className="mb-4"
@@ -144,7 +162,7 @@ export default function NameRound({
       <Screen width="md" className={phase === 'revealed' ? 'pb-36!' : ''}>
         <PlayerRow
           players={players}
-          activeId={phase === 'bidding' ? game.turnId : bidder}
+          activeId={phase === 'bidding' || phase === 'picking' ? game.turnId : bidder}
           youId={youId}
           dimIds={departedIds}
           label="Scores"
@@ -157,18 +175,21 @@ export default function NameRound({
           }}
         />
         <RoundHeader title={title} tag={`Round ${game.round + 1}/${game.rounds}`} hint={hint}>
+          {phase === 'picking' && game.pickBy != null && pickClock && (
+            <TimerBar secondsLeft={pickClock.secondsLeft} fraction={pickClock.fraction} label="Time to pick" />
+          )}
           {phase === 'naming' && game.deadlineAt != null && clock && (
             <TimerBar secondsLeft={clock.secondsLeft} fraction={clock.fraction} label="Time to name" />
           )}
         </RoundHeader>
-        <Card padding="lg" className="mb-5 text-center">
+        {phase !== 'picking' && <Card padding="lg" className="mb-5 text-center">
           <p className="font-display text-sm font-bold text-fg-helper">
             {bid && phase !== 'bidding' ? `Name ${bid.n}` : 'How many can you name?'}
           </p>
           <p className="font-display text-2xl font-bold leading-tight text-fg-strong [overflow-wrap:anywhere] sm:text-3xl">
             {cat ? categoryText(cat) : 'This round could not be loaded'}
           </p>
-        </Card>
+        </Card>}
         {panel}
       </Screen>
     </>

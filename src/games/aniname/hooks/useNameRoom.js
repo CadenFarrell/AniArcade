@@ -111,10 +111,10 @@ export function useNameRoom(pack = null) {
     await bestEffort(set(ref(db, `rooms/${roomCode}/open`), false));
     await patchState({
       deal: res.deal,
-      game: rules.startGame(dealtIn.map((p) => p.id), res.deal),
+      game: rules.startGame(dealtIn.map((p) => p.id), res.deal, now()),
       view: 'round',
     });
-  }, [isHost, rosterRef, roomCode, patchState, bestEffort, setSyncError]);
+  }, [isHost, rosterRef, roomCode, patchState, bestEffort, setSyncError, now]);
 
   const returnToLobby = useCallback(async () => {
     const db = getFirebaseDb();
@@ -124,6 +124,8 @@ export function useNameRoom(pack = null) {
 
   const me = myPlayerId;
   const ids = useCallback(() => rosterRef.current.activeIds, [rosterRef]);
+  const choose = useCallback((_, cat) => applyGame((g, d) => rules.chooseCategory(g, d, me, cat)), [applyGame, me]);
+  const begin = useCallback(() => applyGame((g) => rules.beginNaming(g, me, now())), [applyGame, me, now]);
   const bid = useCallback((_, n) => applyGame((g) => rules.placeBid(g, me, n, ids(), now())), [applyGame, me, now, ids]);
   const pass = useCallback(() => applyGame((g) => rules.pass(g, me, ids(), now())), [applyGame, me, now, ids]);
   // Graded HERE, before the transaction, against this device's index: the
@@ -141,8 +143,8 @@ export function useNameRoom(pack = null) {
   const challenge = useCallback((_, i) => applyGame((g) => rules.challengeAnswer(g, me, i)), [applyGame, me]);
   // The host's to press (HostNext); a second press's transaction aborts.
   const next = useCallback(() => (isHost
-    ? applyGame((g) => rules.nextRound(g, ids()))
-    : Promise.resolve()), [isHost, applyGame, ids]);
+    ? applyGame((g) => rules.nextRound(g, ids(), now()))
+    : Promise.resolve()), [isHost, applyGame, ids, now]);
 
   // --- The clock ---
   //
@@ -162,6 +164,25 @@ export function useNameRoom(pack = null) {
     if (state?.view !== 'round' || game?.phase !== 'naming' || !graceClock.expired) return;
     once(`expire:${game.round}`, () => applyGame((g) => rules.stopNaming(g, me, ids(), now())));
   }, [graceClock.expired, state?.view, game?.phase, game?.round, once, applyGame, me, now, ids]);
+
+  // Two waits on one player, each capped so a wandered-off phone cannot hold the
+  // room: the opener picking a category, and the namer starting their clock. Any
+  // device may end either. Keyed by the deadline itself, since a second picker
+  // (the first one left) gets a fresh one in the same round.
+  const playing = state?.view === 'round';
+  const pickBy = playing && game?.phase === 'picking' ? game.pickBy : null;
+  const readyBy = playing && game?.phase === 'naming' && game.deadlineAt == null ? game.readyBy : null;
+  const pickClock = useDeadline(pickBy, { offsetMs: core.serverOffset, windowMs: rules.PICK_MS[game?.pick] ?? null });
+  const pickGrace = useDeadline(pickBy != null ? pickBy + rules.NAME_GRACE_MS : null, { offsetMs: core.serverOffset });
+  const readyClock = useDeadline(readyBy, { offsetMs: core.serverOffset, windowMs: rules.READY_MS });
+  useEffect(() => {
+    if (pickBy == null || !pickGrace.expired) return;
+    once(`pick:${pickBy}`, () => applyGame((g, d) => rules.pickExpired(g, d, now())));
+  }, [pickBy, pickGrace.expired, once, applyGame, now]);
+  useEffect(() => {
+    if (readyBy == null || !readyClock.expired) return;
+    once(`begin:${readyBy}`, () => applyGame((g) => rules.beginNaming(g, me, now())));
+  }, [readyBy, readyClock.expired, once, applyGame, me, now]);
 
   // --- Departure reconciliation ---
   //
@@ -201,7 +222,9 @@ export function useNameRoom(pack = null) {
     game,
     index,
     clock,
+    pickClock,
+    readyClock,
     startGame, returnToLobby,
-    bid, pass, name, done, judge, challenge, next,
+    choose, begin, bid, pass, name, done, judge, challenge, next,
   };
 }

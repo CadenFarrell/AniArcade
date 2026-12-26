@@ -11,9 +11,14 @@ import { roundsFor as lapRounds } from '../../shared/utils/match';
 //                   mergePrefs drops the old key.
 //   seconds: 60   — typing on a phone is slow; a minute leaves a bid of eight
 //                   or so a real race rather than a sprint nobody can win.
+//   pick: 'three' — who decides the category (Caden, 2026-12-26). 'three' is the
+//                   round's first bidder choosing one of three, 'any' the same
+//                   player searching every category the lists support, and
+//                   'random' the deal, as it always was.
 export const DEFAULT_PREFS = {
   laps: 2,
   seconds: 60,
+  pick: 'three',
   // The shows the table left out (ShowPicker, shared/utils/showFilter.js);
   // empty is every show. Only the host's deal reads it.
   showsOff: [],
@@ -22,6 +27,13 @@ export const DEFAULT_PREFS = {
 // A table of one or two still plays a real game: whole laps of at least this many.
 export const MIN_GAME_ROUNDS = 4;
 export const SECONDS_OPTIONS = [30, 45, 60, 90];
+export const PICK_OPTIONS = [
+  { value: 'three', label: 'First bidder picks 1 of 3' },
+  { value: 'any', label: 'First bidder picks any' },
+  { value: 'random', label: 'Random' },
+];
+/** Categories offered to the opener each round. */
+export const OFFERS = 3;
 
 /** The rounds `settings` comes to at a table of `players`; a direct `rounds` wins. */
 export function roundsFor(settings, players) {

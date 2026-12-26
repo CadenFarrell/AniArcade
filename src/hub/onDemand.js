@@ -27,7 +27,6 @@ export const ProfilePicker = lazyGame(() => import('../shared/components/Profile
 export const ListManager = lazyGame(() => import('../shared/components/ListManager'));
 export const WelcomeModal = lazyGame(() => import('./WelcomeModal'));
 
-export const JoinRoomModal = lazyGame(() => import('./JoinRoomModal'));
 export const CreditsModal = lazyGame(() => import('./CreditsModal'));
 export const PrivacyModal = lazyGame(() => import('./PrivacyModal'));
 export const FeedbackModal = lazyGame(() => import('../shared/components/FeedbackModal'));
@@ -35,5 +34,4 @@ export const HowToSheet = lazyGame(() => import('../shared/components/HowToSheet
 
 export const HUB_VIEWS = [
   RecordScreen, CrewScreen, ProfilePicker, ListManager, WelcomeModal, CreditsModal, PrivacyModal, FeedbackModal, HowToSheet,
-  JoinRoomModal,
 ];

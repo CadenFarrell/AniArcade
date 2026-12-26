@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
-  MAX_BID, NAME_GRACE_MS, addName, beginNaming, canJudge, challengeAnswer, endGame, judgeAnswer,
+  MAX_BID, NAME_GRACE_MS, PICK_MS, READY_MS, addName, categoryAt, chooseCategory, currentCategory, currentOffers, beginNaming, canJudge, challengeAnswer, endGame, judgeAnswer,
   judgesFor, missPoints, nextRound, normalizeDeal, normalizeGame, pass, placeBid, settleIfComplete,
-  nameAwards, standings, startGame, stopNaming, tally,
+  nameAwards, pickExpired, standings, startGame, stopNaming, tally,
 } from './rules';
 
 const DEAL = {
@@ -16,8 +16,8 @@ const apply = (game, { patch }) => ({ ...game, ...patch });
 const right = (key) => ({ text: key, key, label: key, verdict: 'right' });
 const unknown = (key) => ({ text: key, key: `?${key}`, label: key, verdict: 'pending' });
 
-// a opens 3, b raises to 4, c drops, a drops: b names 4.
-function toNaming(ids = IDS) {
+// a opens 3, b raises to 4, c drops, a drops: b is to name 4, clock unstarted.
+function wonBid(ids = IDS) {
   let g = startGame(ids, DEAL);
   g = apply(g, placeBid(g, 'a', 3, ids, T0));
   g = apply(g, placeBid(g, 'b', 4, ids, T0));
@@ -26,10 +26,15 @@ function toNaming(ids = IDS) {
   return g;
 }
 
+// The same, with b's clock running.
+function toNaming(ids = IDS) {
+  const g = wonBid(ids);
+  return apply(g, beginNaming(g, 'b', T0));
+}
+
 describe('the auction', () => {
   it('goes round the table until nobody will raise, then the top bidder names', () => {
-    const g = toNaming();
-    expect(g).toMatchObject({ phase: 'naming', turnId: 'b', bid: { by: 'b', n: 4 }, deadlineAt: T0 + 60_000 });
+    expect(wonBid()).toMatchObject({ phase: 'naming', turnId: 'b', bid: { by: 'b', n: 4 }, deadlineAt: null, readyBy: T0 + READY_MS });
   });
 
   it('refuses a bid that does not raise, one out of turn, and one over the cap', () => {
@@ -142,6 +147,7 @@ describe('the table’s vote (online)', () => {
     g = apply(g, placeBid(g, 'b', 4, ids, T0));
     for (const id of ids.slice(2)) g = apply(g, pass(g, id, ids, T0));
     g = apply(g, pass(g, 'a', ids, T0));
+    g = apply(g, beginNaming(g, 'b', T0));
     for (const k of ['x1', 'x2']) g = apply(g, addName(g, 'b', right(k), ids, T0));
     for (const k of ['u1', 'u2', 'u3']) g = apply(g, addName(g, 'b', unknown(k), ids, T0));
     return apply(g, stopNaming(g, 'b', ids, T0));
@@ -200,6 +206,17 @@ describe('the clock handoff and the challenge', () => {
     expect(apply(g, addName(g, 'a', right('x1'), ['a', 'b'], T0 + 1)).answers).toHaveLength(1);
   });
 
+  it('waits for the namer online too, then lets any device start a clock left too long', () => {
+    const g = wonBid();
+    expect(beginNaming(g, 'a', T0 + READY_MS - 1).patch).toEqual({});
+    expect(beginNaming(g, 'b', T0 + 5).patch).toEqual({ deadlineAt: T0 + 5 + 60_000, readyBy: null });
+    expect(beginNaming(g, 'a', T0 + READY_MS).patch.deadlineAt).toBe(T0 + READY_MS + 60_000);
+  });
+
+  it('voids the round when the namer leaves before starting', () => {
+    expect(settleIfComplete(wonBid(), ['a', 'c'], T0).patch).toMatchObject({ phase: 'revealed', result: { void: 'left' } });
+  });
+
   it('lets the namer send a name the arcade marked wrong to the table', () => {
     let g = toNaming();
     g = apply(g, addName(g, 'b', { text: 'Levi', key: 'levi', label: 'Levi', verdict: 'wrong', why: 'not in Naruto' }, IDS, T0));
@@ -215,6 +232,73 @@ describe('the clock handoff and the challenge', () => {
     const g = { ...toNaming(), answers: [{ text: 'x', key: 'x', label: 'x', verdict: 'wrong', why: 'table said no' }] };
     expect(challengeAnswer(g, 'b', 0).patch).toEqual({});
     expect(challengeAnswer({ ...g, phase: 'review' }, 'b', 0).patch).toEqual({});
+  });
+});
+
+describe('picking the category', () => {
+  const cat = (kind, key) => ({ kind, key, label: key, known: 9 });
+  const PICK = {
+    ...DEAL, pick: 'three',
+    offers: [[DEAL.cats[0], cat('year', '2011'), cat('genre', 'action')], [DEAL.cats[1], cat('mains', 'naruto')]],
+  };
+  const fresh = (pick = 'three') => startGame(IDS, { ...PICK, pick }, T0);
+
+  it('opens on the pick only when the deal says so', () => {
+    expect(startGame(IDS, DEAL, T0)).toMatchObject({ phase: 'bidding', pick: 'random' });
+    expect(fresh()).toMatchObject({ phase: 'picking', turnId: 'a', pickBy: T0 + PICK_MS.three });
+    expect(startGame(IDS, PICK).pickBy).toBeNull();
+  });
+
+  it('takes an offer from the opener alone, and then the same player bids', () => {
+    const g = fresh();
+    expect(chooseCategory(g, PICK, 'b', PICK.offers[0][1]).patch).toEqual({});
+    expect(chooseCategory(g, PICK, 'a', cat('studio', 'bones')).patch).toEqual({});
+    const next = apply(g, chooseCategory(g, PICK, 'a', PICK.offers[0][1]));
+    expect(next).toMatchObject({ phase: 'bidding', turnId: 'a', pickBy: null });
+    expect(currentCategory(next, PICK)).toMatchObject({ kind: 'year', key: '2011' });
+  });
+
+  it('with any, takes a category off the offers but never one already played', () => {
+    let g = fresh('any');
+    g = apply(g, chooseCategory(g, PICK, 'a', cat('cast', 'naruto')));
+    expect(g.phase).toBe('bidding');
+    g = { ...g, phase: 'picking', round: 1, turnId: 'b' };
+    // The mains of a show whose cast was played are the same names again.
+    expect(chooseCategory(g, PICK, 'b', cat('mains', 'naruto')).patch).toEqual({});
+    expect(currentOffers(g, PICK).map((c) => c.kind)).toEqual(['studio']);
+    expect(chooseCategory(g, PICK, 'b', cat('studio', 'bones')).patch.phase).toBe('bidding');
+  });
+
+  it('takes the first offer once the time is up, and not before', () => {
+    const g = fresh();
+    expect(pickExpired(g, PICK, T0 + PICK_MS.three).patch).toEqual({});
+    const next = apply(g, pickExpired(g, PICK, T0 + PICK_MS.three + NAME_GRACE_MS));
+    expect(next.phase).toBe('bidding');
+    expect(currentCategory(next, PICK).key).toBe('naruto');
+  });
+
+  it('hands the pick to the next player when the picker leaves', () => {
+    expect(settleIfComplete(fresh(), ['b', 'c'], T0 + 9).patch)
+      .toEqual({ opener: 'b', turnId: 'b', pickBy: T0 + 9 + PICK_MS.three });
+    expect(settleIfComplete(fresh(), IDS, T0).patch).toEqual({});
+  });
+
+  it('keeps the chosen category when an auction restarts, and picks again next round', () => {
+    let g = apply(fresh(), chooseCategory(fresh(), PICK, 'a', PICK.offers[0][1]));
+    g = apply(g, placeBid(g, 'a', 3, IDS, T0));
+    g = apply(g, settleIfComplete(g, ['b', 'c'], T0));
+    expect(g).toMatchObject({ phase: 'bidding', turnId: 'b', bid: null });
+    expect(currentCategory(g, PICK).key).toBe('2011');
+    const later = apply(g, nextRound({ ...g, phase: 'revealed' }, IDS, T0));
+    expect(later).toMatchObject({ phase: 'picking', round: 1, pickBy: T0 + PICK_MS.three });
+    expect(categoryAt(later.picked, PICK, 0).key).toBe('2011');
+  });
+
+  it('survives a trip through the room', () => {
+    const g = apply(fresh(), chooseCategory(fresh(), PICK, 'a', PICK.offers[0][1]));
+    expect(normalizeGame(g)).toMatchObject({ pick: 'three', picked: { r0: { kind: 'year', key: '2011' } } });
+    expect(normalizeGame({ ...fresh(), picked: undefined }).picked).toEqual({});
+    expect(normalizeDeal({ ...PICK, offers: { 0: { 0: PICK.offers[0][0] } } }).offers).toEqual([[PICK.offers[0][0]]]);
   });
 });
 

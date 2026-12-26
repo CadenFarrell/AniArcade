@@ -5,7 +5,7 @@ import ShowPicker from '../../../shared/components/ShowPicker';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
 import LapsSetting from '../../../shared/components/LapsSetting';
 import { Card, Field, Select } from '../../../shared/ui';
-import { DEFAULT_PREFS, MIN_GAME_ROUNDS, SECONDS_OPTIONS } from '../prefs';
+import { DEFAULT_PREFS, MIN_GAME_ROUNDS, PICK_OPTIONS, SECONDS_OPTIONS } from '../prefs';
 
 /**
  * AniName's Settings card, rendered by both the local setup screen and the
@@ -13,7 +13,7 @@ import { DEFAULT_PREFS, MIN_GAME_ROUNDS, SECONDS_OPTIONS } from '../prefs';
  * lobby's "your settings apply to everyone".
  *
  * One `onChange(key, value)`, because the lobby's settings object is what
- * leaves the host's device. Both options reach only the deal (the naming time
+ * leaves the host's device. Every option reaches only the deal (the naming time
  * is copied onto the game from it), so nothing in the room hook copies them.
  */
 export default function AniNameSettings({ values, onChange, onReset, players = [], playerCount = 1, host = false }) {
@@ -27,6 +27,15 @@ export default function AniNameSettings({ values, onChange, onReset, players = [
         minRounds={MIN_GAME_ROUNDS}
         onChange={onChange}
       />
+
+      <Field label="Categories" htmlFor="aniname-pick" className="mb-2">
+        <Select id="aniname-pick" value={values.pick} onChange={(e) => onChange('pick', e.target.value)}>
+          {PICK_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+        </Select>
+      </Field>
+      <SettingHelp className="mb-4" more="The first bidder changes every round, so everyone gets to pick.">
+        How each round’s category is chosen.
+      </SettingHelp>
 
       <Field label="Time to name" htmlFor="aniname-seconds" className="mb-2">
         <Select

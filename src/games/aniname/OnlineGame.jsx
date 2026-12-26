@@ -30,7 +30,7 @@ export default function OnlineGame({ onBack, onExit }) {
   // My move coming round — my turn to bid, or my bid won — once per move.
   const me = room.myPlayerId;
   const game = room.view === 'round' ? room.game : null;
-  const myTurn = game && ((game.phase === 'bidding' && game.turnId === me) || (game.phase === 'naming' && game.bid?.by === me));
+  const myTurn = game && (((game.phase === 'bidding' || game.phase === 'picking') && game.turnId === me) || (game.phase === 'naming' && game.bid?.by === me));
   useSoundCue('turn', myTurn ? `${game.round}:${game.phase}:${game.bid?.n ?? ''}` : null);
   // Someone else's round landing: the reveal sound (mine plays through
   // ResultImpact, with the frame).
@@ -61,6 +61,7 @@ export default function OnlineGame({ onBack, onExit }) {
         players={table}
         scores={current.scores}
         log={current.log}
+        picked={current.picked}
         deal={deal}
         departedIds={room.departedIds}
         onPlayAgain={room.isHost ? room.returnToLobby : null}
@@ -78,10 +79,14 @@ export default function OnlineGame({ onBack, onExit }) {
       players={table}
       index={room.index}
       clock={room.clock}
+      pickClock={room.pickClock}
+      readyClock={room.readyClock}
       departedIds={room.departedIds}
       youId={me}
       canActAs={(id) => id === me}
       judgeAs={me}
+      onChoose={room.choose}
+      onBegin={room.begin}
       onBid={room.bid}
       onPass={room.pass}
       onName={room.name}

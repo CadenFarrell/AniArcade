@@ -109,7 +109,7 @@ export default function CrewInvite({ room }) {
       <CrewPitch className="text-fg-body" />
       <p className="mt-3 mb-4 text-sm text-fg-helper">
         If you join, this device sends the crew every game it finishes from now on, until you leave
-        from the crew board on the menu.
+        from Friends on the menu.
       </p>
       <div className="flex gap-3">
         <Button variant="success" fullWidth onClick={join} disabled={busy}>{busy ? 'Joining…' : 'Join'}</Button>

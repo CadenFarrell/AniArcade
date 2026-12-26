@@ -14,7 +14,7 @@ export default function LocalRound({ players, deal, pack, onPlayAgain, onBack })
   const { game } = round;
 
   if (game.phase === 'finished') {
-    return <AniNameResults players={players} scores={game.scores} log={game.log} deal={deal} onPlayAgain={onPlayAgain} onBack={onBack} />;
+    return <AniNameResults players={players} scores={game.scores} log={game.log} picked={game.picked} deal={deal} onPlayAgain={onPlayAgain} onBack={onBack} />;
   }
 
   const judgeAs = players.find((p) => p.id !== game.bid?.by)?.id ?? game.bid?.by ?? null;
@@ -27,6 +27,7 @@ export default function LocalRound({ players, deal, pack, onPlayAgain, onBack })
       clock={round.clock}
       canActAs={() => true}
       judgeAs={judgeAs}
+      onChoose={round.choose}
       onBid={round.bid}
       onPass={round.pass}
       onName={round.name}
