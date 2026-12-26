@@ -328,6 +328,9 @@ export function closeVote(game, activeIds = null) {
     ...(isBuild(game) ? { theme: game.theme } : {}),
     roles: game.roles,
     teams: Object.fromEntries(game.order.map((id) => [id, loggedSlots(game, id)])),
+    // Who voted, never for whom: the screens showed that much during the vote.
+    // Unanimous needs it, to leave the winner's own vote out of the count.
+    voted: Object.keys(game.ballots),
     tally,
   };
   return { patch: { phase: 'reveal', shown: 0, scores, votesWon, log: [...game.log, entry] } };
@@ -474,7 +477,7 @@ function normalizeEntry(e, order, mode) {
   for (const [id, slots] of Object.entries(e.teams ?? {})) teams[id] = slotsOf(slots, ROLES_PER_ROUND, normalizeCard);
   // Every team listed in every count, zeros included, whatever RTDB kept.
   const tally = slotsOf(e.tally, ballotSize({ mode }), (c) => ({ ...Object.fromEntries(order.map((id) => [id, 0])), ...counts(c) }));
-  return { round: numberOr(e.round, 0), ...(mode === 'build' ? { theme: str(e.theme) ?? '' } : {}), roles, teams, tally };
+  return { round: numberOr(e.round, 0), ...(mode === 'build' ? { theme: str(e.theme) ?? '' } : {}), roles, teams, ...(e.voted ? { voted: listOf(e.voted).filter(str) } : {}), tally };
 }
 
 // A game from before these settings is a team off one board.
@@ -560,7 +563,8 @@ export function normalizeGame(raw) {
  * A build's one vote is on all five characters, so no single card won or lost
  * anything: the awards about a card, a role or a "why" line are left to teams.
  *
- *   Unanimous           a card that took every vote for its role
+ *   Unanimous           a card (or build) everyone else voted for: its own
+ *                       drafter can't, so their vote never counts against it
  *   People’s champ      the card that drew the most votes in the game
  *   Dynasty             the most roles won in one round (3+)
  *   Silver tongue       a role won with a "why" line, quoted
@@ -596,13 +600,18 @@ export function draftAwards(log = [], players = [], customRoles = null) {
 
   // What a vote was cast on: a card in its role, or a whole build.
   const voted = whole ? buildVotes(builds) : cards;
-  // Nobody can vote for their own build, so all the others' votes is all of them.
-  const sweeps = voted.filter((c) => c.seats >= 3 && c.total >= 2 && (whole ? c.votes >= 2 && c.votes >= c.total - 1 : c.votes === c.total));
+  // Nobody can vote for themselves, so "every vote" is every vote but their own.
+  // An entry from before `voted` was logged is read as everyone having voted.
+  const ownVote = (c) => {
+    const ids = all.find((e) => e.round === c.round)?.voted;
+    return !ids || ids.includes(c.by) ? 1 : 0;
+  };
+  const sweeps = voted.filter((c) => c.seats >= 3 && c.votes >= 2 && c.votes >= c.total - ownVote(c));
   const sweep = clearLeader(countIds(sweeps, (c) => c.by));
   if (sweep) {
     const c = latest(sweeps, sweep.id);
-    const once = whole ? `Everyone else voted for their build in round ${c.round + 1}` : `Every vote for ${c.card?.name} as ${c.role}`;
-    const often = whole ? `Everyone else voted for their build ${times(sweep.n)}` : `Took every vote for a role ${times(sweep.n)}`;
+    const once = whole ? `Everyone else voted for their build in round ${c.round + 1}` : `Everyone else voted for ${c.card?.name} as ${c.role}`;
+    const often = whole ? `Everyone else voted for their build ${times(sweep.n)}` : `Everyone else voted for their pick ${times(sweep.n)}`;
     out.push(award('Unanimous', byId(sweep.id), sweep.n === 1 ? once : often, { weight: 3 }));
   }
   const champ = clearBest(voted.filter((c) => c.votes >= 2), (c) => c.votes);

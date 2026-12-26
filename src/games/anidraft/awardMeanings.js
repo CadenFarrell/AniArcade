@@ -1,6 +1,6 @@
 // What each award takes, for the trophy page's collection; see aniguess/awardMeanings.js.
 export default {
-  Unanimous: 'Take every vote for a role, or for your build',
+  Unanimous: 'Get everyone else’s vote for a role, or for your build',
   'People’s champ': 'Draw the most votes for one pick or build, two or more',
   Dynasty: 'Win three or more roles in one round',
   'Silver tongue': 'Win the most roles with a “why them?” line',

@@ -338,10 +338,10 @@ describe('draftAwards', () => {
         b: [slot(5, { pick: 2 }), slot(6, { pick: 5 }), slot(7, { pick: 8 }), slot(8, { pick: 11 }), slot(9, { pick: 14, auto: true })],
         c: [slot(10, { pick: 3 }), slot(11, { pick: 4, auto: true }), slot(12, { pick: 9 }), slot(13, { pick: 10 }), slot(14, { pick: 15 })],
       },
-      tally: tally([2, 0, 1], [0, 2, 1], [0, 3, 0], [1, 2, 0], [0, 2, 1]),
+      tally: tally([2, 0, 1], [0, 2, 1], [1, 2, 0], [1, 2, 0], [0, 2, 1]),
     }];
     const t = titles(log);
-    expect(t.Unanimous).toEqual(['b', `Every vote for Hero 7 as ${role('healer')}`]);
+    expect(t.Unanimous).toEqual(['b', 'Everyone else voted for their pick 4 times']);
     expect(t.Dynasty).toEqual(['b', 'Won 4 of 5 roles in round 1']);
     expect(t['Silver tongue']).toEqual(['a', `Won ${role('captain')} with “Main character energy”`]);
     expect(t['Steal of the draft']).toEqual(['b', `Pick 14, Hero 9, won ${role('boss')}`]);
@@ -353,10 +353,35 @@ describe('draftAwards', () => {
     const log = [{
       round: 0,
       roles: ROLES,
-      teams: { a: ROLES.map((_, i) => slot(i)), b: ROLES.map((_, i) => slot(10 + i)), c: ROLES.map((_, i) => slot(20 + i)) },
-      tally: tally([3, 1, 0], [1, 2, 1], [1, 1, 2], [1, 1, 2], [1, 2, 1]),
+      teams: Object.fromEntries(['a', 'b', 'c', 'd'].map((id, n) => [id, ROLES.map((_, i) => slot(10 * n + i))])),
+      // Four voters: two of the three who could pick Hero 0 did.
+      tally: ROLES.map((_, i) => (i === 0 ? { a: 2, b: 1, c: 1, d: 0 } : { a: 1, b: 1, c: 1, d: 1 })),
     }];
-    expect(titles(log)['People’s champ']).toEqual(['a', `Hero 0 drew 3 votes as ${role('captain')}`]);
+    const t = titles(log);
+    expect(t['People’s champ']).toEqual(['a', `Hero 0 drew 2 votes as ${role('captain')}`]);
+    expect(t).not.toHaveProperty('Unanimous');
+  });
+
+  // The winner's own vote always lands on somebody else, and used to rule the
+  // award out of every full table's game.
+  it('is unanimous when everyone but the drafter agrees, and not when one of them dissents', () => {
+    const four = ['a', 'b', 'c', 'd'];
+    const play = (ballots, active = null) => {
+      let g = start({ ids: four, rounds: 1, board: boardOf(rules.boardSize(4)) });
+      g = draftAll(g);
+      for (const [id, first] of Object.entries(ballots)) {
+        // Split everywhere but the first role, so only it can be swept.
+        const next = four[(four.indexOf(id) + 1) % 4];
+        g = apply(g, rules.castBallot(g, id, [first, next, next, next, next]));
+      }
+      g = apply(g, rules.closeVote(g, active));
+      return titles(rules.normalizeGame(JSON.parse(JSON.stringify(g))).log).Unanimous;
+    };
+    expect(play({ a: 'b', b: 'a', c: 'a', d: 'a' })).toEqual(['a', `Everyone else voted for Hero 0 as ${role('captain')}`]);
+    expect(play({ a: 'b', b: 'a', c: 'a', d: 'b' })).toBeUndefined();
+    // The drafter left before voting: one vote against them is a real one.
+    expect(play({ b: 'a', c: 'a', d: 'b' }, ['b', 'c', 'd'])).toBeUndefined();
+    expect(play({ b: 'a', c: 'a', d: 'a' }, ['b', 'c', 'd'])?.[0]).toBe('a');
   });
 
   it('roasts the benchwarmer, the hot take and the autopilot', () => {
