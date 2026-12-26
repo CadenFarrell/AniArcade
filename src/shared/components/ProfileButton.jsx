@@ -38,7 +38,7 @@ export default function ProfileButton({ profile, onOpen }) {
         onClick={onOpen}
         className="focus-pop flex h-10 items-center gap-2 rounded-pop-sm border border-ink bg-pop-pink
           px-3 font-display text-sm font-bold text-paper
-          transition-transform hover:-translate-y-0.5"
+          transition-shadow hover:shadow-pop-sm"
       >
         <PersonGlyph className="stroke-paper" />
         Set profile

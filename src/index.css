@@ -247,6 +247,21 @@
     @apply -translate-y-0.5;
     box-shadow: 0 10px 28px rgb(116 70 240 / 0.45);
   }
+  /* The lift must not carry the button out from under the pointer: resting on
+     the bottom edge it lifted off, fell back and lifted again, ~30 times a
+     second, which looked like somebody mashing it (measured 2026-12-26). So a
+     lifted button keeps catching the pointer past both edges. `translate` makes
+     the button the containing block, so this needs no `relative`. */
+  &:hover:not(:disabled)::after {
+    content: "";
+    position: absolute;
+    inset: -5px 0;
+  }
+  /* A picture card clips that strip away, so it glows and stays put. */
+  &.overflow-hidden:hover:not(:disabled),
+  &.overflow-hidden:active:not(:disabled) {
+    translate: none;
+  }
   &:active:not(:disabled) {
     @apply translate-y-0.5;
     box-shadow: none;
