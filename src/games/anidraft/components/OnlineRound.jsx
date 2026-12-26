@@ -1,3 +1,4 @@
+import HostNext from '../../../shared/components/HostNext';
 import PlayerRow from '../../../shared/components/PlayerRow';
 import RoundHeader from '../../../shared/components/RoundHeader';
 import { StartBar } from '../../../shared/components/SetupLayout';
@@ -12,7 +13,7 @@ import RoleReveal from './RoleReveal';
 // One round, on one phone. The draft is the same screen as on one device, live
 // on every phone with only the picker's phone able to pick; the vote is your
 // own ballot until you cast it, then who the table is still waiting for (never
-// what anyone chose); the reveal moves on for everyone when anyone presses.
+// what anyone chose); the reveal moves on for everyone when the host presses.
 export default function OnlineRound({ room }) {
   const { game, clock } = room;
   const players = room.seatedPlayers;
@@ -84,13 +85,13 @@ export default function OnlineRound({ room }) {
       <RoundHeader
         title="Votes Are In"
         tag={done ? `Round ${game.round + 1}/${game.rounds}` : `Role ${game.shown + 1}/${ROLES_PER_ROUND}`}
-        hint={done ? 'Every role turned over.' : 'Anyone can turn over the next role.'}
+        hint={done ? 'Every role turned over.' : 'The host turns over the next role.'}
       />
       <RoleReveal game={game} players={players} youId={me} />
       <StartBar width="md" status={done ? (last ? 'That was the last round.' : 'Next: a new board and new roles.') : 'Reveal the next role.'} ready>
         {done
-          ? <Button variant="primary" size="lg" onClick={room.next}>{last ? 'See results' : 'Next round'}</Button>
-          : <Button variant="primary" size="lg" onClick={() => room.revealNext(game.shown)}>Next role</Button>}
+          ? <HostNext readyKey={`${game.round}:done`} variant="primary" size="lg" onClick={room.next}>{last ? 'See results' : 'Next round'}</HostNext>
+          : <HostNext readyKey={`${game.round}:${game.shown}`} variant="primary" size="lg" onClick={() => room.revealNext(game.shown)}>Next role</HostNext>}
       </StartBar>
     </>,
   );

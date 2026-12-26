@@ -83,12 +83,23 @@ describe('AniOut online', () => {
       expect(A.r.game.scores).toEqual(expected);
       expect(A.r.game.picks.cat).toMatchObject({ correct: false, delta: 0 });
 
-      // Everybody presses Next; only the first may land.
-      for (const d of devs) await d.act((r) => r.next());
+      // Guests say they are ready, and the host sees both. Their Next does
+      // nothing; only the host's moves the table on.
+      for (const d of [B, C]) {
+        await d.act((r) => r.handoff.markReady(round));
+        await d.act((r) => r.next());
+      }
+      await until(() => ['ben', 'cat'].every((id) => A.r.handoff.ready[id] === String(round)), { what: 'both ready' });
+      expect(A.r.game.phase).toBe('revealed');
+      await A.act((r) => r.next());
       await until(() => devs.every((d) => d.r.game.phase !== 'revealed'), { what: 'advanced' });
     }
     await until(() => devs.every((d) => d.r.view === 'results'), { what: 'results' });
     expect(same(devs, (r) => r.game.scores)).toBe(true);
+
+    // A rematch counts its rounds from the start again, so nobody may still be ready.
+    await A.act((r) => r.returnToLobby());
+    await until(() => devs.every((d) => d.r.view === 'lobby' && !Object.keys(d.r.handoff.ready).length), { what: 'nobody ready' });
     expect(syncErrors(devs)).toEqual([]);
   });
 

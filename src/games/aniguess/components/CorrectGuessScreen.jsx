@@ -1,3 +1,4 @@
+import HostNext from '../../../shared/components/HostNext';
 import ResultImpact from '../../../shared/components/ResultImpact';
 import { Splash } from '../../../shared/components/Results';
 import { KANA } from '../../../shared/ui/kanaText';
@@ -21,7 +22,7 @@ const ORDINALS = { 1: '1st', 2: '2nd', 3: '3rd' };
 // `lastLocked.unsolved` is the other ending: out of final chances, or given
 // up. Same screen, a miss frame instead of the hit, no place and no points.
 // `onUndo` is talk mode's: a mis-tapped "Got it!" or "Wrong" lands here.
-export default function CorrectGuessScreen({ lastLocked, lockedPositions, onContinue, mine = true, onUndo = null }) {
+export default function CorrectGuessScreen({ lastLocked, lockedPositions, onContinue, mine = true, onUndo = null, readyKey = '' }) {
   const unsolved = Boolean(lastLocked.unsolved);
   const tied = !unsolved && lockedPositions.filter(
     (lp) => !lp.unsolved && lp.turnsUsed === lastLocked.turnsUsed && lp.playerId !== lastLocked.playerId
@@ -68,9 +69,9 @@ export default function CorrectGuessScreen({ lastLocked, lockedPositions, onCont
         <p>{unsolved ? `after ${turns}` : `in ${turns}`}</p>
       </Splash>
 
-      <Button variant="primary" size="xl" fullWidth onClick={onContinue}>
+      <HostNext readyKey={`${readyKey}:${lockedPositions.length}`} variant="primary" size="xl" fullWidth onClick={onContinue}>
         Continue Game →
-      </Button>
+      </HostNext>
       {onUndo && (
         <Button variant="neutral" size="md" fullWidth className="mt-3" onClick={onUndo}>
           Undo last tap

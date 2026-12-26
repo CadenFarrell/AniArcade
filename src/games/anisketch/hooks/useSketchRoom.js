@@ -158,8 +158,10 @@ export function useSketchRoom() {
 
   const guess = useCallback((text) => applyGame((g) => rules.guess(g, me, text, { now: now() })), [applyGame, me, now]);
   const giveUp = useCallback(() => applyGame((g) => rules.giveUp(g, me)), [applyGame, me]);
-  // Anyone may press Next; the second device's transaction aborts.
-  const next = useCallback(() => applyGame((g) => rules.nextTurn(g, rosterRef.current.activeIds)), [applyGame, rosterRef]);
+  // The host's to press (HostNext); a second press's transaction aborts.
+  const next = useCallback(() => (isHost
+    ? applyGame((g) => rules.nextTurn(g, rosterRef.current.activeIds))
+    : Promise.resolve()), [isHost, applyGame, rosterRef]);
 
   // --- the drawing ---------------------------------------------------------------
   const turnKey = game ? `${gameNo}-${turn}` : null;

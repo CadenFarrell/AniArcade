@@ -1,3 +1,4 @@
+import HostNext from '../../../shared/components/HostNext';
 import PlayerRow from '../../../shared/components/PlayerRow';
 import RoundHeader from '../../../shared/components/RoundHeader';
 import ResultImpact from '../../../shared/components/ResultImpact';
@@ -122,9 +123,9 @@ export default function NameRound({
         {/* Pinned: under every answer and the "you could have said" list, the
             button sat a long scroll down. The Screen's pb-36 clears it. */}
         <StartBar width="md" ready status={lastRound ? 'That was the last round.' : 'Next: a new category.'}>
-          <Button variant="primary" size="lg" onClick={onNext}>
+          <HostNext readyKey={game.round} variant="primary" size="lg" onClick={onNext}>
             {lastRound ? 'See results' : 'Next round'}
-          </Button>
+          </HostNext>
         </StartBar>
       </Reveal>
     );

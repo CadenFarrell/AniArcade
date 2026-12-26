@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useAniTurfRoom } from './hooks/useAniTurfRoom';
+import HostNext from '../../shared/components/HostNext';
 import RoomSetup from '../../shared/components/RoomSetup';
 import descriptor from './index';
 import RoomShell from '../../shared/components/RoomShell';
@@ -147,7 +148,7 @@ export default function OnlineGame({ onBack, onExit }) {
           <TurfBoard board={game.board} marks={game.marks} keyView={keyView} />
           {/* Pinned, as on one device: under the board it sat below a laptop's fold. */}
           <StartBar width="md" ready status="Both keys are on the next screen.">
-            <Button variant="primary" size="lg" onClick={room.finishGame}>See results</Button>
+            <HostNext readyKey={`over:${room.roundNumber}`} variant="primary" size="lg" onClick={room.finishGame}>See results</HostNext>
           </StartBar>
         </Screen>
       </>,

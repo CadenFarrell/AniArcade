@@ -9,10 +9,12 @@ import { useInvite } from '../context/inviteContext';
 import { GRACE_MS, rosterSnapshot, holdRoster, nextHostId, isLastToLeave } from '../utils/presence';
 import { makeCrewInvite, normalizeCrewInvite } from '../utils/crewInvite';
 import { normalizeNext, normalizeWishes } from '../utils/handoff';
+import { normalizeReady } from '../utils/ready';
 import { LOBBY_VIEWS, addNightLine, carriedNight, nightLatchStale, normalizeNight } from '../utils/night';
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no ambiguous 0/O/1/I
 const NO_WISHES = {};
+const NO_READY = {};
 const EMPTY_PLAYERS = []; // stable identity so the roster memo doesn't churn
 
 function generateRoomCode() {
@@ -179,6 +181,8 @@ export function useRoomCore({
   const [crewInvite, setCrewInvite] = useState(null);
   // Which game each player would like next, { [playerId]: gameId }.
   const [wishes, setWishes] = useState(NO_WISHES);
+  // Who has finished reading the screen the table is on (shared/utils/ready.js).
+  const [ready, setReady] = useState(NO_READY);
   // The host's lobby settings as one JSON string (hooks/useLobbySettings.js),
   // read off the raw snapshot too, or null before a host has shared any.
   const [lobbyJson, setLobbyJson] = useState(null);
@@ -213,6 +217,7 @@ export function useRoomCore({
     setNight(null);
     setCrewInvite(null);
     setWishes(NO_WISHES);
+    setReady(NO_READY);
     setLobbyJson(null);
     onExitRef.current?.();
   }, [forgetSavedRoom]);
@@ -273,6 +278,7 @@ export function useRoomCore({
         setNight(normalizeNight(val.night));
         setCrewInvite(normalizeCrewInvite(val.crewInvite));
         setWishes(normalizeWishes(val.wishes));
+        setReady(normalizeReady(val.ready));
         setLobbyJson(typeof val.lobbySettings === 'string' ? val.lobbySettings : null);
       },
       () => {
@@ -635,6 +641,12 @@ export function useRoomCore({
     return set(ref(getFirebaseDb(), `rooms/${roomCode}/state/wishes`), null).catch(() => {});
   }, [roomCode]);
 
+  // "Ready" between rounds, from anyone but the host (HostNext.jsx).
+  const markReady = useCallback((key) => {
+    if (!roomCode || !myPlayerId) return Promise.resolve();
+    return guard(set(ref(getFirebaseDb(), `rooms/${roomCode}/state/ready/${myPlayerId}`), String(key)));
+  }, [roomCode, myPlayerId, guard]);
+
   // --- Game night (shared/utils/night.js) -------------------------------------
   //
   // The night rides on `handoff` because every game's room hook already passes
@@ -692,8 +704,9 @@ export function useRoomCore({
   const handoff = useMemo(() => ({
     next, start: startNext, announce: announceNext, cancel: cancelNext,
     wishes, wish, clearWishes, crew,
+    ready, markReady,
     night, recordNight, endNight, resumeNight, carry: carryNight,
-  }), [next, startNext, announceNext, cancelNext, wishes, wish, clearWishes, crew, night, recordNight, endNight, resumeNight, carryNight]);
+  }), [next, startNext, announceNext, cancelNext, wishes, wish, clearWishes, crew, ready, markReady, night, recordNight, endNight, resumeNight, carryNight]);
 
   // --- Departure reconciliation ----------------------------------------------
   //
@@ -732,6 +745,14 @@ export function useRoomCore({
     if (!roomCode || !state || !nightLatchStale(night, state.view)) return;
     once('night:latch', () => remove(ref(getFirebaseDb(), `rooms/${roomCode}/state/night/counted`)));
   }, [roomCode, state, night, once]);
+
+  // Last game's "Ready"s, once the room is back in its lobby: a rematch counts
+  // its rounds from the start again, so its first keys would match them.
+  const anyReady = Object.keys(ready).length > 0;
+  useEffect(() => {
+    if (!roomCode || !anyReady || !LOBBY_VIEWS.includes(state?.view)) return;
+    once('ready:clear', () => remove(ref(getFirebaseDb(), `rooms/${roomCode}/state/ready`)));
+  }, [roomCode, anyReady, state?.view, once]);
 
   // The crown has to move before anything else: the host is the only one who
   // can start the game or move past a round end, so a room whose host has gone

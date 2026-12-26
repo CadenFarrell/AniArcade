@@ -77,7 +77,7 @@ describe('AniQuiz online', () => {
         await until(() => devs.every((d) => d.r.game.phase === 'revealed'), { what: 'revealed' });
         expect(A.r.game.scores).toEqual(expected);
       } else if (g.phase === 'revealed') {
-        // Everybody presses Next; only the first advance may land.
+        // Everybody presses Next; only the host's may land.
         const before = A.r.game.picks;
         for (const d of devs) await d.act((r) => r.next());
         await until(() => devs.every((d) => d.r.game.phase !== 'revealed'), { what: 'advanced' });

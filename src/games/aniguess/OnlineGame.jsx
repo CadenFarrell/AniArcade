@@ -346,6 +346,7 @@ export default function OnlineGame({ onBack, onExit }) {
         lastLocked={room.lastLocked}
         lockedPositions={room.lockedPositions}
         mine={room.lastLocked.playerId === room.myPlayerId}
+        readyKey={room.roundNumber}
         onContinue={() => {
           // Everyone still here has been placed. Counting lockedPositions
           // against the full roster would hold the round open for a player who

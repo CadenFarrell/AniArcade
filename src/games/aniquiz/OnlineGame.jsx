@@ -1,4 +1,5 @@
 import { useQuizRoom } from './hooks/useQuizRoom';
+import HostNext from '../../shared/components/HostNext';
 import { useFactPack } from '../../shared/hooks/useFactPack';
 import { currentClue, isDailyDouble, requiredIds, wagerLimit } from './rules';
 import OptionsList from './components/OptionsList';
@@ -188,9 +189,9 @@ export default function OnlineGame({ onBack, onExit }) {
           myId={me}
           staged={game.round === 'final'}
         >
-          <Button variant="primary" size="lg" fullWidth onClick={room.next}>
+          <HostNext readyKey={clueKey} variant="primary" size="lg" fullWidth onClick={room.next}>
             {nextLabel(game, deal)}
-          </Button>
+          </HostNext>
         </ClueReveal>
       </>
     );

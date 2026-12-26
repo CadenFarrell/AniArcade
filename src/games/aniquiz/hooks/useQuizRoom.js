@@ -128,10 +128,11 @@ export function useQuizRoom() {
     applyGame((g, d) => rules.submitAnswer(g, d, myPlayerId, text, rosterRef.current.activeIds)),
   [applyGame, myPlayerId, rosterRef]);
   const revealNow = useCallback(() => applyGame((g, d) => rules.revealNow(g, d)), [applyGame]);
-  // Anyone may press Next; advance only moves a revealed clue, so the second
-  // device's transaction aborts on a game that has already moved.
-  const next = useCallback(() =>
-    applyGame((g, d) => rules.advance(g, d, rosterRef.current.activeIds, now())), [applyGame, now, rosterRef]);
+  // The host's to press (HostNext); advance only moves a revealed clue, so a
+  // second press aborts on a game that has already moved.
+  const next = useCallback(() => (isHost
+    ? applyGame((g, d) => rules.advance(g, d, rosterRef.current.activeIds, now()))
+    : Promise.resolve()), [isHost, applyGame, now, rosterRef]);
 
   // --- The clock ---
   //

@@ -88,7 +88,7 @@ describe('AniSketch online', () => {
     expect(A.r.game.scores.cat).toBeGreaterThan(0);
 
     // On to Ben: his phone deals, and the last turn's drawing is cleared.
-    await C.act((r) => r.next());
+    await A.act((r) => r.next());
     await until(() => devs.every((d) => d.r.game.drawer === 'ben' && d.r.game.dealt), { what: 'Ben dealt' });
     expect(B.r.choices).toHaveLength(3);
     expect(B.r.choices.map((c) => c.name)).not.toContain(name);
@@ -129,6 +129,7 @@ describe('AniSketch online', () => {
     await sleep(GRACE_WAIT);
     await until(() => [G, H].every((d) => d.r.game.phase === 'revealed' && d.r.game.void), { what: 'void', timeout: 15_000 });
     expect(G.r.game.reveal).toBeNull();
+    await until(() => G.r.isHost, { what: 'Gus is host' });
     await G.act((r) => r.next());
     await until(() => [G, H].every((d) => d.r.game.drawer === 'gus' && d.r.game.dealt), { what: 'Gus draws' });
     expect(syncErrors([G, H])).toEqual([]);

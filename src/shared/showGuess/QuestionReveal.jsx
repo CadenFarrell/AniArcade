@@ -1,6 +1,7 @@
 import { isRace, scoreParts, answerElapsedMs } from './rules';
 import { formatPoints, formatSeconds } from '../utils/deadline';
-import { Avatar, Badge, Button, Card, CardRow, Icon } from '../ui';
+import HostNext from '../components/HostNext';
+import { Avatar, Badge, Card, CardRow, Icon } from '../ui';
 import Lives from './Lives';
 import { useSoundCue } from '../hooks/useSoundCue';
 import ResultImpact from '../components/ResultImpact';
@@ -211,9 +212,9 @@ export default function QuestionReveal({
       </Card>
       )}
 
-      <Button variant="secondary" size="lg" fullWidth onClick={onNext}>
+      <HostNext readyKey={question.id} variant="secondary" size="lg" fullWidth onClick={onNext}>
         {nextLabel}
-      </Button>
+      </HostNext>
     </div>
   );
 }

@@ -68,6 +68,10 @@ the online create/join screen (games that read lists), a lobby (`LobbyImport`, w
 false under "Any popular show"), the list page. With a list it is "Update my list", in the profile
 and behind your own face in a lobby. Both open the one dialog, `ListImport`.
 
+**The button that leaves a reveal is `HostNext`**, never a plain `Button`, on any screen online play
+draws: `<HostNext readyKey={round} variant="primary" size="lg" onClick={onNext}>Next round</HostNext>`.
+`readyKey` must differ between any two such screens of one game (`online-rooms.md`).
+
 **Every results screen is `Results.jsx`:** the screen's title ("Final Scores", "Reveal") is the
 first heading with the game's name a line above it — the playtest strategies tell a results
 screen by that heading — then a `Splash`, `Standings` with a face on every row, the game's

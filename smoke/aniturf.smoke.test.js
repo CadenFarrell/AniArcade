@@ -139,7 +139,7 @@ describe('AniTurf online', () => {
     expect(['connect', 'cut']).toContain(g.winBy);
     if (g.winBy === 'connect') expect(rules.connected(g.marks, g.winner)).toBe(true);
 
-    await devs[1].act((r) => r.finishGame());
+    await devs[0].act((r) => r.finishGame());
     await until(() => devs.every((d) => d.r.view === 'results'), { what: 'results' });
     for (const id of g.teams[g.winner]) expect(devs[0].r.totalScores[id]).toBe(1);
     expect(syncErrors(devs)).toEqual([]);

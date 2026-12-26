@@ -139,8 +139,10 @@ export function useNameRoom(pack = null) {
   const judge = useCallback((_, i, accept) =>
     applyGame((g) => rules.judgeAnswer(g, me, i, accept, ids(), { vote: true })), [applyGame, me, ids]);
   const challenge = useCallback((_, i) => applyGame((g) => rules.challengeAnswer(g, me, i)), [applyGame, me]);
-  // Anyone may press Next; the second device's transaction aborts.
-  const next = useCallback(() => applyGame((g) => rules.nextRound(g, ids())), [applyGame, ids]);
+  // The host's to press (HostNext); a second press's transaction aborts.
+  const next = useCallback(() => (isHost
+    ? applyGame((g) => rules.nextRound(g, ids()))
+    : Promise.resolve()), [isHost, applyGame, ids]);
 
   // --- The clock ---
   //

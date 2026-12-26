@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useCoverGame } from '../context/coverGameContext';
 import { HistoryScopeContext } from '../context/historyScopeContext';
 import { NextGameSlotContext } from '../context/nextGameContext';
+import { RoomTurnContext } from '../context/roomTurnContext';
 import { useTopBar } from '../context/topBarContext';
 import { useConfirm } from '../hooks/useConfirm';
 import { useLeaveNotices } from '../hooks/useLeaveNotices';
@@ -48,6 +49,8 @@ import { NightChampion, TonightCard } from './Night';
 //   reports the outcome through the history scope, and the points and the
 //   game's name and ink are added here. Once the host ends the night, every
 //   device shows NightChampion in place of whatever the room was on.
+// - Who may move the game on (RoomTurnContext): HostNext reads it, so the host
+//   gets Next and everyone else gets Ready.
 // - Someone leaving or coming back (useLeaveNotices): a banner for a few seconds.
 //   Quiet while the table follows a host to the next game, who leaves first.
 // - The last one left mid-game gets AloneScreen in place of the game. Not in a
@@ -78,13 +81,20 @@ export default function RoomShell({ room, onExit, codeInPage = false, nextGame =
       recordNight({ game, ...named, results }).catch(() => {});
     } : null,
   }), [room.myPlayerId, recordNight, cover]);
+  // Who moves the room on, for HostNext on whatever screen is up.
+  const { ready, markReady } = room.handoff ?? {};
+  const roster = room.players ?? room.gameSession?.players;
+  const turn = useMemo(() => ({
+    isHost: room.isHost, hostId: room.hostId, hostName: room.hostName, myId: room.myPlayerId,
+    players: roster, statuses: room.playerStatuses, ready, markReady,
+  }), [room.isHost, room.hostId, room.hostName, room.myPlayerId, roster, room.playerStatuses, ready, markReady]);
   const next = room.handoff?.next ?? null;
   const following = next != null && next.by !== room.myPlayerId;
   // The host called the night: the champion takes the screen, on every device
   // and the host's own. A pick already in flight still wins — the table is
   // mid-move, and the night goes with it.
   const nightOver = !following && Boolean(room.handoff?.night?.ended);
-  const players = room.players ?? room.gameSession?.players;
+  const players = roster;
   const alone = Boolean(room.alone) && !codeInPage && !nextGame && !following && !nightOver;
   const notices = useLeaveNotices(players, room.playerStatuses, room.myPlayerId)
     // AloneScreen already says who left.
@@ -182,7 +192,7 @@ export default function RoomShell({ room, onExit, codeInPage = false, nextGame =
             <NextGameSlotContext.Provider
               value={nextGame ? <><TonightCard room={room} /><CrewInvite room={room} /><NextGamePicker room={room} /></> : null}
             >
-              {children}
+              <RoomTurnContext.Provider value={turn}>{children}</RoomTurnContext.Provider>
             </NextGameSlotContext.Provider>
           )}
         </TablePortraits>

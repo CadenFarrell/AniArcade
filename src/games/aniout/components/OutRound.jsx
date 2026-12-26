@@ -1,8 +1,9 @@
+import HostNext from '../../../shared/components/HostNext';
 import PlayerRow from '../../../shared/components/PlayerRow';
 import RoundHeader from '../../../shared/components/RoundHeader';
 import ResultImpact from '../../../shared/components/ResultImpact';
 import { StartBar } from '../../../shared/components/SetupLayout';
-import { Backdrop, Button, Card, Screen } from '../../../shared/ui';
+import { Backdrop, Card, Screen } from '../../../shared/ui';
 import { cluesFor } from '../connections';
 import { currentSet } from '../rules';
 import CardGrid from './CardGrid';
@@ -69,9 +70,9 @@ export default function OutRound({
     panel = (
       <Reveal set={set} game={game} deal={deal} players={players} youId={youId} canAccept={canAccept} onAccept={onAccept}>
         <StartBar width="md" ready status={lastRound ? `That was the last ${unit.toLowerCase()}.` : `Next: a new ${groups ? 'board' : 'set of faces'}.`}>
-          <Button variant="primary" size="lg" onClick={onNext}>
+          <HostNext readyKey={roundKey} variant="primary" size="lg" onClick={onNext}>
             {lastRound ? 'See results' : `Next ${unit.toLowerCase()}`}
-          </Button>
+          </HostNext>
         </StartBar>
       </Reveal>
     );

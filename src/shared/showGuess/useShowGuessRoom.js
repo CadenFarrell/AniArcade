@@ -296,10 +296,11 @@ export function useShowGuessRoom({ storageKey, deal, orphanMessage }) {
 
   // --- Advancement ---
 
-  // Idempotent against everyone tapping "Next": the transaction only advances
+  // The host's to press (HostNext). Idempotent against a double tap: the transaction only advances
   // from a 'revealed' phase, and a finished round is parked at phase 'finished'
   // so a second device can't re-advance past the end.
   const advance = useCallback(async () => {
+    if (!isHost) return;
     const db = getFirebaseDb();
     const roundLength = state?.round?.length ?? 0;
     const res = await runTransaction(ref(db, `rooms/${roomCode}/state/game`), (raw) => {
@@ -315,7 +316,7 @@ export function useShowGuessRoom({ storageKey, deal, orphanMessage }) {
     if (res?.committed && res.snapshot.val()?.phase === 'finished') {
       await patchState({ view: 'results' });
     }
-  }, [roomCode, players, state?.round?.length, patchState, setSyncError]);
+  }, [isHost, roomCode, players, state?.round?.length, patchState, setSyncError]);
 
   // Cut the match short — the room has dropped below two players, so there's no
   // game left to play. Parks the round at 'finished' the same way advance()

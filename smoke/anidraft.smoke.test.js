@@ -98,14 +98,17 @@ describe('AniDraft online', () => {
     // One vote each, every role a three-way tie: everyone scores every role.
     expect(devs[0].r.game.scores).toEqual(Object.fromEntries(order.map((id) => [id, 5])));
 
-    // Two phones pressing "Next role" at once turn over one role. Both presses
-    // inside ONE act: two overlapping act() scopes hold React's updates.
-    await devs[1].act(() => Promise.all([devs[1].r.revealNext(0), devs[2].r.revealNext(0)]));
+    // A guest's press does nothing; the host's, twice over, turns one role. Both
+    // presses inside ONE act: two overlapping act() scopes hold React's updates.
+    await devs[1].act((r) => r.revealNext(0));
+    await sleep(300);
+    expect(devs[0].r.game.shown).toBe(0);
+    await devs[0].act(() => Promise.all([devs[0].r.revealNext(0), devs[0].r.revealNext(0)]));
     await until(() => devs.every((d) => d.r.game.shown === 1), { what: 'one role shown' });
     await sleep(300);
     expect(devs[0].r.game.shown).toBe(1);
     for (let i = 1; i < 5; i++) {
-      await devs[i % 3].act((r) => r.revealNext(i));
+      await devs[0].act((r) => r.revealNext(i));
       await until(() => devs.every((d) => d.r.game.shown === i + 1), { what: `role ${i + 1}` });
     }
 
@@ -184,8 +187,7 @@ describe('AniDraft online', () => {
       await until(() => devs.every((d) => d.r.game.shown === i + 1), { what: `role ${i + 1}` });
     }
 
-    const guest = devs.find((d) => !d.r.isHost);
-    await guest.act((r) => r.next());
+    await devs[0].act((r) => r.next());
     await until(() => devs.every((d) => d.r.game.round === 1 && d.r.game.phase === 'draft'), { what: 'round two' });
     for (const d of devs) expect(d.r.game.roles.every((id) => id in customRoles)).toBe(true);
     expect(same(devs, (r) => r.game.roles)).toBe(true);

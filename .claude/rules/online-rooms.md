@@ -227,6 +227,15 @@ name on it. It rides on `handoff` (`wishes`, `wish`, `clearWishes`), only active
 drawn, and the host's lobby clears it ONCE, as it opens (`useLobbySettings`), so a suggestion made
 in the lobby stays.
 
+**Only the host moves a room on; everyone else says Ready** (Caden, 2026-12-26: guests were starting
+rounds other people were still reading). Every reveal's button is `shared/components/HostNext.jsx`,
+which reads `RoomTurnContext` from `RoomShell`: the host gets Next with "1 of 2 ready. Waiting for
+Kai.", a guest gets Ready, local play gets the plain button. Next is never disabled, so nobody who
+wandered off can stop the table. `state/ready/{playerId}` holds the KEY of the screen they are ready
+on (`utils/ready.js`), so rounds need no clearing; the core clears it in the lobby. Each room hook's
+own button action (`next`, `advance`, `nextTurn`, `revealNext`, `finishGame`) returns early for a guest
+too. Automatic moves (clocks, departures) stay any device's: never put them behind `isHost`.
+
 **Every lobby can change the game too** (`ChangeGame`, drawn by `PlayerRoster`; Caden, 2026-12-26):
 the same list and the same `state/next` move, from "Change game" (host) or "Suggest a game". Never
 mid-game. **A lobby left with `next` set is not deleted by its last one out** (`leaveRoom`): the

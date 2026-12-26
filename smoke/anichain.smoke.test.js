@@ -77,7 +77,7 @@ describe('AniChain online', () => {
     });
 
     // Round two: the guesser passes every word and the capped chain closes itself.
-    await devs[2].act((r) => r.next());
+    await devs[0].act((r) => r.next());
     await until(() => devs.every((d) => d.r.game.round === 1 && d.r.game.phase === 'chain'), { what: 'round two' });
     const givers = devs[0].r.game.givers.map((id) => byId(devs, id));
     const watcher = devs.find((d) => !givers.includes(d));

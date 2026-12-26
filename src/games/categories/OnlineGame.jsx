@@ -170,11 +170,10 @@ export default function OnlineGame({ onBack, onExit }) {
             points={row?.turnPoints ?? 0}
             cap={room.cap}
             nameFor={nameFor}
-            // Any device may move the seat on. The turn is over and its result
-            // is written, so there is nothing left for one device to own — and
-            // making it host-only would stall the room every time the host is
-            // the person whose turn just ended and who is still reading it.
+            // The host's to press, like every reveal (HostNext draws the rest
+            // of the table a Ready button instead).
             canAdvance
+            readyKey={`${room.roundNumber}:${seatId}`}
             isLastSeat={room.activeIds.every((id) => id === seatId || game.results?.[id])}
             onNext={room.nextTurn}
           />

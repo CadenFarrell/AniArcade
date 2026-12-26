@@ -126,9 +126,13 @@ export function useDraftRoom() {
     ? applyGame((g) => rules.reshuffleRoles(g, reshuffleDeal(g)))
     : Promise.resolve()), [isHost, applyGame]);
   const vote = useCallback((choices) => applyGame((g) => rules.castBallot(g, me, choices)), [applyGame, me]);
-  // Anyone may press these; `from` and the phase make a second press abort.
-  const revealNext = useCallback((from) => applyGame((g) => rules.revealNext(g, from)), [applyGame]);
-  const next = useCallback(() => applyGame((g) => rules.nextRound(g, { ...roundDeal(seatedRef.current, g), now: now() })), [applyGame, now]);
+  // The host's to press (HostNext); `from` and the phase make a second press abort.
+  const revealNext = useCallback((from) => (isHost
+    ? applyGame((g) => rules.revealNext(g, from))
+    : Promise.resolve()), [isHost, applyGame]);
+  const next = useCallback(() => (isHost
+    ? applyGame((g) => rules.nextRound(g, { ...roundDeal(seatedRef.current, g), now: now() }))
+    : Promise.resolve()), [isHost, applyGame, now]);
 
   // --- the clock -------------------------------------------------------------
   //

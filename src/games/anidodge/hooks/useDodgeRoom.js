@@ -256,7 +256,9 @@ export function useDodgeRoom(pack = null) {
       applyGame((g) => rules.rule(g, me, target, accept, activeIds(), { vote: true })), [applyGame, me, activeIds]),
     challenge: useCallback(() => applyGame((g) => rules.challenge(g, me)), [applyGame, me]),
     takeIt: useCallback(() => applyGame((g) => rules.acceptWrong(g, me)), [applyGame, me]),
-    // Anyone may press Next; the second device's transaction aborts.
-    next: useCallback(() => applyGame((g) => rules.nextRound(g)), [applyGame]),
+    // The host's to press (HostNext); a second press's transaction aborts.
+    next: useCallback(() => (isHost
+      ? applyGame((g) => rules.nextRound(g))
+      : Promise.resolve()), [isHost, applyGame]),
   };
 }

@@ -159,9 +159,10 @@ export function useOutRoom() {
   const me = myPlayerId;
   const pick = useCallback((_, choice) =>
     applyGame((g, d) => rules.submitPick(g, d, me, choice, rosterRef.current.activeIds)), [applyGame, me, rosterRef]);
-  // Anyone may press Next; the second device's transaction aborts on a round
-  // that has already moved.
-  const next = useCallback(() => applyGame((g) => rules.nextRound(g)), [applyGame]);
+  // The host's to press (HostNext); a second press's transaction aborts.
+  const next = useCallback(() => (isHost
+    ? applyGame((g) => rules.nextRound(g))
+    : Promise.resolve()), [isHost, applyGame]);
   // Accept a typed reason at the reveal, as THIS seat — the rule refuses one's own.
   const accept = useCallback((ownerId, groupIndex = null) =>
     applyGame((g, d) => rules.acceptReason(g, d, ownerId, me, groupIndex)), [applyGame, me]);

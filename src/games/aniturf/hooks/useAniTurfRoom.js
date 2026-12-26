@@ -208,10 +208,10 @@ export function useAniTurfRoom() {
   const stop = useCallback(() => applyGame((g) => rules.stopGuessing(g, myTeam, myPlayerId)), [applyGame, myTeam, myPlayerId]);
 
   // Banks the game exactly once (the bankedAt claim, as in AniFake), then
-  // shows the results. Any device may press it.
+  // shows the results. The host's to press (HostNext).
   const finishGame = useCallback(async () => {
     const snapshot = state?.game;
-    if (!snapshot || snapshot.phase !== 'over') return false;
+    if (!isHost || !snapshot || snapshot.phase !== 'over') return false;
     const db = getFirebaseDb();
     const claim = await runTransaction(ref(db, `rooms/${roomCode}/state/bankedAt`), (cur) => (
       cur === roundNumber ? undefined : roundNumber
@@ -225,7 +225,7 @@ export function useAniTurfRoom() {
     await runTransaction(ref(db, `rooms/${roomCode}/state/view`), (cur) => (cur === 'results' ? undefined : 'results'))
       .catch(() => {});
     return true;
-  }, [state, roomCode, roundNumber, patchState, viewLeft]);
+  }, [isHost, state, roomCode, roundNumber, patchState, viewLeft]);
 
   // Back to the lobby with the same sides, the crown moved on one seat in each
   // team, and the room open again for anyone new.

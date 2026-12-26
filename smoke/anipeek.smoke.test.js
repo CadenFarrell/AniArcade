@@ -75,7 +75,7 @@ describe('AniPeek online', () => {
         await until(() => devs.every((d) => d.r.game.phase === 'revealed'), { what: 'revealed' });
         expect(A.r.game.scores).toEqual(expected);
       } else if (g.phase === 'revealed') {
-        // Everybody presses Next; only the first may land.
+        // Everybody presses Next; only the host's may land.
         const round = g.round;
         for (const d of devs) await d.act((r) => r.next());
         await until(() => devs.every((d) => d.r.game.phase !== 'revealed'), { what: 'advanced' });
@@ -122,6 +122,7 @@ describe('AniPeek online', () => {
     expect(B.r.game.scores).toEqual({ gus: 0, hal: 0, ivy: 0 });
 
     // The game goes on without him: round two opens with Hal.
+    await until(() => B.r.isHost, { what: 'Hal is host' });
     await B.act((r) => r.next());
     await until(() => [B, C].every((d) => d.r.game.round === 1 && d.r.game.turnId === 'hal'), { what: 'round two' });
     expect(syncErrors([B, C])).toEqual([]);

@@ -1,6 +1,7 @@
-import { Badge, Button, Card } from '../../../shared/ui';
+import { Badge, Card } from '../../../shared/ui';
 import TrailBoard from './TrailBoard';
 import { useSoundCue } from '../../../shared/hooks/useSoundCue';
+import HostNext from '../../../shared/components/HostNext';
 import ResultImpact from '../../../shared/components/ResultImpact';
 
 /**
@@ -26,7 +27,7 @@ import ResultImpact from '../../../shared/components/ResultImpact';
 export default function TurnEnd({
   seatName, isYou = false, category, result, points,
   order = [], trails = {}, cap, seatId = null, myPlayerId = null,
-  nameFor, usedFor, canAdvance, isLastSeat, onNext,
+  nameFor, usedFor, canAdvance, isLastSeat, onNext, readyKey = '',
 }) {
   const solved = result?.solved === true;
 
@@ -98,9 +99,9 @@ export default function TurnEnd({
       />
 
       {canAdvance ? (
-        <Button variant="primary" size="lg" fullWidth onClick={onNext}>
+        <HostNext readyKey={readyKey} variant="primary" size="lg" fullWidth onClick={onNext}>
           {isLastSeat ? 'Finish the round →' : 'Carry on →'}
-        </Button>
+        </HostNext>
       ) : (
         <p className="text-center text-base text-fg-subtle">
           Waiting for the round to carry on…

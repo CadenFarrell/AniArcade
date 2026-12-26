@@ -195,8 +195,10 @@ export function useChainRoom(pack = null) {
   const guess = useCallback((text) => applyGame((g) => rules.guess(g, me, text, { now: now() })), [applyGame, me, now]);
   const pass = useCallback(() => applyGame((g) => rules.passWord(g, me, { now: now() })), [applyGame, me, now]);
   const skip = useCallback(() => applyGame((g) => rules.skip(g, me)), [applyGame, me]);
-  // Anyone may press Next; the second device's transaction aborts.
-  const next = useCallback(() => applyGame((g) => rules.nextTurn(g, ids())), [applyGame, ids]);
+  // The host's to press (HostNext); a second press's transaction aborts.
+  const next = useCallback(() => (isHost
+    ? applyGame((g) => rules.nextTurn(g, ids()))
+    : Promise.resolve()), [isHost, applyGame, ids]);
 
   // --- the clock -------------------------------------------------------------
   //

@@ -125,10 +125,10 @@ export function usePeekRoom() {
   // and the rule refuses once a tile is open.
   const skip = useCallback(() =>
     applyGame((g, d) => rules.skipCard(g, d, rosterRef.current.activeIds)), [applyGame, rosterRef]);
-  // Anyone may press Next; the second device's transaction aborts on a round
-  // that has already moved.
-  const next = useCallback(() =>
-    applyGame((g) => rules.nextRound(g, rosterRef.current.activeIds)), [applyGame, rosterRef]);
+  // The host's to press (HostNext); a second press's transaction aborts.
+  const next = useCallback(() => (isHost
+    ? applyGame((g) => rules.nextRound(g, rosterRef.current.activeIds))
+    : Promise.resolve()), [isHost, applyGame, rosterRef]);
 
   // --- Departure reconciliation ---
   //

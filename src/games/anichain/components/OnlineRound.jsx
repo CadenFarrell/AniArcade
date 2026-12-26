@@ -1,3 +1,4 @@
+import HostNext from '../../../shared/components/HostNext';
 import ResultImpact from '../../../shared/components/ResultImpact';
 import RoundHeader from '../../../shared/components/RoundHeader';
 import { StartBar } from '../../../shared/components/SetupLayout';
@@ -87,8 +88,8 @@ export default function OnlineRound({ room }) {
         <RoundHeader title={revealTitle(game.result)} tag={`Turn ${turn + 1}/${totalTurns(game)}`} />
         <RoundReveal game={game} players={players} youId={me} />
       </>,
-      <StartBar width="md" status={last ? 'That was the last turn.' : 'Anyone can start the next one.'} ready>
-        <Button variant="primary" size="lg" onClick={room.next}>{label}</Button>
+      <StartBar width="md" status={last ? 'That was the last turn.' : 'Next: a new character.'} ready>
+        <HostNext readyKey={turn} variant="primary" size="lg" onClick={room.next}>{label}</HostNext>
       </StartBar>,
     );
   }

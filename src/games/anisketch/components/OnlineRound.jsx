@@ -1,3 +1,4 @@
+import HostNext from '../../../shared/components/HostNext';
 import { Button, Card, TimerBar } from '../../../shared/ui';
 import ChoosePanel from './ChoosePanel';
 import DrawingBoard from './DrawingBoard';
@@ -84,9 +85,9 @@ export default function OnlineRound({ room }) {
   return (
     <TurnFrame {...frameProps} title={game.void ? 'Round Void' : 'It Was…'}>
       <TurnReveal game={game} players={players} strokes={sketch.strokes} youId={me}>
-        <Button variant="primary" size="lg" fullWidth onClick={room.next}>
+        <HostNext readyKey={game.turn} variant="primary" size="lg" fullWidth onClick={room.next}>
           {last ? 'See results' : 'Next turn'}
-        </Button>
+        </HostNext>
       </TurnReveal>
     </TurnFrame>
   );

@@ -1,3 +1,4 @@
+import HostNext from '../../../shared/components/HostNext';
 import PlayerRow from '../../../shared/components/PlayerRow';
 import RoundHeader from '../../../shared/components/RoundHeader';
 import ResultImpact from '../../../shared/components/ResultImpact';
@@ -124,9 +125,9 @@ export default function PeekRound({
         <HintCards game={game} deal={deal} card={card} canBuy={false} showAll />
         <RevealCard card={card} result={result} who={who} />
         <StartBar width="md" ready status={lastRound ? 'That was the last round.' : 'Next: a new portrait.'}>
-          <Button variant="primary" size="lg" onClick={onNext}>
+          <HostNext readyKey={game.round} variant="primary" size="lg" onClick={onNext}>
             {lastRound ? 'See results' : 'Next round'}
-          </Button>
+          </HostNext>
         </StartBar>
       </>
     );

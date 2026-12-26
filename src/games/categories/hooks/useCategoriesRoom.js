@@ -451,9 +451,10 @@ export function useCategoriesRoom() {
     applyRound((g) => rules.abandonTurn(g))
   ), [applyRound]);
 
+  // The host's to press (HostNext), like the round's end.
   const nextTurn = useCallback(() => (
-    applyRound((g) => rules.nextTurn(g, playerIds, departedIds))
-  ), [applyRound, playerIds, departedIds]);
+    isHost ? applyRound((g) => rules.nextTurn(g, playerIds, departedIds)) : undefined
+  ), [isHost, applyRound, playerIds, departedIds]);
 
   const nextRound = useCallback(async () => {
     if (!isHost || !game) return;

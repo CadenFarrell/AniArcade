@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import HostNext from '../../../shared/components/HostNext';
 import PlayerRow from '../../../shared/components/PlayerRow';
 import RoundHeader from '../../../shared/components/RoundHeader';
 import ResultImpact from '../../../shared/components/ResultImpact';
@@ -142,7 +143,7 @@ export default function DodgeRound({
         </Card>
         <AnswerBoard game={game} players={players} youId={youId} lost={result?.lost} />
         <StartBar width="md" ready status={result?.over ? 'That was the last round.' : 'Next: a narrower prompt.'}>
-          <Button variant="primary" size="lg" onClick={onNext}>{result?.over ? 'See results' : 'Next round'}</Button>
+          <HostNext readyKey={game.round} variant="primary" size="lg" onClick={onNext}>{result?.over ? 'See results' : 'Next round'}</HostNext>
         </StartBar>
       </>
     );
