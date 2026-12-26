@@ -25,11 +25,17 @@ async function table(labels, names) {
 const seats = ['ada', 'bo', 'cat'];
 const line = { game: 'anipeek', title: 'AniPeek', results: [{ name: 'Ada', pts: 2 }, { name: 'Bo', pts: 1 }, { name: 'Cat', pts: 0 }] };
 const outcome = { game: 'anipeek', table: seats.map((id) => ({ id, name: id })), winnerIds: ['ada'], places: { ada: 1, bo: 2, cat: 3 } };
-const finish = (d, code) => d.act(async (r) => {
-  const id = await r.handoff.recordNight(line);
-  await d.results.saveResult({ id, room: code, ...outcome });
-  return id;
-});
+// Everybody's final results at once, in ONE act: overlapping ones break React's queue.
+async function finish(devices, code) {
+  if (devices[0].r.view === 'lobby') {
+    await devices[0].act((r) => r.setView('results')); // in a lobby the night's latch re-arms
+    await until(() => devices.every((d) => d.r.view === 'results'), { what: 'the results reach everyone' });
+  }
+  await devices[0].act(() => Promise.all(devices.map(async (d) => {
+    const id = await d.r.handoff.recordNight(line);
+    await d.results.saveResult({ id, room: code, ...outcome });
+  })));
+}
 const mine = async (d) => (await d.results.readResults()).results;
 
 describe('saved games', () => {
@@ -37,8 +43,8 @@ describe('saved games', () => {
     const { devices, code } = await table(['re-a', 're-b', 're-c'], ['Ada', 'Bo', 'Cat']);
     const [A, B, C] = devices;
     try {
-      await Promise.all(devices.map((d) => finish(d, code)));
-      await finish(B, code); // a refresh on the results
+      await finish(devices, code);
+      await finish([B], code); // a refresh on the results
       const [game] = await mine(A);
       expect(game).toMatchObject({ game: 'anipeek', players: { [A.r.uid]: 1, [B.r.uid]: 2, [C.r.uid]: 3 } });
       for (const d of devices) expect(await mine(d)).toEqual([game]);
@@ -57,7 +63,7 @@ describe('saved games', () => {
     const { devices, code } = await table(['rf-a', 'rf-b', 'rf-c'], ['Ada', 'Bo', 'Cat']);
     const [A, B, C] = devices;
     try {
-      await finish(A, code);
+      await finish(devices, code);
       const [game] = await mine(A);
       const [a, b, c] = devices.map((d) => d.r.uid);
       const out = firebaseDevice('rf-out');

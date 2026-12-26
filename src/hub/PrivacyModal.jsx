@@ -45,6 +45,9 @@ import { KANA } from '../shared/ui/kanaText';
 //                                readable only by the people in that device's
 //                                own list, and is deleted by the server when
 //                                the connection drops (database.rules.json)
+//   groups                       services/groups.js: names and copies of saved
+//                                games in groups/{gid} and groupResults/{gid},
+//                                readable by its members
 //   crash reports and feedback   services/crashReport.js's buildCrashReport and
 //                                FeedbackModal's sendReport: those fields only
 //
@@ -107,6 +110,11 @@ export default function PrivacyModal({ onClose }) {
         <li className="text-fg-body">
           Inviting a friend to a game sends them your name, the game and the room code. The invite is
           deleted when they answer, or when the game starts.
+        </li>
+        <li className="text-fg-body">
+          If you join a group, everyone in it sees your name and how you placed in the online games you
+          all played. Being in a group doesn’t show them when you’re online. Leaving takes your name off
+          its board.
         </li>
       </Section>
 

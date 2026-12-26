@@ -217,6 +217,12 @@ A friend is another DEVICE that may see this one online and join its room: `frie
 only on a device with a friend, a request or a code. Any lobby can invite the ones who are online
 (`gameInvites`), and an invite never covers a turn. `.claude/rules/friends.md`.
 
+### Groups
+
+Friends whose online games together add up to one board: `groups`, `groupInvites`, `playerGroups` and
+`groupResults` in RTDB. In only by accepting, no codes; a game counts if everyone in the group at that
+time played. "Save this group?" comes up on final results. `.claude/rules/groups.md`.
+
 ### Crash reports, feedback, wake lock
 
 Crash reports and feedback are write-only RTDB nodes sent through `shared/services/reports.js`.

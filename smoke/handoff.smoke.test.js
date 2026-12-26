@@ -110,7 +110,9 @@ describe('next game, same table', () => {
     // A refresh on the results screen reports it again.
     await B.act((r) => r.handoff.recordNight(line));
     await sleep(300);
-    expect(await adminGet(`rooms/${from}/state/night`)).toEqual({ games: [line], counted: true });
+    expect(await adminGet(`rooms/${from}/state/night`)).toEqual({
+      games: [{ ...line, id: expect.stringMatching(new RegExp(`^\\d{13}_${from}$`)) }], counted: true,
+    });
     // The view moving under a results screen that is still up (AniQuiz's
     // 'round' → 'results') is not a new game: a slower phone adds nothing.
     await A.act((r) => r.setView('final'));

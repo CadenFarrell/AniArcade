@@ -15,8 +15,8 @@ paths:
 
 # Friends
 
-Who may see that this device is online, and join its room (settled with Caden 2026-12-26). A crew
-(`crews.md`) is a shared points board; a friend is one other DEVICE, because there are no accounts.
+Who may see that this device is online, and join its room (settled with Caden 2026-12-26). A group
+(`groups.md`) is a shared points board; a friend is one other DEVICE, because there are no accounts.
 Google sign-in, optional, is planned after this: until then a cleared browser loses its friends.
 
 ```
@@ -24,7 +24,7 @@ friendCodes/{CODE}          → uid           claimed once, on "Get my code"
 friends/{uid}/{friendUid}   → { name, at }  "this person may see my status"
 friendRequests/{to}/{from}  → { name, at }
 status/{uid}                → { at, game?, room?, joinable? }
-gameInvites/{to}/{from}     → { name, game, room, at }
+gameInvites/{to}/{from}     → { name, game, room, at, group? }
 inviteGate/{from}/{to}      → when
 ```
 
@@ -44,7 +44,8 @@ inviteGate/{from}/{to}      → when
 The free plan allows 100 at once, so `services/friends.js` opens one watch a page, only while wanted:
 
 - `on` in `aniarcade_friends` (kept by a crash reset) holds it from the menu. It is set by adding,
-  accepting or getting a code, and cleared when there is no friend, request or code left.
+  accepting or getting a code, and cleared when there is no friend, request, code, group
+  or group invite left.
 - `AddFriends` holds it while a lobby or final results is up, which is how a request reaches a
   device that never had a friend.
 - After `HIDDEN_MS` in a hidden tab it goes offline, never while in a room.
@@ -63,6 +64,7 @@ Settled with Caden 2026-12-26. Only friends who have AniArcade open: no phone no
   false is a game that started, missing is a room that closed. So no game hook and no sender has to
   take one back. The sender's `onDisconnect` deletes theirs, and `INVITE_LASTS_MS` (30 minutes) is the
   backstop for a room everybody crashed out of.
+- **A friend, or somebody in the same group.** `group` names the one you share, for the rules to check.
 - **The one-minute wait is its own node**, written in the same update (`reportGate`'s pattern),
   because "Not now" deletes the invite and must not reset the wait.
 - **It never covers a turn, moves one, or pulls anyone out.** The card shows on the menu, in a lobby
@@ -74,10 +76,12 @@ Settled with Caden 2026-12-26. Only friends who have AniArcade open: no phone no
 
 ## Screens
 
-- `InviteFriends.jsx`: in every lobby (`PlayerRoster`), friends who are online and not at the table.
+- `InviteFriends.jsx`: in every lobby (`PlayerRoster`), friends who are online and not at the table, and
+  one "Invite everyone" for each group.
 - `FriendsList.jsx` tops the Friends page: requests, friends (the ones to join first), add by code,
   your code. Then the room code box and the crew board. Join goes through `followTable`.
 - `AddFriends.jsx`: "Add friend" beside each player in every lobby and under final results, never
   mid-round. Uids come from `rooms/{code}/claims`. It needs `handoff.uid`, so a screen in a test
   without a room draws nothing.
-- The bar's button counts requests ("Friends (1)"). The bots deny all of these buttons.
+- Tapping a friend's name opens `FriendScore.jsx` (`results.md`).
+- The bar's button counts requests and group invites ("Friends (1)"). The bots deny all of these buttons.

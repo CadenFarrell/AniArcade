@@ -491,8 +491,8 @@ export default function HubScreen() {
   }, []);
 
   // Friends (shared/services/friends.js): shows this device online to its
-  // friends, and counts their requests for the bar's button. On a device with
-  // no friends, requests or friend code it reads one saved flag and stops.
+  // friends, and counts requests and group invites for the bar's button. On a
+  // device with no friends, groups, requests or friend code it reads one saved flag and stops.
   useEffect(() => {
     if (!crewsAvailable) return undefined;
     let stop = null;
@@ -500,7 +500,7 @@ export default function HubScreen() {
     import('../shared/services/friends').then((m) => {
       if (gone) return;
       stop = m.subscribeFriends(() => {
-        setFriendRequests(m.friendsState().requests.length);
+        setFriendRequests(m.friendsState().requests.length + m.friendsState().groupInvites.length);
         setInvited(m.friendsState().invites.length > 0);
       });
       m.keepFriends();

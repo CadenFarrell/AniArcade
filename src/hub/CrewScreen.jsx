@@ -5,11 +5,14 @@ import {
 import {
   CREW_CODE_RE, CREW_NAME_MAX, cleanCrewCode, crewStandings, defaultCrewName, firstMonth, undoableGames,
 } from '../shared/utils/crew';
-import { monthLabel, monthRange, shiftMonth } from '../shared/utils/months';
+import { monthRange } from '../shared/utils/months';
+import GroupsCard from './GroupsCard';
+import MonthStepper from './MonthStepper';
 import PeriodToggle from './PeriodToggle';
 import FriendsList from './FriendsList';
 import JoinRoomCard from './JoinRoomCard';
-import { CrewPitch, CrewStandings } from '../shared/components/CrewBoard';
+import { CrewPitch } from '../shared/components/CrewBoard';
+import StandingsList from '../shared/components/StandingsList';
 import { buildCrewInviteUrl } from '../shared/utils/inviteLink';
 import { profileIdFromName } from '../shared/utils/profileStats';
 import {
@@ -258,29 +261,7 @@ function CrewBoard({ crew, me, games, onLeft, onAdd }) {
       <PeriodToggle allTime={allTime} onChange={setAllTime} />
 
       {!allTime && (
-        <div className="flex items-center justify-between gap-3">
-          <Button
-            variant="secondary"
-            size="sm"
-            aria-label="Previous month"
-            onClick={() => setMonth((m) => shiftMonth(m, -1))}
-            disabled={month <= earliest}
-          >
-            <Icon name="chevron" className="rotate-180" />
-          </Button>
-          <h3 aria-live="polite" className="font-display text-xl font-bold text-fg-strong">
-            {monthLabel(month)}
-          </h3>
-          <Button
-            variant="secondary"
-            size="sm"
-            aria-label="Next month"
-            onClick={() => setMonth((m) => shiftMonth(m, 1))}
-            disabled={month >= thisMonth}
-          >
-            <Icon name="chevron" />
-          </Button>
-        </div>
+        <MonthStepper month={month} earliest={earliest} latest={thisMonth} onChange={setMonth} />
       )}
 
       {state.status === 'error' && (
@@ -291,7 +272,7 @@ function CrewBoard({ crew, me, games, onLeft, onAdd }) {
         {state.status === 'loading' && !state.crew ? (
           <p className="text-sm text-fg-body">Loading the board…</p>
         ) : rows.length ? (
-          <CrewStandings rows={rows} me={me} />
+          <StandingsList rows={rows} me={me} />
         ) : (
           <p className="text-sm text-fg-body">
             {allTime ? 'No games yet.' : 'No games this month yet.'} Finish one on any device in the
@@ -376,6 +357,7 @@ export default function CrewScreen({ profileName = '', invited = null, friendCod
         {onRoom && (
           <div className="flex flex-col gap-5">
             <FriendsList myName={profileName} games={games} invited={friendCode} onRoom={onRoom} />
+            <GroupsCard myName={profileName} />
             <JoinRoomCard gameIds={games.map((g) => g.id)} onFound={onRoom} />
           </div>
         )}

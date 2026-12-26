@@ -1,0 +1,37 @@
+import { expect, vi } from 'vitest';
+import { ref } from 'firebase/database';
+import { FIREBASE_MODULE, REPO, STORAGE_MODULE, firebaseDevice, memStorage, until } from './harness';
+
+// The real service over one simulated device. Its Firebase is handed over
+// (provideFirebase), as useRoomCore does, so no later mock can be picked up.
+export async function friendDevice(label) {
+  const fb = firebaseDevice(label);
+  const storage = memStorage();
+  vi.resetModules();
+  vi.doMock(FIREBASE_MODULE, () => ({
+    firebaseEnabled: true, getFirebaseAuth: () => fb.auth, getFirebaseDb: () => fb.db, ensureSignedIn: fb.ensureSignedIn,
+  }));
+  vi.doMock(STORAGE_MODULE, () => ({ storage }));
+  const { whenAuthed } = await import(/* @vite-ignore */ `${REPO}/src/shared/services/whenAuthed.js`);
+  const friends = await import(/* @vite-ignore */ `${REPO}/src/shared/services/friends.js`);
+  const groups = await import(/* @vite-ignore */ `${REPO}/src/shared/services/groups.js`);
+  const results = await import(/* @vite-ignore */ `${REPO}/src/shared/services/results.js`);
+  const { provideFirebase } = await import(/* @vite-ignore */ `${REPO}/src/shared/services/connection.js`);
+  provideFirebase({ getFirebaseDb: () => fb.db, ensureSignedIn: fb.ensureSignedIn, whenAuthed });
+  const uid = await fb.ensureSignedIn();
+  return {
+    ...fb, uid, friends, groups, results,
+    at: (path) => ref(fb.db, path),
+    sees: (who) => friends.friendsState().seen[who.uid],
+    names: () => friends.friendsState().friends.map((f) => f.name),
+  };
+}
+
+export async function befriend(a, b, [nameA, nameB]) {
+  const code = await b.friends.getFriendCode();
+  await a.friends.addFriendByCode(code, nameA);
+  await until(() => b.friends.friendsState().requests.length === 1, { what: 'the request arrives' });
+  expect(b.friends.friendsState().requests[0]).toMatchObject({ uid: a.uid, name: nameA });
+  await b.friends.acceptFriend(b.friends.friendsState().requests[0], nameB);
+  await until(() => a.sees(b)?.status && b.sees(a)?.status, { what: 'both see each other online' });
+}

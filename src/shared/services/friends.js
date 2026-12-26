@@ -1,4 +1,5 @@
 import { TRY_AGAIN, connect, forPlayer, isPermissionDenied, say } from './connection';
+import { watchGroups } from './groups';
 import { storage } from './storage';
 import {
   FRIENDS_KEY, FRIEND_CODE_RE, HIDDEN_MS, INVITE_LASTS_MS, cleanFriendCode, cleanFriendName, generateFriendCode,
@@ -22,7 +23,7 @@ const save = (over) => storage.setItem(FRIENDS_KEY, { ...readSaved(), ...over })
 
 // --- The store ---------------------------------------------------------------
 
-const EMPTY = { phase: 'off', uid: null, code: null, friends: [], requests: [], seen: {}, invites: [] };
+const EMPTY = { phase: 'off', uid: null, code: null, friends: [], requests: [], seen: {}, invites: [], groups: [], groupInvites: [], groupsHeld: 0 };
 // `calm` and `invited` are this page's own, so they outlive a watch that stops.
 let state = { ...EMPTY, calm: false, invited: {} };
 const listeners = new Set();
@@ -38,7 +39,8 @@ export function subscribeFriends(fn) {
  * `{ phase: 'off'|'loading'|'ready'|'error', uid, code, friends, requests, seen,
  * invites, calm, invited }`: `invites` are the live ones to this device, newest
  * first; `calm` is "this room is between games"; `invited` is `{ [uid]: when }`,
- * this device's clock, for who it has asked.
+ * this device's clock, for who it has asked. `groups` and `groupInvites` are
+ * groups.js's, watched here because there is one connection.
  */
 export const friendsState = () => state;
 
@@ -158,19 +160,24 @@ function start() {
     }));
 
     const failed = () => { if (!me.stopped) publish({ phase: 'error' }); };
-    const got = { friends: false, requests: false };
+    const got = { friends: false, requests: false, groups: false, groupInvites: false };
     const changed = (which) => {
       got[which] = true;
-      if (!got.friends || !got.requests) return;
+      if (!Object.values(got).every(Boolean)) return;
       publish({ phase: 'ready' });
-      // The last friend gone and no code out: nothing left to connect for.
-      const on = state.friends.length > 0 || state.requests.length > 0 || state.code != null;
-      if (on !== readSaved().on) {
+      // After this callback: settling may stop the listener it runs in, and one
+      // write can fire several lists in turn (an accepted group invite goes a
+      // moment before its group arrives), so only the end of them is judged.
+      queueMicrotask(() => {
+        if (me.stopped) return;
+        // The last of everything gone: nothing left to connect for.
+        const on = state.friends.length > 0 || state.requests.length > 0 || state.code != null
+          || state.groupsHeld > 0 || state.groupInvites.length > 0;
+        if (on === readSaved().on) return;
         save({ on });
         standing = on;
-        // After this callback: settling may stop the listener it runs in.
-        queueMicrotask(settle);
-      }
+        settle();
+      });
     };
 
     stops.push(fb.onValue(fb.at(`friends/${fb.uid}`), (snap) => {
@@ -205,6 +212,8 @@ function start() {
       publish({ requests: normalizePeople(snap.val()) });
       changed('requests');
     }, failed));
+
+    stops.push(watchGroups({ fb, publish: (over) => { if (!me.stopped) publish(over); }, changed }));
 
     // Invites. Whether one still stands is worked out HERE, from the room's own
     // `open` (anyone signed in may read it): false is a game that started, and
@@ -387,8 +396,12 @@ export async function removeFriend(uid) {
   }
 }
 
-/** Asks a friend into the room this device is in. The rules allow one a minute. */
-export async function inviteToRoom({ uid, name }, myName) {
+/**
+ * Asks someone into the room this device is in. The rules allow one a minute.
+ * `group` is one you are both in, which is what lets you ask a groupmate who is
+ * not a friend.
+ */
+export async function inviteToRoom({ uid, name }, myName, group = null) {
   const room = myRoom;
   try {
     if (!room) throw forPlayer('You’re not in a room any more.');
@@ -399,7 +412,7 @@ export async function inviteToRoom({ uid, name }, myName) {
     await fb.onDisconnect(invite).remove();
     // One write: the invite's rule reads the gate's new value.
     await fb.update(fb.at('/'), {
-      [`gameInvites/${uid}/${fb.uid}`]: { ...entry(fb, myName), game: room.game, room: room.room },
+      [`gameInvites/${uid}/${fb.uid}`]: { ...entry(fb, myName), game: room.game, room: room.room, ...(group && { group }) },
       [`inviteGate/${fb.uid}/${uid}`]: fb.serverTimestamp(),
     });
     publish({ invited: { ...state.invited, [uid]: Date.now() } });

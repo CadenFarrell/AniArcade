@@ -41,14 +41,14 @@ export function makeResult({ id, room, game, table, winnerIds, places, uids }) {
   return { at, room, game, players };
 }
 
-/** A stored list as `[{ id, at, game, players }]`, oldest first. */
+/** A stored list as `[{ id, at, room, game, players }]`, oldest first. */
 export function normalizeResults(raw) {
   return Object.entries(raw && typeof raw === 'object' ? raw : {})
     .flatMap(([id, r]) => {
       const players = r?.players && typeof r.players === 'object' ? r.players : {};
       const whole = ID_RE.test(id) && typeof r?.at === 'number' && typeof r.game === 'string'
         && Object.keys(players).length > 1 && Object.values(players).every((p) => typeof p === 'number');
-      return whole ? [{ id, at: r.at, game: r.game, players }] : [];
+      return whole ? [{ id, at: r.at, room: id.slice(14), game: r.game, players }] : [];
     })
     .sort((a, b) => (a.id < b.id ? -1 : 1));
 }

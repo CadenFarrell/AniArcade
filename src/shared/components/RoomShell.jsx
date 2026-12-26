@@ -8,13 +8,15 @@ import { useTopBar } from '../context/topBarContext';
 import { useConfirm } from '../hooks/useConfirm';
 import { useLeaveNotices } from '../hooks/useLeaveNotices';
 import { useSoundCue } from '../hooks/useSoundCue';
-import { setCalm } from '../services/friends';
+import { friendsState, setCalm } from '../services/friends';
+import { fileInGroups } from '../services/groups';
 import { saveResult } from '../services/results';
 import { Banner, HubButton } from '../ui';
 import AloneScreen from './AloneScreen';
 import TablePortraits from './TablePortraits';
 import CrewInvite from './CrewInvite';
 import AddFriends from './AddFriends';
+import SaveGroup from './SaveGroup';
 import { nightPoints } from '../utils/night';
 import { FollowScreen, NextGamePicker } from './NextGame';
 import { NightChampion, TonightCard } from './Night';
@@ -84,6 +86,7 @@ export default function RoomShell({ room, onExit, codeInPage = false, nextGame =
       recordNight({ game, ...named, results })
         // The same game, kept for good: what friends' and groups' scores add up.
         .then((id) => (id ? saveResult({ id, room: room.roomCode, game, table, winnerIds, places }) : null))
+        .then((saved) => (saved ? fileInGroups(saved, friendsState().groups) : null))
         .catch(() => {});
     } : null,
   }), [room.myPlayerId, room.roomCode, recordNight, cover]);
@@ -202,7 +205,7 @@ export default function RoomShell({ room, onExit, codeInPage = false, nextGame =
           {alone && <AloneScreen room={room} players={players} onLeave={handleLeave} />}
           {!following && !nightOver && !alone && (
             <NextGameSlotContext.Provider
-              value={nextGame ? <><TonightCard room={room} /><AddFriends room={room} /><CrewInvite room={room} /><NextGamePicker room={room} /></> : null}
+              value={nextGame ? <><TonightCard room={room} /><SaveGroup room={room} /><AddFriends room={room} /><CrewInvite room={room} /><NextGamePicker room={room} /></> : null}
             >
               <RoomTurnContext.Provider value={turn}>{children}</RoomTurnContext.Provider>
             </NextGameSlotContext.Provider>

@@ -42,7 +42,7 @@ vi.mock('firebase/database', () => {
     serverTimestamp: () => Date.now(),
     get: async (path) => {
       if (typeof path === 'object') {
-        const { from, to } = path;
+        const { from = '', to = '~' } = path;
         const inside = Object.entries(read(path.path) ?? {}).filter(([k]) => k >= from && k <= to);
         return { val: () => (inside.length ? Object.fromEntries(inside) : null) };
       }
@@ -53,6 +53,7 @@ vi.mock('firebase/database', () => {
     orderByKey: () => ({}),
     startAt: (from) => ({ from }),
     endAt: (to) => ({ to }),
+    limitToLast: () => ({}),
     set: async (path, value) => write(path, value),
     remove: async (path) => write(path, null),
     update: async (_root, paths) => { for (const [path, value] of Object.entries(paths)) write(path, value); },
@@ -82,6 +83,9 @@ let FriendsList;
 let AddFriends;
 let InviteFriends;
 let GameInvite;
+let GroupsCard;
+let SaveGroup;
+let results;
 const other = (path, value) => act(async () => {
   const p = path.split('/');
   let at = db.tree;
@@ -101,6 +105,9 @@ beforeEach(async () => {
   ({ default: AddFriends } = await import('../shared/components/AddFriends'));
   ({ default: InviteFriends } = await import('../shared/components/InviteFriends'));
   ({ default: GameInvite } = await import('./GameInvite'));
+  ({ default: GroupsCard } = await import('./GroupsCard'));
+  ({ default: SaveGroup } = await import('../shared/components/SaveGroup'));
+  results = await import('../shared/services/results');
 });
 afterEach(cleanup);
 
@@ -336,5 +343,173 @@ describe('inviting friends to a game', () => {
     expect(screen.queryByText('and 1 more')).toBe(null);
     await other('gameInvites/me/cy', invite({ name: 'Cy', at: Date.now() - 60_000 }));
     expect(await screen.findByText('and 1 more')).toBeTruthy();
+  });
+});
+
+describe('groups', () => {
+  const now = Date.now();
+  const game = (at, players) => ({ [`${at}_ABCDE`]: { at, room: 'ABCDE', game: 'aniname', players } });
+  const friend = (uid, name) => {
+    db.tree.friends ??= { me: {} };
+    db.tree.friends.me[uid] = { name, at: 1 };
+    db.tree.friends[uid] = { me: { name: 'Caden', at: 1 } };
+  };
+  const member = (name, from, at) => ({ name, from, at });
+  const us = (over = {}) => {
+    db.tree.playerGroups = { me: { g1: 1 } };
+    db.tree.groups = {
+      g1: { createdAt: 1, name: 'Us', maker: 'me', members: { me: member('Caden', 0, 1), ayu: member('Ayu', 0, 2) }, ...over },
+    };
+  };
+  const start = () => {
+    localStorage.setItem(KEY, JSON.stringify({ on: true }));
+    service.keepFriends();
+  };
+  const room = (over = {}) => ({
+    roomCode: 'ABCDE', myPlayerId: 'caden', playerStatuses: {},
+    players: [{ id: 'caden', name: 'Caden' }, { id: 'ayu', name: 'Ayu' }, { id: 'bo', name: 'Bo' }],
+    handoff: { uid: 'me', groupOffer: null, claimGroup: vi.fn(async () => true) }, ...over,
+  });
+
+  it('makes one from ticked friends, who are only asked', async () => {
+    const user = userEvent.setup();
+    friend('ayu', 'Ayu');
+    friend('bo', 'Bo');
+    db.tree.friends.bo = {}; // has not accepted, so cannot be ticked
+    start();
+    render(<GroupsCard myName="Caden" />);
+    await waitFor(() => expect(screen.getByRole('button', { name: 'New group' }).disabled).toBe(false));
+    await user.click(screen.getByRole('button', { name: 'New group' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'New group' }));
+    expect(dialog.queryByRole('checkbox', { name: /Bo/ })).toBe(null);
+    await user.type(dialog.getByLabelText('Group name'), 'Us');
+    await user.click(dialog.getByRole('checkbox', { name: /Ayu/ }));
+    await user.click(dialog.getByRole('button', { name: 'Make group' }));
+    expect(await screen.findByRole('button', { name: 'Open Us' })).toBeTruthy();
+    const [[gid, made]] = Object.entries(db.tree.groups);
+    expect(made).toMatchObject({ name: 'Us', maker: 'me', members: { me: { name: 'Caden', from: 0 } }, invited: { ayu: { name: 'Ayu', from: 0, by: 'me' } } });
+    expect(db.tree.groupInvites.ayu[gid]).toMatchObject({ group: 'Us', byName: 'Caden' });
+  });
+
+  it('adds up the games they all played, filing the ones nobody had', async () => {
+    const user = userEvent.setup();
+    us();
+    db.tree.results = { me: { ...game(now - 5, { me: 1, ayu: 2, bo: 3 }), ...game(now - 4, { me: 1, bo: 2 }) } };
+    db.tree.groupResults = { g1: game(now - 3, { me: 2, ayu: 1 }) };
+    start();
+    render(<GroupsCard myName="Caden" />);
+    await user.click(await screen.findByRole('button', { name: 'Open Us' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'Us' }));
+    // Caden 2 + 0, Ayu 1 + 1: level, and Bo is not in the group.
+    const list = within((await dialog.findAllByRole('list'))[0]);
+    await waitFor(() => expect(list.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+      expect.stringMatching(/Ayu.*2 games · 1 win.*2pts/), expect.stringMatching(/Caden.*You.*2 games · 1 win.*2pts/),
+    ]));
+    expect(Object.keys(db.tree.groupResults.g1)).toHaveLength(2);
+  });
+
+  it('asks before leaving, and hands the group on', async () => {
+    const user = userEvent.setup();
+    us();
+    start();
+    render(<GroupsCard myName="Caden" />);
+    await user.click(await screen.findByRole('button', { name: 'Open Us' }));
+    await user.click(screen.getByRole('button', { name: 'Leave group' }));
+    const ask = within(screen.getByRole('dialog', { name: 'Leave Us?' }));
+    expect(ask.getByText(/Ayu looks after the group/)).toBeTruthy();
+    await user.click(ask.getByRole('button', { name: 'Leave group' }));
+    await waitFor(() => expect(db.tree.groups.g1.maker).toBe('ayu'));
+    expect(db.tree.groups.g1.members.me).toBe(undefined);
+    expect(db.tree.groups.g1.past.me.from).toBe(0);
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Open Us' })).toBe(null));
+  });
+
+  it('shows an invite to one, and joins only on a press', async () => {
+    const user = userEvent.setup();
+    us({ maker: 'ayu', members: { ayu: member('Ayu', 0, 1) }, invited: { me: { name: 'Caden', from: 0, by: 'ayu' } } });
+    db.tree.playerGroups = {};
+    db.tree.groupInvites = { me: { g1: { group: 'Us', byName: 'Ayu', by: 'ayu', at: now } } };
+    start();
+    render(<GroupsCard myName="Caden" />);
+    expect(await screen.findByText('Ayu wants you in Us')).toBeTruthy();
+    expect(db.tree.groups.g1.members.me).toBe(undefined);
+    await user.click(screen.getByRole('button', { name: 'Join group Us' }));
+    expect(await screen.findByRole('button', { name: 'Open Us' })).toBeTruthy();
+    expect(db.tree.groups.g1.members.me).toMatchObject({ name: 'Caden', from: 0 });
+    expect(screen.queryByText('Ayu wants you in Us')).toBe(null);
+    // In a group and with no friends: still worth connecting for.
+    expect(JSON.parse(localStorage.getItem(KEY)).on).toBe(true);
+  });
+
+  it('invites a whole group from a lobby, less whoever is there', async () => {
+    const user = userEvent.setup();
+    us({ members: { me: member('Caden', 0, 1), ayu: member('Ayu', 0, 2), bo: member('Bo', 0, 3), cy: member('Cy', 0, 4) } });
+    db.tree.rooms = { ABCDE: { claims: { caden: 'me', ayu: 'ayu' } } };
+    start();
+    service.setMyRoom({ game: 'aniname', room: 'ABCDE', joinable: true });
+    render(<InviteFriends room={room({ players: [{ id: 'caden', name: 'Caden' }, { id: 'ayu', name: 'Ayu' }] })} />);
+    expect(await screen.findByText('Bo, Cy')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Invite everyone in Us' }));
+    expect(await screen.findByText('Invited')).toBeTruthy();
+    expect(Object.keys(db.tree.gameInvites).sort()).toEqual(['bo', 'cy']);
+    expect(db.tree.gameInvites.bo.me).toMatchObject({ room: 'ABCDE', group: 'g1' });
+  });
+
+  describe('“Save this group?”', () => {
+    const three = { me: 1, ayu: 2, bo: 3 };
+    const finish = () => act(() => results.saveResult({ id: `${now}_ABCDE`, room: 'ABCDE' }));
+    const played = (n) => {
+      db.tree.rooms = { ABCDE: { claims: { caden: 'me', ayu: 'ayu', bo: 'bo' } } };
+      db.tree.results = { me: Object.assign({}, ...Array.from({ length: n }, (_, i) => game(now - i, three))) };
+    };
+
+    it('asks the whole table after a third game, once claimed', async () => {
+      const user = userEvent.setup();
+      played(3);
+      const r = room();
+      render(<SaveGroup room={r} />);
+      await finish();
+      expect(await screen.findByText('Save this group?')).toBeTruthy();
+      expect(await screen.findByDisplayValue('Caden, Ayu and Bo')).toBeTruthy();
+      await user.click(screen.getByRole('button', { name: 'Save group' }));
+      await waitFor(() => expect(Object.keys(db.tree.groupInvites ?? {}).sort()).toEqual(['ayu', 'bo']));
+      expect(r.handoff.claimGroup).toHaveBeenCalledWith(`${now}_ABCDE`);
+      const [made] = Object.values(db.tree.groups);
+      expect(made.invited.bo).toMatchObject({ name: 'Bo', from: 0, game: `${now}_ABCDE` });
+      await waitFor(() => expect(screen.queryByText('Save this group?')).toBe(null));
+    });
+
+    it('waits for the third', async () => {
+      played(2);
+      render(<SaveGroup room={room()} />);
+      await finish();
+      await act(async () => {});
+      expect(screen.queryByText('Save this group?')).toBe(null);
+    });
+
+    it('goes when somebody else is saving it, and stays gone', async () => {
+      played(3);
+      const { rerender } = render(<SaveGroup room={room()} />);
+      await finish();
+      expect(await screen.findByText('Save this group?')).toBeTruthy();
+      const claimed = room();
+      claimed.handoff.groupOffer = { game: `${now}_ABCDE`, by: 'ayu', byName: 'Ayu' };
+      rerender(<SaveGroup room={claimed} />);
+      expect(screen.queryByText('Save this group?')).toBe(null);
+      cleanup();
+      render(<SaveGroup room={room()} />);
+      await act(async () => {});
+      expect(screen.queryByText('Save this group?')).toBe(null);
+    });
+
+    it('takes “Not now” for an answer', async () => {
+      const user = userEvent.setup();
+      played(3);
+      render(<SaveGroup room={room()} />);
+      await finish();
+      await user.click(await screen.findByRole('button', { name: 'Not now' }));
+      expect(screen.queryByText('Save this group?')).toBe(null);
+      expect(db.tree.groups).toBe(undefined);
+    });
   });
 });

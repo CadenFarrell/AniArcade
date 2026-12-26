@@ -2,7 +2,8 @@ import { useEffect, useId, useState } from 'react';
 import { flushCrewOutbox, readCrew, readCrews } from '../services/crew';
 import { crewStandings } from '../utils/crew';
 import { monthLabel, monthRange } from '../utils/months';
-import { Badge, Banner, Button, Label, Modal, PlaceMark, Select } from '../ui';
+import { Banner, Button, Label, Modal, Select } from '../ui';
+import StandingsList from './StandingsList';
 
 /** What a crew is, in the one set of words the board and the room invite both use. */
 export function CrewPitch({ className = '' }) {
@@ -10,32 +11,6 @@ export function CrewPitch({ className = '' }) {
     <p className={className}>
       A leaderboard for your friend group. Tonight’s scores end when the room closes. A crew keeps counting every game, on every device in it. You get a point for each player you finish above.
     </p>
-  );
-}
-
-/** A crew's rows, best first (utils/crew.js's crewStandings). `me` is a folded name, or null. */
-export function CrewStandings({ rows, me }) {
-  return (
-    <ol>
-      {rows.map((row) => (
-        <li key={row.id} className="flex items-center gap-3 border-b border-line py-2 last:border-0">
-          <span className="w-8 shrink-0 text-center text-lg"><PlaceMark place={row.position} /></span>
-          <span className="min-w-0 flex-1">
-            <span className="flex items-center gap-2">
-              <span className="truncate font-display font-bold text-fg-strong">{row.name}</span>
-              {row.id === me && <Badge tone="pink">You</Badge>}
-            </span>
-            <span className="block text-sm text-fg-helper">
-              {row.played} {row.played === 1 ? 'game' : 'games'} · {row.wins} {row.wins === 1 ? 'win' : 'wins'}
-            </span>
-          </span>
-          <span className="shrink-0 font-display text-2xl font-bold tabular-nums text-pop-amber">
-            {row.total}
-            <span className="ml-1 text-sm text-fg-helper">{row.total === 1 ? 'pt' : 'pts'}</span>
-          </span>
-        </li>
-      ))}
-    </ol>
   );
 }
 
@@ -83,7 +58,7 @@ export function CrewBoardModal({ me = null, onClose }) {
       <div className="mb-5">
         {loading ? <p className="text-fg-body">Loading the board…</p>
           : !read.rows ? <Banner tone="danger">Couldn’t load the board. Check your connection and try again.</Banner>
-            : read.rows.length ? <CrewStandings rows={read.rows} me={me} />
+            : read.rows.length ? <StandingsList rows={read.rows} me={me} />
               : <p className="text-fg-body">No games this month yet.</p>}
       </div>
       <Button variant="secondary" fullWidth onClick={onClose}>Close</Button>

@@ -215,6 +215,141 @@
         }
       }
     },
+    "groups": {
+      "$gid": {
+        ".read": "auth != null && root.child('groups/'+$gid+'/members/'+auth.uid).exists()",
+        ".write": "auth != null && !newData.exists() && data.child('maker').val() === auth.uid",
+        "createdAt": {
+          ".write": "auth != null && !data.exists() && newData.val() === now && $gid.matches(/^[a-z0-9]{20}$/)"
+        },
+        "maker": {
+          ".write": "auth != null && newData.exists() && ((!data.exists() && newData.val() === auth.uid && root.child('groups/'+$gid+'/createdAt').exists()) || (data.val() === auth.uid && root.child('groups/'+$gid+'/members/'+newData.val()).exists()))",
+          ".validate": "newData.isString()"
+        },
+        "name": {
+          ".write": "auth != null && newData.exists() && (root.child('groups/'+$gid+'/members/'+auth.uid).exists() || root.child('groups/'+$gid+'/maker').val() === auth.uid)",
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 30"
+        },
+        "members": {
+          "$uid": {
+            ".write": "auth != null && ((!newData.exists() && newData.parent().parent().child('maker').val() !== $uid && (auth.uid === $uid || root.child('groups/'+$gid+'/maker').val() === auth.uid)) || (newData.exists() && auth.uid === $uid && (data.exists() || root.child('groups/'+$gid+'/maker').val() === auth.uid || root.child('groups/'+$gid+'/invited/'+$uid).exists())))",
+            ".validate": "newData.hasChildren(['name', 'from', 'at'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+            },
+            "from": {
+              ".validate": "newData.val() === now || newData.val() === data.val() || (newData.val() === 0 && ((root.child('groups/'+$gid+'/maker').val() === $uid && !root.child('groups/'+$gid+'/members/'+$uid).exists()) || root.child('groups/'+$gid+'/invited/'+$uid+'/from').val() === 0))"
+            },
+            "at": {
+              ".validate": "newData.val() === now || newData.val() === data.val()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "invited": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && ((!newData.exists() && (auth.uid === $uid || data.child('by').val() === auth.uid || root.child('groups/'+$gid+'/maker').val() === auth.uid)) || (newData.exists() && (root.child('groups/'+$gid+'/members/'+auth.uid).exists() || root.child('groups/'+$gid+'/maker').val() === auth.uid) && !root.child('groups/'+$gid+'/members/'+$uid).exists() && auth.uid !== $uid && (root.child('friends/'+$uid+'/'+auth.uid).exists() || (newData.hasChild('game') && root.child('results/'+auth.uid+'/'+newData.child('game').val()+'/players/'+$uid).exists()))))",
+            ".validate": "newData.hasChildren(['name', 'from', 'by'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+            },
+            "from": {
+              ".validate": "newData.val() === now || (newData.val() === 0 && root.child('groups/'+$gid+'/maker').val() === auth.uid && root.child('groups/'+$gid+'/createdAt').val() > now - 60000)"
+            },
+            "by": {
+              ".validate": "newData.val() === auth.uid"
+            },
+            "game": {
+              ".validate": "newData.isString() && newData.val().matches(/^[0-9]{13}_[A-HJ-NP-Z2-9]{5}$/)"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "past": {
+          "$uid": {
+            ".write": "auth != null && newData.exists() && (auth.uid === $uid || root.child('groups/'+$gid+'/maker').val() === auth.uid) && root.child('groups/'+$gid+'/members/'+$uid).exists()",
+            ".validate": "newData.hasChildren(['from', 'until'])",
+            "from": {
+              ".validate": "newData.val() === root.child('groups/'+$gid+'/members/'+$uid+'/from').val()"
+            },
+            "until": {
+              ".validate": "newData.val() === now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "groupInvites": {
+      "$to": {
+        ".read": "auth != null && auth.uid === $to",
+        "$gid": {
+          ".write": "auth != null && ((!newData.exists() && (auth.uid === $to || (root.child('groups/'+$gid+'/members/'+auth.uid).exists() || root.child('groups/'+$gid+'/maker').val() === auth.uid))) || (newData.exists() && (root.child('groups/'+$gid+'/members/'+auth.uid).exists() || root.child('groups/'+$gid+'/maker').val() === auth.uid) && newData.parent().parent().parent().child('groups/'+$gid+'/invited/'+$to+'/by').val() === auth.uid))",
+          ".validate": "newData.hasChildren(['group', 'byName', 'by', 'at'])",
+          "group": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 30"
+          },
+          "byName": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+          },
+          "by": {
+            ".validate": "newData.val() === auth.uid"
+          },
+          "at": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "playerGroups": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$gid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.val() === now"
+        }
+      }
+    },
+    "groupResults": {
+      "$gid": {
+        ".read": "auth != null && root.child('groups/'+$gid+'/members/'+auth.uid).exists()",
+        ".write": "auth != null && !newData.exists() && root.child('groups/'+$gid+'/maker').val() === auth.uid",
+        "$id": {
+          ".write": "auth != null && !data.exists() && newData.exists() && root.child('groups/'+$gid+'/members/'+auth.uid).exists() && root.child('results/'+auth.uid+'/'+$id).exists()",
+          ".validate": "newData.hasChildren(['at', 'room', 'game', 'players'])",
+          "at": {
+            ".validate": "newData.val() === root.child('results/'+auth.uid+'/'+$id+'/at').val()"
+          },
+          "room": {
+            ".validate": "newData.val() === root.child('results/'+auth.uid+'/'+$id+'/room').val()"
+          },
+          "game": {
+            ".validate": "newData.val() === root.child('results/'+auth.uid+'/'+$id+'/game').val()"
+          },
+          "players": {
+            "$player": {
+              ".validate": "newData.isNumber() && newData.val() === root.child('results/'+auth.uid+'/'+$id+'/players/'+$player).val()"
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
     "inviteGate": {
       "$from": {
         "$to": {
@@ -226,7 +361,7 @@
       "$to": {
         ".read": "auth != null && auth.uid === $to",
         "$from": {
-          ".write": "auth != null && ((!newData.exists() && (auth.uid === $from || auth.uid === $to)) || (newData.exists() && auth.uid === $from && root.child('friends/'+$to+'/'+$from).exists() && root.child('rooms/'+newData.child('room').val()+'/memberUids/'+auth.uid).exists() && root.child('rooms/'+newData.child('room').val()+'/open').val() === true && newData.parent().parent().parent().child('inviteGate/'+$from+'/'+$to).val() === now))",
+          ".write": "auth != null && ((!newData.exists() && (auth.uid === $from || auth.uid === $to)) || (newData.exists() && auth.uid === $from && (root.child('friends/'+$to+'/'+$from).exists() || (newData.hasChild('group') && root.child('groups/'+newData.child('group').val()+'/members/'+$to).exists() && root.child('groups/'+newData.child('group').val()+'/members/'+$from).exists())) && root.child('rooms/'+newData.child('room').val()+'/memberUids/'+auth.uid).exists() && root.child('rooms/'+newData.child('room').val()+'/open').val() === true && newData.parent().parent().parent().child('inviteGate/'+$from+'/'+$to).val() === now))",
           ".validate": "newData.hasChildren(['name', 'game', 'room', 'at'])",
           "name": {
             ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
@@ -236,6 +371,9 @@
           },
           "room": {
             ".validate": "newData.isString() && newData.val().matches(/^[A-HJ-NP-Z2-9]{5}$/)"
+          },
+          "group": {
+            ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{20}$/)"
           },
           "at": {
             ".validate": "newData.val() === now"

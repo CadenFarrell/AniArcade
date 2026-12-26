@@ -1,8 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
-import { ref, get, set, update, remove, serverTimestamp, goOffline } from 'firebase/database';
-import {
-  FIREBASE_MODULE, REPO, STORAGE_MODULE, device, firebaseDevice, memStorage, profile, seatTable, until,
-} from './harness';
+import { get, set, update, remove, serverTimestamp, goOffline } from 'firebase/database';
+import { device, profile, seatTable, until } from './harness';
+import { befriend, friendDevice } from './friendDevice';
 
 // Friends (src/shared/services/friends.js) against the real rules in
 // database.rules.json: only its owner opens a status to somebody, a request
@@ -11,38 +10,6 @@ import {
 
 const PERMISSION = /permission/i;
 const said = (name) => ({ name, at: serverTimestamp() });
-
-// The real service over one simulated device. Its Firebase is handed over
-// (provideFirebase), as useRoomCore does, so no later mock can be picked up.
-async function friendDevice(label) {
-  const fb = firebaseDevice(label);
-  const storage = memStorage();
-  vi.resetModules();
-  vi.doMock(FIREBASE_MODULE, () => ({
-    firebaseEnabled: true, getFirebaseAuth: () => fb.auth, getFirebaseDb: () => fb.db, ensureSignedIn: fb.ensureSignedIn,
-  }));
-  vi.doMock(STORAGE_MODULE, () => ({ storage }));
-  const { whenAuthed } = await import(/* @vite-ignore */ `${REPO}/src/shared/services/whenAuthed.js`);
-  const friends = await import(/* @vite-ignore */ `${REPO}/src/shared/services/friends.js`);
-  const { provideFirebase } = await import(/* @vite-ignore */ `${REPO}/src/shared/services/connection.js`);
-  provideFirebase({ getFirebaseDb: () => fb.db, ensureSignedIn: fb.ensureSignedIn, whenAuthed });
-  const uid = await fb.ensureSignedIn();
-  return {
-    ...fb, uid, friends,
-    at: (path) => ref(fb.db, path),
-    sees: (who) => friends.friendsState().seen[who.uid],
-    names: () => friends.friendsState().friends.map((f) => f.name),
-  };
-}
-
-async function befriend(a, b, [nameA, nameB]) {
-  const code = await b.friends.getFriendCode();
-  await a.friends.addFriendByCode(code, nameA);
-  await until(() => b.friends.friendsState().requests.length === 1, { what: 'the request arrives' });
-  expect(b.friends.friendsState().requests[0]).toMatchObject({ uid: a.uid, name: nameA });
-  await b.friends.acceptFriend(b.friends.friendsState().requests[0], nameB);
-  await until(() => a.sees(b)?.status && b.sees(a)?.status, { what: 'both see each other online' });
-}
 
 describe('friends', () => {
   it('asks by code, waits for a yes, then shows a room, a closed tab and an end to it', async () => {

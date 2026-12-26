@@ -7,7 +7,8 @@ import { Icon } from '../shared/ui';
 // the menu's only way to a friend's room code. The playtest bots refuse it by
 // name (playtest/core/generic.js): the page has no game on it, and its buttons
 // write to the database the build points at.
-// `requests` is how many people have asked to be friends: the only sign of one
+// `requests` is how many people have asked to be friends, or asked you into a
+// group: the only sign of one
 // on the menu.
 export default function CrewButton({ onClick, requests = 0 }) {
   return (

@@ -152,6 +152,9 @@ export function useRoomCore({
   const [night, setNight] = useState(null);
   // The crew someone here has offered the table (shared/utils/crewInvite.js).
   const [crewInvite, setCrewInvite] = useState(null);
+  // Whoever here is saving this table as a group (SaveGroup.jsx), so that one
+  // person does and not all of them: { game: the saved game's id, by, byName }.
+  const [groupOffer, setGroupOffer] = useState(null);
   // Which game each player would like next, { [playerId]: gameId }.
   const [wishes, setWishes] = useState(NO_WISHES);
   // Who has finished reading the screen the table is on (shared/utils/ready.js).
@@ -191,6 +194,7 @@ export function useRoomCore({
     setNext(null);
     setNight(null);
     setCrewInvite(null);
+    setGroupOffer(null);
     setWishes(NO_WISHES);
     setReady(NO_READY);
     setLobbyJson(null);
@@ -253,6 +257,7 @@ export function useRoomCore({
         setNext(normalizeNext(val.next));
         setNight(normalizeNight(val.night));
         setCrewInvite(normalizeCrewInvite(val.crewInvite));
+        setGroupOffer(typeof val.groupOffer?.game === 'string' ? val.groupOffer : null);
         setWishes(normalizeWishes(val.wishes));
         setReady(normalizeReady(val.ready));
         setLobbyJson(typeof val.lobbySettings === 'string' ? val.lobbySettings : null);
@@ -689,14 +694,26 @@ export function useRoomCore({
     [crewInvite, inviteCrew, markCrewJoined],
   );
 
+  // Resolves whether this device is the one to make the group. `false` gives a
+  // claim back, for a group that could not be made.
+  const claimGroup = useCallback(async (game, claim = true) => {
+    if (!roomCode || !myPlayerId) return false;
+    const byName = readPath(state, playersPath)?.find((p) => p.id === myPlayerId)?.name ?? '';
+    const { committed } = await runTransaction(ref(getFirebaseDb(), `rooms/${roomCode}/state/groupOffer`), (cur) => {
+      if (cur?.game === game && cur.by !== myPlayerId) return undefined;
+      return claim ? { game, by: myPlayerId, byName } : null;
+    });
+    return committed;
+  }, [roomCode, myPlayerId, state, playersPath]);
+
   const handoff = useMemo(() => ({
     next, start: startNext, announce: announceNext, cancel: cancelNext,
-    wishes, wish, clearWishes, crew,
+    wishes, wish, clearWishes, crew, groupOffer, claimGroup,
     ready, markReady,
     night, recordNight, endNight, resumeNight, carry: carryNight,
     // For AddFriends.jsx: a real room, whose players' uids can be looked up.
     uid,
-  }), [uid, next, startNext, announceNext, cancelNext, wishes, wish, clearWishes, crew, ready, markReady, night, recordNight, endNight, resumeNight, carryNight]);
+  }), [uid, next, startNext, announceNext, cancelNext, wishes, wish, clearWishes, crew, groupOffer, claimGroup, ready, markReady, night, recordNight, endNight, resumeNight, carryNight]);
 
   // --- Departure reconciliation ----------------------------------------------
   //

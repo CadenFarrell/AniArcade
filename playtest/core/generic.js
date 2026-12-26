@@ -74,6 +74,10 @@ const DENY_START = [
   // final results puts a champion screen over the whole table, and its way
   // back takes it down again. Neither is a step in a game.
   'end the night', 'keep the night going',
+  // A group (shared/components/SaveGroup.jsx, GroupInvites.jsx): it writes to
+  // the players' own lists, and is never a step in a game. 'join' and 'not now'
+  // already refuse the rest of those cards.
+  'save group', 'invite everyone', 'new group', 'make group',
   // A recap's fold (shared/ui/ShowMore.jsx: "Show all rounds (3 more)" / "Show
   // fewer"): this device's view, never a step. A guest's fallback, idling on
   // the final screen until the host got there, opened it, and the online

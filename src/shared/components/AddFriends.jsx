@@ -3,6 +3,7 @@ import { addFriend } from '../services/friends';
 import { useFriends, useTable } from '../hooks/useFriends';
 import { Banner, Button, Card } from '../ui';
 import FriendRequest from './FriendRequest';
+import GroupInvites from './GroupInvites';
 
 // Becoming friends with the people you are playing with, one tap each (settled
 // with Caden 2026-12-26): in every lobby and under final results, beside the
@@ -11,6 +12,7 @@ import FriendRequest from './FriendRequest';
 //
 // A friend is a DEVICE, so each player's uid is looked up from the room's
 // `claims`, which any player may read. Draws nothing once everyone is a friend.
+// An invite to a group shows here too, since these are the same moments.
 export default function AddFriends({ room }) {
   // Only in a real room (useRoomCore's handoff): a screen mounted alone in a
   // test has no database behind it.
@@ -46,6 +48,7 @@ function Table({ room }) {
 
   return (
     <>
+      <GroupInvites myName={myName} className="mb-6" />
       {asking.map((r) => <FriendRequest key={r.uid} person={r} myName={myName} className="mb-6" />)}
       {rows.length > 0 && (
         <Card title="Add friends" padding="sm" className="mb-6">
