@@ -45,6 +45,9 @@ function ScoreBadge({ points, delayMs }) {
 // waiting for. Passing it in — rather than teaching this screen about hosts —
 // is what keeps it the same dumb component local play renders.
 //
+// `team` is a pair's running score (rules.teamResult), null in any other game:
+// the round's points are then one shared row, not the same number twice.
+//
 // `onQuit` is local play's way out of a session that has stopped being fun
 // before its last round, and this is the only screen it can live on — every
 // other one is somebody's turn, and a way out beside a hidden target is a way
@@ -53,6 +56,7 @@ function ScoreBadge({ points, delayMs }) {
 export default function RevealScreen({
   spectrum, target, explain, players, psychic, roundScores, abandoned, card = null,
   mode = 'text', isFinalRound, onNext, onResults, waitingFor = null, onQuit = null, seats = null,
+  team = null,
 }) {
   const nameOf = (id) => players.find((p) => p.id === id)?.name ?? id;
   const playerOf = (id) => players.find((p) => p.id === id) ?? { id, name: nameOf(id) };
@@ -145,10 +149,17 @@ export default function RevealScreen({
               )}
               {/* The same stagger the markers use, so a score arrives just
                   after the dial it is for — the two are one explanation. */}
-              <ScoreBadge points={r.points} delayMs={260 + i * 110} />
+              {!team && <ScoreBadge points={r.points} delayMs={260 + i * 110} />}
             </CardRow>
           ))}
-          {psychic && (
+          {team && (
+            <CardRow>
+              <span className="min-w-0 flex-1 font-display text-lg font-extrabold text-fg-strong">Team</span>
+              <span className="text-sm text-fg-helper">{team.total} of {team.max} so far</span>
+              <ScoreBadge points={explain[0]?.points ?? 0} delayMs={260 + explain.length * 110} />
+            </CardRow>
+          )}
+          {psychic && !team && (
             <CardRow>
               <PlayerFace player={psychic} />
               {/* The name keeps its room and the note gives way: with a face

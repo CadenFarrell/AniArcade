@@ -208,7 +208,9 @@ export function useWavelengthRoom() {
     // suite's) is taken as it is.
     const rounds = Number.isInteger(nextSettings?.rounds) ? nextSettings.rounds : roundsFor(nextSettings?.laps, ids.length);
     await patchState({
-      settings: { ...nextSettings, rounds },
+      // teamIds: the pair in a team game, stamped here because `players` keeps
+      // anyone who left the lobby, and a pair with a ghost would read as three.
+      settings: { ...nextSettings, rounds, teamIds: rules.isTeamGame(ids) ? ids : null },
       totalScores: {},
       roundLog: null,
       // null rather than [], because RTDB does not store an empty array — this
@@ -432,6 +434,7 @@ export function useWavelengthRoom() {
     explain: game ? rules.explainRound(game, playerIds) : [],
     roundScores: game ? rules.finalScores(game, playerIds) : {},
     totalScores: state?.totalScores ?? {},
+    teamIds: settings?.teamIds ?? null,
     roundLog: Object.keys(state?.roundLog ?? {})
       .sort((a, b) => Number(a) - Number(b))
       .map((k) => state.roundLog[k]),

@@ -7,6 +7,7 @@ import PsychicView from './components/PsychicView';
 import GuessView from './components/GuessView';
 import RevealScreen from './components/RevealScreen';
 import WaveSeats from './components/WaveSeats';
+import { teamResult } from './rules';
 import WavelengthResults from './components/WavelengthResults';
 import WaitingScreen from '../../shared/components/WaitingScreen';
 import RoomShell from '../../shared/components/RoomShell';
@@ -177,7 +178,7 @@ export default function OnlineGame({ onBack, onExit }) {
         activeId={activeId}
         pendingIds={pendingIds}
         youId={room.myPlayerId}
-        scores={room.totalScores}
+        scores={room.teamIds ? null : room.totalScores}
         departedIds={room.departedIds ?? []}
       />
     );
@@ -281,6 +282,7 @@ export default function OnlineGame({ onBack, onExit }) {
         roundScores={room.roundScores}
         abandoned={game.abandoned}
         isFinalRound={room.isFinalRound}
+        team={room.teamIds ? teamResult(room.roundLog) : null}
         seats={seats(null)}
         // Only the host advances the room. Everyone else reads the same screen
         // with the buttons replaced by a line saying who they are waiting on —
@@ -296,7 +298,9 @@ export default function OnlineGame({ onBack, onExit }) {
   if (room.view === 'results') {
     return shell(
       <WavelengthResults
-        players={room.players}
+        // A team is the pair dealt in, not whoever else once stood in the lobby.
+        players={room.teamIds ? room.players.filter((p) => room.teamIds.includes(p.id)) : room.players}
+        team={Boolean(room.teamIds)}
         totalScores={room.totalScores}
         log={room.roundLog}
         onPlayAgain={room.isHost ? room.returnToLobby : null}

@@ -81,6 +81,20 @@ describe('AniWave reveal scores', () => {
     expect(badges()).toEqual(['+1', '+0', '+3']);
   });
 
+  it('gives a pair one shared score instead of the same number twice', () => {
+    hidden = true;
+    render(<RevealScreen
+      {...props}
+      players={players.slice(0, 2)}
+      explain={props.explain.slice(0, 1)}
+      roundScores={{ ann: 4, ben: 4 }}
+      team={{ total: 6, max: 8 }}
+    />);
+    expect(badges()).toEqual(['+4']);
+    expect(screen.getByText('6 of 8 so far')).toBeTruthy();
+    expect(screen.queryByText(/average of the dials/)).toBeNull();
+  });
+
   it('tells a player with no dial apart from one who dialled badly', () => {
     render(<RevealScreen {...props} />);
     expect(screen.getByText(/off by 2/)).toBeTruthy();

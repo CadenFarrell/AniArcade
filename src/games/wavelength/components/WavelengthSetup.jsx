@@ -124,9 +124,9 @@ export default function WavelengthSetup({ onStart, onBack }) {
               onUpdate={(p) => setPlayers((prev) => prev.map((x) => (x.id === p.id ? p : x)))}
             />
 
-            {players.length > 0 && !enoughPlayers && (
-              <Banner tone="warning" className="mb-6">
-                Needs {MIN_PLAYERS} players.
+            {players.length === 2 && (
+              <Banner tone="info" className="mb-6">
+                Two of you play as a team. Add a third to play against each other.
               </Banner>
             )}
 

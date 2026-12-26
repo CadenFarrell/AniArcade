@@ -2,6 +2,7 @@ import { useState } from 'react';
 import WavelengthSetup from './components/WavelengthSetup';
 import LocalSession from './components/LocalSession';
 import WavelengthResults from './components/WavelengthResults';
+import { isTeamGame } from './rules';
 import { HubButton } from '../../shared/ui';
 import TablePortraits from '../../shared/components/TablePortraits';
 
@@ -48,6 +49,7 @@ export default function LocalGame({ onExit, onBack }) {
           players={game.players}
           totalScores={totals}
           log={log}
+          team={isTeamGame(game.players.map((p) => p.id))}
           onPlayAgain={() => start(game)}
           onBack={() => { setGame(null); setView('setup'); }}
         />

@@ -97,9 +97,9 @@ export default function OnlineLobby({ room }) {
             // go and import, so it has to be per-player.
             badgeFor={needsCards ? (p) => <ListBadge count={(p.animeList || []).length} /> : undefined}
           />
-          {room.isHost && !enoughPlayers && (
-            <Banner tone="warning" className="mb-6">
-              Needs {MIN_PLAYERS} players.
+          {active.length === 2 && (
+            <Banner tone="info" className="mb-6">
+              Two of you play as a team. Add a third to play against each other.
             </Banner>
           )}
           {/* Two different problems, and conflating them sends the wrong

@@ -182,3 +182,13 @@ Three traps worth knowing before touching it.
   The band and marker keyframes have the matching property by construction — they animate
   **from** a start state with no `to`, so removing the animation leaves the finished picture
   rather than a blank one.
+
+## Two players are a team
+
+`MIN_PLAYERS` was 3 until 2026-12-26, because with one guesser the psychic's score is a copy of the
+only dial and two players always tie. Caden's call: exactly two dealt in at Start play as a TEAM
+(`isTeamGame`), and three or more are unchanged. `finalScores` does not know: both still score the
+dial, and `teamResult(log)` counts each round once. The pair wins at half the possible points
+(`TEAM_GOAL`), recorded as a win for both with no places, so a good game does not break a streak.
+Online the pair is stamped as `settings.teamIds`, never read off `room.players`, which keeps
+everyone who left the lobby; a three-player table that drops to two stays competitive.

@@ -5,6 +5,7 @@ import PsychicView from './PsychicView';
 import GuessView from './GuessView';
 import RevealScreen from './RevealScreen';
 import WaveSeats from './WaveSeats';
+import { isTeamGame, teamResult } from '../rules';
 
 // One whole local session: every round, the hand-offs between them, and the
 // scores that accumulate across them.
@@ -42,6 +43,7 @@ export default function LocalSession({
     if (state.phase === 'guess' && everyoneGuessed) reveal();
   }, [state.phase, everyoneGuessed, reveal]);
 
+  const team = isTeamGame(players.map((p) => p.id));
   const nameOf = (id) => players.find((p) => p.id === id)?.name ?? id;
 
   // The table's row of faces, the same on all three screens bar the NOW and
@@ -52,7 +54,8 @@ export default function LocalSession({
       psychicId={state.psychicId}
       activeId={activeId}
       pendingIds={pendingIds}
-      scores={totalScores}
+      // A pair's two totals are one number, shown once on the reveal.
+      scores={team ? null : totalScores}
     />
   );
 
@@ -142,6 +145,7 @@ export default function LocalSession({
       roundScores={roundScores}
       abandoned={state.abandoned}
       isFinalRound={isFinalRound}
+      team={team ? teamResult(log) : null}
       seats={seats(null)}
       onNext={() => { nextRound(); setReadyFor(null); setDraft(null); }}
       // Totals are banked by the hook's own effect the moment a round reveals,

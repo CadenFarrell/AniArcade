@@ -1,6 +1,6 @@
 import { CLUE_MODE_HELP } from './help';
 import { DEFAULT_PREFS } from './prefs';
-import { BANDS, CLUE_MODES, MIN_PLAYERS } from './rules';
+import { BANDS, CLUE_MODES, MIN_PLAYERS, TEAM_GOAL } from './rules';
 
 // The game's rules sheet (shared/components/HowToSheet.jsx), built from the
 // rules' and prefs' own constants, so a retuned number reaches it by itself.
@@ -27,6 +27,13 @@ export const HOW_TO = {
       items: [
         ...BANDS.map((b) => `Within ${b.within} of the target: ${b.points} points.`),
         'The psychic scores the average of everyone else’s points.',
+      ],
+    },
+    {
+      title: 'Two players',
+      items: [
+        'You play as a team.',
+        `Average ${BANDS[0].points * TEAM_GOAL} points a round to win together.`,
       ],
     },
     {

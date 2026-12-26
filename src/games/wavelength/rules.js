@@ -84,9 +84,10 @@ export const MAX_CLUE_LEN = 48;
 // pure module must not produce, while a span of milliseconds is just a rule.
 export const REVEAL_GRACE_MS = 1500;
 
-// A psychic and two guessers. With one guesser there is no spread to be right or
-// wrong against — the psychic's score would just be a copy of the only dial.
-export const MIN_PLAYERS = 3;
+// Two is a TEAM game (isTeamGame below); three or more play against each other.
+// With one guesser the psychic's score is a copy of the only dial, so two
+// players could only ever tie: they share one score and chase a goal instead.
+export const MIN_PLAYERS = 2;
 
 // What the psychic gives the table. See the header for what each one changes.
 export const CLUE_MODES = ['text', 'cards', 'readroom'];
@@ -485,6 +486,28 @@ export function finalScores(state, playerIds = []) {
       : 0;
   }
   return out;
+}
+
+/** Whether these players, the ones dealt in at Start, play as one team. */
+export const isTeamGame = (playerIds = []) => playerIds.length === 2;
+
+/** The share of the possible points a team needs for the win: two a round. */
+export const TEAM_GOAL = 0.5;
+
+/**
+ * A team game's one score, from the round log.
+ *
+ * Each round counts ONCE: the guesser and the psychic both score the only dial,
+ * so adding the two totals would double it. `max` counts the rounds that were
+ * revealed, never the rounds planned, so an abandoned one (which logs nothing)
+ * is not held against the pair. No rounds is no win.
+ */
+export function teamResult(log = []) {
+  const lines = (log ?? []).filter(Boolean);
+  const total = lines.reduce((sum, l) => sum + (l.psychicPoints ?? 0), 0);
+  const max = lines.length * BANDS[0].points;
+  const goal = Math.ceil(max * TEAM_GOAL);
+  return { total, max, goal, won: max > 0 && total >= goal };
 }
 
 // Folds a round's scores into the running totals. Not idempotent — callers gate

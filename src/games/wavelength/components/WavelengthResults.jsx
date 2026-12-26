@@ -2,9 +2,10 @@ import ResultsLayout, { Awards, Splash, Standings } from '../../../shared/compon
 import { StartBar } from '../../../shared/components/SetupLayout';
 import PlayerFace from '../../../shared/components/PlayerFace';
 import { Badge, Button, Card, CardRow, useShowMore } from '../../../shared/ui';
-import { sessionAwards } from '../rules';
+import { sessionAwards, teamResult } from '../rules';
 import { computeRankedPlayers } from '../../../shared/utils/ranking';
 import { splitPodium, ptsLabel } from '../../../shared/utils/podium';
+import { KANA } from '../../../shared/ui/kanaText';
 import descriptor from '../index';
 import { useRecordResult } from '../../../shared/hooks/useRecordResult';
 import { fromRanked } from '../../../shared/utils/history';
@@ -14,7 +15,7 @@ import { fromRanked } from '../../../shared/utils/history';
 // sorting — every game in the arcade ends on the same leaderboard semantics.
 export default function WavelengthResults({
   players, totalScores, log = [], onPlayAgain, onBack,
-  playAgainLabel = 'Play again', backLabel = 'Change settings',
+  team = false, playAgainLabel = 'Play again', backLabel = 'Change settings',
 }) {
   const lines = log.filter(Boolean);
   // The first three rounds show until "Show all" (shared/ui/ShowMore.jsx).
@@ -23,16 +24,33 @@ export default function WavelengthResults({
   const ranked = computeRankedPlayers(players, totalScores);
   const { winners, rest, stamp, kana } = splitPodium(ranked);
   // The finished game, into each seated profile's history (utils/history.js).
-  useRecordResult(descriptor.id, players, winners.map((p) => p.id), fromRanked(ranked));
+  // A pair wins or loses together, so it is recorded with no places: neither
+  // finished above the other.
+  const pair = team ? teamResult(lines) : null;
+  const pairIds = pair?.won ? players.map((p) => p.id) : [];
+  useRecordResult(
+    descriptor.id, players,
+    pair ? pairIds : winners.map((p) => p.id),
+    pair ? {} : fromRanked(ranked),
+  );
   const top = winners[0]?.total ?? 0;
 
   return (
     <ResultsLayout
-      ceremony={rest.length}
+      ceremony={pair ? 0 : rest.length}
       game={descriptor}
       title="Final scores"
       players={players}
-      splash={winners.length > 0 && (
+      splash={pair ? (
+        <Splash
+          players={players}
+          stamp={pair.won ? 'Team win' : 'Finished'}
+          kana={pair.won ? KANA.winner : KANA.results}
+          score={`${pair.total} of ${pair.max}`}
+        >
+          {pair.max > 0 && `You needed ${pair.goal} to win.`}
+        </Splash>
+      ) : winners.length > 0 && (
         <Splash players={winners} stamp={stamp} kana={kana} score={ptsLabel(top)} />
       )}
       bar={(
@@ -47,7 +65,7 @@ export default function WavelengthResults({
         </StartBar>
       )}
     >
-      <Standings build ranked={rest} />
+      {!pair && <Standings build ranked={rest} />}
       <Awards awards={sessionAwards(lines, players)} />
       {/* Every round, told back: who was psychic, the spectrum, the clue, where
           the target really was and who read it best. The game is the clues,

@@ -814,3 +814,29 @@ describe('the session log and its awards', () => {
     expect(titles(log)['Back of the pack']).toEqual(['c', 'The furthest dial 2 rounds']);
   });
 });
+
+describe('two players are a team', () => {
+  const log = (...pts) => pts.map((p, round) => ({ round, psychicId: 'a', psychicPoints: p }));
+
+  it('is exactly two', () => {
+    expect([[], ['a'], ['a', 'b'], ['a', 'b', 'c']].map(rules.isTeamGame)).toEqual([false, false, true, false]);
+  });
+
+  it('counts a round once, though both players score its one dial', () => {
+    const round = {
+      ...startRound(['a', 'b'], { psychicId: 'a' }), spectrum: SPECTRA[0].id, phase: 'reveal', target: 50, dials: { b: 50 },
+    };
+    expect(finalScores(round, ['a', 'b'])).toEqual({ a: 4, b: 4 });
+    expect(rules.teamResult([rules.roundLogEntry(round, ['a', 'b'])])).toEqual({ total: 4, max: 4, goal: 2, won: true });
+  });
+
+  it('wins at exactly half, and not a point under', () => {
+    expect(rules.teamResult(log(4, 4, 0, 0))).toEqual({ total: 8, max: 16, goal: 8, won: true });
+    expect(rules.teamResult(log(4, 3, 0, 0)).won).toBe(false);
+  });
+
+  it('leaves an abandoned round out, and never wins on none', () => {
+    expect(rules.teamResult([...log(2), null])).toMatchObject({ total: 2, max: 4, won: true });
+    expect(rules.teamResult([])).toEqual({ total: 0, max: 0, goal: 0, won: false });
+  });
+});
