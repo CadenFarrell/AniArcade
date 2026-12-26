@@ -32,7 +32,7 @@ export const LIVES_OPTIONS = [1, 2, 3, 4, 5];
 export const SECONDS_OPTIONS = [15, 20, 30, 45, 60];
 
 export const PROMPT_OPTIONS = [
-  { id: MODES.LADDER, label: 'The game narrows it', blurb: 'Each prompt narrows the last, like “Action anime”, then “Action anime from the 2010s”.' },
+  { id: MODES.LADDER, label: 'The game narrows it', blurb: 'Each prompt narrows the last, like “Action anime”, then “Action anime that began in the 2010s”.' },
   { id: MODES.PICK, label: 'Judge picks', blurb: 'The judge picks each prompt from three.' },
   { id: MODES.WRITE, label: 'Judge writes', blurb: 'The judge types each prompt, and the others check every answer.' },
 ];

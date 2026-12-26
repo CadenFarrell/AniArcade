@@ -20,7 +20,8 @@
 // show or character, and an answer is
 //   - 'right'   when every part says yes;
 //   - 'wrong'   when one says no about something we KNOW (a full character
-//               name on record, a show we know);
+//               name on record, a show we know), and that no is a sure one
+//               (SOFT_PARTS, below);
 //   - 'pending' otherwise — the table rules on it (rules.js's review).
 // A judge-written prompt has no parts, so every answer to it is pending.
 import { characterNameKey } from '../../shared/utils/character';
@@ -29,24 +30,16 @@ import { resolveShowKey } from '../../shared/utils/facts';
 import { fold, uniqueByWords, words } from '../../shared/utils/nameMatch';
 import { uniqueByAbbreviation } from '../../shared/utils/showAbbreviations';
 import { COLOUR_LABELS, clearlyNot } from '../../shared/utils/looks';
+import { TAG_WORDS } from './tagWords';
 
 const filled = (s) => typeof s === 'string' && s.trim() !== '';
 const titleCase = (key) => key.replace(/\b\w/g, (c) => c.toUpperCase());
 
-// AniList tags that describe a show's cast make-up or rating rather than what
-// it is about; AniName's list, for the same reason.
-const TAG_SKIP = new Set([
-  'heterosexual', 'primarily teen cast', 'primarily adult cast', 'primarily child cast',
-  'primarily female cast', 'primarily male cast', 'episodic', 'nudity', 'cgi', 'full cgi',
-]);
-
 /** AniList's formats a prompt may name, and how a sentence says each. */
 export const FORMATS = {
-  TV: { noun: 'TV series', one: 'a TV series' },
-  MOVIE: { noun: 'films', one: 'a film' },
+  TV: { noun: 'series' },
+  MOVIE: { noun: 'films' },
 };
-// Every format a `why` line may name, prompt-worthy or not.
-const FORMAT_ONE = { ...Object.fromEntries(Object.entries(FORMATS).map(([k, v]) => [k, v.one])), TV_SHORT: 'a short', OVA: 'an OVA', ONA: 'an ONA', SPECIAL: 'a special', MUSIC: 'a music video' };
 
 /** AniList's sources a prompt may name. */
 export const SOURCES = {
@@ -56,7 +49,7 @@ export const SOURCES = {
   VIDEO_GAME: 'adapted from a video game',
   WEB_NOVEL: 'adapted from a web novel',
   NOVEL: 'adapted from a novel',
-  ORIGINAL: 'with an original story',
+  ORIGINAL: 'not adapted from anything',
 };
 const SOURCE_WHY = { ...SOURCES, ORIGINAL: 'an original story' };
 
@@ -132,7 +125,7 @@ export function buildIndex(players, pack = null) {
     setOnce(s, 'source', row.source);
     addGenres(s, row.genres);
     if (row.tags?.length) {
-      s.tags = new Map(row.tags.filter((t) => filled(t) && !TAG_SKIP.has(fold(t))).map((t) => [fold(t), t.trim()]));
+      s.tags = new Map(row.tags.filter((t) => filled(t) && TAG_WORDS[fold(t)]).map((t) => [fold(t), t.trim()]));
     }
   }
   for (const [key, row] of pack?.characters ?? []) {
@@ -152,6 +145,15 @@ export function buildIndex(players, pack = null) {
 // false (it is on record and does not) or null (not on record).
 
 export const decadeOf = (year) => Math.floor(year / 10) * 10;
+
+/**
+ * Parts whose "no" is not sure enough to cost a life, so the table rules on it.
+ * A franchise is ONE entry here, holding its flagship season's studio and
+ * format, so "animated by MAPPA" is a no for Attack on Titan and "films" is
+ * one for a series' own film. And a genre AniList left off is an opinion.
+ */
+export const SOFT_PARTS = new Set(['studio', 'format', 'genre', 'tag']);
+const sureNo = (checks) => checks.find((c) => c.ok === false && !SOFT_PARTS.has(c.part.t));
 
 const SHOW_TESTS = {
   genre: (s, k) => (s.genres.has(k) ? true : s.genres.size ? false : null),
@@ -226,8 +228,8 @@ const ROOT_TEXT = { shows: 'Any anime', characters: 'Any anime character' };
 const colourLabel = (c) => (COLOUR_LABELS[c] ?? c).toLowerCase();
 
 /**
- * A rung as the sentence everyone reads: "Action anime from the 2010s
- * animated by MAPPA", "Female main characters from Naruto with blue hair".
+ * A rung as the sentence everyone reads: "Action anime that began in the
+ * 2010s, animated by MAPPA", "Female main characters from Naruto with blue hair".
  * Built from the parts alone, so every device prints the same words.
  */
 export function promptText(rung) {
@@ -249,13 +251,17 @@ export function promptText(rung) {
     if (looks.length) tail.push(`with ${looks.join(' and ')}`);
   } else {
     const format = one('format');
-    head = [...of('genre').map((p) => p.l), 'anime', format ? FORMATS[format.k]?.noun ?? format.l : null].filter(Boolean).join(' ');
-    if (one('decade')) tail.push(`from the ${one('decade').k}s`);
+    const genres = of('genre').map((p) => p.l.toLowerCase()).join(' and ');
+    head = [genres, 'anime', format ? FORMATS[format.k]?.noun ?? format.l : null].filter(Boolean).join(' ');
+    if (one('tag')) tail.push(TAG_WORDS[one('tag').k] ?? `with “${one('tag').l}”`);
+    // "Began": the year on record is the first season's, whatever came later.
+    if (one('decade')) tail.push(`that began in the ${one('decade').k}s`);
     if (one('studio')) tail.push(`animated by ${one('studio').l}`);
     if (one('source')) tail.push(SOURCES[one('source').k] ?? one('source').l);
-    if (one('tag')) tail.push(`tagged “${one('tag').l}”`);
   }
-  const text = [head, ...tail].join(' ');
+  // A comma from the second phrase on, or three in a row run together. A
+  // character's looks belong to the show before them and take none.
+  const text = `${head}${tail.map((t, i) => `${i && rung.of === 'shows' ? ',' : ''} ${t}`).join('')}`;
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
@@ -269,10 +275,8 @@ function whyNot(entity, part) {
     case 'gender': return `listed as ${String(entity.gender).toLowerCase()}`;
     case 'hair': case 'eyes': return `has ${(entity.looks?.[part.t] ?? []).map(colourLabel).join(' and ')} ${part.t}`;
     case 'decade': return `first aired in ${entity.year}`;
-    case 'studio': return `animated by ${entity.studio}`;
-    case 'format': return FORMAT_ONE[entity.format] ?? String(entity.format).toLowerCase();
     case 'source': return SOURCE_WHY[entity.source] ?? `adapted from ${String(entity.source).toLowerCase().replace(/_/g, ' ')}`;
-    default: return 'not listed in that genre';
+    default: return ''; // SOFT_PARTS never get here
   }
 }
 
@@ -342,7 +346,7 @@ export function judgeAnswer(index, rung, rawText) {
     const base = { text, key: entity.key, label: entity.name };
     const checks = checkParts(index, rung, entity);
     if (checks.every((c) => c.ok === true)) return { ...base, verdict: 'right' };
-    const no = checks.find((c) => c.ok === false);
+    const no = sureNo(checks);
     if (no && full) return { ...base, verdict: 'wrong', why: whyNot(entity, no.part) };
     return { ...base, verdict: 'pending' };
   }
@@ -352,7 +356,7 @@ export function judgeAnswer(index, rung, rawText) {
   const base = { text, key: show.key, label: show.title };
   const checks = checkParts(index, rung, show);
   if (checks.every((c) => c.ok === true)) return { ...base, verdict: 'right' };
-  const no = checks.find((c) => c.ok === false);
+  const no = sureNo(checks);
   if (no) return { ...base, verdict: 'wrong', why: whyNot(show, no.part) };
   return { ...base, verdict: 'pending' };
 }

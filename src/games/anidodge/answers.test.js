@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { answersFor, buildIndex, judgeAnswer, promptText, sameAnswer } from './answers';
+import { TAG_WORDS } from './tagWords';
 import { PLAYERS } from './testTable';
 
 const index = buildIndex(PLAYERS);
@@ -14,8 +15,23 @@ describe('promptText', () => {
       { t: 'genre', k: 'action', l: 'Action' },
       { t: 'decade', k: '2000', l: '2000s' },
       { t: 'format', k: 'MOVIE', l: 'films' },
-    ]))).toBe('Action anime films from the 2000s animated by Studio Alpha');
-    expect(promptText(rung('shows', [{ t: 'source', k: 'ORIGINAL', l: '' }]))).toBe('Anime with an original story');
+    ]))).toBe('Action anime films that began in the 2000s, animated by Studio Alpha');
+    expect(promptText(rung('shows', [{ t: 'source', k: 'ORIGINAL', l: '' }]))).toBe('Anime not adapted from anything');
+  });
+
+  it('says a tag in words, and joins two genres', () => {
+    expect(promptText(rung('shows', [
+      { t: 'genre', k: 'comedy', l: 'Comedy' },
+      { t: 'genre', k: 'slice of life', l: 'Slice of Life' },
+      { t: 'tag', k: 'school', l: 'School' },
+      { t: 'decade', k: '2010', l: '2010s' },
+    ]))).toBe('Comedy and slice of life anime set at a school, that began in the 2010s');
+    for (const words of Object.values(TAG_WORDS)) expect(words).toMatch(/^(with|about|set|that|based|made) /);
+  });
+
+  it('never makes a prompt of a tag it has no words for', () => {
+    const pack = { shows: new Map([['x', { title: 'X', tags: ['Meta', 'School', 'Primarily Male Cast'] }]]), characters: new Map(), aliases: new Map() };
+    expect([...buildIndex([], pack).shows.get('x').tags.keys()]).toEqual(['school']);
   });
 
   it('reads a character rung the same way', () => {
@@ -43,9 +59,20 @@ describe('judgeAnswer', () => {
   });
 
   it('is wrong for a show we know is not one, and says why', () => {
-    expect(judgeAnswer(index, action, 'Show B Story')).toMatchObject({ verdict: 'wrong', why: 'not listed in that genre' });
-    const films = rung('shows', [{ t: 'format', k: 'MOVIE', l: 'films' }]);
-    expect(judgeAnswer(index, films, 'Show A Story')).toMatchObject({ verdict: 'wrong', why: 'a TV series' });
+    const nineties = rung('shows', [{ t: 'decade', k: '1990', l: '1990s' }]);
+    expect(judgeAnswer(index, nineties, 'Show D Story')).toMatchObject({ verdict: 'wrong', why: 'first aired in 2011' });
+  });
+
+  it('leaves a studio, format or genre to the table, since one entry stands for every season', () => {
+    const table = [{ id: 'a', name: 'A', animeList: [{ title: 'Attack on Titan', studio: 'Wit Studio', format: 'TV', seasonYear: 2013, characters: [] }] }];
+    const aot = buildIndex(table);
+    const mappa = { t: 'studio', k: 'mappa', l: 'MAPPA' };
+    expect(judgeAnswer(aot, rung('shows', [mappa]), 'Attack on Titan')).toMatchObject({ verdict: 'pending' });
+    // A sure no still decides it, whatever else is in doubt.
+    expect(judgeAnswer(aot, rung('shows', [mappa, { t: 'decade', k: '1990', l: '1990s' }]), 'Attack on Titan'))
+      .toMatchObject({ verdict: 'wrong', why: 'first aired in 2013' });
+    expect(judgeAnswer(index, action, 'Show B Story')).toMatchObject({ verdict: 'pending' });
+    expect(judgeAnswer(index, rung('shows', [{ t: 'format', k: 'MOVIE', l: 'films' }]), 'Show A Story')).toMatchObject({ verdict: 'pending' });
   });
 
   it('sends what it has never heard of to the table, and a blank is wrong', () => {

@@ -4,7 +4,7 @@
 // A rung is `{ of, parts, text, ladder, depth }` — answers.js's parts, all of
 // which must hold. A ladder starts at its root ("Any anime", "Any anime
 // character") and each round adds one part: "Action anime" → "Action anime
-// from the 2010s" → "…animated by MAPPA". The fewer answers a prompt has, the
+// that began in the 2010s" → "…, animated by MAPPA". The fewer answers a prompt has, the
 // likelier two people land on the same one, which is the squeeze the game is
 // about. A ladder that cannot narrow any further (or has narrowed
 // MAX_DEPTH times) gives way to a fresh one of the other kind, starting one
@@ -52,14 +52,16 @@ function showOffers(s, has) {
   const out = [];
   if (has.genre < 2) for (const [k, l] of s.genres) out.push({ t: 'genre', k, l });
   if (!has.decade && s.year) out.push({ t: 'decade', k: String(decadeOf(s.year)), l: `${decadeOf(s.year)}s` });
-  if (!has.studio && s.studioKey) out.push({ t: 'studio', k: s.studioKey, l: s.studio });
+  // One piece of trivia a ladder: who made it or what it came from, never both.
+  const trivia = has.studio || has.source;
+  if (!trivia && s.studioKey) out.push({ t: 'studio', k: s.studioKey, l: s.studio });
   if (!has.format && FORMATS[s.format]) out.push({ t: 'format', k: s.format, l: FORMATS[s.format].noun });
-  if (!has.source && SOURCES[s.source]) out.push({ t: 'source', k: s.source, l: SOURCES[s.source] });
+  if (!trivia && SOURCES[s.source]) out.push({ t: 'source', k: s.source, l: SOURCES[s.source] });
   if (!has.tag && s.tags) for (const [k, l] of s.tags) out.push({ t: 'tag', k, l });
   return out;
 }
 
-function characterOffers(index, ch, has, castKey, off) {
+function characterOffers(index, ch, has, castKey, genreKey, off) {
   const out = [];
   if (!has.gender && GENDERS[ch.gender]) out.push({ t: 'gender', k: ch.gender, l: GENDERS[ch.gender] });
   for (const trait of ['hair', 'eyes']) {
@@ -69,15 +71,17 @@ function characterOffers(index, ch, has, castKey, off) {
   if (castKey && !has.mains && ch.mains.has(castKey)) {
     out.push({ t: 'mains', k: castKey, l: index.shows.get(castKey)?.title ?? castKey });
   }
-  if (!has.cast && !has.mains && !has.genre) {
+  if (!has.cast && !has.mains) {
     // A show's cast only from a show somebody here holds: a stranger's cast is
     // a round only the data has seen.
     for (const sk of ch.cast) {
       const s = index.shows.get(sk);
-      if (s?.owners.size && !off.has(sk)) out.push({ t: 'cast', k: sk, l: s.title });
+      // After a genre, only a show OF that genre, whose cast is wholly inside
+      // the last prompt; it takes the genre's place (narrowings).
+      if (s?.owners.size && !off.has(sk) && (!genreKey || s.genres.has(genreKey))) out.push({ t: 'cast', k: sk, l: s.title });
     }
     const genres = new Map();
-    for (const sk of ch.cast) for (const [k, l] of index.shows.get(sk)?.genres ?? []) genres.set(k, l);
+    if (!has.genre) for (const sk of ch.cast) for (const [k, l] of index.shows.get(sk)?.genres ?? []) genres.set(k, l);
     for (const [k, l] of genres) out.push({ t: 'genre', k, l });
   }
   return out;
@@ -93,13 +97,14 @@ export function narrowings(index, rung, need, off = new Set()) {
   const has = { genre: 0 };
   for (const p of rung.parts) has[p.t] = (has[p.t] ?? 0) + 1;
   const castKey = rung.parts.find((p) => p.t === 'cast')?.k ?? null;
+  const genreKey = rung.parts.find((p) => p.t === 'genre')?.k ?? null;
   const pool = rung.of === 'characters' ? index.characters : index.shows;
 
   const tally = new Map(); // partId → { part, count, owned }
   for (const key of answers.keys()) {
     const e = pool.get(key);
     const owned = isOwned(index, rung.of, e, off);
-    const offers = rung.of === 'characters' ? characterOffers(index, e, has, castKey, off) : showOffers(e, has);
+    const offers = rung.of === 'characters' ? characterOffers(index, e, has, castKey, genreKey, off) : showOffers(e, has);
     for (const part of offers) {
       const id = partId(part);
       // A second genre must be a different one.
@@ -117,8 +122,10 @@ export function narrowings(index, rung, need, off = new Set()) {
   const out = [];
   for (const { part, count, owned } of tally.values()) {
     if (count < need || count > answers.size * MAX_KEEP || owned < rootMin) continue;
-    // `mains` replaces the `cast` part it narrows, rather than adding beside it.
-    const parts = part.t === 'mains' ? [...rung.parts.filter((p) => p.t !== 'cast'), part] : [...rung.parts, part];
+    // `mains` replaces the `cast` part it narrows, and `cast` the genre, rather
+    // than adding beside it: "from Naruto" already says which show.
+    const replaced = { mains: 'cast', cast: 'genre' }[part.t];
+    const parts = [...rung.parts.filter((p) => !replaced || p.t !== replaced), part];
     out.push({ rung: { of: rung.of, parts, text: null, ladder: rung.ladder, depth: rung.depth + 1 }, count, of: answers.size });
   }
   return out;
@@ -129,10 +136,19 @@ export function narrowings(index, rung, need, off = new Set()) {
 // game on a coin flip. So the weight peaks around a third and tails off both
 // ways, and a rung this device dealt lately (recentDeals) counts for less —
 // a preference, never a filter.
+//
+// Some kinds of part count for less too (KIND_WEIGHT): a table can argue about
+// a genre or a school setting, and mostly cannot say who animated a show or
+// what colour somebody's eyes are.
+const KIND_WEIGHT = { studio: 0.35, source: 0.5, format: 0.6, eyes: 0.35 };
+
 function weightOf(n, recent) {
   const r = n.count / n.of;
-  const shape = Math.exp(-((Math.log(r / 0.35)) ** 2) / 0.8);
-  return shape * (recent?.has(rungId(n.rung)) ? 0.25 : 1);
+  // One show's cast is always a sliver of every character on record, so the
+  // curve alone would never ask for one. A flat small weight each, over a
+  // table's dozens of shows, makes it about as likely as everything else.
+  const shape = n.rung.parts.at(-1)?.t === 'cast' ? 0.04 : Math.exp(-((Math.log(r / 0.35)) ** 2) / 0.8);
+  return shape * (KIND_WEIGHT[n.rung.parts.at(-1)?.t] ?? 1) * (recent?.has(rungId(n.rung)) ? 0.25 : 1);
 }
 
 function weightedPick(list, rng, recent) {

@@ -12,8 +12,8 @@ export const HOW_TO = {
       title: 'A round',
       items: [
         'One player is the judge for the whole game.',
-        'A prompt comes up, like “Action anime from the 2010s”.',
-        `Everyone types one answer in secret, in ${DEFAULT_PREFS.seconds} seconds. Then they are all shown.`,
+        'A prompt comes up, like “Comedy anime set at a school”.',
+        `Everyone types one answer in secret, in ${DEFAULT_PREFS.seconds} seconds. Then all are shown.`,
         'The next prompt is narrower, so it gets harder.',
       ],
     },

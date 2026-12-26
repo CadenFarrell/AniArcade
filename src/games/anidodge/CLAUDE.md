@@ -1,7 +1,7 @@
 # AniDodge — design notes
 
 Caden's "Dodge the judge" (`GAME_IDEAS.md`), built 2026-12-10. One judge for the whole game;
-every round a prompt ("Female main characters from Naruto", "Action anime from the 2010s"),
+every round a prompt ("Female main characters from Naruto", "Action anime that began in the 2010s"),
 and the judge and every dodger type ONE answer in secret under a clock. Revealed together, a
 dodger loses a life for:
 
@@ -39,6 +39,14 @@ test (`SHOW_TESTS`, `CHARACTER_TESTS`) answering true, false or null (unknown). 
 answers are the intersection; an answer is wrong if any part is provably false, pending if
 any is unknown. **A character answer is wrong only on a full name**: "Sakura" could be anyone,
 so a partial unknown goes to the table, never a free life lost.
+
+**A studio, format, genre or tag "no" goes to the table too** (`SOFT_PARTS`, 2026-12-26): a
+franchise is one entry with its flagship season's studio and format, so Attack on Titan was
+ruled wrong for MAPPA and cost a life. Cast, gender, looks, decade and source still rule alone.
+
+**Tags are said in words** (`tagWords.js`), and one with no phrase is never a prompt: "tagged
+“Male Protagonist”" read like a database (Caden's playtest). A new tag needs a line there. A
+ladder holds one trivia part (studio or source), and `KIND_WEIGHT` makes those and eye colour rarer.
 
 `prompts.js` narrows: each step adds one part, keeps at least `needFor(alive)` known answers
 (the table must have room to dodge) and at most `MAX_KEEP` of the last rung's (55 → 53 is a
