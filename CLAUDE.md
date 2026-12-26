@@ -20,6 +20,7 @@ as evidence the opening round was too thin.
 ## Decision & Clarification Style
 - When I give you 2 or more unrelated tasks or a list of ideas at once, automatically group them into safe, independent lanes (flagging shared-file or deploy conflicts), use subagents/worktrees where appropriate (one or two at a time: the laptop is short on memory), and ask one round of questions for the first lane before building.
 - If I give you a new feature, a batch of sizeable tasks, or changes touching database rules, CI, or deploy setup while we aren't in Plan mode, pause and remind me to switch to Plan mode (Shift+Tab) before editing any files.
+- Before the first file edit in a session, check for another live Claude session in this repo (`ListAgents`) and for uncommitted changes this session didn't make (`git status`). If either turns up, work in a git worktree (`.claude/rules/worktrees.md`), unless the task is to continue those uncommitted changes, which a new worktree won't contain.
 - Whenever presenting multiple choices or trade-offs, include a plain-English breakdown (no jargon):
   1. A 2-sentence comparison of the options.
   2. Why the recommended option fits best.
