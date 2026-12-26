@@ -83,6 +83,23 @@ describe('a turn online', () => {
     expect(screen.getByRole('button', { name: /everyone’s characters/ })).toBeTruthy();
   });
 
+  it('drops "Nobody was sure" once the next question is waiting, on both screens', () => {
+    const unsure = { kind: 'unsure', playerId: 'Ann', name: 'Ann', text: 'Am I tall?' };
+    const pendingAction = { id: 'q2', kind: 'question', text: 'Am I old?', askedBy: 'Ann', resolved: false };
+    const asker = renderArcade(<OnlineGameScreen {...online({ lastOutcome: unsure })} />);
+    expect(screen.getByText(/Nobody was sure/)).toBeTruthy();
+    asker.rerender(<OnlineGameScreen {...online({ lastOutcome: unsure, pendingAction })} />);
+    expect(screen.queryByText(/Nobody was sure/)).toBeNull();
+    // Any other outcome still shows while a question waits.
+    asker.rerender(<OnlineGameScreen {...online({ lastOutcome: { ...unsure, kind: 'guess' }, pendingAction })} />);
+    expect(screen.getByText(/still in/)).toBeTruthy();
+    cleanup();
+    const other = renderArcade(<OnlineAnswererView {...answering({ lastOutcome: unsure, pendingAction: null })} />);
+    expect(screen.getByText(/Nobody was sure/)).toBeTruthy();
+    other.rerender(<OnlineAnswererView {...answering({ lastOutcome: unsure, pendingAction })} />);
+    expect(screen.queryByText(/Nobody was sure/)).toBeNull();
+  });
+
   it('lets someone who said "Not sure" still answer', () => {
     const p = answering();
     renderArcade(<OnlineAnswererView {...p} pendingAction={{ ...p.pendingAction, unsure: { Ben: true } }} />);

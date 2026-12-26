@@ -26,7 +26,8 @@ export default function OnlineAnswererView({
     <Screen width="md">
       <TurnTracker players={players} currentPlayerId={guesser?.id} lockedPositions={lockedPositions} />
 
-      <LastOutcomeBanner outcome={lastOutcome} />
+      {/* Stale once the new question is here, as on the asker's screen. */}
+      {!(live && lastOutcome?.kind === 'unsure') && <LastOutcomeBanner outcome={lastOutcome} />}
 
       <div className="mb-6 text-center">
         <h2 className="font-display text-3xl font-extrabold text-fg-strong">

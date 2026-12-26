@@ -90,7 +90,11 @@ export default function OnlineGameScreen({
     <Screen width="md">
       <TurnTracker players={players} currentPlayerId={guesser.id} lockedPositions={lockedPositions} />
 
-      <LastOutcomeBanner outcome={lastOutcome} mine={lastOutcome?.playerId === guesser.id} />
+      {/* "Ask something else" is done once the next question is waiting, and beside
+          "Waiting for an answer…" it reads as an order to ask again. */}
+      {!(waiting && lastOutcome?.kind === 'unsure') && (
+        <LastOutcomeBanner outcome={lastOutcome} mine={lastOutcome?.playerId === guesser.id} />
+      )}
 
       <RoundHeader title="Your Turn" tag={`Turn ${turnCount + 1}`} hint={lastTurn ? 'Make your guess' : 'Ask one question or make a guess'}>
         {timerSeconds > 0 && !waiting && (
