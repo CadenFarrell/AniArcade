@@ -24,8 +24,10 @@
 // the brand gradient, for a player with no list to hang on the wall instead.
 //
 // Two derived files, not entries here because they credit nothing new:
-// public/og.png, the link preview, is a screenshot of the title screen's
-// composition at 1200×630 (Playwright, from a scratch page); public/icons/ is
+// public/og-games.jpg, the link preview, is the title screen's words beside eight
+// real menu tiles at 1200×630 (Playwright, from a scratch page). It is the one
+// shipped file with studio art in it (Caden, 2026-12-26: the Great Wave made the
+// site look like something else), so it must go before any monetizing. public/icons/ is
 // favicon.svg rendered at the manifest's sizes (the maskable one inside the 80%
 // safe zone). Redo both by hand if either source changes.
 export const ART = {

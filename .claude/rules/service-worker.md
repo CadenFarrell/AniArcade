@@ -16,7 +16,7 @@ none. `shared/utils/precache.js` decides what is stored over the finished build:
 page, the fact pack `index.json` names (no other), fonts, prints, sounds and icons — 113 files,
 4.1 MB, 1.45 MB on the wire (2026-11-15; 119 files on 2026-11-16, with the `unlock` sound and
 the record page and privacy note as chunks of their own) —
-not `og.png`, not the background music (`music/`: streamed and HTTP-cached, see
+not `og-games.jpg`, not the background music (`music/`: streamed and HTTP-cached, see
 `styling-assets.md`) and not the cast pack (`casts/`: megabytes only an import reads, and an import
 needs AniList, so never offline), nor the stills pack (`stills/`: only AniFrame reads it, and its
 frames are Crunchyroll's images, so it never plays offline). The version hashes every stored file's bytes, because `public/` names are not

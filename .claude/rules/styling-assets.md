@@ -62,8 +62,9 @@ Access prints in `public/art/`, greyscale WebP, recorded (source, licence, proce
 `credits.test.js` checks each exists and is CC0. The colour is never in a file. Every shipped asset
 is CC0 or OFL; anything else needs a decision, not just an entry. `public/favicon.svg`, the icons
 and `index.html`/manifest theme colours are hand-synced to the tokens, since a `public/` file
-cannot see the theme; `og.png` is the title screen over the print, so the link preview carries no
-studio's art.
+cannot see the theme; `og-games.jpg`, the link preview, shows eight real menu tiles: the one shipped file with
+studio art, chosen by Caden (2026-12-26) so a link looks like the site, and to go before any
+monetizing. A new image needs a new file name, because chat apps cache by address.
 
 **The shell:**
 

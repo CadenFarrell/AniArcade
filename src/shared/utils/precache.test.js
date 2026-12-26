@@ -22,7 +22,7 @@ describe('precacheList', () => {
     'icons/icon-192.png',
     'manifest.webmanifest',
     'favicon.svg',
-    'og.png',
+    'og-games.jpg',
     'sw.js',
     '.well-known/thing',
   ];

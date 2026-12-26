@@ -8,8 +8,8 @@
 // game opened offline has to be on the phone already), the fact pack, fonts,
 // prints, sounds, icons. Left out:
 //
-//   og.png              the link-preview card — chat crawlers fetch it, the app
-//                       never does, and at ~480 KB it is the largest file built
+//   og-games.jpg        the link-preview card — chat crawlers fetch it, the app
+//                       never does
 //   facts/pack-*.json   all but the pack index.json names as current: a stale
 //                       pack left in the folder would be stored and never read
 //   casts/              the cast pack, megabytes of it, read only by a list
@@ -27,7 +27,7 @@
 //   sw.js               the worker itself — the browser fetches it on its own
 //                       schedule, and a cached copy would pin it forever
 
-const SKIP = [/^og\.png$/, /\.map$/, /^sw\.js$/, /^casts\//, /^stills\//, /^music\//, /^art\/games\//];
+const SKIP = [/^og-games\.jpg$/, /\.map$/, /^sw\.js$/, /^casts\//, /^stills\//, /^music\//, /^art\/games\//];
 const PACK = /^facts\/pack-[^/]+\.json$/;
 
 /**
