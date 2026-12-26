@@ -62,7 +62,7 @@ export default function OnlineLobby({ room, index }) {
 
   const status = !room.isHost ? `Waiting for ${hostName || 'the host'} to start.`
     : active.length < 2 ? 'Waiting for more players to join.'
-      : !popular && !everyoneHasShows ? 'Every player needs an anime list — or play “Any popular show”.'
+      : !popular && !everyoneHasShows ? 'Someone has no anime list.'
         : eligible === 0 ? 'No shows with frames in play.'
           : `${active.length} players${eligible != null ? ` · ${eligible} show${eligible === 1 ? '' : 's'} in play` : ''}`;
 
@@ -84,13 +84,12 @@ export default function OnlineLobby({ room, index }) {
           <LobbyImport needed={!popular} />
           {room.isHost && active.length >= 2 && !popular && !everyoneHasShows && (
             <Banner tone="warning" className="mb-4">
-              Every player needs an anime list — or switch The frames to &ldquo;Any popular show&rdquo;.
+              Someone has no anime list. They can add one, or you can set The frames to “Any popular show”.
             </Banner>
           )}
           {room.isHost && active.length >= 2 && !popular && everyoneHasShows && settings.sharedOnly && eligible === 0 && (
             <Banner tone="warning" className="mb-4">
-              No shows in common have frames — turn off &ldquo;Shared shows only&rdquo; under Shows, or play
-              &ldquo;Any popular show&rdquo;.
+              You have no shows in common with frames. Turn off “Shared shows only”, or play “Any popular show”.
             </Banner>
           )}
         </>

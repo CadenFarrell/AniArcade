@@ -65,13 +65,12 @@ export default function SecretCard({ card, compact = false }) {
           </div>
         ) : (
           <p className="mt-4 text-fg-subtle">
-            No hint — this character has no genres on file. You&apos;re going in blind.
+            There’s no hint for this character.
           </p>
         )}
 
         <p className="mt-4 text-fg-body">
-          You don&apos;t know the character. Listen to the clues, bluff one of your own,
-          and don&apos;t get voted out.
+          You don’t know the character. Listen to the clues, make one up, and don’t get caught.
         </p>
 
         <Discarded names={card.discarded} compact={compact} />
@@ -85,7 +84,7 @@ export default function SecretCard({ card, compact = false }) {
     // rules.minPool gates against. Say so rather than rendering an empty frame.
     return (
       <Card padding="lg" className="text-center text-fg-helper">
-        Your card didn&apos;t load — hold on…
+        Your card didn&apos;t load. Hold on…
       </Card>
     );
   }

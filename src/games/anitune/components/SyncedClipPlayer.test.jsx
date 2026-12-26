@@ -31,7 +31,7 @@ describe('SyncedClipPlayer', () => {
     await settle();
     expect(onUnplayable).toHaveBeenCalled();
     expect(onReady).toHaveBeenCalled();
-    expect(screen.getByText(/couldn.t load the clip/i)).toBeTruthy();
+    expect(screen.getByText(/couldn.t load the song\..*you can still answer/i)).toBeTruthy();
     expect(screen.queryByText(/tap when ready/i)).toBeNull();
   });
 

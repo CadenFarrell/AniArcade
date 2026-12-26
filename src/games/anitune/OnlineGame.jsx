@@ -182,7 +182,7 @@ export default function OnlineGame({ onBack, onExit }) {
               </div>
             </div>
           ) : (
-            <p className="text-lg text-fg-body">Hang tight — the round is being dealt.</p>
+            <p className="text-lg text-fg-body">Hang tight. The round is being dealt.</p>
           )}
         </Screen>
       </>

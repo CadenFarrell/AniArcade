@@ -62,7 +62,7 @@ export default function AniRankRound({
         <Screen width="md">
           <Handoff
             player={round.currentPlacer}
-            note="Your board is yours alone — nobody else should see it."
+            note="Nobody else should see your board."
             cta={`I'm ${round.currentPlacer.name} — ready`}
             onReady={() => setReadyFor(placerId)}
           />
@@ -110,7 +110,7 @@ export default function AniRankRound({
           title={`${round.currentPlacer?.name ?? ''}’s turn`}
           tag={`${round.placedThisItem}/${players.length} ${open ? 'locked in' : 'placed'}`}
           hint={isSubject
-            ? `Your turn, ${subject?.name ?? ''} — rank these honestly. Everyone else is guessing at you.`
+            ? `Your turn, ${subject?.name ?? ''}. Rank these honestly. Everyone else is guessing your order.`
             : promptFor(axis, subject?.name ?? 'they')}
         />
 
@@ -134,10 +134,10 @@ export default function AniRankRound({
         <p className="mb-4 text-center text-sm text-fg-helper">
           {open
             ? players.length > 1
-              ? 'Tap a card then a slot. Tap two slots to swap them. Lock in when you’re happy and pass the device on.'
-              : 'Tap a card then a slot. Tap two slots to swap them — nothing counts until you lock in.'
+              ? 'Tap a card, then a slot. Tap two slots to swap them. Lock in, then pass the device.'
+              : 'Tap a card, then a slot. Tap two slots to swap them. Lock in when you’re done.'
             : players.length > 1 && !seatPace
-              ? 'Pass the device round — everyone places this card before the next is revealed.'
+              ? 'Everyone places this card. Then you see the next one.'
               : 'Pick a slot. Once it is placed it cannot be moved.'}
         </p>
 

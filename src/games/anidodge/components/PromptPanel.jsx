@@ -72,7 +72,7 @@ function WritePrompt({ onWrite }) {
           />
         </Field>
         <p className="mb-3 text-sm text-fg-helper">
-          Narrow it a little each round. The table rules on every answer to a prompt you write.
+          Narrow it a little each round. The others check every answer.
         </p>
         <Button type="submit" variant="primary" size="lg" fullWidth disabled={Boolean(refusal)}>Use this prompt</Button>
       </form>

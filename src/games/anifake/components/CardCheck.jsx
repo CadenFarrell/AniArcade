@@ -59,15 +59,14 @@ export default function CardCheck({
         ) : (
           <>
             <Button variant="primary" size="xl" fullWidth onClick={onConfirm}>
-              I&apos;m good — start the clues
+              I&apos;m good, start the clues
             </Button>
             {dealsLeft > 0 && (blindFake ? (
               // Only this player ever sees it — every device renders its own card
               // — so saying it costs nothing, and not saying it leaves them
               // hunting for a control the rules deliberately withhold.
               <p className="mt-4 text-center text-sm text-fg-subtle">
-                You hold no character, so there&apos;s nothing for you to not-know.
-                If someone else asks, you&apos;ll get a new hint.
+                You’re the fake, so you can’t ask. If someone else does, you’ll get a new hint.
               </p>
             ) : (
               <>
@@ -78,7 +77,7 @@ export default function CardCheck({
                     visible thing on the screen. `neutral` at `lg` keeps the
                     hierarchy honest: confirming is still plainly the main tap. */}
                 <Button variant="neutral" size="lg" fullWidth className="mt-3" onClick={onRedeal}>
-                  Deal again — I can&apos;t work with this
+                  I don&apos;t know them. Deal again.
                 </Button>
                 {/* "Nobody is told" is true; "nobody can tell" would not be. At
                     three players a confirmer who sees a re-deal happen knows one
@@ -93,9 +92,9 @@ export default function CardCheck({
                     while configuring, whereas this is on screen for everyone at
                     the moment the button is theirs to press. */}
                 <p className="mt-3 text-center text-sm text-fg-subtle">
-                  Nobody is told who asked. If anyone does, everyone gets a new character —
-                  {dealsLeft === 1 ? ' one more time.' : ` up to ${dealsLeft} more times.`}
-                  {' '}It never changes who the fake is.
+                  Nobody is told who asked. Everyone would get a new character.
+                  {dealsLeft === 1 ? ' You can do this once more.' : ` You can do this ${dealsLeft} more times.`}
+                  {' '}The fake stays the same.
                 </p>
               </>
             ))}

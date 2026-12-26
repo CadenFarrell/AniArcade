@@ -71,7 +71,7 @@ function ShareInvite({ code }) {
       await navigator.clipboard.writeText(url);
       setNote('Link copied');
     } catch {
-      setNote('Could not copy — share the code instead');
+      setNote('Could not copy. Share the code instead.');
     }
   };
 
@@ -143,7 +143,7 @@ export function PlayerRoster({ room, players, active, statuses, tone, badgeFor, 
         footer={active.length < minPlayers && (
           <p className="mt-3 text-sm text-fg-subtle">
             Waiting for more players to join
-            {minPlayers > 2 ? ` — this game needs ${minPlayers}.` : '…'}
+            {minPlayers > 2 ? `. This game needs ${minPlayers}.` : '…'}
           </p>
         )}
       >

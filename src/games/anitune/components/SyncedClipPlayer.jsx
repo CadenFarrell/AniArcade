@@ -271,7 +271,7 @@ export default function SyncedClipPlayer({
 
       {state === 'error' && (
         <p className="py-2 text-lg">
-          <Icon name="warning" /> This phone couldn&apos;t load the clip — listen to someone else&apos;s, you can still answer.
+          <Icon name="warning" /> This phone couldn’t load the song. Listen on someone else’s. You can still answer.
         </p>
       )}
 

@@ -234,7 +234,7 @@ export default function AniFrameRound({
             ) : (
               <div className="mt-6">
                 <p className="mb-4 text-center text-base text-fg-body">
-                  Everyone say which anime it is — then check together.
+                  Everyone say which anime it is, then check together.
                 </p>
                 <Button variant="primary" size="lg" fullWidth onClick={() => setCheckingFor(state.index)}>
                   Show the answer

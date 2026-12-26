@@ -248,7 +248,7 @@ export default function LocalGame({ onExit, onBack }) {
           // rather than discarding it.
           confirm={
             view === 'round'
-              ? 'Your game is saved — you can resume it next time.'
+              ? 'Your game is saved. You can resume it next time.'
               : null
           }
         />
@@ -264,7 +264,7 @@ export default function LocalGame({ onExit, onBack }) {
               {saved?.round?.length
                 ? ` on song ${Math.min((saved.state?.index ?? 0) + 1, saved.round.length)} of ${saved.round.length}`
                 : ''}
-              . Scores carry over, and that song starts again from the top.
+              . Your scores are kept, and that song starts again.
             </p>
             <div className="flex flex-col gap-3">
               <Button variant="success" size="lg" fullWidth onClick={handleResume}>

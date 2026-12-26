@@ -52,8 +52,7 @@ export default function SketchSetup({ onStart, onBack }) {
             />
             {short && (
               <Banner tone="warning" className="mb-4">
-                Every drawing is a different character with a portrait, and these lists are short of them. Play fewer
-                times round the table, offer fewer to choose from, or tap a player’s face to update their list.
+                These lists have too few characters. Play fewer rounds, offer fewer to choose from, or tap a player’s face to update their list.
               </Banner>
             )}
           </>

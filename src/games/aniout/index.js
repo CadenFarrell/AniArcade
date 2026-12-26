@@ -4,7 +4,7 @@ export default {
   id: 'aniout',
   title: 'AniOut',
   kana: 'アニアウト', // decorative only — see shared/ui/kanaText.js
-  blurb: 'Six characters from your lists. Five share something. Spot the one who’s out — and say why.',
+  blurb: 'Six characters. Five share something. Find the odd one out.',
   // The decorative moss ink: every other accent is spoken for (index.css).
   accent: 'moss',
   available: true,

@@ -39,7 +39,7 @@ export default function LocalRound({ players, settings, onPlayAgain, onBack }) {
       return frame({ title: `${drawer?.name ?? 'Next'} Draws`, hint: 'Pass the device to the drawer.' }, (
         <Handoff
           player={drawer}
-          note="Everyone else, look away — only the drawer sees who to draw."
+          note="Everyone else, look away. Only the drawer sees who to draw."
           cta={`I'm ${drawer?.name ?? 'the drawer'} — ready`}
           onReady={() => setHolding(game.drawer)}
         />
@@ -57,7 +57,7 @@ export default function LocalRound({ players, settings, onPlayAgain, onBack }) {
           <p className="px-2 py-2 font-bold text-fg-strong">{character.name}</p>
         </div>
         <p className="mb-4 text-sm text-fg-body">
-          The clock starts when you press Start. Tap a name under the drawing when its player shouts it out.
+          Press Start to begin. When someone shouts the right name, tap theirs under the drawing.
         </p>
         <Button variant="primary" size="lg" fullWidth onClick={round.start}>Start drawing</Button>
       </div>

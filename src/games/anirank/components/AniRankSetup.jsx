@@ -178,7 +178,7 @@ export default function AniRankSetup({ onStart, error, onBack }) {
 
   const status = !enoughPlayers
     ? (players.length === 0 ? 'Seat at least one player.' : 'An opinion round needs a second player.')
-    : !enough ? `Need ${need} ${noun} — found ${eligible}.`
+    : !enough ? `Need ${need} ${noun}. Found ${eligible}.`
       : `${players.length} player${players.length === 1 ? '' : 's'}${eligible != null ? ` · ${eligible} ${eligible === 1 ? noun.replace(/s$/, '') : noun} to draw from` : ''}${
         !popular && sharedOnly && players.length > 1 ? ' (shared)' : ''}`;
 
@@ -206,7 +206,7 @@ export default function AniRankSetup({ onStart, error, onBack }) {
                 edge case, so it gets a reason rather than a dead Start button. */}
             {players.length > 0 && !enough && (
               <Banner tone="warning" className="mb-4">
-                Need {need} {noun} to {tiering ? 'build a list' : 'fill a board'} — found {eligible}.
+                Need {need} {noun} to {tiering ? 'build a list' : 'fill a board'}. Found {eligible}.
                 {popular
                   ? ' Pick another mode.'
                   : resolved.kind === 'fact'
@@ -224,8 +224,7 @@ export default function AniRankSetup({ onStart, error, onBack }) {
 
             {players.length === 1 && opinion && scoring && !tiering && (
               <Banner tone="warning" className="mb-4">
-                An opinion round needs someone to guess at the subject. Add a player, or
-                turn off “Keep score” to rank on your own.
+                Opinion rounds need two players. Add one, or turn off “Keep score” to rank alone.
               </Banner>
             )}
 

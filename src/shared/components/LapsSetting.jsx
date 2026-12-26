@@ -29,7 +29,7 @@ export default function LapsSetting({ id, value, playerCount, role, onChange, mi
         />
       </Field>
       <SettingHelp
-        more={`Counted in turns round the table rather than in rounds, so every player gets ${role} equally often at any table size.`}
+        more={`One time round the table gives every player ${role} once.`}
       >
         {`${rounds} round${rounds === 1 ? '' : 's'} at ${seats} player${seats === 1 ? '' : 's'}: everyone is ${role} ${times === 1 ? 'once' : times === 2 ? 'twice' : `${times} times`}.`}
       </SettingHelp>

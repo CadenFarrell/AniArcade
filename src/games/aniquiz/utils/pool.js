@@ -20,17 +20,17 @@ export const POOLS = [
   {
     id: 'shared',
     label: 'Shows everyone has',
-    blurb: 'Only shows on every player’s list, so nobody is asked about something they never watched.',
+    blurb: 'Only shows that everyone has on their list.',
   },
   {
     id: 'anyList',
     label: 'Shows anyone has',
-    blurb: 'Any show on anybody’s list. More to draw from; some clues will be somebody else’s show.',
+    blurb: 'Any show on anyone’s list.',
   },
   {
     id: 'everything',
     label: 'The whole fact pack',
-    blurb: 'Hundreds of popular shows, whether or not anyone has imported them. No list needed.',
+    blurb: 'Hundreds of popular shows. No list needed.',
   },
 ];
 

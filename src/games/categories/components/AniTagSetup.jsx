@@ -63,7 +63,7 @@ export default function AniTagSetup({ onStart, onBack }) {
 
   const status = enoughPlayers
     ? `${players.length} players · no list needed`
-    : `Needs ${MIN_PLAYERS} players — somebody has to be able to answer.`;
+    : `Needs ${MIN_PLAYERS} players.`;
 
   return (
     <>
@@ -89,7 +89,7 @@ export default function AniTagSetup({ onStart, onBack }) {
             />
             {players.length > 0 && !enoughPlayers && (
               <Banner tone="warning" className="mb-6">
-                Needs {MIN_PLAYERS} players — somebody has to be able to answer.
+                Needs {MIN_PLAYERS} players.
               </Banner>
             )}
           </>

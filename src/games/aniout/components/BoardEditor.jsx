@@ -38,8 +38,7 @@ export default function BoardEditor({ boards, onSave, onDelete, fixedAuthor = nu
   return (
     <Card title="Your boards" padding="lg" className="mb-6">
       <p className="mb-3 text-sm text-fg-helper">
-        Build your own rounds from the characters on this device’s lists. Turn them on under
-        “Your own boards” in the settings. Whoever made a board sits it out.
+        Make your own rounds. Turn them on under “Your own boards” in the settings. You sit out the ones you made.
       </p>
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" size="md" onClick={() => setDraft(blank('odd', fixedAuthor))}>
@@ -158,7 +157,7 @@ function BoardForm({ draft, setDraft, fixedAuthor, onCancel, onSave }) {
       )}
 
       {pool.length === 0 && (
-        <p className="mb-4 text-fg-body">Import an anime list first: a board is built from the characters on this device’s lists.</p>
+        <p className="mb-4 text-fg-body">Add an anime list first. Boards use characters from it.</p>
       )}
 
       {draft.mode === 'odd' ? (
@@ -263,7 +262,7 @@ function ConnectionFields({ idBase, sentenceLabel, sentence, answersText, onSent
         />
       </Field>
       <p className="mb-3 text-xs text-fg-helper">
-        Key words, split by commas. A typed reason containing one counts. Leave it empty and the table decides.
+        Words that count as right, split by commas. Leave it empty to let the others decide.
       </p>
     </>
   );

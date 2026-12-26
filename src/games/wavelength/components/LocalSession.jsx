@@ -62,8 +62,8 @@ export default function LocalSession({
         <PassScreen
           player={players.find((p) => p.id === state.psychicId)}
           note={state.mode === 'readroom'
-            ? "You're the psychic — everyone else, look away while you answer."
-            : "You're the psychic this round — everyone else, look away."}
+            ? "You're the psychic. Everyone else, look away while you answer."
+            : "You're the psychic this round. Everyone else, look away."}
           cta={state.mode === 'readroom' ? 'Show me the card' : 'Show me the target'}
           onReady={() => setReadyFor(state.psychicId)}
         />
@@ -97,7 +97,7 @@ export default function LocalSession({
       ? `Where would ${nameOf(state.psychicId)} put it? Answer without letting anyone see.`
       : state.mode === 'cards'
         ? 'Place your dial on their card without letting anyone see it.'
-        : `“${state.clue}” — place your dial without letting anyone see it.`;
+        : `“${state.clue}”. Place your dial without letting anyone see it.`;
 
     if (readyFor !== hotSeatId) {
       return (

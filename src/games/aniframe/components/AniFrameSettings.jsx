@@ -88,9 +88,9 @@ export default function AniFrameSettings({ players, values, index, onChange, dis
         </div>
         <SettingHelp
           className="mb-5"
-          more="The faster you answer, the more a right answer is worth — up to double — so the tight crop is where the points are."
+          more="The faster you answer, the more it’s worth, up to double."
         >
-          The frame zooms out over the guess time, from a close crop to the whole shot.
+          The frame zooms out over this time.
         </SettingHelp>
 
         {hasLives(values.mode) && (
@@ -167,7 +167,7 @@ export default function AniFrameSettings({ players, values, index, onChange, dis
               label: 'Shared shows only',
               checked: values.sharedOnly,
               onChange: (v) => onChange('sharedOnly', v),
-              help: 'Only frames from shows every player has on their list, so nobody is guessing blind.',
+              help: 'Only use shows that everyone has on their list.',
             }}
             onlyShows={values.sharedOnly && players?.length > 1
               ? showKeysOf(eligibleEntries(players, { sharedSongsOnly: true }).map((e) => e.anime.title))
@@ -228,7 +228,7 @@ export default function AniFrameSettings({ players, values, index, onChange, dis
           </div>
           <SettingHelp>
             {yearNarrowed
-              ? 'Shows with no release date on file are left out while this is narrowed.'
+              ? 'Shows with no known date are left out.'
               : 'Leave at the full range to include everything, dated or not.'}
           </SettingHelp>
         </MoreSettings>
@@ -241,7 +241,7 @@ export default function AniFrameSettings({ players, values, index, onChange, dis
         )}
         {index === null && (
           <Banner tone="warning" className="mt-4">
-            Couldn&apos;t load the list of frames — check your connection. Start tries again.
+            Couldn&apos;t load the list of frames. Check your connection, then press Start again.
           </Banner>
         )}
       </Card>

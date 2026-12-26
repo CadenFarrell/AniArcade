@@ -67,7 +67,7 @@ export default function ShowPicker({
     ? 'Seat a player with a list to choose from their shows.'
     : total === 0 ? `No shared shows at this table. Untick “${shared?.label ?? 'the shared setting'}” to choose from every show.`
       : on === total ? `All ${total} ${noun}${total === 1 ? '' : 's'}${limited ? '' : " on this table's lists"}.`
-        : on === 0 ? `Every ${noun} is switched off — tick at least one.`
+        : on === 0 ? `Every ${noun} is switched off. Tick at least one.`
           : `${on} of ${total} ${noun}s.`;
 
   return (
@@ -164,8 +164,8 @@ function ShowChecklist({ rows, off, limited, shared, onChange, onClose }) {
         </button>
       </div>
       <p className="mb-4 text-sm text-fg-helper">
-        Untick a show to leave it out of this game. Shows imported later start ticked.
-        {limited && ` “${shared?.label ?? 'The shared setting'}” is on, so only shared shows are listed; untick it to choose from every show.`}
+        Untick a show to leave it out of this game.
+        {limited && ` “${shared?.label ?? 'The shared setting'}” is on, so only shared shows are listed.`}
       </p>
       {shared && <SharedSwitch shared={shared} compact />}
 

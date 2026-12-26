@@ -29,9 +29,9 @@ export const LIVES_OPTIONS = [1, 2, 3, 4, 5];
 export const SECONDS_OPTIONS = [15, 20, 30, 45, 60];
 
 export const PROMPT_OPTIONS = [
-  { id: MODES.LADDER, label: 'The game narrows it', blurb: 'One theme gets narrower every round — “Action anime”, then “…from the 2010s”, then “…animated by MAPPA”.' },
-  { id: MODES.PICK, label: 'Judge picks', blurb: 'Each round the judge picks the next prompt from three narrower ones the game deals.' },
-  { id: MODES.WRITE, label: 'Judge writes', blurb: 'The judge types each prompt. The arcade can’t check answers to it, so the table rules on every one.' },
+  { id: MODES.LADDER, label: 'The game narrows it', blurb: 'Each prompt narrows the last, like “Action anime”, then “Action anime from the 2010s”.' },
+  { id: MODES.PICK, label: 'Judge picks', blurb: 'The judge picks each prompt from three.' },
+  { id: MODES.WRITE, label: 'Judge writes', blurb: 'The judge types each prompt, and the others check every answer.' },
 ];
 
 /** A setting's prompt source, or the default for anything unknown. */

@@ -238,8 +238,8 @@ export default function TierBoard({
           </h2>
           <p className="mb-6 text-base text-fg-body">
             {ranked
-              ? 'Your order is kept, split into five even rows from the top down. You can rename and resize them afterwards.'
-              : 'Every card is kept, top row first. Switching back afterwards splits them into even rows rather than the ones you have now.'}
+              ? 'Your order is kept and split into five even rows. You can change them after.'
+              : 'Every card is kept, top row first. If you switch back, the rows are split evenly.'}
           </p>
           <div className="flex gap-3">
             <Button
@@ -442,7 +442,7 @@ function TrayZone({ cards, total, matched, query, onQuery, heldId, onTile, onDro
           first 120 of two thousand looks identical to one that is complete. */}
       {hidden > 0 && (
         <p className="mt-3 text-center text-sm text-fg-helper">
-          {hidden} more not shown — search to narrow it down.
+          {hidden} more not shown. Search to narrow it down.
         </p>
       )}
     </Card>

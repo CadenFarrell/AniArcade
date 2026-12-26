@@ -153,16 +153,16 @@ export default function AniFakeResults({
   // The round's verdict, said once — in the splash for a scored round, and as
   // the status line beside the way on.
   const verdict = wasCaught
-    ? (isRunoff ? 'Caught — in the runoff.' : 'Caught.')
+    ? (isRunoff ? 'Caught on the second vote.' : 'Caught.')
     : caught
-      ? `The table accused ${nameOf(caught)}${isRunoff ? ' in the runoff' : ''} instead — the fake walks.`
+      ? `The table accused ${nameOf(caught)}${isRunoff ? ' on the second vote' : ''} instead. The fake escapes.`
       : tiedOut
         // The floor the runoff stops at, said plainly so it reads as the rule
         // rather than as the game losing the vote.
-        ? 'It tied again in the runoff, so nobody was accused — the fake walks.'
+        ? 'The second vote tied too, so the fake escapes.'
         : anyVotes
-          ? 'The vote tied, so nobody was accused — the fake walks.'
-          : 'Nobody voted, so nobody was accused — the fake walks.';
+          ? 'The vote tied, so the fake escapes.'
+          : 'Nobody voted, so the fake escapes.';
 
   return (
     <ResultsLayout
@@ -182,8 +182,7 @@ export default function AniFakeResults({
     >
       {!scored && (
         <Banner tone="warning" className="mb-6">
-          Too many players left before the reveal to work out who the fake was —
-          this round doesn&apos;t score.
+          Too many players left, so this round doesn’t count.
         </Banner>
       )}
 
@@ -287,7 +286,7 @@ export default function AniFakeResults({
                 </div>
               </div>
               <p className="mt-4 text-fg-body">
-                {fake?.name ?? 'The fake'} was holding this one — and never knew.
+                {fake?.name ?? 'The fake'} had this one, and never knew.
               </p>
             </>
           ) : (

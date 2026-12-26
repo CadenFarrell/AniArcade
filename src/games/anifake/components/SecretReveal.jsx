@@ -69,7 +69,7 @@ export default function SecretReveal({
         {!showing ? (
           <Handoff
             player={player}
-            note="Everyone else, look away — this is their card."
+            note="Everyone else, look away. This is their card."
             cta={`I'm ${player.name} — show me`}
             onReady={() => {
               // Swallowed, not queued: a tap this early was aimed at the
@@ -92,7 +92,7 @@ export default function SecretReveal({
                 local play shows the card once and there is no private device to
                 keep it on, so the word has to be held in your head. */}
             <p className="mb-6 text-center text-fg-helper">
-              Memorize it — you won&apos;t see it again until the reveal.
+              Memorize it. You won&apos;t see it again until the reveal.
             </p>
             <Button
               variant="primary"
@@ -112,8 +112,7 @@ export default function SecretReveal({
               // word here they are left wondering whether they missed the button
               // the player before them at the table visibly had.
               <p className="mt-4 text-center text-sm text-fg-subtle">
-                You hold no character, so there&apos;s nothing for you to not-know.
-                If someone else asks, you&apos;ll get a new hint.
+                You’re the fake, so you can’t ask. If someone else does, you’ll get a new hint.
               </p>
             ) : (
               <>
@@ -130,16 +129,15 @@ export default function SecretReveal({
                   className="mt-3"
                   onClick={() => { setShowing(false); onNext(true); }}
                 >
-                  Deal again — I can&apos;t work with this
+                  I don&apos;t know them. Deal again.
                 </Button>
                 {/* The last sentence matches CardCheck's word for word — see the
                     note there for why the pinned role is stated publicly, and why
                     this screen rather than the setup card is where it belongs. */}
                 <p className="mt-3 text-center text-sm text-fg-subtle">
-                  Nobody is told who asked. Nothing happens until everyone has looked —
-                  then everyone gets a new character
-                  {dealsLeft === 1 ? ', one more time.' : `, up to ${dealsLeft} more times.`}
-                  {' '}It never changes who the fake is.
+                  Nobody is told who asked. Once everyone has looked, you all get a new character.
+                  {dealsLeft === 1 ? ' You can do this once more.' : ` You can do this ${dealsLeft} more times.`}
+                  {' '}The fake stays the same.
                 </p>
               </>
             ))}

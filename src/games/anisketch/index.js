@@ -4,7 +4,7 @@ export default {
   id: 'anisketch',
   title: 'AniSketch',
   kana: 'アニスケッチ', // decorative only — see shared/ui/kanaText.js
-  blurb: 'Draw a character from your list against the clock while everyone races to name them.',
+  blurb: 'Draw a character while everyone races to name them.',
   // The decorative cyan: every other accent is spoken for (index.css).
   accent: 'cyan',
   available: true,

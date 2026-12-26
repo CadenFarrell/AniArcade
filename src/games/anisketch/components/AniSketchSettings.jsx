@@ -42,7 +42,7 @@ export default function AniSketchSettings({ values, playerCount, onChange, onRes
           })}
         </div>
       </div>
-      <SettingHelp className="mb-4" more={`A right guess scores up to ${GUESS_MAX}, less the longer the clock has run (never under ${GUESS_MIN}), and the drawer scores ${DRAWER_PER_GUESSER} for everyone who names it.`}>
+      <SettingHelp className="mb-4" more={`A right guess scores ${GUESS_MAX} at first, down to ${GUESS_MIN} at the end. The drawer scores ${DRAWER_PER_GUESSER} for each player who gets it.`}>
         How long each drawing has.
       </SettingHelp>
 

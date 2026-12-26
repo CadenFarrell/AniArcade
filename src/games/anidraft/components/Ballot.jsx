@@ -88,7 +88,7 @@ export default function Ballot({ game, players, voter, onCast, title = 'Your Vot
       })}
       <StartBar
         width="md"
-        status={done < ROLES_PER_ROUND ? `${done} of ${ROLES_PER_ROUND} roles voted.` : 'All five voted — cast them.'}
+        status={done < ROLES_PER_ROUND ? `${done} of ${ROLES_PER_ROUND} roles voted.` : 'All five voted. Cast them.'}
         ready={done === ROLES_PER_ROUND}
       >
         <Button variant="primary" size="lg" disabled={done < ROLES_PER_ROUND} onClick={() => onCast(choices)}>

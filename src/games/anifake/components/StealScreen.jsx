@@ -60,7 +60,7 @@ export default function StealScreen({ fakeName = '', isMine, options = [], popul
             </p>
             <p className="mt-2 text-lg text-pop-teal">They were the fake.</p>
             <p className="mt-4 text-fg-body">
-              One guess at the character is all they get. Nail it and they take a point back.
+              They get one guess at the character. If it’s right, they score a point.
             </p>
           </Card>
           {/* The round is paused on one person — say so, rather than leaving a

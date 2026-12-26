@@ -57,11 +57,11 @@ export default function AniPeekSettings({ values, onChange, onReset, players = [
       <SettingHelp
         indent
         className="mb-4"
-        more="Each one tells you something about the character's show — its studio, the year it first aired, its format and what it was adapted from. A fact nobody's list or the fact pack has is shown, switched off, so you know what you are missing."
+        more="Hints are the show’s studio, year, format and source. One we don’t know is greyed out."
       >
         {values.hints
-          ? `The bidder can spend ${HINT_COST} tiles of their bid on a fact about the show.`
-          : 'Pictures only — the bid buys tiles and nothing else.'}
+          ? `The bidder can swap ${HINT_COST} tiles for a fact about the show.`
+          : 'Pictures only.'}
       </SettingHelp>
 
       {/* Which shows fold away (Caden, 2026-12-01: each card shows the two or
@@ -78,7 +78,7 @@ export default function AniPeekSettings({ values, onChange, onReset, players = [
             checked: values.sharedOnly,
             onChange: (v) => onChange('sharedOnly', v),
             help: 'Only deal characters on every player’s list.',
-            more: 'Off, a character only one of you has seen can come up, and they have the edge on it. The deal leans toward characters more of you know either way.',
+            more: 'With this off, characters more of you know still come up more often.',
           }}
           onlyShows={values.sharedOnly && players.length > 1
             ? showsWithCharacters(players, portraitPool(players, { sharedOnly: true }).map((c) => c.entry.id))

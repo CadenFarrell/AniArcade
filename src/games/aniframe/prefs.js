@@ -52,10 +52,10 @@ export { POOLS } from '../../shared/showGuess/popularPool';
 
 export const LOCAL_RACE_STYLES = [
   { id: 'buzz', label: 'Buzz pads', blurb: 'A button for each player on the screen. On a laptop, number keys 1–9 buzz too.' },
-  { id: 'shout', label: 'Shout it', blurb: 'Everyone shouts the answer; tap who said it first, then check it together. A wrong call ends the frame, since the answer is on screen.' },
+  { id: 'shout', label: 'Shout it', blurb: 'Shout the answer. Tap who said it first, then check it. A wrong answer ends the frame.' },
 ];
 
 export const LOCAL_ENTRY_STYLES = [
-  { id: 'private', label: 'Pass the device', blurb: 'Each of you gets the frame from its tightest crop, in private, one at a time.' },
-  { id: 'aloud', label: 'Say it out loud', blurb: 'The frame zooms out for the whole table; everyone says their answer, then the table ticks who got it. No speed bonus.' },
+  { id: 'private', label: 'Pass the device', blurb: 'Each player sees the frame zoom out in private, one at a time.' },
+  { id: 'aloud', label: 'Say it out loud', blurb: 'Everyone says their answer, then you tick who got it. No speed bonus.' },
 ];

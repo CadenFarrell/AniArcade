@@ -1,53 +1,45 @@
 import { BOARD_SIZE, DEFAULT_MATCH_ROUNDS } from './rules';
 import { GUESSER_POINTS, SUBJECT_POINTS } from './copy';
 
-// The game's rules sheet (shared/components/HowToSheet.jsx), built from the
-// rules' own constants. The pair count is derived the way scoreBoard counts
-// it — every pair of cards, not the neighbouring ones — so it moves with
-// BOARD_SIZE.
+// Every pair of cards, the way scoreBoard counts them, not the neighbouring ones.
 const PAIRS = (BOARD_SIZE * (BOARD_SIZE - 1)) / 2;
 
+// The game's rules sheet (shared/components/HowToSheet.jsx), built from the
+// rules' and prefs' own constants, so a retuned number reaches it by itself.
+// Kept short on purpose: .claude/rules/copy.md, and the cap in hub/howTo.test.js.
 export const HOW_TO = {
-  goal: `Put ${BOARD_SIZE} cards in order from top to bottom, as close to the answer key as you can.`,
+  goal: `Put ${BOARD_SIZE} cards in order, from top to bottom.`,
   players: '1+ players',
   sections: [
     {
       title: 'A round',
       items: [
-        `Everyone gets the same ${BOARD_SIZE} shows or characters, and a question to rank them on: release date, popularity, best to worst and more.`,
-        'Slot 1 is the top: the most of whatever the question measures.',
-        'Dealt blind, the cards arrive one at a time and a placed card cannot move. Dealt open, you see all of them, arrange them, then lock in.',
-        'On one device, each player places their whole board and then passes it on, or set it to pass after every card.',
+        'Everyone ranks the same cards, like by release date or best to worst.',
+        'Slot 1 is the most of whatever you are ranking.',
+        'Blind: cards come one at a time and can’t be moved. Open: you see them all first.',
       ],
     },
     {
-      title: 'The answer key',
+      title: 'The right order',
       items: [
-        'Real facts: checked against the real numbers.',
-        'Guess a friend’s taste: one player, the subject, ranks honestly, and everyone else guesses their order. The subject changes every round.',
+        'Real facts: the real numbers decide.',
+        'Guess a friend’s taste: one player ranks honestly, and the rest guess their order.',
       ],
     },
     {
       title: 'Scoring',
       items: [
-        `Every pair of cards counts: ${PAIRS} pairs on ${BOARD_SIZE} cards, a point for each pair in the right order. Cards with the same value are right either way round.`,
-        'On the reveal, every line that crosses another is a pair you had the wrong way round.',
-        `On a taste round, everyone guessing scores ${GUESSER_POINTS} A tie for closest pays everyone in it.`,
-        `The subject scores ${SUBJECT_POINTS} So it pays to rank the way your friends expect.`,
-        `A match is ${DEFAULT_MATCH_ROUNDS} rounds by default, then the final scores. Set the rounds to Endless to keep dealing new tens.`,
+        `A point for each pair in the right order, out of ${PAIRS}.`,
+        `Taste rounds: guessers score ${GUESSER_POINTS}`,
+        `The player being guessed scores ${SUBJECT_POINTS}`,
+        `The highest total after ${DEFAULT_MATCH_ROUNDS} rounds wins.`,
       ],
     },
     {
-      title: 'Tier lists',
+      title: 'Settings',
       items: [
-        'Pick Tier list or Full ranking under “What are we doing?” to rank your whole list instead. There is no score; online, you compare lists with each other.',
-      ],
-    },
-    {
-      title: 'Settings worth knowing',
-      items: [
-        'Whose shows (real facts only): Our lists, or Any popular show, which is well-known shows and their main characters, watched or not, so nobody needs a list.',
-        'Choose shows: untick a show and nothing from it is in the deck (tier lists still use the whole list). Every show starts ticked, and the game remembers your picks.',
+        'Tier list or Full ranking: rank your whole list instead, with no score.',
+        'Choose shows: turn off shows you don’t want.',
       ],
     },
   ],

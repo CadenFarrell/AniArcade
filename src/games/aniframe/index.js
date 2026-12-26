@@ -4,7 +4,7 @@ export default {
   id: 'aniframe',
   title: 'AniFrame',
   kana: 'アニフレーム', // decorative only — see shared/ui/kanaText.js
-  blurb: 'One frame from a random episode, zooming out. Name the anime before the whole shot shows.',
+  blurb: 'Name the anime from one frame of an episode as it zooms out.',
   // The decorative rust ink: every other accent is spoken for (index.css).
   accent: 'rust',
   available: true,

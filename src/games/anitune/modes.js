@@ -9,18 +9,18 @@ export const MODES = [
     id: RACE,
     icon: 'bell', // a name from shared/ui/icons.js
     label: 'Race',
-    blurb: 'First correct answer takes the point. Miss and you’re out for that song.',
+    blurb: 'The first right answer scores. Get it wrong and you’re out for that song.',
   },
   {
     id: SIMULTANEOUS,
     icon: 'pencil',
     label: 'Everyone guesses',
-    blurb: 'Everyone answers the same clip. Everyone who gets it right scores.',
+    blurb: 'Everyone answers, and everyone who is right scores.',
   },
   {
     id: LIVES,
     icon: 'heart',
     label: 'Last one standing',
-    blurb: 'Everyone answers, and a miss costs a life. Outlast the table.',
+    blurb: 'Everyone answers. A wrong or missing answer costs a life. Last player in wins.',
   },
 ];

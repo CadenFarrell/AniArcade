@@ -57,7 +57,7 @@ export const DEFAULT_PREFS = {
 
 export const PACES = [
   { id: 'seat', label: 'Whole board each', blurb: 'Each player places all ten, then passes the device on.' },
-  { id: 'card', label: 'Card by card', blurb: 'Everyone places each card before the next is shown — the device goes round every card.' },
+  { id: 'card', label: 'Card by card', blurb: 'Pass the device round for every card.' },
 ];
 
 /**

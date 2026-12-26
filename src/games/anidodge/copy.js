@@ -1,6 +1,6 @@
 import { MIN_PLAYERS, ONLINE_MIN_PLAYERS } from './rules';
 
-export const TAGLINE = 'Say anything — except what the judge says';
+export const TAGLINE = 'Say anything except what the judge says';
 
 /**
  * The StartBar line for setup and the lobby, and whether Start is open — one
@@ -14,10 +14,10 @@ export function setupStatus({ count, dealable = true, settings, packStatus, judg
   let status;
   if (count < min) {
     status = online
-      ? `Waiting for more players — a judge and at least ${min - 1} dodgers.`
+      ? `Waiting for more players. You need a judge and at least ${min - 1} dodgers.`
       : `Seat at least ${min}: a judge and ${min - 1} dodgers.`;
   } else if (loading) status = 'Loading show facts…';
-  else if (!dealable) status = 'These lists are too small to deal prompts from — add a player with a list.';
+  else if (!dealable) status = 'These lists are too small. Add a player with a list.';
   else status = `${judgeName ? `${judgeName} judges` : 'Random judge'} · ${count - 1} dodgers · ${settings.lives} ${settings.lives === 1 ? 'life' : 'lives'} each`;
   return { status, ready: count >= min && !loading && dealable };
 }

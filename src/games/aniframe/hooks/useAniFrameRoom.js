@@ -26,6 +26,6 @@ export function useAniFrameRoom() {
   return useShowGuessRoom({
     storageKey: ROOM_KEY,
     deal,
-    orphanMessage: 'The host left while dealing frames — start the game again when you’re ready.',
+    orphanMessage: 'The host left before the game started. Start it again when you’re ready.',
   });
 }

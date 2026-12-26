@@ -4,7 +4,7 @@ export default {
   id: 'anidodge',
   title: 'AniDodge',
   kana: 'アニドッジ', // decorative only — see shared/ui/kanaText.js
-  blurb: 'One judge, a prompt that keeps narrowing. Name anything that fits — just not what the judge names.',
+  blurb: 'Give an answer that fits the prompt, but not the same one as the judge.',
   // The decorative mauve ink: every other accent is spoken for (index.css).
   accent: 'mauve',
   available: true,

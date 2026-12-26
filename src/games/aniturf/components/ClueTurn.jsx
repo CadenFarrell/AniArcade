@@ -21,12 +21,11 @@ export default function ClueTurn({ game, team, footing, traps, detour = null, on
       <RoundHeader
         title="Your clue"
         tag={`${TEAM_NAMES[team]} key`}
-        hint="Ringed squares are your footing. One word, and how many squares it points to — your team may claim that many."
+        hint="Ringed squares are safe for your team. Give one word, and how many squares it points to."
       />
       {fresh.length > 0 && (
         <Banner tone="info" className="mb-4">
-          Your route was cut, so your key now runs a detour. New footing:{' '}
-          {fresh.map((i) => game.board[i]?.name).join(', ')} — marked NEW on the board.
+          Your route was cut, so you have new safe squares: {fresh.map((i) => game.board[i]?.name).join(', ')}. They are marked NEW.
         </Banner>
       )}
       <TurfBoard board={game.board} marks={game.marks} keyView={{ team, footing, traps, fresh }} />

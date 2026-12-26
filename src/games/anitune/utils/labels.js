@@ -57,7 +57,7 @@ export function noSongsMessage({ unresolved = [], themeless = [], networkFailed 
     return 'Couldn’t load the list of popular shows. Check the connection and try again.';
   }
   if (networkFailed) {
-    return 'Couldn’t reach AnimeThemes, where the songs come from. Check the connection, or try again in a minute.';
+    return 'Couldn’t load the songs. Check your connection, or try again in a minute.';
   }
   const skipped = unresolved.length + themeless.length;
   return skipped

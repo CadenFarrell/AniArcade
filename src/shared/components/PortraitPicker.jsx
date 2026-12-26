@@ -63,8 +63,7 @@ export default function PortraitPicker({ profile, onSave, onClose }) {
         </button>
       </div>
       <p className="mb-5 text-sm text-fg-helper">
-        The face {profile.name} wears in every game. If someone seated earlier picked the same
-        character, they keep it.
+        {profile.name} will have this face in every game. If two players pick the same one, the first to sit down keeps it.
       </p>
 
       {all.length === 0 ? (

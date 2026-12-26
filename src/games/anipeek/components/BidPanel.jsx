@@ -24,7 +24,7 @@ export default function BidPanel({ heading, bid, onBid, onPass, missCost = 0 }) 
       <p className="mb-4 text-center text-sm text-fg-helper">
         {bid
           ? `Go lower than ${bid.n}, or pass.`
-          : `You open — bid anything from ${MIN_BID} to ${MAX_BID} tiles.`}
+          : `You go first. Bid anything from ${MIN_BID} to ${MAX_BID} tiles.`}
       </p>
       <NumberInput
         id="anipeek-bid"

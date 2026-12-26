@@ -48,7 +48,7 @@ export default function RoleEditor({ roles, onSave, onDelete }) {
   return (
     <Card title="Your own roles" padding="lg" className="mb-6">
       <p className="mb-3 text-sm text-fg-helper">
-        A job in the story the table can argue about. Nothing checks who fits it — that’s the vote’s job.
+        A part in a story, like “Rival”. The vote decides who fits it best.
       </p>
 
       <label htmlFor="anidraft-role-name" className="mb-1 block text-sm font-bold text-fg-body">Role name</label>
@@ -127,8 +127,7 @@ export default function RoleEditor({ roles, onSave, onDelete }) {
 export function OwnRolesBanner({ count }) {
   return (
     <Banner tone="warning" className="mb-6">
-      “Only mine” needs at least {MIN_OWN_ROLES} roles — you have {count}. Write {MIN_OWN_ROLES - count} more below, or
-      pick another deck.
+      “Only mine” needs at least {MIN_OWN_ROLES} roles, and you have {count}. Write {MIN_OWN_ROLES - count} more, or pick another deck.
     </Banner>
   );
 }

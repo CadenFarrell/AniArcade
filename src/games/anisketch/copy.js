@@ -17,7 +17,7 @@ export function setupStatus({ count, settings, poolSize, online = false }) {
   const turns = roundsFor(settings.laps, count);
   const need = turns + Math.max(0, settings.choices - 1);
   if (poolSize < need) {
-    return { ready: false, short: true, status: `These lists hold ${poolSize} pictured characters — the game needs ${need}.` };
+    return { ready: false, short: true, status: `These lists have ${poolSize} characters with pictures, and the game needs ${need}.` };
   }
   return { ready: true, short: false, status: `${count} players · ${turns} drawings · ${settings.drawSeconds}s each` };
 }

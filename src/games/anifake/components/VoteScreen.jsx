@@ -65,7 +65,7 @@ export default function VoteScreen({
         <Screen center>
           <Handoff
             player={voter}
-            note="Votes are secret — everyone else, look away."
+            note="Votes are secret. Everyone else, look away."
             cta={`I'm ${voter?.name} — let me vote`}
             onReady={() => setHandedOver(true)}
           />
@@ -93,8 +93,7 @@ export default function VoteScreen({
           <Banner tone="warning" className="mb-6">
             It tied between{' '}
             <span className="font-extrabold">{runoffCandidates.map(nameOf).join(' and ')}</span>.
-            Everyone votes again on just those names — and if it ties a second time,
-            nobody is accused and the fake walks.
+            Vote again, on just those names. If it ties again, the fake escapes.
           </Banner>
         )}
 

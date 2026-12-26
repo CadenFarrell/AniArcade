@@ -72,7 +72,7 @@ export default function SpokenRace({
 
   return (
     <div className="mt-6">
-      <p className="mb-4 text-center text-base text-fg-body">Shout it out — first to name the show takes the point.</p>
+      <p className="mb-4 text-center text-base text-fg-body">Shout it out. First to name the show takes the point.</p>
       <Button variant="primary" size="xl" fullWidth sound="buzz" onClick={() => setPicking(true)}>
         Someone got it
       </Button>

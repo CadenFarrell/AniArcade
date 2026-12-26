@@ -37,6 +37,6 @@ export function useAniTuneRoom() {
   return useShowGuessRoom({
     storageKey: ROOM_KEY,
     deal: dealSongs,
-    orphanMessage: 'The host left while finding songs — start the game again when you’re ready.',
+    orphanMessage: 'The host left before the game started. Start it again when you’re ready.',
   });
 }

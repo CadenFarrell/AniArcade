@@ -43,9 +43,9 @@ export default function OnlineLobby({ room }) {
   const canStart = active.length >= MIN_PLAYERS && ready.ok && enoughChars;
 
   const status = !room.isHost ? `Waiting for ${room.hostName || 'the host'} to start.`
-    : active.length < MIN_PLAYERS ? `Waiting for players — this game needs ${MIN_PLAYERS}.`
+    : active.length < MIN_PLAYERS ? `Waiting for players. This game needs ${MIN_PLAYERS}.`
       : !ready.ok ? ready.reason
-        : !enoughChars ? `Not enough characters for the board — found ${available} of ${CELLS}.`
+        : !enoughChars ? `Not enough characters for the board. Found ${available} of ${CELLS}.`
           : `Red ${teams.red.length} v Blue ${teams.blue.length} · ${available} characters to draw from`;
 
   return (

@@ -81,12 +81,12 @@ export const DEFAULT_PREFS = {
 
 export const LOCAL_RACE_STYLES = [
   { id: 'buzz', label: 'Buzz pads', blurb: 'A button for each player on the screen. On a laptop, number keys 1–9 buzz too.' },
-  { id: 'shout', label: 'Shout it', blurb: 'Everyone shouts the answer; tap who said it first, then check it together. A wrong call ends the song, since the answer is on screen.' },
+  { id: 'shout', label: 'Shout it', blurb: 'Shout the answer. Tap who said it first, then check it. A wrong answer ends the song.' },
 ];
 
 export const LOCAL_ENTRY_STYLES = [
   { id: 'private', label: 'Pass the device', blurb: 'Everyone types their answer in private, one at a time.' },
-  { id: 'aloud', label: 'Say it out loud', blurb: 'Everyone says their answer, then the table ticks who got it. No speed bonus.' },
+  { id: 'aloud', label: 'Say it out loud', blurb: 'Everyone says their answer, then you tick who got it. No speed bonus.' },
 ];
 // Deliberately absent: allowSpoilers / allowNsfw. They gated on AnimeThemes'
 // per-entry video flags, which say nothing about the audio this game plays —

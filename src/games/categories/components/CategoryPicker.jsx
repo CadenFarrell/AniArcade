@@ -170,8 +170,7 @@ export default function CategoryPicker({
           </div>
         )}
         <p className="mt-3 text-sm text-fg-subtle">
-          Anything the table can rule on — nothing here is checked against a database, so a
-          clause no anime site could ever know is exactly the point.
+          Write anything you can answer yes or no to.
         </p>
       </Card>
 

@@ -107,7 +107,7 @@ export default function QuizSettings({
               <SettingHelp
                 indent
                 className="mb-4"
-                more="Never in the top row — a wager on the easiest clue on the board would be free money. Somebody on zero can still bet up to 1,000."
+                more="Never in the top row. A player on zero can still bet up to 1,000."
               >
                 One hidden cell where whoever finds it bets on the clue, alone.
               </SettingHelp>
@@ -139,7 +139,7 @@ export default function QuizSettings({
           <SettingHelp
             indent
             className="mb-3"
-            more="Running out the clock counts as a miss and costs the clue’s points. Online, an untimed clue waits for its player — the host can reveal early."
+            more="Running out of time costs the clue’s points. With no clock, the host can reveal early."
           >
             A countdown on every clue.
           </SettingHelp>
@@ -240,7 +240,7 @@ function TopicSwitches({ values, onChange, report, disabled }) {
       <MoreSettings about="categories">
         <SettingHelp className="mb-4">
           {board
-            ? 'Switch off any you’d rather skip. The board picks its columns from the ones left on.'
+            ? 'Turn off any you don’t want.'
             : 'Switch off any you’d rather skip. Questions come from the ones left on.'}
         </SettingHelp>
 
@@ -327,8 +327,8 @@ function PoolLine({ report, pool, players, topicsOff }) {
     return (
       <Banner tone="warning">
         {pool === 'shared' && players.length > 1
-          ? 'No shows in common. Pick “Shows anyone has”, or “The whole fact pack” to play without lists.'
-          : 'No shows on these lists yet. Import one, or pick “The whole fact pack”.'}
+          ? 'You have no shows in common. Pick “Shows anyone has” or “The whole fact pack”.'
+          : 'Nobody has a list yet. Add one, or pick “The whole fact pack”.'}
       </Banner>
     );
   }
@@ -343,7 +343,7 @@ function PoolLine({ report, pool, players, topicsOff }) {
       {!report.playable && (
         <Banner tone="warning" className="mt-3">
           {topicsOff?.length
-            ? 'That isn’t enough to fill a game. Widen the pool above, or switch more categories on below.'
+            ? 'That isn’t enough for a game. Pick more shows above, or turn on more categories below.'
             : 'That isn’t enough to fill a game. Widen the pool above.'}
         </Banner>
       )}

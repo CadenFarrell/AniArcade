@@ -4,7 +4,7 @@ export default {
   id: 'aniname',
   title: 'AniName',
   kana: 'アニネーム', // decorative only — see shared/ui/kanaText.js
-  blurb: 'Bid how many of a category you can name, then name them before the clock runs out.',
+  blurb: 'Bid how many you can name, then name them before time runs out.',
   // The decorative umber ink: every other accent is spoken for (index.css).
   accent: 'umber',
   available: true,

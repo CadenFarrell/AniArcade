@@ -6,8 +6,8 @@ import { Card, Mark } from '../../../shared/ui';
 // naming — "You" online for this device's player, the name otherwise.
 export default function RevealCard({ card, result, who, children }) {
   let line;
-  if (result?.void === 'left') line = <p className="text-fg-body">{who(result.by)} left — no points this round.</p>;
-  else if (result?.void === 'broken') line = <p className="text-fg-body">No portrait left to deal — no points this round.</p>;
+  if (result?.void === 'left') line = <p className="text-fg-body">{who(result.by)} left, so there are no points this round.</p>;
+  else if (result?.void === 'broken') line = <p className="text-fg-body">No portrait left to deal, so there are no points this round.</p>;
   else if (result?.correct) {
     line = (
       <p className="flex flex-wrap items-center justify-center gap-2 text-fg-body">

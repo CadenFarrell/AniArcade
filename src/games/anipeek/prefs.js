@@ -26,6 +26,6 @@ export const DEFAULT_PREFS = {
 export const ROUNDS_RANGE = { min: 4, max: 16 };
 
 export const ANSWER_STYLES = [
-  { id: CHOICE, label: 'Multiple choice', blurb: 'Four names, one right — the other three from the same show where it can.' },
-  { id: TYPED, label: 'Type it', blurb: 'No options — type the name, with suggestions from every list at the table.' },
+  { id: CHOICE, label: 'Multiple choice', blurb: 'Four names, one right.' },
+  { id: TYPED, label: 'Type it', blurb: 'Type the name, with suggestions.' },
 ];

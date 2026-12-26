@@ -72,7 +72,7 @@ export default function OnlineRound({ room }) {
         />
         <Card padding="lg" className="mb-5 text-center">
           <p className="text-lg text-fg-body">
-            {amGiver ? 'One moment — your card is on its way.' : `${givers} are about to see who they’re describing.`}
+            {amGiver ? 'One moment. Your card is on its way.' : `${givers} are about to see who they’re describing.`}
           </p>
         </Card>
       </>,
@@ -118,7 +118,7 @@ export default function OnlineRound({ room }) {
       bar = <WordBar key={`${turn}:${n}`} banned={card.banned} wait={wait} onAdd={room.addWord} />;
     } else {
       bar = (
-        <StartBar width="md" status={capped ? 'Last guesses — then the turn is over.' : `Waiting for ${plain(speaker)}’s word.`}>
+        <StartBar width="md" status={capped ? 'Last guesses, then the turn is over.' : `Waiting for ${plain(speaker)}’s word.`}>
           {null}
         </StartBar>
       );
@@ -134,9 +134,9 @@ export default function OnlineRound({ room }) {
     );
   } else {
     const status = !n ? `Waiting for ${plain(first)}’s first word.`
-      : forMe ? 'Guess in — waiting for the next word.'
+      : forMe ? 'Guess in. Waiting for the next word.'
         : forTeam ? `${forTeam} is guessing ${plain(game.chain[n - 1].by)}’s word.`
-          : 'Watching — this turn is the other team’s.';
+          : 'Watching. This turn is the other team’s.';
     bar = <StartBar width="md" status={status}>{null}</StartBar>;
   }
 
@@ -150,7 +150,7 @@ export default function OnlineRound({ room }) {
       {amGiver && (card ? (
         <SecretCard card={card} compact>
           {!n && game.skips < SKIPS && (
-            <Button variant="secondary" fullWidth onClick={room.skip}>Don&apos;t know them — another</Button>
+            <Button variant="secondary" fullWidth onClick={room.skip}>Don&apos;t know them. Deal another.</Button>
           )}
         </SecretCard>
       ) : (

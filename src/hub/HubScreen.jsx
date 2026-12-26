@@ -724,8 +724,7 @@ export default function HubScreen() {
               popular show" are a setting away. */}
           {!activeProfile && (
             <p className="mb-5 text-sm text-fg-body">
-              No list yet? AniWave and AniTag play without one, and AniQuiz and AniFrame have
-              a no-list setting. For the rest, press <span className="font-bold">Set profile</span> up
+              No list yet? You can play AniWave and AniTag without one. For the rest, press <span className="font-bold">Set profile</span> up
               top to add your anime list.
             </p>
           )}

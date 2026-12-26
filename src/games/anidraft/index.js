@@ -4,7 +4,7 @@ export default {
   id: 'anidraft',
   title: 'AniDraft',
   kana: 'アニドラフト', // decorative only — see shared/ui/kanaText.js
-  blurb: 'Snake-draft a team of characters from everyone’s lists into roles, then the table votes on the best pick for each.',
+  blurb: 'Draft a character for each role, then vote on who picked best.',
   // The decorative magenta ink: every other accent is spoken for (index.css).
   accent: 'magenta',
   available: true,

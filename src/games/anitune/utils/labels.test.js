@@ -60,7 +60,7 @@ describe('noSongsMessage', () => {
   // 2026-11-29: every request failed, and the old line blamed hundreds of shows.
   it('blames the connection, not the shows, when a request failed', () => {
     const msg = noSongsMessage({ unresolved: [{}, {}, {}], themeless: [], networkFailed: true });
-    expect(msg).toMatch(/Couldn’t reach AnimeThemes/);
+    expect(msg).toMatch(/Couldn’t load the songs\. Check your connection/);
     expect(msg).not.toMatch(/had no themes/);
   });
 

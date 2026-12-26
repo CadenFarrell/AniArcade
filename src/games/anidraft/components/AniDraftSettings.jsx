@@ -39,7 +39,7 @@ export default function AniDraftSettings({ values, onChange, onReset, players = 
       </Field>
       <SettingHelp
         className="mb-5"
-        more="The first pick moves one seat each round, and so does the last — in a snake they are the same player’s back-to-back picks."
+        more="The first pick moves to the next player each round."
       >
         {`A round is one draft of ${ROLES_PER_ROUND} roles and one vote.`}
       </SettingHelp>
@@ -51,7 +51,7 @@ export default function AniDraftSettings({ values, onChange, onReset, players = 
       </Field>
       <SettingHelp
         className="mb-5"
-        more={`Write roles in “Your own roles” below. “Only mine” needs at least ${ROLES_PER_ROUND}; with fewer than ${ROLES_PER_ROUND} for each round, some come back in a later round.`}
+        more={`Write roles in “Your own roles” below. “Only mine” needs at least ${ROLES_PER_ROUND}. With fewer than ${ROLES_PER_ROUND} a round, some repeat.`}
       >
         {readOnly ? guestRolesNote(values.roleDeck) : rolesNote(values.roleDeck, ownRoles)}
       </SettingHelp>
@@ -103,7 +103,7 @@ function guestRolesNote(deck) {
 
 function rolesNote(deck, own) {
   const yours = `${own} of your own`;
-  if (deck === 'builtin') return `${BUILT_IN_COUNT} built-in roles${own ? ` — your ${own} sit this one out` : ''}.`;
-  if (deck === 'mine') return own ? `Only the ${own} role${own === 1 ? '' : 's'} you wrote.` : 'Only roles you write — none yet.';
-  return own ? `${BUILT_IN_COUNT} built-in roles and ${yours}.` : `${BUILT_IN_COUNT} built-in roles — write your own below to add them.`;
+  if (deck === 'builtin') return `${BUILT_IN_COUNT} built-in roles${own ? `, and your ${own} won’t be used` : ''}.`;
+  if (deck === 'mine') return own ? `Only the ${own} role${own === 1 ? '' : 's'} you wrote.` : 'Only roles you write. None yet.';
+  return own ? `${BUILT_IN_COUNT} built-in roles and ${yours}.` : `${BUILT_IN_COUNT} built-in roles. Write your own below to add them.`;
 }

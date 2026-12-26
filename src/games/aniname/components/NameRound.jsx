@@ -48,7 +48,7 @@ export default function NameRound({
     hint = game.deadlineAt == null ? 'Hand the device over.' : `${right} of ${bid.n} named.`;
   } else if (phase === 'review') {
     title = 'Table Decides';
-    hint = `${right} of ${bid.n} right so far. Rule on the names the arcade doesn’t know.`;
+    hint = `${right} of ${bid.n} right so far. Decide on the names the game doesn’t know.`;
   } else {
     title = result?.void ? 'Round Void' : result?.made ? 'Named Them!' : 'Fell Short';
   }
@@ -106,7 +106,7 @@ export default function NameRound({
         {!mayJudge && waiting(`The table is ruling on ${nameOf(bidder)}’s answers…`)}
         {mayJudge && youId && judges.length > 1 && (
           <p className="mb-3 text-center text-sm text-fg-helper">
-            The table votes on each name. Half saying yes accepts it; more than half saying no rejects it.
+            Vote on each name. It counts if at least half say yes.
           </p>
         )}
         <AnswerList
@@ -182,7 +182,7 @@ function Reveal({ game, cat, index, who, children }) {
   const known = cat && index ? [...answersFor(index, cat)].filter(([key]) => !said.has(key)) : [];
   let line;
   if (!result) line = null;
-  else if (result.void) line = `${who(result.by)} left — no points this round.`;
+  else if (result.void) line = `${who(result.by)} left, so there are no points this round.`;
   else if (result.made) line = `${who(result.by)} named ${result.n} for ${result.n} points.`;
   else line = `${who(result.by)} named ${result.count} of ${result.n} — everyone else +${missPoints(result.n)}.`;
   return (

@@ -145,7 +145,7 @@ describe('listSourceOf', () => {
 describe('friendlyImportError', () => {
   it('says a private AniList list is private, and what to do', () => {
     const { message } = friendlyImportError('AniList error: Private User', { username: ' Mia ' });
-    expect(message).toMatch(/“Mia” keeps their AniList list private/);
+    expect(message).toMatch(/“Mia”’s AniList list is private/);
     expect(message).toMatch(/list file/);
   });
 

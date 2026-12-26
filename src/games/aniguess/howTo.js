@@ -18,7 +18,7 @@ export const HOW_TO = {
         'Each turn, ask one yes/no question or make one guess.',
         'A wrong guess only ends your turn. You can guess again.',
         'If nobody knows the answer, ask something else for free.',
-        `When you are the last one guessing, you get the slowest solver’s turns plus ${LAST_STANDING_TURNS}. The last one must be a guess.`,
+        `Last one guessing? You get the slowest solver’s turns plus ${LAST_STANDING_TURNS}. The final one is a guess.`,
       ],
     },
     {

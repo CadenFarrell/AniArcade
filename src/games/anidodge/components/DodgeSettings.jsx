@@ -26,7 +26,7 @@ export default function DodgeSettings({ values, onChange, onReset, players = [],
           {PROMPT_OPTIONS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
         </Select>
       </Field>
-      <SettingHelp className="mb-4" more="Each prompt is narrower than the last, so fewer answers fit and the dodgers are pushed toward the obvious ones — which is exactly what the judge is guessing.">
+      <SettingHelp className="mb-4" more="Each prompt is narrower than the last, so it gets harder.">
         {chosen.blurb}
       </SettingHelp>
 

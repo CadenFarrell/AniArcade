@@ -19,7 +19,7 @@ export default function BidPanel({ heading, bid, onBid, onPass }) {
     <Card padding="lg">
       <p className="mb-1 text-center font-display text-xl font-extrabold text-fg-strong">{heading}</p>
       <p className="mb-4 text-center text-sm text-fg-helper">
-        {bid ? `Raise above ${bid.n}, or drop out.` : `You open — bid anything from ${MIN_BID} to ${MAX_BID}.`}
+        {bid ? `Raise above ${bid.n}, or drop out.` : `You go first. Bid anything from ${MIN_BID} to ${MAX_BID}.`}
       </p>
       <NumberInput id="aniname-bid" ariaLabel="Count" min={floor} max={MAX_BID} value={n} onChange={setN} className="mb-2" />
       <p className="mb-4 text-center text-sm text-fg-body">

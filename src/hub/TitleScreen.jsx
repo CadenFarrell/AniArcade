@@ -64,7 +64,7 @@ export default function TitleScreen({ onStart }) {
           </span>
         </h1>
         <p className="mt-6 max-w-xs text-lg text-fg-body">
-          Party games built from the anime you&rsquo;ve watched — on one screen or across a room.
+          Party games about the anime you’ve watched. Play on one device or online.
         </p>
 
         <div className="mt-10">

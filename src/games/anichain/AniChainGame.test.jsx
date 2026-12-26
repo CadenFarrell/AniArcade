@@ -221,7 +221,7 @@ describe('AniChain, one device', { timeout: 60000 }, () => {
 
     await act(async () => { vi.advanceTimersByTime(10_500); });
     expect(screen.getByText(/0 words said · 1 lost/i)).toBeTruthy();
-    expect(screen.getByText(/Time ran out — \w+’s word is lost/)).toBeTruthy();
+    expect(screen.getByText(/Time ran out. \w+’s word is lost/)).toBeTruthy();
     expect(screen.getByRole('heading', { level: 2, name: /'s Word$/ }).textContent).not.toBe(first);
     // Nothing was said, so nobody has a guess to credit.
     expect(button('Got it')).toBeNull();

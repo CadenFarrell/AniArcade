@@ -126,7 +126,7 @@ export default function OnlineGame({ onBack, onExit }) {
   const banner = lostNews && (
     <Banner tone="info" className="mb-4">
       {byId.get(lostNews.from)?.name ?? 'A clue-giver'} left, so {byId.get(lostNews.to)?.name ?? 'a teammate'} now
-      gives {TEAM_NAMES[lostNews.team]}&apos;s clues with a fresh key — the traps the old one planted went with them.
+      gives {TEAM_NAMES[lostNews.team]}&apos;s clues with a new key. The old traps are gone.
     </Banner>
   );
 

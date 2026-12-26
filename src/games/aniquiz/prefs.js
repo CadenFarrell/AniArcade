@@ -58,19 +58,19 @@ export const FORMATS = [
     id: BOARD,
     icon: 'grid', // a name from shared/ui/icons.js
     label: 'Board',
-    blurb: 'Pick from a grid of categories. Harder clues are worth more.',
+    blurb: 'Pick clues from a grid. Harder ones are worth more.',
   },
   {
     id: QUIZ,
     icon: 'list',
     label: 'Quick quiz',
-    blurb: 'A straight run of questions, easiest first.',
+    blurb: 'Questions in a row, easiest first.',
   },
 ];
 
 export const ANSWER_STYLES = [
   { id: CHOICE, label: 'Multiple choice', blurb: 'Four options, one right.' },
-  { id: TYPED, label: 'Type it', blurb: 'No options — type the answer, with suggestions as you go.' },
+  { id: TYPED, label: 'Type it', blurb: 'Type the answer, with suggestions.' },
 ];
 
 export const CATEGORY_RANGE = { min: 2, max: 6 };

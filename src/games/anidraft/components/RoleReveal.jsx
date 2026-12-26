@@ -62,7 +62,7 @@ export default function RoleReveal({ game, players, youId = null }) {
                 );
               })}
             </ol>
-            {winners.length > 1 && <p className="px-1 pt-1 text-sm text-fg-helper">A tie — each scores the point.</p>}
+            {winners.length > 1 && <p className="px-1 pt-1 text-sm text-fg-helper">A tie. Each scores the point.</p>}
           </Card>
         );
       })}

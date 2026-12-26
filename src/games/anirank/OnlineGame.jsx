@@ -127,7 +127,7 @@ export default function OnlineGame({ onBack, onExit }) {
             {/* The subject ranks for real — they are the answer key, so telling
                 them to guess at themselves would be nonsense. */}
             {isOpinion(room.axis) && room.subjectId === room.myPlayerId
-              ? 'You’re the subject — rank these honestly. Everyone else is guessing at you.'
+              ? 'You’re the subject. Rank these honestly. Everyone else is guessing your order.'
               : promptFor(room.axis, room.subject?.name ?? 'they')}
           </p>
 
@@ -147,7 +147,7 @@ export default function OnlineGame({ onBack, onExit }) {
           ) : (
             <p className="mb-4 text-center text-base text-fg-helper">
               {open
-                ? 'Tap a card then a slot. Tap two slots to swap them — nothing counts until you lock in.'
+                ? 'Tap a card, then a slot. Tap two slots to swap them. Lock in when you’re done.'
                 : 'Pick a slot. Once it is placed it cannot be moved.'}
             </p>
           )}

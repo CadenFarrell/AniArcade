@@ -142,7 +142,7 @@ export default function RoomShell({ room, onExit, codeInPage = false, nextGame =
             is trying to read. Three people dropping at once is one fact anyway. */}
         {room.dropping.slice(0, 2).map(({ player, remainingMs }) => (
           <Banner key={player.id} tone="warning" className="shadow-pop-sm">
-            {player.name} disconnected — waiting {Math.ceil(remainingMs / 1000)}s…
+            {player.name} disconnected. Waiting {Math.ceil(remainingMs / 1000)}s…
           </Banner>
         ))}
         {room.dropping.length > 2 && (

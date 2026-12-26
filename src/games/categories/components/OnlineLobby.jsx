@@ -72,7 +72,7 @@ export default function OnlineLobby({ room }) {
 
   const status = !room.isHost ? `Waiting for ${room.hostName || 'the host'} to start.`
     : enoughPlayers ? `${active.length} players · no list needed`
-      : `Waiting for players — this game needs ${MIN_PLAYERS}.`;
+      : `Waiting for players. This game needs ${MIN_PLAYERS}.`;
 
   return (
     <SetupLayout
@@ -95,7 +95,7 @@ export default function OnlineLobby({ room }) {
           />
           {room.isHost && !enoughPlayers && (
             <Banner tone="warning" className="mb-6">
-              Needs {MIN_PLAYERS} players — somebody has to be able to answer.
+              Needs {MIN_PLAYERS} players.
             </Banner>
           )}
         </>

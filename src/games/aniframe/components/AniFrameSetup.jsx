@@ -52,7 +52,7 @@ export default function AniFrameSetup({ onStart, preparing, progress, error, onB
   const status = preparing && progress
     ? `Loading frames… ${progress.done}/${progress.total}`
     : players.length === 0 ? 'Seat at least one player.'
-      : !popular && !everyoneHasShows ? 'Everyone needs an anime list — or play “Any popular show”.'
+      : !popular && !everyoneHasShows ? 'Everyone needs an anime list, or play “Any popular show”.'
         : index === undefined ? 'Loading the frames…'
           : inPlay === 0 ? 'No shows with frames in play.'
             : `${players.length} player${players.length === 1 ? '' : 's'}${inPlay != null ? ` · ${inPlay} show${inPlay === 1 ? '' : 's'} in play` : ''}`;
@@ -71,13 +71,12 @@ export default function AniFrameSetup({ onStart, preparing, progress, error, onB
 
       {!popular && players.length > 1 && settings.sharedOnly && inPlay === 0 && (
         <Banner tone="warning" className="mb-4">
-          No shows in common have frames — turn off &ldquo;Shared shows only&rdquo; under Shows,
-          or play &ldquo;Any popular show&rdquo;.
+          You have no shows in common with frames. Turn off “Shared shows only”, or play “Any popular show”.
         </Banner>
       )}
       {!popular && !everyoneHasShows && players.length > 0 && (
         <Banner tone="warning" className="mb-4">
-          Everyone needs an anime list — tap a player to import theirs, or switch The frames to &ldquo;Any popular show&rdquo;.
+          Everyone needs an anime list. Tap a player’s face to add one, or switch The frames to “Any popular show”.
         </Banner>
       )}
       {error && <Banner tone="danger" className="mb-4">{error}</Banner>}

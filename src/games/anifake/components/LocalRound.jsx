@@ -112,8 +112,7 @@ export default function LocalRound({ players, pool, settings, earlier = [], onFi
               Someone drew a blank
             </p>
             <p className="mt-2 text-lg text-fg-body">
-              Everyone gets a fresh card, and nobody is told who asked. The old character is
-              out of play — it is on your new card, and it is not the answer.
+              Someone asked for a new deal, so everyone gets a new card. The old character is not the answer.
             </p>
             {dealsLeft > 0 && (
               <p className="mt-3 text-fg-subtle">
@@ -182,8 +181,7 @@ export default function LocalRound({ players, pool, settings, earlier = [], onFi
             <div className="text-5xl text-fg-strong"><Icon name="scales" /></div>
             <p className="mt-3 font-display text-2xl font-extrabold text-fg-strong">{names}</p>
             <p className="mt-2 text-lg text-fg-body">
-              Sudden death. Everyone votes again on just those names — and if it
-              ties again, nobody is accused and the fake walks.
+              Vote again, on just those names. If it ties again, the fake escapes.
             </p>
           </Card>
           <Button
@@ -192,7 +190,7 @@ export default function LocalRound({ players, pool, settings, earlier = [], onFi
             fullWidth
             onClick={() => { round.openRunoff(); setVoterIndex(0); }}
           >
-            Start the runoff
+            Start the second vote
           </Button>
         </Screen>
       </>

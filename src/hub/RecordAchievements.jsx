@@ -58,7 +58,7 @@ export function RecordCollection({ rec, games }) {
     <Card title="Award collection">
       <p className="mb-3 text-sm text-fg-body">
         <span className="font-bold text-fg-strong">{view.collected}</span> of {view.totalAwards} collected.
-        Awards count once they are on a game&apos;s final card. Tap one to see what it takes.
+        Tap an award to see how to get it.
       </p>
       <ul className="flex flex-col gap-3">
         {view.collection.map((g) => <GameAwards key={g.id} game={gameOf(g.id)} awards={g.awards} />)}

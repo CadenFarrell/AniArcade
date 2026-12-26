@@ -139,8 +139,7 @@ export default function AniTuneSettings({ players, values, onChange, disabled = 
           className="mb-4"
           more="Turn it off and every correct answer is worth exactly one, with no clock at all."
         >
-          A countdown per song, and the faster you answer the more the point is worth —
-          up to double.
+          Answer faster to score more, up to double.
         </SettingHelp>
 
         {values.timed && (
@@ -222,7 +221,7 @@ export default function AniTuneSettings({ players, values, onChange, disabled = 
             className="mb-5"
             more="Never the song's title. In a timed game, answering before a hint already pays more, through the speed bonus."
           >
-            While nobody has it: the theme&apos;s number and year a third of the way in, then whose lists it is on.
+            If nobody has it, show the year first, then whose lists the show is on.
           </SettingHelp>
 
           {local && (players?.length ?? 0) > 1 && (values.mode === RACE ? (
@@ -318,7 +317,7 @@ export default function AniTuneSettings({ players, values, onChange, disabled = 
               label: 'Shared songs only',
               checked: values.sharedSongsOnly,
               onChange: (v) => onChange('sharedSongsOnly', v),
-              help: 'Only use shows every player has on their list, so nobody is guessing blind.',
+              help: 'Only use shows that everyone has on their list.',
             }}
             onlyShows={values.sharedSongsOnly && players?.length > 1
               ? showKeysOf(eligibleEntries(players, { sharedSongsOnly: true }).map((e) => e.anime.title))
@@ -383,7 +382,7 @@ export default function AniTuneSettings({ players, values, onChange, disabled = 
           </div>
           <SettingHelp className="mb-5">
             {yearNarrowed
-              ? `Shows with no release date on file are left out while this is narrowed${
+              ? `Shows with no known date are left out${
                 afterYear.length < base.length ? ` — ${base.length - afterYear.length} dropped.` : '.'}`
               : 'Leave at the full range to include everything, dated or not.'}
           </SettingHelp>
@@ -416,8 +415,7 @@ export default function AniTuneSettings({ players, values, onChange, disabled = 
         )}
         {dialIsOn && canMeasure && final.length > 0 && final.length < MIN_POPULARITY_POOL && (
           <Banner tone="warning" className="mt-4">
-            That leaves only {final.length} show{final.length === 1 ? '' : 's'} — expect
-            repeats. Loosen it or add more lists.
+            That leaves only {final.length} show{final.length === 1 ? '' : 's'}, so songs may repeat. Loosen it or add more lists.
           </Banner>
         )}
       </Card>

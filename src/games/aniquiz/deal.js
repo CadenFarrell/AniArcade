@@ -63,7 +63,7 @@ export function buildDeal(index, players, settings, { rng = Math.random, recent 
   };
 }
 
-const NOT_ENOUGH = 'Not enough of these shows are in the fact pack to fill a game. '
-  + 'Widen the pool — “Shows anyone has” or “The whole fact pack” — or switch more categories on.';
+const NOT_ENOUGH = 'There aren’t enough questions about these shows. '
+  + 'Pick “Shows anyone has” or “The whole fact pack”, or turn on more categories.';
 const NO_TOPICS = 'Every category is switched off. Switch at least one back on.';
-const CHOICE_ONLY = 'The categories left on need multiple choice. Switch to multiple choice, or switch another category on.';
+const CHOICE_ONLY = 'These categories need multiple choice. Switch to it, or turn on another category.';

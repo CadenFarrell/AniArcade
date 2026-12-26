@@ -40,7 +40,7 @@ export default function GuessPanel({
         title={`${TEAM_NAMES[team]}'s Turn`}
         tag={`${left} claim${left === 1 ? '' : 's'} left`}
         hint={canAct
-          ? 'Pick a square your team can reach — an edge of yours, or next to a square you hold.'
+          ? 'Pick a square on your edge, or next to one you hold.'
           : `${TEAM_NAMES[team]} is choosing squares.`}
       />
       <TurfBoard

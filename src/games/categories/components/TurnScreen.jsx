@@ -115,7 +115,7 @@ export default function TurnScreen({
   const instruction = () => {
     if (iRule && judgingGuess) return `Vote: only say yes if ${seatName}'s guess means the same thing as their category.`;
     if (iRule) return `Answer ${seatName} honestly.`;
-    if (finalGuess && !waitingOnJudge) return 'Out of names — make your final guess at your category, or give up.';
+    if (finalGuess && !waitingOnJudge) return 'Out of names. Make your last guess, or give up.';
     if (canName) return `Name one ${noun}. The judge will tell you yes or no.`;
     if (laterNames || ruler) return 'Watch, and say nothing.';
     return `${seatName} is naming. Watch, and say nothing.`;
@@ -208,8 +208,7 @@ export default function TurnScreen({
               the guesser's included, so nobody reads one no as the verdict. */}
           {judgingGuess && (
             <p className="mb-3 text-sm text-fg-helper">
-              Everyone else votes, and it counts if more than half say yes. The same rule
-              in other words counts; close, or only part of it, is a no.
+              Everyone else votes. It counts if more than half say yes. Different words are fine if they mean the same thing.
             </p>
           )}
 
@@ -287,7 +286,7 @@ export default function TurnScreen({
           {(!declaring || finalGuess) && (
             <p className="mt-3 text-sm text-fg-subtle">
               {finalGuess
-                ? 'Your last chance this round — your category is shown after this guess.'
+                ? 'Your last chance this round. Your category is shown after this guess.'
                 : `A wrong guess costs ${WRONG_DECLARATION_COST} names, not your round.`}
             </p>
           )}
@@ -313,7 +312,7 @@ export default function TurnScreen({
       {(canName || onAbandon) && (
         <div className="flex flex-wrap items-center justify-between gap-3">
           {canName
-            ? <GhostButton onClick={onPass}>Give up — sit out the round</GhostButton>
+            ? <GhostButton onClick={onPass}>Give up and sit out the round</GhostButton>
             : <span />}
           {/* The wedge presence cannot see: a hot seat who is connected and
               simply not naming anything. It lives here rather than under the

@@ -129,10 +129,8 @@ export default function ProfileProvider({ children }) {
       {storageError && (
         <div className="fixed inset-x-0 top-0 z-50 mx-auto max-w-2xl p-3">
           <Banner tone="danger" onDismiss={() => setStorageError(false)}>
-            <strong className="font-black">Your profile did not save.</strong>{' '}
-            Browser storage is full or blocked, so anything you just imported
-            will be gone when you reload. Deleting a profile you no longer use
-            frees space.
+            <strong className="font-black">Your profile didn’t save.</strong>{' '}
+            Browser storage is full or blocked. Delete a profile you don’t use, then try again.
           </Banner>
         </div>
       )}

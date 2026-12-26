@@ -1,6 +1,6 @@
 import { MAX_PLAYERS, MIN_PLAYERS, ROLES_PER_ROUND, boardSize, picksPerRound } from './rules';
 
-export const TAGLINE = 'Draft a team from everyone’s lists — the table votes on the best';
+export const TAGLINE = 'Draft a team from everyone’s lists, then vote on the best';
 
 /**
  * How many characters a game needs from the lists: every pick of every round
@@ -23,12 +23,12 @@ export function setupStatus({ count, settings, poolSize, ownRoles = 0, online = 
   if (count < MIN_PLAYERS) {
     return {
       ready: false,
-      status: online ? `Waiting for players — AniDraft needs ${MIN_PLAYERS}.` : `AniDraft needs ${MIN_PLAYERS} players.`,
+      status: online ? `Waiting for players. AniDraft needs ${MIN_PLAYERS}.` : `AniDraft needs ${MIN_PLAYERS} players.`,
     };
   }
   if (count > MAX_PLAYERS) return { ready: false, status: `AniDraft seats up to ${MAX_PLAYERS} players.` };
   const need = cardsNeeded(count, settings.rounds);
-  if (poolSize < need) return { ready: false, status: `These lists hold ${poolSize} characters — the game needs ${need}.` };
+  if (poolSize < need) return { ready: false, status: `These lists have ${poolSize} characters, and the game needs ${need}.` };
   if (settings.roleDeck === 'mine' && ownRoles < MIN_OWN_ROLES) {
     return { ready: false, status: `Write at least ${MIN_OWN_ROLES} roles, or deal from the built-in deck.` };
   }

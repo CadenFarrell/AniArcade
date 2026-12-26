@@ -65,7 +65,7 @@ export default function OnlineLobby({ room }) {
 
   const status = !room.isHost ? `Waiting for ${hostName || 'the host'} to start.`
     : active.length < 2 ? 'Waiting for more players to join.'
-      : !popular && !everyoneHasShows ? 'Every player needs an anime list — or play “Any popular show”.'
+      : !popular && !everyoneHasShows ? 'Someone has no anime list.'
         : noKinds ? 'Pick openings, endings, or both.'
           : eligible === 0 ? 'No shows in play.'
             : `${active.length} players${eligible != null ? ` · ${eligible} show${eligible === 1 ? '' : 's'} in play` : ''}${!popular && settings.sharedSongsOnly ? ' (shared)' : ''}`;
@@ -88,13 +88,12 @@ export default function OnlineLobby({ room }) {
           <LobbyImport needed={!popular} />
           {room.isHost && active.length >= 2 && !popular && !everyoneHasShows && (
             <Banner tone="warning" className="mb-4">
-              Every player needs an anime list — or switch Songs from to &ldquo;Any popular show&rdquo;.
+              Someone has no anime list. They can add one, or you can set Songs from to “Any popular show”.
             </Banner>
           )}
           {room.isHost && active.length >= 2 && !popular && everyoneHasShows && settings.sharedSongsOnly && eligible === 0 && (
             <Banner tone="warning" className="mb-4">
-              No shows in common — turn off &ldquo;Shared songs only&rdquo;, add more lists, or play
-              &ldquo;Any popular show&rdquo;.
+              You have no shows in common. Turn off “Shared songs only”, or play “Any popular show”.
             </Banner>
           )}
         </>

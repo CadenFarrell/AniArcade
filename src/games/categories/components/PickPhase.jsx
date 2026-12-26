@@ -91,7 +91,7 @@ export default function PickPhase({
         <Handoff
           player={target ?? { id: name, name }}
           kicker="Look away"
-          note={`Everyone else — get ready to pick a category for ${name}.`}
+          note={`Everyone else, get ready to pick a category for ${name}.`}
           cta={`${name} is looking away — Ready!`}
           onReady={() => setReady(true)}
         />
@@ -101,7 +101,7 @@ export default function PickPhase({
 
   const lead = (
     <p className="mb-5 text-base text-fg-body">
-      Pick something {name} can work out — any {noun} anyone names has to be a clear yes or no.
+      Pick something {name} can work out. Every {noun} should be a clear yes or no.
     </p>
   );
 

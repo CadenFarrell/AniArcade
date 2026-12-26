@@ -107,7 +107,7 @@ export default function DodgeRound({
       <>
         {!local && pending > 0 && (
           <p className="mb-3 text-center text-sm text-fg-helper">
-            The table votes on each answer the arcade doesn’t know. Half saying yes accepts it; more than half saying no rejects it.
+            Vote on each answer the game doesn’t know. It counts if at least half say yes.
           </p>
         )}
         <AnswerBoard
@@ -178,7 +178,7 @@ export default function DodgeRound({
         <RoundHeader title={title} tag={`Round ${game.round + 1}`} hint={hint} />
         <Card padding="lg" className="mb-5 text-center">
           <p className="font-display text-sm font-bold text-fg-helper">
-            Name one — just not the judge’s
+            Name one, just not the judge’s
           </p>
           <p className="font-display text-2xl font-bold leading-tight text-fg-strong [overflow-wrap:anywhere] sm:text-3xl">
             {game.rung ? promptText(game.rung) : phase === 'prompt' ? '…' : 'This round could not be loaded'}
@@ -193,7 +193,7 @@ export default function DodgeRound({
 function outcomeLine(game, who) {
   const { result } = game;
   if (!result) return '';
-  if (result.wipe) return 'That would have knocked everyone out — this round doesn’t count. The next prompt is narrower.';
+  if (result.wipe) return 'That would knock everyone out, so this round doesn’t count.';
   const lost = Object.entries(result.lost ?? {});
   const judgeLine = result.judgeValid ? '' : ' The judge’s answer didn’t stand, so nobody was caught.';
   if (!lost.length) return `Nobody lost a life.${judgeLine}`;
@@ -249,8 +249,8 @@ function AnswerHelp({ isJudge }) {
   return (
     <p className="mb-3 text-sm text-fg-helper">
       {isJudge
-        ? 'You’re the judge: name what you think the dodgers will say. Anyone who says it loses a life.'
-        : 'Name anything that fits — but if the judge says it too, you lose a life. Pass costs a life too.'}
+        ? 'You’re the judge. Name what you think the others will say. Anyone who matches you loses a life.'
+        : 'Name anything that fits. If the judge says it too, or you pass, you lose a life.'}
     </p>
   );
 }

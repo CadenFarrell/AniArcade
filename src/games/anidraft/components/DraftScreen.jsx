@@ -41,7 +41,7 @@ export default function DraftScreen({
 
   const hint = [
     `Round ${game.round + 1}/${game.rounds}.`,
-    after ? `${after === youId ? 'You' : nameOf(after)} next${after === picker ? ' — the snake turns' : ''}.` : 'Last pick of the round.',
+    after ? `${after === youId ? 'You' : nameOf(after)} next${after === picker ? ', picking twice in a row' : ''}.` : 'Last pick of the round.',
   ].join(' ');
 
   let status;

@@ -74,7 +74,7 @@ export default function LocalRound({ players, settings, teams, pack, onPlayAgain
           <Handoff
             player={players.find((p) => p.id === first)}
             kicker="Clue-givers only"
-            note={`Only ${givers} look — everyone else, look away.`}
+            note={`Only ${givers} look. Everyone else, look away.`}
             cta={`We're ${givers} — show us`}
             onReady={() => setSeen(looking)}
           />
@@ -100,7 +100,7 @@ export default function LocalRound({ players, settings, teams, pack, onPlayAgain
               // Straight to the new card: the givers are already looking.
               onClick={() => { setSeen(game.deal + 1); round.skip(first); }}
             >
-              Don&apos;t know them — another
+              Don&apos;t know them. Deal another.
             </Button>
           )}
           <Button
@@ -141,7 +141,7 @@ export default function LocalRound({ players, settings, teams, pack, onPlayAgain
   // nothing to the sentence (rules.currentGuessers).
   const said = game.chain.findLast((w) => !w.lost);
   const forTeam = game.shape === 'rivals' && said ? TEAM_NAMES[teamOf(game, said.by)] : null;
-  const lostLine = lastLost ? `Time ran out — ${nameOf(game.chain[n - 1].by)}’s word is lost. ` : '';
+  const lostLine = lastLost ? `Time ran out. ${nameOf(game.chain[n - 1].by)}’s word is lost. ` : '';
   let hint;
   if (!said) {
     hint = capped
@@ -199,7 +199,7 @@ export default function LocalRound({ players, settings, teams, pack, onPlayAgain
       ) : (
         <StartBar
           width="md"
-          status={capped ? `That was word ${game.cap} — last guesses, then the turn is over.` : `${nameOf(speaker)} says word ${n + 1}, then press Next word.`}
+          status={capped ? `That was word ${game.cap}. Last guesses, then the turn is over.` : `${nameOf(speaker)} says word ${n + 1}, then press Next word.`}
           ready
         >
           {capped

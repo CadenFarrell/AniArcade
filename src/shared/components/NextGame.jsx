@@ -134,7 +134,7 @@ export function FollowScreen({ room, next }) {
       <WaitingScreen
         icon="warning"
         title="Update needed"
-        subtitle={`${who} picked a game this device does not have yet. Reload the page to update, then join with the code ${next.code ?? 'they share'}.`}
+        subtitle={`${who} picked a game this page doesn’t have yet. Reload, then join with the code ${next.code ?? 'they share'}.`}
       />
     );
   }

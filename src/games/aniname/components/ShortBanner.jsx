@@ -5,8 +5,7 @@ import { Banner } from '../../../shared/ui';
 export default function ShortBanner({ rounds, found, online = false }) {
   return (
     <Banner tone="warning" className="mb-4">
-      A category needs a few answers on record (six characters from a show, five shows by a studio), and these
-      lists hold {found} for the {rounds} rounds asked for. Go round the table fewer times,
+      These lists only make {found} categories, and this game needs {rounds}. Play fewer rounds,
       {online ? ' or have someone add a bigger list.' : ' or tap a player’s face to add or update their list.'}
     </Banner>
   );

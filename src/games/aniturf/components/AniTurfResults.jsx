@@ -78,7 +78,7 @@ export default function AniTurfResults({
           lands a moment after the screen opens. */}
       {['red', 'blue'].filter((t) => !game.reveal?.[t] && departedIds.includes(game.clueGivers[t])).map((t) => (
         <p key={t} className="-mt-3 mb-5 rounded-md bg-canvas px-2 py-1 text-center text-sm text-fg-helper">
-          {TEAM_STYLE[t].name}&apos;s key isn&apos;t shown — its clue-giver is no longer here to reveal it.
+          {TEAM_STYLE[t].name}&apos;s key isn’t shown because its clue-giver left.
         </p>
       ))}
       <ClueLog game={game} players={players} />

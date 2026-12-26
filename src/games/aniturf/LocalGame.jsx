@@ -31,7 +31,7 @@ export default function LocalGame({ onExit, onBack }) {
     if (!enough) {
       // Setup already gates on this; reaching here means the roster changed
       // under it, so say the number rather than failing silently.
-      setError(`Only ${available} characters to draw from — the board needs ${CELLS}.`);
+      setError(`Only ${available} characters to draw from, and the board needs ${CELLS}.`);
       return;
     }
     rememberDealt('aniturf', board.map((c) => c.id));

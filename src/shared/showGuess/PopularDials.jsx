@@ -50,7 +50,7 @@ export default function PopularDials({ idPrefix, values, onChange, blurbs = {} }
       <SettingHelp className="mb-5">
         {yearRangeIsOpen(values.yearFrom, values.yearTo)
           ? 'Leave at the full range to include everything, dated or not.'
-          : 'Shows with no release date on file are left out while this is narrowed.'}
+          : 'Shows with no known date are left out.'}
       </SettingHelp>
     </>
   );

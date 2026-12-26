@@ -182,8 +182,7 @@ export default function AniFakeSettings({ values, onChange, poolEntries, local, 
               at all, so the copy has to name it rather than always
               recommending one. */}
           {hasAnyFameData(poolEntries)
-            ? `Only some of these characters have popularity data, so “${fameLabel}”
-               would be judging the whole table on a handful of them.`
+            ? `Only some of these characters have popularity data, so “${fameLabel}” can’t be used yet.`
             : `No popularity data on these lists, so “${fameLabel}” has nothing to
                go on.`}
           {' '}Until then, the game picks a main character. To fix it, update the lists and pick
@@ -193,8 +192,7 @@ export default function AniFakeSettings({ values, onChange, poolEntries, local, 
       {tooTight && (
         <Banner tone="warning" className="mt-4">
           Only {famous} character{famous === 1 ? '' : 's'} {famous === 1 ? 'is' : 'are'}{' '}
-          well known enough for “{fameLabel}”, so rounds will start repeating.
-          Try a broader setting, or add more lists.
+          well known enough for “{fameLabel}”, so characters may repeat. Try a wider setting, or add more lists.
         </Banner>
       )}
 

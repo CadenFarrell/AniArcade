@@ -75,7 +75,7 @@ export default function TierPublish({ room, onCompare }) {
         Compare lists
       </Wordmark>
       <p className="mb-8 text-center text-fg-helper">
-        Everyone sends a list they&rsquo;ve already built, then the room sees where you agree.
+        Pick a tier list to send. Then you see where you agree.
       </p>
 
       {saveError && <Banner tone="danger" className="mb-4">{saveError}</Banner>}
@@ -113,9 +113,8 @@ export default function TierPublish({ room, onCompare }) {
             You haven&rsquo;t built a list yet
           </p>
           <p className="mt-1 text-fg-helper">
-            Tier lists are built in local play — leave the room, pick AniRank &rarr; Local, and
-            choose the tier-list format. Your list is saved to this device, so come back and
-            send it whenever you like.
+            Leave the room, play AniRank on this device, and pick a tier list format. Then come back
+            and send it.
           </p>
         </Card>
       ) : (

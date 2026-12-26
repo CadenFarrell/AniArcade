@@ -41,7 +41,7 @@ export default function OnlineRaceRound({
         <p className="font-display text-xl font-extrabold text-fg-strong">
           {buzzer?.name || 'Someone'} buzzed
         </p>
-        <p className="mt-1 text-fg-helper">Hang tight — see if they get it…</p>
+        <p className="mt-1 text-fg-helper">Hang tight. See if they get it…</p>
       </div>
     );
   }

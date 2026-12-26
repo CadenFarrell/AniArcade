@@ -101,7 +101,7 @@ export default function ProfilePicker({
     ask({
       title: `Delete ${row.name}?`,
       message: row.characters > 0
-        ? `Their ${row.shows} show${row.shows === 1 ? '' : 's'} and ${row.characters} characters will be gone from this device until the list is imported again.`
+        ? `Their ${row.shows} show${row.shows === 1 ? '' : 's'} and ${row.characters} characters will be deleted from this device. You can add the list again later.`
         : null,
       confirmLabel: `Delete ${row.name}`,
       cancelLabel: 'Keep',

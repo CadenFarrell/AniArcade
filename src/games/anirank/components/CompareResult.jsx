@@ -54,14 +54,12 @@ export default function CompareResult({ result, ownerA, ownerB, byId }) {
       <Card title="Biggest disagreements" padding="lg">
         {result.clashes.length === 0 ? (
           <p className="text-base text-fg-body">
-            Nothing is out of order between these two — every pair agrees.
+            These two agree on every pair.
           </p>
         ) : (
           <>
             <p className="mb-4 text-sm text-fg-helper">
-              Sorted by how many other entries each one is ordered oppositely against — which
-              is what the score above actually counts. An entry can appear here without moving
-              itself, if enough others moved past it.
+              The ones you two disagree on most come first.
             </p>
             <ol className="flex flex-col">
               {result.clashes.slice(0, MAX_CLASHES).map((clash) => {

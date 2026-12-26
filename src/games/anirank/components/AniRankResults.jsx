@@ -124,7 +124,7 @@ export default function AniRankResults({
       {!scored && (
         <Banner tone="warning" className="mb-6">
           {scoring
-            ? 'No answer key this round — the subject never finished their board.'
+            ? 'No answer key this round, because the subject never finished their board.'
             : 'No points this round. Compare, argue, move on.'}
         </Banner>
       )}

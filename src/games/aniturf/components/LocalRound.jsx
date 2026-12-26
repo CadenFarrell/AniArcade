@@ -50,7 +50,7 @@ export default function LocalRound({ setup, players, onFinish }) {
       const team = !game.planted[game.startTeam] ? game.startTeam : other(game.startTeam);
       const step = `plant:${team}`;
       if (revealed !== step) {
-        return handoff(step, team, `${TEAM_NAMES[team]}'s clue-giver only — this is your team's secret key.`);
+        return handoff(step, team, `${TEAM_NAMES[team]}'s clue-giver only. This is your team's secret key.`);
       }
       return (
         <Screen width="md">
@@ -71,7 +71,7 @@ export default function LocalRound({ setup, players, onFinish }) {
       const team = game.turn;
       const step = `clue:${game.log.length}`;
       if (revealed !== step) {
-        return handoff(step, team, `Everyone else, look away — ${TEAM_NAMES[team]}'s key is about to show.`);
+        return handoff(step, team, `Everyone else, look away. ${TEAM_NAMES[team]}'s key is about to show.`);
       }
       return (
         <Screen width="md" className="pb-48!">

@@ -26,8 +26,8 @@ export default function TrapPlanting({ board, marks, team, footing, count, onDon
         title={count ? 'Plant your traps' : 'Your key'}
         tag={`${TEAM_NAMES[team]} key`}
         hint={count
-          ? `Ringed squares are your team's footing. Trap ${count} square${count === 1 ? '' : 's'} where you think ${them}'s route must cross — a trap only springs on ${them}'s footing.`
-          : "Ringed squares are your team's footing — the only squares your guessers can hold."}
+          ? `Ringed squares are safe for your team. Trap ${count} square${count === 1 ? '' : 's'} you think ${them} will need. A trap only works on ${them}'s safe squares.`
+          : "Ringed squares are safe for your team."}
       />
       <TurfBoard
         board={board}

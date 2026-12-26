@@ -13,7 +13,7 @@ export const MODES = [
   {
     id: 'blind',
     label: 'Blind',
-    blurb: 'One player is told they’re the fake and given a single word to bluff from.',
+    blurb: 'The fake knows they’re the fake and gets one hint word.',
     // What the fake's own card says on screen, and what they publish at the
     // reveal — see rules.deriveTruth.
     confesses: true,
@@ -22,7 +22,7 @@ export const MODES = [
   {
     id: 'decoy',
     label: 'Decoy',
-    blurb: 'The fake is handed a different character and is never told. Nobody knows who they are — including them.',
+    blurb: 'The fake gets a different character and isn’t told.',
     confesses: false,
     steal: false,
   },

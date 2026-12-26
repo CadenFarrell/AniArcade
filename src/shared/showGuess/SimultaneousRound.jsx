@@ -78,7 +78,7 @@ export default function SimultaneousRound({
         {current?.name}, which anime?
       </p>
       <p className="mb-4 text-center text-sm text-fg-subtle">
-        Hidden as you type — everyone else, no peeking at the keyboard.
+        Hidden as you type. Everyone else, no peeking at the keyboard.
       </p>
       <GuessInput
         key={currentId}

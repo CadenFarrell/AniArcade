@@ -90,8 +90,7 @@ export default class ErrorBoundary extends Component {
       return (
         <ErrorPanel icon="warning" tone="bg-pop-amber" title={`Couldn't load ${subject}`} dialog={dialog} onClose={onBack}>
           <p className="text-fg-body text-lg mb-8">
-            Check your connection and reload. If the arcade was just updated, reloading picks
-            up the new version.
+            Check your connection and reload. If the site was just updated, that loads the new version.
           </p>
           <Button variant="primary" size="xl" fullWidth onClick={() => window.location.reload()} className="mb-4">
             Reload
@@ -113,7 +112,7 @@ export default class ErrorBoundary extends Component {
         <ErrorPanel icon="burst" tone="bg-pop-red" title="Something went wrong" dialog={dialog} onClose={onBack}>
           <p className="text-fg-body text-lg mb-8">
             {onBack
-              ? `${subject[0].toUpperCase()}${subject.slice(1)} hit an unexpected error. The rest of the arcade is fine — head back to the menu, or reset if it keeps happening.`
+              ? `${subject[0].toUpperCase()}${subject.slice(1)} stopped working. Go back to the menu and try again. If it keeps happening, reset.`
               : 'AniArcade hit an unexpected error. Resetting your in-progress game usually fixes it.'}
           </p>
           {/* Leaving is offered first and styled as the primary action: it is

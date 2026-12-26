@@ -37,9 +37,7 @@ export default function CategoryEditor({
   return (
     <Card title="Your own categories" padding="lg" className="mb-6">
       <p className="mb-3 text-sm text-fg-helper">
-        Anything the table can rule on — the app never checks an answer, so a clause
-        no anime database could ever know is exactly the point. Each one is used once:
-        after it has been played, everyone knows it.
+        Write anything you can answer yes or no to. Each one is used once.
       </p>
 
       <Input

@@ -16,32 +16,26 @@ export const SETTING_HELP = {
   // One line per pool, since the choice changes who needs a list.
   pool: {
     lists: 'The secret character comes from the table’s own lists.',
-    popular: 'The main characters of well-known shows, watched or not. No list needed.',
+    popular: 'Main characters from popular shows. No list needed.',
   },
 
   laps: {
-    short: 'How many times round the table before the vote opens.',
-    more: `More clues means more to go on — and more chances for the fake to trip over
-           their own story.`,
+    short: 'How many clues each player gives before the vote.',
+    more: `More clues make the fake easier to find.`,
   },
 
   clueSeconds: {
-    short: 'How long each player has to give their clue. Off by default.',
-    more: `Run out and the clue list says so — which is evidence in itself, and the fake,
-           who has to invent a word on the spot, feels the clock most.`,
+    short: 'How long each player has to give a clue.',
+    more: `If time runs out, the clue list shows no clue for that player.`,
   },
 
   sharedOnly: {
     short: 'Only use characters that every player has on their list.',
-    more: `The whole table gives clues about one of them, so a character only one player
-           has seen makes the round unplayable for the rest — and unfalsifiable for the
-           fake.`,
+    more: `Turn this on if people keep getting characters they don’t know.`,
   },
 
   fame: {
-    more: `Sharing a show is not the same as remembering everyone in it — a background
-           character nobody can describe makes every clue meaningless and the fake
-           impossible to catch.`,
+    more: `A character nobody remembers makes it hard to give clues or catch the fake.`,
   },
 
   // The re-deal rules used to be stated in full here and nowhere else. Most of
@@ -53,16 +47,13 @@ export const SETTING_HELP = {
   // that makes the setting safe to turn on, and a host who does not know it may
   // reasonably leave it off.
   allowRedeal: {
-    short: 'Everyone looks at their card first, and anyone who draws a blank can '
-      + 'anonymously ask for a new one.',
-    more: `A round can be re-dealt at most ${MAX_DEALS - 1} times. A re-deal changes
-           everyone's character, but not who the fake is — and in Blind the fake can't
-           ask, since they hold no character to not-know.`,
+    short: 'If someone doesn’t know their character, they can '
+      + 'secretly ask for a new deal.',
+    more: `Up to ${MAX_DEALS - 1} new deals a round. Everyone gets a new character, but the fake stays the same.`,
   },
 
   talkMode: {
-    short: 'Say your clue out loud instead of typing it, and tap to pass the turn on.',
-    more: `Faster round the table — but nothing is written down, so there is no clue list
-           to read back when it is time to vote.`,
+    short: 'Say your clue out loud, then tap to pass the turn.',
+    more: `Clues aren’t saved, so you have to remember them for the vote.`,
   },
 };

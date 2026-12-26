@@ -40,7 +40,7 @@ export default function MatchLengthSetting({ id, value, defaultRounds, onChange,
         </div>
       </Field>
       <SettingHelp
-        more={`Endless plays ${unit}s until someone ends it, the way this game always used to, and the results show whatever the table had by then.`}
+        more={`Endless keeps going until someone ends it. Then the scores so far decide.`}
       >
         {endless
           ? `No set length: play ${unit}s until you choose to end.`

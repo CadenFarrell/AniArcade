@@ -84,7 +84,7 @@ export default function ClueRound({
         <RoundHeader
           title="Clues"
           tag={talkMode ? `Clue ${Math.min(turn + 1, total)}/${total}` : laps > 1 ? `Round ${lap + 1}/${laps}` : null}
-          hint={`One ${wordLimit === 1 ? 'word' : `to ${wordLimit} words`} about the secret character. Say too little and nobody believes you; say too much and the fake learns it too.`}
+          hint={`One ${wordLimit === 1 ? 'word' : `to ${wordLimit} words`} about the secret character. Don’t make it too easy for the fake.`}
         >
           {talkMode && laps > 1 && <Badge tone="neutral">Clue round {lap + 1} of {laps}</Badge>}
         </RoundHeader>
@@ -130,7 +130,7 @@ export default function ClueRound({
               {speaker?.name ?? ''}, say your {wordLimit === 1 ? 'word' : 'clue'} out loud
             </p>
             <p className="mt-2 text-fg-helper">
-              Everyone heard it — tap when you&apos;re done and the turn moves on.
+              Tap when you&apos;re done and the turn moves on.
             </p>
             <StartBar width="md" status="Said it? The turn moves on." ready>
               <Button variant="success" size="lg" onClick={onPass}>

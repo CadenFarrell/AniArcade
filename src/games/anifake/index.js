@@ -4,7 +4,7 @@ export default {
   id: 'anifake',
   title: 'AniFake',
   kana: 'アニフェイク', // decorative only — see shared/ui/kanaText.js
-  blurb: 'Everyone knows the character. One of you is faking it — find the fake.',
+  blurb: 'Everyone knows the secret character except one. Find the fake.',
   accent: 'teal', // drives the hub card's colour — see src/shared/ui/Badge.jsx tones
   available: true,
   // Loaded on demand — see shared/utils/lazyGame.js.

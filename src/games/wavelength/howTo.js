@@ -1,39 +1,38 @@
 import { CLUE_MODE_HELP } from './help';
 import { DEFAULT_PREFS } from './prefs';
-import { BANDS, CLUE_MODES, DIAL_MAX, DIAL_MIN, MIN_PLAYERS } from './rules';
+import { BANDS, CLUE_MODES, MIN_PLAYERS } from './rules';
 
-// The game's rules sheet (shared/components/HowToSheet.jsx). The scoring
-// bands are read off BANDS, the table scoreDial pays from, and the modes off
-// the settings card's own copy, so neither can drift from the game.
+// The game's rules sheet (shared/components/HowToSheet.jsx), built from the
+// rules' and prefs' own constants, so a retuned number reaches it by itself.
+// Kept short on purpose: .claude/rules/copy.md, and the cap in hub/howTo.test.js.
 export const HOW_TO = {
-  goal: 'Read the psychic’s clue and set your dial as close to the hidden target as you can.',
+  goal: 'Use the psychic’s clue to set your dial close to the hidden target.',
   players: `${MIN_PLAYERS}+ players`,
   sections: [
     {
       title: 'A round',
       items: [
-        'Each round one player is the psychic. The role moves round the table.',
-        `A spectrum with two ends appears, running ${DIAL_MIN} to ${DIAL_MAX}. Only the psychic sees where the target sits on it.`,
-        'The psychic gives a clue that points at that spot. Everyone else sets their own dial, then the target is revealed.',
-        `By default the role goes round the table ${DEFAULT_PREFS.laps === 1 ? 'once' : `${DEFAULT_PREFS.laps} times`}, so everyone is the psychic equally often.`,
+        'One player is the psychic. Only they see where the target is.',
+        'They give a clue that points to it.',
+        'Everyone else sets a dial. Then the target is shown.',
+        `Everyone is the psychic ${DEFAULT_PREFS.laps === 1 ? 'once' : `${DEFAULT_PREFS.laps} times`}.`,
       ],
     },
     {
-      title: 'Clue modes',
+      title: 'Clues',
       items: CLUE_MODES.map((m) => `${CLUE_MODE_HELP[m].label}: ${CLUE_MODE_HELP[m].short}`),
     },
     {
       title: 'Scoring',
       items: [
         ...BANDS.map((b) => `Within ${b.within} of the target: ${b.points} points.`),
-        'Any further: nothing.',
-        'The psychic scores the average of everyone’s dials, so a clear clue pays them too.',
+        'The psychic scores the average of everyone else’s points.',
       ],
     },
     {
-      title: 'Settings worth knowing',
+      title: 'Settings',
       items: [
-        'Choose shows: untick a show and none of its characters is a card (card clue modes only). Every show starts ticked, and the game remembers your picks.',
+        'Choose shows: turn off shows you don’t want as cards.',
       ],
     },
   ],

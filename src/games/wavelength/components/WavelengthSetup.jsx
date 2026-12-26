@@ -92,7 +92,7 @@ export default function WavelengthSetup({ onStart, onBack }) {
   };
 
   const status = !enoughPlayers ? `Needs ${MIN_PLAYERS} players.`
-    : !enoughCards ? `Not enough ${noun} to deal — found ${eligible}.`
+    : !enoughCards ? `Not enough ${noun}. Found ${eligible}.`
       : needsCards ? `${players.length} players · ${eligible} ${noun} to draw from`
         : `${players.length} players · no list needed`;
 
@@ -106,8 +106,7 @@ export default function WavelengthSetup({ onStart, onBack }) {
           <>
             {!needsCards && (
               <Banner tone="info" className="mb-6">
-                No anime list needed — a typed clue is played on the spectrums alone,
-                so everyone can join straight away.
+                No anime list needed.
               </Banner>
             )}
 
@@ -127,8 +126,7 @@ export default function WavelengthSetup({ onStart, onBack }) {
 
             {players.length > 0 && !enoughPlayers && (
               <Banner tone="warning" className="mb-6">
-                Needs {MIN_PLAYERS} players — with one guesser there is no spread for
-                the psychic to be read against.
+                Needs {MIN_PLAYERS} players.
               </Banner>
             )}
 

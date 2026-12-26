@@ -192,7 +192,7 @@ export function friendlyImportError(raw, { username = '' } = {}) {
   // AniList answers a private profile with the GraphQL error "Private User".
   if (/^AniList error:.*private/i.test(text)) {
     return {
-      message: `${who} keeps their AniList list private — make it public in AniList’s settings, or import a list file instead.`,
+      message: `${who}’s AniList list is private. Make it public in AniList’s settings, or use a list file.`,
       detail: null,
     };
   }

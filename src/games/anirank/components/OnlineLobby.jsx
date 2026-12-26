@@ -176,8 +176,8 @@ export default function OnlineLobby({ room }) {
   const status = !room.isHost ? `Waiting for ${room.hostName || 'the host'} to start.`
     : active.length < 2 ? 'Waiting for more players to join.'
       : comparing ? `${active.length} players · everyone picks a list to send after Start`
-        : !popular && !everyoneHasShows ? 'Every player needs an anime list — or play “Any popular show”.'
-          : !enough ? `Need ${BOARD_SIZE} ${noun} — found ${eligible}.`
+        : !popular && !everyoneHasShows ? 'Someone has no anime list.'
+          : !enough ? `Need ${BOARD_SIZE} ${noun}. Found ${eligible}.`
             : `${active.length} players${eligible != null ? ` · ${eligible} ${noun} to draw from` : ''}${!popular && sharedOnly ? ' (shared)' : ''}`;
 
   const popularButton = (
@@ -210,7 +210,7 @@ export default function OnlineLobby({ room }) {
           )}
           {room.isHost && !comparing && active.length >= 2 && (popular || everyoneHasShows) && !enough && (
             <Banner tone="warning" className="mb-4">
-              Need {BOARD_SIZE} {noun} to fill a board — found {eligible}.
+              Need {BOARD_SIZE} {noun} to fill a board. Found {eligible}.
               {popular ? ' Pick another mode.' : resolved.kind === 'fact'
                 ? ' This mode needs AniList stats that older saved profiles don’t carry — everyone should refresh their list above.'
                 : sharedOnly ? ` Turn off “Shared ${noun} only”, or import matching titles.` : ''}
@@ -253,8 +253,7 @@ export default function OnlineLobby({ room }) {
           {comparing ? (
             <Card padding="lg" className="mb-6">
               <p className="text-base text-fg-body">
-                Lists are built in local play and saved to each player&rsquo;s own device.
-                Start, and everyone picks one to send.
+                Make tier lists in local play first. They are saved on your device.
               </p>
               <HostNote className="mt-3 text-sm text-fg-subtle" />
               <SettingsFooter values={remembered} defaults={DEFAULT_PREFS} onReset={applyDefaults} />

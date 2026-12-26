@@ -38,6 +38,18 @@ describe.each(games.map((g) => [g.id, g]))('%s rules sheet', (_id, game) => {
     expect(new Set(titles).size).toBe(titles.length);
   });
 
+  // Players skipped long sheets (Caden's playtest, 2026-12-26), so a sheet has a
+  // budget. Over it means cutting a rule the screens already explain, never
+  // raising the number (.claude/rules/copy.md).
+  it('is short enough to read before a game', async () => {
+    const { HOW_TO } = await game.howTo();
+    const words = (t) => t.split(/\s+/).filter(Boolean).length;
+    const items = HOW_TO.sections.flatMap((s) => s.items);
+    for (const line of [HOW_TO.goal, ...items]) expect(words(line), line).toBeLessThanOrEqual(20);
+    const all = [HOW_TO.goal, HOW_TO.players ?? '', ...HOW_TO.sections.map((s) => s.title), ...items];
+    expect(all.reduce((n, t) => n + words(t), 0)).toBeLessThanOrEqual(150);
+  });
+
   // Every game that deals from the lists has a "Choose shows" picker in its
   // settings card (settings-cards.md), and a sheet that never mentions it
   // leaves the table wondering why a show they own never turns up. AniTag

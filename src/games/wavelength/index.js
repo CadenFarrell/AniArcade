@@ -10,7 +10,7 @@ export default {
   // arriving from the other four will assume the opposite. The setup screen is
   // where the two card modes announce what they need; a hub card has one line,
   // and it should describe what happens if you press it.
-  blurb: 'One of you knows where the target is. Say the right words. No list needed.',
+  blurb: 'Give one clue to help your friends find a hidden target on a dial. No list needed.',
   accent: 'purple', // drives the hub card's colour — see src/shared/ui/Badge.jsx tones
   available: true,
   // Loaded on demand — see shared/utils/lazyGame.js.

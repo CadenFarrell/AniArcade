@@ -51,8 +51,7 @@ export default function SpectrumEditor({ spectrum, onSave, onDelete, onClose }) 
           {editing ? 'Edit spectrum' : 'New spectrum'}
         </h2>
         <p className="mb-6 text-base text-fg-helper">
-          Two ends of one idea. The psychic gets a hidden point somewhere between
-          them and has to talk everyone else onto it.
+          Type two opposites, like “Weak” and “Strong”.
         </p>
 
         <div className="mb-4 flex items-end gap-3">

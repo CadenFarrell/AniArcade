@@ -136,8 +136,8 @@ export default function AniOutSettings({
         indent
         className={values.reasons ? '' : 'mb-4'}
         more={groups
-          ? 'A reason only pays beside a right group. The two wrong reasons on offer are true of some characters on the board — never of a whole group.'
-          : 'The reason only pays beside a right pick, so it rewards knowing why over a lucky tap. The three wrong reasons are true of some of the characters — never all of the five.'}
+          ? 'The reason only scores if the group is right.'
+          : 'The reason only scores if the pick is right.'}
       >
         {reasonLine(values.reasons, groups)}
       </SettingHelp>
@@ -145,7 +145,7 @@ export default function AniOutSettings({
       {values.reasons && (
         <div className="mb-4 mt-3 pl-8">
           <Choice label="How you give the reason" options={STYLES} value={values.reasonStyle} onPick={(v) => onChange('reasonStyle', v)} />
-          <SettingHelp more="Picking from a list can be worked out by elimination. Typed, the app checks for the key word — the studio, the year, the show, the voice actor — and anyone else can accept a near miss at the reveal.">
+          <SettingHelp more="Typing is harder. The game looks for the key word, and the others can accept a near miss.">
             {values.reasonStyle === 'type' ? 'Type why, in your own words.' : 'Choose why from four sentences.'}
           </SettingHelp>
         </div>
@@ -177,7 +177,7 @@ export default function AniOutSettings({
         <Field label="Your own boards" className="mb-2">
           <Choice label="Your own boards" options={SOURCES} value={values.customBoards} onPick={(v) => onChange('customBoards', v)} />
         </Field>
-        <SettingHelp className="mb-5" more="Build boards under “Your boards” below. Whoever made a board sits that round out, since they know the answer. Online, each player’s boards come from their own phone.">
+        <SettingHelp className="mb-5" more="Build boards under “Your boards” below. You sit out the ones you made.">
           {boardsLine(values.customBoards, readOnly ? null : boardCount, noun)}
         </SettingHelp>
 

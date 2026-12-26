@@ -56,7 +56,7 @@ export default function LocalGame({ onExit, onBack }) {
     if (pool.length < needed) {
       // The setup screen already gates on this, so reaching here means the
       // roster changed under it — say the number rather than failing silently.
-      setError(popular ? POPULAR_TOO_FEW : `Only ${pool.length} characters to draw from — ${mode} mode needs ${needed}.`);
+      setError(popular ? POPULAR_TOO_FEW : `Only ${pool.length} characters to draw from, and ${mode} mode needs ${needed}.`);
       return;
     }
     // talkMode rides in settings rather than on the round: it decides which

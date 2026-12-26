@@ -1,7 +1,7 @@
 import { teamsReady } from '../../shared/utils/teams';
 import { MIN_PLAYERS, MIN_TEAM, SKIPS, isTeamShape, turnsPerRound } from './rules';
 
-export const TAGLINE = 'Two clue-givers, one word each — and they can’t confer';
+export const TAGLINE = 'Two clue-givers build a sentence, one word each';
 
 export const SHAPE_NAME = { pair: 'One pair', rivals: 'Rival givers', teams: 'Team pairs' };
 
@@ -30,12 +30,12 @@ export function setupStatus({ count, teams, settings, poolSize, packStatus, onli
   if (count < min) {
     return {
       ready: false,
-      status: online ? `Waiting for players — ${SHAPE_NAME[shape]} needs ${min}.` : `${SHAPE_NAME[shape]} needs ${min} players.`,
+      status: online ? `Waiting for players. ${SHAPE_NAME[shape]} needs ${min}.` : `${SHAPE_NAME[shape]} needs ${min} players.`,
     };
   }
   if (!split.ok) return { ready: false, status: split.reason };
   if (packStatus === 'loading') return { ready: false, status: 'Loading show facts…' };
-  if (poolSize < need) return { ready: false, status: `These lists hold ${poolSize} characters — the game needs ${need}.` };
+  if (poolSize < need) return { ready: false, status: `These lists have ${poolSize} characters, and the game needs ${need}.` };
   const who = isTeamShape(shape) ? `Red ${teams.red.length} v Blue ${teams.blue.length}` : `${count} players`;
   return { ready: true, status: `${who} · ${settings.rounds} rounds · up to ${settings.cap} words` };
 }

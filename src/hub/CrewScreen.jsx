@@ -325,8 +325,7 @@ function CrewBoard({ crew, me, games, onLeft, onAdd }) {
       </p>
 
       <p className="text-sm text-fg-helper">
-        A point for each player you finish above. Every game a crew device finishes counts, played
-        on it or online.
+        You get a point for each player you beat, in every game a crew device finishes.
       </p>
 
       <div className="flex flex-wrap items-center gap-3">
@@ -350,8 +349,7 @@ function CrewBoard({ crew, me, games, onLeft, onAdd }) {
         <Modal onClose={() => setLeaving(false)} width="sm">
           <h2 className="mb-2 font-display text-2xl font-bold text-fg-strong">Leave {name}?</h2>
           <p className="mb-5 text-fg-body">
-            This device stops posting its games there. The games already on the board stay. You can
-            join again with the code.
+            New games on this device won’t count. Games already on the board stay. You can rejoin with the code.
           </p>
           <div className="flex flex-col gap-3">
             <Button variant="danger" fullWidth onClick={async () => { await leaveCrew(crew.code); onLeft(); }}>

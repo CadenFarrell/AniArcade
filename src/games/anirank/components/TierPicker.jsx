@@ -199,7 +199,7 @@ function NewListModal({ player, axis, defaultFormat, onCreate, onClose }) {
           active={format === 'tiers'}
           onClick={() => setFormat('tiers')}
           title="Tiers"
-          hint="S to D rows. Everything in a row is equally good — no order inside it."
+          hint="Rows from S to D. Order inside a row doesn’t matter."
         />
         <FormatButton
           active={format === 'ranked'}
@@ -214,8 +214,7 @@ function NewListModal({ player, axis, defaultFormat, onCreate, onClose }) {
           the list. The format, which does not, is switchable on the board. */}
       <p className="mb-6 text-sm text-fg-helper">
         Ranking <strong className="text-fg-strong">{axis.label}</strong> over your{' '}
-        {axis.items === 'characters' ? 'characters' : 'shows'}. Pick a different mode back on
-        the setup screen.
+        {axis.items === 'characters' ? 'characters' : 'shows'}. Change the mode in setup.
       </p>
 
       <div className="flex gap-3">

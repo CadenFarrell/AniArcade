@@ -54,7 +54,7 @@ export default function PickPanel({ set, reasonsOn, onLock }) {
                 autoComplete="off"
               />
               <p className="mt-2 text-sm text-fg-helper">
-                Name the thing itself — the studio, the year, the voice actor. The table can accept a near miss.
+                Name the exact studio, year or voice actor. The others can accept a near miss.
               </p>
             </>
           ) : (

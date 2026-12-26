@@ -13,21 +13,18 @@
 export const sharedOnlyHelp = ({ noun, tiering }) => ({
   short: `Only use ${noun} that every player has on their list.`,
   more: tiering
-    ? `Two lists then come from the same pool, which is what makes them comparable —
-       otherwise half of each list is something the other person never rated.`
-    : `Everyone ranks the same ten, so a card only one player knows is a free guess for
-       the rest.`,
+    ? `Lists are easier to compare when you have all seen the same things.`
+    : `Everyone ranks the same ten, so it helps if you all know them.`,
 });
 
 export const SETTING_HELP = {
   blind: {
     short: 'Cards arrive one at a time and can’t be moved once placed.',
-    more: 'Turn it off to see all ten at once and arrange them freely before locking in.',
+    more: 'Turn it off to see all ten and move them around first.',
   },
 
   scoring: {
-    short: 'On, your board is measured against an answer key.',
-    more: `Turn it off to just build boards and compare them at the end — no answer key, no
-           points, nothing to win.`,
+    short: 'Score each board against the right order.',
+    more: `Turn it off to just compare boards at the end.`,
   },
 };

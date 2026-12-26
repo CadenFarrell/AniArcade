@@ -72,9 +72,9 @@ export default function OnlineLobby({ room }) {
   const canStart = enoughPlayers && everyoneHasList && (!needsCards || eligible >= MIN_CARD_POOL);
 
   const status = !room.isHost ? `Waiting for ${room.hostName || 'the host'} to start.`
-    : !enoughPlayers ? `Waiting for players — this game needs ${MIN_PLAYERS}.`
+    : !enoughPlayers ? `Waiting for players. This game needs ${MIN_PLAYERS}.`
       : !everyoneHasList ? 'Everyone needs an anime list for this mode.'
-        : needsCards && eligible < MIN_CARD_POOL ? `Not enough ${noun} to deal — found ${eligible}.`
+        : needsCards && eligible < MIN_CARD_POOL ? `Not enough ${noun}. Found ${eligible}.`
           : needsCards ? `${active.length} players · ${eligible} ${noun} to draw from`
             : `${active.length} players · no list needed`;
 
@@ -99,8 +99,7 @@ export default function OnlineLobby({ room }) {
           />
           {room.isHost && !enoughPlayers && (
             <Banner tone="warning" className="mb-6">
-              Needs {MIN_PLAYERS} players — with one guesser there is no
-              spread for the psychic to be read against.
+              Needs {MIN_PLAYERS} players.
             </Banner>
           )}
           {/* Two different problems, and conflating them sends the wrong
@@ -108,9 +107,7 @@ export default function OnlineLobby({ room }) {
               the same as everyone having one and the overlap being thin. */}
           {room.isHost && enoughPlayers && needsCards && !everyoneHasList && (
             <Banner tone="warning" className="mb-6">
-              Everyone needs an anime list for this mode — whoever is marked
-              above can import one from the hub, or you can switch back to a
-              typed clue.
+              Someone has no anime list. They can add one, or you can switch to Typed clue.
             </Banner>
           )}
           {room.isHost && enoughPlayers && needsCards && everyoneHasList && eligible < MIN_CARD_POOL && (

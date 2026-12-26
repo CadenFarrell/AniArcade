@@ -32,7 +32,7 @@ export default function TurnReveal({ game, players, strokes, youId = null, child
       </div>
       <Card padding="lg">
         {game.void && (
-          <p className="mb-4 text-center text-fg-body">{drawer} left before the end — only their phone knew who it was.</p>
+          <p className="mb-4 text-center text-fg-body">{drawer} left before the end, and only their phone knew who it was.</p>
         )}
         {game.gaveUp && <p className="mb-4 text-center text-fg-body">{drawer} gave up on this one.</p>}
         {(got.length > 0 || missed.length > 0) && (

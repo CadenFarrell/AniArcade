@@ -262,8 +262,7 @@ export function LocalRoster({
         addDisabled={disabled}
         footer={players.length === 0 ? (
           <p className="mt-3 text-sm text-fg-subtle">
-            Nobody seated yet — press Add player above. Profiles and anime lists are
-            shared with every game.
+            Nobody here yet. Press Add player.
           </p>
         ) : players.length === 1 && minPlayers > 1 && (
           <p className="mt-3 text-sm text-fg-subtle">{soloGamesLine()}</p>

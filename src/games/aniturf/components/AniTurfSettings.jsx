@@ -31,7 +31,7 @@ export default function AniTurfSettings({ values, onChange, onReset, players = [
           checked: sharedOnly,
           onChange: (v) => onChange('sharedOnly', v),
           help: 'Only deal characters on every player’s list.',
-          more: 'The board needs 25 characters, which a list everyone shares rarely reaches. With this off, the draw still leans toward characters more of you know.',
+          more: 'With this off, characters more of you know still come up more often.',
         }}
         onlyShows={sharedOnly && players.length > 1
           ? showsWithCharacters(players, boardPool(players, { sharedOnly: true }).map((c) => c.entry.id))
@@ -55,9 +55,9 @@ export default function AniTurfSettings({ values, onChange, onReset, players = [
         </Field>
         <SettingHelp
           className="mb-2"
-          more="A trap springs only on the other team's footing: the square is scorched and that team loses its newest claim. Each clue-giver plants theirs before the first clue, without seeing the other key. Both teams plant the same number: the head start of moving first is paid back by the opening clue, which allows one claim."
+          more="A trap blocks one of the other team’s safe squares and takes back their newest claim."
         >
-          {traps ? 'Planted against the other team before the first clue.' : 'No traps — only misses and blocked routes.'}
+          {traps ? 'Planted against the other team before the first clue.' : 'No traps.'}
         </SettingHelp>
       </MoreSettings>
 

@@ -11,7 +11,7 @@ export default {
   // a hub card has one line to correct them with.
   // Describes the DEFAULT source (the table picks), not both — a hub card has
   // one line, and the random deal is a setting away with its own explanation.
-  blurb: 'The table picks you a secret category. Name things until you work out your own. No list needed.',
+  blurb: 'Your friends pick your secret category. Name things until you work it out. No list needed.',
   accent: 'lime', // drives the hub card's colour — see src/shared/ui/Badge.jsx tones
   available: true,
   // Loaded on demand — see shared/utils/lazyGame.js.

@@ -90,8 +90,7 @@ export default function RoomCompare({ players, tierLists, cardsFor, onBack }) {
           <div className="-mx-2 overflow-x-auto px-2">
             <table className="w-full border-collapse text-center">
               <caption className="sr-only">
-                Agreement between each pair of published lists, as a percentage. Select a cell
-                to see where that pair disagrees.
+                How much each pair agrees. Tap a number to see where they differ.
               </caption>
               <thead>
                 <tr>
@@ -173,14 +172,14 @@ export default function RoomCompare({ players, tierLists, cardsFor, onBack }) {
       {pair && !selected && (
         <Banner tone="warning" className="mb-4">
           {playerA?.name} ranked {tierLists[pair.a]?.items} and {playerB?.name} ranked{' '}
-          {tierLists[pair.b]?.items}, so those two lists have nothing in common to compare.
+          {tierLists[pair.b]?.items}, so there is nothing to compare.
         </Banner>
       )}
 
       {selected && selected.comparisons === 0 && (
         <Banner tone="warning" className="mb-4">
           {playerA?.name} and {playerB?.name} share {selected.shared}{' '}
-          {selected.shared === 1 ? 'entry' : 'entries'} — not enough overlap to compare.
+          {selected.shared === 1 ? 'entry' : 'entries'}, too few to compare.
         </Banner>
       )}
 

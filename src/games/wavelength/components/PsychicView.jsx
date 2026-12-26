@@ -78,8 +78,7 @@ export default function PsychicView({
       <Screen>
         {header}
         <p className="mb-6 text-base text-fg-body">
-          Pick what this round is about. Nobody else sees the options — only
-          whichever one you choose.
+          Pick what this round is about. Nobody else sees the options.
         </p>
         <SpectrumPicker
           excludeId={excludeId}
@@ -152,7 +151,7 @@ export default function PsychicView({
           <Card padding="lg" className="mb-6">
             <p className="mb-4 text-base text-fg-body">
               Put this where <em>you</em> think it belongs. There is no right
-              answer — everyone else is guessing where you'll put it.
+              answer. Everyone else is guessing where you'll put it.
             </p>
             <ClueCard card={subject} size="lg" className="mb-6" />
             <Dial spectrum={spectrum} value={placement} onChange={setPlacement} />
@@ -173,8 +172,7 @@ export default function PsychicView({
                 {chosen ? (
                   <>
                     <p className="mb-4 text-base text-fg-body">
-                      This is what the table will place. Nobody sees anything
-                      else you looked at.
+                      Everyone else will place this card.
                     </p>
                     <ClueCard card={chosen} size="lg" className="mb-4" />
                     <GhostButton fullWidth onClick={() => pick(null)}>
@@ -184,9 +182,7 @@ export default function PsychicView({
                 ) : (
                   <>
                     <p className="mb-4 text-base text-fg-body">
-                      Find the {noun.slice(0, -1)} that sits closest to the
-                      target. Only {noun} this round can use are listed —
-                      anything already played is gone.
+                      Find the {noun.slice(0, -1)} that fits the target best. You can’t reuse one.
                     </p>
                     <Combobox
                       value={query}

@@ -10,15 +10,15 @@
 // player who knows one game should read the other the same way.
 export const TUNE_WORDS = {
   // Under the guess box once you have buzzed.
-  missLine: "Miss it and you're out for this song — the clip picks back up for everyone else.",
+  missLine: "Get it wrong and you’re out for this song. Everyone else keeps going.",
   // The online buzz button once you have missed.
   outLabel: "You're out for this song",
   // Race, before anything can be buzzed.
   waitToStart: 'Wait for the clip to start…',
   // Pass the device, before the first hand-over.
-  gather: "Everyone listen — you'll each get to answer.",
+  gather: "Everyone listen. You'll each get to answer.",
   // Online everyone-guesses, before the window opens.
-  waitOnline: "Listen for the clip — you'll get to guess.",
+  waitOnline: "Listen for the clip. You'll get to guess.",
   // Shout-it race: backing out of "who said it first?".
   keepGoing: '← Keep listening',
 };

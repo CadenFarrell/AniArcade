@@ -44,7 +44,7 @@ export default function OutRound({
   let hint;
   if (revealed) hint = groups ? null : set?.sentence ?? null;
   else if (groups) {
-    hint = `${set?.groups?.length ?? 4} hidden groups of four. Each shares something nobody else on the board has.`
+    hint = `${set?.groups?.length ?? 4} hidden groups of four. Each group shares something.`
       + (deal.reasonsOn ? ` Sort them, and ${typed ? 'type' : 'say'} what joins each.` : ' Sort them.');
   } else if (typed) hint = 'All but one share something. Pick who’s out, and type why.';
   else if (deal.reasonsOn) hint = 'All but one share something. Pick who’s out, and why.';

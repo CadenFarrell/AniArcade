@@ -38,7 +38,7 @@ export default function SettingsFooter({ values, defaults, onReset }) {
     // over the print.
     <div className="-mx-2 mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-surface px-2 py-1">
       <p className="text-sm text-fg-subtle">
-        Remembered for next time — saved when you press Start.
+        Saved for next time when you press Start.
       </p>
       {!arePrefsDefault(values, defaults) && (
         <GhostButton onClick={onReset}>↺ Reset to defaults</GhostButton>

@@ -94,11 +94,11 @@ export default function OnlineLobby({ room }) {
     && (popular ? popularCount !== 0 : everyoneHasShows && enough);
 
   const status = !room.isHost ? `Waiting for ${room.hostName || 'the host'} to start.`
-    : active.length < MIN_PLAYERS ? `Waiting for players — this game needs ${MIN_PLAYERS}.`
+    : active.length < MIN_PLAYERS ? `Waiting for players. This game needs ${MIN_PLAYERS}.`
       : popular ? (popularCount === 0 ? 'No popular shows from those years.'
         : `${active.length} players · ${popularCount == null ? 'any popular show' : `${popularCount} popular shows`}`)
-      : !everyoneHasShows ? 'Every player needs an anime list — or play “Any popular show”.'
-        : !enough ? `Not enough characters to deal — found ${eligible}.`
+      : !everyoneHasShows ? 'Someone has no anime list.'
+        : !enough ? `Not enough characters. Found ${eligible}.`
           // The host picks the level for the whole room, so the host is who
           // needs to see what it costs.
           : `${active.length} players · ${eligible} shared character${eligible === 1 ? '' : 's'}${
@@ -123,17 +123,15 @@ export default function OnlineLobby({ room }) {
           <LobbyImport needed={!popular} />
           {room.isHost && !popular && active.length >= MIN_PLAYERS && !everyoneHasShows && (
             <Banner tone="warning" className="mb-4">
-              Every player needs an anime list, or switch Characters from to
-              &ldquo;Any popular show&rdquo;.
+              Someone has no anime list. They can add one, or you can set Characters from to “Any popular show”.
             </Banner>
           )}
           {room.isHost && !popular && active.length >= MIN_PLAYERS && everyoneHasShows && !enough && (
             <Banner tone="warning" className="mb-4">
               {needed === 1
-                ? 'Nobody has a character in common — found none.'
-                : `Decoy mode needs ${needed} characters, so the fake can be handed a
-                   different one — found ${eligible}.`}
-              {sharedOnly ? ' Turn off “Shared characters only”, or import matching titles.' : ''}
+                ? 'You have no characters in common.'
+                : `Decoy mode needs ${needed} characters, and these lists have ${eligible}.`}
+              {sharedOnly ? ' Turn off “Shared characters only”, or add more lists.' : ''}
             </Banner>
           )}
         </>

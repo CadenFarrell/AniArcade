@@ -16,51 +16,41 @@ export const CLUE_MODE_HELP = {
   text: {
     label: 'Typed clue',
     tag: 'No list needed',
-    short: 'The psychic types a word or a phrase pointing at the hidden target.',
-    more: `Nothing is drawn from anyone's anime list, so this is the one mode a table can
-           play the moment they open the app.`,
+    short: 'The psychic types a clue that points to the target.',
+    more: `Nobody needs an anime list for this one.`,
   },
   cards: {
     label: 'Clue cards',
     tag: 'Needs a list',
-    short: 'The psychic searches the shared list and plays the card closest to the target.',
-    more: `Everyone else sees only the one they played — every other card they looked at
-           stays on their device. The target is still hidden and still random.`,
+    short: 'The psychic picks the show or character that fits the target best.',
+    more: `Everyone else only sees the card they pick.`,
   },
   readroom: {
     label: 'Read the room',
     tag: 'Needs a list',
     short: 'Everyone sees one card. Guess where the psychic put it.',
-    more: `There is no hidden target and no clue: the psychic's own answer IS the answer
-           key, so the round is about how well the table knows them.`,
+    more: `There is no clue. The psychic’s own answer is the target.`,
   },
 };
 
 export const sharedOnlyHelp = ({ noun }) => ({
   short: `Only use ${noun} that every player has on their list.`,
-  more: `The whole table places the same card, so one only the psychic has seen is a free
-         guess for everyone else — and in “Read the room” it is worse, since they are
-         being asked what the psychic thinks about something they cannot picture. In
-         “Clue cards” it is the only thing standing between the table and a psychic who
-         searches up something nobody else has watched.`,
+  more: `Turn this on if people keep getting cards they don’t know.`,
 });
 
 export const SETTING_HELP = {
 
   cardPool: {
-    short: 'Which pool the cards come from — and which spectrums get suggested.',
+    short: 'What the cards show.',
     // Also decides what the psychic's search box is searching in "Clue cards",
     // and which spectrums SpectrumPicker offers: half of them only make sense
     // about one pool, and that is not inferable from a control labelled "Cards".
-    more: `Characters are the sharper prompt — a person sits somewhere on almost any
-           spectrum — while shows give a table more to argue about. The psychic is
-           only offered spectrums that fit whichever you pick.`,
+    more: `The psychic only gets spectrums that fit your choice.`,
   },
 
   timed: {
-    short: 'The round reveals when the clock runs out, scoring whatever dials are in.',
-    more: `Anyone who never placed one scores nothing — and is left out of the psychic's
-           average rather than dragging it down.`,
+    short: 'When time runs out, the target is shown.',
+    more: `If you haven’t set your dial, you score nothing. It doesn’t lower the psychic’s score.`,
   },
 };
 
@@ -68,9 +58,9 @@ export const SETTING_HELP = {
 // rather than printing one line: with a short shared list this is the ordinary
 // outcome, not an edge case, and the two remedies are opposite actions.
 export const poolTooSmall = ({ eligible, noun, sharedOnly, players }) => (
-  `Only ${eligible} ${noun} to draw from — this mode needs ${MIN_CARD_POOL}.${
+  `Only ${eligible} ${noun} to draw from. This mode needs ${MIN_CARD_POOL}.${
     sharedOnly && players > 1
       ? ' Turn off “Shared cards only”, or add more lists.'
-      : ' Import a bigger list, or switch to a typed clue.'
+      : ' Add a bigger list, or switch to Typed clue.'
   }`
 );

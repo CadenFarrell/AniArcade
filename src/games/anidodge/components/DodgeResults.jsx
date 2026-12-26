@@ -87,7 +87,7 @@ function Recap({ game, players }) {
               </span>
               <span className="block truncate text-sm text-fg-helper">
                 {l.wipe
-                  ? 'Didn’t count — everyone would have gone out'
+                  ? 'Didn’t count, because everyone would have gone out'
                   : losses.length
                     ? losses.map(([id, a]) => `${nameOf(id)} (${REASONS[a.lost].toLowerCase()})`).join(', ')
                     : 'Nobody lost a life'}

@@ -90,8 +90,7 @@ export default function RevealScreen({
 
       {abandoned && (
         <Banner tone="warning" className="mb-6">
-          The psychic left before the target could be revealed, so this round
-          scores nothing. Everyone keeps the points they already had.
+          The psychic left, so this round doesn’t count.
         </Banner>
       )}
 

@@ -35,7 +35,7 @@ export function setupStatus({ count, trial, settings, packStatus, online = false
     status = online ? 'Waiting for more players to join.' : 'Seat at least one player.';
   } else if (loading) status = 'Loading show facts…';
   else if (noBoards) status = trial.error;
-  else if (short) status = `Need ${matchLength(settings)} — these lists hold ${trial.found}.`;
+  else if (short) status = `Need ${matchLength(settings)}, and these lists have ${trial.found}.`;
   else if (trial?.deal?.customOnly) {
     const n = trial.deal.sets.length;
     status = `${count} player${count === 1 ? '' : 's'} · ${n} of your board${n === 1 ? '' : 's'}`;

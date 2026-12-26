@@ -69,7 +69,7 @@ export default function LocalGame({ onExit, onBack }) {
       // The setup screen already gates on this, so reaching here means the
       // roster changed under it — say the number rather than failing silently.
       const noun = resolved.items === 'characters' ? 'characters' : 'shows';
-      setError(`Only ${candidates} ${noun} to draw from for this mode — need 10.`);
+      setError(`Only ${candidates} ${noun} to draw from, and this mode needs 10.`);
       return;
     }
     const subjectId = isOpinion(resolved)

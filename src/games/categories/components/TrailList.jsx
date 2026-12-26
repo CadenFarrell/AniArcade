@@ -36,7 +36,7 @@ export default function TrailList({ trail = [], nameFor, className = '' }) {
   if (!trail.length) {
     return (
       <p className={`py-2 text-base text-fg-subtle ${className}`}>
-        Nothing named yet. Every answer — yes or no — narrows it down.
+        Nothing named yet.
       </p>
     );
   }

@@ -1,41 +1,41 @@
 import { DEFAULT_PREFS } from './prefs';
-import { MIN_PLAYERS, OPENING_CLUE, SIZE } from './rules';
+import { MIN_PLAYERS, OPENING_CLUE } from './rules';
 
 // The game's rules sheet (shared/components/HowToSheet.jsx), built from the
-// rules' own constants. It names Red's and Blue's directions because the
-// whole game is the crossroads those two routes share.
+// rules' and prefs' own constants, so a retuned number reaches it by itself.
+// Kept short on purpose: .claude/rules/copy.md, and the cap in hub/howTo.test.js.
 export const HOW_TO = {
-  goal: `Two teams race to claim a connected route across a ${SIZE}×${SIZE} board of characters: Red from left to right, Blue from top to bottom.`,
+  goal: 'Be the first team to connect a route across the board. Red goes left to right, Blue top to bottom.',
   players: `${MIN_PLAYERS}+ players, in two teams`,
   sections: [
     {
       title: 'Setting up',
       items: [
-        'Each team has a clue-giver. Only they can see their team’s footing: the squares the team can hold.',
-        `Before the first clue, each clue-giver plants traps against the other team (${DEFAULT_PREFS.traps} by default).`,
+        'Each team has a clue-giver. Only they see their team’s safe squares, called footing.',
+        `Each clue-giver hides traps for the other team (${DEFAULT_PREFS.traps} to start with).`,
       ],
     },
     {
       title: 'A turn',
       items: [
         'The clue-giver says one word and a number.',
-        'The team claims up to that many squares, one at a time. Each must touch a square they already hold, or sit on one of their own two edges.',
-        'A footing square is yours to keep. Anything else becomes rubble, blocked for both teams, and your turn ends.',
-        'A trap springs only on the other team’s footing: that square becomes rubble and the team loses its newest claim.',
-        `The game’s very first clue allows only ${OPENING_CLUE} claim, to make up for moving first.`,
+        'The team claims up to that many squares. Each must touch their route or their own edge.',
+        'Footing is yours to keep. Any other square is blocked for everyone, and your turn ends.',
+        'A trap blocks that square and takes back your newest claim.',
+        `The first clue of the game allows only ${OPENING_CLUE} claim.`,
       ],
     },
     {
       title: 'Winning',
       items: [
-        'The first team to link its two edges wins.',
-        'If your route gets cut, your clue-giver is shown a detour. A team left with no way across at all loses.',
+        'Link your two edges first and you win.',
+        'A team with no way across loses.',
       ],
     },
     {
-      title: 'Settings worth knowing',
+      title: 'Settings',
       items: [
-        'Choose shows: untick a show and none of its characters is on the board. Every show starts ticked, and the game remembers your picks.',
+        'Choose shows: turn off shows you don’t want.',
       ],
     },
   ],

@@ -49,9 +49,9 @@ export default function AniTurfSetup({ onStart, onBack, error, initial = null })
   const enoughPlayers = players.length >= MIN_PLAYERS;
   const canStart = enoughPlayers && ready.ok && enoughChars;
 
-  const status = !enoughPlayers ? `Needs ${MIN_PLAYERS} players — two teams of two.`
+  const status = !enoughPlayers ? `Needs ${MIN_PLAYERS} players, in two teams of two.`
     : !ready.ok ? ready.reason
-      : !enoughChars ? `Not enough characters for the board — found ${available} of ${CELLS}.`
+      : !enoughChars ? `Not enough characters for the board. Found ${available} of ${CELLS}.`
         : `Red ${teams.red.length} v Blue ${teams.blue.length} · ${available} characters to draw from`;
 
   const handleImported = (merged) => {

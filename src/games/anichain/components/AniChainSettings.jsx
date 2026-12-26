@@ -10,15 +10,15 @@ import { MIN_PLAYERS } from '../rules';
 const SHAPE_HELP = {
   pair: {
     text: 'Two clue-givers, everyone else guesses. The pair moves one seat each round.',
-    more: 'Whoever gets it scores the word’s value and each giver scores half, so the givers want it guessed even while each is pulling the sentence their own way.',
+    more: 'The guesser scores, and each giver scores half.',
   },
   rivals: {
     text: 'One giver from each team, sharing one sentence. After your word, only your team may guess.',
-    more: 'So a word that sets the answer up hands the other team the next guess — say just enough for your own side.',
+    more: 'Don’t say too much, or the other team guesses it next.',
   },
   teams: {
     text: 'Teams take turns. Each team’s pair gives to its own guessers while the other team watches.',
-    more: 'The steadiest of the three: nobody is pulling against you except your own partner.',
+    more: 'You only have to work with your partner.',
   },
 };
 
@@ -57,7 +57,7 @@ export default function AniChainSettings({ values, onChange, onReset, players = 
               {WORDS_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </Select>
           </Field>
-          <SettingHelp className="mb-5" more="Typed, the two givers pass the phone between them for every word, and nobody else needs to look away: the screen shows the sentence, never the character. A banned word is refused as it is typed. Guesses are still said out loud.">
+          <SettingHelp className="mb-5" more="Typed: the two givers pass the phone for every word. Guesses are still said out loud.">
             {values.words === 'typed'
               ? 'The givers type each word, and the sentence builds up on screen.'
               : 'The givers say each word out loud, and the phone counts them.'}
@@ -95,7 +95,7 @@ export default function AniChainSettings({ values, onChange, onReset, players = 
                 {WORD_CLOCK_OPTIONS.map((o) => <option key={o.value} value={String(o.value)}>{o.label}</option>)}
               </Select>
             </Field>
-            <SettingHelp className="mb-5" more="A word not given in time is lost: it still counts toward the cap, and the other giver goes next. The word’s time starts again after the givers peek or the table checks who got it.">
+            <SettingHelp className="mb-5" more="Run out of time and that word is lost. The other giver goes next.">
               {values.words === 'typed'
                 ? 'How long each giver has to type a word and add it.'
                 : 'How long each giver has to say a word and press Next word.'}

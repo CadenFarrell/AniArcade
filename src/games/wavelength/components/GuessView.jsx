@@ -86,12 +86,12 @@ export default function GuessView({
                 leaves the draft alone — see OnlineGame. This screen is replaced
                 the moment the write lands. */}
             {placed
-              ? "Time's up — your dial went in where you left it."
-              : "Time's up — no dial to score."}
+              ? "Time's up. Your dial went in where you left it."
+              : "Time's up. No dial to score."}
           </p>
         ) : !placed && (
           <p className="mt-4 text-center text-base text-fg-subtle">
-            Tap the dial to place it — then drag, nudge, or use the arrow keys.
+            Tap the dial to set it. Then drag it, or use the arrow keys.
           </p>
         )}
       </Card>

@@ -69,7 +69,7 @@ export default function AniTuneSetup({ onStart, preparing, progress, error, onBa
   const status = preparing && progress
     ? `${progress.phase === 'resolving' ? 'Matching shows…' : 'Loading themes…'} ${progress.done}/${progress.total}`
     : players.length === 0 ? 'Seat at least one player.'
-      : !popular && !everyoneHasShows ? 'Everyone needs an anime list — or play “Any popular show”.'
+      : !popular && !everyoneHasShows ? 'Everyone needs an anime list, or play “Any popular show”.'
         : noKinds ? 'Pick openings, endings, or both.'
           : eligible === 0 ? 'No shows in play.'
             : `${players.length} player${players.length === 1 ? '' : 's'}${eligible != null ? ` · ${eligible} show${eligible === 1 ? '' : 's'} in play` : ''}${
@@ -91,8 +91,7 @@ export default function AniTuneSetup({ onStart, preparing, progress, error, onBa
 
       {!popular && players.length > 1 && settings.sharedSongsOnly && eligible === 0 && (
         <Banner tone="warning" className="mb-4">
-          No shows in common — turn off &ldquo;Shared songs only&rdquo;, add more lists, or play
-          &ldquo;Any popular show&rdquo;.
+          You have no shows in common. Turn off “Shared songs only”, or play “Any popular show”.
         </Banner>
       )}
       {!popular && !everyoneHasShows && players.length > 0 && (
