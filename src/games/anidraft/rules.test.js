@@ -329,7 +329,7 @@ describe('draftAwards', () => {
     expect(entry.teams[g.picks[1].by][g.picks[1].slot]).toMatchObject({ pick: 2, auto: true });
   });
 
-  it('names the unanimous card, the dynasty, the silver tongue and the steal, from the tallies alone', () => {
+  it('names the dynasty, the silver tongue and the steal, from the tallies alone', () => {
     const log = [{
       round: 0,
       roles: ROLES,
@@ -341,7 +341,8 @@ describe('draftAwards', () => {
       tally: tally([2, 0, 1], [0, 2, 1], [1, 2, 0], [1, 2, 0], [0, 2, 1]),
     }];
     const t = titles(log);
-    expect(t.Unanimous).toEqual(['b', 'Everyone else voted for their pick 4 times']);
+    // Two votes are all a table of three can give, and are not a feat.
+    expect(t).not.toHaveProperty('Unanimous');
     expect(t.Dynasty).toEqual(['b', 'Won 4 of 5 roles in round 1']);
     expect(t['Silver tongue']).toEqual(['a', `Won ${role('captain')} with “Main character energy”`]);
     expect(t['Steal of the draft']).toEqual(['b', `Pick 14, Hero 9, won ${role('boss')}`]);
@@ -478,7 +479,7 @@ describe('best build', () => {
     g = apply(g, rules.closeVote(g));
     const players = ids.map((id) => ({ id, name: id }));
     const titles = rules.draftAwards(g.log, players).map((a) => a.title);
-    expect(titles.sort()).toEqual(["Benchwarmer", "Unanimous"]);
+    expect(titles.sort()).toEqual(['Benchwarmer', 'People’s champ']);
   });
 });
 

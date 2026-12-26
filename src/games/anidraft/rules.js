@@ -564,7 +564,7 @@ export function normalizeGame(raw) {
  * anything: the awards about a card, a role or a "why" line are left to teams.
  *
  *   Unanimous           a card (or build) everyone else voted for: its own
- *                       drafter can't, so their vote never counts against it
+ *                       drafter can't, so their vote never counts against it (3+)
  *   People’s champ      the card that drew the most votes in the game
  *   Dynasty             the most roles won in one round (3+)
  *   Silver tongue       a role won with a "why" line, quoted
@@ -606,7 +606,9 @@ export function draftAwards(log = [], players = [], customRoles = null) {
     const ids = all.find((e) => e.round === c.round)?.voted;
     return !ids || ids.includes(c.by) ? 1 : 0;
   };
-  const sweeps = voted.filter((c) => c.seats >= 3 && c.votes >= 2 && c.votes >= c.total - ownVote(c));
+  // Three votes at least, so four players: at a table of three it takes only two
+  // people to agree, which is most rounds and no feat.
+  const sweeps = voted.filter((c) => c.votes >= 3 && c.votes >= c.total - ownVote(c));
   const sweep = clearLeader(countIds(sweeps, (c) => c.by));
   if (sweep) {
     const c = latest(sweeps, sweep.id);
