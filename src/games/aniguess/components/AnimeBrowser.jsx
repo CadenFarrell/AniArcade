@@ -87,6 +87,7 @@ export default function AnimeBrowser({
       {animeList.length > 0 && (
         <Input
           type="search"
+          autoComplete="off" autoCorrect="off" spellCheck={false}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={`${searchLabel}…`}

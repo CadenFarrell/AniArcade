@@ -111,8 +111,8 @@ export function useAniFakeRound(players, pool, {
     apply(rules.openRunoff);
   }, [apply]);
 
-  const submitSteal = useCallback((name) => {
-    apply((s) => rules.submitSteal(s, name));
+  const submitSteal = useCallback((name, typed) => {
+    apply((s) => rules.submitSteal(s, name, typed));
   }, [apply]);
 
   // The dealt secret is a pool entry, not a published card, so it has no `key`

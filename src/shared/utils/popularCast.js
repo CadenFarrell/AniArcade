@@ -8,6 +8,7 @@
 // in this pool nobody chose the shows. AniRank's character cards draw from the
 // same pool.
 import { filterAndMapCharacterEdges } from './anilistFormat';
+import { hasPortrait } from './characterPool';
 
 // A show's edges across every page the pack holds for it ('id:1', 'id:2', …),
 // stopping at the first page it lacks.
@@ -35,7 +36,7 @@ export function castFromPages(shows, pages) {
     const characters = filterAndMapCharacterEdges(edgesFor(pages, show.anilistId), {
       mainOnly: true,
       genres: firstPage?.genres ?? [],
-    }).filter((c) => c.imageUrl);
+    }).filter((c) => hasPortrait(c.imageUrl));
     if (!characters.length) continue;
     out.push({
       id: `anilist_anime_${show.anilistId}`,

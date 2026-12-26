@@ -4,7 +4,7 @@
 // guess two ways.
 //
 // Pure.
-import { characterNameKey } from './character';
+import { characterNameKey } from './character.js';
 
 /** A name folded the way every identity in the arcade is (characterNameKey). */
 export const fold = (s) => characterNameKey(String(s ?? ''));
@@ -32,4 +32,63 @@ export function uniqueByWords(typed, entries) {
     }
   }
   return hit;
+}
+
+// Said inside a name but never the name: "the" does not answer for "The Colossal
+// Titan", nor "no" for "Kyouryuu no Hime".
+const FILLER = new Set(['the', 'an', 'of', 'and', 'to', 'no', 'na', 'san', 'kun', 'chan', 'sama']);
+
+// Lists write long vowels out ("Satou", "Oohashi") and people do not.
+const shorten = (w) => w.replace(/ou|oo/g, 'o').replace(/([aeiu])\1/g, '$1');
+
+// Whether two words are one edit apart: a letter wrong, missing, extra, or two
+// swapped.
+function oneEdit(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i += 1;
+  const restA = a.slice(i);
+  const restB = b.slice(i);
+  if (restA.length === restB.length) {
+    return restA.slice(1) === restB.slice(1)
+      || (restA[0] === restB[1] && restA[1] === restB[0] && restA.slice(2) === restB.slice(2));
+  }
+  return restA.length > restB.length ? restA.slice(1) === restB : restB.slice(1) === restA;
+}
+
+/**
+ * A slip of the thumb: one wrong letter in a word of six or more, never the
+ * first. Shorter words are too close to each other ("Hinata", "Hinami" are the
+ * edge of it) and a different first letter is usually a different name.
+ */
+export const isTypo = (typed, word) => typed.length >= 5 && word.length >= 6 && typed[0] === word[0] && oneEdit(typed, word);
+
+// How well a typed name fits: 3 the whole name, 2 whole words of it, 1 the same
+// with a typo, 0 not at all.
+function fit(name, typed) {
+  const have = words(name);
+  const want = words(typed);
+  if (!have.length || !want.length) return 0;
+  if (fold(name) === fold(typed) || have.join('') === want.join('')) return 3;
+  const sorted = (list) => list.map(shorten).sort().join(' ');
+  if (sorted(have) === sorted(want)) return 3;
+  // One letter is an initial, and never narrows anything.
+  const said = want.filter((w) => w.length > 1);
+  if (!said.some((w) => !FILLER.has(w))) return 0;
+  const exact = (w) => have.some((h) => shorten(h) === shorten(w));
+  if (said.every(exact)) return 2;
+  return said.every((w) => exact(w) || have.some((h) => isTypo(w, h))) ? 1 : 0;
+}
+
+/**
+ * Whether `typed` names `name`: all of it or whole words of it, in any order,
+ * give or take one letter. Never a chunk of a word ("ack" for Ackerman).
+ * `others` are the names it could be confused with: a guess that fits one of
+ * those as well ("Ackerman", with Levi and Mikasa) names nobody.
+ */
+export function matchesName(name, typed, others = []) {
+  const best = fit(name, typed);
+  if (!best) return false;
+  if (best === 3) return true;
+  return !others.some((o) => fold(o) !== fold(name) && fit(o, typed) >= best);
 }

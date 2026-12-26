@@ -1,4 +1,5 @@
 import { characterNameKey } from '../shared/utils/character';
+import { isDealable } from '../shared/utils/characterPool';
 
 // Which character stands on each hub tile: a fresh draw from the main
 // profile's own list, so every player's board is theirs, and different every
@@ -26,7 +27,7 @@ export function tileCandidates(profile) {
   for (const anime of profile?.animeList ?? []) {
     for (const c of anime?.characters ?? []) {
       const imageUrl = typeof c?.imageUrl === 'string' ? c.imageUrl.trim() : '';
-      if (!imageUrl || !c?.name) continue;
+      if (!imageUrl || !c?.name || !isDealable(c)) continue;
       const key = characterNameKey(c.name);
       if (!key || seen.has(key)) continue;
       seen.add(key);

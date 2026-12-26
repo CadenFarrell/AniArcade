@@ -13,7 +13,7 @@ import SpeechBubble from '../../../shared/components/SpeechBubble';
 // the guesser's assigned character (safe here — database.rules.json denies only
 // the guesser's own device that read) and everything already asked this round.
 export default function OnlineAnswererView({
-  guesser, players = [], lockedPositions = [], turnsLeft = null, myPlayerId, guesserCharacter, whoIsWho = [], questionLog = [], turnCount = 0,
+  guesser, players = [], lockedPositions = [], turnsLeft = null, myPlayerId, guesserCharacter, whoIsWho = [], questionLog = [], myQuestionLog = [], turnCount = 0,
   pendingAction, lastOutcome, onFixAnswer = null, onAnswer, onUnsure, resolving,
 }) {
   const live = pendingAction && !pendingAction.resolved;
@@ -122,6 +122,14 @@ export default function OnlineAnswererView({
       )}
 
       <QuestionLog title={`${guesser?.name}'s questions`} entries={questionLog} />
+
+      {/* Yours, to think over while you wait (Caden's playtest, 2026-12-26).
+          Nothing here is news: it is what your own turns already showed you. */}
+      {myQuestionLog.length > 0 && (
+        <div className="mt-5">
+          <QuestionLog title="Your questions" entries={myQuestionLog} />
+        </div>
+      )}
     </Screen>
   );
 }

@@ -11,6 +11,11 @@ export function normalizeCharacter(char) {
   return { ...rest, genres };
 }
 
+// AniList lists some casts with a role rather than a person in it. Nobody can be
+// asked to guess "Narrator", nor is it a fair wrong option.
+const GENERIC_NAME = /^(the\s+)?(narrator|narration|announcer|unknown|\?+)(\s*[([].*)?$/i;
+export const isGenericName = (name) => GENERIC_NAME.test((name ?? '').trim());
+
 // Identity for a character ACROSS shows. Not `id`: AniList characters and the
 // hand-made ones ListManager used to create (Date.now()) don't share an id space, so an id can
 // collide across sources. Not `series::name` either — the whole point is that

@@ -954,3 +954,41 @@ describe('Looks', () => {
     expect(domainValues(ix, 'eyes')).not.toContain('White');
   });
 });
+
+describe('short typed answers', () => {
+  const show = (title) => ({ title, studio: 'Bones', director: `${title} Director`, format: 'TV', seasonYear: 2013, popularityRank: 1, popularity: 100, averageScore: 80 });
+  const lead = (name, ...appearsIn) => ({ name, favourites: 10, appearsIn });
+  const pack = indexPack({
+    version: 2,
+    aliases: {},
+    shows: { 'attack on titan': show('Attack on Titan'), 'jujutsu kaisen': show('Jujutsu Kaisen') },
+    characters: {
+      'levi ackerman': lead('Levi Ackerman', 'attack on titan'),
+      'mikasa ackerman': lead('Mikasa Ackerman', 'attack on titan'),
+      'megumi fushiguro': lead('Megumi Fushiguro', 'jujutsu kaisen'),
+      'touji fushiguro': lead('Touji Fushiguro', 'jujutsu kaisen'),
+    },
+  });
+  const deal = (field, subject, topicId) => {
+    const topic = TOPICS.find((t) => t.id === topicId);
+    for (let seed = 1; seed < 60; seed += 1) {
+      const { questions = [] } = dealQuiz(pack, [...pack.shows.keys()], { count: 10, choices: false, topics: [topic], rng: seeded(seed), lines: [] });
+      const hit = questions.find((x) => x.field === field && x.subject === subject);
+      if (hit) return hit;
+    }
+    throw new Error(`never dealt ${field}`);
+  };
+
+  it('takes an abbreviation, the start of a title or a slip in it', () => {
+    const clue = deal('appearsIn', 'levi ackerman', 'cast');
+    for (const t of ['Attack on Titan', 'aot', 'attack on', 'atack on titan']) expect(isCorrect(clue, t), t).toBe(true);
+    for (const t of ['jjk', 'on', 'tack']) expect(isCorrect(clue, t), t).toBe(false);
+  });
+
+  it('takes one name when everyone it fits is an answer, and never for an option', () => {
+    const clue = deal('mainCast', 'attack on titan', 'cast');
+    for (const t of ['Levi', 'ackerman', 'mikasa']) expect(isCorrect(clue, t), t).toBe(true);
+    expect(isCorrect(clue, 'fushiguro')).toBe(false);
+    expect(isCorrect({ ...clue, accept: ['levi ackerman'], options: ['Levi Ackerman'] }, 'levi akerman')).toBe(false);
+  });
+});

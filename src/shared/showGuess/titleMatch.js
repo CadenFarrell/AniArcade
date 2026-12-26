@@ -20,6 +20,7 @@
 //     Parade both dealt from).
 
 import { franchiseTitleKey } from '../utils/franchise';
+import { abbreviationRank, isAbbreviationOf } from '../utils/showAbbreviations';
 
 function normalize(s) {
   return (s || '')
@@ -113,6 +114,12 @@ export function isCorrectTitleGuess(question, raw) {
     if (show.length >= 4 && guess === show) return true;
   }
 
+  // An abbreviation of it ("aot", "jjk"), unless it fits another show too.
+  if (names.some((name) => isAbbreviationOf(name, raw))) {
+    const best = Math.max(...names.map((name) => abbreviationRank(name, raw)));
+    if (!(question?.lookalikes ?? []).some((other) => abbreviationRank(other, raw) >= best)) return true;
+  }
+
   // A part of the title, as long as it does not fit another show the table
   // could have been dealt just as well.
   if (!names.some((name) => partialMatch(name, guess, guessTokens, guessDistinct))) return false;
@@ -131,18 +138,20 @@ export function suggestTitles(questions, raw, limit = 6) {
   if (guess.length < 2) return [];
 
   const seen = new Set();
-  const out = [];
+  // An abbreviation people use goes first: "op" is inside dozens of titles, and
+  // One Piece is the one that was meant. A cut-short one goes last.
+  const tiers = [[], [], []];
   for (const question of questions) {
     const key = question.animeTitle;
     if (seen.has(key)) continue;
-    const haystack = acceptableNames(question).map(normalize);
-    if (haystack.some((h) => h.includes(guess))) {
-      seen.add(key);
-      out.push({ title: question.animeTitle, alt: question.displayTitle });
-      if (out.length >= limit) break;
-    }
+    const names = acceptableNames(question);
+    const abbr = Math.max(0, ...names.map((n) => abbreviationRank(n, raw)));
+    const tier = abbr >= 2 ? 0 : names.some((n) => normalize(n).includes(guess)) ? 1 : abbr === 1 ? 2 : null;
+    if (tier === null) continue;
+    seen.add(key);
+    tiers[tier].push({ title: question.animeTitle, alt: question.displayTitle });
   }
-  return out;
+  return tiers.flat().slice(0, limit);
 }
 
 // The online guess box's suggestions: the round's own songs first (they carry

@@ -29,6 +29,7 @@
 // been trusted to hold it.
 import { award, clearLeader, sumBy, tally, times } from '../../shared/utils/awards';
 import { characterNameKey } from '../../shared/utils/character';
+import { matchesName } from '../../shared/utils/nameMatch';
 import { shuffle } from '../../shared/utils/random';
 import { DEFAULT_FAME_ID } from './fame';
 import { hintFor, pickDecoy, pickSecret } from './utils/pool';
@@ -777,20 +778,24 @@ export function deriveTruth(reveal, playerIds) {
 // Typed rather than picked, because there is no board to pick from. Stored as
 // what they typed, not as a key: the results screen quotes it back, and a fold
 // is cheap enough to redo at scoring time.
-export function submitSteal(state, name) {
+// `typed`: written by hand rather than picked off the list, which
+// stealIsCorrect grades more kindly.
+export function submitSteal(state, name, typed = false) {
   if (state.steal) return { patch: {} };
   const guess = (name || '').trim().replace(/\s+/g, ' ').slice(0, MAX_STEAL_LEN);
   if (!guess) return { patch: {} };
-  return { patch: { steal: { name: guess } } };
+  return { patch: { steal: typed ? { name: guess, typed: true } : { name: guess } } };
 }
 
 // Whether a typed guess names the secret. Folded on both sides, so "levi
 // ackerman" matches "Levi Ackerman" and a name typed without its macrons
-// matches one stored with them — the same allowance AniGuess's isCorrectGuess
-// makes, and for the same reason: nobody types ō.
+// matches one stored with them: nobody types ō. One written by hand may also be
+// part of the name or a letter out (shared/utils/nameMatch.js), as in AniGuess.
+// A PICK stays exact, or tapping another show's "Sakura" would name this one.
 export function stealIsCorrect(steal, secret) {
   if (!steal?.name || !secret?.key) return false;
-  return characterNameKey(steal.name) === secret.key;
+  if (characterNameKey(steal.name) === secret.key) return true;
+  return steal.typed === true && matchesName(secret.key, steal.name);
 }
 
 export function needsSteal(state, fakeId) {

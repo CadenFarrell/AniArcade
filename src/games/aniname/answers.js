@@ -23,6 +23,7 @@ import { characterNameKey } from '../../shared/utils/character';
 import { franchiseTitleKey } from '../../shared/utils/franchise';
 import { resolveShowKey } from '../../shared/utils/facts';
 import { fold, uniqueByWords, words } from '../../shared/utils/nameMatch';
+import { uniqueByAbbreviation } from '../../shared/utils/showAbbreviations';
 import { COLOUR_LABELS, clearlyNot } from '../../shared/utils/looks';
 
 const filled = (s) => typeof s === 'string' && s.trim() !== '';
@@ -285,6 +286,12 @@ export function judgeName(index, cat, text) {
   if (!show && fold(typed).replace(/\s/g, '').length >= 4) {
     const guess = uniqueByWords(words(typed), [...index.shows.values()].map((s) => [s.key, s.title]));
     show = guess ? index.shows.get(guess.key) : null;
+  }
+  // "jjk": the one show anywhere it abbreviates, right or wrong like any other.
+  if (!show) {
+    const abbr = uniqueByAbbreviation(typed, [...index.shows.values()].map((s) => [s.key, s.title]));
+    if (abbr && answers.has(abbr.key)) return { verdict: 'right', key: abbr.key, label: answers.get(abbr.key) };
+    show = abbr ? index.shows.get(abbr.key) : null;
   }
   if (!show) return pending;
   // A show we know, judged on the one fact the category is about — and only

@@ -5,6 +5,7 @@
 // Explicit .js extensions on imports, for facts.js's reason: generateFacts.js
 // imports this module under plain Node, which has no extensionless resolution.
 import { SEASON_RELATIONS } from './franchise.js';
+import { isGenericName } from './character.js';
 
 // The ids of other ANIME this media is a season of / continues into. Ids that
 // aren't in the user's own list are kept deliberately: they bridge seasons the
@@ -241,7 +242,8 @@ export function filterAndMapCharacterEdges(edges, {
   maxCharacters = Infinity,
   genres = [],
 } = {}) {
-  const filtered = edges.filter((e) => isWantedCharacter(e, { minSupportingFavourites, mainOnly }));
+  const filtered = edges.filter((e) => isWantedCharacter(e, { minSupportingFavourites, mainOnly })
+    && !isGenericName(e.node?.name?.full));
 
   const capped = Number.isFinite(maxCharacters) && filtered.length > maxCharacters
     ? [...filtered].sort((a, b) => (b.node.favourites ?? 0) - (a.node.favourites ?? 0)).slice(0, maxCharacters)

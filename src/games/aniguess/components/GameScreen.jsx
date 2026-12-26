@@ -6,7 +6,7 @@ import WhoIsWhoPanel from './WhoIsWhoPanel';
 import TalkTurn from './TalkTurn';
 import LastOutcomeBanner from './LastOutcomeBanner';
 import { normalizeTitle } from '../../../shared/utils/ranking';
-import { isCorrectGuess as matchGuess } from '../utils/guessMatch';
+import { castmates, isCorrectGuess as matchGuess } from '../utils/guessMatch';
 import { asQuestion } from '../utils/asQuestion';
 import { rankSuggestions } from '../../../shared/utils/guessSuggest';
 import { buildWhoIsWho } from '../utils/whoIsWho';
@@ -174,7 +174,7 @@ export default function GameScreen({
     onTurnComplete(logEntry);
   };
 
-  const isCorrectGuess = (raw) => matchGuess(character, raw);
+  const isCorrectGuess = (raw) => matchGuess(character, raw, castmates(character, guesser.animeList));
 
   // Ranking stays here rather than inside Combobox, deliberately: AniGuess ranks
   // characters and AniTune ranks titles, and the two want different match tiers.

@@ -65,5 +65,5 @@ function TypedEntry({ clue, pack, onSubmit, disabled }) {
     () => (pack && domainId ? domainValues(pack, domainId).map((name) => ({ name, series: '' })) : []),
     [pack, domainId],
   );
-  return <SharedTypedEntry suggestions={domain} onSubmit={onSubmit} disabled={disabled} />;
+  return <SharedTypedEntry suggestions={domain} titles={domainId === 'show'} onSubmit={onSubmit} disabled={disabled} />;
 }

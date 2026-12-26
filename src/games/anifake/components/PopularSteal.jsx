@@ -41,7 +41,7 @@ export default function PopularSteal({ popular, onSteal }) {
   const wanted = useRef(null);
   useEffect(() => () => { wanted.current = null; }, []);
 
-  const suggestions = useMemo(() => (show ? [] : rankSuggestions(shows, text)), [shows, text, show]);
+  const suggestions = useMemo(() => (show ? [] : rankSuggestions(shows, text, 8, { titles: true })), [shows, text, show]);
   const guess = freehand ? typed.trim() : picked?.name ?? '';
 
   const search = (value) => {
@@ -70,11 +70,13 @@ export default function PopularSteal({ popular, onSteal }) {
             <Input
               value={typed}
               onChange={(e) => setTyped(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter' && guess) onSteal(guess); }}
+              onKeyDown={(e) => { if (e.key === 'Enter' && guess) onSteal(guess, true); }}
               placeholder="Their full name…"
               maxLength={MAX_STEAL_LEN}
               aria-label="The character you think they were describing"
               autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
               className="text-lg"
             />
             <p className="mt-3 text-base text-fg-subtle">
@@ -142,7 +144,7 @@ export default function PopularSteal({ popular, onSteal }) {
       {/* Pinned, unlike the list pool's button: a show with a big main cast
           would push it a screen or more down, out of sight of the pick. */}
       <StartBar width="md" ready={Boolean(guess)} status="You only get one guess.">
-        <Button variant="primary" size="lg" disabled={!guess} onClick={() => onSteal(guess)}>
+        <Button variant="primary" size="lg" disabled={!guess} onClick={() => onSteal(guess, freehand)}>
           {guess ? `Lock in ${guess}` : 'Pick a character'}
         </Button>
       </StartBar>

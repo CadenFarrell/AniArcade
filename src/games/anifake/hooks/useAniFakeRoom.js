@@ -466,8 +466,8 @@ export function useAniFakeRoom() {
     applyGame((g) => rules.castVote(g, myPlayerId, targetId))
   ), [applyGame, myPlayerId]);
 
-  const submitSteal = useCallback((name) => (
-    applyGame((g) => rules.submitSteal(g, name))
+  const submitSteal = useCallback((name, typed) => (
+    applyGame((g) => rules.submitSteal(g, name, typed))
   ), [applyGame]);
 
   // Back to the lobby to play again with the same group; reopens the room so

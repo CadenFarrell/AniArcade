@@ -4,7 +4,7 @@
 // (useDraftRoom), inside the transaction that opens the round.
 //
 // Pure, with an injectable rng, so a seed is a replay.
-import { characterOwners, hasPortrait } from '../../shared/utils/characterPool';
+import { dealableOwners, hasPortrait } from '../../shared/utils/characterPool';
 import { withoutShows } from '../../shared/utils/showFilter';
 import { dealRoles, deckIds } from './roles';
 import { ROLES_PER_ROUND, boardSize, draftedKeys } from './rules';
@@ -19,7 +19,7 @@ const isMain = (entry) => /main/i.test(entry?.role ?? '');
  */
 export function draftPool(players, pool = 'main', showsOff = []) {
   // `showsOff`: the table's pick of shows to leave out (shared/utils/showFilter.js).
-  const all = characterOwners(withoutShows(players, showsOff));
+  const all = dealableOwners(withoutShows(players, showsOff));
   if (pool !== 'main') return all;
   const mains = all.filter((c) => isMain(c.entry));
   return mains.length ? mains : all;

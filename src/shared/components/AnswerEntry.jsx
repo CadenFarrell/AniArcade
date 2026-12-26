@@ -62,15 +62,16 @@ export function ChoiceEntry({ options, onSubmit, disabled = false }) {
 /**
  * A typed answer. `suggestions` is the typeahead's whole domain, in
  * rankSuggestions' `{ name, series }` shape (a studio or a title is a name
- * with no series, and ranks by the same tiers). Pass submits a blank.
+ * with no series, and ranks by the same tiers). `titles` says those names are
+ * shows, so "aot" finds one. Pass submits a blank.
  */
-export function TypedEntry({ suggestions: domain = [], onSubmit, disabled = false, placeholder = 'Type your answer…' }) {
+export function TypedEntry({ suggestions: domain = [], onSubmit, disabled = false, placeholder = 'Type your answer…', titles = false }) {
   const [text, setText] = useState('');
   const [suggestions, setSuggestions] = useState([]);
 
   const update = (value) => {
     setText(value);
-    setSuggestions(rankSuggestions(domain, value, 6));
+    setSuggestions(rankSuggestions(domain, value, 6, { titles }));
   };
   const submit = () => {
     if (!text.trim() || disabled) return;

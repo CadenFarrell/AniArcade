@@ -896,6 +896,13 @@ describe('the steal', () => {
     expect(rules.stealIsCorrect({ name: 'Chika Fujiwara' }, secret)).toBe(false);
   });
 
+  it('takes part of a name typed by hand, but not a pick of somebody else', () => {
+    const secret = { key: 'sakura haruno', name: 'Sakura Haruno' };
+    const steal = (...args) => rules.submitSteal({}, ...args).patch.steal;
+    expect(rules.stealIsCorrect(steal('Sakura', true), secret)).toBe(true);
+    expect(rules.stealIsCorrect(steal('Sakura'), secret)).toBe(false);
+  });
+
   it('is not correct when there is no guess or no reconstructed secret', () => {
     expect(rules.stealIsCorrect(null, { key: 'levi' })).toBe(false);
     expect(rules.stealIsCorrect({ name: 'Levi' }, null)).toBe(false);

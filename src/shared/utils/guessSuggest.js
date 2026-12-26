@@ -1,7 +1,8 @@
 // Romanized titles and names are full of ō / ū / ā, and nobody types those —
 // fold them so "Jujutsu" finds "Jūjutsu". Series titles want the same treatment
 // as character names, so this is characterNameKey under a local alias.
-import { characterNameKey as normalize } from './character';
+import { characterNameKey as normalize, isGenericName } from './character';
+import { abbreviationRank } from './showAbbreviations';
 
 // Ranking for every character typeahead in the arcade — AniGuess's two guess
 // screens and AniFake's steal box — so they all order results identically.
@@ -30,7 +31,10 @@ function score(name, seriesList, q) {
 // chars: [{ name, series, imageUrl }] — the shape both guess screens already
 // build. Returns the best `limit` matches, deduped, in a stable order so the
 // list doesn't reshuffle under the user's cursor as they keep typing.
-export function rankSuggestions(chars, query, limit = 8) {
+//
+// A show's abbreviation ("aot") finds its characters after every ordinary match.
+// `titles` says the names ARE shows, so it finds those instead.
+export function rankSuggestions(chars, query, limit = 8, { titles = false } = {}) {
   const q = normalize(query);
   if (!q) return [];
 
@@ -41,18 +45,31 @@ export function rankSuggestions(chars, query, limit = 8) {
   // they appeared under is collected so search-by-series still reaches them.
   const byName = new Map();
   for (const c of chars) {
+    // Never dealt (characterPool's isDealable), so never worth offering.
+    if (isGenericName(c.name)) continue;
     const key = normalize(c.name);
     const existing = byName.get(key);
     if (existing) {
       existing.seriesList.push(normalize(c.series));
+      existing.shows.push(c.series);
       continue;
     }
-    byName.set(key, { c, seriesList: [normalize(c.series)] });
+    byName.set(key, { c, seriesList: [normalize(c.series)], shows: titles ? [c.name, c.series] : [c.series] });
   }
 
   const scored = [];
-  for (const { c, seriesList } of byName.values()) {
-    const rank = score(normalize(c.name), seriesList, q);
+  // Many characters share a show, so each is asked about once.
+  const ranks = new Map();
+  const abbreviates = (show) => {
+    if (!ranks.has(show)) ranks.set(show, abbreviationRank(show, query));
+    return ranks.get(show);
+  };
+  for (const { c, seriesList, shows } of byName.values()) {
+    let rank = score(normalize(c.name), seriesList, q);
+    if (rank === null) {
+      const best = Math.max(...shows.map(abbreviates));
+      if (best) rank = 9 - best;
+    }
     if (rank !== null) scored.push({ c, rank });
   }
 

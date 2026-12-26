@@ -27,6 +27,12 @@ consulting the pack. That is what lets a room grade inside a transaction on any 
 including a guest whose pack failed to load: only the host needs the pack, to deal. A guest
 without it loses nothing but typed-answer suggestions.
 
+**Typed clues get short answers too, added at the deal** (`withShortForms`, 2026-12-26): one name of
+a person, the opening words of a title, an abbreviation ("jjk"), each only when every answer in
+the domain it fits is accepted. So "Ackerman" counts for "name a main character" of the show and
+not for either of them alone. `isCorrect` also forgives one letter in a long word
+(`nearlyAccepted`), never for multiple choice, numbers, colours or lines.
+
 **Clues run both ways, and a reverse clue accepts every show in the WHOLE pack that fits it.**
 "Bones animated this 2016 TV series" has more than one right answer, and marking a player
 wrong for naming the other one is the game lying. The intended show leads the reveal and the

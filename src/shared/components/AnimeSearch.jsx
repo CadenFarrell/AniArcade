@@ -92,6 +92,7 @@ export default function AnimeSearch({ profile, onAdded }) {
       <div className="flex gap-3">
         <Input
           type="search"
+          autoComplete="off" autoCorrect="off" spellCheck={false}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && runSearch()}

@@ -2,7 +2,7 @@
 // answer. Built on shared/utils/characterPool.js — the one collapse AniFake and
 // AniTurf already share — so "the same person under three season titles is
 // one character" means the same thing here as there.
-import { characterOwners, hasPortrait } from '../../../shared/utils/characterPool';
+import { characterOwners, dealableOwners, hasPortrait } from '../../../shared/utils/characterPool';
 import { characterNameKey } from '../../../shared/utils/character';
 import { portraitsFor } from '../../../shared/utils/portrait';
 import { withoutShows } from '../../../shared/utils/showFilter';
@@ -35,7 +35,7 @@ export function portraitPool(players, { sharedOnly = false, showsOff = [] } = {}
   const worn = new Set([...portraitsFor(seated).values()]
     .filter(Boolean)
     .map((face) => characterNameKey(face.name)));
-  return characterOwners(withoutShows(seated, showsOff)).filter(({ entry, owners }) =>
+  return dealableOwners(withoutShows(seated, showsOff)).filter(({ entry, owners }) =>
     hasPortrait(entry.imageUrl)
     && !worn.has(entry.id)
     && (!sharedOnly || owners.size === seated.length));

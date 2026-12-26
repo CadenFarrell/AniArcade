@@ -48,7 +48,7 @@ describe('PopularSteal', () => {
     await pickShow(user, 'shingeki', 'Attack on Titan');
     await user.click(await screen.findByRole('button', { name: 'Mikasa Ackerman' }));
     await user.click(screen.getByRole('button', { name: 'Lock in Mikasa Ackerman' }));
-    expect(onSteal).toHaveBeenCalledWith('Mikasa Ackerman');
+    expect(onSteal).toHaveBeenCalledWith('Mikasa Ackerman', false);
   });
 
   it('drops the pick when the show changes', async () => {
@@ -72,7 +72,7 @@ describe('PopularSteal', () => {
     await user.click(screen.getByRole('button', { name: /type it instead/i }));
     await user.type(screen.getByRole('textbox', { name: /the character you think/i }), 'fern');
     await user.click(screen.getByRole('button', { name: 'Lock in fern' }));
-    expect(onSteal).toHaveBeenCalledWith('fern');
+    expect(onSteal).toHaveBeenCalledWith('fern', true);
   });
 
   it('offers typing when the show list itself is out of reach', async () => {

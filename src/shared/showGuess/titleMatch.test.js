@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { isCorrectTitleGuess, suggestTitles, listSuggestionPool } from './titleMatch';
+import { lookalikeIndex } from './showPool';
 
 // A question carries both the player's own list title and the AnimeThemes name.
 const q = (animeTitle, displayTitle) => ({ animeTitle, displayTitle });
@@ -140,5 +141,27 @@ describe('listSuggestionPool', () => {
     // Deduplicated by the box itself: the dealt song keeps its romaji line.
     expect(suggestTitles(pool, 'attack')).toEqual([{ title: 'Attack on Titan', alt: 'Shingeki no Kyojin' }]);
     expect(suggestTitles(pool, 'frie')).toEqual([{ title: 'Frieren', alt: 'Frieren' }]);
+  });
+});
+
+describe('abbreviations', () => {
+  it('answer for the show, by either title', () => {
+    expect(isCorrectTitleGuess(jjk, 'jjk')).toBe(true);
+    expect(isCorrectTitleGuess(aot, 'AoT')).toBe(true);
+    expect(isCorrectTitleGuess(aot, 'snk')).toBe(true);
+    expect(isCorrectTitleGuess(aot, 'jjk')).toBe(false);
+  });
+
+  it('do not answer when another show in play has the same one', () => {
+    const club = { ...q('Alpha Beta Club', 'Alpha Beta Club'), slug: 'club' };
+    const cafe = { ...q('Angel Boy Cafe', 'Angel Boy Cafe'), slug: 'cafe' };
+    const lookalikes = lookalikeIndex([club, cafe])(club);
+    expect(lookalikes).toEqual(['Angel Boy Cafe']);
+    expect(isCorrectTitleGuess({ ...club, lookalikes }, 'abc')).toBe(false);
+  });
+
+  it('put the show they mean first in the suggestions', () => {
+    const shows = [q('Popstar', 'Popstar'), q('One Piece', 'One Piece')];
+    expect(suggestTitles(shows, 'op').map((s) => s.title)).toEqual(['One Piece', 'Popstar']);
   });
 });

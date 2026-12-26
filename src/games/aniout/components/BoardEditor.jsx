@@ -6,6 +6,7 @@ import {
 import {
   BOARD_GROUP_COUNT, MAX_SENTENCE_LEN, ODD_SIZE, normalizeBoard, parseAnswers,
 } from '../boards';
+import { abbreviationRank } from '../../../shared/utils/showAbbreviations';
 import { fold } from '../connections';
 import { GROUP_SIZE } from '../groups';
 import { cardPool } from '../utils/pool';
@@ -297,11 +298,11 @@ function CharacterSearch({ pool, taken, onPick, label }) {
       if (taken.has(c.key)) continue;
       const name = fold(c.name);
       if (name.startsWith(q)) starts.push(c);
-      else if (name.includes(q) || fold(c.series).includes(q)) contains.push(c);
+      else if (name.includes(q) || fold(c.series).includes(q) || abbreviationRank(c.series, query)) contains.push(c);
       if (starts.length >= 8) break;
     }
     return [...starts, ...contains].slice(0, 8);
-  }, [pool, taken, q]);
+  }, [pool, taken, q, query]);
 
   return (
     <Combobox

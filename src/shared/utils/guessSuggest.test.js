@@ -83,3 +83,17 @@ describe('rankSuggestions', () => {
     expect(rankSuggestions(chars, 'zzzz')).toEqual([]);
   });
 });
+
+describe('rankSuggestions by abbreviation', () => {
+  it('lists a show’s characters for its abbreviation, after any name match', () => {
+    const chars = [c('Narrator', 'Attack on Titan'), c('Eren Yeager', 'Attack on Titan'), c('Yuuji Itadori', 'Jujutsu Kaisen')];
+    expect(rankSuggestions(chars, 'aot').map((x) => x.name)).toEqual(['Eren Yeager']);
+    expect(rankSuggestions(chars, 'jjk').map((x) => x.name)).toEqual(['Yuuji Itadori']);
+  });
+
+  it('finds the show itself where the names are shows', () => {
+    const shows = [c('Attack on Titan', ''), c('Naruto', '')];
+    expect(rankSuggestions(shows, 'aot', 8, { titles: true }).map((x) => x.name)).toEqual(['Attack on Titan']);
+    expect(rankSuggestions(shows, 'aot')).toEqual([]);
+  });
+});

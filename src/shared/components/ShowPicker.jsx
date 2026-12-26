@@ -171,6 +171,7 @@ function ShowChecklist({ rows, off, limited, shared, onChange, onClose }) {
 
       <Input
         type="text"
+        autoComplete="off" autoCorrect="off" spellCheck={false}
         value={filter}
         onChange={(e) => setFilter(e.target.value)}
         placeholder="Filter by show or player…"

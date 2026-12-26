@@ -16,7 +16,7 @@
 // Portraits are preferred, never required. A card is a portrait AND a name,
 // and the name alone still plays; requiring one would lock out most lists
 // imported before portraits were stored.
-import { characterOwners } from '../../../shared/utils/characterPool';
+import { dealableOwners } from '../../../shared/utils/characterPool';
 import { withoutShows } from '../../../shared/utils/showFilter';
 import { CELLS } from '../rules';
 
@@ -29,7 +29,7 @@ const WINDOW = CELLS * 2;
  */
 export function boardPool(players, { sharedOnly = false, showsOff = [] } = {}) {
   if (!players?.length) return [];
-  const all = characterOwners(withoutShows(players, showsOff));
+  const all = dealableOwners(withoutShows(players, showsOff));
   return sharedOnly ? all.filter((c) => c.owners.size === players.length) : all;
 }
 

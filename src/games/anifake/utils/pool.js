@@ -17,7 +17,7 @@
 // stamps a `value` from axis.valueFor, drops anything without one, and breaks
 // ties by that value. Nothing here ranks anything, so serving both would mean
 // parameterizing three things to gain one caller.
-import { characterOwners } from '../../../shared/utils/characterPool';
+import { dealableOwners } from '../../../shared/utils/characterPool';
 import { withoutShows } from '../../../shared/utils/showFilter';
 import { DEFAULT_FAME_ID, getFame } from '../fame';
 
@@ -39,7 +39,7 @@ import { DEFAULT_FAME_ID, getFame } from '../fame';
 export function eligibleCharacters(players, { sharedOnly = true, showsOff = [] } = {}) {
   if (!players?.length) return [];
 
-  return characterOwners(withoutShows(players, showsOff))
+  return dealableOwners(withoutShows(players, showsOff))
     .filter((c) => !sharedOnly || c.owners.size === players.length)
     .map((c) => c.entry);
 }

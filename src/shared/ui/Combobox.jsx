@@ -72,6 +72,12 @@ export default function Combobox({
     } else if (e.key === 'Enter') {
       if (open && activeIdx >= 0) pick(suggestions[activeIdx]);
       else onSubmit?.();
+    } else if (e.key === 'Tab' && !e.shiftKey && open) {
+      // Fills the box with the highlighted option, or the first, and never
+      // submits. The list closes on it, so the next Tab moves on as usual and
+      // nobody is held in the field.
+      e.preventDefault();
+      pick(suggestions[Math.max(activeIdx, 0)]);
     } else if (e.key === 'Escape') {
       setDismissed(true);
       setActiveIdx(-1);
@@ -90,6 +96,9 @@ export default function Combobox({
         autoFocus={autoFocus}
         // The browser's own autofill dropdown would render on top of ours.
         autoComplete="off"
+        // A phone rewrites names it does not know into words it does.
+        autoCorrect="off"
+        spellCheck={false}
         role="combobox"
         aria-label={ariaLabel}
         aria-expanded={open}

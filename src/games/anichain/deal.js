@@ -3,7 +3,7 @@
 // guesser's device ever holds it.
 //
 // Pure, with an injectable rng, so a seed is a replay.
-import { characterOwners, hasPortrait } from '../../shared/utils/characterPool';
+import { dealableOwners, hasPortrait } from '../../shared/utils/characterPool';
 import { withoutShows } from '../../shared/utils/showFilter';
 import { bannedWords } from './chainWords';
 
@@ -17,7 +17,7 @@ const isMain = (entry) => /main/i.test(entry?.role ?? '');
  * of shows to leave out (shared/utils/showFilter.js).
  */
 export function chainPool(players, pool = 'main', showsOff = []) {
-  const all = characterOwners(withoutShows(players, showsOff));
+  const all = dealableOwners(withoutShows(players, showsOff));
   if (pool !== 'main') return all;
   const mains = all.filter((c) => isMain(c.entry));
   return mains.length ? mains : all;

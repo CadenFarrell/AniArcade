@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useRoom } from './hooks/useRoom';
 import { useWins } from '../../shared/hooks/useWins';
 import { earlierCharacters } from './utils/characterPool';
-import { isCorrectGuess } from './utils/guessMatch';
+import { castmates, isCorrectGuess } from './utils/guessMatch';
 import { buildWhoIsWho } from './utils/whoIsWho';
 import { roundComplete } from './rules';
 import { agreedPick } from '../../shared/utils/pickBoard';
@@ -127,7 +127,11 @@ export default function OnlineGame({ onBack, onExit }) {
           await room.clearPendingAction();
           return;
         }
-        const correct = isCorrectGuess(character, pending.text);
+        const correct = isCorrectGuess(
+          character,
+          pending.text,
+          castmates(character, room.gameSession?.players?.find((p) => p.id === pending.askedBy)?.animeList),
+        );
         const logEntry = { id: crypto.randomUUID(), type: 'guess', text: pending.text, correct };
         await room.clearPendingAction();
         if (correct) await room.handleCorrectGuess(logEntry, character);
@@ -329,6 +333,7 @@ export default function OnlineGame({ onBack, onExit }) {
         guesserCharacter={guesserCharacter}
         whoIsWho={whoIsWho}
         questionLog={room.questionLogs[room.currentGuesser?.id] || []}
+        myQuestionLog={room.questionLogs[room.myPlayerId] || []}
         turnCount={room.turnCounts[room.currentGuesser?.id] || 0}
         pendingAction={room.pendingAction}
         lastOutcome={room.lastOutcome}

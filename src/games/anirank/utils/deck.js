@@ -12,6 +12,7 @@
 // opinion axis, where there is nothing objective to sort. Stamping it here is
 // what keeps rules.js free of any knowledge of what is being ranked.
 import { characterNameKey, normalizeCharacter } from '../../../shared/utils/character';
+import { hasPortrait, isDealable } from '../../../shared/utils/characterPool';
 import { franchiseTitleKey } from '../../../shared/utils/franchise';
 import { shuffle } from '../../../shared/utils/random';
 import { withoutShows } from '../../../shared/utils/showFilter';
@@ -75,7 +76,7 @@ function collapseCharacters(animeList, axis) {
       // portrait beats one without, since the card renders it.
       const better = !existing
         || (value != null && existing.value != null && value > existing.value)
-        || (!existing.imageUrl && !!char.imageUrl);
+        || (!hasPortrait(existing.imageUrl) && hasPortrait(char.imageUrl));
       if (better) {
         byName.set(key, {
           id: key,
@@ -87,6 +88,7 @@ function collapseCharacters(animeList, axis) {
       }
     }
   }
+  for (const [key, card] of byName) if (!isDealable({ name: card.title, imageUrl: card.imageUrl })) byName.delete(key);
   return byName;
 }
 

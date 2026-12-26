@@ -101,6 +101,15 @@ describe('a turn online', () => {
     expect(screen.queryByText(/Nobody was sure/)).toBeNull();
   });
 
+  it('shows your own questions while somebody else is up, once you have asked any', () => {
+    const { rerender } = renderArcade(<OnlineAnswererView {...answering()} />);
+    expect(screen.queryByText('Your questions')).toBeNull();
+    const myQuestionLog = [{ id: 'm1', type: 'question', text: 'Am I a villain?', answer: 'No' }];
+    rerender(<OnlineAnswererView {...answering({ myQuestionLog })} />);
+    expect(screen.getByText('Your questions')).toBeTruthy();
+    expect(screen.getByText('Am I a villain?')).toBeTruthy();
+  });
+
   it('lets someone who said "Not sure" still answer', () => {
     const p = answering();
     renderArcade(<OnlineAnswererView {...p} pendingAction={{ ...p.pendingAction, unsure: { Ben: true } }} />);

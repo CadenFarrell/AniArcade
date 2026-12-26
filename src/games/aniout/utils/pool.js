@@ -12,7 +12,7 @@
 // fills what it can. Tags and Japanese voice actors exist only in the pack
 // (~680 popular shows): a round about either is only ever dealt from shows it
 // covers, because a card missing the value is not eligible (connections.js).
-import { characterOwners, hasPortrait } from '../../../shared/utils/characterPool';
+import { dealableOwners, hasPortrait } from '../../../shared/utils/characterPool';
 import { characterNameKey } from '../../../shared/utils/character';
 import { franchiseTitleKey } from '../../../shared/utils/franchise';
 import { resolveShowKey } from '../../../shared/utils/facts';
@@ -102,7 +102,7 @@ export function cardPool(players, { sharedOnly = false } = {}, pack = null) {
   const fromLists = listFacts(seated);
   const genders = rawGenders(seated);
 
-  return characterOwners(seated)
+  return dealableOwners(seated)
     .filter(({ entry, owners }) => hasPortrait(entry.imageUrl) && (!sharedOnly || owners.size === seated.length))
     .map(({ entry, owners }) => {
       const showKey = franchiseTitleKey(entry.series);

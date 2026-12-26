@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import PopularSteal from './PopularSteal';
 import { MAX_STEAL_LEN } from '../rules';
+import { matchesName } from '../../../shared/utils/nameMatch';
 import { rankSuggestions } from '../../../shared/utils/guessSuggest';
 import {
   Avatar,
@@ -45,6 +46,12 @@ export default function StealScreen({ fakeName = '', isMine, options = [], popul
   // A pick always wins over the raw text, so editing after picking (which
   // clears `picked`) can't submit yesterday's choice.
   const guess = picked?.name ?? (freehand ? typed : '');
+  const byHand = !picked && freehand;
+  // "Ackerman" is Levi and Mikasa both: ask which, rather than spend their one
+  // guess on it.
+  const several = useMemo(() => byHand && typed !== '' && !options.some((o) => matchesName(o.name, typed, options.map((x) => x.name)))
+    && options.filter((o) => matchesName(o.name, typed)).length > 1, [byHand, typed, options]);
+  const ready = Boolean(guess) && !several;
   const noMatches = typed.length >= 2 && suggestions.length === 0;
 
   if (!isMine) {
@@ -101,7 +108,7 @@ export default function StealScreen({ fakeName = '', isMine, options = [], popul
                 onChange={(val) => { setText(val); setPicked(null); }}
                 suggestions={suggestions}
                 onSelect={(option) => { setText(option.name); setPicked(option); }}
-                onSubmit={() => { if (guess) onSteal(guess); }}
+                onSubmit={() => { if (ready) onSteal(guess, byHand); }}
                 optionKey={(option) => option.id}
                 renderOption={(option) => (
                   <>
@@ -118,7 +125,7 @@ export default function StealScreen({ fakeName = '', isMine, options = [], popul
                 autoFocus
               />
               <p className="mt-3 text-base text-fg-subtle">
-                {freehand
+                {several ? 'More than one character fits that. Type their full name.' : freehand
                   ? 'Type their name. Capitals and accents don’t matter.'
                   : 'Search by character or show, then pick from the list.'}
               </p>
@@ -133,8 +140,8 @@ export default function StealScreen({ fakeName = '', isMine, options = [], popul
               variant="primary"
               size="xl"
               fullWidth
-              disabled={!guess}
-              onClick={() => onSteal(guess)}
+              disabled={!ready}
+              onClick={() => onSteal(guess, byHand)}
             >
               {guess ? `Lock in ${guess}` : 'Pick a character'}
             </Button>

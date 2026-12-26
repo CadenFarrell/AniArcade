@@ -3,7 +3,7 @@
 // guesser's device ever holds the character before the reveal.
 //
 // Pure, with an injectable rng, so a seed is a replay.
-import { characterOwners, hasPortrait } from '../../shared/utils/characterPool';
+import { characterOwners, dealableOwners, hasPortrait } from '../../shared/utils/characterPool';
 import { withoutShows } from '../../shared/utils/showFilter';
 import { characterNameKey } from '../../shared/utils/character';
 import { fold, uniqueByWords, words } from '../../shared/utils/nameMatch';
@@ -15,7 +15,7 @@ import { shuffle } from '../../shared/utils/random';
  * portrait — "was that really her?" is answered by seeing her. `showsOff` is
  * the table's pick of shows to leave out (shared/utils/showFilter.js).
  */
-export const sketchPool = (players, showsOff = []) => characterOwners(withoutShows(players, showsOff))
+export const sketchPool = (players, showsOff = []) => dealableOwners(withoutShows(players, showsOff))
   .filter((c) => hasPortrait(c.entry.imageUrl));
 
 /**

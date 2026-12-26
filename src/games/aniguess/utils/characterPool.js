@@ -1,5 +1,6 @@
 import { normalizeTitle } from '../../../shared/utils/ranking';
 import { characterNameKey } from '../../../shared/utils/character';
+import { isDealable } from '../../../shared/utils/characterPool';
 import { cleanShowsOff, showKey } from '../../../shared/utils/showFilter';
 
 // Pure helpers for building the pool of characters that can be assigned to a
@@ -8,7 +9,7 @@ import { cleanShowsOff, showKey } from '../../../shared/utils/showFilter';
 
 // The assignee's own shows, optionally narrowed to those at least one OTHER
 // player also has (so the character is guessable by the table), with empty
-// shows removed.
+// shows removed, and narrators and characters with no picture (isDealable).
 //
 // `showsOff` is the table's pick of shows to leave out (shared/utils/
 // showFilter.js). It rides in the session's settings, because online the
@@ -20,7 +21,9 @@ export function getAssignableAnimeList(guesser, allPlayers, sharedShowsOnly = tr
     ? own.filter((anime) =>
         allPlayers.some((p) => p.id !== guesser.id && p.animeList.some((a) => normalizeTitle(a.title) === normalizeTitle(anime.title))))
     : own
-  ).filter((a) => a.characters.length > 0);
+  )
+    .map((a) => (a.characters.every(isDealable) ? a : { ...a, characters: a.characters.filter(isDealable) }))
+    .filter((a) => a.characters.length > 0);
 }
 
 // Identity for a picked character: characterNameKey, i.e. the name alone. See

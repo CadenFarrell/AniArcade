@@ -105,6 +105,9 @@ pool, so a table with no lists can play. `services/popularDeal.js` loads it as t
   AniGuess starts on Anything: here one player not knowing the character spoils the round for
   everybody. AniFake's own fame level is off in this pool (`dealFame`); a second cut would leave
   a 16-show sample dealing the same few faces.
+- **A steal typed by hand counts part of the name or one wrong letter** (`steal.typed`, 2026-12-26);
+  a tapped name stays exact, or another show's "Sakura" would count. Off the lists, a part several
+  characters share asks for the full name first.
 - **A caught fake finds the show, then taps one of its main characters** (`PopularSteal`). The
   usual box searches the table's lists, which never hold the answer here. Both the shows and the
   casts come through the deal's own loader and dials, so the answer can always be reached.

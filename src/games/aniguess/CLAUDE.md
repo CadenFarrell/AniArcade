@@ -80,9 +80,11 @@ the guess box's list suggestions (which would never hold the answer) hide.
 
 AniGuess does not use `recentDeals.js`: the table picks, or the dice roll per player.
 
-**Grading (`utils/guessMatch.js`) is deliberately loose:** an exact name or nickname, or any
-3+ character substring of either. The table answered the questions, so a near-miss on
-spelling is still a solve. Typed guesses get suggestions (`shared/utils/guessSuggest.js`,
+**Grading (`utils/guessMatch.js`)** takes the whole name or nickname, any whole words of it, or
+one wrong letter in a long word (`shared/utils/nameMatch.js`'s `matchesName`). It took any three
+letters in a row until 2026-12-26 ("ack" was Levi). A part a castmate shares ("Ackerman") names
+nobody; `castmates` reads the guesser's own list, so the popular pool has none to check.
+Dealing skips narrators and characters with AniList's blank picture (`isDealable`). Typed guesses get suggestions (`shared/utils/guessSuggest.js`,
 shared with AniWave and AniFake).
 
 ## Local play

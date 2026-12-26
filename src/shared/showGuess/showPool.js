@@ -10,6 +10,7 @@
 import { franchiseTitleKey } from '../utils/franchise';
 import { normalizeTitle } from '../utils/ranking';
 import { withoutShows } from '../utils/showFilter';
+import { answerAbbreviations } from '../utils/showAbbreviations';
 import { distinctiveWords } from './titleMatch';
 import { filterByPopularity, DEFAULT_POPULARITY_ID } from './popularity';
 // The bounds of the release-year dial. Sentinels rather than nulls so the two
@@ -128,7 +129,7 @@ const MAX_LOOKALIKES = 12;
 
 /**
  * → (question) => the names of OTHER shows in the pool that share a distinctive
- * word with it (titleMatch.isCorrectTitleGuess's `lookalikes`).
+ * word or an abbreviation with it (titleMatch.isCorrectTitleGuess's `lookalikes`).
  *
  * A partial guess ("death") is an answer only if it picks out one show; the
  * matcher cannot see the pool, so the deal hands each question the few names
@@ -145,20 +146,26 @@ export function lookalikeIndex(pool = []) {
       names: [...new Set(names)],
       keys: new Set(names.map((n) => franchiseTitleKey(n))),
       words: new Set(names.flatMap((n) => distinctiveWords(n))),
+      abbrs: new Set(names.flatMap((n) => answerAbbreviations(n))),
     });
   }
   return (question) => {
     const self = shows.get(question.slug)
       ?? { keys: new Set([question.animeTitle, question.displayTitle].filter(Boolean).map((n) => franchiseTitleKey(n))) };
     const words = new Set([question.animeTitle, question.displayTitle].filter(Boolean).flatMap((n) => distinctiveWords(n)));
+    const abbrs = [question.animeTitle, question.displayTitle].filter(Boolean).flatMap((n) => answerAbbreviations(n));
     const out = [];
+    const byInitials = [];
     for (const [slug, show] of shows) {
       if (slug === question.slug) continue;
       if ([...show.keys].some((k) => self.keys.has(k))) continue;
-      if (![...show.words].some((w) => words.has(w))) continue;
-      for (const n of show.names) if (!out.includes(n)) out.push(n);
-      if (out.length >= MAX_LOOKALIKES) break;
+      // One that shares only an abbreviation is kept apart and put first, so a
+      // long run of shared words cannot push it past the cap.
+      const initials = abbrs.some((a) => show.abbrs.has(a));
+      if (!initials && ![...show.words].some((w) => words.has(w))) continue;
+      const into = initials ? byInitials : out;
+      for (const n of show.names) if (!into.includes(n)) into.push(n);
     }
-    return out.slice(0, MAX_LOOKALIKES);
+    return [...byInitials, ...out].slice(0, MAX_LOOKALIKES);
   };
 }

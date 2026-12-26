@@ -27,6 +27,7 @@ import { characterNameKey } from '../../shared/utils/character';
 import { franchiseTitleKey } from '../../shared/utils/franchise';
 import { resolveShowKey } from '../../shared/utils/facts';
 import { fold, uniqueByWords, words } from '../../shared/utils/nameMatch';
+import { uniqueByAbbreviation } from '../../shared/utils/showAbbreviations';
 import { COLOUR_LABELS, clearlyNot } from '../../shared/utils/looks';
 
 const filled = (s) => typeof s === 'string' && s.trim() !== '';
@@ -306,7 +307,8 @@ function findShow(index, typed, answers) {
     const any = uniqueByWords(words(typed), [...index.shows.values()].map((s) => [s.key, s.title]));
     if (any) return index.shows.get(any.key);
   }
-  return null;
+  const abbr = uniqueByAbbreviation(typed, [...index.shows.values()].map((s) => [s.key, s.title]));
+  return abbr ? index.shows.get(abbr.key) : null;
 }
 
 /**

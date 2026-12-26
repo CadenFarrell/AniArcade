@@ -24,6 +24,10 @@
 import { subjectKeyForShow, subjectKeyForCharacter, resolveShowKey } from '../../shared/utils/facts';
 import { shuffle } from '../../shared/utils/random';
 import { FORMAT_NOUNS, SEASON_LABELS, SOURCE_LABELS } from '../../shared/utils/mediaLabels';
+import { isGenericName } from '../../shared/utils/character';
+import { isTypo, words as splitName } from '../../shared/utils/nameMatch';
+import { abbreviationRank, answerAbbreviations } from '../../shared/utils/showAbbreviations';
+import { distinctiveWords } from '../../shared/showGuess/titleMatch';
 import { COLOUR_LABELS, LOOK_TRAITS, acceptedFor, clearlyNot, colourKey, nearColours } from '../../shared/utils/looks';
 import { CONFIRMED_SOURCES, FAMOUS_LINES } from './famousLines';
 
@@ -353,7 +357,7 @@ export function buildContext(index, showKeys, { portraits = null, lines = FAMOUS
   // profile's characters are a curated subset and nobody's list is the cast.
   const characters = [];
   for (const [key, entry] of packChars) {
-    if (GENERIC_NAME.test(entry.name ?? '')) continue;
+    if (isGenericName(entry.name ?? '')) continue;
     // A lead's home is a show they lead; a supporting character's, any show
     // they are in. Leads first, so the voice clue names the show they front.
     const home = (entry.appearsIn ?? []).find((s) => inPlay.has(s))
@@ -394,10 +398,6 @@ export function buildContext(index, showKeys, { portraits = null, lines = FAMOUS
     shownOptions: new Map(),
   };
 }
-
-// AniList lists some casts with a role rather than a person in it. "Narrator"
-// is not an answer anybody can be expected to give, nor a fair wrong option.
-const GENERIC_NAME = /^(narrator|unknown|\?+)$/i;
 
 // The reverse clues ask "which shows fit this description", once per subject.
 // Scanning the pack for each one is quadratic — a whole-pack deal took twenty
@@ -452,7 +452,7 @@ function lookups(index) {
 
   const castByShow = new Map();
   for (const [key, c] of chars) {
-    if (GENERIC_NAME.test(c.name ?? '')) continue;
+    if (isGenericName(c.name ?? '')) continue;
     const row = { key, name: c.name, favourites: c.favourites ?? 0, va: c.voiceActorJp ? foldName(c.voiceActorJp) : '' };
     for (const showKey of c.appearsIn ?? []) bucket(castByShow, showKey, row);
   }
@@ -1544,7 +1544,7 @@ function speakerDistractors(ctx, clue, rng) {
   const seen = new Set(clue.accept);
   const cast = [];
   for (const c of ctx.packChars.values()) {
-    if (GENERIC_NAME.test(c.name ?? '')) continue;
+    if (isGenericName(c.name ?? '')) continue;
     if (![...(c.appearsIn ?? []), ...(c.supportingIn ?? [])].some((k) => homes.has(k))) continue;
     if (bothOrders(c.name).some((n) => seen.has(FOLDS.character(n)))) continue;
     cast.push(c.name);
@@ -1856,7 +1856,7 @@ function lookDistractors(ctx, clue, rng) {
     if (!local.has(c.home)) local.set(c.home, []);
     local.get(c.home).push(c.name);
   }
-  const pack = [[...ctx.packChars.values()].filter((c) => differs(c) && !GENERIC_NAME.test(c.name ?? '')).map((c) => c.name)];
+  const pack = [[...ctx.packChars.values()].filter((c) => differs(c) && !isGenericName(c.name ?? '')).map((c) => c.name)];
   const seen = new Set(clue.accept);
   const avoid = new Set(ctx.shownOptions.get('character') ?? []);
   const picked = [];
@@ -2116,8 +2116,66 @@ function spreadByShow(clues, rng) {
 // (`choiceOnly` on the clue), which candidatesFor already leaves out.
 const finisher = (ctx, choices, rng) => (clue) => {
   if (choices) return withChoices(ctx, clue, rng);
-  return clue.compare || clue.choiceOnly ? null : clue;
+  return clue.compare || clue.choiceOnly ? null : { ...clue, accept: withShortForms(ctx.index, clue) };
 };
+
+// ── Short answers, typed ───────────────────────────────────────────────────
+//
+// "Levi" for Levi Ackerman, "Shinkai" for Makoto Shinkai, "jjk" (Caden's
+// playtest, 2026-12-26: only the full name used to count). Worked out when a
+// typed clue is DEALT and put in `accept`, so grading stays a lookup any device
+// can do without the pack. A short form is only added when every answer in the
+// clue's domain that it fits is one the clue accepts: "Elric" is right for "name
+// a main character from Fullmetal Alchemist" and wrong for either brother.
+
+const PEOPLE = new Set(['character', 'staff', 'voiceActor', 'artist', 'studio']);
+
+// domain -> word -> the values holding it. Built once per pack: a deal asks about
+// thirty clues and the character domain is thousands of names.
+const WORD_INDEX = new WeakMap();
+function wordIndex(index, domain) {
+  if (!WORD_INDEX.has(index)) WORD_INDEX.set(index, new Map());
+  const byDomain = WORD_INDEX.get(index);
+  if (!byDomain.has(domain)) {
+    const values = domainValues(index, domain);
+    const holding = new Map();
+    for (const v of values) {
+      for (const w of new Set(splitName(v))) {
+        if (!holding.has(w)) holding.set(w, new Set());
+        holding.get(w).add(v);
+      }
+    }
+    byDomain.set(domain, { values, holding });
+  }
+  return byDomain.get(domain);
+}
+
+function withShortForms(index, clue) {
+  const isShow = clue.domain === 'show';
+  if (!index || (!isShow && !PEOPLE.has(clue.domain))) return clue.accept;
+  const { values, holding } = wordIndex(index, clue.domain);
+  const accepted = new Set(values.filter((v) => clue.accept.includes(foldAnswer(clue.kind, v))));
+  const out = new Set(clue.accept);
+  for (const v of accepted) {
+    const parts = splitName(v);
+    // Single words, and for a title its opening ("attack on"): enough for how
+    // people shorten one, without every run of a long title riding in the room.
+    const forms = parts.map((w) => [w]);
+    if (isShow) for (let n = 2; n <= parts.length; n += 1) forms.push(parts.slice(0, n));
+    for (const form of forms) {
+      const text = form.join(' ');
+      if (isShow ? !distinctiveWords(text).length || text.length < 4 : text.length < 2) continue;
+      const fits = form.map((w) => holding.get(w));
+      if ([...fits[0]].every((x) => accepted.has(x) || !fits.every((s) => s.has(x)))) out.add(foldAnswer(clue.kind, text));
+    }
+    if (!isShow) continue;
+    for (const abbr of answerAbbreviations(v)) {
+      const rank = abbreviationRank(v, abbr);
+      if (!values.some((x) => !accepted.has(x) && abbreviationRank(x, abbr) >= rank)) out.add(abbr);
+    }
+  }
+  return [...out];
+}
 
 /**
  * A board: `categories` columns of five, a Daily Double and a final clue.
@@ -2257,11 +2315,26 @@ export function dealQuiz(index, showKeys, {
 
 // ── Grading ────────────────────────────────────────────────────────────────
 
-/** Is `text` an answer this clue accepts? Pure membership; the pack is not consulted. */
+// One letter out, in a name long enough that it cannot be another one. Never for
+// multiple choice, where the text is an option and a near one is a wrong one.
+function nearlyAccepted(clue, text) {
+  if (clue.options?.length || !(clue.domain === 'show' || PEOPLE.has(clue.domain))) return false;
+  const typed = splitName(text);
+  return (clue.accept ?? []).some((a) => {
+    const want = splitName(a);
+    // `name` answers fold with their words sorted, so either order is tried.
+    return want.length === typed.length && [typed, [...typed].sort()].some((list) => (
+      list.every((w, i) => w === want[i] || isTypo(w, want[i]))
+    ));
+  });
+}
+
+/** Is `text` an answer this clue accepts? Membership, give or take a letter; the pack is not consulted. */
 export function isCorrect(clue, text) {
   if (!clue || typeof text !== 'string' || !text.trim()) return false;
   const folded = foldAnswer(clue.kind, text);
-  return Boolean(folded) && (clue.accept ?? []).includes(folded);
+  if (!folded) return false;
+  return (clue.accept ?? []).includes(folded) || nearlyAccepted(clue, text);
 }
 
 // RTDB drops empty arrays and turns nothing into null, so every clue that comes

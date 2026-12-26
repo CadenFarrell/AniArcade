@@ -261,6 +261,10 @@ export default function TurnScreen({
         <Card padding="md" className="mb-5">
           <Input
             value={draft}
+            autoComplete="off"
+            // Off for a name, on for a guess at the category, which is ordinary words.
+            autoCorrect={guessing ? undefined : 'off'}
+            spellCheck={guessing}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && submit()}
             maxLength={MAX_PROPOSAL_LEN}
@@ -370,6 +374,7 @@ function HintCard({ noun, seatName, onGive, onCancel }) {
         <>
           <Input
             value={text}
+            autoComplete="off" autoCorrect="off" spellCheck={false}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && give()}
             maxLength={MAX_PROPOSAL_LEN}
