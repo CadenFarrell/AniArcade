@@ -10,26 +10,32 @@ import { Button, Card, Icon } from '../../../shared/ui';
 // There is deliberately no "← Back": nothing is staged, so there is nothing to
 // back out of. That also retires the old trap where tapping "Ask a Question"
 // committed you to spending the turn, with no way out but answering.
-export default function TalkTurn({ guesserName, onAnswer, onJudgeGuess, trail = [] }) {
+export default function TalkTurn({ guesserName, onAnswer, onJudgeGuess, trail = [], lastTurn = false }) {
   return (
     <div className="mb-5">
       <div className="card-pop p-6 text-center">
         <div className="text-5xl text-pop-pink"><Icon name="speech" /></div>
         <p className="mt-3 font-display text-2xl font-extrabold text-fg-strong">
-          {guesserName}, ask a yes/no question or guess out loud
+          {guesserName}, {lastTurn ? 'guess out loud' : 'ask a yes/no question or guess out loud'}
         </p>
         <p className="mt-2 text-base text-fg-helper">
-          Everyone else — tap what happened
+          Everyone else: tap what happened.
         </p>
 
-        <Group label="They asked a question">
-          <Button variant="success" size="xl" sound="yes" className="flex-1" onClick={() => onAnswer('Yes')}>
-            <Icon name="check" /> Yes
-          </Button>
-          <Button variant="danger" size="xl" sound="no" className="flex-1" onClick={() => onAnswer('No')}>
-            <Icon name="cross" /> No
-          </Button>
-        </Group>
+        {/* No question on the last turn: its answer would come too late to use. */}
+        {!lastTurn && (
+          <>
+            <Group label="They asked a question">
+              <Button variant="success" size="xl" sound="yes" className="flex-1" onClick={() => onAnswer('Yes')}>
+                <Icon name="check" /> Yes
+              </Button>
+              <Button variant="danger" size="xl" sound="no" className="flex-1" onClick={() => onAnswer('No')}>
+                <Icon name="cross" /> No
+              </Button>
+            </Group>
+            <p className="mt-2 text-sm text-fg-subtle">Nobody knows? Ask something else.</p>
+          </>
+        )}
 
         <Group label="They guessed a character">
           <Button variant="success" size="xl" sound={null} className="flex-1" onClick={() => onJudgeGuess(true)}>

@@ -27,6 +27,15 @@ where the last player took turn after turn alone, the longest and dullest stretc
 never a browser `confirm()`, which blocks every other device's updates and the playtest run.
 The bots never press "Give up", so it is never the only way forward.
 
+**The last of those turns is a guess, never a question** (Caden, 2026-12-26): a question's answer
+came after the round had ended. The screens enforce it (`turnsLeft === 1`), derived while
+rendering, because one player's consecutive turns do not remount the turn screen.
+
+**"Not sure" (Caden, 2026-12-26):** nobody can answer, so the same player asks something else and
+the turn is neither counted nor passed. Local typed play just resets the turn. Online every
+answerer still here must press it (`rules.everyoneUnsure`, marks in `pendingAction/unsure`); the
+effect in `useRoom` drops the question, so a leaver cannot hold it open. Any Yes or No still wins.
+
 **A lock carries the character (`characterCard`) and the round's stats (`roundStats`).** The
 solve screen shows who you were. That was the punchline the game never used to show.
 Putting it in `state/` is safe because everyone except the solver already knew it. The stats
@@ -80,8 +89,9 @@ Assignment is pass-and-play: the assignee looks away while the table picks
 (`CharacterAssignment`, "Pick random" / "Pick manually", re-roll, "Confirm"), then
 `CharacterReveal` shows everyone else the character as a full-colour character sheet. It is
 the one place in the arcade a character is NOT inked grey, because this is the moment
-everybody has to memorise them. "Who is who?" (`WhoIsWhoPanel`, gated per player locally)
-lets the table check again later.
+everybody has to memorise them. `WhoIsWhoPanel` lets the table check again later: "Forgot a
+character?" locally (gated per player), "See everyone's characters" online, only on the answering
+screen and only when there is somebody besides the pinned guesser (3+ players).
 
 "Pick manually" (`AnimeBrowser`, local and online) shows each show's poster beside its title,
 since the assignee is looking away. "Peek at my anime list" (`PeekPanel`) stays titles only ON
@@ -130,5 +140,5 @@ chime at once for one player's answer.
 Words the playtest strategy (`playtest/strategies/aniguess.js`) presses: "Resume game", "Pick
 random", "Pick manually", "Re-roll", "Confirm", "Approve this pick", "Lock in", "Ask a
 Question", "Submit Guess", the "Your question" / "Your guess" boxes with "Ask" / "Guess",
-"Back", "Yes", "No", "Got it", "Wrong", "Pass the device", "Who is who?", "Peek at my anime
+"Back", "Yes", "No", "Got it", "Wrong", "Pass the device", "Not sure", "Forgot a character?", "Peek at my anime
 list", "New round", "End & see leaderboard", "Final results".

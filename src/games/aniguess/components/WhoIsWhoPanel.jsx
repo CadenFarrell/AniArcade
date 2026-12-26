@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Avatar, Button, Card, GhostButton, Icon, Modal } from '../../../shared/ui';
 
-// "Who is who?" — re-check the assigned characters you're already entitled to
+// "Forgot a character?" (local) and "See everyone's characters" (online):
+// re-check the assigned characters you're already entitled to
 // know. Everyone sees a character exactly once, on CharacterReveal, and then has
 // to carry it for the whole round in order to answer that player's questions.
 //
@@ -13,6 +14,7 @@ import { Avatar, Button, Card, GhostButton, Icon, Modal } from '../../../shared/
 //     CharacterAssignment.jsx uses. A locked player (they already guessed
 //     correctly, so their character is public) skips the gate.
 export default function WhoIsWhoPanel({ entries = [], gated = false, className = 'mb-5' }) {
+  const title = gated ? 'Forgot a character?' : 'See everyone’s characters';
   const [open, setOpen] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
   const [revealed, setRevealed] = useState(false);
@@ -46,7 +48,7 @@ export default function WhoIsWhoPanel({ entries = [], gated = false, className =
         onClick={() => setOpen(true)}
         disabled={entries.length === 0}
       >
-        Who is who?
+        {title}
       </Button>
 
       {open && (
@@ -55,11 +57,11 @@ export default function WhoIsWhoPanel({ entries = [], gated = false, className =
               compete with "look away!". */}
           {!(gated && selected && !revealed) && (
             <>
-              <h3 className="font-display text-2xl font-extrabold text-fg-strong">Who is who?</h3>
+              <h3 className="font-display text-2xl font-extrabold text-fg-strong">{gated ? title : 'Everyone’s characters'}</h3>
               <p className="mb-5 text-base text-fg-helper">
                 {gated
-                  ? 'Tap a player to recheck their character.'
-                  : 'Everyone else’s character — never your own.'}
+                  ? 'Tap a player to see theirs again.'
+                  : 'All except yours.'}
               </p>
             </>
           )}
@@ -106,10 +108,10 @@ export default function WhoIsWhoPanel({ entries = [], gated = false, className =
                 {selected.name}, look away!
               </h3>
               <p className="mb-8 text-lg text-fg-body">
-                Everyone else — here&apos;s who {selected.name} is playing as.
+                Everyone else gets to see who {selected.name} is.
               </p>
               <Button variant="success" size="lg" fullWidth onClick={() => setRevealed(true)}>
-                {selected.name} is looking away — Ready!
+                {selected.name} is looking away
               </Button>
               <GhostButton className="mt-4" onClick={backToPlayers}>
                 ← Back to players
@@ -127,7 +129,7 @@ export default function WhoIsWhoPanel({ entries = [], gated = false, className =
               <GhostButton onClick={backToPlayers}>← Back to players</GhostButton>
             )}
             <Button variant="secondary" size="lg" className="flex-1" onClick={close}>
-              Done — close
+              Close
             </Button>
           </div>
         </Modal>

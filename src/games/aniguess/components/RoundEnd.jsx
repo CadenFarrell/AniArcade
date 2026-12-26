@@ -54,7 +54,7 @@ export default function RoundEnd({
     <ResultsLayout
       game={descriptor}
       title={`Round ${roundNumber} Done!`}
-      subtitle={isEndless(rounds) ? null : `${roundNumber} of ${rounds}${last ? ' — that was the last round' : ''}`}
+      subtitle={isEndless(rounds) ? null : `${roundNumber} of ${rounds}${last ? ', the last round' : ''}`}
       players={players}
       splash={firsts.length > 0 && (
         <Splash

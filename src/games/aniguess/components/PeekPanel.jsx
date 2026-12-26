@@ -22,16 +22,16 @@ export default function PeekPanel({ peekList, hasPeeked, onPeek, className = 'mb
         disabled={hasPeeked}
       >
         {hasPeeked
-          ? 'Already peeked this round'
-          : 'Peek at my anime list (once per round)'}
+          ? 'List already used this round'
+          : 'Peek at my anime list (once a round)'}
       </Button>
 
       {open && (
         <Modal onClose={() => setOpen(false)}>
-          <h3 className="font-display text-2xl font-extrabold text-fg-strong">Your Anime List</h3>
-          <p className="mb-5 text-base text-fg-helper">Titles only — no characters!</p>
+          <h3 className="font-display text-2xl font-extrabold text-fg-strong">Your anime list</h3>
+          <p className="mb-5 text-base text-fg-helper">Look for ideas. You can open this once a round.</p>
           {peekList.length === 0 ? (
-            <p className="text-lg text-fg-helper">No shared anime found.</p>
+            <p className="text-lg text-fg-helper">You share no shows with the table.</p>
           ) : (
             // Focusable and named, because it scrolls: a keyboard user can
             // only scroll a region they can reach (axe's
@@ -50,7 +50,7 @@ export default function PeekPanel({ peekList, hasPeeked, onPeek, className = 'mb
             </ul>
           )}
           <Button variant="secondary" size="lg" fullWidth className="mt-5" onClick={() => setOpen(false)}>
-            Got it — close
+            Close
           </Button>
         </Modal>
       )}

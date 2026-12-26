@@ -5,9 +5,8 @@ import { usePopularCast } from '../hooks/usePopularCast';
 import { Avatar, Button, Card, Icon, Screen, Wordmark } from '../../../shared/ui';
 import Handoff from '../../../shared/components/Handoff';
 
-const NO_SHARED_HELP = "Go back and either add a matching anime title to each player's list, "
-  + 'or turn off "Shared shows only" in Setup.';
-const NO_POPULAR_HELP = 'Couldn’t load the popular shows’ characters. Check the connection, then pick again.';
+const NO_SHARED_HELP = 'Turn off “Shared shows only” in the settings, or add more shows.';
+const NO_POPULAR_HELP = 'Couldn’t load the characters. Check your connection and pick again.';
 
 // `popular` is the round's settings when it deals "Any popular show" (prefs
 // `pool`), else null: the characters then come from the packs
@@ -44,7 +43,7 @@ export default function CharacterAssignment({ guesser, allPlayers, sharedShowsOn
     <Screen center width="md">
       {/* Progress */}
       <p className="mb-8 text-center text-base text-fg-subtle">
-        Assigning characters — {assignmentNumber} of {totalPlayers}
+        Character {assignmentNumber} of {totalPlayers}
       </p>
 
       {step === 'lookaway' && (
@@ -53,8 +52,8 @@ export default function CharacterAssignment({ guesser, allPlayers, sharedShowsOn
         <Handoff
           player={guesser}
           kicker="Look away"
-          note={`Everyone else — get ready to pick a character for ${guesser.name}.`}
-          cta={`${guesser.name} is looking away — Ready!`}
+          note={`Everyone else picks a character for ${guesser.name}.`}
+          cta={`${guesser.name} is looking away`}
           onReady={() => setStep('assign')}
         />
       )}
@@ -90,7 +89,7 @@ export default function CharacterAssignment({ guesser, allPlayers, sharedShowsOn
           actionLabel="Pick"
           onSelect={pickManual}
           onBack={() => setBrowseMode(false)}
-          emptyMessage={popular ? NO_POPULAR_HELP : `No shared anime found between players. ${NO_SHARED_HELP}`}
+          emptyMessage={popular ? NO_POPULAR_HELP : `No shared shows. ${NO_SHARED_HELP}`}
         />
       )}
 
@@ -98,10 +97,10 @@ export default function CharacterAssignment({ guesser, allPlayers, sharedShowsOn
         <div className="text-center">
           <div className="mb-5 text-6xl text-pop-amber"><Icon name="warning" /></div>
           <h2 className="mb-4 font-display text-3xl font-extrabold text-fg-strong">
-            {popular ? 'No characters loaded' : 'No shared anime found'}
+            {popular ? 'No characters loaded' : 'No shared shows'}
           </h2>
           <p className="mb-10 text-lg text-fg-body">
-            {!popular && <>{guesser.name} doesn&apos;t share any anime titles with the other players.{' '}</>}
+            {!popular && <>{guesser.name} shares no shows with the other players.{' '}</>}
             {emptyHelp}
           </p>
           <Button variant="neutral" size="lg" fullWidth onClick={() => setStep('assign')}>

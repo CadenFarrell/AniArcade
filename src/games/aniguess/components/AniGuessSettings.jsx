@@ -56,8 +56,8 @@ export default function AniGuessSettings({ values, onChange, local, onReset, pla
       </Field>
       <SettingHelp className="mb-4">
         {popular
-          ? 'The main characters of well-known shows, watched or not. No list needed.'
-          : 'Each player’s character comes from their own list.'}
+          ? 'Main characters from well-known shows. No list needed.'
+          : 'You get a character from your own list.'}
       </SettingHelp>
 
       <Checkbox
@@ -67,7 +67,7 @@ export default function AniGuessSettings({ values, onChange, local, onReset, pla
         className="mb-2"
       />
       <SettingHelp indent className="mb-4">
-        A countdown each turn. Asking your question stops it; running out ends your turn.
+        Run out of time and you lose the turn.
       </SettingHelp>
 
       {timerEnabled && (
@@ -98,11 +98,9 @@ export default function AniGuessSettings({ values, onChange, local, onReset, pla
           <SettingHelp
             indent
             className="mb-5"
-            more="Nothing is typed, so instead of a question history you get a running row of
-                  yes/no marks for each player's answers."
+            more="Questions aren't saved, only the yes and no answers."
           >
-            Ask your questions and say your guess out loud — the table taps what happened
-            and the turn passes on that one tap.
+            Ask and guess out loud. The table taps the answer.
           </SettingHelp>
         </>
       )}
@@ -130,8 +128,8 @@ export default function AniGuessSettings({ values, onChange, local, onReset, pla
               label: 'Shared shows only',
               checked: sharedShowsOnly,
               onChange: (v) => onChange('sharedShowsOnly', v),
-              help: 'Characters only come from shows at least one other player has too.',
-              more: 'Off, your character can come from a show only you have watched, and the table has to answer questions about someone they may never have seen.',
+              help: 'Only shows at least one other player has too.',
+              more: 'Off, you can get a character nobody else knows, so nobody can answer you.',
             }}
             onlyShows={sharedShowsOnly && players.length > 1
               ? showKeysOf(players.flatMap((p) => getAssignableAnimeList(p, players, true).map((a) => a.title)))
@@ -148,10 +146,9 @@ export default function AniGuessSettings({ values, onChange, local, onReset, pla
         <SettingHelp
           indent
           className="mb-5"
-          more="Off, every character is equally likely, so a show with a cast of forty comes
-                up far more often than one with five."
+          more="Off, shows with big casts come up more often."
         >
-          Picks a show first, then a character from it, so every show gets an equal chance.
+          Picks a show first, then a character, so every show has the same chance.
         </SettingHelp>
 
         <p className="mb-1 text-base text-fg-strong">Points per position:</p>
@@ -182,7 +179,7 @@ export default function AniGuessSettings({ values, onChange, local, onReset, pla
 
       {!local && (
         <p className="mt-4 text-sm text-fg-subtle">
-          You&apos;re the host — your settings apply to everyone.
+          You&apos;re the host. Your settings apply to everyone.
         </p>
       )}
 

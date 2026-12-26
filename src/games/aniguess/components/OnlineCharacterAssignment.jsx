@@ -4,8 +4,8 @@ import AnimeBrowser from './AnimeBrowser';
 import { usePopularCast } from '../hooks/usePopularCast';
 import { Avatar, Button, Card, Icon, Screen, Wordmark } from '../../../shared/ui';
 
-const NO_SHARED_HELP = 'Turn off "Shared shows only" in the lobby, or make sure your lists overlap.';
-const NO_POPULAR_HELP = 'Couldn’t load the popular shows’ characters. Check the connection and try again.';
+const NO_SHARED_HELP = 'The host can turn off “Shared shows only” in the lobby.';
+const NO_POPULAR_HELP = 'Couldn’t load the characters. Check your connection and try again.';
 
 // Online assignment. Unlike the local pass-and-play CharacterAssignment (one
 // device passed around), every non-assignee device shows this same screen and
@@ -49,7 +49,7 @@ export default function OnlineCharacterAssignment({
   return (
     <Screen center width="md">
       <p className="mb-6 text-center text-base text-fg-subtle">
-        Assigning characters — {assignmentNumber} of {totalPlayers}
+        Character {assignmentNumber} of {totalPlayers}
       </p>
       <p className="mb-4 text-center font-display text-3xl font-extrabold text-fg-strong">
         Pick a character for
@@ -58,7 +58,7 @@ export default function OnlineCharacterAssignment({
         {guesser.name}
       </Wordmark>
       <p className="mb-8 text-center text-fg-helper">
-        Propose one together — everyone must approve before it locks in.
+        Pick together. Everyone has to approve.
       </p>
 
       {loading ? (
@@ -67,7 +67,7 @@ export default function OnlineCharacterAssignment({
         <div className="text-center">
           <div className="mb-5 text-6xl text-pop-amber"><Icon name="warning" /></div>
           <p className="text-lg text-fg-body">
-            {popular ? NO_POPULAR_HELP : <>{guesser.name} doesn&apos;t share any anime titles with the other players.{' '}{NO_SHARED_HELP}</>}
+            {popular ? NO_POPULAR_HELP : <>{guesser.name} shares no shows with the other players.{' '}{NO_SHARED_HELP}</>}
           </p>
         </div>
       ) : browseMode ? (
@@ -117,7 +117,7 @@ export default function OnlineCharacterAssignment({
             className="mb-4"
             onClick={() => onToggleApproval(!iApproved)}
           >
-            {iApproved ? <><Icon name="check" /> You approved — tap to undo</> : 'Approve this pick'}
+            {iApproved ? <><Icon name="check" /> You approved. Tap to undo.</> : 'Approve this pick'}
           </Button>
 
           <div className="flex gap-4">
@@ -129,13 +129,13 @@ export default function OnlineCharacterAssignment({
             </Button>
           </div>
           <p className="mt-3 text-center text-sm text-fg-subtle">
-            Changing the pick resets everyone&apos;s approval.
+            A new pick needs everyone to approve again.
           </p>
         </>
       ) : (
         <>
           <p className="mb-6 text-center text-fg-subtle">
-            No character proposed yet — pick one to start.
+            No pick yet.
           </p>
           <div className="flex gap-4">
             <Button variant="info" size="lg" className="flex-1" onClick={proposeRandom}>

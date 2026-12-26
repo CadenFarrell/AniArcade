@@ -20,18 +20,23 @@ export default function FinalChances({ turnsLeft = null, onGiveUp, name }) {
     <div className="mb-5">
       {turnsLeft != null && (
         <Banner tone="warning" className="mb-3">
-          Final chances: {name ? `${name}, everyone` : 'Everyone'} else has solved.{' '}
-          <strong>
-            {turnsLeft} {turnsLeft === 1 ? 'turn' : 'turns'} left
-          </strong>{' '}
-          before the character is revealed.
+          {turnsLeft === 1 ? (
+            <>
+              <strong>Last turn{name ? `, ${name}` : ''}.</strong> Make your guess. If it&apos;s wrong, you&apos;re
+              out this round.
+            </>
+          ) : (
+            <>
+              <strong>{turnsLeft} turns left{name ? `, ${name}` : ''}.</strong> Everyone else is done.
+            </>
+          )}
         </Banner>
       )}
       {onGiveUp && (
         <div className="text-center">
           {armed ? (
             <div className="flex flex-wrap items-center justify-center gap-3">
-              <span className="text-sm text-fg-helper">No points this round, and your character is shown.</span>
+              <span className="text-sm text-fg-helper">You get no points and see your character.</span>
               <GhostButton onClick={() => setArmed(false)}>Keep going</GhostButton>
               <Button variant="danger" size="sm" onClick={() => { setArmed(false); onGiveUp(); }}>
                 Yes, give up

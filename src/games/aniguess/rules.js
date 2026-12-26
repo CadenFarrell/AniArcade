@@ -25,6 +25,16 @@ export const DEFAULT_MATCH_ROUNDS = 2;
 // questioning, never an open-ended grind.
 export const LAST_STANDING_TURNS = 3;
 
+// Whether nobody who could answer this question knows the answer, so the asker
+// gets to ask something else and keeps the turn. Counts the players still here
+// other than the asker: one who left mid-question can never say "Not sure", and
+// would hold the turn open for good.
+export function everyoneUnsure(pending, activeIds) {
+  if (!pending || pending.resolved || pending.kind !== 'question') return false;
+  const answerers = activeIds.filter((id) => id !== pending.askedBy);
+  return answerers.length > 0 && answerers.every((id) => pending.unsure?.[id]);
+}
+
 // What a lock carries about the character — the solve screen shows who you
 // were, which was the punchline the game never delivered. Only the fields that
 // picture: everyone but the solver already knew it, so it is safe in state/,

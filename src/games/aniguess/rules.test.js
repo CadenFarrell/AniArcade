@@ -3,7 +3,7 @@ import fc from 'fast-check';
 import {
   getNextPlayerIndex, firstActiveIndex, roundComplete, revealDone,
   skipDepartedAssignment, skipDepartedTurn, turnComplete, correctGuess, wrongGuess, newRound,
-  turnsLeft, giveUp, matchAwards, LAST_STANDING_TURNS, startGame, applyRoundScores,
+  turnsLeft, giveUp, everyoneUnsure, matchAwards, LAST_STANDING_TURNS, startGame, applyRoundScores,
 } from './rules';
 
 const player = (id) => ({ id, name: id });
@@ -214,6 +214,23 @@ describe('final chances', () => {
     // ana then solves in 5 turns: the unsolved ben (3 turns) does not push her down.
     const after = stateWith({ lockedPositions: res.patch.lockedPositions, turnCounts: { ana: 4 } });
     expect(correctGuess(after, entry('guess')).lastLocked.position).toBe(1);
+  });
+});
+
+describe('everyoneUnsure', () => {
+  const q = (unsure) => ({ kind: 'question', askedBy: 'a', resolved: false, unsure });
+  it('needs every answerer still here, and never the asker', () => {
+    expect(everyoneUnsure(q({ b: true }), ['a', 'b', 'c'])).toBe(false);
+    expect(everyoneUnsure(q({ b: true, c: true }), ['a', 'b', 'c'])).toBe(true);
+    // c left: b's word is enough.
+    expect(everyoneUnsure(q({ b: true }), ['a', 'b'])).toBe(true);
+  });
+  it('is false with nobody to answer, no question, a guess, or one already answered', () => {
+    expect(everyoneUnsure(q(undefined), ['a', 'b'])).toBe(false);
+    expect(everyoneUnsure(q({ b: true }), ['a'])).toBe(false);
+    expect(everyoneUnsure(null, ['a', 'b'])).toBe(false);
+    expect(everyoneUnsure({ ...q({ b: true }), kind: 'guess' }, ['a', 'b'])).toBe(false);
+    expect(everyoneUnsure({ ...q({ b: true }), resolved: true }, ['a', 'b'])).toBe(false);
   });
 });
 

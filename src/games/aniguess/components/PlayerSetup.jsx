@@ -129,7 +129,7 @@ export default function PlayerSetup({ onStartGame, onGoToList, players, onPlayer
   const status = players.length < MIN_PLAYERS ? `Add at least ${MIN_PLAYERS} players to start.`
     : popular ? `${players.length} players · drag to set the turn order`
     : !allHaveChars ? (lackingHasList
-      ? `None of ${lacking.name}’s shows are in play — change the show pick.`
+      ? `None of ${lacking.name}’s shows are turned on. Check Choose shows.`
       : `${lacking.name} has no anime list yet — tap their face, then Edit list, or play “Any popular show”.`)
       : sharedShowsOnly && !hasSharedAnime ? 'No two players share a show.'
         : `${players.length} players · drag to set the turn order`;
@@ -191,8 +191,8 @@ export default function PlayerSetup({ onStartGame, onGoToList, players, onPlayer
 
             {!popular && players.length >= MIN_PLAYERS && sharedShowsOnly && !hasSharedAnime && (
               <Banner tone="warning" className="mb-5">
-                No two players share an anime title — uncheck &quot;Shared shows
-                only&quot; or add matching titles.
+                No two players share a show. Turn off &ldquo;Shared shows only&rdquo; under
+                More settings.
               </Banner>
             )}
           </>

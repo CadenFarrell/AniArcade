@@ -78,9 +78,9 @@ export default function CharacterReveal({ character, guesserName, onStartQuestio
 
       <p className="mb-6 text-center text-lg text-fg-helper">
         {online ? (
-          <>Memorize this — it&apos;s <strong className="text-fg-strong">{guesserName}</strong>&apos;s character.</>
+          <>Remember this. <strong className="text-fg-strong">{guesserName}</strong> has to guess it.</>
         ) : (
-          <>Memorize this, then pass the device to <strong className="text-fg-strong">{guesserName}</strong></>
+          <>Remember this, then pass the device to <strong className="text-fg-strong">{guesserName}</strong>.</>
         )}
       </p>
 

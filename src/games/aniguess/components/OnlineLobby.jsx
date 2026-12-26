@@ -93,7 +93,7 @@ export default function OnlineLobby({ room }) {
   const status = !room.isHost ? `Waiting for ${room.hostName || 'the host'} to start.`
     : active.length < 2 ? 'Waiting for more players to join.'
       : popular ? `${active.length} players ready`
-      : !allHaveChars ? 'Every player needs at least one character — or play “Any popular show”.'
+      : !allHaveChars ? 'Someone has no anime list yet.'
         : sharedShowsOnly && !hasSharedAnime ? 'No two players share a show.'
           : `${active.length} players ready`;
 
@@ -115,14 +115,13 @@ export default function OnlineLobby({ room }) {
           <LobbyImport />
           {room.isHost && !popular && active.length >= 2 && !allHaveChars && (
             <Banner tone="warning" className="mb-4">
-              Every player needs at least one character — or switch Characters from to
+              Someone has no anime list. They can add one, or you can set Characters from to
               &ldquo;Any popular show&rdquo;.
             </Banner>
           )}
           {room.isHost && !popular && active.length >= 2 && allHaveChars && sharedShowsOnly && !hasSharedAnime && (
             <Banner tone="warning" className="mb-4">
-              No anime titles overlap between players — turn off &quot;Shared shows only&quot; or
-              import matching titles.
+              No two players share a show. Turn off &ldquo;Shared shows only&rdquo; under More settings.
             </Banner>
           )}
         </>

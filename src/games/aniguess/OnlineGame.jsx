@@ -251,7 +251,7 @@ export default function OnlineGame({ onBack, onExit }) {
         <WaitingScreen
           icon="eye-off"
           title="Look away!"
-          subtitle="The other players are choosing your character together."
+          subtitle="Everyone else is picking your character."
         />
       );
     }
@@ -283,7 +283,7 @@ export default function OnlineGame({ onBack, onExit }) {
         <WaitingScreen
           icon="eye-off"
           title="Still looking away!"
-          subtitle="The other players are memorizing your character."
+          subtitle="Everyone else is learning your character."
         />
       );
     }
@@ -307,7 +307,6 @@ export default function OnlineGame({ onBack, onExit }) {
         <OnlineGameScreen
           guesser={room.currentGuesser}
           players={room.gameSession.players}
-          whoIsWho={whoIsWho}
           lockedPositions={room.lockedPositions}
           questionLog={room.questionLogs[room.currentGuesser.id] || []}
           turnCount={room.turnCounts[room.currentGuesser.id] || 0}
@@ -330,6 +329,10 @@ export default function OnlineGame({ onBack, onExit }) {
     return shell(
       <OnlineAnswererView
         guesser={room.currentGuesser}
+        players={room.gameSession.players}
+        lockedPositions={room.lockedPositions}
+        turnsLeft={room.turnsLeft}
+        myPlayerId={room.myPlayerId}
         guesserCharacter={guesserCharacter}
         whoIsWho={whoIsWho}
         questionLog={room.questionLogs[room.currentGuesser?.id] || []}
@@ -337,6 +340,7 @@ export default function OnlineGame({ onBack, onExit }) {
         pendingAction={room.pendingAction}
         lastOutcome={room.lastOutcome}
         onAnswer={handleAnswerQuestion}
+        onUnsure={() => room.markUnsure(room.pendingAction?.id)}
         resolving={resolving}
       />
     );

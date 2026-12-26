@@ -124,7 +124,7 @@ export default makeStrategy({
     // a real browser will not click through one (jsdom did): close one before
     // anything below it. Online, answering under an open panel sent every Yes
     // to the modal for seven minutes and the guesser waited forever.
-    const closePanel = find(snap, /— close$/i);
+    const closePanel = find(snap, /^close$/i);
     if (closePanel) return click(closePanel, 'close the panel');
 
     // The match's last round: its one way on is the final leaderboard.
@@ -149,7 +149,16 @@ export default makeStrategy({
       if (rng.chance(Math.min(0.6, 0.08 * memory.talk))) return click(gotIt, 'they guessed it');
       return click(rng.pick([yes, no, find(snap, /^wrong$/i)].filter(Boolean)), 'talk-mode outcome');
     }
-    if (yes && no) return click(rng.chance(0.5) ? yes : no, 'answer the question');
+    if (yes && no) {
+      // Nobody knows, now and then: the asker goes again. Capped, since every
+      // one is a turn that does not count towards the round ending.
+      const unsure = find(snap, /^not sure$/i);
+      if (unsure && (memory.unsure ?? 0) < 3 && rng.chance(0.15)) {
+        memory.unsure = (memory.unsure ?? 0) + 1;
+        return click(unsure, 'not sure');
+      }
+      return click(rng.chance(0.5) ? yes : no, 'answer the question');
+    }
 
     // A turn that has ended leaves the guess box (and, in the current build,
     // an enabled Guess button) on screen above the hand-off; the hand-off wins.
@@ -178,7 +187,7 @@ export default makeStrategy({
 
     if (player && find(snap, /ask a question/i)) {
       memory.whoTried ??= {};
-      const who = find(snap, /^who is who\?$/i);
+      const who = find(snap, /^forgot a character\?$/i);
       if (!memory.assign[player] && !memory.whoTried[player] && who && !ctx.seat) {
         memory.whoTried[player] = true;
         memory.lookingFor = player;
@@ -186,7 +195,8 @@ export default makeStrategy({
       }
       // Let the timer run out now and then, so expiry is played too.
       if (scenario.prefs.timerEnabled && rng.chance(0.08)) return wait(scenario.prefs.timerSeconds * 1000 + 1500, 'let the timer run out');
-      if (rng.chance(0.04)) return click(find(snap, /peek at my anime list/i) ?? find(snap, /who is who/i), 'peek');
+      const extra = find(snap, /peek at my anime list/i) ?? find(snap, /forgot a character/i);
+      if (extra && rng.chance(0.04)) return click(extra, 'peek');
       return click(find(snap, rng.chance(0.6) ? /ask a question/i : /submit guess/i), 'turn action');
     }
     return null;

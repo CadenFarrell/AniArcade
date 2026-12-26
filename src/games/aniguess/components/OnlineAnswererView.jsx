@@ -1,4 +1,5 @@
 import LastOutcomeBanner from './LastOutcomeBanner';
+import TurnTracker from './TurnTracker';
 import QuestionLog from './QuestionLog';
 import WhoIsWhoPanel from './WhoIsWhoPanel';
 import { Avatar, Button, Card, Icon, Screen } from '../../../shared/ui';
@@ -12,13 +13,19 @@ import SpeechBubble from '../../../shared/components/SpeechBubble';
 // the guesser's assigned character (safe here — database.rules.json denies only
 // the guesser's own device that read) and everything already asked this round.
 export default function OnlineAnswererView({
-  guesser, guesserCharacter, whoIsWho = [], questionLog = [], turnCount = 0,
-  pendingAction, lastOutcome, onAnswer, resolving,
+  guesser, players = [], lockedPositions = [], turnsLeft = null, myPlayerId, guesserCharacter, whoIsWho = [], questionLog = [], turnCount = 0,
+  pendingAction, lastOutcome, onAnswer, onUnsure, resolving,
 }) {
   const live = pendingAction && !pendingAction.resolved;
+  const unsure = Boolean(pendingAction?.unsure?.[myPlayerId]);
+  // The pinned card already shows the guesser, so with two players the recap
+  // would only repeat it.
+  const others = whoIsWho.filter((e) => e.playerId !== guesser?.id);
 
   return (
     <Screen width="md">
+      <TurnTracker players={players} currentPlayerId={guesser?.id} lockedPositions={lockedPositions} />
+
       <LastOutcomeBanner outcome={lastOutcome} />
 
       <div className="mb-6 text-center">
@@ -26,7 +33,9 @@ export default function OnlineAnswererView({
           {guesser?.name}&apos;s Turn
         </h2>
         <p className="mt-1 text-base text-fg-helper">
-          Turn {turnCount + 1} · You answer, they guess
+          {turnsLeft === 1 ? 'Last turn. They have to guess.'
+            : turnsLeft != null ? `${turnsLeft} turns left`
+              : `Turn ${turnCount + 1}`}
         </p>
       </div>
 
@@ -53,7 +62,7 @@ export default function OnlineAnswererView({
 
       {/* The pinned card above covers the player being answered right now; this
           is for the ones whose turn will come back around. */}
-      <WhoIsWhoPanel entries={whoIsWho} className="mb-6" />
+      {others.length > 0 && <WhoIsWhoPanel entries={others} className="mb-6" />}
 
       {!live && (
         <div className="py-8 text-center">
@@ -87,8 +96,18 @@ export default function OnlineAnswererView({
               <Icon name="cross" /> No
             </Button>
           </div>
+          <Button
+            variant="neutral"
+            size="lg"
+            fullWidth
+            className="mt-4"
+            onClick={onUnsure}
+            disabled={resolving || unsure}
+          >
+            {unsure ? 'Waiting for the others…' : 'Not sure'}
+          </Button>
           <p className="mt-3 text-sm text-fg-subtle">
-            Any player can answer — first one through wins.
+            The first Yes or No counts. If nobody is sure, {guesser?.name} asks again.
           </p>
         </div>
       )}
@@ -99,7 +118,7 @@ export default function OnlineAnswererView({
         </p>
       )}
 
-      <QuestionLog title={`${guesser?.name}'s Question Log`} entries={questionLog} />
+      <QuestionLog title={`${guesser?.name}'s questions`} entries={questionLog} />
     </Screen>
   );
 }

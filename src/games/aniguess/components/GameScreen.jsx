@@ -6,6 +6,7 @@ import WhoIsWhoPanel from './WhoIsWhoPanel';
 import TalkTurn from './TalkTurn';
 import { normalizeTitle } from '../../../shared/utils/ranking';
 import { isCorrectGuess as matchGuess } from '../utils/guessMatch';
+import { asQuestion } from '../utils/asQuestion';
 import { rankSuggestions } from '../../../shared/utils/guessSuggest';
 import { buildWhoIsWho } from '../utils/whoIsWho';
 import { answerTrail } from '../utils/answerTrail';
@@ -15,6 +16,7 @@ import RoundHeader from '../../../shared/components/RoundHeader';
 import TurnChoice from './TurnChoice';
 import SpeechBubble from '../../../shared/components/SpeechBubble';
 import FinalChances from './FinalChances';
+import GuessCost from './GuessCost';
 
 export default function GameScreen({
   guesser,
@@ -56,6 +58,9 @@ export default function GameScreen({
     [guesser.animeList, talkMode, popular]
   );
   const [mode, setMode] = useState('choose'); // choose | question | guess
+  // The last turn is a guess: an answer to a question would come too late to use.
+  const lastTurn = turnsLeft === 1;
+  const shown = lastTurn ? 'guess' : mode;
   const [waitingForAnswer, setWaitingForAnswer] = useState(false);
   const [pendingQuestion, setPendingQuestion] = useState('');
   // A wrong guess / expired timer ends the turn, which swaps in the next
@@ -142,11 +147,12 @@ export default function GameScreen({
   }, [timerActive, timeLeft, timerEnabled]);
 
   const submitQuestion = () => {
-    if (!question.trim()) return;
+    const text = asQuestion(question);
+    if (!text) return;
     // Stop the timer when the question is asked
     clearTimeout(timerRef.current);
     setTimerActive(false);
-    setPendingQuestion(question.trim());
+    setPendingQuestion(text);
     setQuestion('');
     setWaitingForAnswer(true);
   };
@@ -234,7 +240,7 @@ export default function GameScreen({
       <RoundHeader
         title={`${guesser.name}'s Turn`}
         tag={`Turn ${turnCount + 1}`}
-        hint="Ask a question or submit a guess"
+        hint={lastTurn ? 'Make your guess' : 'Ask one question or make a guess'}
       >
         {/* The shared clock (it ticks the last five seconds itself). Paused,
             not hidden, while the table answers — the turn has not ended. */}
@@ -252,7 +258,7 @@ export default function GameScreen({
         turnsLeft={turnsLeft}
         name={guesser.name}
         // Only between actions: not with a question waiting on the table.
-        onGiveUp={mode === 'choose' && !waitingForAnswer && !turnOver ? onGiveUp : null}
+        onGiveUp={(mode === 'choose' || lastTurn) && !waitingForAnswer && !turnOver ? onGiveUp : null}
       />
 
       {/* The turn's two tools, side by side: neither is the turn itself. */}
@@ -272,21 +278,22 @@ export default function GameScreen({
           onAnswer={answerQuestion}
           onJudgeGuess={judgeSpokenGuess}
           trail={trail}
+          lastTurn={lastTurn}
         />
       ) : (
         <>
-          {mode === 'choose' && !waitingForAnswer && (
+          {shown === 'choose' && !waitingForAnswer && (
             <TurnChoice onAsk={() => setMode('question')} onGuess={() => setMode('guess')} />
           )}
 
-          {mode === 'question' && !waitingForAnswer && (
+          {shown === 'question' && !waitingForAnswer && (
             <div className="mb-5">
               <Input
                 type="text"
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && question.trim() && submitQuestion()}
-                placeholder="Type your yes/no question..."
+                onKeyDown={(e) => e.key === 'Enter' && submitQuestion()}
+                placeholder="Am I a main character?"
                 aria-label="Your question"
                 autoFocus
                 className="mb-3 text-lg"
@@ -300,7 +307,7 @@ export default function GameScreen({
                   size="lg"
                   className="flex-1"
                   onClick={submitQuestion}
-                  disabled={!question.trim()}
+                  disabled={!asQuestion(question)}
                 >
                   Ask
                 </Button>
@@ -308,7 +315,7 @@ export default function GameScreen({
             </div>
           )}
 
-          {mode === 'guess' && (
+          {shown === 'guess' && !waitingForAnswer && (
             <div className="mb-5">
               <Combobox
                 value={guess}
@@ -326,15 +333,18 @@ export default function GameScreen({
                     </div>
                   </>
                 )}
-                placeholder="Type your guess..."
+                placeholder="Character name"
                 ariaLabel="Your guess"
                 autoFocus
                 className="mb-3"
               />
+              <GuessCost lastTurn={lastTurn} />
               <div className="flex gap-3">
-                <GhostButton onClick={() => { setMode('choose'); setGuess(''); setSuggestions([]); }}>
-                  ← Back
-                </GhostButton>
+                {!lastTurn && (
+                  <GhostButton onClick={() => { setMode('choose'); setGuess(''); setSuggestions([]); }}>
+                    ← Back
+                  </GhostButton>
+                )}
                 <Button
                   variant="primary"
                   size="lg"
@@ -356,7 +366,7 @@ export default function GameScreen({
             <div className="mb-5">
               <SpeechBubble who={guesser.name}>{pendingQuestion}</SpeechBubble>
               <p className="mb-4 text-center text-sm text-fg-subtle">
-                Everyone else — answer this question
+                Everyone else: is it true?
               </p>
               <div className="flex gap-4">
                 <Button variant="success" size="xl" sound="yes" className="flex-1" onClick={() => answerQuestion('Yes')}>
@@ -366,12 +376,21 @@ export default function GameScreen({
                   <Icon name="cross" /> No
                 </Button>
               </div>
+              {/* Nobody knows: the same player asks something else. The whole
+                  reset, clock included, but no onTurnComplete: the asker did
+                  nothing wrong, so it costs no turn. */}
+              <Button variant="neutral" size="lg" fullWidth className="mt-4" onClick={resetTurn}>
+                Not sure
+              </Button>
+              <p className="mt-2 text-center text-sm text-fg-subtle">
+                If nobody knows, {guesser.name} asks something else. No turn lost.
+              </p>
             </div>
           )}
 
           {/* Talk mode's equivalent is the answer trail inside TalkTurn — a
               spoken question has no text, so these rows would all be blank. */}
-          <QuestionLog title={`${guesser.name}'s Question Log`} entries={questionLog} />
+          <QuestionLog title={`${guesser.name}'s questions`} entries={questionLog} />
         </>
       )}
 
@@ -401,7 +420,11 @@ export default function GameScreen({
               isn&apos;t your character.
             </p>
           )}
-          <p className="mb-10 text-lg text-fg-helper">{guesser.name}&apos;s turn is over.</p>
+          <p className="mb-10 text-lg text-fg-helper">
+            {lastTurn
+              ? `That was ${guesser.name}’s last turn.`
+              : `${guesser.name}’s turn is over, but they’re still in.`}
+          </p>
           {/* Talk mode only ever reaches this modal on an expired timer — a
               wrong guess commits on the tap that judged it. Nobody is passing
               the device at that table, so the label says what is happening. */}

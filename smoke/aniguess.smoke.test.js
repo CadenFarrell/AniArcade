@@ -76,6 +76,22 @@ describe('AniGuess online', () => {
 
     await askOne(devs);
 
+    // Nobody knows the answer: one "Not sure" is not enough, all of them are,
+    // and the asker keeps an uncounted turn.
+    const asker = devs.find((d) => d.r.isMyTurn);
+    const askerId = asker.r.myPlayerId;
+    const table = devs.filter((d) => d !== asker);
+    const turnsBefore = A.r.turnCounts[askerId] ?? 0;
+    await asker.act((r) => r.submitPendingAction('question', 'Am I tall?'));
+    await until(() => table.every((d) => d.r.pendingAction?.id), { what: 'question visible' });
+    await table[0].act((r) => r.markUnsure(r.pendingAction.id));
+    await until(() => devs.every((d) => d.r.pendingAction?.unsure?.[table[0].r.myPlayerId]), { what: 'first not sure' });
+    expect(A.r.pendingAction.resolved).toBe(false);
+    await table[1].act((r) => r.markUnsure(r.pendingAction.id));
+    await until(() => devs.every((d) => d.r.lastOutcome?.kind === 'unsure' && !d.r.pendingAction), { what: 'question dropped' });
+    expect(A.r.currentGuesser.id).toBe(askerId);
+    expect(A.r.turnCounts[askerId] ?? 0).toBe(turnsBefore);
+
     // Whoever is up next closes their tab: the turn must pass without them.
     const g = devs.find((d) => d.r.isMyTurn);
     const gid = g.r.myPlayerId;
@@ -83,6 +99,13 @@ describe('AniGuess online', () => {
     await g.crash();
     await sleep(GRACE_WAIT);
     await until(() => live.every((d) => d.r.currentGuesser && d.r.currentGuesser.id !== gid), { what: 'departed guesser skipped', timeout: 15_000 });
+    // The leaver can't hold up "Not sure" either.
+    const asker2 = live.find((d) => d.r.isMyTurn);
+    const other2 = live.find((d) => d !== asker2);
+    await asker2.act((r) => r.submitPendingAction('question', 'Am I old?'));
+    await until(() => other2.r.pendingAction?.id, { what: 'second question visible' });
+    await other2.act((r) => r.markUnsure(r.pendingAction.id));
+    await until(() => live.every((d) => d.r.lastOutcome?.text === 'Am I old?' && !d.r.pendingAction), { what: 'dropped without the leaver' });
     await askOne(live);
 
     // Down to one: the session ends on the leaderboard.

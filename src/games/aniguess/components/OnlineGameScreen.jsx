@@ -3,13 +3,14 @@ import TurnTracker from './TurnTracker';
 import LastOutcomeBanner from './LastOutcomeBanner';
 import QuestionLog from './QuestionLog';
 import PeekPanel from './PeekPanel';
-import WhoIsWhoPanel from './WhoIsWhoPanel';
 import { normalizeTitle } from '../../../shared/utils/ranking';
+import { asQuestion } from '../utils/asQuestion';
 import { rankSuggestions } from '../../../shared/utils/guessSuggest';
 import { Avatar, Button, Combobox, GhostButton, Input, Screen } from '../../../shared/ui';
 import RoundHeader from '../../../shared/components/RoundHeader';
 import TurnChoice from './TurnChoice';
 import FinalChances from './FinalChances';
+import GuessCost from './GuessCost';
 import LocalClock from '../../../shared/components/LocalClock';
 
 // The active guesser's device. Deliberately never receives the assigned
@@ -19,7 +20,6 @@ import LocalClock from '../../../shared/components/LocalClock';
 export default function OnlineGameScreen({
   guesser,
   players,
-  whoIsWho = [],
   lockedPositions,
   questionLog,
   turnCount,
@@ -59,6 +59,12 @@ export default function OnlineGameScreen({
     [sharedShowsOnly, guesser, players]
   );
 
+  // The last turn is a guess: an answer to a question would come too late to use.
+  // Derived, not set, because this screen stays mounted between one player's
+  // consecutive turns and may arrive here with the question box still open.
+  const lastTurn = turnsLeft === 1;
+  const shown = lastTurn ? 'guess' : mode;
+
   const waiting = pendingAction && pendingAction.askedBy === guesser.id && !pendingAction.resolved;
 
   const updateGuess = (val) => {
@@ -67,8 +73,9 @@ export default function OnlineGameScreen({
   };
 
   const submitQuestion = () => {
-    if (!question.trim() || waiting) return;
-    onSubmitQuestion(question.trim());
+    const text = asQuestion(question);
+    if (!text || waiting) return;
+    onSubmitQuestion(text);
     setQuestion('');
   };
 
@@ -83,9 +90,9 @@ export default function OnlineGameScreen({
     <Screen width="md">
       <TurnTracker players={players} currentPlayerId={guesser.id} lockedPositions={lockedPositions} />
 
-      <LastOutcomeBanner outcome={lastOutcome} />
+      <LastOutcomeBanner outcome={lastOutcome} mine={lastOutcome?.playerId === guesser.id} />
 
-      <RoundHeader title="Your Turn" tag={`Turn ${turnCount + 1}`} hint="Ask a question or submit a guess">
+      <RoundHeader title="Your Turn" tag={`Turn ${turnCount + 1}`} hint={lastTurn ? 'Make your guess' : 'Ask one question or make a guess'}>
         {timerSeconds > 0 && !waiting && (
           <LocalClock
             key={turnKey}
@@ -97,32 +104,30 @@ export default function OnlineGameScreen({
         )}
       </RoundHeader>
 
-      <FinalChances turnsLeft={turnsLeft} onGiveUp={mode === 'choose' && !waiting ? onGiveUp : null} />
+      <FinalChances turnsLeft={turnsLeft} onGiveUp={(mode === 'choose' || lastTurn) && !waiting ? onGiveUp : null} />
 
-      {/* The turn's two tools, side by side: neither is the turn itself. */}
-      <div className={`mb-5 grid gap-3 ${popular ? '' : 'grid-cols-2'}`}>
-        {!popular && <PeekPanel peekList={peekList} hasPeeked={hasPeeked} onPeek={onPeek} className="h-full" />}
-        <WhoIsWhoPanel entries={whoIsWho} className="h-full" />
-      </div>
+      {/* Nobody else's character here: on your own turn the only one that
+          matters is yours. The recap is on the answering screen. */}
+      {!popular && <PeekPanel peekList={peekList} hasPeeked={hasPeeked} onPeek={onPeek} />}
 
       {waiting && (
         <p className="mb-5 text-center text-fg-helper">
-          Waiting for another player to answer…
+          Waiting for an answer…
         </p>
       )}
 
-      {mode === 'choose' && !waiting && (
+      {shown === 'choose' && !waiting && (
         <TurnChoice onAsk={() => setMode('question')} onGuess={() => setMode('guess')} />
       )}
 
-      {mode === 'question' && !waiting && (
+      {shown === 'question' && !waiting && (
         <div className="mb-5">
           <Input
             type="text"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && submitQuestion()}
-            placeholder="Type your yes/no question..."
+            placeholder="Am I a main character?"
             aria-label="Your question"
             autoFocus
             className="mb-3 text-lg"
@@ -136,7 +141,7 @@ export default function OnlineGameScreen({
               size="lg"
               className="flex-1"
               onClick={submitQuestion}
-              disabled={!question.trim()}
+              disabled={!asQuestion(question)}
             >
               Ask
             </Button>
@@ -144,7 +149,7 @@ export default function OnlineGameScreen({
         </div>
       )}
 
-      {mode === 'guess' && !waiting && (
+      {shown === 'guess' && !waiting && (
         <div className="mb-5">
           <Combobox
             value={guess}
@@ -162,15 +167,18 @@ export default function OnlineGameScreen({
                 </div>
               </>
             )}
-            placeholder="Type your guess..."
+            placeholder="Character name"
             ariaLabel="Your guess"
             autoFocus
             className="mb-3"
           />
+          <GuessCost lastTurn={lastTurn} />
           <div className="flex gap-3">
-            <GhostButton onClick={() => { setMode('choose'); setGuess(''); setSuggestions([]); }}>
-              ← Back
-            </GhostButton>
+            {!lastTurn && (
+              <GhostButton onClick={() => { setMode('choose'); setGuess(''); setSuggestions([]); }}>
+                ← Back
+              </GhostButton>
+            )}
             <Button
               variant="primary"
               size="lg"
@@ -184,7 +192,7 @@ export default function OnlineGameScreen({
         </div>
       )}
 
-      <QuestionLog title="Your Question Log" entries={questionLog} />
+      <QuestionLog title="Your questions" entries={questionLog} />
     </Screen>
   );
 }

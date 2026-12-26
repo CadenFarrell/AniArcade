@@ -342,7 +342,9 @@ export function useRoom() {
   // own assignment. Any other device resolves it (see resolvePendingAction).
   const submitPendingAction = useCallback((kind, text) => {
     const askedBy = state.gameSession.players[state.currentPlayerIndex].id;
-    return patchState({ turnState: { pendingAction: { kind, text, askedBy, resolved: false } } });
+    return patchState({
+      turnState: { pendingAction: { id: crypto.randomUUID(), kind, text, askedBy, resolved: false } },
+    });
   }, [state, patchState]);
 
   // Transaction-guarded so two answering devices can't both resolve the same
@@ -363,6 +365,29 @@ export function useRoom() {
       return null;
     }
   }, [roomCode, setSyncError]);
+
+  // "Not sure": this device's player does not know. A transaction on the whole
+  // node, not a write to unsure/{me}: a press that lands just after the question
+  // was answered would otherwise leave a stub pendingAction with nothing in it
+  // but `unsure`, and the next asker would wait on it forever.
+  const markUnsure = useCallback((questionId) => guard(runTransaction(
+    ref(getFirebaseDb(), `rooms/${roomCode}/state/turnState/pendingAction`),
+    (current) => {
+      if (!current || current.resolved || current.id !== questionId) return; // abort
+      return { ...current, unsure: { ...current.unsure, [myPlayerId]: true } };
+    },
+  )), [roomCode, myPlayerId, guard]);
+
+  // Nobody knew: the question goes away and the same player asks again. No
+  // rules.turnComplete, so the turn is neither counted nor passed.
+  const dropUnsureQuestion = useCallback(async () => {
+    const claimed = await resolvePendingAction();
+    if (!claimed) return;
+    await patchState({
+      turnState: { pendingAction: null },
+      lastOutcome: outcomeFor({ type: 'unsure', text: claimed.text }),
+    });
+  }, [resolvePendingAction, patchState, outcomeFor]);
 
   const clearPendingAction = useCallback(() => {
     return patchState({ turnState: { pendingAction: null } });
@@ -469,11 +494,19 @@ export function useRoom() {
       if (pending && !pending.resolved && departedIds.includes(pending.askedBy)) {
         once(`pending:${state.roundNumber}:${pending.askedBy}:${pending.text}`,
           () => clearPendingAction());
+        return;
+      }
+
+      // Here rather than on the button, because the last answerer who might
+      // have known can also leave. The asker's device stays out of it, as it
+      // does for every answer.
+      if (pending?.askedBy !== myPlayerId && rules.everyoneUnsure(pending, activeIds)) {
+        once(`unsure:${pending.id}`, () => dropUnsureQuestion());
       }
     }
   }, [
     roomCode, state, myPlayerId, roster,
-    once, patchState, clearPendingAction, endSession,
+    once, patchState, clearPendingAction, dropUnsureQuestion, endSession,
   ]);
 
   return {
@@ -519,7 +552,7 @@ export function useRoom() {
     handleStartGame, proposeCharacter, lockInAssignment, setMyApproval, handleRevealDone,
     handleTurnComplete, handleCorrectGuess, handleWrongGuess, handleGiveUp,
     finishRound, handlePeek, handleNewRound, handleEndSession, returnToLobby,
-    submitPendingAction, resolvePendingAction, clearPendingAction,
+    submitPendingAction, resolvePendingAction, clearPendingAction, markUnsure,
     readAssignment,
   };
 }
