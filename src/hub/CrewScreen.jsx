@@ -6,10 +6,11 @@ import {
   CREW_CODE_RE, CREW_NAME_MAX, cleanCrewCode, crewStandings, defaultCrewName, firstMonth, monthLabel,
   monthRange, shiftMonth, undoableGames,
 } from '../shared/utils/crew';
+import { CrewPitch, CrewStandings } from '../shared/components/CrewBoard';
 import { buildCrewInviteUrl } from '../shared/utils/inviteLink';
 import { profileIdFromName } from '../shared/utils/profileStats';
 import {
-  Badge, Banner, Button, Card, GhostButton, Icon, Input, Label, Modal, PlaceMark, Screen, Select,
+  Badge, Banner, Button, Card, GhostButton, Icon, Input, Label, Modal, Screen, Select,
 } from '../shared/ui';
 
 // The crew board (shared/utils/crew.js has the design): this device's crews,
@@ -54,10 +55,7 @@ function CrewStart({ profileName, invited, hasCrews, onDone, onCancel }) {
         <h1 className="font-display text-3xl font-bold leading-none text-fg-strong">
           {hasCrews ? 'Add a crew' : 'Crew board'}
         </h1>
-        <p className="mt-2 text-fg-body">
-          One table for your friends, kept across every game and every device in the crew: a point
-          for each player you finish above.
-        </p>
+        <CrewPitch className="mt-2 text-fg-body" />
       </header>
 
       {error && <Banner tone="danger">{error}</Banner>}
@@ -104,7 +102,8 @@ function CrewStart({ profileName, invited, hasCrews, onDone, onCancel }) {
 
       <p className="text-sm text-fg-helper">
         Every game this device finishes from then on counts, played here or online. Each friend
-        joins on their own device, so their online games count too.
+        joins on their own device, so their online games count too. Playing online together? Invite
+        the whole room from its lobby, with no code to type.
       </p>
 
       {onCancel && (
@@ -169,31 +168,6 @@ function PeriodToggle({ allTime, onChange }) {
       {option(!allTime, 'By month', false)}
       {option(allTime, 'All time', true)}
     </div>
-  );
-}
-
-function Standings({ rows, me }) {
-  return (
-    <ol>
-      {rows.map((row) => (
-        <li key={row.id} className="flex items-center gap-3 border-b border-line py-2 last:border-0">
-          <span className="w-8 shrink-0 text-center text-lg"><PlaceMark place={row.position} /></span>
-          <span className="min-w-0 flex-1">
-            <span className="flex items-center gap-2">
-              <span className="truncate font-display font-bold text-fg-strong">{row.name}</span>
-              {row.id === me && <Badge tone="pink">You</Badge>}
-            </span>
-            <span className="block text-sm text-fg-helper">
-              {row.played} {row.played === 1 ? 'game' : 'games'} · {row.wins} {row.wins === 1 ? 'win' : 'wins'}
-            </span>
-          </span>
-          <span className="shrink-0 font-display text-2xl font-bold tabular-nums text-pop-amber">
-            {row.total}
-            <span className="ml-1 text-sm text-fg-helper">{row.total === 1 ? 'pt' : 'pts'}</span>
-          </span>
-        </li>
-      ))}
-    </ol>
   );
 }
 
@@ -333,7 +307,7 @@ function CrewBoard({ crew, me, games, onLeft, onAdd }) {
         {state.status === 'loading' && !state.crew ? (
           <p className="text-sm text-fg-body">Loading the board…</p>
         ) : rows.length ? (
-          <Standings rows={rows} me={me} />
+          <CrewStandings rows={rows} me={me} />
         ) : (
           <p className="text-sm text-fg-body">
             {allTime ? 'No games yet.' : 'No games this month yet.'} Finish one on any device in the

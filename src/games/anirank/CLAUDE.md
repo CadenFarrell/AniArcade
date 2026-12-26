@@ -35,22 +35,23 @@ rank inside the slot it was placed in: two coordinate systems in one square, so 
 per-card `conflicts` (how many cards this one is inverted against, summing to twice
 `inversions`) — never slot distance, which calls an unpenalised tie a mistake.
 
-**Which pool you are ranking is a control, not a property of the mode you happened to pick.**
-`AxisPicker` puts a Shows/Characters toggle above both mode boxes and filters everything —
-both boxes and your own prompts — to that pool. Before it, `items` was discoverable only from
-a grey line under each mode name, so half of every list was irrelevant: someone tiering their
-shows was offered "Would win → Would lose".
+**Setup is one card of plain questions, `ModeCard.jsx`, for local setup and the lobby alike**
+(settled with Caden 2026-12-26, after a playtest called the settings confusing): what are we doing,
+rank what, how is it judged, which question, whose shows, then the answer in a sentence
+(`modeSummary.js`, which is also all a guest's lobby shows). It replaced a Format card, a "Cards
+from" select, two bare tabs and two folded boxes named Opinion and Facts. Each question shows only
+where it applies, and the modes are never behind a fold.
 
-**The tab is derived from the selection, never held in `useState`** — it is just
-`getAxis(value).items`. There is no second copy to fall out of step, and three things come
-free: opening the picker with `fight` saved shows the Characters tab; saving a character
-prompt while looking at Shows switches the tab, because the save path already calls
-`onChange`; and nothing new is remembered in `prefs.js`, since `axisId` already implies the
-pool. Flipping the tab goes through `axes.js`'s **`axisForPool`, which preserves `kind`** —
-somebody on "Release date" who flips to Characters is still asking a factual question. Every
-other fallback that lands on `DEFAULT_AXIS_ID` (deleting the selected prompt; switching into a
-tier format off a fact axis) has to route through it too, because that constant is a *shows*
-mode and would otherwise flip the tab as a side effect.
+**Shows/Characters and taste/facts are both derived from the selected mode, never held in
+`useState`** (`getAxis(axis)`'s `items` and `kind`), so there is no second copy to fall out of step
+and nothing new in `prefs.js`. Changing one keeps the other: `axes.js`'s **`axisForPool` keeps
+`kind`, `axisForKind` keeps `items`**. Every other fallback that lands on `DEFAULT_AXIS_ID` has to
+go through one of them too, because that constant is a *shows* mode and would change the answer to
+"Rank what?" as a side effect.
+
+**The popular pool is asked about last, and only under facts**, the one kind it can play. Asked
+first, it moved an opinion table onto a fact mode without a word. Now a mode it cannot play sends
+the pool back to the table's lists, and the "not enough cards" banners offer it as a button.
 
 **The line under a mode name renders only when `needsEndLabels(axis)`** — `kind === 'fact' ||
 custom`. That rule lives in `axes.js` rather than sniffing the label for an arrow, because it
@@ -68,8 +69,8 @@ Settled with Caden (2026-12-10): cards from the stills pack's well-known shows
 plays. **Fact rounds only** (`axes.js` `popularAllows`): an opinion round's key is the
 subject's board, and nobody chose these shows; episode count and watch time are out because
 the packs' numbers cover one season where a list's sum the franchise. Tier lists and the
-comparison stay lists-only. Picking the pool moves the axis through `axisForPopular`, which
-keeps the Shows/Characters tab for `axisForPool`'s reason.
+comparison stay lists-only. The banners' "Play popular shows instead"
+moves the axis through `axisForPopular`, which keeps Shows/Characters for `axisForPool`'s reason.
 
 - **Show cards** are the index joined to the fact pack's `averageScore` by franchise key
   (`utils/deck.js` `popularShowList`), in a profile's anime shape, so `popularItems` runs
@@ -99,6 +100,13 @@ shared cursor means nothing mid-round there, so nothing reads it.
 
 **`READER_BONUS`** goes to the best guesser(s) of an opinion round, added AFTER the subject's
 average is taken (`bestReaders`), so being read well never inflates the subject's own number.
+**Who scores what is said in three places from one `copy.js`**: over the board during a taste round,
+on its results with the average worked out, and in the rules sheet. A table could not tell how the
+player being guessed scored (2026-12-26).
+
+**`BoardList.jsx` draws every board, on the round's results and again on the final scores**
+("Last round's boards"), from `utils/roundResult.js`. "See board" is a full-width button because a
+text link was not found.
 
 ## AniRank's other half: tier lists
 

@@ -7,6 +7,7 @@ import { storage } from '../services/storage';
 import { usePresence } from './usePresence';
 import { useInvite } from '../context/inviteContext';
 import { GRACE_MS, rosterSnapshot, nextHostId, isLastToLeave } from '../utils/presence';
+import { makeCrewInvite, normalizeCrewInvite } from '../utils/crewInvite';
 import { normalizeNext, normalizeWishes } from '../utils/handoff';
 import { addNightLine, carriedNight, nightLatchStale, normalizeNight } from '../utils/night';
 
@@ -174,6 +175,8 @@ export function useRoomCore({
   // The table's running score across the games it has played together
   // (shared/utils/night.js), read the same way and for the same reason.
   const [night, setNight] = useState(null);
+  // The crew someone here has offered the table (shared/utils/crewInvite.js).
+  const [crewInvite, setCrewInvite] = useState(null);
   // Which game each player would like next, { [playerId]: gameId }.
   const [wishes, setWishes] = useState(NO_WISHES);
   // The host's lobby settings as one JSON string (hooks/useLobbySettings.js),
@@ -208,6 +211,7 @@ export function useRoomCore({
     setState(null);
     setNext(null);
     setNight(null);
+    setCrewInvite(null);
     setWishes(NO_WISHES);
     setLobbyJson(null);
     onExitRef.current?.();
@@ -267,6 +271,7 @@ export function useRoomCore({
         setState(normalizeRef.current(val));
         setNext(normalizeNext(val.next));
         setNight(normalizeNight(val.night));
+        setCrewInvite(normalizeCrewInvite(val.crewInvite));
         setWishes(normalizeWishes(val.wishes));
         setLobbyJson(typeof val.lobbySettings === 'string' ? val.lobbySettings : null);
       },
@@ -635,11 +640,33 @@ export function useRoomCore({
     if (carried) await set(ref(db, `rooms/${code}/state/night`), carried);
   }, []);
 
+  // --- A crew for the whole table (shared/utils/crewInvite.js) ----------------
+  //
+  // On `handoff` for the night's reason: every game's hook already passes it
+  // through. Inviting throws, because the inviter is told if it failed. Saying
+  // "I'm in" is quiet: the device HAS joined, and only the count is behind.
+  const inviteCrew = useCallback(async (crew) => {
+    if (!roomCode || !myPlayerId) throw new Error('Not in a room.');
+    const byName = readPath(state, playersPath)?.find((p) => p.id === myPlayerId)?.name ?? '';
+    await set(
+      ref(getFirebaseDb(), `rooms/${roomCode}/state/crewInvite`),
+      makeCrewInvite(crew, { by: myPlayerId, byName }),
+    );
+  }, [roomCode, myPlayerId, state, playersPath]);
+  const markCrewJoined = useCallback((code) => {
+    if (!roomCode || !myPlayerId) return Promise.resolve();
+    return set(ref(getFirebaseDb(), `rooms/${roomCode}/state/crewInvite/joined/${myPlayerId}`), code).catch(() => {});
+  }, [roomCode, myPlayerId]);
+  const crew = useMemo(
+    () => ({ invite: crewInvite, inviteCrew, markCrewJoined }),
+    [crewInvite, inviteCrew, markCrewJoined],
+  );
+
   const handoff = useMemo(() => ({
     next, start: startNext, announce: announceNext, cancel: cancelNext,
-    wishes, wish, clearWishes,
+    wishes, wish, clearWishes, crew,
     night, recordNight, endNight, resumeNight, carry: carryNight,
-  }), [next, startNext, announceNext, cancelNext, wishes, wish, clearWishes, night, recordNight, endNight, resumeNight, carryNight]);
+  }), [next, startNext, announceNext, cancelNext, wishes, wish, clearWishes, crew, night, recordNight, endNight, resumeNight, carryNight]);
 
   // --- Departure reconciliation ----------------------------------------------
   //

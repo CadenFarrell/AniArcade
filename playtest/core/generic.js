@@ -98,6 +98,9 @@ const DENY_ANYWHERE = [
   // The top bar's crew board (src/hub/CrewButton.jsx): a page with no game on
   // it, whose Start and Join write to the database the build points at.
   /^crew board$/i,
+  // The room's crew invite and the board over final results (CrewInvite.jsx,
+  // CrewBoard.jsx): they write a crew into the database, and no game needs one.
+  /^invite /i, /^start a crew/i, /^choose another crew$/i, /^see crew board$/i,
 ];
 const lead = /^[^\p{L}\p{N}←✕×ⓘ]+/u;
 

@@ -7,6 +7,7 @@ import { useTopBar } from '../context/topBarContext';
 import { useConfirm } from '../hooks/useConfirm';
 import { Banner, HubButton } from '../ui';
 import TablePortraits from './TablePortraits';
+import CrewInvite from './CrewInvite';
 import { nightPoints } from '../utils/night';
 import { FollowScreen, NextGamePicker } from './NextGame';
 import { NightChampion, TonightCard } from './Night';
@@ -159,7 +160,7 @@ export default function RoomShell({ room, onExit, codeInPage = false, nextGame =
           {nightOver && <NightChampion room={room} />}
           {!following && !nightOver && (
             <NextGameSlotContext.Provider
-              value={nextGame ? <><TonightCard room={room} /><NextGamePicker room={room} /></> : null}
+              value={nextGame ? <><TonightCard room={room} /><CrewInvite room={room} /><NextGamePicker room={room} /></> : null}
             >
               {children}
             </NextGameSlotContext.Provider>

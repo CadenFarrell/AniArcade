@@ -249,6 +249,11 @@ history or achievements.
   `announce`): read from the room the table is leaving, written without `open` or `ended`.
 - A game that ranks nobody (`winnerIds = []` with no places, a table of one) adds no line.
 
+**A crew for the table** (`state/crewInvite`, `shared/utils/crewInvite.js`): read off the raw
+snapshot and handed out as `handoff.crew`, the night's way. `joined` holds each player's crew CODE,
+not `true`, so an answer that lands after the invite was replaced is not counted for the new crew.
+`.claude/rules/crews.md` has the design.
+
 ## Presence and the departed-player problem
 
 `usePresence.js` keeps `state/presence/{playerId}` alive with `onDisconnect` (server-side: no

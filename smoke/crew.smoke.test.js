@@ -1,6 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import { ref, get, set, remove } from 'firebase/database';
-import { FIREBASE_MODULE, REPO, STORAGE_MODULE, firebaseDevice, memStorage } from './harness';
+import {
+  FIREBASE_MODULE, REPO, STORAGE_MODULE, device, firebaseDevice, memStorage, profile, seatTable, until,
+} from './harness';
 
 // The crew board (src/shared/services/crew.js) against the real rules in
 // database.rules.json: a code is claimed once, only a crew's members read it
@@ -147,5 +149,37 @@ describe('crews', () => {
     await expect(get(ref(go.db, `crews/${code}`))).rejects.toThrow(/permission/i);
     const stored = await adminGet(`crews/${code}/lines`);
     expect(Object.values(stored).map((l) => l.name)).toEqual(['Ayu']);
+  });
+});
+
+// The room's invite (src/shared/utils/crewInvite.js): offered through the room,
+// joined by each device's own press, and both end up reading one crew.
+describe('inviting a room to a crew', () => {
+  it('reaches the table, counts who joined, and starts again when replaced', async () => {
+    // The crew services first: each must connect under its own mock (above).
+    const [host, friend] = [await crewDevice('inv-host'), await crewDevice('inv-friend')];
+    const HOOK = ['src/games/anipeek/hooks/usePeekRoom.js', 'usePeekRoom'];
+    const [A, B] = [device('inv-a', ...HOOK), device('inv-b', ...HOOK)];
+    try {
+      await seatTable([A, B], [profile('Ada'), profile('Bo')]);
+      const made = await host.crew.createCrew('Room crew');
+      await A.act((r) => r.handoff.crew.inviteCrew(made));
+      await until(() => B.r.handoff.crew.invite?.code === made.code, { what: 'the invite reaches the table' });
+      expect(B.r.handoff.crew.invite).toEqual({ ...made, by: 'ada', byName: 'Ada', joined: ['ada'] });
+
+      await friend.crew.joinCrew(B.r.handoff.crew.invite.code);
+      await B.act((r) => r.handoff.crew.markCrewJoined(made.code));
+      await until(() => A.r.handoff.crew.invite.joined.length === 2, { what: 'the host sees them in' });
+      expect((await friend.crew.readCrew(made.code)).name).toBe('Room crew');
+
+      const other = await host.crew.createCrew('Second crew');
+      await A.act((r) => r.handoff.crew.inviteCrew(other));
+      // A late "I'm in" for the first crew is not a yes to this one.
+      await B.act((r) => r.handoff.crew.markCrewJoined(made.code));
+      await until(() => B.r.handoff.crew.invite?.code === other.code, { what: 'the new invite' });
+      expect(B.r.handoff.crew.invite.joined).toEqual(['ada']);
+    } finally {
+      [A, B].forEach((d) => d.unmount());
+    }
   });
 });

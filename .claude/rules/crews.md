@@ -3,6 +3,8 @@ paths:
   - "src/shared/utils/crew.js"
   - "src/shared/services/crew.js"
   - "src/hub/Crew*.jsx"
+  - "src/shared/components/Crew*.jsx"
+  - "src/shared/utils/crewInvite.js"
   - "src/shared/hooks/useRecordResult.js"
   - "database.rules.json"
   - "smoke/crew.smoke.test.js"
@@ -119,9 +121,18 @@ device's Firebase and act as the wrong uid. That happened: an "outsider" read a 
   a post made since it mounted. It reads no board, so it shows offline too, adding "Posts when
   you're back online" when `navigator.onLine` was false. It lands with the Unlocked card's beat
   and has no sound of its own (settled with Caden 2026-12-10).
+- **See crew board**, on that crew line: this month's rows in a dialog (`CrewBoard.jsx`'s
+  `CrewBoardModal`), because going to the hub's screen would leave the room.
+- **Inviting a room** (`CrewInvite.jsx`, settled with Caden 2026-12-26): in every lobby and under
+  final results, anyone offers the table one of their crews or a new one, and every other device
+  gets Join and Not now. The offer is `state/crewInvite` (`utils/crewInvite.js`, read by
+  `useRoomCore` onto `handoff.crew`), so no rule changed. **It never joins a device by itself**:
+  Caden turned that down, for the invite link's reason below. The game already on screen does not
+  count, and a new room starts with no invite. `CrewPitch` is the one description of a crew.
 - **Undo.** A quiet link on that crew line, and on the board a "Posted from this device in the last
   hour" card (`RecentPosts`), drawn only when there is a game to undo.
 - **Invite links.** `/?crew=CODE` (`inviteLink.js`'s `readCrewInvite`) opens the board past the
   title with the code filled in. Joining is still a press: from then on the device posts every
   game it finishes, which a stranger's link must not switch on by itself.
-- **The bots stay out.** The playtest bots deny `crew board`, so they never wander in.
+- **The bots stay out.** The playtest bots deny `crew board` and the room invite's buttons, so
+  they never wander in or make a crew.

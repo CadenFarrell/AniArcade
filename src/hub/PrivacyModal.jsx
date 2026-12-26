@@ -38,6 +38,8 @@ import { KANA } from '../shared/ui/kanaText';
 //                                uid (`by`), readable by the crew's members;
 //                                only that device may delete it, for an hour
 //                                (database.rules.json, UNDO_MS)
+//                                An invite puts the crew's code and name in
+//                                the room (utils/crewInvite.js)
 //   crash reports and feedback   services/crashReport.js's buildCrashReport and
 //                                FeedbackModal's sendReport: those fields only
 //
@@ -88,6 +90,9 @@ export default function PrivacyModal({ onClose }) {
           name, the game, and how they placed to the crew board, under this device’s anonymous id,
           where everyone in the crew can see it. This device can undo a game for an hour. Leaving
           stops the posting; what was sent stays on the board.
+        </li>
+        <li className="text-fg-body">
+          Inviting a room to a crew shows the crew’s name and code to everyone in that room.
         </li>
       </Section>
 

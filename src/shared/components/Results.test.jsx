@@ -235,6 +235,18 @@ describe('the crew line', () => {
     expect(container.textContent).toContain('Posts when you’re back online.');
   });
 
+  it('opens this month’s board over the results', async () => {
+    joinCrews('Friday Crew', 'Work Crew');
+    render(<ResultsLayout game={game} title="Final Scores" players={players}><Awards /></ResultsLayout>);
+    post(['a']);
+    act(() => screen.getByRole('button', { name: 'See crew board' }).click());
+    const dialog = await screen.findByRole('dialog', { name: 'Friday Crew' });
+    // This build has no database, so the board says it could not load.
+    expect(await screen.findByText(/Couldn’t load the board/)).toBeTruthy();
+    act(() => screen.getByRole('button', { name: 'Close' }).click());
+    expect(dialog.isConnected).toBe(false);
+  });
+
   it('undoes the whole game in every crew', async () => {
     joinCrews('Friday Crew', 'Work Crew');
     vi.stubGlobal('navigator', { ...navigator, onLine: false });
