@@ -33,7 +33,7 @@ import { poolSize } from '../categories';
  * would put the drift back one level down.
  */
 export default function AniTagSettings({
-  values, onChange, playerCount = 0, customCategories = [], onReset,
+  values, onChange, playerCount = 0, customCategories = [], onReset, online = false,
 }) {
   const { rounds, proposalCap, categoryPool, categorySource, useCustom, opinionCategories } = values;
   const picked = categorySource === 'table';
@@ -60,7 +60,7 @@ export default function AniTagSettings({
                   active={categorySource === s}
                   onClick={() => onChange('categorySource', s)}
                   title={SOURCE_LABELS[s].label}
-                  hint={SOURCE_LABELS[s].blurb}
+                  hint={(online && SOURCE_LABELS[s].onlineBlurb) || SOURCE_LABELS[s].blurb}
                 />
               ))}
             </div>

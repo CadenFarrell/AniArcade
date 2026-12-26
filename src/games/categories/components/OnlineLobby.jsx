@@ -104,6 +104,7 @@ export default function OnlineLobby({ room }) {
         <>
           <LobbySettings room={room}>
             <AniTagSettings
+              online
               values={settings}
               onChange={change}
               playerCount={active.length}

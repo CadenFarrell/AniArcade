@@ -172,7 +172,7 @@ export default function TurnScreen({
       {waitingOnJudge && pending && (
         <Card padding="md" className="mb-5 text-center">
           <p className="font-display text-sm font-extrabold text-fg-helper">
-            {pending.kind === 'declaration' ? 'Their guess at the category' : `Is this ${noun} in it?`}
+            {pending.kind === 'declaration' ? 'Their guess at the category' : `Does this ${noun} fit the category?`}
           </p>
           <SpeechBubble who={seatName} verb={pending.kind === 'declaration' ? 'guesses' : 'names'} className="my-3">
             {pending.text}

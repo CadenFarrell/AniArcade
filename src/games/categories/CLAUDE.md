@@ -152,7 +152,8 @@ dealer wrote, never one of their own.
 **The list is long, and every built-in has a `tone`** (`fact` / `opinion` / `table`, 2026-11-29).
 It was fourteen character and ten show clauses, so a table that pressed "Deal one at random" a
 few times had seen all of them in an evening, and a short list is a small space to guess from.
-It is ~65 character facts and ~45 show facts now, and the opinion clauses ("Never shuts up") and
+It is ~65 character facts and ~50 show facts now, each picked to fit some famous names and not others (rewritten
+2026-12-26, after a playtest called it boring: `node scripts/check-categories.js` shows how common an idea is), and the opinion clauses ("Never shuts up") and
 the about-the-table ones ("Somebody here dropped it") sit behind `opinionCategories`, **off by
 default**: two judges answer an opinion differently, and the hot seat reasons from the verdicts,
 which is why a table reported those as near-impossible. `categoryInTone` is the filter, and a

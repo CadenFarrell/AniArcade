@@ -11,7 +11,7 @@ export const HOW_TO = {
     {
       title: 'A round',
       items: [
-        'Look away while the others pick your category.',
+        'The others pick your category. Sharing one device? Look away.',
         'On your turn, name one character or show. The next player says if it fits.',
         'Think you know your category? Declare it. It counts if more than half the others agree.',
         `A wrong declaration costs ${WRONG_DECLARATION_COST} names.`,

@@ -79,6 +79,8 @@ export const SOURCE_LABELS = {
   table: {
     label: 'The table picks',
     blurb: 'The others choose it while you look away.',
+    // Online nobody has to look away: your own phone never shows it.
+    onlineBlurb: 'The others choose it. You can’t see it.',
   },
   random: {
     label: 'Dealt at random',
