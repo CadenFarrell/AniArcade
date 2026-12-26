@@ -15,10 +15,16 @@ const game = (devs) => devs[0].r.game;
 
 // One claim, start to finish: ask, then wait for the two clue-giver devices to
 // answer it and the room to see the result.
+//
+// Or for the game to end by a cut first. A team's clue-giver declares its own
+// cut a moment AFTER the claim that caused it, so the next claim can be asked in
+// between; the finished game then drops it, and it never reaches the log (the
+// one failure on 296ce43, 2026-12-26).
+const wasCut = (d) => d.r.game.phase === 'over' && d.r.game.winBy === 'cut';
 async function claim(devs, team, cell) {
   const before = game(devs).log.length;
   await guesserOf(devs, team).act((r) => r.requestClaim(cell));
-  await until(() => devs.every((d) => d.r.game.log.length > before && !d.r.game.pending), { what: `claim on ${cell} resolved` });
+  await until(() => devs.every((d) => (d.r.game.log.length > before || wasCut(d)) && !d.r.game.pending), { what: `claim on ${cell} resolved` });
   return game(devs).log.at(-1);
 }
 
@@ -28,7 +34,7 @@ async function clue(devs, number = 9) {
   const team = game(devs).turn;
   const n = Math.min(number, rules.clueLimit(game(devs)));
   await giverOf(devs, team).act((r) => r.giveClue(`zeta${game(devs).log.length}`, n));
-  await until(() => devs.every((d) => d.r.game.phase === 'guess'), { what: 'guessing open' });
+  await until(() => devs.every((d) => d.r.game.phase === 'guess' || wasCut(d)), { what: 'guessing open' });
   return team;
 }
 
