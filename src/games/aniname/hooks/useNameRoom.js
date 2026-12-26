@@ -188,8 +188,12 @@ export function useNameRoom(pack = null) {
     }
   }, [roomCode, state, myPlayerId, game, deal, roster, turnKey, once, applyGame, patchState, rosterRef, now]);
 
+  // The way out of a game everybody else has left (AloneScreen).
+  const seeScores = useCallback(() => applyGame((g) => rules.endGame(g)), [applyGame]);
+
   return {
     ...core,
+    seeScores,
     view: state?.view,
     deal,
     game,

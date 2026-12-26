@@ -305,8 +305,12 @@ export function useChainRoom(pack = null) {
     ? (game.teams ? [...game.teams.red, ...game.teams.blue] : game.order).map((id) => byId.get(id)).filter(Boolean)
     : players;
 
+  // The way out of a game everybody else has left (AloneScreen).
+  const seeScores = useCallback(() => applyGame((g) => rules.endGame(g)), [applyGame]);
+
   return {
     ...core,
+    seeScores,
     view: state?.view,
     lobby: state?.lobby ?? { teams: {}, shape: 'pair' },
     game,

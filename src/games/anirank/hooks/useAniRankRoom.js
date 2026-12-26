@@ -435,6 +435,9 @@ export function useAniRankRoom() {
     activeIds: core.activeIds,
     departedIds: core.departedIds,
     playerStatuses: core.playerStatuses,
+    alone: core.alone,
+    // For AloneScreen. Nothing to show before a round has been scored.
+    seeScores: Object.keys(state?.totalScores ?? {}).length ? endMatch : null,
     dropping: core.dropping,
     graceMs: core.graceMs,
     // The compare half. `tierLists` is keyed by player id and holds everyone who

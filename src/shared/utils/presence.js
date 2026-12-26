@@ -91,6 +91,31 @@ export function rosterSnapshot(players, presence, nowServerMs, graceMs = GRACE_M
   };
 }
 
+// The roster the GAMES see while `myId` is the only one left: whoever went last
+// still counts as here, so no game skips their turn or ends without them, and
+// they can come back to exactly the moment they left. RoomShell covers the game
+// with AloneScreen meanwhile.
+//
+// Read from the presence records rather than remembered, so a refresh while
+// alone holds the same player. Anyone who left earlier stays departed: the game
+// already moved on without them. `statuses` and `dropping` stay the truth.
+export function holdRoster(roster, players, presence, myId) {
+  const gone = roster.departed.filter((p) => p.id !== myId);
+  if (!gone.length) return roster;
+  const leftAt = (p) => presence?.[p.id]?.at ?? 0;
+  const last = gone.reduce((a, b) => (leftAt(b) >= leftAt(a) ? b : a));
+  const here = (p) => p.id === myId || p.id === last.id;
+  const active = players.filter(here);
+  const departed = players.filter((p) => !here(p));
+  return {
+    ...roster,
+    active,
+    activeIds: active.map((p) => p.id),
+    departed,
+    departedIds: departed.map((p) => p.id),
+  };
+}
+
 // Who inherits the crown when the host disappears: the longest-standing player
 // still here, `players` being in join order. A fully-connected player is
 // preferred over one mid-drop so the room doesn't have to migrate twice.

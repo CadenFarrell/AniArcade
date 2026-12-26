@@ -59,6 +59,11 @@ containing block for `fixed` descendants and a modal jumps); the hub's `PanelWip
 `hub/useWipe.js`, since jsdom never fires `animationend`; a press during a wipe is ignored, so
 tests wait for `[data-wipe]` to clear); `attract-blink`.
 
+**A press target must not move out from under the pointer.** `btn-pop` lifts 2px on hover, so with
+the pointer on its bottom edge a button lifted away, dropped back and flickered (93 enters in 3s).
+Its hover `::after` reaches 5px past both edges to stop that; an `overflow-hidden` button clips
+it, so those do not lift at all. Anything else that moves on hover needs the same care.
+
 **Viewport heights are `dvh`**, never `vh` or `min-h-screen` (mobile `vh` excludes the
 retracting URL bar, so the screen jumps on first scroll). Modals blur what is behind them and
 take a deeper shadow.

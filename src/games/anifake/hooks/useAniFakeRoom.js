@@ -741,6 +741,9 @@ export function useAniFakeRoom() {
     activeIds: core.activeIds,
     departedIds: core.departedIds,
     playerStatuses: core.playerStatuses,
+    alone: core.alone,
+    // For AloneScreen. Nothing to show before a round has been scored.
+    seeScores: Object.keys(state?.totalScores ?? {}).length ? endMatch : null,
     dropping: core.dropping,
     graceMs: core.graceMs,
     startGame, submitClue, castVote, submitSteal, respondToCheck, guard,

@@ -450,6 +450,8 @@ export function useWavelengthRoom() {
     abandon,
     finish,
     returnToLobby,
+    // For AloneScreen. Nothing to show before a round has been scored.
+    seeScores: Object.keys(state?.totalScores ?? {}).length ? finish : null,
     guard,
   };
 }

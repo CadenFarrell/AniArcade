@@ -98,6 +98,37 @@ describe('AniTag online', () => {
     expect(syncErrors(rest)).toEqual([]);
   });
 
+  it('two players: a hint crosses devices, and a player who leaves mid-turn comes back to it', async () => {
+    const devs = [mk('i'), mk('j')];
+    const [A] = devs;
+    await seatTable(devs, [profile('Ida'), profile('Jon')]);
+    await A.act((r) => r.startGame({ ...BASE, hints: true, categorySource: 'random' }));
+    await until(() => devs.every((d) => d.r.dealReady && d.r.game?.phase === 'naming'), { what: 'naming' });
+
+    const seat = devs.find((d) => d.r.iAmSeat);
+    const other = devs.find((d) => d !== seat);
+    const seatId = seat.r.myPlayerId;
+    await seat.act((r) => r.askHint());
+    await until(() => other.r.iMustRule && other.r.pending?.kind === 'hint', { what: 'the other is asked' });
+    await other.act((r) => r.giveHint('Levi'));
+    await until(() => devs.every((d) => d.r.game.phase === 'naming' && d.r.trails[seatId]?.[0]?.kind === 'hint'), { what: 'hint landed' });
+    expect(seat.r.iAmSeat).toBe(true);
+    expect(seat.r.left).toBe(BASE.proposalCap - 2);
+
+    // The one whose turn it is goes. Nothing is skipped, and the crown still moves.
+    await seat.crash();
+    await sleep(GRACE_WAIT);
+    await until(() => other.r.alone && other.r.isHost, { what: 'the other is alone', timeout: 15_000 });
+    await sleep(1000);
+    expect(other.r.game.phase).toBe('naming');
+    expect(other.r.seatId).toBe(seatId);
+    await seat.revive();
+    await until(() => !other.r.alone && seat.r.iAmSeat, { what: 'back to the same turn' });
+    await seat.act((r) => r.propose('Naruto'));
+    await until(() => other.r.iMustRule, { what: 'play goes on' });
+    expect(syncErrors([other])).toEqual([]);
+  });
+
   it('random: the seat never holds its own clause, everyone else does, and the host is dealt by someone else', async () => {
     const devs = [mk('h2'), mk('b2'), mk('c2')];
     const [A] = devs;

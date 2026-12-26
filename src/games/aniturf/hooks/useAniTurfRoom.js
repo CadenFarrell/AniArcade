@@ -381,6 +381,7 @@ export function useAniTurfRoom() {
     activeIds: core.activeIds,
     departedIds: core.departedIds,
     playerStatuses: core.playerStatuses,
+    alone: core.alone,
     dropping: core.dropping,
     graceMs: core.graceMs,
     startGame, chooseTeam, setGiver, plantTraps, giveClue, requestClaim, stop, finishGame, returnToLobby,

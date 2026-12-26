@@ -119,10 +119,14 @@ describe('AniQuiz online', () => {
     await A.act((r) => r.next());
     await until(() => A.r.game.phase === 'board' && A.r.game.pickerId === 'fay', { what: 'Fay to pick' });
 
-    // Fay leaves too — the room ends rather than wedging.
+    // Fay leaves too: the board waits for her, and Dan may end it.
     await C.crash();
     await sleep(GRACE_WAIT);
-    await until(() => A.r.view === 'results', { what: 'room ends below two players', timeout: 15_000 });
+    await until(() => A.r.alone, { what: 'Dan is alone', timeout: 15_000 });
+    expect(A.r.game.phase).toBe('board');
+    expect(A.r.game.pickerId).toBe('fay');
+    await A.act((r) => r.seeScores());
+    await until(() => A.r.view === 'results', { what: 'Dan ends it' });
     expect(syncErrors([A])).toEqual([]);
   });
 

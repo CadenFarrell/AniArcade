@@ -102,3 +102,42 @@ describe('viewLeft', () => {
     expect(done).toHaveBeenCalledWith(false);
   });
 });
+
+describe('the last one left', () => {
+  const people = ['ann', 'ben', 'cy'].map((id) => ({ id, name: id }));
+  const on = { online: true };
+  const left = (at) => ({ online: false, left: true, at });
+  const show = async (over = {}) => {
+    const hook = mount();
+    await signIn();
+    const room = { view: 'round', hostId: 'ann', players: people, presence: { ann: on, ben: left(5), cy: left(9) }, ...over };
+    const land = (value) => act(async () => { fake.listeners.get('rooms/ABCDE/state')(snap(value)); });
+    await land(room);
+    return { ...hook, room, land };
+  };
+
+  it('hands the games the last to leave as still here, and says the truth beside it', async () => {
+    const { result } = await show();
+    expect(result.current.alone).toBe(true);
+    expect(result.current.activeIds).toEqual(['ann', 'cy']);
+    expect(result.current.departedIds).toEqual(['ben']);
+    expect(result.current.rosterRef.current.activeIds).toEqual(['ann', 'cy']);
+    expect(result.current.playerStatuses).toEqual({ ann: 'active', ben: 'left', cy: 'left' });
+  });
+
+  it('is over the moment somebody returns', async () => {
+    const { result, room, land } = await show();
+    await land({ ...room, presence: { ...room.presence, ben: on } });
+    expect(result.current.alone).toBe(false);
+    expect(result.current.departedIds).toEqual(['cy']);
+  });
+
+  it('never applies in a lobby, whose Start needs the real count', async () => {
+    for (const view of ['lobby', 'setup']) {
+      const { result, unmount } = await show({ view });
+      expect(result.current.alone).toBe(false);
+      expect(result.current.activeIds).toEqual(['ann']);
+      unmount();
+    }
+  });
+});

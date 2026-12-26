@@ -54,6 +54,8 @@ const DENY_START = [
   'swap', 'replace', 'custom', 'add player', 'options for', 'set as main', 'more detail', 'ⓘ', 'show detail',
   'hide detail', 'play online', 'peek', 'skip', 'give up', 'report', 'copy', 'share', 'new profile',
   'all-time leaderboard', 'close', 'sound on', 'sound off', 'credits', 'back to lobby',
+  // The screen for the last player left (AloneScreen.jsx), beside those two.
+  'see the scores',
   // The profile picker's create paths and the first-visit welcome: device
   // housekeeping, never a step in a game.
   'new player', 'just a name', 'add my list', 'update my list', 'not now',

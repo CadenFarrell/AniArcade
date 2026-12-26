@@ -235,8 +235,12 @@ export function useDodgeRoom(pack = null) {
   }, [roomCode, state, me, game, roster, once, applyGame, patchState, rosterRef, secretLoaded, mine,
     publishClock.expired, closeClock.expired]);
 
+  // The way out of a game everybody else has left (AloneScreen).
+  const seeScores = useCallback(() => applyGame((g) => rules.endGame(g)), [applyGame]);
+
   return {
     ...core,
+    seeScores,
     view: state?.view,
     game,
     index,

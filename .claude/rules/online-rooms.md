@@ -268,6 +268,19 @@ not `true`, so an answer that lands after the invite was replaced is not counted
 active / dropping / gone / left against a 20s `GRACE_MS` in SERVER time
 (`Date.now() + serverTimeOffset`), so every device agrees on the boundary.
 
+**The last one left mid-game waits instead of ending it** (all games; Caden, 2026-12-26).
+`useRoomCore`'s `alone` is true when nobody else is active and the view is not a lobby.
+`RoomShell` then draws `AloneScreen` over the game, and the core hands the game hooks
+`holdRoster`'s roster, in which the last player to leave still counts as here: nothing is skipped
+and nothing ends, so they can come back to the same turn. Only `playerStatuses`, `dropping` and the
+core's own work (moving the crown, deleting the room) see the real roster. So a game's own "fewer
+than two players" effect no longer fires at one player; `AloneScreen`'s "See the scores" calls the
+hook's `seeScores` instead (absent where a game cannot end early). Clocks keep running behind it. A
+hook that names its fields passes `alone: core.alone`.
+
+`RoomShell` also says "Ben left the room" and "Ben is back" for five seconds
+(`useLeaveNotices.js`), from the statuses each device already has.
+
 Every readiness gate counts the roster, so a closed tab would wedge the room forever: rules
 functions take `skipIds` or an already-active roster, with escape hatches `skipDepartedTurn`,
 `releaseBuzz`, `revealNow` and `nextHostId` (host migration). Preserve this in new room logic.

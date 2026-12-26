@@ -260,8 +260,12 @@ export function useSketchRoom() {
   const byId = new Map(players.map((p) => [p.id, p]));
   const seatedPlayers = game ? game.order.map((id) => byId.get(id)).filter(Boolean) : players;
 
+  // The way out of a game everybody else has left (AloneScreen).
+  const seeScores = useCallback(() => applyGame((g) => rules.endGame(g)), [applyGame]);
+
   return {
     ...core,
+    seeScores,
     view: state?.view,
     game,
     gameNo,

@@ -109,11 +109,14 @@ describe('AniGuess online', () => {
     await until(() => live.every((d) => d.r.lastOutcome?.text === 'Am I old?' && !d.r.pendingAction), { what: 'dropped without the leaver' });
     await askOne(live);
 
-    // Down to one: the session ends on the leaderboard.
+    // Down to one: the game waits, and the last player may end it.
     const last = live[0];
     await live[1].crash();
     await sleep(GRACE_WAIT);
-    await until(() => last.r.view === 'leaderboard', { what: 'leaderboard when one player is left', timeout: 15_000 });
+    await until(() => last.r.alone && last.r.isHost, { what: 'the last player is alone', timeout: 15_000 });
+    expect(last.r.view).toBe('game');
+    await last.act((r) => r.seeScores());
+    await until(() => last.r.view === 'leaderboard', { what: 'leaderboard when they ask' });
     expect(syncErrors([last])).toEqual([]);
   });
 

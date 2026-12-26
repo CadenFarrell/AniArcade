@@ -201,7 +201,7 @@ describe('AniOut online', () => {
     expect(syncErrors([A, B])).toEqual([]);
   });
 
-  it('ends the game when the room drops below two', async () => {
+  it('waits when only one player is left, and ends when they ask', async () => {
     const devs = [mk('g'), mk('h')];
     const [A, B] = devs;
     await seatTable(devs, [pictured('Gus'), pictured('Hal')]);
@@ -209,6 +209,9 @@ describe('AniOut online', () => {
     await until(() => devs.every((d) => d.r.game?.phase === 'picking'), { what: 'dealt' });
     await B.crash();
     await sleep(GRACE_WAIT);
+    await until(() => A.r.alone, { what: 'alone', timeout: 15_000 });
+    expect(A.r.view).toBe('round');
+    await A.act((r) => r.seeScores());
     await until(() => A.r.view === 'results' && A.r.game.phase === 'finished', { what: 'ended', timeout: 15_000 });
     expect(syncErrors([A])).toEqual([]);
   });

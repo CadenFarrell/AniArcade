@@ -134,7 +134,7 @@ describe('AniSketch online', () => {
     expect(syncErrors([G, H])).toEqual([]);
   });
 
-  it('ends the game when the room drops below two', async () => {
+  it('waits when only one player is left, and ends when they ask', async () => {
     const devs = [mk('i'), mk('j')];
     const [I, J] = devs;
     await seatTable(devs, [pictured('Ivy'), pictured('Jo')]);
@@ -142,6 +142,9 @@ describe('AniSketch online', () => {
     await until(() => devs.every((d) => d.r.game?.dealt), { what: 'dealt' });
     await J.crash();
     await sleep(GRACE_WAIT);
+    await until(() => I.r.alone, { what: 'alone', timeout: 15_000 });
+    expect(I.r.view).toBe('round');
+    await I.act((r) => r.seeScores());
     await until(() => I.r.view === 'results' && I.r.game.phase === 'finished', { what: 'ended', timeout: 15_000 });
     expect(syncErrors([I])).toEqual([]);
   });

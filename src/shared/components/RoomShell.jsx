@@ -5,7 +5,10 @@ import { HistoryScopeContext } from '../context/historyScopeContext';
 import { NextGameSlotContext } from '../context/nextGameContext';
 import { useTopBar } from '../context/topBarContext';
 import { useConfirm } from '../hooks/useConfirm';
+import { useLeaveNotices } from '../hooks/useLeaveNotices';
+import { useSoundCue } from '../hooks/useSoundCue';
 import { Banner, HubButton } from '../ui';
+import AloneScreen from './AloneScreen';
 import TablePortraits from './TablePortraits';
 import CrewInvite from './CrewInvite';
 import { nightPoints } from '../utils/night';
@@ -45,6 +48,10 @@ import { NightChampion, TonightCard } from './Night';
 //   reports the outcome through the history scope, and the points and the
 //   game's name and ink are added here. Once the host ends the night, every
 //   device shows NightChampion in place of whatever the room was on.
+// - Someone leaving or coming back (useLeaveNotices): a banner for a few seconds.
+//   Quiet while the table follows a host to the next game, who leaves first.
+// - The last one left mid-game gets AloneScreen in place of the game. Not in a
+//   lobby or over final results, where one person can carry on by themselves.
 // Both ways out of a room ask the same question: the room outlives you while
 // anyone is still in it (useRoomCore's leaveRoom), so nothing is lost yet.
 const LEAVE_ROOM = {
@@ -77,6 +84,13 @@ export default function RoomShell({ room, onExit, codeInPage = false, nextGame =
   // and the host's own. A pick already in flight still wins — the table is
   // mid-move, and the night goes with it.
   const nightOver = !following && Boolean(room.handoff?.night?.ended);
+  const players = room.players ?? room.gameSession?.players;
+  const alone = Boolean(room.alone) && !codeInPage && !nextGame && !following && !nightOver;
+  const notices = useLeaveNotices(players, room.playerStatuses, room.myPlayerId)
+    // AloneScreen already says who left.
+    .filter((n) => !next && !(alone && n.left));
+  const latest = notices.at(-1) ?? null;
+  useSoundCue(latest?.left ? 'close' : 'open', latest?.key ?? null);
   // Leave asks on the game's pause screen, as Hub does (HubButton): rendered
   // below in the shell, never in the bar's portal, whose backdrop-blur would
   // trap the fixed sheet inside the bar.
@@ -135,6 +149,11 @@ export default function RoomShell({ room, onExit, codeInPage = false, nextGame =
             {room.syncError}
           </Banner>
         )}
+        {notices.slice(-2).map((n) => (
+          <Banner key={n.key} tone={n.left ? 'warning' : 'success'} className="shadow-pop-sm">
+            {n.name} {n.left ? 'left the room' : 'is back'}
+          </Banner>
+        ))}
         {/* Says out loud why the round has paused, and for how much longer, so
             a dropped player doesn't just look like a frozen game.
             CAPPED AT TWO: this is a fixed overlay sitting on top of the screen's
@@ -155,10 +174,11 @@ export default function RoomShell({ room, onExit, codeInPage = false, nextGame =
           the room's own seat order (useRoomCore's roster; AniGuess keeps its
           roster under gameSession). The lobby's slots share out their own. */}
       <HistoryScopeContext.Provider value={historyScope}>
-        <TablePortraits players={room.players ?? room.gameSession?.players}>
+        <TablePortraits players={players}>
           {following && <FollowScreen room={room} next={next} />}
           {nightOver && <NightChampion room={room} />}
-          {!following && !nightOver && (
+          {alone && <AloneScreen room={room} players={players} onLeave={handleLeave} />}
+          {!following && !nightOver && !alone && (
             <NextGameSlotContext.Provider
               value={nextGame ? <><TonightCard room={room} /><CrewInvite room={room} /><NextGamePicker room={room} /></> : null}
             >

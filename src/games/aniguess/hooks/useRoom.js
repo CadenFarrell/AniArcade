@@ -592,6 +592,8 @@ export function useRoom() {
     activeIds: core.activeIds,
     departedIds: core.departedIds,
     playerStatuses: core.playerStatuses,
+    alone: core.alone,
+    seeScores: endSession,
     dropping: core.dropping,
     graceMs: core.graceMs,
     handleStartGame, proposeCharacter, lockInAssignment, approvePick, handleRevealDone,

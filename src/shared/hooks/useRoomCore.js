@@ -6,7 +6,7 @@ import { getFirebaseAuth, getFirebaseDb, ensureSignedIn } from '../services/fire
 import { storage } from '../services/storage';
 import { usePresence } from './usePresence';
 import { useInvite } from '../context/inviteContext';
-import { GRACE_MS, rosterSnapshot, nextHostId, isLastToLeave } from '../utils/presence';
+import { GRACE_MS, rosterSnapshot, holdRoster, nextHostId, isLastToLeave } from '../utils/presence';
 import { makeCrewInvite, normalizeCrewInvite } from '../utils/crewInvite';
 import { normalizeNext, normalizeWishes } from '../utils/handoff';
 import { LOBBY_VIEWS, addNightLine, carriedNight, nightLatchStale, normalizeNight } from '../utils/night';
@@ -305,6 +305,22 @@ export function useRoomCore({
   );
   const rosterRef = useRef(roster);
   useEffect(() => { rosterRef.current = roster; }, [roster]);
+
+  // Everybody else has gone, in the middle of a game. RoomShell says so and
+  // waits (AloneScreen), and until somebody returns the games are handed the
+  // roster as it was (holdRoster), so none of them skips a turn or ends itself.
+  // Never in a lobby, where the Start gates need the real count. Everything in
+  // THIS hook keeps the real roster: the crown must still move to whoever is
+  // here, or the last player could not press the buttons on that screen.
+  const alone = Boolean(state?.view) && !LOBBY_VIEWS.includes(state.view)
+    && players.length > 1 && myPlayerId != null
+    && roster.activeIds.every((id) => id === myPlayerId);
+  const gameRoster = useMemo(
+    () => (alone ? holdRoster(roster, players, presence, myPlayerId) : roster),
+    [alone, roster, players, presence, myPlayerId]
+  );
+  const gameRosterRef = useRef(gameRoster);
+  useEffect(() => { gameRosterRef.current = gameRoster; }, [gameRoster]);
 
   // A grace window expires without any database write, so it needs a clock —
   // but only while someone is mid-drop, so an idle room isn't re-rendering once
@@ -767,12 +783,14 @@ export function useRoomCore({
     players,
     // The roster minus anyone who left or timed out. Components should count
     // these, not `players`, for anything the room has to wait on.
-    activePlayers: roster.active,
-    activeIds: roster.activeIds,
-    departedIds: roster.departedIds,
+    // While `alone`, all of these still hold the last player to leave.
+    activePlayers: gameRoster.active,
+    activeIds: gameRoster.activeIds,
+    departedIds: gameRoster.departedIds,
+    alone,
     playerStatuses: roster.statuses,
     dropping: roster.dropping,
-    roster, rosterRef,
+    roster: gameRoster, rosterRef: gameRosterRef,
     graceMs: GRACE_MS,
   };
 }

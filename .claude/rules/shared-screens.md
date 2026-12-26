@@ -129,6 +129,10 @@ and `usePlayerPortrait(player)` looks one up by id, so a player wears one charac
 - The bots read "<name>'s Turn", "Clues", "I'm X — show me", "Accuse <name>". A dimmed player
   dims their FACE, never the text, which axe flags under 4.5:1.
 
+**`AloneScreen` ("Everyone else left") covers any online game whose other players have all gone**,
+drawn by `RoomShell`: the room code, "See the scores", "Back to lobby", "Leave the room". No game
+draws its own (`.claude/rules/online-rooms.md`). The bots press none of its buttons.
+
 **Never `window.confirm`, `alert` or `prompt`** (`shared/hooks/noBrowserConfirm.test.js` fails
 one): the browser's box looks pasted in, says "OK", and on a phone holds the room's updates.
 Ask through `useConfirm()` (`{ ask, dialog }`, render `{dialog}` yourself):

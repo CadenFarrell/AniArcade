@@ -179,8 +179,12 @@ export function useDraftRoom() {
   // The table in seat order, so a face sits in the same place on every screen.
   const seatedPlayers = game ? game.order.map((id) => byId.get(id)).filter(Boolean) : players;
 
+  // The way out of a game everybody else has left (AloneScreen).
+  const seeScores = useCallback(() => applyGame((g) => rules.endGame(g)), [applyGame]);
+
   return {
     ...core,
+    seeScores,
     view: state?.view,
     game,
     seatedPlayers,

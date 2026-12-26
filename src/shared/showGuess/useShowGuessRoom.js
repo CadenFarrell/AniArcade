@@ -486,6 +486,8 @@ export function useShowGuessRoom({ storageKey, deal, orphanMessage }) {
     activeIds: core.activeIds,
     departedIds: core.departedIds,
     playerStatuses: core.playerStatuses,
+    alone: core.alone,
+    seeScores: state?.view === 'round' ? endMatch : null,
     dropping: core.dropping,
     graceMs: core.graceMs,
     round: state?.round ?? null,
