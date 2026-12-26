@@ -8,6 +8,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 small, starts with the questions needed to pin the spec — an assumption made silently at the
 start becomes work that has to be thrown away and redone. This sets *when* a round happens,
 not how big it is: a one-line tweak earns one question, not a padded set of four.
+If the request already settles everything, skip the round and build. For infra, config or
+tooling, the safe-default rule below applies instead.
 
 Use option menus only for genuinely concrete alternatives (2–4 of them); ask open design
 questions — "how should X behave?" — in plain prose, because a menu forces a pick before the
@@ -25,7 +27,7 @@ as evidence the opening round was too thin.
   1. A 2-sentence comparison of the options.
   2. Why the recommended option fits best.
   3. The worst-case downside of the main alternative.
-- For unclear infra, config, or tooling questions, pick the safest non-destructive default, state assumptions in one line, and only pause for explicit approval on database rules or MAL proxy deploys (Hosting goes out unprompted), branch merges/rebases other than `/ship`'s own worktree steps, or test-coverage drops.
+- For unclear infra, config, or tooling questions, pick the safest non-destructive default, state assumptions in one line, and only pause for explicit approval on database rules or MAL proxy deploys (Hosting goes out unprompted), branch merges/rebases other than `/ship`'s own worktree steps, or removing, skipping or weakening a test.
 - When you finish a task or batch of tasks, end with a short plain-English status checklist: what is Done (with proof it passed), what is Still Pending or needs my action, and anything you Skipped.
 - After shipping a visual or gameplay tweak, end with the single URL or screen I should click through to verify it.
 
