@@ -10,6 +10,7 @@ export default {
   blurb: 'Trivia about the shows you’ve watched, with a board, bets and a Daily Double.',
   shortBlurb: 'Anime trivia from your shows',
   accent: 'red', // drives the hub card's colour — see src/shared/ui/Badge.jsx tones
+  players: { min: 1 },
   available: true,
   // Loaded on demand — see shared/utils/lazyGame.js.
   Component: lazyGame(() => import('./AniQuizGame')),

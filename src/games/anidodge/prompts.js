@@ -21,7 +21,7 @@
 import { answersFor, decadeOf, FORMATS, GENDERS, isOwned, SOURCES } from './answers';
 import { COLOUR_LABELS } from '../../shared/utils/looks';
 import { resolveShowKey } from '../../shared/utils/facts';
-import { cleanShowsOff } from '../../shared/utils/showFilter';
+import { cleanShowsOff, unsharedKeys } from '../../shared/utils/showFilter';
 
 /** The fewest answers on record a rung may have, however few are left. */
 export const MIN_ANSWERS = 6;
@@ -230,6 +230,22 @@ export const writtenRung = (text, ladder = 0) => ({ of: 'any', parts: [], text: 
  */
 export function offKeys(showsOff, pack = null) {
   return new Set(cleanShowsOff(showsOff).flatMap((k) => [k, resolveShowKey(pack, k)]));
+}
+
+/**
+ * The settings' show pick as a list, "Shared shows only" worked into it for
+ * this table: the shows not on every list are switched off with the rest.
+ */
+export const pickedOff = (index, tableSize, settings) => [
+  ...cleanShowsOff(settings?.showsOff),
+  ...(settings?.sharedOnly ? unsharedKeys(index, tableSize) : []),
+];
+
+/** Whether the pick leaves a show of the table's own to base a prompt on. */
+export function hasRoot(index, tableSize, settings) {
+  if (!settings?.sharedOnly || !hasLists(index)) return true;
+  const off = offKeys(pickedOff(index, tableSize, settings), index.pack);
+  return [...index.shows.values()].some((s) => s.owners.size && !off.has(s.key));
 }
 
 /** The written prompt's bounds. */

@@ -9,7 +9,7 @@ import { shuffle } from '../../shared/utils/random';
 import { KINDS, buildIndex, categoriesFor } from './answers';
 import { resolveShowKey } from '../../shared/utils/facts';
 import { isUsed } from './rules';
-import { cleanShowsOff } from '../../shared/utils/showFilter';
+import { cleanShowsOff, unsharedKeys } from '../../shared/utils/showFilter';
 
 // Weighted order without replacement: heavier kinds tend to come first.
 function weightedOrder(kinds, rng) {
@@ -57,7 +57,10 @@ export function openCategories(game, deal, index) {
 export function dealGame(players, settings, pack = null, rng = Math.random, { recent = null } = {}) {
   const rounds = roundsFor(settings, players.length);
   const index = buildIndex(players, pack);
-  const off = offKeys(pack, settings?.showsOff);
+  // "Shared shows only" is worked out here, for the table being dealt in, and
+  // rides on as part of the show pick: 'any' reads it later on other phones.
+  const showsOff = [...cleanShowsOff(settings?.showsOff), ...(settings?.sharedOnly ? unsharedKeys(index, players.length) : [])];
+  const off = offKeys(pack, showsOff);
   const byKind = new Map();
   for (const cat of shuffle(categoriesFor(index, off), rng)) {
     if (!byKind.has(cat.kind)) byKind.set(cat.kind, []);
@@ -107,7 +110,7 @@ export function dealGame(players, settings, pack = null, rng = Math.random, { re
       if (extra) offer.push(extra);
     }
   }
-  return { deal: { ...deal, pick: settings.pick, offers, showsOff: cleanShowsOff(settings.showsOff) } };
+  return { deal: { ...deal, pick: settings.pick, offers, showsOff: cleanShowsOff(showsOff) } };
 }
 
 /** A category's identity across games: its kind and its key. */

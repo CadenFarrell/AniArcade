@@ -8,6 +8,7 @@ export default {
   shortBlurb: 'Bid how many you can name',
   // The decorative umber ink: every other accent is spoken for (index.css).
   accent: 'umber',
+  players: { min: 1 },
   available: true,
   // Loaded on demand — see shared/utils/lazyGame.js.
   Component: lazyGame(() => import('./AniNameGame')),

@@ -13,6 +13,7 @@ export function useDraftRound(players, settings) {
     rounds: settings.rounds,
     pool: settings.pool,
     showsOff: settings.showsOff ?? [],
+    sharedOnly: settings.sharedOnly,
     pickClock: 0,
     roleDeck: settings.roleDeck,
     customRoles: settings.customRoles,

@@ -7,6 +7,7 @@ export default {
   blurb: 'Two teams race across a board of characters, using one-word clues.',
   shortBlurb: 'Two teams, one-word clues',
   accent: 'plum', // drives the hub card's colour — see src/shared/ui/Badge.jsx tones
+  players: { min: 4 },
   available: true,
   // Loaded on demand — see shared/utils/lazyGame.js.
   Component: lazyGame(() => import('./AniTurfGame')),

@@ -8,7 +8,7 @@ export const TAGLINE = 'Say anything except what the judge says';
  * start. The pack holds Start while it loads: it supplies most of the answers
  * a prompt is checked against, and the ladder's facts.
  */
-export function setupStatus({ count, dealable = true, settings, packStatus, judgeName = null, online = false }) {
+export function setupStatus({ count, dealable = true, rooted = true, settings, packStatus, judgeName = null, online = false }) {
   const min = online ? ONLINE_MIN_PLAYERS : MIN_PLAYERS;
   const loading = packStatus === 'loading';
   let status;
@@ -18,6 +18,7 @@ export function setupStatus({ count, dealable = true, settings, packStatus, judg
       : `Add at least ${min}: a judge and ${min - 1} dodgers.`;
   } else if (loading) status = 'Loading show facts…';
   else if (!dealable) status = 'These lists are too small. Add a player with a list.';
+  else if (!rooted) status = 'No show is on everyone’s list. Turn off “Shared shows only” in More settings.';
   else status = `${judgeName ? `${judgeName} judges` : 'Random judge'} · ${count - 1} dodgers · ${settings.lives} ${settings.lives === 1 ? 'life' : 'lives'} each`;
-  return { status, ready: count >= min && !loading && dealable };
+  return { status, ready: count >= min && !loading && dealable && rooted };
 }

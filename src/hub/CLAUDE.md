@@ -139,6 +139,11 @@ DEVICE (`aniarcade_pinned_games`, not in `PRESERVED_KEYS`), because the board is
 game night; `pinnedFirst` puts pinned games first in MENU order, then the rest, so a new game
 arrives unpinned in its place and the roster `boardLayout.js` counts never changes.
 
+**How many can play** ("3+", "3–8") sits in the panel's top-left corner, from the descriptor's
+`players: { min, max? }`: literals, because importing `rules.js` would pull the game into the
+startup bundle. `playerCounts.test.js` holds them to the rules sheet, whose line is built from the
+rules. It is the one-device minimum (some games need more online).
+
 **The pin is a button beside the tile, never inside it** (a button in a button is invalid and
 reads as one control): each tile is a `data-tile` wrapper holding the tile and, top-right of
 the panel, a 32px chip shown at rest (a phone has no hover). Pinned is the chip's FILL, violet

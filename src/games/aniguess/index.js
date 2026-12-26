@@ -7,6 +7,7 @@ export default {
   blurb: 'You’re a secret anime character. Ask yes/no questions to work out who.',
   shortBlurb: 'Ask yes/no to find who you are',
   accent: 'pink', // drives the hub card's colour — see src/shared/ui/Badge.jsx tones
+  players: { min: 2 },
   available: true,
   // Loaded on demand — see shared/utils/lazyGame.js.
   Component: lazyGame(() => import('./AniGuessGame')),

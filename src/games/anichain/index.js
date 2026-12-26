@@ -8,6 +8,7 @@ export default {
   shortBlurb: 'Clues built one word at a time',
   // The decorative violet ink: every other accent is spoken for (index.css).
   accent: 'violet',
+  players: { min: 3 },
   available: true,
   // Loaded on demand — see shared/utils/lazyGame.js.
   Component: lazyGame(() => import('./AniChainGame')),

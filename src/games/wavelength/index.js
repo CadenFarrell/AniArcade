@@ -13,6 +13,7 @@ export default {
   blurb: 'Give one clue to help your friends find a hidden target on a dial. No list needed.',
   shortBlurb: 'Read the clue, find the target',
   accent: 'purple', // drives the hub card's colour — see src/shared/ui/Badge.jsx tones
+  players: { min: 2 },
   available: true,
   // Loaded on demand — see shared/utils/lazyGame.js.
   Component: lazyGame(() => import('./WavelengthGame')),

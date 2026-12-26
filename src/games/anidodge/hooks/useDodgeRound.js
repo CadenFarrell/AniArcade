@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { buildIndex, judgeAnswer } from '../answers';
 import { dealRound } from '../deal';
-import { offKeys, rungId } from '../prompts';
+import { offKeys, pickedOff, rungId } from '../prompts';
 import { readRecentDeals, rememberDealt } from '../../../shared/utils/recentDeals';
 import * as rules from '../rules';
 
@@ -19,7 +19,7 @@ const GAME_ID = 'anidodge';
 // so no render ever shows a round with nothing to answer.
 export function useDodgeRound(players, opening, pack, settings) {
   const index = useMemo(() => buildIndex(players, pack), [players, pack]);
-  const off = useMemo(() => offKeys(settings?.showsOff, pack), [settings, pack]);
+  const off = useMemo(() => offKeys(pickedOff(index, players.length, settings), pack), [index, players, settings, pack]);
   // What this device dealt lately: a preference, read once a game.
   const [recent] = useState(() => readRecentDeals(GAME_ID));
   const withDeal = useCallback(

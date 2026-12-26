@@ -7,6 +7,7 @@ export default {
   blurb: 'Everyone knows the secret character except one. Find the fake.',
   shortBlurb: 'One of you is faking it',
   accent: 'teal', // drives the hub card's colour — see src/shared/ui/Badge.jsx tones
+  players: { min: 3 },
   available: true,
   // Loaded on demand — see shared/utils/lazyGame.js.
   Component: lazyGame(() => import('./AniFakeGame')),

@@ -16,8 +16,10 @@ const isMain = (entry) => /main/i.test(entry?.role ?? '');
  * to everyone when the lists mark nobody main. `showsOff` is the table's pick
  * of shows to leave out (shared/utils/showFilter.js).
  */
-export function chainPool(players, pool = 'main', showsOff = []) {
-  const all = dealableOwners(withoutShows(players, showsOff));
+export function chainPool(players, pool = 'main', showsOff = [], sharedOnly = false) {
+  const everyone = dealableOwners(withoutShows(players, showsOff));
+  // `sharedOnly`: the ones on every player's list, as AniTurf's boardPool.
+  const all = sharedOnly ? everyone.filter((c) => c.owners.size === players.length) : everyone;
   if (pool !== 'main') return all;
   const mains = all.filter((c) => isMain(c.entry));
   return mains.length ? mains : all;
@@ -46,9 +48,9 @@ function weightedPick(list, rng) {
  * The first tier with anything in it is drawn from; the later ones are only
  * there so a table whose lists never meet still gets a game.
  */
-export function drawCharacter(players, { givers = [], guessers = [], used = [], pool = 'main', showsOff = [] } = {}, rng = Math.random) {
+export function drawCharacter(players, { givers = [], guessers = [], used = [], pool = 'main', showsOff = [], sharedOnly = false } = {}, rng = Math.random) {
   const spent = new Set(used);
-  const left = chainPool(players, pool, showsOff).filter((c) => !spent.has(c.entry.id));
+  const left = chainPool(players, pool, showsOff, sharedOnly).filter((c) => !spent.has(c.entry.id));
   const holds = (c, ids) => ids.some((id) => c.owners.has(id));
   const tiers = [
     left.filter((c) => holds(c, givers) && holds(c, guessers)),

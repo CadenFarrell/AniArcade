@@ -34,8 +34,8 @@ export default function ChainSetup({ pack, onStart, onBack, error }) {
   const teamShape = isTeamShape(settings.shape);
   const teams = splitTeams(ids, chosenTeam);
   const poolSize = useMemo(
-    () => chainPool(players, settings.pool, settings.showsOff).length,
-    [players, settings.pool, settings.showsOff],
+    () => chainPool(players, settings.pool, settings.showsOff, settings.sharedOnly).length,
+    [players, settings.pool, settings.showsOff, settings.sharedOnly],
   );
   const { status, ready } = setupStatus({ count: players.length, teams, settings, poolSize, packStatus: pack.status });
 
@@ -73,7 +73,7 @@ export default function ChainSetup({ pack, onStart, onBack, error }) {
             {players.length >= MIN_PLAYERS[settings.shape] && poolSize < 3 && (
               <Banner tone="warning" className="mb-4">
                 These lists hold too few characters for a game. Tap a player’s face to add or update their list
-                {settings.pool === 'main' ? ', or let anyone on the lists come up (More settings).' : '.'}
+                {settings.sharedOnly ? ', or turn off “Shared characters only” (More settings).' : settings.pool === 'main' ? ', or let anyone on the lists come up (More settings).' : '.'}
               </Banner>
             )}
             {error && <Banner tone="danger" className="mb-4">{error}</Banner>}

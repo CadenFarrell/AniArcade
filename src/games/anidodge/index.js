@@ -8,6 +8,7 @@ export default {
   shortBlurb: 'Dodge the judge’s answer',
   // The decorative mauve ink: every other accent is spoken for (index.css).
   accent: 'mauve',
+  players: { min: 3 },
   available: true,
   // Loaded on demand — see shared/utils/lazyGame.js.
   Component: lazyGame(() => import('./AniDodgeGame')),

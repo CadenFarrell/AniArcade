@@ -8,6 +8,7 @@ export default {
   shortBlurb: 'Draft a team, vote on the best',
   // The decorative magenta ink: every other accent is spoken for (index.css).
   accent: 'magenta',
+  players: { min: 3, max: 8 },
   available: true,
   // Loaded on demand — see shared/utils/lazyGame.js.
   Component: lazyGame(() => import('./AniDraftGame')),

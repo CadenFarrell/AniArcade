@@ -102,6 +102,7 @@ export function useDraftRoom() {
         rounds: settings.rounds,
         pool: settings.pool,
         showsOff: settings.showsOff ?? [],
+        sharedOnly: settings.sharedOnly,
         pickClock: settings.pickClock,
         roleDeck: settings.roleDeck,
         customRoles: settings.customRoles,

@@ -10,7 +10,7 @@ import { Banner, Button } from '../../../shared/ui';
 import DodgeSettings from './DodgeSettings';
 import JudgeCard from './JudgeCard';
 import { buildIndex } from '../answers';
-import { canDeal } from '../prompts';
+import { canDeal, hasRoot } from '../prompts';
 import { RANDOM_JUDGE } from '../deal';
 import { DEFAULT_PREFS } from '../prefs';
 import { MIN_PLAYERS } from '../rules';
@@ -33,8 +33,13 @@ export default function DodgeSetup({ pack, onStart, onBack, error }) {
     () => (players.length && pack.status !== 'loading' ? canDeal(buildIndex(players, pack.pack), players.length - 1) : true),
     [players, pack.status, pack.pack],
   );
+  const rooted = useMemo(
+    () => (settings.sharedOnly && players.length && pack.status !== 'loading'
+      ? hasRoot(buildIndex(players, pack.pack), players.length, settings) : true),
+    [players, settings, pack.status, pack.pack],
+  );
   const judgeName = players.find((p) => p.id === judge)?.name ?? null;
-  const { status, ready } = setupStatus({ count: players.length, dealable, settings, packStatus: pack.status, judgeName });
+  const { status, ready } = setupStatus({ count: players.length, dealable, rooted, settings, packStatus: pack.status, judgeName });
 
   const handleImported = (merged) => {
     saveProfile(merged);

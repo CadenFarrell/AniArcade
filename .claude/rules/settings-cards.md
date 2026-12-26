@@ -54,6 +54,11 @@ only shows that can come up; null when it is off. Each card derives this from it
 never a shared rule, because "shared" means a different thing in each game. AniOut's "Shared
 characters first" is a lean, not a filter, so it passes nothing.
 
+**"Shared" reads three ways** (AniDraft, AniChain, AniName and AniDodge got theirs 2026-12-26, off by
+default): the first two deal only characters on every list, and carry `sharedOnly` on the game;
+the other two root prompts only in shows on every list, by folding `unsharedKeys` into the
+`showsOff` that travels, so nothing else has to know.
+
 **On screen the two are one Shows block** (Caden, 2026-11-30): the card hands its shared
 switch to the picker as `shared={{ label, checked, onChange, help, more }}`, its own words,
 and the picker draws it under the "Shows" heading and again at the top of the checklist. They

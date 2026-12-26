@@ -10,6 +10,7 @@ export default {
   blurb: 'Put ten cards in order, by facts or by how a friend would rank them.',
   shortBlurb: 'Rank ten cards on one board',
   accent: 'amber', // drives the hub card's colour — see src/shared/ui/Badge.jsx tones
+  players: { min: 1 },
   available: true,
   // Loaded on demand — see shared/utils/lazyGame.js.
   Component: lazyGame(() => import('./AniRankGame')),

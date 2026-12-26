@@ -8,6 +8,7 @@ export default {
   shortBlurb: 'Name the face under the tiles',
   // The decorative slate ink: every semantic accent is spoken for (index.css).
   accent: 'slate',
+  players: { min: 2 },
   available: true,
   // Loaded on demand — see shared/utils/lazyGame.js.
   Component: lazyGame(() => import('./AniPeekGame')),

@@ -53,7 +53,7 @@ export default function OnlineLobby({ room, pack }) {
             badgeFor={(p) => <ListBadge count={(p.animeList || []).length} />}
           />
           <LobbyImport />
-          {room.isHost && gate.short && <ShortBanner rounds={gate.rounds} found={trial.found} online />}
+          {room.isHost && gate.short && <ShortBanner rounds={gate.rounds} found={trial.found} shared={settings.sharedOnly} online />}
         </>
       )}
       right={(

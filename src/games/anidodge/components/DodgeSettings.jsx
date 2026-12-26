@@ -3,6 +3,7 @@ import MoreSettings from '../../../shared/components/MoreSettings';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
 import ShowPicker from '../../../shared/components/ShowPicker';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
+import { sharedShowKeys } from '../../../shared/utils/showFilter';
 import { Card, Field, Select } from '../../../shared/ui';
 import { DEFAULT_PREFS, LIVES_OPTIONS, PROMPT_OPTIONS, SECONDS_OPTIONS, promptMode } from '../prefs';
 
@@ -47,7 +48,20 @@ export default function DodgeSettings({ values, onChange, onReset, players = [],
       </SettingHelp>
 
       <MoreSettings>
-        <ShowPicker players={players} showsOff={values.showsOff} onChange={(v) => onChange('showsOff', v)} className="" />
+        <ShowPicker
+          players={players}
+          showsOff={values.showsOff}
+          onChange={(v) => onChange('showsOff', v)}
+          className=""
+          shared={{
+            label: 'Shared shows only',
+            checked: values.sharedOnly,
+            onChange: (v) => onChange('sharedOnly', v),
+            help: 'Only base prompts on shows everyone has on their list.',
+            more: 'Answers can still come from any show.',
+          }}
+          onlyShows={values.sharedOnly && players.length > 1 ? sharedShowKeys(players) : null}
+        />
       </MoreSettings>
 
       {host && (

@@ -9,7 +9,7 @@ import { Button } from '../../../shared/ui';
 import DodgeSettings from './DodgeSettings';
 import JudgeCard from './JudgeCard';
 import { buildIndex } from '../answers';
-import { canDeal } from '../prompts';
+import { canDeal, hasRoot } from '../prompts';
 import { RANDOM_JUDGE } from '../deal';
 import { DEFAULT_PREFS } from '../prefs';
 import { ONLINE_MIN_PLAYERS } from '../rules';
@@ -37,8 +37,13 @@ export default function OnlineLobby({ room, pack }) {
     () => (room.isHost && active.length && pack.status !== 'loading' ? canDeal(buildIndex(active, pack.pack), active.length - 1) : true),
     [room.isHost, active, pack.status, pack.pack],
   );
+  const rooted = useMemo(
+    () => (room.isHost && settings.sharedOnly && active.length && pack.status !== 'loading'
+      ? hasRoot(buildIndex(active, pack.pack), active.length, settings) : true),
+    [room.isHost, active, settings, pack.status, pack.pack],
+  );
   const judgeName = active.find((p) => p.id === judge)?.name ?? null;
-  const gate = setupStatus({ count: active.length, dealable, settings, packStatus: pack.status, judgeName, online: true });
+  const gate = setupStatus({ count: active.length, dealable, rooted, settings, packStatus: pack.status, judgeName, online: true });
   const status = room.isHost ? gate.status : `Waiting for ${room.hostName || 'the host'} to start.`;
 
   return (

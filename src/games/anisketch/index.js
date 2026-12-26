@@ -8,6 +8,7 @@ export default {
   shortBlurb: 'Draw a character, beat the clock',
   // The decorative cyan: every other accent is spoken for (index.css).
   accent: 'cyan',
+  players: { min: 2 },
   available: true,
   // Loaded on demand — see shared/utils/lazyGame.js.
   Component: lazyGame(() => import('./AniSketchGame')),

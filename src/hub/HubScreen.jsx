@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { games } from './registry';
+import { playersShort, playersWords } from './playerCounts';
 // A plain import, on purpose. Loaded on demand it saved 0.75 KB of the entry,
 // but Rolldown then split shared/ui into a second chunk the page preloads:
 // about 1 KB more to start with (measured 2026-11-16).
@@ -210,6 +211,20 @@ function GameCard({ game, character, captioned, onPick, pinned, onPin, className
             )}
           </span>
 
+          {/* How many can play, in the one corner nothing else uses (the pin has
+              the right, the caption the foot). Its words for a screen reader
+              are after the title, so the button is still named by its game. */}
+          {game.available && (
+            <span
+              aria-hidden="true"
+              className="absolute top-1.5 left-1.5 z-10 flex items-center gap-1 rounded-pop-sm border border-ink
+                bg-surface px-1.5 py-0.5 font-display text-xs font-bold leading-4 text-fg-strong"
+            >
+              <Icon name="players" />
+              {playersShort(game.players)}
+            </span>
+          )}
+
           {/* The pointer half of the blurb — see blurb-overlay in index.css.
               A sibling of the panel rather than a child of it, because the panel
               is aria-hidden and nesting the text inside would drop it out of the
@@ -275,6 +290,7 @@ function GameCard({ game, character, captioned, onPick, pinned, onPin, className
           {/* The split title is drawn for eyes only; the button is named by the
               whole word, so a screen reader hears "AniGuess", not "Ani, Guess". */}
           <span className="sr-only">{game.title}</span>
+          {game.available && <span className="sr-only">{`, ${playersWords(game.players)}. `}</span>}
           <span aria-hidden="true" className="font-display font-bold leading-none">
             {/* Full paper, not dimmed: at 11px an opacity-80 prefix fell under
                 4.5:1 on the lighter inks (axe, in the playtest's browser layer).

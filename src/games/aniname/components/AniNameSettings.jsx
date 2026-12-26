@@ -4,6 +4,7 @@ import SettingsFooter from '../../../shared/components/SettingsFooter';
 import ShowPicker from '../../../shared/components/ShowPicker';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
 import LapsSetting from '../../../shared/components/LapsSetting';
+import { sharedShowKeys } from '../../../shared/utils/showFilter';
 import { Card, Field, Select } from '../../../shared/ui';
 import { DEFAULT_PREFS, MIN_GAME_ROUNDS, PICK_OPTIONS, SECONDS_OPTIONS } from '../prefs';
 
@@ -54,7 +55,20 @@ export default function AniNameSettings({ values, onChange, onReset, players = [
           three options people change, so a setup screen is not seconds of
           scrolling). */}
       <MoreSettings>
-        <ShowPicker players={players} showsOff={values.showsOff} onChange={(v) => onChange('showsOff', v)} className="" />
+        <ShowPicker
+          players={players}
+          showsOff={values.showsOff}
+          onChange={(v) => onChange('showsOff', v)}
+          className=""
+          shared={{
+            label: 'Shared shows only',
+            checked: values.sharedOnly,
+            onChange: (v) => onChange('sharedOnly', v),
+            help: 'Only base categories on shows everyone has on their list.',
+            more: 'Answers can still come from any show.',
+          }}
+          onlyShows={values.sharedOnly && players.length > 1 ? sharedShowKeys(players) : null}
+        />
       </MoreSettings>
 
       {host && (

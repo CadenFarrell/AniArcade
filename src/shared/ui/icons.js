@@ -41,6 +41,11 @@ export const ICONS = {
   ],
   // the host / the leader
   crown: [f('M3 18.5h18l-1.5-11-4.5 4L12 5l-3 6.5-4.5-4z')],
+  // how many can play (the hub's tiles)
+  players: [
+    { tag: 'circle', paint: 'fill', cx: 12, cy: 7.5, r: 4 },
+    f('M4 20.5c0-4.5 3.4-7 8-7s8 2.5 8 7z'),
+  ],
   lock: [
     s('M8 10.5V8a4 4 0 0 1 8 0v2.5', 2.5),
     { tag: 'rect', paint: 'fill', x: 5, y: 10.5, width: 14, height: 10, rx: 1.5 },

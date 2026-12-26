@@ -29,6 +29,9 @@ export const DEFAULT_PREFS = {
   pool: 'main',
   wordClock: 0,
   words: 'spoken',
+  // Only characters on every player's list (ShowPicker's switch). Off, or a
+  // table whose lists barely meet would have nothing to deal.
+  sharedOnly: false,
   // The shows the table left out (ShowPicker, shared/utils/showFilter.js);
   // empty is every show. Copied onto the game, since a giver's phone deals.
   showsOff: [],
@@ -65,6 +68,7 @@ export function cleanPrefs(prefs) {
     pool: pick(prefs?.pool, POOL_OPTIONS.map((o) => o.value), DEFAULT_PREFS.pool),
     wordClock: pick(prefs?.wordClock, WORD_CLOCK_OPTIONS.map((o) => o.value), DEFAULT_PREFS.wordClock),
     words: pick(prefs?.words, WORDS_OPTIONS.map((o) => o.value), DEFAULT_PREFS.words),
+    sharedOnly: prefs?.sharedOnly === true,
     showsOff: cleanShowsOff(prefs?.showsOff),
   };
 }

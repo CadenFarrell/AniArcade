@@ -20,6 +20,9 @@ export const DEFAULT_PREFS = {
   prompts: MODES.LADDER,
   lives: 3,
   seconds: 30,
+  // Only shows on every player's list (ShowPicker's switch). Off, or a table
+  // whose lists barely meet would have nothing to play.
+  sharedOnly: false,
   // The shows the table left out (ShowPicker, shared/utils/showFilter.js);
   // empty is every show. Only the dealing device reads it.
   showsOff: [],

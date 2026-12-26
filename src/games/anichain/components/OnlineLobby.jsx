@@ -44,7 +44,7 @@ export default function OnlineLobby({ room, pack }) {
   const teams = splitTeams(active.map((p) => p.id), room.lobby.teams);
   // Unmemoized: a few thousand characters folded once a render, and the
   // compiler cannot keep a memo over `active` (it comes off the room object).
-  const poolSize = chainPool(active, settings.pool, settings.showsOff).length;
+  const poolSize = chainPool(active, settings.pool, settings.showsOff, settings.sharedOnly).length;
   const gate = setupStatus({ count: active.length, teams, settings, poolSize, packStatus: pack.status, online: true });
   const status = room.isHost ? gate.status : `Waiting for ${room.hostName || 'the host'} to start.`;
 

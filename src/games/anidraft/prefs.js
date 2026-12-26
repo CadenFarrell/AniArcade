@@ -19,6 +19,9 @@ export const DEFAULT_PREFS = {
   pool: 'main',
   pickClock: 0,
   roleDeck: 'both',
+  // Only characters on every player's list (ShowPicker's switch). Off, or a
+  // table whose lists barely meet would have nothing to deal.
+  sharedOnly: false,
   // The shows the table left out (ShowPicker, shared/utils/showFilter.js);
   // empty is every show. Copied onto the game, since any phone deals "Next".
   showsOff: [],
@@ -44,6 +47,7 @@ export function cleanPrefs(prefs) {
     pool: pick(prefs?.pool, POOL_OPTIONS.map((o) => o.value), DEFAULT_PREFS.pool),
     pickClock: pick(prefs?.pickClock, CLOCK_OPTIONS.map((o) => o.value), DEFAULT_PREFS.pickClock),
     roleDeck: pick(prefs?.roleDeck, ROLE_DECK_OPTIONS.map((o) => o.value), DEFAULT_PREFS.roleDeck),
+    sharedOnly: prefs?.sharedOnly === true,
     showsOff: cleanShowsOff(prefs?.showsOff),
   };
 }

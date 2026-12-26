@@ -7,7 +7,7 @@ import { readRecentDeals, rememberDealt } from '../../../shared/utils/recentDeal
 import { cleanShowsOff } from '../../../shared/utils/showFilter';
 import { buildIndex, judgeAnswer } from '../answers';
 import { dealRound, openGame } from '../deal';
-import { offKeys, rungId } from '../prompts';
+import { offKeys, pickedOff, rungId } from '../prompts';
 import * as rules from '../rules';
 
 const GAME_ID = 'anidodge';
@@ -133,10 +133,10 @@ export function useDodgeRoom(pack = null) {
     // with none; `showsOff` rides along for it.
     await patchState({
       game: openGame(table, settings, judgePick),
-      showsOff: cleanShowsOff(settings?.showsOff),
+      showsOff: pickedOff(buildIndex(table, pack), table.length, settings),
       view: 'round',
     });
-  }, [isHost, rosterRef, roomCode, patchState, bestEffort]);
+  }, [isHost, rosterRef, roomCode, patchState, bestEffort, pack]);
 
   const returnToLobby = useCallback(async () => {
     const db = getFirebaseDb();

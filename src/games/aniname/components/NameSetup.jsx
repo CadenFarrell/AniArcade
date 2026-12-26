@@ -58,7 +58,7 @@ export default function NameSetup({ pack, onStart, onBack, error }) {
               onRemove={(id) => setPlayers((prev) => prev.filter((x) => x.id !== id))}
               onUpdate={(p) => setPlayers((prev) => prev.map((x) => (x.id === p.id ? p : x)))}
             />
-            {short && <ShortBanner rounds={rounds} found={trial.found} />}
+            {short && <ShortBanner rounds={rounds} found={trial.found} shared={settings.sharedOnly} />}
             {error && <Banner tone="danger" className="mb-4">{error}</Banner>}
           </>
         )}

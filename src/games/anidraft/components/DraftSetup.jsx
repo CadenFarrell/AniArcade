@@ -32,8 +32,8 @@ export default function DraftSetup({ onStart, onBack }) {
 
   const ids = players.map((p) => p.id);
   const poolSize = useMemo(
-    () => draftPool(players, settings.pool, settings.showsOff).length,
-    [players, settings.pool, settings.showsOff],
+    () => draftPool(players, settings.pool, settings.showsOff, settings.sharedOnly).length,
+    [players, settings.pool, settings.showsOff, settings.sharedOnly],
   );
   const { status, ready } = setupStatus({ count: players.length, settings, poolSize, ownRoles: ownRoles.length });
   const fewOwn = settings.roleDeck === 'mine' && ownRoles.length < MIN_OWN_ROLES;
@@ -65,7 +65,7 @@ export default function DraftSetup({ onStart, onBack }) {
             {short && (
               <Banner tone="warning" className="mb-4">
                 These lists hold too few characters for this many rounds. Tap a player’s face to
-                add or update their list, play fewer rounds{settings.pool === 'main' ? ', or let anyone on the lists come up (More settings)' : ''}.
+                add or update their list, play fewer rounds{settings.sharedOnly ? ', or turn off “Shared characters only” (More settings)' : settings.pool === 'main' ? ', or let anyone on the lists come up (More settings)' : ''}.
               </Banner>
             )}
           </>
@@ -90,8 +90,9 @@ export default function DraftSetup({ onStart, onBack }) {
               size="lg"
               disabled={!ready}
               onClick={() => {
-                // writePrefs merges, so the online-only clock survives a local save.
-                savePrefs({ rounds: settings.rounds, pool: settings.pool, roleDeck: settings.roleDeck });
+                // Everything this card shows. The clock is online's alone, and
+                // `settings` came from the saved prefs, so it is unchanged here.
+                savePrefs(settings);
                 remember(players);
                 // The written roles go in with the game (roles.js, "Written
                 // roles"), so a later edit here cannot change a game mid-play.

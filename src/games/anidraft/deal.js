@@ -17,9 +17,11 @@ const isMain = (entry) => /main/i.test(entry?.role ?? '');
  * characters — the ones a table has opinions about — and falls back to
  * everyone when the lists mark nobody main (AniChain's chainPool does the same).
  */
-export function draftPool(players, pool = 'main', showsOff = []) {
+export function draftPool(players, pool = 'main', showsOff = [], sharedOnly = false) {
   // `showsOff`: the table's pick of shows to leave out (shared/utils/showFilter.js).
-  const all = dealableOwners(withoutShows(players, showsOff));
+  const everyone = dealableOwners(withoutShows(players, showsOff));
+  // `sharedOnly`: the ones on every player's list, as AniTurf's boardPool.
+  const all = sharedOnly ? everyone.filter((c) => c.owners.size === players.length) : everyone;
   if (pool !== 'main') return all;
   const mains = all.filter((c) => isMain(c.entry));
   return mains.length ? mains : all;
@@ -59,10 +61,10 @@ const toCard = ({ entry }) => ({ key: entry.id, name: entry.name, series: entry.
  * that ends early for want of a few cards is worse. A drafted character is
  * never dealt again, so no character plays for two teams in one game.
  */
-export function dealBoard(players, { size, pool = 'main', showsOff = [], used = [], drafted = [] } = {}, rng = Math.random) {
+export function dealBoard(players, { size, pool = 'main', showsOff = [], sharedOnly = false, used = [], drafted = [] } = {}, rng = Math.random) {
   const seen = new Set(used);
   const gone = new Set(drafted);
-  const all = draftPool(players, pool, showsOff).filter((c) => !gone.has(c.entry.id));
+  const all = draftPool(players, pool, showsOff, sharedOnly).filter((c) => !gone.has(c.entry.id));
   const fresh = all.filter((c) => !seen.has(c.entry.id));
   const cards = drawWeighted(fresh, size, rng);
   if (cards.length < size) cards.push(...drawWeighted(all.filter((c) => seen.has(c.entry.id)), size - cards.length, rng));
@@ -74,9 +76,9 @@ export function dealBoard(players, { size, pool = 'main', showsOff = [], used = 
  * the game's deck: `roleDeck` over `customRoles`, the written roles the game
  * will carry (roles.js's deckRoles builds them from the host's list).
  */
-export function firstDeal(players, { pool = 'main', showsOff = [], roleDeck = 'builtin', customRoles = {} } = {}, rng = Math.random) {
+export function firstDeal(players, { pool = 'main', showsOff = [], sharedOnly = false, roleDeck = 'builtin', customRoles = {} } = {}, rng = Math.random) {
   return {
-    board: dealBoard(players, { size: boardSize(players.length), pool, showsOff }, rng),
+    board: dealBoard(players, { size: boardSize(players.length), pool, showsOff, sharedOnly }, rng),
     roles: dealRoles(ROLES_PER_ROUND, rng, [], deckIds(roleDeck, customRoles)),
   };
 }
@@ -93,7 +95,7 @@ export const reshuffleDeal = (game, rng = Math.random) => dealRoles(ROLES_PER_RO
 export function roundDeal(players, game, rng = Math.random) {
   return {
     board: dealBoard(players, {
-      size: boardSize(game.order.length), pool: game.pool, showsOff: game.showsOff, used: game.used, drafted: draftedKeys(game),
+      size: boardSize(game.order.length), pool: game.pool, showsOff: game.showsOff, sharedOnly: game.sharedOnly, used: game.used, drafted: draftedKeys(game),
     }, rng),
     roles: dealRoles(ROLES_PER_ROUND, rng, game.roles, deckIds(game.roleDeck, game.customRoles)),
   };

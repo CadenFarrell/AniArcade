@@ -14,6 +14,7 @@ export default {
   blurb: 'Your friends pick your secret category. Name things until you work it out. No list needed.',
   shortBlurb: 'Guess your secret category',
   accent: 'lime', // drives the hub card's colour — see src/shared/ui/Badge.jsx tones
+  players: { min: 2 },
   available: true,
   // Loaded on demand — see shared/utils/lazyGame.js.
   Component: lazyGame(() => import('./AniTagGame')),

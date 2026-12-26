@@ -7,6 +7,7 @@ export default {
   blurb: 'Guess the anime from the sound of its opening or ending.',
   shortBlurb: 'Name the anime from its song',
   accent: 'blue', // drives the hub card's colour — see src/shared/ui/Badge.jsx tones
+  players: { min: 1 },
   available: true,
   // Loaded on demand — see shared/utils/lazyGame.js.
   Component: lazyGame(() => import('./AniTuneGame')),

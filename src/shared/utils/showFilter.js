@@ -118,3 +118,23 @@ export function countOn(rows, showsOff) {
   const off = new Set(cleanShowsOff(showsOff));
   return rows.reduce((n, r) => n + (off.has(r.key) ? 0 : 1), 0);
 }
+
+/**
+ * The keys of the shows on EVERY player's list: what the "Shared shows only"
+ * switch of AniName and AniDodge hands the picker as its `onlyShows`.
+ */
+export function sharedShowKeys(players) {
+  const lists = (players ?? []).map((p) => new Set((p?.animeList ?? []).filter((a) => a?.title).map((a) => showKey(a.title))));
+  if (!lists.length) return [];
+  return [...lists[0]].filter((k) => lists.every((l) => l.has(k)));
+}
+
+/**
+ * The same switch on an answer index (`shows`: key → { owners }), as keys to
+ * add to a `showsOff`: the shows somebody holds and somebody else does not.
+ * Off the index rather than the titles, because the index has already joined
+ * the seasons the fact pack files as one show.
+ */
+export function unsharedKeys(index, tableSize) {
+  return [...index.shows.values()].filter((s) => s.owners.size && s.owners.size < tableSize).map((s) => s.key);
+}

@@ -4,8 +4,10 @@ import MoreSettings from '../../../shared/components/MoreSettings';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
 import ShowPicker from '../../../shared/components/ShowPicker';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
+import { showsWithCharacters } from '../../../shared/utils/showFilter';
 import { Card, Field, Select } from '../../../shared/ui';
 import { CLOCK_OPTIONS, DEFAULT_PREFS, POOL_OPTIONS, ROLE_DECK_OPTIONS, ROUNDS_OPTIONS } from '../prefs';
+import { draftPool } from '../deal';
 import { ROLES_PER_ROUND } from '../rules';
 import { ROLE_DECK } from '../roles';
 
@@ -73,7 +75,21 @@ export default function AniDraftSettings({ values, onChange, onReset, players = 
           2026-12-01: each card shows the options people change); which shows
           and who can turn up fold. */}
       <MoreSettings>
-        <ShowPicker players={players} showsOff={values.showsOff} onChange={(v) => onChange('showsOff', v)} />
+        <ShowPicker
+          players={players}
+          showsOff={values.showsOff}
+          onChange={(v) => onChange('showsOff', v)}
+          shared={{
+            label: 'Shared characters only',
+            checked: values.sharedOnly,
+            onChange: (v) => onChange('sharedOnly', v),
+            help: 'Only deal characters on every player’s list.',
+            more: 'With this off, characters more of you know still come up more often.',
+          }}
+          onlyShows={values.sharedOnly && players.length > 1
+            ? showsWithCharacters(players, draftPool(players, values.pool, [], true).map((c) => c.entry.id))
+            : null}
+        />
 
         <Field label="Characters" htmlFor="anidraft-pool" className="mb-2">
           <Select id="anidraft-pool" value={values.pool} onChange={(e) => onChange('pool', e.target.value)}>

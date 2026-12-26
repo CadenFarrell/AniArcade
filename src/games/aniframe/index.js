@@ -8,6 +8,7 @@ export default {
   shortBlurb: 'Name the anime from one frame',
   // The decorative rust ink: every other accent is spoken for (index.css).
   accent: 'rust',
+  players: { min: 1 },
   available: true,
   // Loaded on demand — see shared/utils/lazyGame.js.
   Component: lazyGame(() => import('./AniFrameGame')),

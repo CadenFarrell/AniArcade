@@ -13,8 +13,9 @@ import { boardPool } from '../../games/aniturf/utils/board';
 import { portraitPool } from '../../games/anipeek/utils/pool';
 import { cardPool } from '../../games/aniout/utils/pool';
 import { buildIndex, categoriesFor } from '../../games/aniname/answers';
+import { dealGame } from '../../games/aniname/deal';
 import { buildIndex as dodgeIndex } from '../../games/anidodge/answers';
-import { narrowings, offKeys } from '../../games/anidodge/prompts';
+import { hasRoot, narrowings, offKeys, pickedOff } from '../../games/anidodge/prompts';
 import { getAssignableAnimeList } from '../../games/aniguess/utils/characterPool';
 import { eligibleCards } from '../../games/wavelength/utils/cards';
 import { chainPool } from '../../games/anichain/deal';
@@ -118,6 +119,42 @@ describe('a switched-off show is never in a game\'s pool', () => {
     expect(cards.some((c) => offNames.has(c.title))).toBe(false);
     expect(eligibleCards(players, { pool: 'shows', showsOff }).map((c) => c.title)).toEqual([KEPT]);
   });
+});
+
+describe('the shared switch keeps to what everyone has', () => {
+  // Leo has not seen the show in OFF; Mia has both.
+  const uneven = [players[0], { id: 'leo', name: 'Leo', animeList: list().slice(2) }];
+  const kept = (rows) => rows.length > 0 && !characterNames(rows).some((n) => offNames.has(n));
+
+  it('AniChain and AniDraft', () => {
+    expect(kept(chainPool(uneven, 'all', []))).toBe(false);
+    expect(kept(chainPool(uneven, 'all', [], true))).toBe(true);
+    expect(kept(draftPool(uneven, 'all', [], true))).toBe(true);
+  });
+
+  it('AniName and AniDodge', () => {
+    const off = pickedOff(dodgeIndex(uneven, null), 2, { sharedOnly: true, showsOff: [] });
+    expect(off).toEqual(expect.arrayContaining([showKey(OFF)]));
+    expect(off).not.toContain(showKey(KEPT));
+    const { deal } = dealGame(uneven, { rounds: 1, pick: 'any', sharedOnly: true }, null, () => 0.3);
+    expect(deal.showsOff).toContain(showKey(OFF));
+    expect(deal.showsOff).not.toContain(showKey(KEPT));
+  });
+
+  it('AniDodge says when nothing is shared', () => {
+    const apart = [{ ...players[0], animeList: list().slice(0, 1) }, { ...players[1], animeList: list().slice(2) }];
+    const index = dodgeIndex(apart, null);
+    expect(hasRoot(index, 2, { sharedOnly: true })).toBe(false);
+    expect(hasRoot(index, 2, { sharedOnly: false })).toBe(true);
+  });
+
+  it.each([['AniChain', chainRules, { ids: ['a', 'b'] }], ['AniDraft', draftRules, { ids: ['a', 'b'], board: [], roles: [] }]])(
+    '%s carries it on the game, and an older room reads as off', (_name, rules, args) => {
+      const game = rules.startGame({ ...args, sharedOnly: true });
+      expect(rules.normalizeGame({ ...game }).sharedOnly).toBe(true);
+      expect(rules.normalizeGame({ ...game, sharedOnly: undefined }).sharedOnly).toBe(false);
+    },
+  );
 });
 
 describe('the pick rides the game node where a non-host device deals', () => {

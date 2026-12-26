@@ -8,6 +8,7 @@ export default {
   shortBlurb: 'Spot the odd one out',
   // The decorative moss ink: every other accent is spoken for (index.css).
   accent: 'moss',
+  players: { min: 1 },
   available: true,
   // Loaded on demand — see shared/utils/lazyGame.js.
   Component: lazyGame(() => import('./AniOutGame')),

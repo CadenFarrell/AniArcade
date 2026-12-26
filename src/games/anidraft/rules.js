@@ -160,7 +160,7 @@ const validBoard = (board, teams) => Array.isArray(board) && board.length >= pic
  * `now` starts the first pick's clock (null locally).
  */
 export function startGame({
-  ids, rounds = 3, pool = 'main', showsOff = [], pickClock = 0, roleDeck = 'builtin', customRoles = {}, board, roles, now = null,
+  ids, rounds = 3, pool = 'main', showsOff = [], sharedOnly = false, pickClock = 0, roleDeck = 'builtin', customRoles = {}, board, roles, now = null,
 }) {
   const zero = Object.fromEntries(ids.map((id) => [id, 0]));
   const game = {
@@ -169,6 +169,7 @@ export function startGame({
     // The table's show pick, on the game because "Next" deals on whichever
     // phone presses it. RTDB drops it when empty; normalizeGame restores [].
     showsOff: cleanShowsOff(showsOff),
+    sharedOnly: sharedOnly === true,
     pickClock,
     roleDeck: normalizeRoleDeck(roleDeck),
     customRoles: normalizeCustomRoles(customRoles),
@@ -479,6 +480,7 @@ export function normalizeGame(raw) {
     rounds: numberOr(raw.rounds, 1),
     pool: raw.pool === 'all' ? 'all' : 'main',
     showsOff: cleanShowsOff(raw.showsOff),
+    sharedOnly: raw.sharedOnly === true,
     pickClock: numberOr(raw.pickClock, 0),
     roleDeck: normalizeRoleDeck(raw.roleDeck),
     customRoles: normalizeCustomRoles(raw.customRoles),

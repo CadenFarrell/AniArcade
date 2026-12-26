@@ -115,7 +115,7 @@ hold): `.claude/rules/worktrees.md`. The two Hosting sites, the emulator's datab
 
 `src/hub/registry.js` is the entire arcade menu. A game is a folder under `src/games/`
 whose `index.js` default-exports a descriptor (`{ id, title, kana, blurb, accent,
-available, Component, howTo }`) plus one line added to that array. `Component` receives a single
+players, available, Component, howTo }`) plus one line added to that array. `Component` receives a single
 `onExit` prop and owns everything from there.
 
 **`Component` is always `lazyGame(() => import('./<Game>Game'))`, never a static import.**

@@ -3,8 +3,10 @@ import MoreSettings from '../../../shared/components/MoreSettings';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
 import ShowPicker from '../../../shared/components/ShowPicker';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
+import { showsWithCharacters } from '../../../shared/utils/showFilter';
 import { Card, Field, Select } from '../../../shared/ui';
 import { CAP_OPTIONS, DEFAULT_PREFS, POOL_OPTIONS, ROUNDS_OPTIONS, SHAPE_OPTIONS, WORD_CLOCK_OPTIONS, WORDS_OPTIONS } from '../prefs';
+import { chainPool } from '../deal';
 import { MIN_PLAYERS } from '../rules';
 
 const SHAPE_HELP = {
@@ -103,7 +105,21 @@ export default function AniChainSettings({ values, onChange, onReset, players = 
           </>
         )}
 
-        <ShowPicker players={players} showsOff={values.showsOff} onChange={(v) => onChange('showsOff', v)} />
+        <ShowPicker
+          players={players}
+          showsOff={values.showsOff}
+          onChange={(v) => onChange('showsOff', v)}
+          shared={{
+            label: 'Shared characters only',
+            checked: values.sharedOnly,
+            onChange: (v) => onChange('sharedOnly', v),
+            help: 'Only deal characters on every player’s list.',
+            more: 'With this off, characters more of you know still come up more often.',
+          }}
+          onlyShows={values.sharedOnly && players.length > 1
+            ? showsWithCharacters(players, chainPool(players, values.pool, [], true).map((c) => c.entry.id))
+            : null}
+        />
 
         <Field label="Characters" htmlFor="anichain-pool" className="mb-2">
           <Select id="anichain-pool" value={values.pool} onChange={(e) => onChange('pool', e.target.value)}>
