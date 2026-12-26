@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Badge, Button, Modal, SheetSection } from '../ui';
+import { Badge, Button, Modal } from '../ui';
 
 // A game's rules, as one dialog: the goal, a round, the scoring, and only the
 // settings that change how it plays. The text is the game's own `howTo.js`
@@ -59,11 +59,7 @@ export default function HowToSheet({ game, onClose, onFeedback }) {
             {/* Two columns where there is room, so a computer never scrolls. */}
             <div className="mt-3 gap-x-6 sm:columns-2">
               {howTo.sections.map((section) => (
-                <SheetSection key={section.title} title={section.title} className="mb-3 break-inside-avoid">
-                  {section.items.map((item) => (
-                    <li key={item} className="leading-snug text-fg-body">{item}</li>
-                  ))}
-                </SheetSection>
+                <RulesCard key={section.title} title={section.title} items={section.items} />
               ))}
             </div>
           </>
@@ -86,6 +82,20 @@ export default function HowToSheet({ game, onClose, onFeedback }) {
         )}
       </div>
     </Modal>
+  );
+}
+
+// One section, boxed: a heading alone over plain lines did not read as separate
+// parts (Caden's playtest, 2026-12-26). Not SheetSection, which Credits and
+// Privacy share: those are prose to scroll, this is a card to glance at.
+function RulesCard({ title, items }) {
+  return (
+    <section className="mb-3 break-inside-avoid overflow-hidden rounded-pop-sm border border-line-strong bg-surface-2">
+      <h3 className="bg-ink px-3 py-1 font-display text-base font-bold text-paper">{title}</h3>
+      <ul className="list-disc space-y-1.5 py-2 pr-3 pl-7 text-sm marker:text-pop-pink">
+        {items.map((item) => <li key={item} className="leading-snug text-fg-body">{item}</li>)}
+      </ul>
+    </section>
   );
 }
 
