@@ -142,6 +142,7 @@ export default function LocalGame({ onExit, onBack }) {
           log={log}
           rounds={game.rounds}
           scoring={game.scoring !== false}
+          lastRound={finished && { boards: finished.boards, deck: game.deck, axis: game.axis, subjectId: game.subjectId }}
           onPlayAgain={() => start(game, 0)}
           onBack={() => { setGame(null); setView('setup'); }}
         />

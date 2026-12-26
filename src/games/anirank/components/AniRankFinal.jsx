@@ -6,6 +6,8 @@ import { splitPodium, ptsLabel } from '../../../shared/utils/podium';
 import { useRecordResult } from '../../../shared/hooks/useRecordResult';
 import { fromRanked } from '../../../shared/utils/history';
 import { matchAwards } from '../rules';
+import { roundResult } from '../utils/roundResult';
+import BoardList from './BoardList';
 import descriptor from '../index';
 
 /**
@@ -22,6 +24,9 @@ import descriptor from '../index';
 export default function AniRankFinal({
   players, totalScores = {}, log = [], played = null, rounds = 0, scoring = true, departedIds = [],
   onPlayAgain, againLabel = 'New match', onBack,
+  // The round just played, `{ boards, deck, axis, subjectId }`, so its boards can
+  // still be looked at: moving on from its results used to be the last of them.
+  lastRound = null,
 }) {
   const ranked = computeRankedPlayers(players, totalScores);
   const { winners, rest, stamp, kana } = splitPodium(ranked);
@@ -60,6 +65,15 @@ export default function AniRankFinal({
         />
       )}
       <Awards awards={matchAwards(log, players)} />
+      {lastRound?.deck?.length > 0 && (
+        <BoardList
+          title="Last round’s boards"
+          players={players}
+          result={roundResult({ players, scoring, ...lastRound })}
+          departedIds={departedIds}
+          className="mb-6"
+        />
+      )}
     </ResultsLayout>
   );
 }

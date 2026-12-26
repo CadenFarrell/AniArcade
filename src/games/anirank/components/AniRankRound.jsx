@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useAniRankRound } from '../hooks/useAniRankRound';
 import RankBoard, { CardTray, CurrentItem, LockInButton } from './RankBoard';
 import { isOpinion, promptFor } from '../axes';
+import { pointsLine } from '../copy';
 import { Backdrop, GhostButton, Screen } from '../../../shared/ui';
 import RoundHeader from '../../../shared/components/RoundHeader';
 import RankSeats from './RankSeats';
@@ -112,6 +113,10 @@ export default function AniRankRound({
             ? `Your turn, ${subject?.name ?? ''} — rank these honestly. Everyone else is guessing at you.`
             : promptFor(axis, subject?.name ?? 'they')}
         />
+
+        {isOpinion(axis) && scoring && players.length > 1 && (
+          <p className="mb-3 text-center text-sm text-fg-body">{pointsLine(isSubject)}</p>
+        )}
 
         <RankSeats
           players={players}

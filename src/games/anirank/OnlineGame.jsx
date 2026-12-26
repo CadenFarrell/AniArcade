@@ -11,6 +11,7 @@ import { isFinalRound, matchLabel } from '../../shared/utils/match';
 import RankBoard, { CardTray, CurrentItem, LockInButton, WaitingOn } from './components/RankBoard';
 import RankSeats from './components/RankSeats';
 import { isOpinion, promptFor } from './axes';
+import { pointsLine } from './copy';
 import WaitingScreen from '../../shared/components/WaitingScreen';
 import RoomShell from '../../shared/components/RoomShell';
 import { Backdrop, GhostButton, HubButton, Icon, Screen } from '../../shared/ui';
@@ -130,6 +131,12 @@ export default function OnlineGame({ onBack, onExit }) {
               : promptFor(room.axis, room.subject?.name ?? 'they')}
           </p>
 
+          {isOpinion(room.axis) && room.scoring && !committed && (
+            <p className="mb-2 text-center text-sm text-fg-body">
+              {pointsLine(room.subjectId === room.myPlayerId)}
+            </p>
+          )}
+
           {committed ? (
             <>
               <p className="mb-2 text-center font-display text-lg font-extrabold text-pop-lime">
@@ -180,6 +187,8 @@ export default function OnlineGame({ onBack, onExit }) {
         departedIds={room.departedIds}
         onPlayAgain={room.isHost ? room.returnToLobby : null}
         againLabel="Back to lobby"
+        // The view moves on; the round's node stays until the next deal.
+        lastRound={room.game && { boards: room.game.boards, deck: room.deck, axis: room.axis, subjectId: room.subjectId }}
       />,
       // The final results: the host may take the table on to another game.
       { nextGame: true },
