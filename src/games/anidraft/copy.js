@@ -1,4 +1,4 @@
-import { MAX_PLAYERS, MIN_PLAYERS, ROLES_PER_ROUND, boardSize, picksPerRound } from './rules';
+import { MAX_PLAYERS, MIN_PLAYERS, ROLES_PER_ROUND, boardSize, isBuild, picksPerRound } from './rules';
 
 export const TAGLINE = 'Draft a team from everyone’s lists, then vote on the best';
 
@@ -8,10 +8,44 @@ export const TAGLINE = 'Draft a team from everyone’s lists, then vote on the b
  * so the first board still leaves a choice. deal.js reuses undrafted cards to
  * fill later boards, which is why this is not boards × rounds.
  */
-export const cardsNeeded = (players, rounds) => picksPerRound(players) * rounds + (boardSize(players) - picksPerRound(players));
+export const cardsNeeded = (players, rounds, dealFrom = 'board') => picksPerRound(players) * rounds + (boardSize(players, dealFrom) - picksPerRound(players));
 
 /** "Only mine" needs a round's worth of written roles: a round deals five different ones. */
 export const MIN_OWN_ROLES = ROLES_PER_ROUND;
+
+/** Whether the chosen deck is short of written roles. A build has no roles to write. */
+export const needsOwnRoles = (settings, ownRoles) => settings.mode !== 'build' && settings.roleDeck === 'mine' && ownRoles < MIN_OWN_ROLES;
+
+/** The draft's word for what each player is making. */
+export const sideWord = (game) => (isBuild(game) ? 'Build' : 'Team');
+
+/** What "Next round" brings, under the finished reveal. */
+export function nextNote(game) {
+  if (!isBuild(game)) return `Next: ${game.dealFrom === 'random' ? 'new characters' : 'a new board'} and new roles.`;
+  return game.themePick === 'shuffle' ? 'Next: a new theme.' : 'Next: new characters.';
+}
+
+/**
+ * The reveal's words, on one device and online: a team's roles are turned over
+ * one at a time, a build's votes all at once.
+ */
+export function revealWords(game, done, { host = 'Turn' } = {}) {
+  const round = `Round ${game.round + 1}/${game.rounds}`;
+  if (isBuild(game)) {
+    return {
+      tag: round,
+      hint: done ? 'The build with the most votes scores a point.' : 'Every vote is in.',
+      status: 'See how the votes fell.',
+      button: 'Show the votes',
+    };
+  }
+  return {
+    tag: done ? round : `Role ${game.shown + 1}/${ROLES_PER_ROUND}`,
+    hint: done ? 'Every role turned over.' : host,
+    status: 'Reveal the next role.',
+    button: 'Next role',
+  };
+}
 
 /**
  * The StartBar line for setup and the lobby, and whether Start is open — one
@@ -27,10 +61,10 @@ export function setupStatus({ count, settings, poolSize, ownRoles = 0, online = 
     };
   }
   if (count > MAX_PLAYERS) return { ready: false, status: `AniDraft seats up to ${MAX_PLAYERS} players.` };
-  const need = cardsNeeded(count, settings.rounds);
+  const need = cardsNeeded(count, settings.rounds, settings.dealFrom);
   if (poolSize < need) return { ready: false, status: `These lists have ${poolSize} characters, and the game needs ${need}.` };
-  if (settings.roleDeck === 'mine' && ownRoles < MIN_OWN_ROLES) {
+  if (needsOwnRoles(settings, ownRoles)) {
     return { ready: false, status: `Write at least ${MIN_OWN_ROLES} roles, or use the built-in deck.` };
   }
-  return { ready: true, status: `${count} teams · ${settings.rounds} round${settings.rounds === 1 ? '' : 's'} · ${boardSize(count)} cards a board` };
+  return { ready: true, status: `${count} ${settings.mode === 'build' ? 'players' : 'teams'} · ${settings.rounds} round${settings.rounds === 1 ? '' : 's'} · ${settings.dealFrom === 'random' ? 'random characters' : `${boardSize(count)} cards a board`}` };
 }

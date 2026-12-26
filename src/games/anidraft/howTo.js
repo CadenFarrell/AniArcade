@@ -12,7 +12,7 @@ export const HOW_TO = {
       title: 'The draft',
       items: [
         `Each round has ${ROLES_PER_ROUND} roles, like Captain or Final Boss.`,
-        'Take turns picking from one board of characters. The order reverses each time round.',
+        'Take turns picking from one board. The order reverses each time round.',
         'Put each pick in one of your empty roles.',
       ],
     },
@@ -27,9 +27,11 @@ export const HOW_TO = {
     {
       title: 'Settings',
       items: [
+        'Best build: take one thing from each character, then vote once on the whole build.',
+        'Random characters: you’re dealt one at a time and choose where they go.',
         'Choose shows: turn off shows you don’t want.',
-        'Your own roles: write some, then choose which roles to use.',
-        'Pick clock (online): run out of time and the game picks for you.',
+        'Your own roles: write some to use.',
+        'Pick clock (online): the game picks if you’re too slow.',
       ],
     },
   ],

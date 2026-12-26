@@ -1,5 +1,6 @@
 import { Avatar, Card } from '../../../shared/ui';
 import { roleOf } from '../roles';
+import { sideWord } from '../copy';
 import { teamSlots } from '../rules';
 
 // One team's five roles, in role order: the role's name and hint, and the
@@ -38,7 +39,7 @@ export function TeamSheet({ game, playerId, title, className = '' }) {
 // through five sheets. Names, never colour, tell the teams apart.
 export function AllTeams({ game, players, youId = null, activeId = null }) {
   return (
-    <Card title="Every Team" padding="sm" className="mb-5">
+    <Card title={`Every ${sideWord(game)}`} padding="sm" className="mb-5">
       <ul className="divide-y-2 divide-line">
         {game.order.map((id) => {
           const name = id === youId ? 'You' : players.find((p) => p.id === id)?.name ?? 'Someone';
@@ -49,7 +50,7 @@ export function AllTeams({ game, players, youId = null, activeId = null }) {
                 {name}
                 {id === activeId && <span className="sr-only"> (picking)</span>}
               </p>
-              <ol className="flex gap-1.5" aria-label={`${name}’s team`}>
+              <ol className="flex gap-1.5" aria-label={`${name}’s ${sideWord(game).toLowerCase()}`}>
                 {slots.map((card, i) => (
                   <li key={game.roles[i] ?? i} title={card ? `${roleOf(game.roles[i], game.customRoles).name}: ${card.name}` : roleOf(game.roles[i], game.customRoles).name}>
                     {card ? (

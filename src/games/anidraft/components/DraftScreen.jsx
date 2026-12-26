@@ -2,9 +2,12 @@ import { useState } from 'react';
 import PlayerRow from '../../../shared/components/PlayerRow';
 import RoundHeader from '../../../shared/components/RoundHeader';
 import { StartBar } from '../../../shared/components/SetupLayout';
-import { Button, Input, TimerBar } from '../../../shared/ui';
+import { Button, Card, Input, Select, TimerBar } from '../../../shared/ui';
 import { roleOf } from '../roles';
-import { MAX_WHY, currentPicker, openSlots, pickNo, pickOrder } from '../rules';
+import { sideWord } from '../copy';
+import { MAX_WHY, currentPicker, dealtCard, isBuild, openSlots, pickNo, pickOrder } from '../rules';
+import { THEMES, themeOf } from '../themes';
+import DealtCard from './DealtCard';
 import DraftBoard from './DraftBoard';
 import { AllTeams, TeamSheet } from './TeamSheet';
 
@@ -17,6 +20,10 @@ import { AllTeams, TeamSheet } from './TeamSheet';
 // long scroll on a phone, and the sheet of roles above it would be off screen
 // by the time a card near the bottom was chosen.
 //
+// With random characters there is no board and no first tap: the card that is up
+// is the selection, and the bar is where it goes. In a build the slots are the
+// theme's parts, so the buttons say "Use their Strength".
+//
 // The selection is keyed to the pick it was made in, so it cannot outlive the
 // pick: online, a clock running out picks for you while a card is selected.
 // So is the optional "why them?" line typed with it, which the voters read on
@@ -26,7 +33,9 @@ export default function DraftScreen({
 }) {
   const at = `${game.round}:${game.picks.length}`;
   const [sel, setSel] = useState({ at: null, key: null });
-  const selected = sel.at === at ? sel.key : null;
+  const random = game.dealFrom === 'random';
+  const build = isBuild(game);
+  const selected = random ? dealtCard(game)?.key ?? null : sel.at === at ? sel.key : null;
   const [note, setNote] = useState({ at: null, text: '' });
   const why = note.at === at ? note.text : '';
 
@@ -39,14 +48,17 @@ export default function DraftScreen({
   const after = pickOrder(game.order, game.round)[game.picks.length + 1];
   const roleNames = (slots) => slots.map((i) => roleOf(game.roles[i], game.customRoles).name).join(', ');
 
+  const first = game.picks.length === 0;
+  const { question } = themeOf(game.theme);
   const hint = [
+    build && !first ? question : null,
     `Round ${game.round + 1}/${game.rounds}.`,
     after ? `${after === youId ? 'You' : nameOf(after)} next${after === picker ? ', picking twice in a row' : ''}.` : 'Last pick of the round.',
-  ].join(' ');
+  ].filter(Boolean).join(' ');
 
   let status;
   if (!canPick) status = `Waiting for ${nameOf(picker)}’s pick.`;
-  else if (card) status = `Draft ${card.name} as…`;
+  else if (card) status = build ? `Take ${card.name}’s…` : `Draft ${card.name} as…`;
   else status = open.length < game.roles.length ? `Tap a character on the board. Still to fill: ${roleNames(open)}.` : 'Tap a character on the board.';
 
   return (
@@ -61,19 +73,41 @@ export default function DraftScreen({
       <RoundHeader title={mine ? 'Your Pick' : `${nameOf(picker)}'s Pick`} tag={`Pick ${n}/${of}`} hint={hint}>
         {clock && <TimerBar secondsLeft={clock.secondsLeft} fraction={clock.fraction} label="Time to pick" />}
       </RoundHeader>
-      {onReshuffle && game.picks.length === 0 && (
+      {/* First, above everything else: with no board to scroll, who you got is
+          the whole decision, and on a phone the bar covers what is below. */}
+      {random && <DealtCard card={card} title={mine ? 'You Got' : `${nameOf(picker)} Got`} />}
+      {/* Once picking starts, a build's question moves into the header's line. */}
+      {build && first && (
+        <Card padding="md" className="mb-5 text-center">
+          <p className="font-display text-2xl font-bold text-fg-strong">{question}</p>
+          <p className="mt-1 text-sm text-fg-helper">Take one thing from each character, then vote on the best build.</p>
+          {onReshuffle && (
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
+              <label htmlFor="anidraft-round-theme" className="sr-only">Theme</label>
+              <Select id="anidraft-round-theme" className="w-auto!" value={game.theme ?? ''} onChange={(e) => onReshuffle(e.target.value)}>
+                {THEMES.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+              </Select>
+              {/* Called bare: the click event would arrive as a theme. */}
+              <Button variant="neutral" onClick={() => onReshuffle()}>Shuffle theme</Button>
+            </div>
+          )}
+        </Card>
+      )}
+      {!build && onReshuffle && first && (
         <div className="mb-5 flex justify-center">
-          <Button variant="neutral" onClick={onReshuffle}>Shuffle roles</Button>
+          <Button variant="neutral" onClick={() => onReshuffle()}>Shuffle roles</Button>
         </div>
       )}
-      <TeamSheet game={game} playerId={picker} title={mine ? 'Your Team' : `${nameOf(picker)}'s Team`} />
-      <DraftBoard
-        game={game}
-        players={players}
-        youId={youId}
-        selected={selected}
-        onSelect={canPick ? (key) => setSel({ at, key }) : null}
-      />
+      <TeamSheet game={game} playerId={picker} title={mine ? `Your ${sideWord(game)}` : `${nameOf(picker)}'s ${sideWord(game)}`} />
+      {!random && (
+        <DraftBoard
+          game={game}
+          players={players}
+          youId={youId}
+          selected={selected}
+          onSelect={canPick ? (key) => setSel({ at, key }) : null}
+        />
+      )}
       <AllTeams game={game} players={players} youId={youId} activeId={picker} />
       <StartBar
         width="md"
@@ -105,11 +139,17 @@ export default function DraftScreen({
           const role = roleOf(game.roles[i], game.customRoles).name;
           return (
             <Button
-              key={game.roles[i]}
+              // By pick, so no button carries over to the next picker.
+              key={`${at}:${game.roles[i]}`}
               variant="primary"
               size="sm"
-              aria-label={`Draft as ${role}`}
-              onClick={() => { setSel({ at: null, key: null }); setNote({ at: null, text: '' }); onPick(card.key, i, why); }}
+              aria-label={build ? `Use their ${role}` : `Draft as ${role}`}
+              onClick={(e) => {
+                // The next picker's buttons land under the same thumb, and with
+                // no card to tap first a double tap would place theirs too.
+                if (random && e.detail > 1) return;
+                setSel({ at: null, key: null }); setNote({ at: null, text: '' }); onPick(card.key, i, why);
+              }}
             >
               {role}
             </Button>

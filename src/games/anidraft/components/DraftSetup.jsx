@@ -14,7 +14,7 @@ import { deckRoles } from '../roles';
 import { draftPool } from '../deal';
 import { DEFAULT_PREFS, cleanPrefs } from '../prefs';
 import { MAX_PLAYERS, MIN_PLAYERS } from '../rules';
-import { MIN_OWN_ROLES, TAGLINE, cardsNeeded, setupStatus } from '../copy';
+import { TAGLINE, cardsNeeded, needsOwnRoles, setupStatus } from '../copy';
 import descriptor from '../index';
 
 // Local setup: the couch, seated before anyone taps (useAutoSeat), and one
@@ -36,8 +36,8 @@ export default function DraftSetup({ onStart, onBack }) {
     [players, settings.pool, settings.showsOff, settings.sharedOnly],
   );
   const { status, ready } = setupStatus({ count: players.length, settings, poolSize, ownRoles: ownRoles.length });
-  const fewOwn = settings.roleDeck === 'mine' && ownRoles.length < MIN_OWN_ROLES;
-  const short = players.length >= MIN_PLAYERS && poolSize < cardsNeeded(players.length, settings.rounds);
+  const fewOwn = needsOwnRoles(settings, ownRoles.length);
+  const short = players.length >= MIN_PLAYERS && poolSize < cardsNeeded(players.length, settings.rounds, settings.dealFrom);
 
   const handleImported = (merged) => {
     saveProfile(merged);
@@ -80,7 +80,7 @@ export default function DraftSetup({ onStart, onBack }) {
               onReset={() => { setSettings({ ...DEFAULT_PREFS }); resetPrefs(); }}
             />
             {fewOwn && <OwnRolesBanner count={ownRoles.length} />}
-            <RoleEditor roles={ownRoles} onSave={saveRole} onDelete={deleteRole} />
+            {settings.mode !== 'build' && <RoleEditor roles={ownRoles} onSave={saveRole} onDelete={deleteRole} />}
           </>
         )}
         start={(

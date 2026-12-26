@@ -193,4 +193,40 @@ describe('AniDraft online', () => {
     expect(same(devs, (r) => r.game.roles)).toBe(true);
     expect(syncErrors(devs)).toEqual([]);
   });
+
+  // One vote, and a card nobody chose: the two settings' own writes.
+  it('plays a best build with random characters', async () => {
+    const devs = [mk('p'), mk('q'), mk('r')];
+    await seatTable(devs, [lists('Pam'), lists('Quin'), lists('Rae')]);
+    await devs[0].act((r) => r.startGame({ mode: 'build', dealFrom: 'random', theme: 'shuffle', rounds: 2, pool: 'main', pickClock: 0 }));
+    await until(() => devs.every((d) => d.r.game?.phase === 'draft'), { what: 'dealt' });
+    expect(devs[1].r.game.board).toHaveLength(15);
+
+    // Only the host names the theme.
+    const theme = devs[0].r.game.theme === 'heist' ? 'band' : 'heist';
+    await devs[1].act((r) => r.reshuffle(theme));
+    await sleep(300);
+    expect(devs[0].r.game.theme).not.toBe(theme);
+    await devs[0].act((r) => r.reshuffle(theme));
+    await until(() => devs.every((d) => d.r.game.theme === theme), { what: 'the named theme' });
+
+    // The picker cannot take a card that is not up yet.
+    const { game } = devs[0].r;
+    await byId(devs, game.order[0]).act((r) => r.pick(game.board[1].key, 0));
+    await sleep(300);
+    expect(picksOf(devs[0])).toBe(0);
+
+    for (let i = 0; i < 15; i++) await pickOnce(devs);
+    await until(() => devs.every((d) => d.r.game.phase === 'vote'), { what: 'vote open' });
+    const [a, b, c] = game.order;
+    for (const [id, to] of [[a, b], [b, c], [c, b]]) await byId(devs, id).act((r) => r.vote([to]));
+    await until(() => devs.every((d) => d.r.game.phase === 'reveal'), { what: 'vote closed' });
+    expect(devs[2].r.game.scores).toEqual({ [a]: 0, [b]: 1, [c]: 0 });
+    await devs[0].act((r) => r.revealNext(0));
+    await until(() => devs.every((d) => d.r.game.shown === 1), { what: 'the votes shown' });
+    await devs[0].act((r) => r.next());
+    await until(() => devs.every((d) => d.r.game.round === 1 && d.r.game.phase === 'draft'), { what: 'round two' });
+    expect(devs[1].r.game.theme).not.toBe(theme);
+    expect(syncErrors(devs)).toEqual([]);
+  });
 });

@@ -205,4 +205,50 @@ describe('AniDraft, one device', { timeout: 60000 }, () => {
     for (const role of groups) expect(written).toContain(role);
     expect(errors).not.toHaveBeenCalled();
   });
+
+  // The two settings are separate, so the other three combinations each play a
+  // whole round: a board or a dealt card, and a role-by-role vote or one.
+  it.each([
+    ['build', 'board'], ['build', 'random'], ['roles', 'random'],
+  ])('plays %s with characters from %s', async (mode, dealFrom) => {
+    const user = userEvent.setup();
+    const names = ['Ann', 'Ben', 'Cal'];
+    const build = mode === 'build';
+    await start(user, names, { rounds: 1, mode, dealFrom, theme: 'fight' });
+
+    if (build) {
+      expect(screen.getByText('Who wins the fight?')).toBeTruthy();
+      await user.selectOptions(screen.getByRole('combobox', { name: 'Theme' }), 'heist');
+      expect(screen.getByText('Who pulls off the heist?')).toBeTruthy();
+      await user.click(screen.getByRole('button', { name: 'Shuffle theme' }));
+      expect(screen.queryByText('Who pulls off the heist?')).toBeNull();
+      await user.selectOptions(screen.getByRole('combobox', { name: 'Theme' }), 'fight');
+    }
+    for (let i = 0; i < names.length * 5; i++) {
+      const cards = screen.queryAllByRole('button', { name: /^Take / });
+      if (dealFrom === 'board') await user.click(cards[0]);
+      else expect(cards).toHaveLength(0);
+      await user.click(screen.getAllByRole('button', { name: build ? /^Use their / : /^Draft as / }).at(-1));
+    }
+    expect(screen.queryByRole('combobox', { name: 'Theme' })).toBeNull();
+
+    if (build) {
+      for (const name of names) {
+        await user.click(screen.getByRole('button', { name: `I'm ${name} — vote` }));
+        expect(screen.queryByRole('radio', { name: `${name}’s build` })).toBeNull();
+        const cast = screen.getByRole('button', { name: 'Cast vote' });
+        expect(cast.disabled).toBe(true);
+        expect(screen.getAllByRole('radio')).toHaveLength(names.length - 1);
+        await user.click(screen.getAllByRole('radio')[0]);
+        await user.click(cast);
+      }
+      await user.click(screen.getByRole('button', { name: 'Show the votes' }));
+    } else {
+      await voteRound(user, names);
+      await revealRound(user);
+    }
+    await user.click(screen.getByRole('button', { name: 'See results' }));
+    expect(await screen.findByRole('heading', { name: 'Final Scores' })).toBeTruthy();
+    expect(errors).not.toHaveBeenCalled();
+  });
 });

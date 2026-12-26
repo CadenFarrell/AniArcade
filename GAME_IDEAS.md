@@ -35,7 +35,8 @@ Every player drafts a team: five roles dealt from a deck of 30, one shared board
 characters from the table's lists, a snake draft into the roles, then a secret vote per role
 (never your own team), a point per role won. Notes in src/games/anidraft/CLAUDE.md.
 Since shipped: a typed "why" line per pick for the vote, and a host-written role deck
-("Built-in deck" / "Built-in + mine" / "Only mine").
+("Built-in deck" / "Built-in + mine" / "Only mine"), a "Best build" game (five characters' best
+bits, one vote on the whole build), and random characters instead of the board.
 
 ## Built: Famous Lines (was idea 1)
 A topic inside AniQuiz, not its own game: finish a famous line (multiple choice only, since

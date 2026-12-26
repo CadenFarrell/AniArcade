@@ -6,7 +6,9 @@ import ShowPicker from '../../../shared/components/ShowPicker';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
 import { showsWithCharacters } from '../../../shared/utils/showFilter';
 import { Card, Field, Select } from '../../../shared/ui';
-import { CLOCK_OPTIONS, DEFAULT_PREFS, POOL_OPTIONS, ROLE_DECK_OPTIONS, ROUNDS_OPTIONS } from '../prefs';
+import {
+  CLOCK_OPTIONS, DEAL_OPTIONS, DEFAULT_PREFS, MODE_OPTIONS, POOL_OPTIONS, ROLE_DECK_OPTIONS, ROUNDS_OPTIONS, THEME_OPTIONS,
+} from '../prefs';
 import { draftPool } from '../deal';
 import { ROLES_PER_ROUND } from '../rules';
 import { ROLE_DECK } from '../roles';
@@ -31,9 +33,37 @@ export default function AniDraftSettings({ values, onChange, onReset, players = 
   const readOnly = useReadOnly();
   // The footer compares against what this screen can reach: locally the clock
   // is not on the card, so a saved online clock must not read as "changed".
-  const shown = online ? values : { ...values, pickClock: DEFAULT_PREFS.pickClock };
+  // Likewise the one of Theme and Roles the chosen game has no use for.
+  const build = values.mode === 'build';
+  const shown = {
+    ...values,
+    ...(online ? {} : { pickClock: DEFAULT_PREFS.pickClock }),
+    ...(build ? { roleDeck: DEFAULT_PREFS.roleDeck } : { theme: DEFAULT_PREFS.theme }),
+  };
   return (
     <Card title="Settings" action={<DetailToggle />} padding="lg" className="mb-6">
+      <Field label="Game" htmlFor="anidraft-mode" className="mb-2">
+        <Select id="anidraft-mode" value={values.mode} onChange={(e) => onChange('mode', e.target.value)}>
+          {MODE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+        </Select>
+      </Field>
+      <SettingHelp className="mb-5">
+        {build
+          ? 'Take one thing from each character, like their strength or their brains. Then vote once on the best build.'
+          : 'Fill roles like Captain or Final Boss, then vote on each role.'}
+      </SettingHelp>
+
+      <Field label="Characters come from" htmlFor="anidraft-deal" className="mb-2">
+        <Select id="anidraft-deal" value={values.dealFrom} onChange={(e) => onChange('dealFrom', e.target.value)}>
+          {DEAL_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+        </Select>
+      </Field>
+      <SettingHelp className="mb-5">
+        {values.dealFrom === 'random'
+          ? 'You’re dealt one character at a time and choose where they go.'
+          : 'Everyone takes turns picking from the same characters.'}
+      </SettingHelp>
+
       <Field label="Rounds" htmlFor="anidraft-rounds" className="mb-2">
         <Select id="anidraft-rounds" value={String(values.rounds)} onChange={(e) => onChange('rounds', Number(e.target.value))}>
           {ROUNDS_OPTIONS.map((n) => <option key={n} value={String(n)}>{n} round{n === 1 ? '' : 's'}</option>)}
@@ -43,20 +73,35 @@ export default function AniDraftSettings({ values, onChange, onReset, players = 
         className="mb-5"
         more="The first pick moves to the next player each round."
       >
-        {`A round is one draft of ${ROLES_PER_ROUND} roles and one vote.`}
+        {`A round is one draft of ${ROLES_PER_ROUND} ${build ? 'characters' : 'roles'} and one vote.`}
       </SettingHelp>
 
-      <Field label="Roles" htmlFor="anidraft-roles" className="mb-2">
-        <Select id="anidraft-roles" value={values.roleDeck} onChange={(e) => onChange('roleDeck', e.target.value)}>
-          {ROLE_DECK_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-        </Select>
-      </Field>
-      <SettingHelp
-        className="mb-5"
-        more={`Write roles in “Your own roles” below. “Only mine” needs at least ${ROLES_PER_ROUND}. With fewer than ${ROLES_PER_ROUND} a round, some repeat.`}
-      >
-        {readOnly ? guestRolesNote(values.roleDeck) : rolesNote(values.roleDeck, ownRoles)}
-      </SettingHelp>
+      {build ? (
+        <>
+          <Field label="Theme" htmlFor="anidraft-theme" className="mb-2">
+            <Select id="anidraft-theme" value={values.theme} onChange={(e) => onChange('theme', e.target.value)}>
+              {THEME_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            </Select>
+          </Field>
+          <SettingHelp className="mb-5" more={`${online ? 'The host' : 'You'} can still change it before a round’s first pick.`}>
+            What each build is for.
+          </SettingHelp>
+        </>
+      ) : (
+        <>
+          <Field label="Roles" htmlFor="anidraft-roles" className="mb-2">
+            <Select id="anidraft-roles" value={values.roleDeck} onChange={(e) => onChange('roleDeck', e.target.value)}>
+              {ROLE_DECK_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            </Select>
+          </Field>
+          <SettingHelp
+            className="mb-5"
+            more={`Write roles in “Your own roles” below. “Only mine” needs at least ${ROLES_PER_ROUND}. With fewer than ${ROLES_PER_ROUND} a round, some repeat.`}
+          >
+            {readOnly ? guestRolesNote(values.roleDeck) : rolesNote(values.roleDeck, ownRoles)}
+          </SettingHelp>
+        </>
+      )}
 
       {online && (
         <>
@@ -65,7 +110,7 @@ export default function AniDraftSettings({ values, onChange, onReset, players = 
               {CLOCK_OPTIONS.map((o) => <option key={o.value} value={String(o.value)}>{o.label}</option>)}
             </Select>
           </Field>
-          <SettingHelp className="mb-4" more="When it runs out, the first card left on the board goes into the picker’s first empty role.">
+          <SettingHelp className="mb-4" more="When it runs out, the game picks for you and fills your first empty slot.">
             How long each pick may take.
           </SettingHelp>
         </>
@@ -96,8 +141,8 @@ export default function AniDraftSettings({ values, onChange, onReset, players = 
             {POOL_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </Select>
         </Field>
-        <SettingHelp more="The board favours characters that more of you have on your lists.">
-          Who can turn up on the board.
+        <SettingHelp more="Characters that more of you have on your lists come up more often.">
+          Who can turn up.
         </SettingHelp>
       </MoreSettings>
 

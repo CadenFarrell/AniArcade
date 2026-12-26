@@ -83,7 +83,7 @@ describe('the role deck', () => {
     const deal = firstDeal(players, { roleDeck: 'mine', customRoles });
     expect(deal.roles.every((r) => r in customRoles)).toBe(true);
     const game = rules.startGame({ ids, rounds: 2, roleDeck: 'mine', customRoles, ...deal });
-    expect(reshuffleDeal(game).every((r) => r in customRoles)).toBe(true);
+    expect(reshuffleDeal(game).roles.every((r) => r in customRoles)).toBe(true);
     expect(roundDeal(players, game).roles.every((r) => r in customRoles)).toBe(true);
   });
 

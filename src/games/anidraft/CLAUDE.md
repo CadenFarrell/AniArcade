@@ -33,7 +33,31 @@ Claude's defaults, which stood:
 - A character drafted once only.
 - 5 roles a round.
 
-Keep the snake draft into roles, and the role-by-role vote, as the core.
+Keep the snake draft into roles, and the role-by-role vote, as the default game.
+
+## Best build, and random characters (2026-12-26)
+
+Caden's playtest asked for both. They are two separate settings, so all four combinations play,
+and a room from before them reads as "Draft a team" off a shared board.
+
+- **`mode: 'build'` ("Best build").** The five slots are the parts of one theme (`themes.js`:
+  "Who wins the fight?" is Strength, Speed, Brains, Willpower, Special Move), so a build is five
+  characters' best bits. Then **one vote on the whole build**, 1 point to the most voted, ties all
+  score. `ballotSize(game)` is where one-vote-or-five is decided, for the ballot, the tally, the
+  reveal and `normalizeGame`. A log entry has a `theme` only when it was a build.
+- **The theme** is the host's: "Shuffle each round" or one by name (`themePick`), and before a
+  round's first pick they can shuffle or name another (`reshuffle(themeId)`). Shuffling goes
+  through every theme before one repeats. Parts share `roles`' slots and `roleOf`.
+- **`dealFrom: 'random'`.** The board is exactly one card a pick and `dealtCard` is the one that
+  is up. `makePick` refuses any other. The rest sit in `state/` unseen, like everything here.
+  You place each character without knowing who is next, which is the game (Caden's pick over a
+  reroll or a fully random deal).
+- **Written roles belong to "Draft a team"**: a build carries none, and its setup hides them.
+- **Awards** about one card, a role or a "why" line are skipped in a build; the vote-counting ones
+  count its one vote (`buildVotes`) under the same titles.
+
+Its bot words: "Use their <part>", "<name>’s build" radios, "Cast vote", "Show the votes",
+"Shuffle theme" and the "Theme" select. Screens: `DealtCard`, `BuildBallot`, `BuildReveal`.
 
 ## Roles (`roles.js`)
 

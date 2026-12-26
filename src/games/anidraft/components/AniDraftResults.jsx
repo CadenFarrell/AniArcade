@@ -5,7 +5,9 @@ import { fromRanked } from '../../../shared/utils/history';
 import { splitPodium } from '../../../shared/utils/podium';
 import { Avatar, Button, Card, useShowMore } from '../../../shared/ui';
 import { roleOf } from '../roles';
-import { draftAwards, standings, winnersOf } from '../rules';
+import { draftAwards, isBuild, standings, winnersOf } from '../rules';
+import { themeOf } from '../themes';
+import { BuildStandings } from './BuildReveal';
 import descriptor from '../index';
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -34,7 +36,7 @@ export default function AniDraftResults({ game, players, departedIds = [], onPla
           players={winners}
           stamp={stamp}
           kana={kana}
-          score={plural(winners[0].total, 'role')}
+          score={plural(winners[0].total, isBuild(game) ? 'win' : 'role')}
         >
           <p className="text-sm text-fg-body">{plural(winners[0].votes, 'vote')} received</p>
         </Splash>
@@ -73,6 +75,19 @@ function Recap({ game, players }) {
   const nameOf = (id) => players.find((p) => p.id === id)?.name ?? 'Someone';
   const { isHidden, toggle } = useShowMore(game.log.length, 1, { noun: 'rounds' });
   if (!game.log.length) return null;
+  if (isBuild(game)) {
+    return (
+      <>
+        {game.log.map((entry, n) => (
+          <Card key={entry.round} title={`Round ${entry.round + 1}`} padding="sm" className="mb-6" hidden={isHidden(n)}>
+            <p className="px-1 text-sm text-fg-helper">{themeOf(entry.theme).question}</p>
+            <BuildStandings entry={entry} order={game.order} nameOf={nameOf} />
+          </Card>
+        ))}
+        {toggle && <div className="-mt-3 mb-6">{toggle}</div>}
+      </>
+    );
+  }
   return (
     <>
       {game.log.map((entry, n) => (

@@ -5,9 +5,12 @@ import RoundHeader from '../../../shared/components/RoundHeader';
 import { StartBar } from '../../../shared/components/SetupLayout';
 import { Backdrop, Button, Screen } from '../../../shared/ui';
 import { useDraftRound } from '../hooks/useDraftRound';
-import { ROLES_PER_ROUND, isLastRound, pendingVoters, revealDone, revealedScores } from '../rules';
+import { isBuild, isLastRound, pendingVoters, revealDone, revealedScores } from '../rules';
 import AniDraftResults from './AniDraftResults';
+import { nextNote, revealWords } from '../copy';
 import Ballot from './Ballot';
+import BuildBallot from './BuildBallot';
+import BuildReveal from './BuildReveal';
 import DraftScreen from './DraftScreen';
 import RoleReveal from './RoleReveal';
 
@@ -49,16 +52,17 @@ export default function LocalRound({ players, settings, onPlayAgain, onBack }) {
         <Shell>
           <Handoff
             player={playerOf(voter)}
-            note="Vote for the best pick in each role. Everyone else, look away."
+            note={`Vote for the best ${isBuild(game) ? 'build' : 'pick in each role'}. Everyone else, look away.`}
             cta={`I'm ${playerOf(voter)?.name ?? 'next'} — vote`}
             onReady={() => setHolding(key)}
           />
         </Shell>
       );
     }
+    const Vote = isBuild(game) ? BuildBallot : Ballot;
     return (
       <Shell>
-        <Ballot
+        <Vote
           // A fresh ballot per voter: the last voter's choices must not carry over.
           key={key}
           game={game}
@@ -75,19 +79,22 @@ export default function LocalRound({ players, settings, onPlayAgain, onBack }) {
   const done = revealDone(game);
   const last = isLastRound(game);
   const shown = revealedScores(game);
+  const words = revealWords(game, done, { host: 'Turn the roles over one at a time.' });
   return (
     <Shell>
       <PlayerRow players={players} label="Teams" score={(p) => String(shown[p.id] ?? 0)} />
       <RoundHeader
         title="Votes Are In"
-        tag={done ? `Round ${game.round + 1}/${game.rounds}` : `Role ${game.shown + 1}/${ROLES_PER_ROUND}`}
-        hint={done ? 'Every role turned over.' : 'Turn the roles over one at a time.'}
+        tag={words.tag}
+        hint={words.hint}
       />
-      <RoleReveal game={game} players={players} />
-      <StartBar width="md" status={done ? (last ? 'That was the last round.' : 'Next: a new board and new roles.') : 'Reveal the next role.'} ready>
+      {isBuild(game)
+        ? <BuildReveal game={game} players={players} />
+        : <RoleReveal game={game} players={players} />}
+      <StartBar width="md" status={done ? (last ? 'That was the last round.' : nextNote(game)) : words.status} ready>
         {done
           ? <Button variant="primary" size="lg" onClick={round.next}>{last ? 'See results' : 'Next round'}</Button>
-          : <Button variant="primary" size="lg" onClick={round.revealNext}>Next role</Button>}
+          : <Button variant="primary" size="lg" onClick={round.revealNext}>{words.button}</Button>}
       </StartBar>
     </Shell>
   );

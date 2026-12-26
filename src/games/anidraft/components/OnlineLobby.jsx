@@ -13,7 +13,7 @@ import { deckRoles } from '../roles';
 import { draftPool } from '../deal';
 import { DEFAULT_PREFS, cleanPrefs } from '../prefs';
 import { MIN_PLAYERS } from '../rules';
-import { MIN_OWN_ROLES, TAGLINE, setupStatus } from '../copy';
+import { TAGLINE, needsOwnRoles, setupStatus } from '../copy';
 import descriptor from '../index';
 
 // The online lobby: the shared lobby pieces (code, roster, import, the guest's
@@ -40,7 +40,7 @@ export default function OnlineLobby({ room }) {
   // compiler cannot keep a memo over `active` (it comes off the room object).
   const poolSize = draftPool(active, settings.pool, settings.showsOff, settings.sharedOnly).length;
   const gate = setupStatus({ count: active.length, settings, poolSize, ownRoles: ownRoles.length, online: true });
-  const fewOwn = settings.roleDeck === 'mine' && ownRoles.length < MIN_OWN_ROLES;
+  const fewOwn = needsOwnRoles(settings, ownRoles.length);
   const status = room.isHost ? gate.status : `Waiting for ${room.hostName || 'the host'} to start.`;
 
   return (
@@ -75,7 +75,7 @@ export default function OnlineLobby({ room }) {
               onReset={() => { setSettings({ ...DEFAULT_PREFS }); resetPrefs(); }}
             />
             {room.isHost && fewOwn && <OwnRolesBanner count={ownRoles.length} />}
-            {room.isHost && <RoleEditor roles={ownRoles} onSave={saveRole} onDelete={deleteRole} />}
+            {room.isHost && settings.mode !== 'build' && <RoleEditor roles={ownRoles} onSave={saveRole} onDelete={deleteRole} />}
           </>
         </LobbySettings>
       )}

@@ -8,7 +8,13 @@
 // slots. Then everyone votes, role by role, for the best pick in that role —
 // never their own — and each role's most-voted team scores a point.
 //
-//   game: { rounds, pool, pickClock, roleDeck, customRoles, order, scores,
+// **Two settings bend that, separately.** `mode: 'build'` swaps the roles for
+// the five parts of one theme (themes.js) and the five votes for one, on the
+// whole build: `ballotSize` is the only place that number is decided. `dealFrom:
+// 'random'` deals exactly one card a pick, in board order, and the picker may
+// only take the one that is up.
+//
+//   game: { mode, dealFrom, themePick, theme, rounds, pool, pickClock, roleDeck, customRoles, order, scores,
 //           votesWon, round, phase, roles, shuffles, board, picks, pickAt,
 //           ballots, shown, used, log }
 //
@@ -35,6 +41,7 @@
 
 import { award, clearBest, clearLeader, tally as countIds, times } from '../../shared/utils/awards';
 import { normalizeCustomRole, roleOf } from './roles';
+import { isTheme } from './themes';
 import { cleanShowsOff } from '../../shared/utils/showFilter';
 
 export const MIN_PLAYERS = 3;
@@ -62,7 +69,13 @@ export function cleanWhy(text) {
 }
 
 export const picksPerRound = (teams) => teams * ROLES_PER_ROUND;
-export const boardSize = (teams) => Math.ceil(BOARD_FACTOR * picksPerRound(teams));
+export const boardSize = (teams, dealFrom = 'board') => (dealFrom === 'random'
+  ? picksPerRound(teams)
+  : Math.ceil(BOARD_FACTOR * picksPerRound(teams)));
+
+export const isBuild = (game) => game.mode === 'build';
+/** Votes on a ballot, and steps in the reveal: one a role, or one for the build. */
+export const ballotSize = (game) => (isBuild(game) ? 1 : ROLES_PER_ROUND);
 
 const changed = (game, next) => {
   const patch = {};
@@ -95,6 +108,11 @@ export const currentPicker = (game) => (game.phase === 'draft'
 
 /** Which pick of the round this is, 1-based, and how many there are. */
 export const pickNo = (game) => ({ n: game.picks.length + 1, of: picksPerRound(game.order.length) });
+
+/** The one card a picker has been dealt, or null when there is a board to choose from. */
+export const dealtCard = (game) => (game.dealFrom === 'random' && game.phase === 'draft'
+  ? game.board[game.picks.length] ?? null
+  : null);
 
 const cardOf = (game, key) => game.board.find((c) => c.key === key) ?? null;
 
@@ -139,9 +157,10 @@ export const openSlots = (game, id) => teamSlots(game, id).flatMap((c, i) => (c 
 export const pickEndsAt = (game) => (game.phase === 'draft' && game.pickClock > 0 && game.pickAt != null
   ? game.pickAt + game.pickClock * 1000 : null);
 
-function roundStart(round, board, roles, now) {
+function roundStart(round, board, roles, theme, now) {
   return {
     round,
+    theme: isTheme(theme) ? theme : null,
     phase: 'draft',
     roles,
     shuffles: 0,
@@ -160,10 +179,14 @@ const validBoard = (board, teams) => Array.isArray(board) && board.length >= pic
  * `now` starts the first pick's clock (null locally).
  */
 export function startGame({
-  ids, rounds = 3, pool = 'main', showsOff = [], sharedOnly = false, pickClock = 0, roleDeck = 'builtin', customRoles = {}, board, roles, now = null,
+  ids, mode = 'roles', dealFrom = 'board', themePick = 'shuffle', theme = null, rounds = 3, pool = 'main', showsOff = [], sharedOnly = false, pickClock = 0, roleDeck = 'builtin', customRoles = {}, board, roles, now = null,
 }) {
   const zero = Object.fromEntries(ids.map((id) => [id, 0]));
   const game = {
+    mode: normalizeMode(mode),
+    dealFrom: normalizeDealFrom(dealFrom),
+    // The setting; `theme` is the round's own.
+    themePick: normalizeThemePick(themePick),
     rounds,
     pool,
     // The table's show pick, on the game because "Next" deals on whichever
@@ -172,22 +195,24 @@ export function startGame({
     sharedOnly: sharedOnly === true,
     pickClock,
     roleDeck: normalizeRoleDeck(roleDeck),
-    customRoles: normalizeCustomRoles(customRoles),
+    // A build has no roles, so the host's are not published with one.
+    customRoles: mode === 'build' ? {} : normalizeCustomRoles(customRoles),
     order: ids,
     scores: zero,
     votesWon: { ...zero },
     log: [],
     used: (board ?? []).map((c) => c.key),
-    ...roundStart(0, board ?? [], roles ?? [], now),
+    ...roundStart(0, board ?? [], roles ?? [], theme, now),
   };
   return validBoard(board, ids.length) ? game : { ...game, phase: 'finished' };
 }
 
-/** New roles for the round — only before anyone has picked, so no pick was made for a role that vanished. */
-export function reshuffleRoles(game, roles) {
+/** New roles (or a new theme and its parts) for the round — only before anyone has picked, so no pick was made for a role that vanished. */
+export function reshuffleRoles(game, roles, theme = null) {
   if (game.phase !== 'draft' || game.picks.length > 0) return { patch: {} };
   if (!Array.isArray(roles) || roles.length !== ROLES_PER_ROUND) return { patch: {} };
-  return { patch: { roles, shuffles: game.shuffles + 1 } };
+  if (isBuild(game) && !isTheme(theme)) return { patch: {} };
+  return { patch: { roles, shuffles: game.shuffles + 1, ...(isBuild(game) ? { theme } : {}) } };
 }
 
 function withPick(game, pick, now) {
@@ -205,6 +230,7 @@ function withPick(game, pick, now) {
 export function makePick(game, by, card, slot, { now = null, why = null } = {}) {
   if (game.phase !== 'draft' || currentPicker(game) !== by) return { patch: {} };
   if (!cardOf(game, card) || takenBy(game).has(card)) return { patch: {} };
+  if (game.dealFrom === 'random' && dealtCard(game)?.key !== card) return { patch: {} };
   if (!Number.isInteger(slot) || !openSlots(game, by).includes(slot)) return { patch: {} };
   const line = cleanWhy(why);
   return withPick(game, { by, card, slot, auto: false, ...(line ? { why: line } : {}) }, now);
@@ -244,14 +270,14 @@ export function autoPick(game, { now = null, activeIds = null, forPick = null } 
 export const voters = (game, activeIds = null) => (activeIds ? game.order.filter((id) => activeIds.includes(id)) : game.order);
 
 /**
- * `voter`'s whole ballot at once: one team id per role, in role order, never
- * their own. Final once cast, like AniFake's castVote: the vote closes the
+ * `voter`'s whole ballot at once: one team id per role, in role order (or one
+ * for the best build), never their own. Final once cast, like AniFake's castVote: the vote closes the
  * moment the last ballot lands, so a ballot that could still change would
  * race that close, and online the screen says who has voted.
  */
 export function castBallot(game, voter, choices) {
   if (game.phase !== 'vote' || !game.order.includes(voter) || game.ballots[voter]) return { patch: {} };
-  if (!Array.isArray(choices) || choices.length !== ROLES_PER_ROUND) return { patch: {} };
+  if (!Array.isArray(choices) || choices.length !== ballotSize(game)) return { patch: {} };
   if (choices.some((id) => id === voter || !game.order.includes(id))) return { patch: {} };
   return { patch: { ballots: { ...game.ballots, [voter]: [...choices] } } };
 }
@@ -289,7 +315,7 @@ export function winnersOf(counts, order) {
  */
 export function closeVote(game, activeIds = null) {
   if (game.phase !== 'vote' || !everyoneVoted(game, activeIds)) return { patch: {} };
-  const tally = game.roles.map((_, i) => tallyRole(game, i));
+  const tally = Array.from({ length: ballotSize(game) }, (_, i) => tallyRole(game, i));
   const scores = { ...game.scores };
   const votesWon = { ...game.votesWon };
   tally.forEach((counts) => {
@@ -298,6 +324,8 @@ export function closeVote(game, activeIds = null) {
   });
   const entry = {
     round: game.round,
+    // Only a build's entry has one, which is how the log tells the two apart.
+    ...(isBuild(game) ? { theme: game.theme } : {}),
     roles: game.roles,
     teams: Object.fromEntries(game.order.map((id) => [id, loggedSlots(game, id)])),
     tally,
@@ -315,11 +343,11 @@ export const lastEntry = (game) => game.log[game.log.length - 1] ?? null;
  * button was pressed, so two phones pressing at once reveal one role, not two.
  */
 export function revealNext(game, from) {
-  if (game.phase !== 'reveal' || game.shown !== from || game.shown >= ROLES_PER_ROUND) return { patch: {} };
+  if (game.phase !== 'reveal' || game.shown !== from || game.shown >= ballotSize(game)) return { patch: {} };
   return { patch: { shown: game.shown + 1 } };
 }
 
-export const revealDone = (game) => game.phase === 'reveal' && game.shown >= ROLES_PER_ROUND;
+export const revealDone = (game) => game.phase === 'reveal' && game.shown >= ballotSize(game);
 
 /**
  * The scores as far as the reveal has got: closeVote already counted every
@@ -342,14 +370,14 @@ export const isLastRound = (game) => game.round + 1 >= game.rounds;
  * the caller dealt for it — or to the end, after the last round or when the
  * lists cannot fill another board.
  */
-export function nextRound(game, { board, roles, now = null } = {}) {
+export function nextRound(game, { board, roles, theme = null, now = null } = {}) {
   if (!revealDone(game)) return { patch: {} };
   if (isLastRound(game) || !validBoard(board, game.order.length) || roles?.length !== ROLES_PER_ROUND) {
     return { patch: { phase: 'finished' } };
   }
   return changed(game, {
     ...game,
-    ...roundStart(game.round + 1, board, roles, now),
+    ...roundStart(game.round + 1, board, roles, theme, now),
     used: [...game.used, ...board.map((c) => c.key).filter((k) => !game.used.includes(k))],
   });
 }
@@ -372,7 +400,7 @@ export function endGame(game) {
 // ── Results ──────────────────────────────────────────────────────────────
 
 /**
- * Players best-first: roles won, then votes received across the game. A place
+ * Players best-first: roles (or build rounds) won, then votes received across the game. A place
  * is shared only when both are level — the votes are the tie-break the scores
  * alone would leave a draw.
  */
@@ -439,15 +467,20 @@ const counts = (raw) => {
   return out;
 };
 
-function normalizeEntry(e, order) {
+function normalizeEntry(e, order, mode) {
   if (!e || typeof e !== 'object') return null;
   const roles = slotsOf(e.roles, ROLES_PER_ROUND, (r) => str(r) ?? 'wildcard');
   const teams = {};
   for (const [id, slots] of Object.entries(e.teams ?? {})) teams[id] = slotsOf(slots, ROLES_PER_ROUND, normalizeCard);
   // Every team listed in every count, zeros included, whatever RTDB kept.
-  const tally = slotsOf(e.tally, ROLES_PER_ROUND, (c) => ({ ...Object.fromEntries(order.map((id) => [id, 0])), ...counts(c) }));
-  return { round: numberOr(e.round, 0), roles, teams, tally };
+  const tally = slotsOf(e.tally, ballotSize({ mode }), (c) => ({ ...Object.fromEntries(order.map((id) => [id, 0])), ...counts(c) }));
+  return { round: numberOr(e.round, 0), ...(mode === 'build' ? { theme: str(e.theme) ?? '' } : {}), roles, teams, tally };
 }
+
+// A game from before these settings is a team off one board.
+const normalizeMode = (v) => (v === 'build' ? 'build' : 'roles');
+const normalizeDealFrom = (v) => (v === 'random' ? 'random' : 'board');
+const normalizeThemePick = (v) => (isTheme(v) ? v : 'shuffle');
 
 const ROLE_DECK_VALUES = ['builtin', 'both', 'mine'];
 // A game from before written roles has no deck, which is the built-in one.
@@ -470,13 +503,18 @@ function normalizeCustomRoles(raw) {
 export function normalizeGame(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const order = listOf(raw.order).filter((id) => typeof id === 'string');
+  const mode = normalizeMode(raw.mode);
   const ballots = {};
   for (const [id, choices] of Object.entries(raw.ballots ?? {})) {
-    const list = slotsOf(choices, ROLES_PER_ROUND, (c) => str(c));
+    const list = slotsOf(choices, ballotSize({ mode }), (c) => str(c));
     if (list.every(Boolean)) ballots[id] = list;
   }
   const phases = ['draft', 'vote', 'reveal', 'finished'];
   return {
+    mode,
+    dealFrom: normalizeDealFrom(raw.dealFrom),
+    themePick: normalizeThemePick(raw.themePick),
+    theme: str(raw.theme),
     rounds: numberOr(raw.rounds, 1),
     pool: raw.pool === 'all' ? 'all' : 'main',
     showsOff: cleanShowsOff(raw.showsOff),
@@ -503,7 +541,7 @@ export function normalizeGame(raw) {
     ballots,
     shown: numberOr(raw.shown, 0),
     used: listOf(raw.used).filter((k) => typeof k === 'string'),
-    log: listOf(raw.log).map((e) => normalizeEntry(e, order)).filter(Boolean),
+    log: listOf(raw.log).map((e) => normalizeEntry(e, order, mode)).filter(Boolean),
   };
 }
 
@@ -519,6 +557,9 @@ export function normalizeGame(raw) {
  * whom. Entries from before `pick`/`auto` were logged skip the awards that
  * need them.
  *
+ * A build's one vote is on all five characters, so no single card won or lost
+ * anything: the awards about a card, a role or a "why" line are left to teams.
+ *
  *   Unanimous           a card that took every vote for its role
  *   People’s champ      the card that drew the most votes in the game
  *   Dynasty             the most roles won in one round (3+)
@@ -532,8 +573,11 @@ export function normalizeGame(raw) {
  */
 export function draftAwards(log = [], players = [], customRoles = null) {
   const byId = (id) => players.find((p) => p.id === id) ?? null;
-  const entries = (log ?? []).filter(Boolean);
+  const all = (log ?? []).filter(Boolean);
+  const builds = all.filter((e) => typeof e.theme === 'string');
+  const entries = all.filter((e) => typeof e.theme !== 'string');
   const out = [];
+  const whole = builds.length > 0;
   // Every drafted card with its role, its votes and whether it won.
   const cards = entries.flatMap((e) => {
     const order = Object.keys(e.teams ?? {});
@@ -550,16 +594,23 @@ export function draftAwards(log = [], players = [], customRoles = null) {
   });
   const latest = (list, id) => list.filter((c) => c.by === id).at(-1);
 
-  const sweeps = cards.filter((c) => c.seats >= 3 && c.total >= 2 && c.votes === c.total);
+  // What a vote was cast on: a card in its role, or a whole build.
+  const voted = whole ? buildVotes(builds) : cards;
+  // Nobody can vote for their own build, so all the others' votes is all of them.
+  const sweeps = voted.filter((c) => c.seats >= 3 && c.total >= 2 && (whole ? c.votes >= 2 && c.votes >= c.total - 1 : c.votes === c.total));
   const sweep = clearLeader(countIds(sweeps, (c) => c.by));
   if (sweep) {
     const c = latest(sweeps, sweep.id);
-    out.push(award('Unanimous', byId(sweep.id), sweep.n === 1
-      ? `Every vote for ${c.card.name} as ${c.role}`
-      : `Took every vote for a role ${times(sweep.n)}`, { weight: 3 }));
+    const once = whole ? `Everyone else voted for their build in round ${c.round + 1}` : `Every vote for ${c.card?.name} as ${c.role}`;
+    const often = whole ? `Everyone else voted for their build ${times(sweep.n)}` : `Took every vote for a role ${times(sweep.n)}`;
+    out.push(award('Unanimous', byId(sweep.id), sweep.n === 1 ? once : often, { weight: 3 }));
   }
-  const champ = clearBest(cards.filter((c) => c.votes >= 2), (c) => c.votes);
-  if (champ && !sweeps.includes(champ)) out.push(award('People’s champ', byId(champ.by), `${champ.card.name} drew ${champ.votes} votes as ${champ.role}`, { weight: 2 }));
+  const champ = clearBest(voted.filter((c) => c.votes >= 2), (c) => c.votes);
+  if (champ && !sweeps.includes(champ)) {
+    out.push(award('People’s champ', byId(champ.by), whole
+      ? `Their round ${champ.round + 1} build drew ${champ.votes} votes`
+      : `${champ.card.name} drew ${champ.votes} votes as ${champ.role}`, { weight: 2 }));
+  }
   const hauls = entries.flatMap((e) => Object.keys(e.teams ?? {}).map((by) => ({
     by, round: e.round, n: cards.filter((c) => c.round === e.round && c.by === by && c.won).length,
   })));
@@ -576,7 +627,7 @@ export function draftAwards(log = [], players = [], customRoles = null) {
   const steal = clearBest(cards.filter((c) => c.won && Number.isInteger(c.card.pick) && c.card.pick > c.seats), (c) => c.card.pick);
   if (steal) out.push(award('Steal of the draft', byId(steal.by), `Pick ${steal.card.pick}, ${steal.card.name}, won ${steal.role}`));
 
-  const benched = entries.flatMap((e) => Object.keys(e.teams ?? {}).filter((by) => (
+  const benched = all.flatMap((e) => Object.keys(e.teams ?? {}).filter((by) => (
     (e.tally ?? []).every((counts) => !(counts?.[by] > 0))
   )).map((by) => ({ by, round: e.round })));
   const bench = clearLeader(countIds(benched, (b) => b.by));
@@ -598,9 +649,25 @@ export function draftAwards(log = [], players = [], customRoles = null) {
     const c = latest(takes, take.id);
     out.push(award('Hot take', byId(take.id), `“${c.card.why}” got no votes for ${c.card.name}`, { roast: true }));
   }
-  const close = clearLeader(countIds(cards.filter((c) => !c.won && c.top > 0 && c.votes === c.top - 1), (c) => c.by), { min: 2 });
-  if (close) out.push(award('Bridesmaid', byId(close.id), `Lost ${close.n} roles by a single vote`, { roast: true }));
-  const auto = clearLeader(countIds(cards, (c) => (c.card.auto ? c.by : null)), { min: 2 });
+  const close = clearLeader(countIds(voted.filter((c) => !c.won && c.top > 0 && c.votes === c.top - 1), (c) => c.by), { min: 2 });
+  if (close) out.push(award('Bridesmaid', byId(close.id), `Lost ${close.n} ${whole ? 'rounds' : 'roles'} by a single vote`, { roast: true }));
+  const auto = clearLeader(countIds(
+    all.flatMap((e) => Object.entries(e.teams ?? {}).flatMap(([by, slots]) => slots.filter((c) => c?.auto).map(() => by))),
+    (by) => by,
+  ), { min: 2 });
   if (auto) out.push(award('Autopilot', byId(auto.id), `The clock picked for them ${auto.n} times`, { roast: true }));
   return out.filter(Boolean);
+}
+
+// A build is voted on whole, so its unit is the build: one a player a round.
+function buildVotes(entries) {
+  return entries.flatMap((e) => {
+    const counts = e.tally?.[0] ?? {};
+    const total = Object.values(counts).reduce((a, n) => a + n, 0);
+    const top = Math.max(0, ...Object.values(counts));
+    const seats = Object.keys(e.teams ?? {});
+    return seats.map((by) => ({
+      by, round: e.round, votes: counts[by] ?? 0, total, top, won: top > 0 && counts[by] === top, seats: seats.length,
+    }));
+  });
 }

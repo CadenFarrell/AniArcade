@@ -8,6 +8,7 @@ import { dealableOwners, hasPortrait } from '../../shared/utils/characterPool';
 import { withoutShows } from '../../shared/utils/showFilter';
 import { dealRoles, deckIds } from './roles';
 import { ROLES_PER_ROUND, boardSize, draftedKeys } from './rules';
+import { dealTheme } from './themes';
 
 const isMain = (entry) => /main/i.test(entry?.role ?? '');
 
@@ -74,17 +75,30 @@ export function dealBoard(players, { size, pool = 'main', showsOff = [], sharedO
 /**
  * The first round's board and roles, for rules.startGame. The roles come from
  * the game's deck: `roleDeck` over `customRoles`, the written roles the game
- * will carry (roles.js's deckRoles builds them from the host's list).
+ * will carry (roles.js's deckRoles builds them from the host's list). A build's
+ * "roles" are the parts of its theme, and `themePick` is the setting.
  */
-export function firstDeal(players, { pool = 'main', showsOff = [], sharedOnly = false, roleDeck = 'builtin', customRoles = {} } = {}, rng = Math.random) {
+export function firstDeal(players, {
+  mode = 'roles', dealFrom = 'board', themePick = 'shuffle', pool = 'main', showsOff = [], sharedOnly = false, roleDeck = 'builtin', customRoles = {} } = {}, rng = Math.random) {
   return {
-    board: dealBoard(players, { size: boardSize(players.length), pool, showsOff, sharedOnly }, rng),
-    roles: dealRoles(ROLES_PER_ROUND, rng, [], deckIds(roleDeck, customRoles)),
+    board: dealBoard(players, { size: boardSize(players.length, dealFrom), pool, showsOff, sharedOnly }, rng),
+    ...(mode === 'build'
+      ? dealTheme(themePick, [], rng)
+      : { roles: dealRoles(ROLES_PER_ROUND, rng, [], deckIds(roleDeck, customRoles)) }),
   };
 }
 
-/** A reshuffle's roles: from the game's own deck, avoiding the ones on the table. */
-export const reshuffleDeal = (game, rng = Math.random) => dealRoles(ROLES_PER_ROUND, rng, game.roles, deckIds(game.roleDeck, game.customRoles));
+// The themes this game has had, this round's last.
+const themesHad = (game) => [...game.log.map((e) => e.theme), game.theme];
+
+/**
+ * A reshuffle, `{ roles, theme? }`: roles from the game's own deck, avoiding the
+ * ones on the table, or for a build the theme the host named (`pick`), else
+ * another at random.
+ */
+export const reshuffleDeal = (game, pick = null, rng = Math.random) => (game.mode === 'build'
+  ? dealTheme(pick, themesHad(game), rng)
+  : { roles: dealRoles(ROLES_PER_ROUND, rng, game.roles, deckIds(game.roleDeck, game.customRoles)) });
 
 /**
  * The next round's board and roles, for rules.nextRound: avoiding everything
@@ -95,8 +109,10 @@ export const reshuffleDeal = (game, rng = Math.random) => dealRoles(ROLES_PER_RO
 export function roundDeal(players, game, rng = Math.random) {
   return {
     board: dealBoard(players, {
-      size: boardSize(game.order.length), pool: game.pool, showsOff: game.showsOff, sharedOnly: game.sharedOnly, used: game.used, drafted: draftedKeys(game),
+      size: boardSize(game.order.length, game.dealFrom), pool: game.pool, showsOff: game.showsOff, sharedOnly: game.sharedOnly, used: game.used, drafted: draftedKeys(game),
     }, rng),
-    roles: dealRoles(ROLES_PER_ROUND, rng, game.roles, deckIds(game.roleDeck, game.customRoles)),
+    ...(game.mode === 'build'
+      ? dealTheme(game.themePick, themesHad(game), rng)
+      : { roles: dealRoles(ROLES_PER_ROUND, rng, game.roles, deckIds(game.roleDeck, game.customRoles)) }),
   };
 }

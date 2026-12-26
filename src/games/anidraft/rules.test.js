@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as rules from './rules';
+import { themeOf } from './themes';
 import { ROLE_DECK, dealRoles, deckIds, deckRoles, normalizeCustomRole, roleOf } from './roles';
 
 const { ROLES_PER_ROUND } = rules;
@@ -375,4 +376,88 @@ describe('draftAwards', () => {
     expect(t['Hot take']).toEqual(['a', '“Trust me” got no votes for Hero 2']);
     expect(t.Autopilot).toEqual(['a', 'The clock picked for them 2 times']);
   });
+});
+
+describe('random characters', () => {
+  const random = (over = {}) => start({ dealFrom: 'random', board: boardOf(rules.picksPerRound(3)), ...over });
+
+  it('deals one card a pick, and takes no other', () => {
+    expect(rules.boardSize(3, 'random')).toBe(15);
+    const g = random();
+    expect(rules.dealtCard(g).key).toBe('k0');
+    // A card still to come, named by a phone that read the room.
+    expect(rules.makePick(g, 'a', 'k1', 0).patch).toEqual({});
+    const after = apply(g, rules.makePick(g, 'a', 'k0', 3));
+    expect(rules.teamSlots(after, 'a')[3].key).toBe('k0');
+    expect(rules.dealtCard(after).key).toBe('k1');
+  });
+
+  it('fills every team, by hand or by the clock', () => {
+    expect(draftAll(random()).phase).toBe('vote');
+    const g = random();
+    const auto = apply(g, rules.autoPick(g, { activeIds: ['b', 'c'], forPick: 0 }));
+    expect(auto.picks[0]).toMatchObject({ card: 'k0', slot: 0, auto: true });
+    expect(rules.dealtCard(auto).key).toBe('k1');
+  });
+
+  it('has no card up once there is a board, or no draft', () => {
+    expect(rules.dealtCard(start())).toBe(null);
+    expect(rules.dealtCard(draftAll(random()))).toBe(null);
+  });
+});
+
+describe('best build', () => {
+  const PARTS = themeOf('fight').parts.map((p) => p.id);
+  const build = (over = {}) => start({ mode: 'build', theme: 'fight', roles: PARTS, ...over });
+  const vote = (g, choices) => Object.entries(choices).reduce((acc, [id, to]) => apply(acc, rules.castBallot(acc, id, [to])), g);
+
+  it.each(['board', 'random'])('is one vote, one point and one reveal step (%s)', (dealFrom) => {
+    let g = draftAll(build({ dealFrom, board: boardOf(rules.boardSize(3, dealFrom)) }));
+    // Five votes are a team's ballot, and your own build is never on yours.
+    expect(rules.castBallot(g, 'a', Array(5).fill('b')).patch).toEqual({});
+    expect(rules.castBallot(g, 'a', ['a']).patch).toEqual({});
+    g = vote(g, { a: 'b', b: 'c', c: 'b' });
+    g = apply(g, rules.closeVote(g));
+    expect(g.scores).toEqual({ a: 0, b: 1, c: 0 });
+    expect(g.votesWon).toEqual({ a: 0, b: 2, c: 1 });
+    expect(rules.revealedScores(g)).toEqual({ a: 0, b: 0, c: 0 });
+    expect(rules.revealDone(g)).toBe(false);
+    g = apply(g, rules.revealNext(g, 0));
+    expect(rules.revealDone(g)).toBe(true);
+    expect(rules.revealedScores(g).b).toBe(1);
+    expect(rules.revealNext(g, 1).patch).toEqual({});
+    // Through the database and back, the log's one count included.
+    expect(rules.normalizeGame(JSON.parse(JSON.stringify(g)))).toEqual(g);
+    const next = apply(g, rules.nextRound(g, { board: boardOf(rules.boardSize(3, dealFrom), 50), roles: themeOf('heist').parts.map((p) => p.id), theme: 'heist' }));
+    expect(next).toMatchObject({ round: 1, theme: 'heist', phase: 'draft' });
+  });
+
+  it('scores everyone in a tie', () => {
+    let g = vote(draftAll(build()), { a: 'b', b: 'c', c: 'a' });
+    g = apply(g, rules.closeVote(g));
+    expect(g.scores).toEqual({ a: 1, b: 1, c: 1 });
+  });
+
+  it('changes theme only before the first pick, and only to a real one', () => {
+    const g = build();
+    const heist = themeOf('heist').parts.map((p) => p.id);
+    expect(rules.reshuffleRoles(g, heist, 'heist').patch).toMatchObject({ theme: 'heist', roles: heist });
+    expect(rules.reshuffleRoles(g, heist, 'nope').patch).toEqual({});
+    const picked = apply(g, rules.makePick(g, 'a', 'k0', 0));
+    expect(rules.reshuffleRoles(picked, heist, 'heist').patch).toEqual({});
+  });
+
+  it('carries no written roles, and hands out awards that fit one vote', () => {
+    expect(build({ roleDeck: 'mine', customRoles: { 'mine-a': { name: 'X' } } }).customRoles).toEqual({});
+    let g = vote(draftAll(build()), { a: 'b', b: 'c', c: 'b' });
+    g = apply(g, rules.closeVote(g));
+    const players = ids.map((id) => ({ id, name: id }));
+    const titles = rules.draftAwards(g.log, players).map((a) => a.title);
+    expect(titles.sort()).toEqual(["Benchwarmer", "Unanimous"]);
+  });
+});
+
+it('reads a game from before these settings as a team off one board', () => {
+  const { mode: _m, dealFrom: _d, themePick: _p, theme: _t, ...old } = start();
+  expect(rules.normalizeGame(old)).toMatchObject({ mode: 'roles', dealFrom: 'board', themePick: 'shuffle', theme: null });
 });

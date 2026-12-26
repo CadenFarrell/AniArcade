@@ -10,6 +10,9 @@ import * as rules from '../rules';
 export function useDraftRound(players, settings) {
   const [game, setGame] = useState(() => rules.startGame({
     ids: players.map((p) => p.id),
+    mode: settings.mode,
+    dealFrom: settings.dealFrom,
+    themePick: settings.theme,
     rounds: settings.rounds,
     pool: settings.pool,
     showsOff: settings.showsOff ?? [],
@@ -17,7 +20,7 @@ export function useDraftRound(players, settings) {
     pickClock: 0,
     roleDeck: settings.roleDeck,
     customRoles: settings.customRoles,
-    ...firstDeal(players, settings),
+    ...firstDeal(players, { ...settings, themePick: settings.theme }),
   }));
 
   // Rules run inside the updater so two quick taps both see current state. A
@@ -32,7 +35,11 @@ export function useDraftRound(players, settings) {
   return {
     game,
     pick: useCallback((card, slot, why = null) => apply((g) => rules.makePick(g, rules.currentPicker(g), card, slot, { why })), [apply]),
-    reshuffle: useCallback(() => apply((g) => rules.reshuffleRoles(g, reshuffleDeal(g))), [apply]),
+    // `pick` is a theme id when one was named (a build only).
+    reshuffle: useCallback((pick = null) => apply((g) => {
+      const { roles, theme } = reshuffleDeal(g, pick);
+      return rules.reshuffleRoles(g, roles, theme);
+    }), [apply]),
     // A ballot, and — when it was the last one — the vote's close in the same
     // update, so the reveal follows the last voter without another tap.
     vote: useCallback((voter, choices) => apply((g) => {

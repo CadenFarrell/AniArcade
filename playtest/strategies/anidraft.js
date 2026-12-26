@@ -9,7 +9,10 @@
 //     "Cast votes" opens; the voter's own team is never offered, so any radio
 //     is a legal vote;
 //   - the reveal is "Next role" five times, then "Next round" / "See results".
-// "Shuffle roles" is pressed now and then before a round's first pick, so the
+//   - "Best build" is the same draft with "Use their <part>" buttons, ONE
+//     "<name>’s build" radio before "Cast vote", and "Show the votes" once;
+//   - random characters have no board: the slot buttons are up at once.
+// "Shuffle roles" (or "Shuffle theme", or a named theme) is pressed now and then before a round's first pick, so the
 // reshuffle path is exercised; online only the host sees it.
 import { makeStrategy } from './base.js';
 import { find, findAll, click, choose, fill, has, wait } from '../core/generic.js';
@@ -23,6 +26,9 @@ export default makeStrategy({
   players: [3, 5],
   onlinePlayers: [3, 4],
   axes: {
+    mode: ['roles', 'build'],
+    dealFrom: ['board', 'random'],
+    theme: ['shuffle', 'heist'],
     rounds: [1, 3],
     // Locally the clock is not on the card at all; online a short one makes
     // the clock's auto-pick happen whenever a bot dawdles past it (it never
@@ -49,8 +55,19 @@ export default makeStrategy({
     const vote = find(snap, /— vote$/);
     if (vote) return click(vote, 'take the phone to vote');
 
-    // A role for the card already picked.
-    const roles = findAll(snap, /^Draft as /);
+    // Before a round's first pick, and before the slot buttons: with random
+    // characters those are on screen from the start.
+    const shuffle = find(snap, /^shuffle (roles|theme)$/i);
+    const round = snap.text.match(/Round (\d+)\//)?.[1] ?? '?';
+    if (shuffle && memory.shuffled !== round) {
+      memory.shuffled = round;
+      const theme = find(snap, /^theme$/i, { role: 'combobox' });
+      if (theme && rng.chance(0.3)) return choose(theme, theme.value === 'chef' ? 'band' : 'chef', 'name the theme');
+      if (rng.chance(0.3)) return click(shuffle, 'reshuffle');
+    }
+
+    // A slot for the card already picked, or dealt.
+    const roles = findAll(snap, /^(Draft as|Use their) /);
     if (roles.length) {
       // One decision a pick: an empty box is either filled now or left.
       const why = find(snap, /why them/i, { role: 'textbox' });
@@ -58,14 +75,8 @@ export default makeStrategy({
       return click(rng.pick(roles), 'draft it into a role');
     }
 
-    const shuffle = find(snap, /^shuffle roles$/i);
     const board = findAll(snap, /^Take /);
     if (board.length) {
-      const round = snap.text.match(/Round (\d+)\//)?.[1] ?? '?';
-      if (shuffle && memory.shuffled !== round && rng.chance(0.3)) {
-        memory.shuffled = round;
-        return click(shuffle, 'reshuffle the roles');
-      }
       return click(rng.pick(board), 'pick a card off the board');
     }
 
@@ -82,8 +93,16 @@ export default makeStrategy({
       if (cast) return click(cast, 'cast the ballot');
     }
 
-    const nextRole = find(snap, /^next role$/i);
-    if (nextRole) return click(nextRole, 'turn over the next role');
+    // One vote on a whole build.
+    const builds = findAll(snap, /’s build$/, { role: 'radio' });
+    if (builds.length) {
+      if (!builds.some((b) => b.checked)) return click(rng.pick(builds), 'vote for a build');
+      const cast = find(snap, /^cast vote$/i);
+      if (cast) return click(cast, 'cast the vote');
+    }
+
+    const nextRole = find(snap, /^(next role|show the votes)$/i);
+    if (nextRole) return click(nextRole, 'turn over the votes');
     const move = find(snap, /^(next round|see results)$/i);
     if (move) return click(move, 'move on');
 

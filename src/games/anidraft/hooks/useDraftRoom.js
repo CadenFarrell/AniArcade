@@ -99,6 +99,9 @@ export function useDraftRoom() {
     await patchState({
       game: rules.startGame({
         ids: here.map((p) => p.id),
+        mode: settings.mode,
+        dealFrom: settings.dealFrom,
+        themePick: settings.theme,
         rounds: settings.rounds,
         pool: settings.pool,
         showsOff: settings.showsOff ?? [],
@@ -106,7 +109,7 @@ export function useDraftRoom() {
         pickClock: settings.pickClock,
         roleDeck: settings.roleDeck,
         customRoles: settings.customRoles,
-        ...firstDeal(here, settings),
+        ...firstDeal(here, { ...settings, themePick: settings.theme }),
         now: now(),
       }),
       view: 'round',
@@ -123,8 +126,12 @@ export function useDraftRoom() {
   const pick = useCallback((card, slot, why = null) => applyGame((g) => rules.makePick(g, me, card, slot, { now: now(), why })), [applyGame, me, now]);
   // The host's alone, as the lobby's settings are: two phones shuffling at
   // once would each overwrite the other's roles.
-  const reshuffle = useCallback(() => (isHost
-    ? applyGame((g) => rules.reshuffleRoles(g, reshuffleDeal(g)))
+  // `pick` is a theme id when they named one (a build only).
+  const reshuffle = useCallback((pick = null) => (isHost
+    ? applyGame((g) => {
+      const { roles, theme } = reshuffleDeal(g, pick);
+      return rules.reshuffleRoles(g, roles, theme);
+    })
     : Promise.resolve()), [isHost, applyGame]);
   const vote = useCallback((choices) => applyGame((g) => rules.castBallot(g, me, choices)), [applyGame, me]);
   // The host's to press (HostNext); `from` and the phase make a second press abort.

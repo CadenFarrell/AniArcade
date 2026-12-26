@@ -1,10 +1,18 @@
 import { ROLE_DECKS } from './roles';
+import { THEMES, isTheme } from './themes';
 import { cleanShowsOff } from '../../shared/utils/showFilter';
 
 // Every option AniDraft remembers between sessions, at its literal default — and
 // the schema useGamePrefs validates a saved blob against. Setup and the lobby
 // offer the same set through one AniDraftSettings card.
 //
+//   mode: 'roles'  — a team, voted on role by role. 'build' makes one fighter
+//                    (or roommate, or thief) out of five characters and votes
+//                    once on the whole thing (themes.js).
+//   dealFrom: 'board' — one board everyone picks from. 'random' deals each
+//                    picker one character, who goes in a slot blind to the next.
+//   theme: 'shuffle' — a 'build' round's theme: a new one each round, or the
+//                    one named here. The host can still change it at the table.
 //   rounds: 3      — three drafts, with the first pick moving a seat each
 //                    round: enough for a comeback, short enough for one
 //                    sitting (a round is a draft AND a five-role vote).
@@ -15,6 +23,9 @@ import { cleanShowsOff } from '../../shared/utils/showFilter';
 //                    which with none written is just the built-in deck
 //                    (roles.js's ROLE_DECKS says why that is the default).
 export const DEFAULT_PREFS = {
+  mode: 'roles',
+  dealFrom: 'board',
+  theme: 'shuffle',
   rounds: 3,
   pool: 'main',
   pickClock: 0,
@@ -27,6 +38,18 @@ export const DEFAULT_PREFS = {
   showsOff: [],
 };
 
+export const MODE_OPTIONS = [
+  { value: 'roles', label: 'Draft a team' },
+  { value: 'build', label: 'Best build' },
+];
+export const DEAL_OPTIONS = [
+  { value: 'board', label: 'A shared board' },
+  { value: 'random', label: 'Random, one at a time' },
+];
+export const THEME_OPTIONS = [
+  { value: 'shuffle', label: 'Shuffle each round' },
+  ...THEMES.map((t) => ({ value: t.id, label: t.name })),
+];
 export const ROUNDS_OPTIONS = [1, 3, 5];
 export const ROLE_DECK_OPTIONS = ROLE_DECKS;
 export const POOL_OPTIONS = [
@@ -43,6 +66,9 @@ export const CLOCK_OPTIONS = [
 export function cleanPrefs(prefs) {
   const pick = (v, options, fallback) => (options.includes(v) ? v : fallback);
   return {
+    mode: pick(prefs?.mode, MODE_OPTIONS.map((o) => o.value), DEFAULT_PREFS.mode),
+    dealFrom: pick(prefs?.dealFrom, DEAL_OPTIONS.map((o) => o.value), DEFAULT_PREFS.dealFrom),
+    theme: isTheme(prefs?.theme) ? prefs.theme : DEFAULT_PREFS.theme,
     rounds: pick(prefs?.rounds, ROUNDS_OPTIONS, DEFAULT_PREFS.rounds),
     pool: pick(prefs?.pool, POOL_OPTIONS.map((o) => o.value), DEFAULT_PREFS.pool),
     pickClock: pick(prefs?.pickClock, CLOCK_OPTIONS.map((o) => o.value), DEFAULT_PREFS.pickClock),

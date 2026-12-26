@@ -1,3 +1,5 @@
+import { PARTS } from './themes';
+
 // The role deck: what a round asks each team to fill. Five are dealt a round
 // (rules.ROLES_PER_ROUND) and every team drafts one character into each.
 //
@@ -43,7 +45,8 @@ export const ROLE_DECK = [
   { id: 'icon', name: 'Fan Favourite', hint: 'Who the crowd is cheering for' },
 ];
 
-const BY_ID = new Map(ROLE_DECK.map((r) => [r.id, r]));
+// A build's parts (themes.js) sit in the same slots, so they are read the same way.
+const BY_ID = new Map([...ROLE_DECK, ...PARTS].map((r) => [r.id, r]));
 const BUILT_IN_IDS = ROLE_DECK.map((r) => r.id);
 
 // ── Written roles ────────────────────────────────────────────────────────

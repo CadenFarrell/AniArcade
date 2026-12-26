@@ -4,9 +4,12 @@ import RoundHeader from '../../../shared/components/RoundHeader';
 import { StartBar } from '../../../shared/components/SetupLayout';
 import { Backdrop, Button, Card, Icon, Screen } from '../../../shared/ui';
 import {
-  ROLES_PER_ROUND, currentPicker, hasVoted, isLastRound, pendingVoters, pickEndsAt, revealDone, revealedScores,
+  currentPicker, hasVoted, isBuild, isLastRound, pendingVoters, pickEndsAt, revealDone, revealedScores,
 } from '../rules';
+import { nextNote, revealWords } from '../copy';
 import Ballot from './Ballot';
+import BuildBallot from './BuildBallot';
+import BuildReveal from './BuildReveal';
 import DraftScreen from './DraftScreen';
 import RoleReveal from './RoleReveal';
 
@@ -46,7 +49,8 @@ export default function OnlineRound({ room }) {
 
   if (game.phase === 'vote') {
     if (game.order.includes(me) && !hasVoted(game, me)) {
-      return shell(<Ballot key={`${game.round}`} game={game} players={players} voter={me} onCast={room.vote} />);
+      const Vote = isBuild(game) ? BuildBallot : Ballot;
+      return shell(<Vote key={`${game.round}`} game={game} players={players} voter={me} onCast={room.vote} />);
     }
     const waiting = pendingVoters(game, active);
     return shell(
@@ -70,7 +74,7 @@ export default function OnlineRound({ room }) {
             {waiting.length ? `Waiting for ${waiting.map(nameOf).join(', ')}.` : 'Counting the votes…'}
           </p>
         </Card>
-        <StartBar width="md" status="Your votes are in.">{null}</StartBar>
+        <StartBar width="md" status={isBuild(game) ? 'Your vote is in.' : 'Your votes are in.'}>{null}</StartBar>
       </>,
     );
   }
@@ -79,19 +83,22 @@ export default function OnlineRound({ room }) {
   const done = revealDone(game);
   const last = isLastRound(game);
   const shown = revealedScores(game);
+  const words = revealWords(game, done, { host: 'The host turns over the next role.' });
   return shell(
     <>
       <PlayerRow players={players} youId={me} dimIds={room.departedIds} label="Teams" score={(p) => String(shown[p.id] ?? 0)} />
       <RoundHeader
         title="Votes Are In"
-        tag={done ? `Round ${game.round + 1}/${game.rounds}` : `Role ${game.shown + 1}/${ROLES_PER_ROUND}`}
-        hint={done ? 'Every role turned over.' : 'The host turns over the next role.'}
+        tag={words.tag}
+        hint={words.hint}
       />
-      <RoleReveal game={game} players={players} youId={me} />
-      <StartBar width="md" status={done ? (last ? 'That was the last round.' : 'Next: a new board and new roles.') : 'Reveal the next role.'} ready>
+      {isBuild(game)
+        ? <BuildReveal game={game} players={players} youId={me} />
+        : <RoleReveal game={game} players={players} youId={me} />}
+      <StartBar width="md" status={done ? (last ? 'That was the last round.' : nextNote(game)) : words.status} ready>
         {done
           ? <HostNext readyKey={`${game.round}:done`} variant="primary" size="lg" onClick={room.next}>{last ? 'See results' : 'Next round'}</HostNext>
-          : <HostNext readyKey={`${game.round}:${game.shown}`} variant="primary" size="lg" onClick={() => room.revealNext(game.shown)}>Next role</HostNext>}
+          : <HostNext readyKey={`${game.round}:${game.shown}`} variant="primary" size="lg" onClick={() => room.revealNext(game.shown)}>{words.button}</HostNext>}
       </StartBar>
     </>,
   );
