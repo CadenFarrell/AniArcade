@@ -39,6 +39,13 @@ export default makeStrategy({
       const right = find(snap, /^right end$/i);
       if (left && !left.value) return fill(left, rng.pick(['Calm', 'Cute', 'Weak']), 'write a spectrum');
       if (right && !right.value) return fill(right, rng.pick(['Chaotic', 'Scary', 'Strong']), 'write a spectrum');
+      // Named, never left to the fallback: online it stops after four random
+      // presses on one screen, and a psychic who had spent them on the editor
+      // sat in front of "Play Re:Zero" until the run was called stuck.
+      const save = left && right ? find(snap, /^save$/i) : null;
+      if (save) { memory.spectrumPicked = false; return click(save, 'save the spectrum'); }
+      const play = find(snap, /^play (?!.* next$)/i);
+      if (play) return click(play, 'play the card');
       const clue = find(snap, /clue/i, { role: 'textbox' });
       if (clue && !clue.value) return fill(clue, rng.word(), 'give a clue');
       const give = find(snap, /give the clue/i);
