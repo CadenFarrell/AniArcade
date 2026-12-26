@@ -11,6 +11,7 @@ export default {
   // where the two card modes announce what they need; a hub card has one line,
   // and it should describe what happens if you press it.
   blurb: 'Give one clue to help your friends find a hidden target on a dial. No list needed.',
+  shortBlurb: 'Read the clue, find the target',
   accent: 'purple', // drives the hub card's colour — see src/shared/ui/Badge.jsx tones
   available: true,
   // Loaded on demand — see shared/utils/lazyGame.js.

@@ -5,6 +5,7 @@ export default {
   title: 'AniFrame',
   kana: 'アニフレーム', // decorative only — see shared/ui/kanaText.js
   blurb: 'Name the anime from one frame of an episode as it zooms out.',
+  shortBlurb: 'Name the anime from one frame',
   // The decorative rust ink: every other accent is spoken for (index.css).
   accent: 'rust',
   available: true,

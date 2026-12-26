@@ -5,6 +5,7 @@ export default {
   title: 'AniDraft',
   kana: 'アニドラフト', // decorative only — see shared/ui/kanaText.js
   blurb: 'Draft a character for each role, then vote on who picked best.',
+  shortBlurb: 'Draft a team, vote on the best',
   // The decorative magenta ink: every other accent is spoken for (index.css).
   accent: 'magenta',
   available: true,

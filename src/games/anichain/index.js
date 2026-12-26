@@ -5,6 +5,7 @@ export default {
   title: 'AniChain',
   kana: 'アニチェーン', // decorative only — see shared/ui/kanaText.js
   blurb: 'Two players build a clue one word at a time until someone names the character.',
+  shortBlurb: 'Clues built one word at a time',
   // The decorative violet ink: every other accent is spoken for (index.css).
   accent: 'violet',
   available: true,

@@ -24,7 +24,7 @@ Check `GAME_IDEAS.md` for an existing write-up of the idea.
 
 ## 1. Menu entry and identity
 
-- `src/games/<id>/index.js`: the descriptor `{ id, title, kana, blurb, accent, available,
+- `src/games/<id>/index.js`: the descriptor `{ id, title, kana, blurb, shortBlurb, accent, available,
   Component, howTo }`. **`Component: lazyGame(() => import('./<Title>Game'))`**, never a
   static import (root `CLAUDE.md` "Hub and game registration"; mechanics in
   `src/hub/CLAUDE.md`). `kana` is katakana only — the font is cut to that block

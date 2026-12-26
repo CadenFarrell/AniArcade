@@ -5,6 +5,7 @@ export default {
   title: 'AniGuess',
   kana: 'アニゲス', // decorative only — see shared/ui/kanaText.js
   blurb: 'You’re a secret anime character. Ask yes/no questions to work out who.',
+  shortBlurb: 'Ask yes/no to find who you are',
   accent: 'pink', // drives the hub card's colour — see src/shared/ui/Badge.jsx tones
   available: true,
   // Loaded on demand — see shared/utils/lazyGame.js.

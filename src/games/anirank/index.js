@@ -8,6 +8,7 @@ export default {
   // modes and of any round the host sets to blind, but the opinion modes now
   // deal all ten at once by default.
   blurb: 'Put ten cards in order, by facts or by how a friend would rank them.',
+  shortBlurb: 'Rank ten cards on one board',
   accent: 'amber', // drives the hub card's colour — see src/shared/ui/Badge.jsx tones
   available: true,
   // Loaded on demand — see shared/utils/lazyGame.js.

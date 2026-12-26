@@ -5,6 +5,7 @@ export default {
   title: 'AniDodge',
   kana: 'アニドッジ', // decorative only — see shared/ui/kanaText.js
   blurb: 'Give an answer that fits the prompt, but not the same one as the judge.',
+  shortBlurb: 'Dodge the judge’s answer',
   // The decorative mauve ink: every other accent is spoken for (index.css).
   accent: 'mauve',
   available: true,

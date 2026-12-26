@@ -8,6 +8,7 @@ export default {
   // pack pool means a table can play with no lists at all, but that is a
   // setting, and a hub card has one line.
   blurb: 'Trivia about the shows you’ve watched, with a board, bets and a Daily Double.',
+  shortBlurb: 'Anime trivia from your shows',
   accent: 'red', // drives the hub card's colour — see src/shared/ui/Badge.jsx tones
   available: true,
   // Loaded on demand — see shared/utils/lazyGame.js.

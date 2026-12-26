@@ -5,6 +5,7 @@ export default {
   title: 'AniSketch',
   kana: 'アニスケッチ', // decorative only — see shared/ui/kanaText.js
   blurb: 'Draw a character while everyone races to name them.',
+  shortBlurb: 'Draw a character, beat the clock',
   // The decorative cyan: every other accent is spoken for (index.css).
   accent: 'cyan',
   available: true,

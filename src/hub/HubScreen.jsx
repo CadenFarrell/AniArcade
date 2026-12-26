@@ -284,17 +284,19 @@ function GameCard({ game, character, captioned, onPick, pinned, onPin, className
             )}
             <span className="block text-2xl">{title.word}</span>
           </span>
-          {/* The touch half of the blurb — see blurb-inline in index.css. No
+          {/* The touch half of the blurb — see blurb-inline in index.css. A line
+              written to fit (`shortBlurb`), because the full one was cut off
+              at two lines with no hover to read the rest. No
               reserved height: on a pointer this node is not displayed at all, so
               the tile is shorter there and the overlay above does the work.
               btn-pop makes everything inside display-bold, so body copy has to
               opt back out. */}
           {game.available ? (
             <span
-              className="blurb-inline mt-1 line-clamp-2 font-sans text-xs font-normal
+              className="blurb-inline mt-1 font-sans text-xs font-normal
                 normal-case leading-4 tracking-normal text-paper"
             >
-              {game.blurb}
+              {game.shortBlurb}
             </span>
           ) : (
             <span className="mt-1.5">

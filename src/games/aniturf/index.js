@@ -5,6 +5,7 @@ export default {
   title: 'AniTurf',
   kana: 'アニターフ', // decorative only — see shared/ui/kanaText.js
   blurb: 'Two teams race across a board of characters, using one-word clues.',
+  shortBlurb: 'Two teams, one-word clues',
   accent: 'plum', // drives the hub card's colour — see src/shared/ui/Badge.jsx tones
   available: true,
   // Loaded on demand — see shared/utils/lazyGame.js.

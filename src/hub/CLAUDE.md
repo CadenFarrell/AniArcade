@@ -109,7 +109,9 @@ pointer it overlays the panel on hover, which costs the tile no height and gives
 the panel's whole depth: six lines instead of two, so a 97-character blurb stops truncating
 on a 136px tile. On a touch screen there is no hover to reveal it with, and an overlay left
 showing at rest would bury the artwork on every phone permanently, so there it sits under
-the title and the tile is simply taller. The overlay is a **sibling** of the marquee rather
+the title and the tile is simply taller. **The touch one is a line of its own, `shortBlurb`**
+(2026-12-26): the full blurb was clamped to two lines with no way to read the rest.
+`shortBlurb.test.js` holds it to 36 characters, two lines on a 360px phone. The overlay is a **sibling** of the marquee rather
 than a child, because the marquee is `aria-hidden` and nesting the text inside would drop
 the blurb out of the button's accessible name.
 
