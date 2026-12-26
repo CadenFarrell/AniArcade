@@ -39,18 +39,19 @@ export default function SpokenRace({
           <Button variant="success" size="lg" sound="yes" onClick={() => onAward(true, { bonus: seasonMode === 'bonus' })}>
             {seasonMode === 'off' ? 'Right' : 'Show and season'}
           </Button>
-          {seasonMode !== 'off' && (
-            <Button
-              variant="secondary"
-              size="lg"
-              sound={seasonMode === 'bonus' ? 'yes' : 'no'}
-              className="col-span-2"
-              onClick={() => onAward(seasonMode === 'bonus')}
-            >
-              Just the show
-            </Button>
-          )}
         </div>
+        {seasonMode !== 'off' && (
+          <Button
+            variant="secondary"
+            size="lg"
+            sound={seasonMode === 'bonus' ? 'yes' : 'no'}
+            fullWidth
+            className="mt-3"
+            onClick={() => onAward(seasonMode === 'bonus')}
+          >
+            Just the show
+          </Button>
+        )}
       </Card>
     );
   }

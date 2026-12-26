@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Combobox from './Combobox';
-import { scrollNeeded } from './useAboveKeyboard';
+import { followKeyboard, scrollNeeded } from './aboveKeyboard';
 
 afterEach(cleanup);
 
@@ -69,5 +69,26 @@ describe('on a phone', () => {
     expect(scrollNeeded({ boxTop: 200, listBottom: 450, ...view })).toBe(0);
     expect(scrollNeeded({ boxTop: 300, listBottom: 560, ...view })).toBe(68);
     expect(scrollNeeded({ boxTop: 100, listBottom: 700, ...view })).toBe(36);
+  });
+
+  it('makes room for the keyboard, follows it, and tidies up after', () => {
+    vi.useFakeTimers();
+    const view = Object.assign(new EventTarget(), { height: 400, offsetTop: 0 });
+    vi.stubGlobal('visualViewport', view);
+    vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(800);
+    const scrollBy = vi.fn();
+    vi.stubGlobal('scrollBy', scrollBy);
+    const at = (top, bottom) => ({ closest: () => null, getBoundingClientRect: () => ({ top, bottom }) });
+    const follow = followKeyboard(at(300, 350), () => at(360, 552));
+    expect(document.body.style.paddingBottom).toBe('400px');
+    expect(scrollBy).toHaveBeenLastCalledWith(0, 160);
+    view.height = 500;
+    view.dispatchEvent(new Event('resize'));
+    expect(scrollBy).toHaveBeenLastCalledWith(0, 60);
+    follow.stop();
+    vi.runAllTimers();
+    expect(document.body.style.paddingBottom).toBe('');
+    vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 });

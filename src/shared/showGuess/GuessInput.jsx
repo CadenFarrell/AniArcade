@@ -91,7 +91,7 @@ export default function GuessInput({
           <p className="mb-1.5 text-sm text-fg-helper">
             {seasonMode === 'required' ? 'Which season? You need it to score.' : 'Which season? It’s worth a bonus.'}
           </p>
-          <div className="grid grid-cols-6 gap-2">
+          <div className="flex gap-2">
             {SEASONS.map((n) => (
               <button
                 key={n}
@@ -100,7 +100,7 @@ export default function GuessInput({
                 aria-pressed={season === n}
                 disabled={disabled}
                 onClick={() => setSeason((s) => (s === n ? null : n))}
-                className={`focus-pop min-h-12 rounded-pop-sm border font-display text-lg font-bold ${
+                className={`focus-pop min-h-11 flex-1 rounded-pop-sm border font-display text-lg font-bold ${
                   season === n ? 'border-ink bg-ink text-paper' : 'border-ink bg-surface text-fg-strong hover:bg-wash'}`}
               >
                 {seasonLabel(n)}

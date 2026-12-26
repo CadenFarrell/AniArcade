@@ -1,10 +1,10 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Input } from './Field';
-import { isTouch, useAboveKeyboard } from './useAboveKeyboard';
 
 // Over a phone's keyboard there is room for the box, this many rows, and
 // whatever is being guessed. The best matches come first.
 const TOUCH_ROWS = 4;
+const isTouch = () => Boolean(window.matchMedia?.('(pointer: coarse)')?.matches);
 
 // The typeahead shell: a text box with a ranked suggestion list under it.
 //
@@ -57,7 +57,18 @@ export default function Combobox({
   // has to know the list was dismissed.
   const open = suggestions.length > 0 && !dismissed;
   const listId = useId();
-  useAboveKeyboard(rootRef, listRef, { focused, count: open ? suggestions.length : 0 });
+  // Keeps the list above a phone's keyboard (aboveKeyboard.js).
+  const keyboard = useRef(null);
+  useEffect(() => {
+    if (!focused || !touch) return undefined;
+    let done = false;
+    import('./aboveKeyboard').then((m) => {
+      if (!done) keyboard.current = m.followKeyboard(rootRef.current, () => listRef.current);
+    }, () => {});
+    return () => { done = true; keyboard.current?.stop(); keyboard.current = null; };
+  }, [focused, touch]);
+  const count = open ? suggestions.length : 0;
+  useEffect(() => { keyboard.current?.fit(); }, [count]);
   const optionId = (i) => `${listId}-opt-${i}`;
 
   const change = (text) => {
@@ -145,7 +156,7 @@ export default function Combobox({
               // onMouseDown, not onClick: the input blurs first, and a list that
               // unmounts on blur would swallow the click entirely.
               onMouseDown={(e) => { e.preventDefault(); pick(option); }}
-              className={`flex min-h-12 cursor-pointer items-center gap-3 px-4 py-2
+              className={`flex min-h-14 cursor-pointer items-center gap-3 px-4 py-2
                 ${i === activeIdx ? 'bg-pop-pink/15' : 'hover:bg-wash'}`}
             >
               {renderOption(option)}
