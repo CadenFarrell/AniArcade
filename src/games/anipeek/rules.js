@@ -372,7 +372,7 @@ export function peekAwards(log = [], players = [], { nameOf = () => '' } = {}) {
   const wrongest = clearLeader(tally(quotes, (l) => l.by));
   if (wrongest) {
     const l = quotes.filter((x) => x.by === wrongest.id).at(-1);
-    out.push(award('Seeing things', byId(l.by), `Said “${l.text}”${nameOf(l.card) ? ` — it was ${nameOf(l.card)}` : ''}`, { roast: true }));
+    out.push(award('Seeing things', byId(l.by), `Said “${l.text}”${nameOf(l.card) ? `, but it was ${nameOf(l.card)}` : ''}`, { roast: true }));
   }
   const stare = clearBest(missed, (l) => l.tiles);
   if (stare && stare.tiles >= 10) out.push(award('Staring contest', byId(stare.by), `Uncovered ${stare.tiles} tiles and still missed ${them(stare)}`, { roast: true }));

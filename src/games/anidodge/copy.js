@@ -15,7 +15,7 @@ export function setupStatus({ count, dealable = true, settings, packStatus, judg
   if (count < min) {
     status = online
       ? `Waiting for more players. You need a judge and at least ${min - 1} dodgers.`
-      : `Seat at least ${min}: a judge and ${min - 1} dodgers.`;
+      : `Add at least ${min}: a judge and ${min - 1} dodgers.`;
   } else if (loading) status = 'Loading show facts…';
   else if (!dealable) status = 'These lists are too small. Add a player with a list.';
   else status = `${judgeName ? `${judgeName} judges` : 'Random judge'} · ${count - 1} dodgers · ${settings.lives} ${settings.lives === 1 ? 'life' : 'lives'} each`;

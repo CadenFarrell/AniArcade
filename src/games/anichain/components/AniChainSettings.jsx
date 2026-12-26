@@ -9,7 +9,7 @@ import { MIN_PLAYERS } from '../rules';
 
 const SHAPE_HELP = {
   pair: {
-    text: 'Two clue-givers, everyone else guesses. The pair moves one seat each round.',
+    text: 'Two clue-givers, everyone else guesses. The pair changes each round.',
     more: 'The guesser scores, and each giver scores half.',
   },
   rivals: {
@@ -17,7 +17,7 @@ const SHAPE_HELP = {
     more: 'Don’t say too much, or the other team guesses it next.',
   },
   teams: {
-    text: 'Teams take turns. Each team’s pair gives to its own guessers while the other team watches.',
+    text: 'Teams take turns. Each team’s pair gives clues to their own team while the other team watches.',
     more: 'You only have to work with your partner.',
   },
 };
@@ -41,7 +41,7 @@ export default function AniChainSettings({ values, onChange, onReset, players = 
   const shown = local ? values : { ...values, wordClock: DEFAULT_PREFS.wordClock, words: DEFAULT_PREFS.words };
   return (
     <Card title="Settings" action={<DetailToggle />} padding="lg" className="mb-6">
-      <Field label="Table" htmlFor="anichain-shape" className="mb-2">
+      <Field label="Teams" htmlFor="anichain-shape" className="mb-2">
         <Select id="anichain-shape" value={values.shape} onChange={(e) => onChange('shape', e.target.value)}>
           {SHAPE_OPTIONS.map((o) => (
             <option key={o.value} value={o.value}>{o.label} ({MIN_PLAYERS[o.value]}+)</option>
@@ -79,18 +79,18 @@ export default function AniChainSettings({ values, onChange, onReset, players = 
           setup screen is not seconds of scrolling); the cap, the clock, which
           shows and who can be dealt fold. */}
       <MoreSettings>
-        <Field label="Word cap" htmlFor="anichain-cap" className="mb-2">
+        <Field label="Longest sentence" htmlFor="anichain-cap" className="mb-2">
           <Select id="anichain-cap" value={String(values.cap)} onChange={(e) => onChange('cap', Number(e.target.value))}>
             {CAP_OPTIONS.map((n) => <option key={n} value={String(n)}>{n} words</option>)}
           </Select>
         </Field>
-        <SettingHelp className="mb-5" more="A right guess after word 1 is worth the cap, one less for every word after it. A short cap is a sprint; a long one leaves room for the sentence to wander off and come back.">
+        <SettingHelp className="mb-5" more="A right guess after the first word scores the most. Each extra word takes off a point.">
           The longest a sentence can get before the turn is over.
         </SettingHelp>
 
         {local && (
           <>
-            <Field label="Word clock" htmlFor="anichain-clock" className="mb-2">
+            <Field label="Time for each word" htmlFor="anichain-clock" className="mb-2">
               <Select id="anichain-clock" value={String(values.wordClock)} onChange={(e) => onChange('wordClock', Number(e.target.value))}>
                 {WORD_CLOCK_OPTIONS.map((o) => <option key={o.value} value={String(o.value)}>{o.label}</option>)}
               </Select>
@@ -110,7 +110,7 @@ export default function AniChainSettings({ values, onChange, onReset, players = 
             {POOL_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </Select>
         </Field>
-        <SettingHelp more="Supporting characters make for much harder sentences. Either way the deal looks first for someone a giver and a guesser both have on their lists.">
+        <SettingHelp more="Supporting characters are much harder to describe. The game first looks for someone a clue-giver and a guesser both know.">
           Who the secret character can be.
         </SettingHelp>
       </MoreSettings>

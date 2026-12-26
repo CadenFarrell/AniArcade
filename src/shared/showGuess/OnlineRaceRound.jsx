@@ -20,7 +20,7 @@ export default function OnlineRaceRound({
       return (
         <div className="mt-6">
           <p className="mb-4 text-center font-display text-xl font-extrabold text-fg-strong">
-            You buzzed — name the anime
+            You buzzed. Name the anime
           </p>
           <GuessInput
             key={question.id}
@@ -76,7 +76,7 @@ export default function OnlineRaceRound({
           way past it. */}
       {clipDone && (
         <div className="mt-4 text-center">
-          <GhostButton onClick={onGiveUp}>Nobody got it — reveal the answer</GhostButton>
+          <GhostButton onClick={onGiveUp}>Nobody got it. Reveal the answer</GhostButton>
         </div>
       )}
     </div>

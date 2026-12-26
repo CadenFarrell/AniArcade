@@ -28,7 +28,7 @@ export const POPULARITY_LEVELS = [
   {
     id: 'any',
     label: 'Anything',
-    blurb: 'Every eligible show, however obscure.',
+    blurb: 'Every show, even lesser-known ones.',
     // null, not 0: a quantile of zero still sorts measured entries above
     // unmeasured ones, so only an off switch leaves the pool exactly as it was.
     quantile: null,
@@ -42,13 +42,13 @@ export const POPULARITY_LEVELS = [
   {
     id: 'popular',
     label: 'Popular',
-    blurb: 'The top third. Fewer deep cuts, faster rounds.',
+    blurb: 'The top third. Easier to guess.',
     quantile: 0.7,
   },
   {
     id: 'iconic',
     label: 'Iconic',
-    blurb: 'Only the giants. Needs a big shared list to stay varied.',
+    blurb: 'Only the most famous. With a small list, shows may repeat.',
     quantile: 0.88,
   },
 ];

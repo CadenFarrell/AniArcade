@@ -138,7 +138,7 @@ export default function CategoryPicker({
           onChange={(e) => { setDraft(e.target.value); setFilter(e.target.value); }}
           onKeyDown={(e) => { if (e.key === 'Enter') commit(); }}
           maxLength={MAX_LABEL_LEN}
-          aria-label={`${title} — type one or search the list`}
+          aria-label={`${title}. Type one or search the list`}
           placeholder={noun === 'show' ? 'e.g. Has a terrible dub' : 'e.g. Wears a hat'}
           autoComplete="off"
           className="text-lg"

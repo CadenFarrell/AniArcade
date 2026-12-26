@@ -944,7 +944,7 @@ describe('the session log and awards', () => {
     ];
     const t = titles(log);
     expect(t['Ran dry']).toEqual(['a', 'Spent all 10 names on “Isekai” and never got it']);
-    expect(t['Swing and a miss']).toEqual(['a', 'Guessed “Swords” — it was Isekai']);
+    expect(t['Swing and a miss']).toEqual(['a', 'Guessed “Swords”, but it was Isekai']);
     expect(t['Brick wall']).toEqual(['b', '8 names, 6 Nos, on “Isekai”']);
     expect(t['White flag']).toEqual(['c', 'Gave up on “Isekai” with 7 names left']);
   });

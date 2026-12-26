@@ -301,7 +301,7 @@ export function sketchAwards(log = [], players = []) {
   const firsts = lines.filter((l) => Object.keys(l.got ?? {}).length)
     .map((l) => ({ by: l.drawer, left: Math.max(...Object.values(l.got).map((g) => g.left ?? 0)), l }));
   const fast = clearBest(firsts, (f) => f.left);
-  if (fast) out.push(award('Speed painter', byId(fast.by), `Drew ${who(fast.l)} — named with ${fast.left}s to go`));
+  if (fast) out.push(award('Speed painter', byId(fast.by), `Drew ${who(fast.l)}, named with ${fast.left}s to go`));
 
   const full = lines.filter((l) => (l.guessers ?? []).length >= 2 && l.guessers.every((id) => l.got?.[id]))
     .map((l) => ({ by: l.drawer, l }));

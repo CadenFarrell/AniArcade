@@ -148,7 +148,7 @@ export default function OnlineGame({ onBack, onExit }) {
             <p className="mb-4 text-center text-base text-fg-helper">
               {open
                 ? 'Tap a card, then a slot. Tap two slots to swap them. Lock in when you’re done.'
-                : 'Pick a slot. Once it is placed it cannot be moved.'}
+                : 'Pick a slot. You can’t move it afterwards.'}
             </p>
           )}
 

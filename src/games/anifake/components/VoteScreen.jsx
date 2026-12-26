@@ -66,7 +66,7 @@ export default function VoteScreen({
           <Handoff
             player={voter}
             note="Votes are secret. Everyone else, look away."
-            cta={`I'm ${voter?.name} — let me vote`}
+            cta={`I'm ${voter?.name}. Let me vote`}
             onReady={() => setHandedOver(true)}
           />
         </Screen>
@@ -84,7 +84,7 @@ export default function VoteScreen({
       <Backdrop />
       <Screen width="md">
         <Wordmark tone="teal" size="sm" level={2} className="mb-6">
-          {isRunoff ? 'Runoff' : 'Who is the fake?'}
+          {isRunoff ? 'Second vote' : 'Who is the fake?'}
         </Wordmark>
 
         {/* The terminator has to be said out loud, or a runoff that ends with
@@ -118,7 +118,7 @@ export default function VoteScreen({
             <p className="mt-1 text-fg-helper">Waiting for everyone else…</p>
           </Card>
         ) : (
-          <Card title={`${voter?.name ?? 'You'} — pick one`} padding="lg" className="mb-6">
+          <Card title={`${voter?.name ?? 'You'}, pick one`} padding="lg" className="mb-6">
             {/* The ballot as a line-up: a card per suspect wearing their face,
                 in seat order, so the table reads it the way a manga sets out a
                 row of suspects rather than as a form. Every card keeps the same
@@ -147,7 +147,7 @@ export default function VoteScreen({
                 that moving the marker was meant to end. Only once one exists. */}
             {voted.length > 0 && (
               <p className="mt-3 text-sm text-fg-subtle">
-                <Icon name="check" /> their own ballot is already in — not a vote against them
+                <Icon name="check" /> means they’ve voted, not that someone voted for them.
               </p>
             )}
           </Card>

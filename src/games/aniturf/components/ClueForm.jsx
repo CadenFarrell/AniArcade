@@ -26,7 +26,7 @@ export default function ClueForm({ board, onSubmit, disabled = false, max = MAX_
   const check = validClue(word, board);
   const typed = word.trim().length > 0;
   const idle = max === 1
-    ? 'Opening clue: one square. Moving first is the head start.'
+    ? 'The first clue of the game is for one square only, because going first is an advantage.'
     : 'One word, and how many squares it points to.';
   const status = typed && !check.ok ? check.reason : idle;
   const label = 'mb-1 block font-display text-[11px] font-bold text-fg-helper';

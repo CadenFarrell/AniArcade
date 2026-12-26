@@ -69,7 +69,7 @@ export default function FrameView({ question, step = 0, revealed = false, hidden
           <img
             key={question.stillUrl}
             src={question.stillUrl}
-            alt={revealed ? `A frame from ${question.animeTitle}` : 'A frame from the episode — which anime is it?'}
+            alt={revealed ? `A frame from ${question.animeTitle}` : 'A frame from the episode. Which anime is it?'}
             referrerPolicy="no-referrer"
             decoding="async"
             draggable={false}

@@ -56,7 +56,7 @@ export default function OnlineLobby({ room, pack }) {
               {settings.rounds} rounds need {settings.rounds} characters with portraits, and the lists here hold {available}.
               {settings.sharedOnly
                 ? ' Turn off “Shared characters only”, play fewer rounds, or add more lists.'
-                : ' Play fewer rounds, or someone imports a list.'}
+                : ' Play fewer rounds, or have someone add a list.'}
             </Banner>
           )}
         </>

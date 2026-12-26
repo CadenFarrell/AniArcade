@@ -16,10 +16,10 @@ import MatchLengthSetting from '../../../shared/components/MatchLengthSetting';
 
 // The dial's shared lines talk about "what you share"; this pool is nobody's list.
 const POPULAR_BLURBS = {
-  any: 'Any show in the pool, deep cuts included.',
-  known: 'The better-known half. Best when nobody has compared lists.',
-  popular: 'The top third. Fewer characters nobody can place.',
-  iconic: 'Only the giants.',
+  any: 'Any show, even lesser-known ones.',
+  known: 'The better-known half. Good if you haven’t compared lists.',
+  popular: 'The top third. Fewer characters that nobody knows.',
+  iconic: 'Only the most famous shows.',
 };
 
 /**

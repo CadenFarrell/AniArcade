@@ -87,7 +87,7 @@ export default function OnlineRound({ room }) {
         <RoundHeader title={revealTitle(game.result)} tag={`Turn ${turn + 1}/${totalTurns(game)}`} />
         <RoundReveal game={game} players={players} youId={me} />
       </>,
-      <StartBar width="md" status={last ? 'That was the last turn.' : 'Anyone can move the table on.'} ready>
+      <StartBar width="md" status={last ? 'That was the last turn.' : 'Anyone can start the next one.'} ready>
         <Button variant="primary" size="lg" onClick={room.next}>{label}</Button>
       </StartBar>,
     );
@@ -107,14 +107,14 @@ export default function OnlineRound({ room }) {
   const hint = !n
     ? `${plain(first)} starts. A right guess on word 1 is worth ${valueAt(game.cap, 1)}.`
     // Said of the word just spoken, by name — see LocalRound.
-    : `${forTeam ? `${plain(game.chain[n - 1].by)}’s word is for ${forTeam} only. ` : ''}One guess each — worth ${currentValue(game)} now.`;
+    : `${forTeam ? `${plain(game.chain[n - 1].by)}’s word is for ${forTeam} only. ` : ''}One guess each. A right guess is worth ${currentValue(game)} now.`;
 
   let bar;
   if (amGiver) {
     if (speaker === me && !capped && card) {
       const wait = !open ? (game.guesses.some((g) => g.verdict === 'pending')
         ? 'Checking a guess…'
-        : `Waiting for guesses — ${windowClock.secondsLeft}s.`) : null;
+        : `Waiting for guesses: ${windowClock.secondsLeft}s.`) : null;
       bar = <WordBar key={`${turn}:${n}`} banned={card.banned} wait={wait} onAdd={room.addWord} />;
     } else {
       bar = (
@@ -127,7 +127,7 @@ export default function OnlineRound({ room }) {
     bar = (
       <GuessBar
         key={`${turn}:${n}`}
-        status={`One guess on word ${n} — worth ${currentValue(game)}.`}
+        status={`One guess on word ${n}, worth ${currentValue(game)}.`}
         onGuess={room.guess}
         onPass={room.pass}
       />

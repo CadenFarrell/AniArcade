@@ -61,7 +61,7 @@ export default function AniFrameSettings({ players, values, index, onChange, dis
         </Field>
 
         <div className="mb-2 flex flex-col gap-4 sm:flex-row">
-          <Field label="Guess time (s)" htmlFor="aniframe-guess-seconds" className="flex-1">
+          <Field label="Seconds to guess" htmlFor="aniframe-guess-seconds" className="flex-1">
             <NumberInput
               id="aniframe-guess-seconds"
               ariaLabel="Guess time in seconds"
@@ -73,7 +73,7 @@ export default function AniFrameSettings({ players, values, index, onChange, dis
             />
           </Field>
           {isRace(values.mode) && (
-            <Field label="Answer time (s)" htmlFor="aniframe-answer-seconds" className="flex-1">
+            <Field label="Seconds to answer" htmlFor="aniframe-answer-seconds" className="flex-1">
               <NumberInput
                 id="aniframe-answer-seconds"
                 ariaLabel="Answer time after buzzing, in seconds"
@@ -186,7 +186,7 @@ export default function AniFrameSettings({ players, values, index, onChange, dis
           <SettingHelp
             indent
             className="mb-5"
-            more="A frame from a late season can show who is still around by then. Off, frames come from a show's first season, and never its last two episodes."
+            more="Later seasons can give away what happens. With this off, frames only come from first seasons, and never the last two episodes."
           >
             Frames from every season, not just the first. Spoilers possible.
           </SettingHelp>
@@ -229,7 +229,7 @@ export default function AniFrameSettings({ players, values, index, onChange, dis
           <SettingHelp>
             {yearNarrowed
               ? 'Shows with no known date are left out.'
-              : 'Leave at the full range to include everything, dated or not.'}
+              : 'Keep the full range to include every show, even ones with no known date.'}
           </SettingHelp>
         </MoreSettings>
 

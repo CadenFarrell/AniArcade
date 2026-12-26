@@ -153,7 +153,7 @@ export default function TierBoard({
               ? setConfirmFormat(true)
               : apply(setFormat(list, ranked ? 'tiers' : 'ranked')))}
           >
-            {ranked ? 'Use tiers' : 'Use 1–N'}
+            {ranked ? 'Use tiers' : 'Use one ranking'}
           </Button>
           {!ranked && (
             <Button
@@ -254,7 +254,7 @@ export default function TierBoard({
               {/* Not the toolbar button's words: that button is still on the
                   page behind this dialog, and two controls with one name read
                   as one control to a screen reader. */}
-              {ranked ? 'Switch to tiers' : 'Switch to 1–N'}
+              {ranked ? 'Switch to tiers' : 'Switch to one ranking'}
             </Button>
             <Button variant="neutral" size="lg" fullWidth onClick={() => setConfirmFormat(false)}>
               Cancel
@@ -274,7 +274,7 @@ export default function TierBoard({
           <span className="font-display text-base font-extrabold text-fg-strong">
             Holding {byId.get(heldId).title}
           </span>
-          <span className="ml-2 text-base text-fg-helper">— tap a row to place it</span>
+          <span className="ml-2 text-base text-fg-helper">Tap a row to place it</span>
           <GhostButton className="ml-3" onClick={() => setHeldId(null)}>Put down</GhostButton>
         </div>
       )}

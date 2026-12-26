@@ -118,7 +118,7 @@ describe('dealGame', () => {
   it('says how many rounds a small list holds rather than dealing short', () => {
     const res = dealGame([profile('Ada', bigList(6))], SETTINGS, null, seeded(1));
     expect(res.deal).toBeUndefined();
-    expect(res.error).toMatch(/need 8/);
+    expect(res.error).toMatch(/needs 8/);
     expect(res.found).toBeLessThan(8);
   });
 

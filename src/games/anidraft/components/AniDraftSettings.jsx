@@ -80,7 +80,7 @@ export default function AniDraftSettings({ values, onChange, onReset, players = 
             {POOL_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </Select>
         </Field>
-        <SettingHelp more="Either way the board favours characters more of the table has on their lists, so there is someone to argue about.">
+        <SettingHelp more="The board favours characters that more of you have on your lists.">
           Who can turn up on the board.
         </SettingHelp>
       </MoreSettings>

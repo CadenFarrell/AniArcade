@@ -344,7 +344,7 @@ describe('draftAwards', () => {
     expect(t.Dynasty).toEqual(['b', 'Won 4 of 5 roles in round 1']);
     expect(t['Silver tongue']).toEqual(['a', `Won ${role('captain')} with “Main character energy”`]);
     expect(t['Steal of the draft']).toEqual(['b', `Pick 14, Hero 9, won ${role('boss')}`]);
-    expect(t['First-round bust']).toEqual(['b', 'Pick 2, Hero 5 — not one vote']);
+    expect(t['First-round bust']).toEqual(['b', 'Hero 5 at pick 2 got no votes']);
     expect(t.Bridesmaid).toEqual(['c', 'Lost 3 roles by a single vote']);
   });
 
@@ -372,7 +372,7 @@ describe('draftAwards', () => {
     }));
     const t = titles(log);
     expect(t.Benchwarmer).toEqual(['a', 'Not one vote, 2 rounds']);
-    expect(t['Hot take']).toEqual(['a', '“Trust me” — not one vote for Hero 2']);
+    expect(t['Hot take']).toEqual(['a', '“Trust me” got no votes for Hero 2']);
     expect(t.Autopilot).toEqual(['a', 'The clock picked for them 2 times']);
   });
 });

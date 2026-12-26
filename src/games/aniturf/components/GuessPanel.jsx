@@ -31,9 +31,9 @@ export default function GuessPanel({
   const live = selected != null && canClaim(game, team, selected) ? selected : null;
   const left = game.claimsLeft;
   const clueLine = game.clue ? `“${game.clue.word}” · ${game.clue.number}` : '';
-  const status = waiting ? `${clueLine} — checking the key…`
-    : canAct ? `${clueLine} — ${live != null ? `claim ${game.board[live].name}?` : 'pick a square, then claim it.'}`
-      : `${clueLine} — ${TEAM_NAMES[team]} is choosing.`;
+  const status = waiting ? `${clueLine}. Checking the key…`
+    : canAct ? `${clueLine}. ${live != null ? `Claim ${game.board[live].name}?` : 'Pick a square, then claim it.'}`
+      : `${clueLine}. ${TEAM_NAMES[team]} is choosing.`;
   return (
     <>
       <RoundHeader

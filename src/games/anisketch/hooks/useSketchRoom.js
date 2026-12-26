@@ -125,7 +125,7 @@ export function useSketchRoom() {
     if (!patch || Object.keys(patch).length === 0) return undefined;
     return { ...g, ...patch };
   }).catch((e) => {
-    setSyncError(e?.message || 'Could not sync with the room — check your connection.');
+    setSyncError(e?.message || 'Couldn’t reach the room. Check your connection.');
     return false;
   }), [roomCode, setSyncError]);
 
@@ -152,7 +152,7 @@ export function useSketchRoom() {
     if (!mine || !choices.some((c) => c.key === key)) return;
     const stored = await set(ref(getFirebaseDb(), `rooms/${roomCode}/secrets/${me}/pick`), key)
       .then(() => true)
-      .catch((e) => { setSyncError(e?.message || 'Could not save your pick — check your connection.'); return false; });
+      .catch((e) => { setSyncError(e?.message || 'Couldn’t save your pick. Check your connection.'); return false; });
     if (stored) await applyGame((g) => rules.startDrawing(g, me, now()));
   }, [mine, choices, roomCode, me, applyGame, now, setSyncError]);
 
@@ -205,7 +205,7 @@ export function useSketchRoom() {
         const db = getFirebaseDb();
         const node = { forGame: gameNo, forTurn: turn, deal: game.deal, choices: offer, pick: null };
         const stored = await set(ref(db, `rooms/${roomCode}/secrets/${me}`), node).then(() => true).catch((e) => {
-          setSyncError(e?.message || 'Could not deal your choices — check your connection.');
+          setSyncError(e?.message || 'Couldn’t deal your choices. Check your connection.');
           return false;
         });
         if (!stored) return false;

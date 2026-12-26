@@ -51,7 +51,7 @@ export default function AniFrameSetup({ onStart, preparing, progress, error, onB
 
   const status = preparing && progress
     ? `Loading frames… ${progress.done}/${progress.total}`
-    : players.length === 0 ? 'Seat at least one player.'
+    : players.length === 0 ? 'Add at least one player.'
       : !popular && !everyoneHasShows ? 'Everyone needs an anime list, or play “Any popular show”.'
         : index === undefined ? 'Loading the frames…'
           : inPlay === 0 ? 'No shows with frames in play.'
@@ -76,7 +76,7 @@ export default function AniFrameSetup({ onStart, preparing, progress, error, onB
       )}
       {!popular && !everyoneHasShows && players.length > 0 && (
         <Banner tone="warning" className="mb-4">
-          Everyone needs an anime list. Tap a player’s face to add one, or switch The frames to “Any popular show”.
+          Everyone needs an anime list. Tap a player’s face to add one, or change “Frames from” to “Any popular show”.
         </Banner>
       )}
       {error && <Banner tone="danger" className="mb-4">{error}</Banner>}

@@ -143,7 +143,7 @@ export function useChainRoom(pack = null) {
       if (!patch || Object.keys(patch).length === 0) return undefined;
       return { ...g, ...patch };
     }).catch((e) => {
-      setSyncError(e?.message || 'Could not sync with the room — check your connection.');
+      setSyncError(e?.message || 'Couldn’t reach the room. Check your connection.');
       return false;
     });
   }, [roomCode, setSyncError]);
@@ -242,7 +242,7 @@ export function useChainRoom(pack = null) {
         const db = getFirebaseDb();
         const writes = Object.fromEntries(game.givers.map((id) => [`rooms/${roomCode}/secrets/${id}`, node]));
         const stored = await update(ref(db), writes).then(() => true).catch((e) => {
-          setSyncError(e?.message || 'Could not deal the card — check your connection.');
+          setSyncError(e?.message || 'Couldn’t deal the card. Check your connection.');
           return false;
         });
         if (!stored) return false;

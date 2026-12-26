@@ -18,7 +18,7 @@ export default function JudgeCard({ players, value, onChange, disabled = false }
           {players.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </Select>
       </Field>
-      <SettingHelp more="The judge doesn’t win or lose: they referee, and try to say what the dodgers will say. Their game is reading the table.">
+      <SettingHelp more="The judge can’t win or lose. They try to guess what everyone else will say.">
         One player judges the whole game. Everyone else dodges.
       </SettingHelp>
     </Card>

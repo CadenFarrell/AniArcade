@@ -1021,7 +1021,7 @@ export function tagAwards(log = [], players = []) {
   const swing = clearLeader(tally(swings, (r) => r.by));
   if (swing) {
     const r = latest(swings, swing.id);
-    out.push(award('Swing and a miss', byId(swing.id), `Guessed “${r.text}” — it was ${r.category ?? 'something else'}`, { roast: true }));
+    out.push(award('Swing and a miss', byId(swing.id), `Guessed “${r.text}”, but it was ${r.category ?? 'something else'}`, { roast: true }));
   }
   const tough = clearLeader(sumBy(lines, (l) => l.noVotes), { min: 3 });
   if (tough) out.push(award('Tough crowd', byId(tough.id), `Voted down ${tough.n} guesses`, { roast: true }));

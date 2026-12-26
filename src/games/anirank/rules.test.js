@@ -940,7 +940,7 @@ describe('matchAwards', () => {
     expect(t.Pinpoint).toEqual(['b', '7 of 10 cards in exactly the right slot']);
     expect(t['Glow-up']).toEqual(['a', 'From 15/45 to 40/45 the next round']);
     expect(t['Upside down']).toEqual(['a', '15 of 45 comparisons right']);
-    expect(t['Way off']).toEqual(['a', 'Put Naruto at #1 — it belongs at #9']);
+    expect(t['Way off']).toEqual(['a', 'Put Naruto at #1, but it belongs at #9']);
     expect(t.Freefall).toEqual(['b', 'From 44/45 to 20/45 the next round']);
   });
 

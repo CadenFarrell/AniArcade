@@ -60,14 +60,14 @@ export default function PrivacyModal({ onClose }) {
         </li>
       </Section>
 
-      <Section title="Importing a list">
+      <Section title="Adding a list">
         <li className="text-fg-body">
           The username you enter is sent to AniList, Kitsu or MyAnimeList (through a small relay on
           Cloudflare) to fetch your public list. A list file is read on this device, and its shows
           are looked up on AniList.
         </li>
         <li className="text-fg-body">
-          While the arcade is open, a list imported by username is fetched again every few hours, so
+          While the arcade is open, a list added by username is fetched again every few hours, so
           shows you finish there turn up here.
         </li>
         <li className="text-fg-body">

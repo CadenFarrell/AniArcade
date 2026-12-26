@@ -992,7 +992,7 @@ export function matchAwards(log = [], players = []) {
   if (stab) {
     const e = latest(stabs, stab.id);
     out.push(award('Wild stab', byId(stab.id), e.secretName
-      ? `Guessed ${e.stealGuess} — it was ${e.secretName}`
+      ? `Guessed ${e.stealGuess}, but it was ${e.secretName}`
       : `Guessed ${e.stealGuess}, and missed`, { roast: true }));
   }
   return out.filter(Boolean);

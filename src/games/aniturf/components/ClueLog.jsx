@@ -36,11 +36,11 @@ export default function ClueLog({ game, players, limit = null }) {
                   {events.map((e, j) => (
                     <li key={j} className="flex items-center gap-1">
                       {e.kind === 'claim' && <><Mark yes label="claimed" /> {name(e.cell)}</>}
-                      {e.kind === 'miss' && <><Mark yes={false} label="scorched" /> {name(e.cell)}</>}
+                      {e.kind === 'miss' && <><Mark yes={false} label="blocked" /> {name(e.cell)}</>}
                       {e.kind === 'trap' && (
                         <>
                           <Mark yes={false} label="trap" /> {name(e.cell)}
-                          {e.undone != null && <> — lost {name(e.undone)}</>}
+                          {e.undone != null && <>, lost {name(e.undone)}</>}
                         </>
                       )}
                       {e.kind === 'stop' && <span className="text-fg-helper">Stopped</span>}

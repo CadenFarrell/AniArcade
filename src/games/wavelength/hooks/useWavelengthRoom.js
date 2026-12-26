@@ -193,7 +193,7 @@ export function useWavelengthRoom() {
       if (!patch || Object.keys(patch).length === 0) return; // abort — rule no-op
       return { ...current, ...patch };
     }).catch((e) => {
-      setSyncError(e?.message || 'Could not sync with the room — check your connection.');
+      setSyncError(e?.message || 'Couldn’t reach the room. Check your connection.');
     });
   }, [roomCode, setSyncError]);
 

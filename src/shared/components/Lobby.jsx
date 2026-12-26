@@ -72,7 +72,7 @@ function ShareInvite({ code }) {
       await navigator.clipboard.writeText(url);
       setNote('Link copied');
     } catch {
-      setNote('Could not copy. Share the code instead.');
+      setNote('Couldn’t copy. Share the code instead.');
     }
   };
 

@@ -13,8 +13,8 @@ export const HOW_TO = {
       items: [
         'The others pick your category. Sharing one device? Look away.',
         'On your turn, name one character or show. The next player says if it fits.',
-        'Think you know your category? Declare it. It counts if more than half the others agree.',
-        `A wrong declaration costs ${WRONG_DECLARATION_COST} names.`,
+        'Think you know your category? Guess it. It counts if more than half the others agree.',
+        `A wrong guess costs ${WRONG_DECLARATION_COST} names.`,
         `Stuck? Ask for a hint: someone names one that fits. It costs ${HINT_COST} names.`,
         'Out of names? You get one last guess.',
       ],

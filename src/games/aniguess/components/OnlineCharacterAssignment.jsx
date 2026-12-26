@@ -101,10 +101,10 @@ export default function OnlineCharacterAssignment({
           )}
           <div className="flex gap-4">
             <Button variant="info" size="lg" className="flex-1" onClick={proposeRandom}>
-              {mine ? 'Re-roll mine' : 'Pick Random'}
+              {mine ? 'Re-roll mine' : 'Pick at random'}
             </Button>
             <Button variant="secondary" size="lg" className="flex-1" onClick={() => setBrowseMode(true)}>
-              {mine ? 'Change mine' : 'Pick Manually'}
+              {mine ? 'Change mine' : 'Choose a character'}
             </Button>
           </div>
           {mine && (

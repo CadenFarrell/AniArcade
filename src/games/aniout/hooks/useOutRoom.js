@@ -88,7 +88,7 @@ export function useOutRoom() {
       if (!patch || Object.keys(patch).length === 0) return undefined;
       return { ...g, ...patch };
     }).catch((e) => {
-      setSyncError(e?.message || 'Could not sync with the room — check your connection.');
+      setSyncError(e?.message || 'Couldn’t reach the room. Check your connection.');
     });
   }, [roomCode, setSyncError]);
 

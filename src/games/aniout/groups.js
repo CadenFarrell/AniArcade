@@ -218,7 +218,7 @@ export function dealBoards(players, settings, pack, rng, recent, sharedOnly) {
   }
 
   if (sets.length < boards) {
-    return { error: `These lists hold ${sets.length} board${sets.length === 1 ? '' : 's'} — need ${boards}.`, found: sets.length };
+    return { error: `These lists hold ${sets.length} board${sets.length === 1 ? '' : 's'}. This game needs ${boards}.`, found: sets.length };
   }
   return { deal: { mode: 'groups', rounds: boards, reasonsOn, reasonStyle: style, sets } };
 }

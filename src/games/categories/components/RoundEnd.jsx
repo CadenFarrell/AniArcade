@@ -80,7 +80,7 @@ export default function RoundEnd({
       <Card title="Everyone’s round" padding="lg" className="mb-6">
         {explain.map((row) => {
           // What they ended on: the declaration that landed, or the last miss.
-          const line = row.guess ? `${row.solved ? 'Called' : 'Guessed'} “${row.guess}”` : null;
+          const line = row.guess ? `${row.solved ? 'Got it with' : 'Guessed'} “${row.guess}”` : null;
           return (
             <div
               key={row.playerId}
@@ -102,7 +102,7 @@ export default function RoundEnd({
                   {row.solved ? `${row.used} name${row.used === 1 ? '' : 's'}` : 'missed'}
                 </Badge>
               ) : (
-                <Badge tone="neutral">no go</Badge>
+                <Badge tone="neutral">no turn</Badge>
               )}
               {/* A +0 is a result the table reads, not a disabled control, so it
                   takes the quietest LEGIBLE role — fg-disabled is exempt from

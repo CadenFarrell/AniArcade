@@ -184,10 +184,10 @@ export function friendlyImportError(raw, { username = '' } = {}) {
   const text = String(raw ?? '');
   const who = username.trim() ? `“${username.trim()}”` : 'That account';
   if (/^AniList request failed after retries/i.test(text)) {
-    return { message: 'AniList is busy right now — wait a minute and try again.', detail: null };
+    return { message: 'AniList is busy right now. Wait a minute and try again.', detail: null };
   }
   if (/^AniList request failed:/i.test(text)) {
-    return { message: 'Couldn’t reach AniList — check your connection and try again.', detail: text };
+    return { message: 'Couldn’t reach AniList. Check your connection and try again.', detail: text };
   }
   // AniList answers a private profile with the GraphQL error "Private User".
   if (/^AniList error:.*private/i.test(text)) {
@@ -197,7 +197,7 @@ export function friendlyImportError(raw, { username = '' } = {}) {
     };
   }
   if (/^AniList error:/i.test(text)) {
-    return { message: 'AniList couldn’t answer that — try again in a moment.', detail: text };
+    return { message: 'AniList couldn’t answer that. Try again in a moment.', detail: text };
   }
-  return { message: text || 'Something went wrong — try again.', detail: null };
+  return { message: text || 'Something went wrong. Try again.', detail: null };
 }

@@ -138,7 +138,7 @@ export default function AniRankRound({
               : 'Tap a card, then a slot. Tap two slots to swap them. Lock in when you’re done.'
             : players.length > 1 && !seatPace
               ? 'Everyone places this card. Then you see the next one.'
-              : 'Pick a slot. Once it is placed it cannot be moved.'}
+              : 'Pick a slot. You can’t move it afterwards.'}
         </p>
 
         <RankBoard

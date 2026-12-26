@@ -11,7 +11,7 @@ import { TUNE_WORDS } from './words';
  * (rules.awardSpoken). A wrong call ends the song: the answer is on the screen.
  *
  * Words the playtest bot presses: "Someone got it", "<name> said it first",
- * "Right", "Wrong", and the shared "Nobody got it — reveal the answer".
+ * "Right", "Wrong", and the shared "Nobody got it. Reveal the answer".
  */
 export default function SpokenRace({
   players, lockedOut = [], buzzedBy, question, clipDone, onClaim, onAward, onGiveUp,
@@ -26,7 +26,7 @@ export default function SpokenRace({
     return (
       <Card padding="lg" className="mt-6 text-center">
         <p className="mb-1 text-sm font-bold text-fg-helper">
-          {who?.name} said it first — was it…
+          {who?.name} said it first. Was it…
         </p>
         <p className="font-display text-3xl font-bold text-fg-strong [overflow-wrap:anywhere]">
           {question?.animeTitle}
@@ -78,7 +78,7 @@ export default function SpokenRace({
       </Button>
       {clipDone && (
         <div className="mt-4 text-center">
-          <GhostButton onClick={onGiveUp}>Nobody got it — reveal the answer</GhostButton>
+          <GhostButton onClick={onGiveUp}>Nobody got it. Reveal the answer</GhostButton>
         </div>
       )}
     </div>

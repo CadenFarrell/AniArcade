@@ -223,7 +223,7 @@ export function useRoom() {
       ));
       return true;
     } catch (e) {
-      setSyncError(e?.message || 'Could not sync with the room — check your connection.');
+      setSyncError(e?.message || 'Couldn’t reach the room. Check your connection.');
       return false;
     }
   }, [assigneeId, roomCode, stamp, seatIds, voterIds, setSyncError]);
@@ -386,7 +386,7 @@ export function useRoom() {
       if (!result.committed) return null;
       return result.snapshot.val();
     } catch (e) {
-      setSyncError(e?.message || 'Could not sync with the room — check your connection.');
+      setSyncError(e?.message || 'Couldn’t reach the room. Check your connection.');
       return null;
     }
   }, [roomCode, setSyncError]);

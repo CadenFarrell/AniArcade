@@ -145,7 +145,7 @@ describe('picking a character online', () => {
     // Mine is up, so the buttons change mine; nobody else's is touched.
     expect(screen.getByRole('button', { name: 'Re-roll mine' })).toBeTruthy();
     rerender(<OnlineCharacterAssignment {...props} pickBoard={[pick('Cat', 'Luffy', ['Ben', 'Cat'])]} />);
-    expect(screen.getByRole('button', { name: 'Pick Random' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Pick at random' })).toBeTruthy();
     await user.click(screen.getByRole('button', { name: /You approved/ }));
     expect(props.onApprove).toHaveBeenLastCalledWith(null);
   });

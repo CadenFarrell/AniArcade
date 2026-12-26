@@ -47,8 +47,8 @@ export default function TurnEnd({
   // The one line under the badges. Built here rather than as three conditional
   // paragraphs, which is what gave this card six text weights in a column.
   const footnote = () => {
-    if (!result?.guess) return isYou ? 'No claim made.' : null;
-    const said = `${solved ? 'Called it as' : 'Guessed'} “${result.guess}”`;
+    if (!result?.guess) return isYou ? 'No guess made.' : null;
+    const said = `${solved ? 'Got it with' : 'Guessed'} “${result.guess}”`;
     if (!solved) return `${said}.`;
     return `${said}, ${result.used <= 1 ? 'straight out of nowhere' : `in ${result.used} names`}.`;
   };

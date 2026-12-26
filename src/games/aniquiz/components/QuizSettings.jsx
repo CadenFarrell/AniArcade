@@ -109,7 +109,7 @@ export default function QuizSettings({
                 className="mb-4"
                 more="Never in the top row. A player on zero can still bet up to 1,000."
               >
-                One hidden cell where whoever finds it bets on the clue, alone.
+                One hidden clue. Whoever finds it bets on it and answers alone.
               </SettingHelp>
 
               <Checkbox
@@ -122,7 +122,7 @@ export default function QuizSettings({
               <SettingHelp
                 indent
                 className="mb-5"
-                more="Wagers go in after the category is shown and before the clue, and everyone answers it in private. A wrong answer loses the stake."
+                more="You see the category, place a bet, then see the clue. Everyone answers in private. A wrong answer loses your bet."
               >
                 After the board, everyone bets on one last hard clue.
               </SettingHelp>
@@ -183,10 +183,10 @@ export default function QuizSettings({
           />
         )}
 
-        {packStatus === 'loading' && <p className="text-sm text-fg-subtle">Loading the fact pack…</p>}
+        {packStatus === 'loading' && <p className="text-sm text-fg-subtle">Loading the questions…</p>}
         {packStatus === 'failed' && (
           <Banner tone="danger">
-            Couldn’t load the fact pack.{' '}
+            Couldn’t load the questions.{' '}
             <Button variant="neutral" size="sm" onClick={onRetryPack}>Try again</Button>
           </Banner>
         )}
@@ -271,7 +271,7 @@ function TopicSwitches({ values, onChange, report, disabled }) {
                           {' · '}
                           <span className={thin ? 'text-pop-amber' : ''}>
                             {thin
-                              ? `only ${count} question${count === 1 ? '' : 's'}, too few for a column`
+                              ? `only ${count} question${count === 1 ? '' : 's'}, too few to use`
                               : `${count} questions`}
                           </span>
                         </>
@@ -295,7 +295,7 @@ function TopicSwitches({ values, onChange, report, disabled }) {
           />
           <SettingHelp
             className="mt-1"
-            more="Every line is checked against episode subtitles, Wikiquote and the show’s fan wiki. About half are confirmed word for word so far; the rest are worded the way fans quote them. Turn this off for only the confirmed wording."
+            more="About half the lines are confirmed word for word. The rest are how fans quote them. Turn this off to use only confirmed lines."
           >
             Lines whose exact wording no source has confirmed yet.
           </SettingHelp>
@@ -309,7 +309,7 @@ function TopicSwitches({ values, onChange, report, disabled }) {
           "not enough to fill a game" already says it, louder. */}
       {board && enabled > 0 && report && report.playableTopics >= 2 && report.playableTopics < values.categories && (
         <p className="mt-4 text-sm text-fg-helper">
-          Only {report.playableTopics} of these can fill a column with this pool, so the board will have
+          Only {report.playableTopics} of these have enough questions, so the board will have
           {' '}{report.playableTopics} categories instead of {values.categories}.
         </p>
       )}
@@ -327,8 +327,8 @@ function PoolLine({ report, pool, players, topicsOff }) {
     return (
       <Banner tone="warning">
         {pool === 'shared' && players.length > 1
-          ? 'You have no shows in common. Pick “Shows anyone has” or “The whole fact pack”.'
-          : 'Nobody has a list yet. Add one, or pick “The whole fact pack”.'}
+          ? 'You have no shows in common. Pick “Shows anyone has” or “Every popular show”.'
+          : 'Nobody has a list yet. Add one, or pick “Every popular show”.'}
       </Banner>
     );
   }
@@ -336,7 +336,7 @@ function PoolLine({ report, pool, players, topicsOff }) {
     <>
       <p className="text-base text-fg-body">
         {needsLists(pool)
-          ? <><span className="font-bold text-fg-strong">{report.shows}</span> of {report.requested} show{report.requested === 1 ? '' : 's'} have facts</>
+          ? <><span className="font-bold text-fg-strong">{report.shows}</span> of {report.requested} show{report.requested === 1 ? '' : 's'} have questions</>
           : <><span className="font-bold text-fg-strong">{report.shows}</span> shows</>}
         {' · '}{report.characters} characters
       </p>
@@ -344,7 +344,7 @@ function PoolLine({ report, pool, players, topicsOff }) {
         <Banner tone="warning" className="mt-3">
           {topicsOff?.length
             ? 'That isn’t enough for a game. Pick more shows above, or turn on more categories below.'
-            : 'That isn’t enough to fill a game. Widen the pool above.'}
+            : 'That isn’t enough to fill a game. Pick more shows above.'}
         </Banner>
       )}
     </>

@@ -68,7 +68,7 @@ export default function OnlineSimultaneousRound({
         <div className="mb-3 text-5xl text-pop-red"><Icon name="skull" /></div>
         <p className="font-display text-xl font-extrabold text-fg-strong">You&apos;re out</p>
         <p className="mt-1 text-fg-helper">
-          Stick around — {waitingOn.length
+          Keep watching. {waitingOn.length
             ? `${waitingOn.map((p) => p.name).join(', ')} still to answer.`
             : 'revealing…'}
         </p>
@@ -109,7 +109,7 @@ export default function OnlineSimultaneousRound({
         Which anime is this?
       </p>
       <p className="mb-4 text-center text-sm text-fg-subtle">
-        Everyone types at once — {submittedCount}/{contenders.length} locked in.
+        Everyone types at once. {submittedCount}/{contenders.length} locked in.
       </p>
       <GuessInput
         key={question.id}

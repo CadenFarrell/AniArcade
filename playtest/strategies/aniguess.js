@@ -67,12 +67,12 @@ export default makeStrategy({
     if (resume) return click(resume, 'resume saved game');
 
     // Assignment: whose character is being picked.
-    const away = snap.text.match(/Pick a character for\s*(.+?)(Pick Random|$)/i);
+    const away = snap.text.match(/Pick a character for\s*(.+?)(Pick at random|$)/i);
     // The name is a display-caps wordmark: map Chrome's "GAVIN" back to the
     // seated "Gavin", or what is learned here is filed under a name no turn has.
     if (away) memory.assigning = seatedName(away[1], scenario.names);
-    const random = find(snap, /^pick random/i);
-    const manual = find(snap, /^pick manually/i);
+    const random = find(snap, /^pick at random/i);
+    const manual = find(snap, /^choose a character/i);
     // Online everyone's picks stay up and all must approve the same one. Every
     // bot backs the TOP card, or two of them would swap votes for ever; now and
     // then one adds a pick of its own first. The board is in seat order, so a
@@ -94,7 +94,7 @@ export default makeStrategy({
     // Each button is named "Pick <character>"; the lookahead keeps the two
     // how-to-pick buttons and the confirm screen's "← Pick Again" out (find
     // also matches a name with its arrows stripped, so that one reads "Pick Again").
-    const pick = findAll(snap, /^(pick|propose) (?!random|manually|again$)/i);
+    const pick = findAll(snap, /^(pick|propose) (?!at random|again$)/i);
     if (pick.length) return click(rng.pick(pick), 'pick a character');
     const shows = findAll(snap, /\(\d+\)$/);
     if (shows.length && has(snap, /'s characters/i)) return click(rng.pick(shows), 'open a show');
@@ -141,7 +141,7 @@ export default makeStrategy({
 
     // Round over: play one or two, then end the session.
     const newRound = find(snap, /new round/i);
-    const end = find(snap, /end & see leaderboard/i);
+    const end = find(snap, /^end game$/i);
     if (newRound && end) {
       memory.rounds = (memory.rounds ?? 0) + 1;
       return click(memory.rounds < (scenario.seed % 2) + 1 ? newRound : end, 'after the round');

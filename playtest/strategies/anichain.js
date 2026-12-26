@@ -59,7 +59,7 @@ export default makeStrategy({
   act(snap, ctx) {
     const { rng, memory } = ctx;
 
-    const show = find(snap, /— show us$/);
+    const show = find(snap, /show us$/i);
     if (show) return click(show, 'the givers look at the card');
     const another = find(snap, /^don.t know them/i);
     if (another && rng.chance(0.15)) return click(another, 'ask for another character');

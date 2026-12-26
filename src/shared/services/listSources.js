@@ -40,7 +40,7 @@ async function getJson(url, { signal, notFound } = {}) {
     if (err?.name === 'AbortError') throw err;
     // A network failure, not an HTTP error — the case the MAL screen turns into
     // "use the file instead", so it is tagged rather than reworded here.
-    const wrapped = new Error('Could not reach the server. Check your connection and try again.');
+    const wrapped = new Error('Couldn’t reach the server. Check your connection and try again.');
     wrapped.network = true;
     throw wrapped;
   }

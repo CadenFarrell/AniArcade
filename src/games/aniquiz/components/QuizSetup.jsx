@@ -41,9 +41,9 @@ export default function QuizSetup({ pack, onStart, error, onBack }) {
     setImportTarget(null);
   };
 
-  const status = players.length === 0 ? 'Seat at least one player.'
-    : pack.status === 'loading' ? 'Loading the fact pack…'
-      : pack.status !== 'ready' ? 'Couldn’t load the fact pack.'
+  const status = players.length === 0 ? 'Add at least one player.'
+    : pack.status === 'loading' ? 'Loading the questions…'
+      : pack.status !== 'ready' ? 'Couldn’t load the questions.'
         : !report?.playable ? 'Not enough clues to fill a game.'
           : `${players.length} player${players.length === 1 ? '' : 's'} · ${report.shows} shows · ${report.characters} characters`;
 

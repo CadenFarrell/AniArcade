@@ -72,7 +72,7 @@ describe('dealGame', () => {
   });
 
   it('says so when the lists are too small', () => {
-    expect(dealGame([ann, ben], { ...settings, rounds: 12 }).error).toMatch(/found 9/);
+    expect(dealGame([ann, ben], { ...settings, rounds: 12 }).error).toMatch(/Found 9/);
   });
 
   it('gives four distinct options, exactly one of them right', () => {

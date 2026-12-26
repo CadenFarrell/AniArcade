@@ -126,7 +126,7 @@ export default function ModePicker({ game, tagline, onLocal, onOnline, onExit })
             label="Play online"
             detail={
               !firebaseEnabled
-                ? 'Online play isn’t set up on this build.'
+                ? 'Online play isn’t set up on this copy of the site.'
                 : !online
                   // Never the other card's words: the bots and tests find the
                   // cards by "Play on this device" / "Play online".

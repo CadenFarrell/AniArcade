@@ -27,8 +27,7 @@ function Discarded({ names, compact }) {
   if (!names?.length) return null;
   return (
     <p className={`${compact ? 'mt-2' : 'mt-4'} text-sm text-fg-subtle`}>
-      Thrown out this round: <span className="text-fg-body">{names.join(', ')}</span> —
-      not the answer.
+      Swapped out this round, so not the answer: <span className="text-fg-body">{names.join(', ')}</span>.
     </p>
   );
 }

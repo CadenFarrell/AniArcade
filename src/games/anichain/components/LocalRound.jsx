@@ -75,7 +75,7 @@ export default function LocalRound({ players, settings, teams, pack, onPlayAgain
             player={players.find((p) => p.id === first)}
             kicker="Clue-givers only"
             note={`Only ${givers} look. Everyone else, look away.`}
-            cta={`We're ${givers} — show us`}
+            cta={`We're ${givers}. Show us`}
             onReady={() => setSeen(looking)}
           />
         </Shell>
@@ -146,11 +146,11 @@ export default function LocalRound({ players, settings, teams, pack, onPlayAgain
   if (!said) {
     hint = capped
       ? `${lostLine}No word was said in time.`
-      : `${lostLine}${nameOf(speaker)}, ${typed ? 'type' : 'say'} ${n ? 'the next' : 'the first'} word — worth ${valueAt(game.cap, n + 1)} if it’s guessed straight away.`;
+      : `${lostLine}${nameOf(speaker)}, ${typed ? 'type' : 'say'} ${n ? 'the next' : 'the first'} word. It’s worth ${valueAt(game.cap, n + 1)} if it’s guessed straight away.`;
   } else {
     // Said of the word just spoken, by name: under "<next giver>'s Word" a
     // bare "this word" read as the word still to come.
-    hint = `${lostLine}${forTeam ? `${nameOf(said.by)}’s word is for ${forTeam} only. ` : ''}One guess each, out loud — worth ${currentValue(game)} now.`;
+    hint = `${lostLine}${forTeam ? `${nameOf(said.by)}’s word is for ${forTeam} only. ` : ''}One guess each, out loud. A right guess is worth ${currentValue(game)} now.`;
   }
   return (
     <Shell>

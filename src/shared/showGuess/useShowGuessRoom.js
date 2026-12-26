@@ -168,7 +168,7 @@ export function useShowGuessRoom({ storageKey, deal, orphanMessage }) {
       if (!patch || Object.keys(patch).length === 0) return; // abort — rule no-op
       return { ...game, ...patch };
     }).catch((e) => {
-      setSyncError(e?.message || 'Could not sync with the room — check your connection.');
+      setSyncError(e?.message || 'Couldn’t reach the room. Check your connection.');
     });
   }, [roomCode, setSyncError]);
 
@@ -309,7 +309,7 @@ export function useShowGuessRoom({ storageKey, deal, orphanMessage }) {
       if (finished) return { ...game, phase: 'finished' };
       return { ...game, ...patch, ready: null, clipStartAt: null };
     }).catch((e) => {
-      setSyncError(e?.message || 'Could not sync with the room — check your connection.');
+      setSyncError(e?.message || 'Couldn’t reach the room. Check your connection.');
       return null;
     });
     if (res?.committed && res.snapshot.val()?.phase === 'finished') {

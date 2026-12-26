@@ -57,7 +57,7 @@ export default function RecordScreen({ profile, games, onBack, backLabel }) {
   const rate = played ? Math.round((won / played) * 100) : 0;
   const noGames = (
     <Card>
-      <p className="text-sm text-fg-body">No games yet. Finish one and it lands here.</p>
+      <p className="text-sm text-fg-body">No games yet. Finish one and it shows up here.</p>
     </Card>
   );
 

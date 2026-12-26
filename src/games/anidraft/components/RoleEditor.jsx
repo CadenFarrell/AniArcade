@@ -36,7 +36,7 @@ export default function RoleEditor({ roles, onSave, onDelete }) {
 
   const remove = (role) => ask({
     title: `Delete “${role.name}”?`,
-    message: 'It comes out of your deck on this device. A game already dealt keeps it.',
+    message: 'It’s deleted from this device. A game that has already started keeps it.',
     confirmLabel: 'Delete role',
     cancelLabel: 'Keep',
     onConfirm: () => {

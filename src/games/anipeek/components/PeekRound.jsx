@@ -45,13 +45,13 @@ export default function PeekRound({
   let hint;
   if (phase === 'bidding') {
     title = `${possessive(game.turnId)} Bid`;
-    hint = bid ? `Lowest bid: ${who(bid.by)} — ${bid.n} tile${bid.n === 1 ? '' : 's'}.` : 'No bid yet.';
+    hint = bid ? `Lowest bid: ${who(bid.by)}, ${bid.n} tile${bid.n === 1 ? '' : 's'}.` : 'No bid yet.';
   } else if (phase === 'peeking') {
     title = `${possessive(bidder)} Peek`;
     hint = `${left} of ${bid.n} tile${bid.n === 1 ? '' : 's'} left to spend · worth ${pointsFor(bid.n)} points.`;
   } else if (phase === 'answering') {
     title = 'Name Them';
-    hint = `${who(bidder)} bid ${bid.n} — worth ${pointsFor(bid.n)} points.`;
+    hint = `${who(bidder)} bid ${bid.n}, worth ${pointsFor(bid.n)} points.`;
   } else {
     title = result?.void ? 'Round Void' : result?.correct ? 'Named!' : 'Missed!';
     hint = null;

@@ -172,7 +172,7 @@ export default function OnlineGame({ onBack, onExit }) {
           {room.isPreparing && p ? (
             <div className="mx-auto w-full max-w-sm">
               <p className="mb-2 text-base text-fg-body">
-                {p.phase === 'resolving' ? 'Matching shows…' : 'Loading themes…'} {p.done}/{p.total}
+                {p.phase === 'resolving' ? 'Matching shows…' : 'Loading songs…'} {p.done}/{p.total}
               </p>
               <div className="h-4 w-full overflow-hidden rounded-pop-sm border border-ink bg-surface-2">
                 <div
@@ -182,7 +182,7 @@ export default function OnlineGame({ onBack, onExit }) {
               </div>
             </div>
           ) : (
-            <p className="text-lg text-fg-body">Hang tight. The round is being dealt.</p>
+            <p className="text-lg text-fg-body">The game is about to start.</p>
           )}
         </Screen>
       </>

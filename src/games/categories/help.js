@@ -30,7 +30,7 @@ export const SETTING_HELP = {
     // IS the top score, so raising it makes an early solve worth more as well
     // as making a round longer. The miss cost is quoted from rules.js rather
     // than written out, so changing the number cannot leave this lying.
-    more: `The fewer you use, the more you score. A wrong declaration costs ${WRONG_DECLARATION_COST}. Below six is very hard.`,
+    more: `The fewer you use, the more you score. A wrong guess costs ${WRONG_DECLARATION_COST}. Below six is very hard.`,
   },
 
   categoryPool: {

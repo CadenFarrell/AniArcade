@@ -54,7 +54,7 @@ async function seatTable(user) {
 let clueNo = 0;
 async function step(user) {
   const q = (role, name) => screen.queryByRole(role, { name });
-  const show = q('button', /— show me$/);
+  const show = q('button', /show me$/i);
   if (show) { await user.click(show); return 'handoff'; }
   const plant = q('button', /^plant traps/i);
   if (plant) {
@@ -139,13 +139,13 @@ describe('AniTurf, played locally', { timeout: 60000 }, () => {
     expect(screen.getByText(/takes the turf/i)).toBeTruthy();
     // Both keys are revealed on the final board.
     const squares = screen.getAllByRole('img').map((el) => el.getAttribute('aria-label') ?? '');
-    expect(squares.some((l) => /Red's footing/.test(l))).toBe(true);
-    expect(squares.some((l) => /Blue's footing/.test(l))).toBe(true);
+    expect(squares.some((l) => /Red.s safe square/.test(l))).toBe(true);
+    expect(squares.some((l) => /Blue.s safe square/.test(l))).toBe(true);
 
     // Play again: the same teams, the crown on each team's next seat.
     await user.click(screen.getByRole('button', { name: /^play again$/i }));
-    const first = await screen.findByRole('button', { name: /— show me$/ });
-    expect(first.textContent).toMatch(/I'm (Ben|Dee) — show me/);
+    const first = await screen.findByRole('button', { name: /show me$/i });
+    expect(first.textContent).toMatch(/I'm (Ben|Dee)\. Show me/);
     expect(errors).not.toHaveBeenCalled();
   });
 
@@ -154,7 +154,7 @@ describe('AniTurf, played locally', { timeout: 60000 }, () => {
     const user = userEvent.setup();
     await seatTable(user);
     await user.click(screen.getByRole('button', { name: /start game/i }));
-    await user.click(await screen.findByRole('button', { name: /— show me$/ }));
+    await user.click(await screen.findByRole('button', { name: /show me$/i }));
     expect(screen.getByRole('heading', { name: /your clue/i })).toBeTruthy();
     // A board name is refused as a clue, with the reason.
     await user.type(screen.getByRole('textbox', { name: /^clue$/i }), 'HeroA');

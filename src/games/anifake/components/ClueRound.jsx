@@ -169,7 +169,7 @@ export default function ClueRound({
             <p className="font-display text-lg font-extrabold text-fg-strong">
               Waiting for {speaker?.name ?? 'the next player'}…
             </p>
-            <p className="mt-1 text-fg-helper">Their device has the input.</p>
+            <p className="mt-1 text-fg-helper">They’re typing it on their own device.</p>
           </Card>
         )}
 

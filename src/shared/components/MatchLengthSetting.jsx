@@ -44,7 +44,7 @@ export default function MatchLengthSetting({ id, value, defaultRounds, onChange,
       >
         {endless
           ? `No set length: play ${unit}s until you choose to end.`
-          : `After the last ${unit}, the final results crown a winner.`}
+          : `The game ends after the last ${unit}.`}
       </SettingHelp>
     </div>
   );

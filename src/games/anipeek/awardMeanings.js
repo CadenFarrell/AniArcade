@@ -4,7 +4,7 @@ export default {
   'Big payday': 'The most points for one character',
   Leftovers: 'Name a character with two or more of your bid to spare',
   'Clue collector': 'Buy the most hints, two or more, then name the character',
-  Vulture: 'Bank the most off other people’s misses',
+  Vulture: 'Score the most from other people’s misses',
   Overconfident: 'Bid the lowest and miss',
   'Seeing things': 'Make the most wrong guesses',
   'Staring contest': 'Uncover ten or more tiles and still miss',

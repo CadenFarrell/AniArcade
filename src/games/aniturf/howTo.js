@@ -11,7 +11,7 @@ export const HOW_TO = {
     {
       title: 'Setting up',
       items: [
-        'Each team has a clue-giver. Only they see their team’s safe squares, called footing.',
+        'Each team has a clue-giver. Only they see their team’s safe squares.',
         `Each clue-giver hides traps for the other team (${DEFAULT_PREFS.traps} to start with).`,
       ],
     },
@@ -20,7 +20,7 @@ export const HOW_TO = {
       items: [
         'The clue-giver says one word and a number.',
         'The team claims up to that many squares. Each must touch their route or their own edge.',
-        'Footing is yours to keep. Any other square is blocked for everyone, and your turn ends.',
+        'A safe square is yours to keep. Any other square is blocked for everyone, and your turn ends.',
         'A trap blocks that square and takes back your newest claim.',
         `The first clue of the game allows only ${OPENING_CLUE} claim.`,
       ],

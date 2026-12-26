@@ -110,7 +110,7 @@ export default function OnlineGame({ onBack, onExit }) {
     body = (
       <>
         <h2 className="mb-4 text-center font-display text-2xl font-bold text-fg-strong sm:text-3xl">
-          {mine ? 'Your pick — choose a clue' : `${nameOf(game.pickerId)} is picking…`}
+          {mine ? 'Your turn. Pick a clue' : `${nameOf(game.pickerId)} is picking…`}
         </h2>
         <Board deal={deal} game={game} canPick={mine} onPick={room.pick} />
       </>
@@ -123,7 +123,7 @@ export default function OnlineGame({ onBack, onExit }) {
         <WagerBanner finalRound={finalRound} category={category} />
         {iMustAct && !placed && (
           <Card padding="lg">
-            <p className="mb-4 text-center font-display text-xl font-extrabold text-fg-strong">Your wager</p>
+            <p className="mb-4 text-center font-display text-xl font-extrabold text-fg-strong">Your bet</p>
             <WagerEntry key={clueKey} limit={wagerLimit(game, me)} onWager={room.wager} />
           </Card>
         )}
@@ -131,7 +131,7 @@ export default function OnlineGame({ onBack, onExit }) {
         {!iMustAct && (
           <Card padding="lg" className="text-center">
             <p className="text-lg text-fg-body">
-              {game.solo ? `${nameOf(game.solo)} found the Daily Double and is placing a wager…` : 'Waiting for wagers…'}
+              {game.solo ? `${nameOf(game.solo)} found the Daily Double and is placing a bet…` : 'Waiting for bets…'}
             </p>
           </Card>
         )}

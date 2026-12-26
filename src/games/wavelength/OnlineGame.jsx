@@ -131,14 +131,14 @@ export default function OnlineGame({ onBack, onExit }) {
       size="lg"
       fullWidth
       onClick={() => ask({
-        title: 'Abandon this round?',
+        title: 'Skip this round?',
         message: 'It scores nothing, and everyone keeps the points they already have.',
-        confirmLabel: 'Abandon round',
+        confirmLabel: 'Skip round',
         cancelLabel: 'Not yet',
         onConfirm: () => room.abandon(),
       })}
     >
-      Abandon this round
+      Skip this round
     </Button>
   ) : null;
 
@@ -155,7 +155,7 @@ export default function OnlineGame({ onBack, onExit }) {
       // which axe read as two controls of one name while the dialog was open.
       onClick={() => ask({
         title: 'Reveal now?',
-        message: waitingOn ? `${waitingOn} has not dialled and will score nothing.` : null,
+        message: waitingOn ? `${waitingOn} hasn’t locked in a guess, so they will score nothing.` : null,
         confirmLabel: 'Reveal now',
         cancelLabel: 'Keep waiting',
         tone: 'primary',
@@ -227,7 +227,7 @@ export default function OnlineGame({ onBack, onExit }) {
         return shell(
           <WaitingScreen
             title="Your clue is out"
-            subtitle={waitingOn ? `Still dialling: ${waitingOn}` : 'Everyone has dialled…'}
+            subtitle={waitingOn ? `Still guessing: ${waitingOn}` : 'Everyone has guessed…'}
           >
             {seats(null, room.pending)}
             {/* Only while somebody is still out: once the last dial lands the

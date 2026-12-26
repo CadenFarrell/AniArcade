@@ -70,7 +70,7 @@ export default function SecretReveal({
           <Handoff
             player={player}
             note="Everyone else, look away. This is their card."
-            cta={`I'm ${player.name} — show me`}
+            cta={`I'm ${player.name}. Show me`}
             onReady={() => {
               // Swallowed, not queued: a tap this early was aimed at the
               // previous screen's button, so honouring it late would be the

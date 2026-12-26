@@ -135,7 +135,7 @@ export function useAniRankRoom() {
       if (!patch || Object.keys(patch).length === 0) return; // abort — rule no-op
       return { ...current, ...patch };
     }).catch((e) => {
-      setSyncError(e?.message || 'Could not sync with the room — check your connection.');
+      setSyncError(e?.message || 'Couldn’t reach the room. Check your connection.');
     });
   }, [roomCode, setSyncError]);
 
@@ -168,7 +168,7 @@ export function useAniRankRoom() {
     if (!enough) {
       const noun = axis.items === 'characters' ? 'characters' : 'shows';
       setSyncError(
-        `Only ${candidates} ${noun} in common for this mode — need ${rules.BOARD_SIZE}.`
+        `Only ${candidates} ${noun} to play with in this mode. It needs ${rules.BOARD_SIZE}.`
       );
       return;
     }
@@ -239,7 +239,7 @@ export function useAniRankRoom() {
       ref(db, `rooms/${roomCode}/state/tierLists/${myPlayerId}`),
       normalizeList(list)
     ).then(() => true).catch((e) => {
-      setSyncError(e?.message || 'Could not publish your list — check your connection.');
+      setSyncError(e?.message || 'Couldn’t send your list. Check your connection.');
       return false;
     });
   }, [roomCode, myPlayerId, setSyncError]);

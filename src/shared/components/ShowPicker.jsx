@@ -64,7 +64,7 @@ export default function ShowPicker({
   const noun = limited ? 'shared show' : 'show';
 
   const summary = everyRow.length === 0
-    ? 'Seat a player with a list to choose from their shows.'
+    ? 'Add a player with a list to choose from their shows.'
     : total === 0 ? `No shared shows at this table. Untick “${shared?.label ?? 'the shared setting'}” to choose from every show.`
       : on === total ? `All ${total} ${noun}${total === 1 ? '' : 's'}${limited ? '' : " on this table's lists"}.`
         : on === 0 ? `Every ${noun} is switched off. Tick at least one.`

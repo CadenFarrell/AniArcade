@@ -92,7 +92,7 @@ describe('AniWave reveal scores', () => {
     />);
     expect(badges()).toEqual(['+4']);
     expect(screen.getByText('6 of 8 so far')).toBeTruthy();
-    expect(screen.queryByText(/average of the dials/)).toBeNull();
+    expect(screen.queryByText(/average of everyone else/)).toBeNull();
   });
 
   it('tells a player with no dial apart from one who dialled badly', () => {
@@ -103,7 +103,7 @@ describe('AniWave reveal scores', () => {
 
   it('draws no scores and no dial for a round abandoned before a spectrum', () => {
     render(<RevealScreen {...props} spectrum={null} abandoned />);
-    expect(screen.getByText(/round abandoned/i)).toBeTruthy();
+    expect(screen.getByText(/round skipped/i)).toBeTruthy();
     expect(screen.getByText(/ended before a spectrum was chosen/i)).toBeTruthy();
     expect(screen.queryAllByText(/^\+\d+$/)).toEqual([]);
   });

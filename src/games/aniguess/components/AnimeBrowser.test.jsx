@@ -77,7 +77,7 @@ describe('AnimeBrowser over the popular pool', () => {
   it('says so when a show has nobody to offer', async () => {
     renderArcade(browse([{ ...SHOWS[0], characters: [] }]).ui);
     await userEvent.click(screen.getByRole('button', { name: /Attack on Titan/ }));
-    expect(screen.getByText(/no characters loaded/i)).toBeTruthy();
+    expect(screen.getByText(/no characters found/i)).toBeTruthy();
   });
 });
 

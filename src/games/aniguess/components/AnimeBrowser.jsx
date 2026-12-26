@@ -147,7 +147,7 @@ export default function AnimeBrowser({
                 <p role="status" className="py-3 text-base text-fg-subtle">Loading characters…</p>
               )}
               {anime.characters?.length === 0 && (
-                <p role="status" className="py-3 text-base text-fg-helper">No characters loaded for this show. Try another.</p>
+                <p role="status" className="py-3 text-base text-fg-helper">No characters found for this show. Try another.</p>
               )}
               {anime.characters?.map((char) => (
                 <div key={char.id} className="card-pop flex items-center gap-4 p-4">

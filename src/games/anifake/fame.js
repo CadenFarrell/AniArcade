@@ -15,7 +15,7 @@ export const FAME_LEVELS = [
   {
     id: 'any',
     label: 'Anyone',
-    blurb: 'Any shared character, however obscure.',
+    blurb: 'Any shared character, even lesser-known ones.',
     // null, NOT 0. A quantile of zero is still a filter — it puts every entry
     // with a favourites count above every entry without one — so "Anyone" would
     // silently change the deal on any list carrying stats. Only an off switch
@@ -31,7 +31,7 @@ export const FAME_LEVELS = [
   {
     id: 'iconic',
     label: 'Iconic',
-    blurb: 'Only the biggest names. Needs a decent shared list.',
+    blurb: 'Only the most famous. With a small list, characters may repeat.',
     quantile: 0.85,
   },
 ];

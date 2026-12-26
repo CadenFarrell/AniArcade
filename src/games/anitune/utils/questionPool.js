@@ -27,7 +27,7 @@ export { shuffle };
 // 'start' has asked for exactly that stretch, so they get 0 and no fudging.
 export const SAMPLE_POINTS = [
   { id: 'random', label: 'Random', blurb: 'Anywhere in the middle of the song.' },
-  { id: 'start', label: 'From the start', blurb: 'The intro. Easiest — it is the bit everyone knows.' },
+  { id: 'start', label: 'From the start', blurb: 'The intro. It’s the easiest, because everyone knows it.' },
   { id: 'middle', label: 'The middle', blurb: 'Straight into the chorus, usually.' },
 ];
 export const DEFAULT_SAMPLE_POINT = 'random';

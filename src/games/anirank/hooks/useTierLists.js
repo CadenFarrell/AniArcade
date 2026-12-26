@@ -86,7 +86,7 @@ export function useTierLists() {
     const saved = normalizeList({ ...list, updatedAt: Date.now() });
     setByProfile((prev) => {
       const next = { ...prev, [profileId]: { ...prev[profileId], [saved.id]: saved } };
-      setSaveError(persist(next) ? null : 'Could not save — this browser’s storage is full or blocked.');
+      setSaveError(persist(next) ? null : 'Couldn’t save. This browser’s storage is full or blocked.');
       return next;
     });
     return saved;
@@ -97,7 +97,7 @@ export function useTierLists() {
       const lists = { ...prev[profileId] };
       delete lists[listId];
       const next = { ...prev, [profileId]: lists };
-      setSaveError(persist(next) ? null : 'Could not save — this browser’s storage is full or blocked.');
+      setSaveError(persist(next) ? null : 'Couldn’t save. This browser’s storage is full or blocked.');
       return next;
     });
   }, []);

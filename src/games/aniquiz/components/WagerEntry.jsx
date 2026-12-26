@@ -9,7 +9,7 @@ export default function WagerEntry({ limit, onWager, disabled = false }) {
   return (
     <div>
       <p className="mb-3 text-center text-base text-fg-body">
-        Wager anything from 0 to <span className="font-bold text-pop-amber">{limit.toLocaleString()}</span>.
+        Bet anything from 0 to <span className="font-bold text-pop-amber">{limit.toLocaleString()}</span>.
       </p>
       <NumberInput
         id="aniquiz-wager"
@@ -31,7 +31,7 @@ export default function WagerEntry({ limit, onWager, disabled = false }) {
         </Button>
       </div>
       <Button variant="primary" size="lg" fullWidth disabled={disabled} onClick={() => onWager(amount)}>
-        Lock wager
+        Lock in bet
       </Button>
     </div>
   );

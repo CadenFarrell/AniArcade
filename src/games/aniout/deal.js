@@ -363,7 +363,7 @@ function dealFrom(players, settings, pack, rng, recent, sharedOnly) {
   }
 
   if (sets.length < rounds) {
-    return { error: `These lists hold ${sets.length} round${sets.length === 1 ? '' : 's'} — need ${rounds}.`, found: sets.length };
+    return { error: `These lists hold ${sets.length} round${sets.length === 1 ? '' : 's'}. This game needs ${rounds}.`, found: sets.length };
   }
   return { deal: { mode: 'odd', rounds, size, reasonsOn, reasonStyle: style, sets } };
 }

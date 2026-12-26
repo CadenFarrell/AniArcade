@@ -38,7 +38,7 @@ export default makeStrategy({
 
     // --- the table picks ------------------------------------------------------
     // Local: the target looks away, then everyone else picks.
-    const ready = find(snap, /is looking away — Ready!$/);
+    const ready = find(snap, /is looking away\. Ready!$/);
     if (ready) return click(ready, 'target looks away');
     // Online, on the target's own device: nothing to do but wait.
     if (has(snap, /Everyone else is choosing your category/)) return null;
@@ -87,9 +87,9 @@ export default makeStrategy({
     if (has(snap, /You asked for a hint/)) return null;
 
     // --- judging ----------------------------------------------------------------
-    // The seat is named by the round's heading ("Liam's go"); online on the
+    // The seat is named by the round's heading ("Liam's turn"); online on the
     // seat's own phone it is "Your go", and ctx.seat says who that is.
-    const seatName = snap.text.match(/([A-Z][a-z]+)'s go/)?.[1] ?? ctx.seat?.name ?? null;
+    const seatName = snap.text.match(/([A-Z][a-z]+)'s turn/)?.[1] ?? ctx.seat?.name ?? null;
     // "Yes" / "No" on a name; "Yes — same category" / "No — not it" on a guess.
     const yes = find(snap, /^yes\b/i);
     const no = find(snap, /^no\b/i);
@@ -123,9 +123,9 @@ export default makeStrategy({
       if (know && memory.named > 3 && rng.chance(0.3)) return click(know, 'I know the category');
       if (rng.chance(0.02)) return click(find(snap, /^give up/i) ?? know, 'give up');
       if (!try_.value) return fill(try_, rng.pick(/show/i.test(try_.name) ? SHOWS : NAMES), 'name one');
-      return click(find(snap, /^ask — then pass/i), 'ask and pass');
+      return click(find(snap, /^ask, then pass/i), 'ask and pass');
     }
-    const ask = find(snap, /^ask — then pass/i);
+    const ask = find(snap, /^ask, then pass/i);
     if (ask) return click(ask, 'ask and pass');
     return null;
   },

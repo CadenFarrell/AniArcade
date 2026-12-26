@@ -7,7 +7,7 @@ export default {
   Bloodhound: 'Name the fake every round',
   'Sweaty palms': 'Get caught every time you were the fake, twice or more',
   'Friendly fire': 'Vote for innocent players the most',
-  Scapegoat: 'Innocent, but draw the most votes, three or more',
+  Scapegoat: 'Get the most votes while innocent, three or more',
   Frozen: 'Run out of time on the most clues, two or more',
   'Wild stab': 'Get caught as the fake and guess the card wrong',
 };

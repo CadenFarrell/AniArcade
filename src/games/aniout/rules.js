@@ -387,7 +387,7 @@ export function outAwards(log = [], players = [], { reasonsOn = false, nameOf = 
   if (contrary) {
     const { l } = latest(odds, contrary.id);
     out.push(award('Contrarian', byId(contrary.id), contrary.n === 1
-      ? `Picked ${card(l, l.picks[contrary.id])} — nobody else did, and with reason`
+      ? `Picked ${card(l, l.picks[contrary.id])}, and nobody else did`
       : `Picked a card nobody else touched, ${times(contrary.n)}`, { roast: true }));
   }
   if (reasonsOn) {

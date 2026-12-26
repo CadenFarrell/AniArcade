@@ -30,7 +30,7 @@ export function setupStatus({ count, settings, poolSize, ownRoles = 0, online = 
   const need = cardsNeeded(count, settings.rounds);
   if (poolSize < need) return { ready: false, status: `These lists have ${poolSize} characters, and the game needs ${need}.` };
   if (settings.roleDeck === 'mine' && ownRoles < MIN_OWN_ROLES) {
-    return { ready: false, status: `Write at least ${MIN_OWN_ROLES} roles, or deal from the built-in deck.` };
+    return { ready: false, status: `Write at least ${MIN_OWN_ROLES} roles, or use the built-in deck.` };
   }
   return { ready: true, status: `${count} teams · ${settings.rounds} round${settings.rounds === 1 ? '' : 's'} · ${boardSize(count)} cards a board` };
 }

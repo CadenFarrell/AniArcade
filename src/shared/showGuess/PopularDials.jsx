@@ -49,7 +49,7 @@ export default function PopularDials({ idPrefix, values, onChange, blurbs = {} }
       </div>
       <SettingHelp className="mb-5">
         {yearRangeIsOpen(values.yearFrom, values.yearTo)
-          ? 'Leave at the full range to include everything, dated or not.'
+          ? 'Keep the full range to include every show, even ones with no known date.'
           : 'Shows with no known date are left out.'}
       </SettingHelp>
     </>

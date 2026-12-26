@@ -367,7 +367,7 @@ export function useRoomCore({
   // the UI instead of becoming a silent unhandled rejection.
   const guard = useCallback((promise) => {
     return Promise.resolve(promise).catch((e) => {
-      setSyncError(e?.message || 'Could not sync with the room — check your connection.');
+      setSyncError(e?.message || 'Couldn’t reach the room. Check your connection.');
     });
   }, []);
 
@@ -420,7 +420,7 @@ export function useRoomCore({
         createdAt = result.snapshot.val();
       }
     }
-    if (!code) throw new Error('Could not create a room — please try again.');
+    if (!code) throw new Error('Couldn’t create a room. Please try again.');
     // Its own write after the claim, never in one batch with it: the index
     // rule checks the key against rooms/{code}/createdAt, and a batch is
     // judged against the tree as it stood before the batch.
@@ -462,7 +462,7 @@ export function useRoomCore({
 
     const db = getFirebaseDb();
     const code = rawCode.trim().toUpperCase();
-    if (!/^[A-Z0-9]{5}$/.test(code)) throw new Error('Room codes are 5 letters/numbers.');
+    if (!/^[A-Z0-9]{5}$/.test(code)) throw new Error('Room codes are 5 letters and numbers.');
     // A fresh device's first read: see whenAuthed. Once it is through, the
     // connection is authenticated, so a refusal further down is a real one.
     const createdSnap = await whenAuthed(() => get(ref(db, `rooms/${code}/createdAt`)));

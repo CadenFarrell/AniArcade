@@ -14,7 +14,7 @@ import { portraitsFrom } from './utils/portraits';
  * the deal prefers around. Passed in rather than read here, so this stays pure.
  */
 export function buildDeal(index, players, settings, { rng = Math.random, recent = null } = {}) {
-  if (!index) return { error: 'The fact pack has not loaded yet.' };
+  if (!index) return { error: 'The questions haven’t loaded yet.' };
   // RTDB drops an empty list, so `?? []` for a pick that came through a room.
   const keys = showKeysFor(players, settings.pool, index, settings.showsOff ?? []);
   const answerStyle = settings.answerStyle === TYPED ? TYPED : CHOICE;
@@ -64,6 +64,6 @@ export function buildDeal(index, players, settings, { rng = Math.random, recent 
 }
 
 const NOT_ENOUGH = 'There aren’t enough questions about these shows. '
-  + 'Pick “Shows anyone has” or “The whole fact pack”, or turn on more categories.';
+  + 'Pick “Shows anyone has” or “Every popular show”, or turn on more categories.';
 const NO_TOPICS = 'Every category is switched off. Switch at least one back on.';
 const CHOICE_ONLY = 'These categories need multiple choice. Switch to it, or turn on another category.';

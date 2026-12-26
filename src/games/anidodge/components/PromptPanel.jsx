@@ -46,7 +46,7 @@ export default function PromptPanel({ game, index, mine, judgeName, onPick, onWr
                 className="btn-pop focus-pop flex w-full items-center justify-between gap-3 border-ink bg-surface px-4 py-3 text-left"
               >
                 <span className="font-display text-lg font-bold leading-tight text-fg-strong">{text}</span>
-                {n != null && <span className="shrink-0 text-sm text-fg-helper">{n} on record</span>}
+                {n != null && <span className="shrink-0 text-sm text-fg-helper">{n} answers</span>}
               </button>
             </li>
           );

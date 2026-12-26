@@ -32,7 +32,7 @@ export function setupStatus({ count, trial, settings, packStatus, online = false
   const short = !loading && count >= min && Boolean(trial?.error) && !noBoards;
   let status;
   if (count < min) {
-    status = online ? 'Waiting for more players to join.' : 'Seat at least one player.';
+    status = online ? 'Waiting for more players to join.' : 'Add at least one player.';
   } else if (loading) status = 'Loading show facts…';
   else if (noBoards) status = trial.error;
   else if (short) status = `Need ${matchLength(settings)}, and these lists have ${trial.found}.`;
@@ -40,7 +40,7 @@ export function setupStatus({ count, trial, settings, packStatus, online = false
     const n = trial.deal.sets.length;
     status = `${count} player${count === 1 ? '' : 's'} · ${n} of your board${n === 1 ? '' : 's'}`;
   }
-  else if (trial?.deal?.sharedFallback) status = `${count} players · ${matchShape(settings)} · not enough shared, so from everyone’s lists`;
+  else if (trial?.deal?.sharedFallback) status = `${count} players · ${matchShape(settings)} · not enough shared, so using everyone’s lists`;
   else status = `${count} player${count === 1 ? '' : 's'} · ${matchShape(settings)}`;
   const ready = count >= min && !loading && !short && !noBoards;
   return { status, ready, short };

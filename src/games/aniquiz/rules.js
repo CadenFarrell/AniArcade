@@ -497,7 +497,7 @@ export function quizAwards(log = [], players = [], scores = {}) {
 
   const allIn = answers.filter((a) => a.wager != null && a.correct && a.before > 0 && a.wager >= a.before);
   const brave = clearBest(allIn, (a) => a.wager);
-  if (brave) out.push(award('All in', byId(brave.by), `Bet all ${pts(brave.wager)} on ${where(brave.l)} — and got it`, { weight: 3 }));
+  if (brave) out.push(award('All in', byId(brave.by), `Bet all ${pts(brave.wager)} on ${where(brave.l)} and got it`, { weight: 3 }));
 
   // Every player's running total, clue by clue.
   const lows = {};
@@ -527,7 +527,7 @@ export function quizAwards(log = [], players = [], scores = {}) {
 
   const lost = answers.filter((a) => a.wager > 0 && !a.correct);
   const bold = clearBest(lost, (a) => a.wager);
-  if (bold) out.push(award('Bold strategy', byId(bold.by), `Bet ${pts(bold.wager)} on ${where(bold.l)} — and lost`, { roast: true }));
+  if (bold) out.push(award('Bold strategy', byId(bold.by), `Bet ${pts(bold.wager)} on ${where(bold.l)} and lost`, { roast: true }));
 
   const wrong = answers.filter((a) => !a.correct && !a.blank && a.wager == null);
   const freeze = clearBest(wrong, (a) => a.delta, { dir: 'min' });

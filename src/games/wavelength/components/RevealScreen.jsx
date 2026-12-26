@@ -85,7 +85,7 @@ export default function RevealScreen({
   return (
     <Screen className={advancing ? 'pb-36!' : ''}>
       <h2 className="mb-6 font-display text-2xl font-extrabold text-fg-strong">
-        {abandoned ? 'Round abandoned' : 'Reveal'}
+        {abandoned ? 'Round skipped' : 'Reveal'}
       </h2>
 
       {/* The table's row of faces (WaveSeats), totals already including this
@@ -168,7 +168,7 @@ export default function RevealScreen({
               <span className="min-w-0 max-w-[45%] flex-shrink-0 truncate font-display text-lg font-extrabold text-fg-strong">
                 {psychic.name}
               </span>
-              <span className="min-w-0 flex-1 truncate text-right text-sm text-fg-helper">psychic — average of the dials</span>
+              <span className="min-w-0 flex-1 truncate text-right text-sm text-fg-helper">psychic (average of everyone else)</span>
               <ScoreBadge
                 points={roundScores[psychic.id] ?? 0}
                 delayMs={260 + explain.length * 110}

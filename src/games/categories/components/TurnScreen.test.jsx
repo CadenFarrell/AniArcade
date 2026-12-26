@@ -33,7 +33,7 @@ describe('hints on the turn screen', () => {
     await user.type(screen.getByRole('textbox', { name: 'A character that fits' }), 'Levi');
     await user.click(screen.getByRole('button', { name: 'Give this hint' }));
     expect(screen.getByText('4 names left')).toBeTruthy();
-    expect(screen.getByRole('heading', { name: "Ann's go" })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: "Ann's turn" })).toBeTruthy();
     expect(screen.getByText('Hint')).toBeTruthy();
   });
 

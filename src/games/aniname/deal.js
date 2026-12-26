@@ -77,7 +77,7 @@ export function dealGame(players, settings, pack = null, rng = Math.random, { re
   }
 
   if (cats.length < rounds) {
-    return { error: `These lists hold ${cats.length} categor${cats.length === 1 ? 'y' : 'ies'} — need ${rounds}.`, found: cats.length };
+    return { error: `These lists hold ${cats.length} categor${cats.length === 1 ? 'y' : 'ies'}. This game needs ${rounds}.`, found: cats.length };
   }
   return { deal: { rounds, namingMs: (settings?.seconds ?? 60) * 1000, cats } };
 }

@@ -40,9 +40,9 @@ export default function BoardList({
           for mistakes, they are individually the points that were lost. */}
       {scored && (
         <p className="-mt-1 mb-4 text-sm leading-snug text-fg-subtle">
-          Every line runs from where you put a card to where it belonged.
+          Each line goes from where you put a card to where it belonged.
           Lines that <strong className="font-bold text-fg-body">cross</strong> are the
-          pairs you had the wrong way round, one point each. On an opened board,{' '}
+          pairs you had the wrong way round. Each one cost you a point. On an opened board,{' '}
           <Icon name="check" className="text-fg-body" /> means a card is in its
           right slot and <strong className="font-bold text-fg-body">×2</strong> means two
           others ended up on the wrong side of it. A card can have both.

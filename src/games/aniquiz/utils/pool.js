@@ -29,7 +29,7 @@ export const POOLS = [
   },
   {
     id: 'everything',
-    label: 'The whole fact pack',
+    label: 'Every popular show',
     blurb: 'Hundreds of popular shows. No list needed.',
   },
 ];

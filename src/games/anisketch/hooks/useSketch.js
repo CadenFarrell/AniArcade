@@ -68,7 +68,7 @@ export function useRoomSketch(roomCode, turnKey, amDrawer, onError) {
     return () => { unsub(); penRef.current = null; setPen(null); };
   }, [path, turnKey]);
 
-  const fail = useCallback((e) => onError?.(e?.message || 'Could not send the drawing — check your connection.'), [onError]);
+  const fail = useCallback((e) => onError?.(e?.message || 'Couldn’t send the drawing. Check your connection.'), [onError]);
 
   // Sends whatever the pen has drawn since the last flush, as whole chunks.
   const flush = useCallback(() => {

@@ -49,7 +49,7 @@ let connection = null;
 function connect() {
   connection ??= (async () => {
     const fb = await import('./firebase');
-    if (!fb.firebaseEnabled) throw new Error('Crews need the online database, which this build does not have.');
+    if (!fb.firebaseEnabled) throw new Error('Crews don’t work on this copy of the site.');
     const uid = await fb.ensureSignedIn();
     const { ref, get, set, remove } = await import('firebase/database');
     const db = fb.getFirebaseDb();
@@ -86,7 +86,7 @@ export async function createCrew(name) {
       if (!isPermissionDenied(e)) throw e;
     }
   }
-  if (!code) throw new Error('Could not make a crew. Try again.');
+  if (!code) throw new Error('Couldn’t make a crew. Try again.');
   await fb.set(fb.at(`crews/${code}/members/${fb.uid}`), true);
   await fb.set(fb.at(`crews/${code}/name`), crewName);
   return remember({ code, name: crewName });

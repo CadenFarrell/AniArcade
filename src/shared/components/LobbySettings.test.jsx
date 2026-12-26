@@ -25,7 +25,7 @@ describe('the settings in a lobby', () => {
     expect(screen.getByRole('group', { name: 'Only Ana can change these' })).toBeTruthy();
     const pool = screen.getByLabelText('Characters from');
     expect(pool.matches(':disabled')).toBe(true);
-    await user.click(screen.getByRole('checkbox', { name: /Enable Timer/ }));
+    await user.click(screen.getByRole('checkbox', { name: /Turn timer/ }));
     expect(onChange).not.toHaveBeenCalled();
     // The fold is not a form control, so it still opens.
     const fold = screen.getByText('More settings').closest('details');
@@ -44,7 +44,7 @@ describe('the settings in a lobby', () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     renderArcade(<LobbySettings room={room({ isHost: true })}>{card(onChange)}</LobbySettings>);
-    await user.click(screen.getByRole('checkbox', { name: /Enable Timer/ }));
+    await user.click(screen.getByRole('checkbox', { name: /Turn timer/ }));
     expect(onChange).toHaveBeenCalledWith('timerEnabled', true);
     expect(screen.getByText(/You're the host/)).toBeTruthy();
   });

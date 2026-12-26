@@ -64,7 +64,7 @@ function SortableSlot({ player, isYou, onRemove, onGoToList, onChooseFace }) {
         <>
           {isYou && <Badge tone="purple">You</Badge>}
           <Badge tone={totalCharacters > 0 ? 'lime' : 'amber'}>
-            {totalCharacters > 0 ? `${totalCharacters} chars` : 'No chars'}
+            {totalCharacters > 0 ? `${totalCharacters} chars` : 'No list'}
           </Badge>
         </>
       )}

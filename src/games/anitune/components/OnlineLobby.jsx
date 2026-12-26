@@ -88,7 +88,7 @@ export default function OnlineLobby({ room }) {
           <LobbyImport needed={!popular} />
           {room.isHost && active.length >= 2 && !popular && !everyoneHasShows && (
             <Banner tone="warning" className="mb-4">
-              Someone has no anime list. They can add one, or you can set Songs from to “Any popular show”.
+              Someone has no anime list. They can add one, or you can change “Songs from” to “Any popular show”.
             </Banner>
           )}
           {room.isHost && active.length >= 2 && !popular && everyoneHasShows && settings.sharedSongsOnly && eligible === 0 && (

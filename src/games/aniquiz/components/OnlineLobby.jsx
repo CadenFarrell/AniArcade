@@ -40,8 +40,8 @@ export default function OnlineLobby({ room, pack }) {
 
   const status = !room.isHost ? `Waiting for ${room.hostName || 'the host'} to start.`
     : active.length < 2 ? 'Waiting for more players to join.'
-      : pack.status === 'loading' ? 'Loading the fact pack…'
-        : pack.status !== 'ready' ? 'Couldn’t load the fact pack.'
+      : pack.status === 'loading' ? 'Loading the questions…'
+        : pack.status !== 'ready' ? 'Couldn’t load the questions.'
           : !report?.playable ? 'Not enough clues to fill a game.'
             : `${active.length} players · ${report.shows} shows · ${report.characters} characters`;
 

@@ -7,8 +7,7 @@ import { Badge, Banner, Button, Label, Modal, PlaceMark, Select } from '../ui';
 export function CrewPitch({ className = '' }) {
   return (
     <p className={className}>
-      Your friend group’s season leaderboard. Tonight’s scores end with the room; a crew keeps
-      counting every game, on every device in it. You get a point for each player you finish above.
+      A leaderboard for your friend group. Tonight’s scores end when the room closes. A crew keeps counting every game, on every device in it. You get a point for each player you finish above.
     </p>
   );
 }

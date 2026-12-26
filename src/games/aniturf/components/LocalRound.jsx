@@ -39,7 +39,7 @@ export default function LocalRound({ setup, players, onFinish }) {
         key={step}
         player={giverOf(team)}
         note={note}
-        cta={`I'm ${giverOf(team)?.name ?? 'the clue-giver'} — show me`}
+        cta={`I'm ${giverOf(team)?.name ?? 'the clue-giver'}. Show me`}
         onReady={() => setRevealed(step)}
       />
     </Screen>

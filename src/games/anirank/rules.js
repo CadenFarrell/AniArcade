@@ -715,7 +715,7 @@ export function matchAwards(log = [], players = []) {
   const misses = lines.flatMap((l) => Object.entries(l.worst ?? {}).map(([by, w]) => ({ by, ...w })));
   const far = clearBest(misses, (w) => w.off);
   if (far && far.off >= 5) {
-    out.push(award('Way off', byId(far.by), `Put ${far.title || 'a card'} at #${far.slot} — it belongs at #${far.trueSlot}`, { roast: true }));
+    out.push(award('Way off', byId(far.by), `Put ${far.title || 'a card'} at #${far.slot}, but it belongs at #${far.trueSlot}`, { roast: true }));
   }
   const stranger = clearBest(boards.filter((b) => b.subjectId), pct, { dir: 'min' });
   if (stranger && pct(stranger) <= 0.5) {

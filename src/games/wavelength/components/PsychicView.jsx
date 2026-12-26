@@ -161,7 +161,7 @@ export default function PsychicView({
         <>
           <Card padding="lg" className="mb-6">
             <p className="mb-4 text-base text-fg-body">
-              Only you can see the target. Land everyone else's dial right on it.
+              Only you can see the target. Help everyone else set their dial close to it.
             </p>
             <Dial spectrum={spectrum} target={target} label="The hidden target" />
           </Card>

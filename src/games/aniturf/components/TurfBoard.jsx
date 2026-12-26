@@ -82,7 +82,7 @@ export default function TurfBoard({
             <span aria-hidden="true" className={`grid h-4 w-4 place-items-center rounded-md border border-ink text-[9px] text-paper ${TEAM_STYLE[keyView.team].fill}`}>
               <Icon name="check" />
             </span>
-            Ringed: your footing
+            Ringed: your safe squares
           </span>
           <span className="flex items-center gap-1">
             <span aria-hidden="true" className="grid h-4 w-4 place-items-center rounded-md border border-ink bg-ink text-[9px] text-paper">
@@ -90,12 +90,12 @@ export default function TurfBoard({
             </span>
             Your traps
           </span>
-          {fresh.size > 0 && <span>NEW: your detour</span>}
+          {fresh.size > 0 && <span>NEW: your new safe squares</span>}
         </p>
       )}
       {reveal && (
         <p className="mt-1 text-center text-xs text-fg-helper">
-          Outlined letters: each team&apos;s footing. Skulls: the traps each team planted.
+          Outlined letters: each team’s safe squares. Skulls: the traps each team planted.
         </p>
       )}
     </div>
@@ -110,14 +110,14 @@ function Rail({ team }) {
 function describe(ch, mark, { footing, trapped, fresh, revealed }) {
   const parts = [ch.name];
   if (mark === 'red' || mark === 'blue') parts.push(`claimed by ${TEAM_STYLE[mark].name}`);
-  else if (mark === 'miss') parts.push('scorched');
+  else if (mark === 'miss') parts.push('blocked');
   else if (mark === 'trap') parts.push('trap sprung');
   else {
-    if (footing) parts.push(fresh ? 'your footing, new' : 'your footing');
+    if (footing) parts.push(fresh ? 'safe for your team, new' : 'safe for your team');
     if (trapped) parts.push('trap planted');
   }
   for (const r of revealed ?? []) {
-    if (r.footing) parts.push(`${TEAM_STYLE[r.team].name}'s footing`);
+    if (r.footing) parts.push(`${TEAM_STYLE[r.team].name}’s safe square`);
     if (r.trap && mark !== 'trap') parts.push(`${TEAM_STYLE[r.team].name}'s trap`);
   }
   return parts.join(', ');
@@ -252,7 +252,7 @@ function Cell({ ch, mark, mode, pickable, plantable, selected, keyTeam, footing,
   // A pickable square is always open, so its name needs no status; a square
   // being trapped says whether it is the planter's own footing, the one thing
   // the clue-giver weighs when choosing.
-  const name = plantable ? `Trap ${ch.name}${keyed && footing ? ', your footing' : ''}` : `Pick ${ch.name}`;
+  const name = plantable ? `Trap ${ch.name}${keyed && footing ? ', safe for your team' : ''}` : `Pick ${ch.name}`;
   return (
     <button
       type="button"

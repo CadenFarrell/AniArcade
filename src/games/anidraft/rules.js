@@ -569,7 +569,7 @@ export function draftAwards(log = [], players = [], customRoles = null) {
     const c = latest(pitches, silver.id);
     out.push(award('Silver tongue', byId(silver.id), silver.n === 1
       ? `Won ${c.role} with “${c.card.why}”`
-      : `Won ${silver.n} roles with a why line, “${c.card.why}” among them`));
+      : `Won ${silver.n} roles with a “why them?” line, “${c.card.why}” among them`));
   }
   const steal = clearBest(cards.filter((c) => c.won && Number.isInteger(c.card.pick) && c.card.pick > c.seats), (c) => c.card.pick);
   if (steal) out.push(award('Steal of the draft', byId(steal.by), `Pick ${steal.card.pick}, ${steal.card.name}, won ${steal.role}`));
@@ -587,14 +587,14 @@ export function draftAwards(log = [], players = [], customRoles = null) {
     (c) => c.card.pick, { dir: 'min' });
   if (bust) {
     out.push(award('First-round bust', byId(bust.by), bust.card.pick === 1
-      ? `Picked ${bust.card.name} first — not one vote`
-      : `Pick ${bust.card.pick}, ${bust.card.name} — not one vote`, { roast: true }));
+      ? `Picked ${bust.card.name} first, and got no votes`
+      : `${bust.card.name} at pick ${bust.card.pick} got no votes`, { roast: true }));
   }
   const takes = cards.filter((c) => c.card.why && c.votes === 0 && c.total > 0);
   const take = clearLeader(countIds(takes, (c) => c.by));
   if (take) {
     const c = latest(takes, take.id);
-    out.push(award('Hot take', byId(take.id), `“${c.card.why}” — not one vote for ${c.card.name}`, { roast: true }));
+    out.push(award('Hot take', byId(take.id), `“${c.card.why}” got no votes for ${c.card.name}`, { roast: true }));
   }
   const close = clearLeader(countIds(cards.filter((c) => !c.won && c.top > 0 && c.votes === c.top - 1), (c) => c.by), { min: 2 });
   if (close) out.push(award('Bridesmaid', byId(close.id), `Lost ${close.n} roles by a single vote`, { roast: true }));

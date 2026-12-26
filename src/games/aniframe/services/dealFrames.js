@@ -9,9 +9,9 @@ import { readRecentDeals, rememberDealt } from '../../../shared/utils/recentDeal
 const GAME_ID = 'aniframe';
 
 // Why a deal came back empty, in the words the setup screen shows.
-export const NO_PACK = 'Couldn’t load the frames — check your connection and try again.';
-const NO_LIST_FRAMES = 'None of these shows have frames yet. Try “Any popular show”, or loosen the filters.';
-const NO_POPULAR_FRAMES = 'No shows match these filters. Loosen the years or how well known.';
+export const NO_PACK = 'Couldn’t load the frames. Check your connection and try again.';
+const NO_LIST_FRAMES = 'None of these shows have frames yet. Try “Any popular show”, or pick more years.';
+const NO_POPULAR_FRAMES = 'No shows match these settings. Pick more years, or a wider “How well known”.';
 
 /**
  * → `{ round, suggestions, message }`. An empty round carries the message to

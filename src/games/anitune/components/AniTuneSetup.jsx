@@ -67,8 +67,8 @@ export default function AniTuneSetup({ onStart, preparing, progress, error, onBa
 
   // The Start bar's one line: what is ready, or the first thing that is not.
   const status = preparing && progress
-    ? `${progress.phase === 'resolving' ? 'Matching shows…' : 'Loading themes…'} ${progress.done}/${progress.total}`
-    : players.length === 0 ? 'Seat at least one player.'
+    ? `${progress.phase === 'resolving' ? 'Matching shows…' : 'Loading songs…'} ${progress.done}/${progress.total}`
+    : players.length === 0 ? 'Add at least one player.'
       : !popular && !everyoneHasShows ? 'Everyone needs an anime list, or play “Any popular show”.'
         : noKinds ? 'Pick openings, endings, or both.'
           : eligible === 0 ? 'No shows in play.'
@@ -96,7 +96,7 @@ export default function AniTuneSetup({ onStart, preparing, progress, error, onBa
       )}
       {!popular && !everyoneHasShows && players.length > 0 && (
         <Banner tone="warning" className="mb-4">
-          Everyone needs an anime list. Tap a player’s face to add one, or switch Songs from to
+          Everyone needs an anime list. Tap a player’s face to add one, or change &ldquo;Songs from&rdquo; to
           &ldquo;Any popular show&rdquo;.
         </Banner>
       )}
@@ -119,7 +119,7 @@ export default function AniTuneSetup({ onStart, preparing, progress, error, onBa
               style={{ width: `${(progress.done / Math.max(progress.total, 1)) * 100}%` }}
             />
           </div>
-          <p className="mt-2 rounded-md bg-canvas px-2 py-1 text-sm text-fg-subtle">First time takes a moment; after that it&apos;s cached.</p>
+          <p className="mt-2 rounded-md bg-canvas px-2 py-1 text-sm text-fg-subtle">The first time takes a moment. After that it’s quicker.</p>
         </div>
       )}
     </>

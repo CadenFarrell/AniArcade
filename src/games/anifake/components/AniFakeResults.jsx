@@ -202,7 +202,7 @@ export default function AniFakeResults({
       </Card>
 
       {isRunoff && (
-        <Card title="The runoff" padding="lg" className="mb-6">
+        <Card title="The second vote" padding="lg" className="mb-6">
           <Ballot
             votes={game?.runoff?.votes}
             counts={counts}
@@ -243,7 +243,7 @@ export default function AniFakeResults({
               told the fake they were going in blind. */}
           {fakeCard?.hint && (
             <p className="mt-2 text-fg-helper">
-              They were bluffing off one word:{' '}
+              Their only hint was:{' '}
               <span className="font-display font-extrabold text-fg-strong">{fakeCard.hint}</span>
             </p>
           )}
@@ -264,7 +264,7 @@ export default function AniFakeResults({
           </div>
         ) : (
           <p className="text-fg-subtle">
-            Nobody published enough cards to say who it was.
+            Too many players left, so we can’t show who it was.
           </p>
         )}
       </Card>

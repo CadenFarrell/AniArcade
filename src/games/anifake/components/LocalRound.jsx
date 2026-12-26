@@ -109,7 +109,7 @@ export default function LocalRound({ players, pool, settings, earlier = [], onFi
           <Card padding="lg" className="mb-8 text-center">
             <div className="text-5xl text-fg-strong"><Icon name="refresh" /></div>
             <p className="mt-3 font-display text-2xl font-extrabold text-fg-strong">
-              Someone drew a blank
+              Someone didn’t know the character
             </p>
             <p className="mt-2 text-lg text-fg-body">
               Someone asked for a new deal, so everyone gets a new card. The old character is not the answer.

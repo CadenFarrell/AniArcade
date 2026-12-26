@@ -138,7 +138,7 @@ export default function AniFakeSetup({ onStart, error, onBack }) {
                 {sharedOnly && players.length > 1
                   ? ' Turn off “Shared characters only”, or add more lists.'
                   : ' Tap a player’s face to add or update their list.'}
-                {' '}Or set Characters from to &ldquo;Any popular show&rdquo;, which needs no lists.
+                {' '}Or change &ldquo;Characters from&rdquo; to &ldquo;Any popular show&rdquo;, which needs no lists.
               </Banner>
             )}
 

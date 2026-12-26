@@ -26,15 +26,15 @@ describe('AniWave seats', () => {
 
   it('ticks the dials that are in during the guess phase, and only those', () => {
     render(<WaveSeats players={players} psychicId="ann" pendingIds={['cat']} />);
-    expect(within(seat('Ben')).getByLabelText('dialled')).toBeTruthy();
-    expect(within(seat('Cat')).queryByLabelText('dialled')).toBeNull();
+    expect(within(seat('Ben')).getByLabelText('dial set')).toBeTruthy();
+    expect(within(seat('Cat')).queryByLabelText('dial set')).toBeNull();
     // The psychic never dials.
-    expect(within(seat('Ann')).queryByLabelText('dialled')).toBeNull();
+    expect(within(seat('Ann')).queryByLabelText('dial set')).toBeNull();
   });
 
   it('draws no ticks outside the guess phase, and nothing for a table of one', () => {
     render(<WaveSeats players={players} psychicId="ann" />);
-    expect(screen.queryAllByLabelText('dialled')).toHaveLength(0);
+    expect(screen.queryAllByLabelText('dial set')).toHaveLength(0);
     cleanup();
     const { container } = render(<WaveSeats players={players.slice(0, 1)} />);
     expect(container.innerHTML).toBe('');

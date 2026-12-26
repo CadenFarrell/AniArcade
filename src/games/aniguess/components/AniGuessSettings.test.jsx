@@ -34,7 +34,7 @@ describe('AniGuessSettings', () => {
   it('drops them online and tells the host their settings apply to everyone', () => {
     mount({ local: false });
     for (const label of LOCAL_ONLY) expect(screen.queryByRole('checkbox', { name: label })).toBeNull();
-    expect(screen.getByRole('checkbox', { name: /enable timer/i })).toBeTruthy();
+    expect(screen.getByRole('checkbox', { name: /turn timer/i })).toBeTruthy();
     expect(screen.getByText(/you're the host/i)).toBeTruthy();
   });
 
@@ -53,7 +53,7 @@ describe('AniGuessSettings', () => {
     await openMoreSettings(user);
     await user.click(screen.getByRole('checkbox', { name: /shared shows only/i }));
     expect(onChange).toHaveBeenLastCalledWith('sharedShowsOnly', !DEFAULT_PREFS.sharedShowsOnly);
-    await user.click(screen.getByRole('checkbox', { name: /anime-first/i }));
+    await user.click(screen.getByRole('checkbox', { name: /every show the same chance/i }));
     expect(onChange).toHaveBeenLastCalledWith('twoStepRandom', !DEFAULT_PREFS.twoStepRandom);
   });
 

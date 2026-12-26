@@ -26,7 +26,7 @@ export function GuessFeed({ game, players, youId = null }) {
             </span>
           )}
           {g.verdict === 'wrong' && <span className="min-w-0 flex-1 text-fg-body [overflow-wrap:anywhere]">{g.text}</span>}
-          {g.verdict === 'pending' && <span className="min-w-0 flex-1 text-fg-helper">{g.text} — checking…</span>}
+          {g.verdict === 'pending' && <span className="min-w-0 flex-1 text-fg-helper">{g.text}: checking…</span>}
         </li>
       ))}
     </ul>

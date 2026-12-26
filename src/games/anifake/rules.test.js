@@ -1066,7 +1066,7 @@ describe('the match log and awards', () => {
     ]);
     expect(t['Master thief']).toEqual(['a', 'Caught, but stole the win by naming Levi']);
     expect(t['Sweaty palms']).toEqual(['b', 'Caught all 2 times as the fake']);
-    expect(t['Wild stab']).toEqual(['b', 'Guessed Goku — it was Rem']);
+    expect(t['Wild stab']).toEqual(['b', 'Guessed Goku, but it was Rem']);
   });
 
   it('roasts friendly fire, the scapegoat and the frozen', () => {

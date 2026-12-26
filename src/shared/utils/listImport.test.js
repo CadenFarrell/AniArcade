@@ -158,6 +158,6 @@ describe('friendlyImportError', () => {
 
   it('passes messages that are already worded for a person through', () => {
     expect(friendlyImportError('AniList user "x" not found.')).toEqual({ message: 'AniList user "x" not found.', detail: null });
-    expect(friendlyImportError('').message).toMatch(/try again/);
+    expect(friendlyImportError('').message).toMatch(/try again/i);
   });
 });

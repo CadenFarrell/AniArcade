@@ -119,7 +119,7 @@ export default function StealScreen({ fakeName = '', isMine, options = [], popul
               />
               <p className="mt-3 text-base text-fg-subtle">
                 {freehand
-                  ? 'Typing it yourself — capitals and accents don’t matter.'
+                  ? 'Type their name. Capitals and accents don’t matter.'
                   : 'Search by character or show, then pick from the list.'}
               </p>
               {noMatches && !freehand && (

@@ -62,7 +62,7 @@ export default function AniGuessSettings({ values, onChange, local, onReset, pla
       </SettingHelp>
 
       <Checkbox
-        label="Enable Timer"
+        label="Turn timer"
         checked={timerEnabled}
         onChange={(e) => onChange('timerEnabled', e.target.checked)}
         className="mb-2"
@@ -129,8 +129,8 @@ export default function AniGuessSettings({ values, onChange, local, onReset, pla
               label: 'Shared shows only',
               checked: sharedShowsOnly,
               onChange: (v) => onChange('sharedShowsOnly', v),
-              help: 'Only shows at least one other player has too.',
-              more: 'Off, you can get a character nobody else knows, so nobody can answer you.',
+              help: 'Only use shows that at least one other player has too.',
+              more: 'With this off, you could get a character nobody else knows, so nobody could answer you.',
             }}
             onlyShows={sharedShowsOnly && players.length > 1
               ? showKeysOf(players.flatMap((p) => getAssignableAnimeList(p, players, true).map((a) => a.title)))
@@ -139,7 +139,7 @@ export default function AniGuessSettings({ values, onChange, local, onReset, pla
         )}
 
         <Checkbox
-          label="Anime-first randomizer"
+          label="Give every show the same chance"
           checked={twoStepRandom}
           onChange={(e) => onChange('twoStepRandom', e.target.checked)}
           className="mb-2"
@@ -147,12 +147,12 @@ export default function AniGuessSettings({ values, onChange, local, onReset, pla
         <SettingHelp
           indent
           className="mb-5"
-          more="Off, shows with big casts come up more often."
+          more="With this off, shows with more characters come up more often."
         >
-          Picks a show first, then a character, so every show has the same chance.
+          Random picks choose a show first, then a character from it.
         </SettingHelp>
 
-        <p className="mb-1 text-base text-fg-strong">Points per position:</p>
+        <p className="mb-1 text-base text-fg-strong">Points for each place:</p>
         {/* One per row rather than four across. Four steppers sharing a row left
             the number narrower than either of its own buttons, and the online
             lobby's max-w-md screen had no width for them at all. */}

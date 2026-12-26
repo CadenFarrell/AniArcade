@@ -45,7 +45,7 @@ export function songCredit(question) {
  * online lobby alike (one string, so they cannot disagree).
  *
  * Three different causes look identical from an empty round, and the old
- * message named only one: "N shows had no themes on AnimeThemes" was printed
+ * message named only one: "N shows had no songs on AnimeThemes" was printed
  * on 2026-11-29 for a table whose every request had failed, so a pool of
  * hundreds of shows was blamed for an outage. A failed request now wins: when
  * the network let us down, the shows' song count is unknown, not zero.
@@ -61,6 +61,6 @@ export function noSongsMessage({ unresolved = [], themeless = [], networkFailed 
   }
   const skipped = unresolved.length + themeless.length;
   return skipped
-    ? `No playable songs found. ${skipped} show${skipped === 1 ? '' : 's'} had no themes on AnimeThemes.`
+    ? `No playable songs found. ${skipped} show${skipped === 1 ? '' : 's'} had no songs on AnimeThemes.`
     : 'No playable songs found for these settings.';
 }

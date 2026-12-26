@@ -297,7 +297,7 @@ describe('the game log and its awards', () => {
     ];
     const t = titles(log);
     expect(t.Overconfident).toEqual(['b', 'Bid 3 on Rem and missed']);
-    expect(t['Seeing things']).toEqual(['b', 'Said “Eren” — it was Rem']);
+    expect(t['Seeing things']).toEqual(['b', 'Said “Eren”, but it was Rem']);
     expect(t['Staring contest']).toEqual(['a', 'Uncovered 12 tiles and still missed Levi']);
     expect(t['Window shopper']).toEqual(['b', 'Bought 2 hints and still missed Levi']);
     expect(t['Cold feet']).toEqual(['c', 'Passed 3 times in the bidding']);

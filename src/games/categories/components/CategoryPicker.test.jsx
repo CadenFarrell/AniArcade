@@ -28,7 +28,7 @@ afterEach(cleanup);
 it('folds the whole list into sections, one open at a time, and searches them all', async () => {
   const user = userEvent.setup();
   open();
-  await user.click(screen.getByRole('button', { name: /looking away — Ready/ }));
+  await user.click(screen.getByRole('button', { name: /looking away\. Ready/ }));
   // Everything starts closed, and the counts add up to the whole list.
   expect(listed()).toHaveLength(0);
   const total = sections().reduce((n, b) => n + Number(b.textContent.match(/\((\d+)\)/)[1]), 0);
@@ -64,12 +64,12 @@ it('does not give away the clause just locked for the player now picking', async
     }
     return seen;
   };
-  await user.click(screen.getByRole('button', { name: /looking away — Ready/ }));
+  await user.click(screen.getByRole('button', { name: /looking away\. Ready/ }));
   const before = await look();
   expect(before[1][0][0]).toContain('Owns a boat');
   await user.click(screen.getByRole('button', { name: /^Your own \(/ }));
   await user.click(listed()[0]);
   await user.click(screen.getByRole('button', { name: /^Lock in “/ }));
-  await user.click(screen.getByRole('button', { name: /looking away — Ready/ }));
+  await user.click(screen.getByRole('button', { name: /looking away\. Ready/ }));
   expect(await look()).toEqual(before);
 });

@@ -81,7 +81,7 @@ describe('categories and the deal', () => {
 
   it('says how many categories a small list holds rather than dealing short', () => {
     const res = dealGame(players, { rounds: 6, seconds: 60 }, pack, () => 0.5);
-    expect(res.error).toMatch(/need 6/);
+    expect(res.error).toMatch(/needs 6/);
     expect(res.found).toBeGreaterThan(0);
   });
 

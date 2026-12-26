@@ -61,7 +61,7 @@ async function step(user) {
   const q = (role, name) => screen.queryByRole(role, { name });
   const ready = q('button', /— ready$/);
   if (ready) { await user.click(ready); return 'handoff'; }
-  const wager = q('button', /lock wager/i);
+  const wager = q('button', /lock in bet/i);
   if (wager) { await user.click(wager); return 'wager'; }
   const radios = screen.queryAllByRole('radio');
   if (radios.length) {

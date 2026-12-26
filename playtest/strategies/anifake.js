@@ -72,8 +72,8 @@ export default makeStrategy({
     // A card on screen: remember whose it is (the vote and the steal use it),
     // then hide or ask for a re-deal now and then.
     memory.cardOf ??= {};
-    const viewing = find(snap, /^I'm (.+) — show me$/);
-    if (viewing) memory.viewing = viewing.name.match(/I'm (.+) — show me/)[1];
+    const viewing = find(snap, /^I'm (.+)\. Show me$/);
+    if (viewing) memory.viewing = viewing.name.match(/I'm (.+)\. Show me/)[1];
     const m = snap.text.match(/Your character(.+?)Memorize/);
     if (m) memory.cards.push(m[1]);
     if (memory.viewing && (m || has(snap, /you are the fake/i))) {

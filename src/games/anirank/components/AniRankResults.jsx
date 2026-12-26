@@ -124,8 +124,8 @@ export default function AniRankResults({
       {!scored && (
         <Banner tone="warning" className="mb-6">
           {scoring
-            ? 'No answer key this round, because the subject never finished their board.'
-            : 'No points this round. Compare, argue, move on.'}
+            ? 'No scores this round, because the player being guessed never finished their board.'
+            : 'No points this round. Compare your boards.'}
         </Banner>
       )}
 

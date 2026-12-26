@@ -9,7 +9,7 @@ import Handoff from '../../../shared/components/Handoff';
  * THE TABLE PICKS A CATEGORY FOR ONE PLAYER, while that player looks away.
  *
  * AniGuess's character assignment applied to a rule — the same moment, the same
- * words ("Look away", "Pick a category for …", "… is looking away — Ready!"), so
+ * words ("Look away", "Pick a category for …", "… is looking away. Ready!"), so
  * a table that has played one already knows how the other goes. One player at a
  * time, in rules.pickingFor's order, because a pick is a conversation and six
  * of them at once is noise.
@@ -94,7 +94,7 @@ export default function PickPhase({
           player={target ?? { id: name, name }}
           kicker="Look away"
           note={`Everyone else, get ready to pick a category for ${name}.`}
-          cta={`${name} is looking away — Ready!`}
+          cta={`${name} is looking away. Ready!`}
           onReady={() => setReady(true)}
         />
       </>

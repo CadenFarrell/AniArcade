@@ -17,12 +17,12 @@ export default function RoundReveal({ game, players, youId = null, children }) {
   if (result?.kind === 'got') {
     const after = `after ${result.n} word${result.n === 1 ? '' : 's'}`;
     line = isTeamShape(game.shape)
-      ? `${nameOf(result.by)} got it ${after} — +${result.value} for ${TEAM_NAMES[result.team]}.`
-      : `${nameOf(result.by)} got it ${after} — +${result.value}, and ${a} and ${b} +${giverShare(result.value)} each.`;
+      ? `${nameOf(result.by)} got it ${after}: +${result.value} for ${TEAM_NAMES[result.team]}.`
+      : `${nameOf(result.by)} got it ${after}: +${result.value}, and ${a} and ${b} +${giverShare(result.value)} each.`;
   } else if (result?.kind === 'out') line = `Nobody got it in ${game.cap} words. No points.`;
   else if (result?.kind === 'banned') line = `${nameOf(result.by)} said a word that was off limits. No points.`;
   else if (result?.kind === 'void') {
-    line = result.by ? `${nameOf(result.by)} left mid-turn. No points.` : 'Nobody was left to guess. No points.';
+    line = result.by ? `${nameOf(result.by)} left during the turn. No points.` : 'Nobody was left to guess. No points.';
   }
 
   return (

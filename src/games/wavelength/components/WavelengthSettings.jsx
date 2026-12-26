@@ -115,10 +115,10 @@ export default function WavelengthSettings({
           </SettingHelp>
 
           {timed && (
-            <Field label="Seconds to dial" htmlFor="aniwave-seconds">
+            <Field label="Seconds to guess" htmlFor="aniwave-seconds">
               <NumberInput
                 id="aniwave-seconds"
-                ariaLabel="Seconds to dial"
+                ariaLabel="Seconds to guess"
                 min={MIN_GUESS_SECONDS}
                 max={MAX_GUESS_SECONDS}
                 step={5}

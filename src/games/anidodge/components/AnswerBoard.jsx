@@ -42,11 +42,11 @@ export default function AnswerBoard({
             <PlayerFace player={player} />
             <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
               <span className="block font-display text-xs font-bold text-fg-helper">
-                {nameOf(id)}{judge ? ' — the judge' : ''}
+                {nameOf(id)}{judge ? ' (the judge)' : ''}
               </span>
               <span className="font-bold text-fg-strong">{a.text ? shown : 'No answer'}</span>
               {a.text && a.label && a.label.toLowerCase() !== a.text.toLowerCase() && (
-                <span className="text-sm text-fg-helper"> — “{a.text}”</span>
+                <span className="text-sm text-fg-helper"> (typed “{a.text}”)</span>
               )}
               {a.why && a.verdict === 'wrong' && !['blank', 'table said no'].includes(a.why) && (
                 <span className="block text-xs text-fg-helper">{a.why}</span>
@@ -57,7 +57,7 @@ export default function AnswerBoard({
                   {judges.filter((j) => a.votes?.[j] != null).length} of {judges.length} voted
                 </span>
               )}
-              {lost?.[id] && <span className="block text-sm font-bold text-pop-red">{REASONS[lost[id]]} — loses a life</span>}
+              {lost?.[id] && <span className="block text-sm font-bold text-pop-red">{REASONS[lost[id]]}, loses a life</span>}
             </span>
             {matches && (
               <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-ink bg-pop-mauve px-1.5 py-0.5 font-display text-xs font-bold text-paper">

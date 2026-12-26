@@ -34,7 +34,7 @@ export default function WaveSeats({
           );
         }
         if (!pendingIds || pendingIds.includes(p.id) || departedIds.includes(p.id)) return null;
-        return <span className="text-pop-lime"><Icon name="check" label="dialled" /></span>;
+        return <span className="text-pop-lime"><Icon name="check" label="dial set" /></span>;
       }}
     />
   );

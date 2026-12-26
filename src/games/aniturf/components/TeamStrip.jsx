@@ -33,7 +33,7 @@ export default function TeamStrip({ game, players, youId = null, departedIds = [
                   className="relative ml-auto rounded-md border border-ink bg-surface px-1.5 font-display text-[10px] font-bold
                     text-fg-strong"
                 >
-                  On turn
+                  Playing now
                 </span>
               )}
             </header>

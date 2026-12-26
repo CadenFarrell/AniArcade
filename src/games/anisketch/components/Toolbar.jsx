@@ -79,7 +79,7 @@ export default function Toolbar({ ink, size, onInk, onSize, onUndo, onClear, can
             disabled={!canUndo}
             onClick={() => ask({
               title: 'Clear the drawing?',
-              message: 'Everything drawn this turn goes. The clock keeps running.',
+              message: 'This deletes everything you’ve drawn this turn. The clock keeps running.',
               confirmLabel: 'Clear it',
               cancelLabel: 'Keep drawing',
               onConfirm: onClear,

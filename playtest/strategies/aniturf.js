@@ -36,7 +36,7 @@ export default makeStrategy({
   act(snap, ctx) {
     const { rng, memory } = ctx;
 
-    const show = find(snap, /— show me$/);
+    const show = find(snap, /show me$/i);
     if (show) return click(show, 'the clue-giver looks at the key');
 
     const plant = find(snap, /^plant traps/i, { enabled: false });
@@ -44,7 +44,7 @@ export default makeStrategy({
       if (!plant.disabled) return click(plant, 'plant the traps');
       const open = findAll(snap, /^Trap /).filter((c) => !c.pressed);
       // Half the time on their own footing — the crossroads bet the game is about.
-      const own = open.filter((c) => /your footing$/.test(c.name));
+      const own = open.filter((c) => /safe for your team$/.test(c.name));
       return click(own.length && rng.chance(0.5) ? rng.pick(own) : rng.pick(open), 'plant a trap');
     }
     const gotIt = find(snap, /^got it$/i);

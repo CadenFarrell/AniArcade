@@ -70,10 +70,10 @@ export default function CharacterAssignment({ guesser, allPlayers, sharedShowsOn
           </Wordmark>
           <div className="flex flex-col gap-5">
             <Button variant="info" size="xl" fullWidth onClick={pickRandom} disabled={loading}>
-              Pick Random
+              Pick at random
             </Button>
             <Button variant="secondary" size="xl" fullWidth onClick={() => setBrowseMode(true)} disabled={loading}>
-              Pick Manually
+              Choose a character
             </Button>
           </div>
           {loading && <p className="mt-4 text-base text-fg-subtle">Loading characters…</p>}

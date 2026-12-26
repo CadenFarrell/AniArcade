@@ -212,8 +212,8 @@ export default function OnlineLobby({ room }) {
             <Banner tone="warning" className="mb-4">
               Need {BOARD_SIZE} {noun} to fill a board. Found {eligible}.
               {popular ? ' Pick another mode.' : resolved.kind === 'fact'
-                ? ' This mode needs AniList stats that older saved profiles don’t carry — everyone should refresh their list above.'
-                : sharedOnly ? ` Turn off “Shared ${noun} only”, or import matching titles.` : ''}
+                ? ' This mode needs stats that older lists don’t have. Everyone should update their list.'
+                : sharedOnly ? ` Turn off “Shared ${noun} only”, or add more lists.` : ''}
               {!popular && popularButton}
             </Banner>
           )}

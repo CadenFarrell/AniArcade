@@ -46,7 +46,7 @@ export default function LocalRound({ players, settings, onPlayAgain, onBack }) {
       ));
     }
     if (!character) {
-      return frame({ title: 'Pick What to Draw', hint: 'One of these, off your own list. Keep it to yourself.' }, (
+      return frame({ title: 'Pick What to Draw', hint: 'Pick one from your list. Keep it to yourself.' }, (
         <ChoosePanel choices={choices} onChoose={round.choose} />
       ));
     }

@@ -102,7 +102,7 @@ export function dealGame(players, settings, pack = null, rng = Math.random, { re
   const rounds = settings?.rounds ?? 8;
   const pool = portraitPool(players, { sharedOnly: Boolean(settings?.sharedOnly), showsOff: settings?.showsOff });
   if (pool.length < rounds) {
-    return { error: `Not enough portraits for ${rounds} rounds — found ${pool.length}.` };
+    return { error: `Not enough portraits for ${rounds} rounds. Found ${pool.length}.` };
   }
   const everyone = everyCharacter(players);
   const genderOf = new Map(everyone.map((c) => [c.key, c.gender]));

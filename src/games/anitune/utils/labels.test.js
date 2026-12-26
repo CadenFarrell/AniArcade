@@ -61,12 +61,12 @@ describe('noSongsMessage', () => {
   it('blames the connection, not the shows, when a request failed', () => {
     const msg = noSongsMessage({ unresolved: [{}, {}, {}], themeless: [], networkFailed: true });
     expect(msg).toMatch(/Couldn’t load the songs\. Check your connection/);
-    expect(msg).not.toMatch(/had no themes/);
+    expect(msg).not.toMatch(/had no songs/);
   });
 
   it('counts the shows with no themes when the network was fine', () => {
-    expect(noSongsMessage({ unresolved: [{}], themeless: [{}] })).toBe('No playable songs found. 2 shows had no themes on AnimeThemes.');
-    expect(noSongsMessage({ unresolved: [{}] })).toBe('No playable songs found. 1 show had no themes on AnimeThemes.');
+    expect(noSongsMessage({ unresolved: [{}], themeless: [{}] })).toBe('No playable songs found. 2 shows had no songs on AnimeThemes.');
+    expect(noSongsMessage({ unresolved: [{}] })).toBe('No playable songs found. 1 show had no songs on AnimeThemes.');
   });
 
   it('blames the settings when nothing was skipped', () => {

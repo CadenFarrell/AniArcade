@@ -118,7 +118,7 @@ export function useDodgeRoom(pack = null) {
       if (!patch || Object.keys(patch).length === 0) return undefined;
       return { ...g, ...patch };
     }).catch((e) => {
-      setSyncError(e?.message || 'Could not sync with the room — check your connection.');
+      setSyncError(e?.message || 'Couldn’t reach the room. Check your connection.');
     });
   }, [roomCode, setSyncError]);
 
@@ -177,7 +177,7 @@ export function useDodgeRoom(pack = null) {
       // The answer first, so a lock in the room always has one behind it.
       await set(ref(db, `rooms/${roomCode}/secrets/${me}`), { forGame: g.id, forRound: g.round, answer: judged });
     } catch (e) {
-      setSyncError(e?.message || 'Could not lock your answer — check your connection.');
+      setSyncError(e?.message || 'Couldn’t lock in your answer. Check your connection.');
       return null;
     }
     await applyGame((gg) => rules.markSubmitted(gg, me, now()));

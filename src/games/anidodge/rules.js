@@ -170,7 +170,7 @@ export const isRepeat = (game, id, answer) => spentBy(game, id).some((s) => same
  */
 export function refusal(game, id, answer) {
   if (!isJudge(game, id) || !answer?.text) return null;
-  if (answer.verdict === 'wrong') return `That doesn’t fit${answer.why ? ` — ${answer.why}` : ''}. Try another.`;
+  if (answer.verdict === 'wrong') return `That doesn’t fit${answer.why ? `: ${answer.why}` : ''}. Try another.`;
   if (isRepeat(game, id, answer)) return 'You said that in an earlier round. Try another.';
   return null;
 }
@@ -561,7 +561,7 @@ export function dodgeAwards(log = [], players = [], game = null, { textOf = (r) 
     const ids = lostIn(first, 'caught');
     if (ids.length === 1) {
       const a = first.answers[ids[0]];
-      out.push(award('Great minds', byId(ids[0]), `Said ${quote(a.label || a.text)} in round one — so did the judge`, { roast: true }));
+      out.push(award('Great minds', byId(ids[0]), `Said ${quote(a.label || a.text)} in round one, and so did the judge`, { roast: true }));
     }
   }
 

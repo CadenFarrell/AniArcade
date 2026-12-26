@@ -68,7 +68,7 @@ describe('PopularSteal', () => {
     const user = userEvent.setup();
     const onSteal = mount();
     await pickShow(user, 'fri', 'Frieren');
-    expect(await screen.findByText(/no characters loaded/i)).toBeTruthy();
+    expect(await screen.findByText(/no characters found/i)).toBeTruthy();
     await user.click(screen.getByRole('button', { name: /type it instead/i }));
     await user.type(screen.getByRole('textbox', { name: /the character you think/i }), 'fern');
     await user.click(screen.getByRole('button', { name: 'Lock in fern' }));

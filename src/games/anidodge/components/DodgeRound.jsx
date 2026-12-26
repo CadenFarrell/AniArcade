@@ -48,7 +48,7 @@ export default function DodgeRound({
     hint = waiting ? `${due.length - waiting} of ${due.length} locked in.` : 'Everyone is in.';
   } else if (phase === 'review') {
     title = 'The Reveal';
-    hint = pendingIds(game).length ? 'Rule on the answers the arcade doesn’t know.' : null;
+    hint = pendingIds(game).length ? 'Decide on the answers the game doesn’t know.' : null;
   } else {
     const lost = Object.keys(result?.lost ?? {});
     title = result?.wipe ? 'Doesn’t Count' : Object.values(result?.lost ?? {}).includes('caught') ? 'Caught!' : lost.length ? 'Round Over' : 'Clean Escape';
@@ -125,8 +125,8 @@ export default function DodgeRound({
           width="md"
           ready={pending === 0}
           status={pending
-            ? `${pending} answer${pending === 1 ? '' : 's'} for the table to rule on.`
-            : waitingOn.length ? `Waiting for ${waitingOn.map(who).join(', ')} to challenge or take it.` : 'All ruled.'}
+            ? `${pending} answer${pending === 1 ? '' : 's'} for the table to decide.`
+            : waitingOn.length ? `Waiting for ${waitingOn.map(who).join(', ')} to challenge or accept it.` : 'All decided.'}
         >
           {local && (
             <Button variant="primary" size="lg" disabled={pending > 0} onClick={onSettle}>Continue</Button>
@@ -195,7 +195,7 @@ function outcomeLine(game, who) {
   if (!result) return '';
   if (result.wipe) return 'That would knock everyone out, so this round doesn’t count.';
   const lost = Object.entries(result.lost ?? {});
-  const judgeLine = result.judgeValid ? '' : ' The judge’s answer didn’t stand, so nobody was caught.';
+  const judgeLine = result.judgeValid ? '' : ' The judge’s answer didn’t count, so nobody was caught.';
   if (!lost.length) return `Nobody lost a life.${judgeLine}`;
   const lines = lost.map(([id, why]) => `${who(id)}: ${REASONS[why].toLowerCase()}`);
   const outs = lost.filter(([id]) => (game.lives?.[id] ?? 0) <= 0).map(([id]) => who(id));

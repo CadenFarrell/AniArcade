@@ -339,7 +339,7 @@ export function useCategoriesRoom() {
       if (!patch || Object.keys(patch).length === 0) return; // abort — rule no-op
       return { ...current, ...patch };
     }).catch((e) => {
-      setSyncError(e?.message || 'Could not sync with the room — check your connection.');
+      setSyncError(e?.message || 'Couldn’t reach the room. Check your connection.');
     });
   }, [roomCode, setSyncError]);
 
@@ -380,7 +380,7 @@ export function useCategoriesRoom() {
         [`picks/${myPlayerId}`]: pick, [`votes/${myPlayerId}`]: pick.id,
       });
     } catch (e) {
-      setSyncError(e?.message || 'Could not save that category — check your connection.');
+      setSyncError(e?.message || 'Couldn’t save that category. Check your connection.');
     }
   }, [roomCode, myPlayerId, game, stamp, pickTargetId, setSyncError]);
 
@@ -390,7 +390,7 @@ export function useCategoriesRoom() {
     try {
       await set(ref(getFirebaseDb(), `rooms/${roomCode}/assignments/${pickTargetId}/votes/${myPlayerId}`), pickId);
     } catch (e) {
-      setSyncError(e?.message || 'Could not save your approval — check your connection.');
+      setSyncError(e?.message || 'Couldn’t save your approval. Check your connection.');
     }
   }, [roomCode, myPlayerId, pickTargetId, setSyncError]);
 

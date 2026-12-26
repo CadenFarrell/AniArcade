@@ -406,7 +406,7 @@ export function matchAwards(rounds = [], players = []) {
   if (mistaken) {
     const lp = misses.filter((x) => x.playerId === mistaken.id).at(-1);
     out.push(award('Mistaken identity', byId(mistaken.id), lp
-      ? `Guessed ${lp.wrongText} — they were ${who(lp)}`
+      ? `Guessed ${lp.wrongText}, but they were ${who(lp)}`
       : times(mistaken.n, 'wrong guess', 'wrong guesses'), { roast: true }));
   }
   const asked = clearLeader(sumBy(all, (lp) => ({ [lp.playerId]: lp.questions })), { min: 10 });

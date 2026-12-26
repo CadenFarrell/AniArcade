@@ -135,7 +135,7 @@ function ShareCrew({ code }) {
       await navigator.clipboard.writeText(url);
       setNote('Link copied');
     } catch {
-      setNote('Could not copy. Share the code instead.');
+      setNote('Couldn’t copy. Share the code instead.');
     }
   };
 
@@ -311,7 +311,7 @@ function CrewBoard({ crew, me, games, onLeft, onAdd }) {
         ) : (
           <p className="text-sm text-fg-body">
             {allTime ? 'No games yet.' : 'No games this month yet.'} Finish one on any device in the
-            crew and it lands here.
+            crew and it shows up here.
           </p>
         )}
       </Card>

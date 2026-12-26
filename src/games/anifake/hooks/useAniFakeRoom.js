@@ -252,7 +252,7 @@ export function useAniFakeRoom() {
       if (!patch || Object.keys(patch).length === 0) return; // abort — rule no-op
       return { ...current, ...patch };
     }).catch((e) => {
-      setSyncError(e?.message || 'Could not sync with the room — check your connection.');
+      setSyncError(e?.message || 'Couldn’t reach the room. Check your connection.');
       return false;
     });
   }, [roomCode, setSyncError]);
@@ -285,7 +285,7 @@ export function useAniFakeRoom() {
     if (pool.length < needed) {
       setSyncError(popular
         ? POPULAR_TOO_FEW
-        : `Only ${pool.length} characters in common — ${settings.mode} mode needs ${needed}.`);
+        : `Only ${pool.length} characters in common. ${settings.mode} mode needs ${needed}.`);
       return;
     }
 
@@ -336,7 +336,7 @@ export function useAniFakeRoom() {
     // useRoomCore exposes setSyncError for exactly this: report AND return.
     // Bailing leaves the room in the lobby, where Start is still pressable.
     const stored = await update(ref(db), updates).then(() => true).catch((e) => {
-      setSyncError(e?.message || 'Could not deal the round — check your connection.');
+      setSyncError(e?.message || 'Couldn’t deal the round. Check your connection.');
       return false;
     });
     if (!stored) return;
@@ -437,7 +437,7 @@ export function useAniFakeRoom() {
     // signal. Reporting the failure and then returning true would tell the
     // caller the re-deal landed.
     const stored = await update(ref(db), updates).then(() => true).catch((e) => {
-      setSyncError(e?.message || 'Could not deal the round — check your connection.');
+      setSyncError(e?.message || 'Couldn’t deal the round. Check your connection.');
       return false;
     });
     // The three refs advance only once the cards are actually stored. Advancing

@@ -175,7 +175,7 @@ describe('RecordScreen achievements', () => {
   it('shows the goals even before a first game', () => {
     seedProfiles([caden]);
     renderArcade(<RecordScreen profile={caden} games={games} onBack={() => {}} />);
-    expect(within(screen.getByRole('tabpanel')).getByText('No games yet. Finish one and it lands here.')).toBeTruthy();
+    expect(within(screen.getByRole('tabpanel')).getByText('No games yet. Finish one and it shows up here.')).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: 'Achievements' }));
     expect(screen.getByRole('heading', { name: 'Achievements' }).closest('.card-pop').textContent).toMatch(/0 of \d+ unlocked/);
   });

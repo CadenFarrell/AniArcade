@@ -31,7 +31,7 @@ export default function AniPeekSettings({ values, onChange, onReset, players = [
           onChange={(v) => onChange('rounds', v)}
         />
       </Field>
-      <SettingHelp className="mb-5" more="The opener moves one seat on every round, so a round count that is a multiple of the table lets everyone open equally often.">
+      <SettingHelp className="mb-5" more="A different player bids first each round. Pick a multiple of the number of players so everyone goes first equally often.">
         One portrait a round.
       </SettingHelp>
 

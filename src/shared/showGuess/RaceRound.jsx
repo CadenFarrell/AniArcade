@@ -40,7 +40,7 @@ export default function RaceRound({
     return (
       <div className="mt-6">
         <p className="mb-4 text-center font-display text-xl font-extrabold text-fg-strong">
-          {player?.name} buzzed — name the anime
+          {player?.name} buzzed. Name the anime
         </p>
         <GuessInput
           key={buzzedBy}
@@ -102,7 +102,7 @@ export default function RaceRound({
           eventually, or a dead clip has no way past it. */}
       {clipDone && (
         <div className="mt-4 text-center">
-          <GhostButton onClick={onGiveUp}>Nobody got it — reveal the answer</GhostButton>
+          <GhostButton onClick={onGiveUp}>Nobody got it. Reveal the answer</GhostButton>
         </div>
       )}
     </div>

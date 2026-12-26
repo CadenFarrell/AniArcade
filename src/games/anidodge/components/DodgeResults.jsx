@@ -83,7 +83,7 @@ function Recap({ game, players }) {
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm text-fg-helper">{l.prompt ? promptText(l.prompt) : `Round ${l.round + 1}`}</span>
               <span className="block truncate font-display text-lg font-extrabold text-fg-strong">
-                {l.judge?.text ? `Judge: ${l.judge.label || l.judge.text}${l.judge.valid ? '' : ' (didn’t stand)'}` : 'Judge passed'}
+                {l.judge?.text ? `Judge: ${l.judge.label || l.judge.text}${l.judge.valid ? '' : ' (didn’t count)'}` : 'Judge passed'}
               </span>
               <span className="block truncate text-sm text-fg-helper">
                 {l.wipe

@@ -73,7 +73,7 @@ const button = (name) => screen.queryByRole('button', { name });
 
 // One turn, played as `how`: 'got' (a word, then a guesser), 'banned', or 'out'.
 async function playTurn(user, how) {
-  await user.click(await screen.findByRole('button', { name: /— show us$/i }));
+  await user.click(await screen.findByRole('button', { name: /show us$/i }));
   expect(screen.getByRole('heading', { name: 'Your Character' })).toBeTruthy();
   await user.click(button('Hide it'));
   if (how === 'banned') {
@@ -119,7 +119,7 @@ describe('AniChain, one device', { timeout: 60000 }, () => {
     await start(user, ['Ann', 'Ben', 'Cal'], { shape: 'pair', cap: 6, rounds: 4, pool: 'main' });
 
     // A skip first: straight to a new card, no second handoff.
-    await user.click(await screen.findByRole('button', { name: /— show us$/i }));
+    await user.click(await screen.findByRole('button', { name: /show us$/i }));
     await user.click(button(/don.t know them/i));
     expect(screen.getByRole('heading', { name: 'Your Character' })).toBeTruthy();
     await user.click(button('Hide it'));
@@ -141,7 +141,7 @@ describe('AniChain, one device', { timeout: 60000 }, () => {
   it('plays rival givers, crediting only the word’s own team', async () => {
     const user = userEvent.setup();
     await start(user, ['Ann', 'Ben', 'Cal', 'Dee'], { shape: 'rivals', cap: 6, rounds: 4, pool: 'main' });
-    await user.click(await screen.findByRole('button', { name: /— show us$/i }));
+    await user.click(await screen.findByRole('button', { name: /show us$/i }));
     await user.click(button('Hide it'));
     await user.click(button('Next word'));
     expect(screen.getByText(/word is for Red only/)).toBeTruthy();
@@ -178,7 +178,7 @@ describe('AniChain, one device', { timeout: 60000 }, () => {
   it('plays a typed turn, refusing a banned word as it is typed', async () => {
     const user = userEvent.setup();
     await start(user, ['Ann', 'Ben', 'Cal'], { shape: 'pair', cap: 6, rounds: 4, pool: 'main', words: 'typed' });
-    await user.click(await screen.findByRole('button', { name: /— show us$/i }));
+    await user.click(await screen.findByRole('button', { name: /show us$/i }));
     await user.click(button('Hide it'));
     // Typed words are checked, so nobody calls a slip.
     expect(button('Banned word')).toBeNull();
@@ -214,7 +214,7 @@ describe('AniChain, one device', { timeout: 60000 }, () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const user = userEvent.setup({ advanceTimers: (ms) => vi.advanceTimersByTime(ms) });
     await start(user, ['Ann', 'Ben', 'Cal'], { shape: 'pair', cap: 6, rounds: 4, pool: 'main', wordClock: 10 });
-    await user.click(await screen.findByRole('button', { name: /— show us$/i }));
+    await user.click(await screen.findByRole('button', { name: /show us$/i }));
     await user.click(button('Hide it'));
     const first = screen.getByRole('heading', { level: 2, name: /'s Word$/ }).textContent;
     expect(screen.getByRole('progressbar', { name: 'Time for the word' })).toBeTruthy();

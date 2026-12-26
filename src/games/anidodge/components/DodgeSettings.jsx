@@ -42,7 +42,7 @@ export default function DodgeSettings({ values, onChange, onReset, players = [],
           </Select>
         </Field>
       </div>
-      <SettingHelp className="mb-4" more="One name is quick to type. The clock is there so nobody waits to see what the room does.">
+      <SettingHelp className="mb-4" more="The clock stops people waiting to see what everyone else does.">
         Each dodger’s lives, and how long everyone has to type an answer.
       </SettingHelp>
 

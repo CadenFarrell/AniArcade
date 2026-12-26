@@ -76,10 +76,10 @@ export default function LocalRound({ players, deal, settings, pack, onPlayAgain,
       <>
         <WagerBanner finalRound={finalRound} category={category} />
         {needsHandoff
-          ? handoff('Your wager is private. Nobody else should see it.')
+          ? handoff('Your bet is private. Nobody else should see it.')
           : current && (
             <Card padding="lg">
-              <p className="mb-4 text-center font-display text-xl font-extrabold text-fg-strong">{nameOf(current)}, your wager</p>
+              <p className="mb-4 text-center font-display text-xl font-extrabold text-fg-strong">{nameOf(current)}, your bet</p>
               <WagerEntry
                 key={`${clueKey}:${current}`}
                 limit={wagerLimit(game, current)}

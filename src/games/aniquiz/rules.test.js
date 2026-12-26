@@ -354,9 +354,9 @@ describe('the clue log and awards', () => {
     expect(t['Hot hand']).toEqual(['ann', '4 right in a row']);
     expect(t['Big game hunter']).toEqual(['bo', 'Took 2 of the 1,000s']);
     expect(t.Jackpot).toEqual(['cy', '+1,500 on the Daily Double on Rem']);
-    expect(t['All in']).toEqual(['ann', 'Bet all 1,200 on the final — and got it']);
+    expect(t['All in']).toEqual(['ann', 'Bet all 1,200 on the final and got it']);
     expect(t['Comeback kid']).toEqual(['ann', 'From −400 to first']);
-    expect(t['Bold strategy']).toEqual(['bo', 'Bet 500 on the final — and lost']);
+    expect(t['Bold strategy']).toEqual(['bo', 'Bet 500 on the final and lost']);
   });
 
   it('roasts the brain freeze, the gimme, rock bottom and the silent', () => {

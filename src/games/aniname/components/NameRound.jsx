@@ -42,7 +42,7 @@ export default function NameRound({
   let hint = null;
   if (phase === 'bidding') {
     title = `${possessive(game.turnId)} Bid`;
-    hint = bid ? `Top bid: ${who(bid.by)} — ${bid.n}.` : 'No bid yet.';
+    hint = bid ? `Top bid: ${who(bid.by)}, ${bid.n}.` : 'No bid yet.';
   } else if (phase === 'naming') {
     title = `${possessive(bidder)} Turn`;
     hint = game.deadlineAt == null ? 'Hand the device over.' : `${right} of ${bid.n} named.`;
@@ -103,7 +103,7 @@ export default function NameRound({
     const judges = judgesFor(game, ids);
     panel = (
       <>
-        {!mayJudge && waiting(`The table is ruling on ${nameOf(bidder)}’s answers…`)}
+        {!mayJudge && waiting(`The others are checking ${nameOf(bidder)}’s answers…`)}
         {mayJudge && youId && judges.length > 1 && (
           <p className="mb-3 text-center text-sm text-fg-helper">
             Vote on each name. It counts if at least half say yes.
@@ -184,7 +184,7 @@ function Reveal({ game, cat, index, who, children }) {
   if (!result) line = null;
   else if (result.void) line = `${who(result.by)} left, so there are no points this round.`;
   else if (result.made) line = `${who(result.by)} named ${result.n} for ${result.n} points.`;
-  else line = `${who(result.by)} named ${result.count} of ${result.n} — everyone else +${missPoints(result.n)}.`;
+  else line = `${who(result.by)} named ${result.count} of ${result.n}. Everyone else +${missPoints(result.n)}.`;
   return (
     <>
       <Card padding="lg" className="mb-4 text-center">
@@ -194,7 +194,7 @@ function Reveal({ game, cat, index, who, children }) {
       {known.length > 0 && (
         <section className="mb-5" aria-labelledby="aniname-known">
           <h3 id="aniname-known" className="mb-2 font-display text-sm font-bold text-fg-helper">
-            Also on record
+            Other right answers
           </h3>
           <p className="text-fg-body">
             {known.slice(0, SAMPLE).map(([, label]) => label).join(' · ')}

@@ -111,7 +111,7 @@ export default function PopularSteal({ popular, onSteal }) {
             {show && !cast && <p role="status" className="mt-4 text-base text-fg-subtle">Loading characters…</p>}
             {show && cast?.length === 0 && (
               <p role="status" className="mt-4 text-base text-fg-helper">
-                No characters loaded for this show. Try another, or type the name instead.
+                No characters found for this show. Try another, or type the name instead.
               </p>
             )}
             {show && cast?.length > 0 && (

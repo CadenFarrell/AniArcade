@@ -132,7 +132,7 @@ export function useAniTurfRoom() {
       if (!patch || Object.keys(patch).length === 0) return undefined;
       return { ...current, ...patch };
     }).catch((e) => {
-      setSyncError(e?.message || 'Could not sync with the room — check your connection.');
+      setSyncError(e?.message || 'Couldn’t reach the room. Check your connection.');
       return false;
     });
   }, [roomCode, setSyncError]);
@@ -158,7 +158,7 @@ export function useAniTurfRoom() {
       sharedOnly: settings.sharedOnly, showsOff: settings.showsOff ?? [], recent: readRecentDeals('aniturf'),
     });
     if (!enough) {
-      setSyncError(`Only ${available} characters to draw from — the board needs ${rules.CELLS}.`);
+      setSyncError(`Only ${available} characters to draw from. The board needs ${rules.CELLS}.`);
       return;
     }
     rememberDealt('aniturf', board.map((c) => c.id));
@@ -188,7 +188,7 @@ export function useAniTurfRoom() {
     const db = getFirebaseDb();
     const stored = await update(ref(db, `rooms/${roomCode}/secrets/${myPlayerId}`), { traps: cells })
       .then(() => true)
-      .catch((e) => { setSyncError(e?.message || 'Could not plant the traps — check your connection.'); return false; });
+      .catch((e) => { setSyncError(e?.message || 'Couldn’t plant the traps. Check your connection.'); return false; });
     if (!stored) return false;
     return applyGame((g) => rules.plant(g, myTeam));
   }, [amGiver, key, roomCode, myPlayerId, myTeam, applyGame, setSyncError]);

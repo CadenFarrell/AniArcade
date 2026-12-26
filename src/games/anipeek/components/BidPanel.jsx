@@ -53,7 +53,7 @@ export default function BidPanel({ heading, bid, onBid, onPass, missCost = 0 }) 
           {valid ? `Bid ${n}` : 'Bid'}
         </Button>
       </div>
-      {!bid && <p className="mt-2 text-center text-xs text-fg-subtle">The opener can&apos;t pass.</p>}
+      {!bid && <p className="mt-2 text-center text-xs text-fg-subtle">You go first, so you can’t pass.</p>}
     </Card>
   );
 }

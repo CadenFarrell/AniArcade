@@ -61,7 +61,7 @@ export default function AniSketchSettings({ values, playerCount, onChange, onRes
             onChange={(v) => onChange('choices', v)}
           />
         </Field>
-        <SettingHelp className="mb-5" more="All of them off the drawer’s own list, so they know who they are drawing. A character drawn once does not come round again this game.">
+        <SettingHelp className="mb-5" more="They all come from the drawer’s own list. Nobody is drawn twice in a game.">
           The drawer picks one to draw.
         </SettingHelp>
 
@@ -73,7 +73,7 @@ export default function AniSketchSettings({ values, playerCount, onChange, onRes
           onChange={(e) => onChange('sharedFirst', e.target.checked)}
           className="mb-2"
         />
-        <SettingHelp indent more="A drawing nobody could name is a turn nobody scores. When the drawer's list has too few the others know, the rest of it fills the offer.">
+        <SettingHelp indent more="If there aren’t enough, the rest come from the drawer’s own list.">
           Offer characters someone else at the table also has on their list.
         </SettingHelp>
       </MoreSettings>

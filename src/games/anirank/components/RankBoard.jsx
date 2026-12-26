@@ -124,7 +124,7 @@ export default function RankBoard({
                       aria-pressed={held}
                       aria-label={
                         held
-                          ? `${slot.title} lifted from slot ${i + 1} — tap another slot to move it`
+                          ? `${slot.title} lifted from slot ${i + 1}. Tap another slot to move it`
                           : item
                             ? `Swap ${item.title} with ${slot.title} in slot ${i + 1}`
                             : `Pick up ${slot.title} from slot ${i + 1}`

@@ -99,8 +99,8 @@ export default function LocalSession({
     const note = state.mode === 'readroom'
       ? `Where would ${nameOf(state.psychicId)} put it? Answer without letting anyone see.`
       : state.mode === 'cards'
-        ? 'Place your dial on their card without letting anyone see it.'
-        : `“${state.clue}”. Place your dial without letting anyone see it.`;
+        ? 'Set your dial for their card without letting anyone see it.'
+        : `“${state.clue}”. Set your dial without letting anyone see it.`;
 
     if (readyFor !== hotSeatId) {
       return (

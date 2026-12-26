@@ -137,14 +137,14 @@ export default function AniTuneSettings({ players, values, onChange, disabled = 
         <SettingHelp
           indent
           className="mb-4"
-          more="Turn it off and every correct answer is worth exactly one, with no clock at all."
+          more="With this off, there is no clock and every right answer is worth 1 point."
         >
           Answer faster to score more, up to double.
         </SettingHelp>
 
         {values.timed && (
           <div className="mb-5 ml-10 flex flex-col gap-4 sm:flex-row">
-            <Field label="Guess time (s)" htmlFor="anitune-guess-seconds" className="flex-1">
+            <Field label="Seconds to guess" htmlFor="anitune-guess-seconds" className="flex-1">
               <NumberInput
                 id="anitune-guess-seconds"
                 ariaLabel="Guess time in seconds"
@@ -158,7 +158,7 @@ export default function AniTuneSettings({ players, values, onChange, disabled = 
             {/* Only race has a second, shorter clock — the one that starts when
                 somebody claims the song. */}
             {isRace(values.mode) && (
-              <Field label="Answer time (s)" htmlFor="anitune-answer-seconds" className="flex-1">
+              <Field label="Seconds to answer" htmlFor="anitune-answer-seconds" className="flex-1">
                 <NumberInput
                   id="anitune-answer-seconds"
                   ariaLabel="Answer time after buzzing, in seconds"
@@ -190,7 +190,7 @@ export default function AniTuneSettings({ players, values, onChange, disabled = 
         {/* Untimed, the window still decides when "Nobody got it" appears and
             when the hints turn over, so its length stays on the card. */}
         {!values.timed && (
-          <Field label="Listen time (s)" htmlFor="anitune-listen-seconds" className="mb-5">
+          <Field label="Seconds to listen" htmlFor="anitune-listen-seconds" className="mb-5">
             <NumberInput
               id="anitune-listen-seconds"
               ariaLabel="Listen time in seconds"
@@ -219,7 +219,7 @@ export default function AniTuneSettings({ players, values, onChange, disabled = 
           <SettingHelp
             indent
             className="mb-5"
-            more="Never the song's title. In a timed game, answering before a hint already pays more, through the speed bonus."
+            more="The song’s title is never shown."
           >
             If nobody has it, show the year first, then whose lists the show is on.
           </SettingHelp>
@@ -383,8 +383,8 @@ export default function AniTuneSettings({ players, values, onChange, disabled = 
           <SettingHelp className="mb-5">
             {yearNarrowed
               ? `Shows with no known date are left out${
-                afterYear.length < base.length ? ` — ${base.length - afterYear.length} dropped.` : '.'}`
-              : 'Leave at the full range to include everything, dated or not.'}
+                afterYear.length < base.length ? `: ${base.length - afterYear.length} in all.` : '.'}`
+              : 'Keep the full range to include every show, even ones with no known date.'}
           </SettingHelp>
 
           <Field label="Max songs per show" htmlFor="anitune-max-per-anime">
@@ -415,7 +415,7 @@ export default function AniTuneSettings({ players, values, onChange, disabled = 
         )}
         {dialIsOn && canMeasure && final.length > 0 && final.length < MIN_POPULARITY_POOL && (
           <Banner tone="warning" className="mt-4">
-            That leaves only {final.length} show{final.length === 1 ? '' : 's'}, so songs may repeat. Loosen it or add more lists.
+            That leaves only {final.length} show{final.length === 1 ? '' : 's'}, so songs may repeat. Try a wider setting, or add more lists.
           </Banner>
         )}
       </Card>

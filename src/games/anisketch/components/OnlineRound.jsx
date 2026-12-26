@@ -22,7 +22,7 @@ export default function OnlineRound({ room }) {
   if (game.phase === 'choosing') {
     if (amDrawer) {
       return (
-        <TurnFrame {...frameProps} title="Pick What to Draw" hint="One of these, off your own list. The clock starts when you pick.">
+        <TurnFrame {...frameProps} title="Pick What to Draw" hint="Pick one from your list. The clock starts when you pick.">
           <ChoosePanel choices={room.choices} onChoose={room.choose} />
         </TurnFrame>
       );
@@ -71,7 +71,7 @@ export default function OnlineRound({ room }) {
       >
         <PadLayout pad={<SketchCanvas strokes={sketch.strokes} label={`${drawerName}’s drawing`} fit className="mb-3" />}>
           {mine
-            ? <p className="mb-4 text-center font-display text-lg font-bold text-fg-strong">You got it — +{mine.points}</p>
+            ? <p className="mb-4 text-center font-display text-lg font-bold text-fg-strong">You got it: +{mine.points}</p>
             : <GuessBar onGuess={room.guess} waiting={waiting} />}
           <GuessFeed game={game} players={players} youId={me} />
         </PadLayout>

@@ -89,7 +89,7 @@ function GameChoices({ room }) {
     try {
       await room.handoff.start(game.id);
     } catch (e) {
-      setError(e?.message || 'Could not reach the room. Check your connection and try again.');
+      setError(e?.message || 'Couldn’t reach the room. Check your connection and try again.');
       setBusy(null);
       return;
     }

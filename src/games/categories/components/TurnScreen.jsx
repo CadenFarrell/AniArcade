@@ -90,10 +90,10 @@ export default function TurnScreen({
     onDeclare(text);
   };
 
-  // "Your go" only where there is a "you". Online this device is one player, so
+  // "Your turn" only where there is a "you". Online this device is one player, so
   // `canName` means the seat is me; locally it is always true because the device
   // is whoever is holding it — and with the seat moving after every name, a
-  // heading that says "Your go" to a table of four names nobody. `myPlayerId` is
+  // heading that says "Your turn" to a table of four names nobody. `myPlayerId` is
   // null exactly in that case, which makes it the test.
   const iAmSeat = canName && !!myPlayerId;
   const waitingOnJudge = phase === 'judging';
@@ -133,7 +133,7 @@ export default function TurnScreen({
           apart from two buttons, and the person who has to answer does not know
           it is them. */}
       <RoundHeader
-        title={iAmSeat ? 'Your go' : `${seatName}'s go`}
+        title={iAmSeat ? 'Your turn' : `${seatName}'s turn`}
         tag={`Round ${roundNumber}/${totalRounds}`}
         hint={instruction()}
       >
@@ -203,7 +203,7 @@ export default function TurnScreen({
               label={category.label}
               seatName={seatName}
               openLabel="Their real category"
-              closedLabel={`Compare with the real category — ${seatName} looks away`}
+              closedLabel={`Compare with the real category. ${seatName} looks away`}
               bare
               className="mb-3 text-left"
             />
@@ -237,10 +237,10 @@ export default function TurnScreen({
               )}
               <div className="flex gap-3">
                 <Button variant="success" size="lg" sound="yes" fullWidth onClick={() => onRule(ruler.id, true)}>
-                  <Icon name="check" /> {judgingGuess ? 'Yes — same category' : 'Yes'}
+                  <Icon name="check" /> {judgingGuess ? 'Yes, same category' : 'Yes'}
                 </Button>
                 <Button variant="danger" size="lg" sound="no" fullWidth onClick={() => onRule(ruler.id, false)}>
-                  <Icon name="cross" /> {judgingGuess ? 'No — not it' : 'No'}
+                  <Icon name="cross" /> {judgingGuess ? 'No, not it' : 'No'}
                 </Button>
               </div>
             </>
@@ -276,7 +276,7 @@ export default function TurnScreen({
             disabled={!draft.trim()}
             onClick={submit}
           >
-            {guessing ? 'That is my category' : 'Ask — then pass'}
+            {guessing ? 'That is my category' : 'Ask, then pass'}
           </Button>
 
           {/* DECLARING IS A REAL BUTTON, NOT A GHOST LINK. It is the win

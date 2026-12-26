@@ -37,7 +37,7 @@ export default function AniNameSettings({ values, onChange, onReset, players = [
           {SECONDS_OPTIONS.map((s) => <option key={s} value={String(s)}>{s} seconds</option>)}
         </Select>
       </Field>
-      <SettingHelp className="mb-4" more="The clock is the same whatever the bid, so a big bid is a race. Typing on a phone is slower than saying it, so a minute is a fair start.">
+      <SettingHelp className="mb-4" more="You get the same time however high you bid. Typing on a phone is slow, so a minute is a good start.">
         How long the top bidder has to type their answers.
       </SettingHelp>
 

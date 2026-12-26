@@ -167,7 +167,7 @@ export default function ListImport({ profile, onClose, onImported }) {
       if (list.length === 0) {
         setErrorMessage(missing > 0
           ? `None of the ${missing} shows on that list could be found on AniList.`
-          : 'That list has no anime in the selected list status(es).');
+          : 'That list has no anime that matches the options you picked.');
         setStep('error');
         return;
       }
@@ -470,7 +470,7 @@ export default function ListImport({ profile, onClose, onImported }) {
               />
               {!mainOnly && (
                 <div className="flex flex-wrap items-center gap-3 text-fg-strong">
-                  <span>Fewest AniList favourites for a side character:</span>
+                  <span>Side characters need at least this many AniList favourites:</span>
                   {/* Steps by 25 — the useful range here is tens, not ones. */}
                   <NumberInput
                     size="sm"

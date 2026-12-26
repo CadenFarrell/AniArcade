@@ -4,7 +4,7 @@ export default {
   Flawless: 'Make a bid of four or more without a wrong name or a repeat',
   'Objection!': 'Talk the table into accepting the most names',
   'True to their word': 'Make every bid you won, two or more',
-  Freeloader: 'Bank the most off other people falling short',
+  Freeloader: 'Score the most from other people falling short',
   Overreach: 'The biggest bid that fell short',
   'Not even close': 'Say the most wrong names',
   'Broken record': 'Say the same name twice the most',

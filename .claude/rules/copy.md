@@ -4,6 +4,9 @@ paths:
   - "src/**/help.js"
   - "src/**/prefs.js"
   - "src/**/modes.js"
+  - "src/**/copy.js"
+  - "src/**/words.js"
+  - "src/**/awardMeanings.js"
   - "src/**/*.jsx"
 ---
 
@@ -12,12 +15,31 @@ paths:
 Caden's friends skipped the long directions (playtest, 2026-12-26). A first-time player should be
 able to play from what the screen says, without anyone explaining.
 
+**The test, for every line:** picture a friend who has never played, on this screen, just after
+their last tap. Do they know what happened and what to do now? Then read it aloud. If nobody would
+say it across a table, rewrite it. Clear beats short: add words when a line could be taken two ways.
+
+| Instead of | Write | Why |
+|---|---|---|
+| The opener can’t pass. | You go first, so you can’t pass. | Talks to the player and gives the reason |
+| One guess each — worth 3 now | One guess each. A right guess is worth 3 now. | Says what is worth 3 |
+| Could not sync with the room | Couldn’t reach the room. Check your connection. | What went wrong, then the fix |
+| Pick a slot. It is final. No moves. | Pick a slot. You can’t move it afterwards. | Not chopped into fragments |
+
+- **Sound like one person talking.** Say "you", use contractions, and join ideas with "so",
+  "because" or "but" when they belong together. A row of tiny sentences reads like a robot too.
+- **Leave the jokes alone.** Award names are meant to be funny; the line under one must be plain.
 - **Say what to do first.** One idea a sentence, about 15 words at most.
 - **One line of help per setting:** what it does. The reason goes in Detail (`more`), in one short
   sentence, or is cut. Never explain how the app works inside.
 - **A warning says what is wrong, then the fix.** "Someone has no anime list. They can add one, or…"
 - **One word per thing:** list, show, character, turn, round. Not import, title, clause, go, seat,
   pool. "The game" checks an answer; "the others" or "the table" decide.
+- **Explain a game's own word or don't use it.** Written as: questions (not fact pack), safe
+  squares (not footing), second vote (not runoff), bet (not wager), guess (not dial or declare).
+  Error messages and award lines count as text too.
+- **Naming a setting? Put it in quotes exactly as its label reads:** change “Frames from” to “Any
+  popular show”.
 - **Buttons name the action, in sentence case:** "Add my list", "Try again".
 - **Write like a person.** Signs of AI writing to leave out (from Wikipedia's "Signs of AI
   writing", plus our own habit of dashes): an em dash joining two sentences, "not X, but Y",

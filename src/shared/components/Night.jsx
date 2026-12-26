@@ -98,7 +98,7 @@ export function TonightCard({ room }) {
     onConfirm: () => {
       setError('');
       room.handoff.endNight().catch((e) => {
-        setError(e?.message || 'Could not reach the room. Check your connection and try again.');
+        setError(e?.message || 'Couldn’t reach the room. Check your connection and try again.');
       });
     },
   });
@@ -143,7 +143,7 @@ export function NightChampion({ room }) {
   const resume = () => {
     setError('');
     room.handoff.resumeNight().catch((e) => {
-      setError(e?.message || 'Could not reach the room. Check your connection and try again.');
+      setError(e?.message || 'Couldn’t reach the room. Check your connection and try again.');
     });
   };
 

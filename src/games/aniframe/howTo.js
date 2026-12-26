@@ -34,7 +34,7 @@ export const HOW_TO = {
     {
       title: 'Settings',
       items: [
-        'The frames: any popular show, or your own lists.',
+        'Frames from: any popular show, or your own lists.',
         'Choose shows: turn off shows you don’t want (with Our lists).',
         `Spoilers: first seasons only, without the last ${SKIP_LAST_EPISODES} episodes.`,
       ],

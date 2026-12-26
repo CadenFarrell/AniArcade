@@ -1,6 +1,6 @@
 // What each award takes, for the trophy page's collection; see aniguess/awardMeanings.js.
 export default {
-  'All in': 'Bet everything on a wager and get it right',
+  'All in': 'Bet everything you have and get it right',
   'Comeback kid': 'Go below zero and still finish first',
   Jackpot: 'The biggest win on a Daily Double',
   'Hot hand': 'The most clues right in a row, three or more',

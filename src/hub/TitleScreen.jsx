@@ -83,7 +83,7 @@ export default function TitleScreen({ onStart }) {
 
       {printShows && (
         <p className="px-6 pb-4 text-xs text-fg-subtle sm:px-12 lg:px-20">
-          Art: {PRINT.artist}, <cite>{PRINT.title}</cite>, {PRINT.date} — {PRINT.source}, public domain.
+          Art: {PRINT.artist}, <cite>{PRINT.title}</cite>, {PRINT.date}, {PRINT.source}, public domain.
         </p>
       )}
     </main>

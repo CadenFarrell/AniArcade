@@ -271,7 +271,7 @@ describe('matchAwards', () => {
     const r2 = [stat(lock('cleo', 3, 1), { questions: 2, wrongGuesses: 1 }), stat(lock('ben', 9, 2), { questions: 5, wrongGuesses: 1 })];
     const t = titles([r1, r2]);
     expect(t['Slow burner']).toEqual(['ben', '12 turns to find out they were ben-char']);
-    expect(t['Mistaken identity']).toEqual(['ben', 'Guessed Sasuke — they were ben-char']);
+    expect(t['Mistaken identity']).toEqual(['ben', 'Guessed Sasuke, but they were ben-char']);
     expect(t['The interrogator']).toEqual(['ben', 'Asked 11 questions']);
   });
 

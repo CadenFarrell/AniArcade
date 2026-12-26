@@ -55,7 +55,7 @@ export default function GuessView({
           screen; the count of dials still to come rides beside the title. */}
       <RoundHeader title={who ? `${who}'s guess` : 'Your guess'} tag={waitingFor}>
         {timer && (
-          <TimerBar secondsLeft={timer.secondsLeft} fraction={timer.fraction} label="Time to dial" />
+          <TimerBar secondsLeft={timer.secondsLeft} fraction={timer.fraction} label="Time to guess" />
         )}
       </RoundHeader>
 

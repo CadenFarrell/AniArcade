@@ -134,8 +134,7 @@ export default class ErrorBoundary extends Component {
           </Button>
           {onBack && (
             <p className="mt-4 text-sm text-fg-subtle">
-              Reset clears saved rooms, tier lists and settings. Your profiles and
-              imported lists are kept.
+              Reset clears saved rooms, tier lists and settings. Your profiles and anime lists are kept.
             </p>
           )}
         </ErrorPanel>

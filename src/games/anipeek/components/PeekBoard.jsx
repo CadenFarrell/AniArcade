@@ -174,7 +174,7 @@ export default function PeekBoard({ imageUrl, name, uncovered = [], revealAll = 
             <Button variant="neutral" size="sm" fullWidth onClick={onSkip}>Skip this character</Button>
           ) : (
             <p className="text-xs text-fg-helper">
-              {revealAll ? name : 'Tiles are open now, so this one plays on.'}
+              {revealAll ? name : 'Tiles are already uncovered, so this one can’t be skipped.'}
             </p>
           )}
         </figcaption>

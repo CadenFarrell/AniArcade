@@ -104,7 +104,7 @@ export default function AniOutSettings({
               onChange={(v) => onChange('boards', v)}
             />
           </Field>
-          <SettingHelp className="mb-5" more="Each group shares something no other character on the board has, and every board sorts exactly one way. A list too small for four groups gets a board of three.">
+          <SettingHelp className="mb-5" more="There is only one right way to sort each board. Small lists get three groups instead of four.">
             Sixteen characters a board, in four hidden groups.
           </SettingHelp>
         </>
@@ -120,7 +120,7 @@ export default function AniOutSettings({
               onChange={(v) => onChange('rounds', v)}
             />
           </Field>
-          <SettingHelp className="mb-5" more="No two rounds in a row are about the same kind of connection, and no character is the odd one out twice in a game.">
+          <SettingHelp className="mb-5" more="No character is the odd one out twice in a game.">
             One set of characters a round.
           </SettingHelp>
         </>
@@ -168,7 +168,7 @@ export default function AniOutSettings({
                 onChange={(v) => onChange('cards', v)}
               />
             </Field>
-            <SettingHelp className="mb-5" more="More characters make a lucky guess less likely, but every extra one is another chance for a second odd one out, so big rounds are harder to find in a small list.">
+            <SettingHelp className="mb-5" more="More characters make it harder to guess, but small lists may not have enough for big rounds.">
               All but one of them share the connection.
             </SettingHelp>
           </>
@@ -211,12 +211,12 @@ export default function AniOutSettings({
 // `count` is null on a guest's phone, which cannot see how many the table has.
 function boardsLine(use, count, noun) {
   if (count == null) {
-    return use === 'off' ? 'Off.' : use === 'only' ? 'Only boards the table made.' : 'Boards the table made join the match.';
+    return use === 'off' ? 'Off.' : use === 'only' ? 'Only boards the players made.' : 'Boards the players made are mixed in.';
   }
   const have = `${count} ${noun} board${count === 1 ? '' : 's'} ready.`;
   if (use === 'off') return count ? `Off. ${have}` : 'Off. Build some under “Your boards”.';
-  if (use === 'only') return `A match of nothing but your boards. ${have}`;
-  return `Your boards go into the match, the rest is dealt as usual. ${have}`;
+  if (use === 'only') return `Only your boards. ${have}`;
+  return `Your boards are mixed in with the usual ones. ${have}`;
 }
 
 function reasonLine(on, groups) {

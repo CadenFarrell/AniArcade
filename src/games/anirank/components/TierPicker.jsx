@@ -205,7 +205,7 @@ function NewListModal({ player, axis, defaultFormat, onCreate, onClose }) {
           active={format === 'ranked'}
           onClick={() => setFormat('ranked')}
           title="Full ranking"
-          hint="One strict order, 1 to N. Every card gets its own place."
+          hint="One order from first to last. Every card gets its own place."
         />
       </div>
 
