@@ -19,13 +19,13 @@ as evidence the opening round was too thin.
 
 ## Decision & Clarification Style
 - When I give you 2 or more unrelated tasks or a list of ideas at once, automatically group them into safe, independent lanes (flagging shared-file or deploy conflicts), use subagents/worktrees where appropriate (one or two at a time: the laptop is short on memory), and ask one round of questions for the first lane before building.
-- If I give you a new feature, a batch of sizeable tasks, or changes touching database rules, CI, or deploy setup while we aren't in Plan mode, pause and remind me to switch to Plan mode (Shift+Tab) before editing any files.
+- If I give you a new feature, a batch of sizeable tasks, or changes touching database rules, CI, or deploy setup while we aren't in Plan mode, pause and remind me to switch to Plan mode (Shift+Tab) before editing any files. Remind me once; if I say go ahead, continue without it.
 - Before the first file edit in a session, check for another live Claude session in this repo (`ListAgents`) and for uncommitted changes this session didn't make (`git status`). If either turns up, work in a git worktree (`.claude/rules/worktrees.md`), unless the task is to continue those uncommitted changes, which a new worktree won't contain.
-- Whenever presenting multiple choices or trade-offs, include a plain-English breakdown (no jargon):
+- When a choice has real trade-offs, include a plain-English breakdown (no jargon):
   1. A 2-sentence comparison of the options.
   2. Why the recommended option fits best.
   3. The worst-case downside of the main alternative.
-- For unclear infra, config, or tooling questions, pick the safest non-destructive default, state assumptions in one line, and only pause for explicit approval on database rules or MAL proxy deploys (Hosting goes out unprompted), branch merges/rebases, or test-coverage drops.
+- For unclear infra, config, or tooling questions, pick the safest non-destructive default, state assumptions in one line, and only pause for explicit approval on database rules or MAL proxy deploys (Hosting goes out unprompted), branch merges/rebases other than `/ship`'s own worktree steps, or test-coverage drops.
 - When you finish a task or batch of tasks, end with a short plain-English status checklist: what is Done (with proof it passed), what is Still Pending or needs my action, and anything you Skipped.
 - After shipping a visual or gameplay tweak, end with the single URL or screen I should click through to verify it.
 
