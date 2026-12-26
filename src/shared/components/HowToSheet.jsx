@@ -92,8 +92,15 @@ function RulesCard({ title, items }) {
   return (
     <section className="mb-3 break-inside-avoid overflow-hidden rounded-pop-sm border border-line-strong bg-surface-2">
       <h3 className="bg-ink px-3 py-1 font-display text-base font-bold text-paper">{title}</h3>
-      <ul className="list-disc space-y-1.5 py-2 pr-3 pl-7 text-sm marker:text-pop-pink">
-        {items.map((item) => <li key={item} className="leading-snug text-fg-body">{item}</li>)}
+      {/* Bullets drawn by hand: list markers are styles nothing else on the hub's
+          first screen uses, and its budget is full (.size-limit.js). */}
+      <ul className="space-y-2 px-3 py-2 text-sm">
+        {items.map((item) => (
+          <li key={item} className="flex gap-2 leading-snug text-fg-body">
+            <span aria-hidden="true" className="text-pop-pink">•</span>
+            <span>{item}</span>
+          </li>
+        ))}
       </ul>
     </section>
   );
