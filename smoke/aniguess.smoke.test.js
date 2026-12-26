@@ -129,7 +129,8 @@ describe('AniGuess online', () => {
     const [one, two] = P[0].animeList.flatMap((a) => a.characters);
 
     // Two people picking at the same moment used to wipe each other's pick.
-    await Promise.all([x.act((r) => r.proposeCharacter(one)), y.act((r) => r.proposeCharacter(two))]);
+    // Both inside ONE act: two overlapping ones hold every React update in the process.
+    await x.act((r) => Promise.all([r.proposeCharacter(one), y.r.proposeCharacter(two)]));
     await until(() => [x, y].every((d) => d.r.pickBoard.length === 2), { what: 'both picks up' });
     const pickOf = (d) => x.r.pickBoard.find((p) => p.by === d.r.myPlayerId);
     await x.act((r) => r.approvePick(pickOf(x).id));
@@ -144,7 +145,7 @@ describe('AniGuess online', () => {
     await until(() => pickOf(x).approvedBy.length === 0 && pickOf(y).approvedBy.length === 1, { what: 'my votes only' });
     await x.act((r) => r.approvePick(pickOf(y).id));
     await until(() => x.r.pickBoard.some((p) => p.approvedBy.length === 2), { what: 'agreed' });
-    await Promise.all([x, y].map((d) => d.act((r) => r.lockInAssignment())));
+    await x.act((r) => Promise.all([r.lockInAssignment(), y.r.lockInAssignment()]));
     await until(() => devs.every((d) => d.r.view === 'reveal'), { what: 'reveal' });
     expect((await x.r.readAssignment(assignee.r.myPlayerId)).name).toBe(two.name);
     await x.act((r) => r.handleRevealDone());
