@@ -281,7 +281,8 @@ describe('hub', () => {
     await user.click(await screen.findByRole('button', { name: '← Hub' }));
     await findTile(games[0]);
     expect(screen.queryByText(TIP)).toBeNull();
-  });
+    // Four screens and three wipes: ~6s on a laptop, past the default five.
+  }, 20_000);
 
   it('keeps a dismissed record tip away', async () => {
     const user = userEvent.setup();

@@ -8,7 +8,7 @@ import { cleanup, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import HubScreen from './HubScreen';
 import { games } from './registry';
-import { FriendsScreen } from './onDemand';
+import { HUB_VIEWS } from './onDemand';
 import { makeProfile, renderArcade, seedProfiles } from '../shared/testing/arcade';
 
 const rooms = vi.hoisted(() => ({}));
@@ -31,8 +31,13 @@ vi.mock('firebase/database', async (original) => ({
   onValue: () => () => {},
 }));
 
+// Whole-hub renders and typing: just past the default 5s on a busy laptop.
+vi.setConfig({ testTimeout: 20_000 });
+
 const aniout = games.find((g) => g.id === 'aniout');
-beforeAll(() => Promise.all([aniout.Component.preload(), FriendsScreen.preload()]), 60_000);
+// Every hub view, the first visit's welcome included: its first import under
+// vitest can outlast findBy's one-second wait (as in RecordScreen.test.jsx).
+beforeAll(() => Promise.all([aniout.Component.preload(), ...HUB_VIEWS.map((v) => v.preload())]), 60_000);
 beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
