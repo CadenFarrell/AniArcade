@@ -1,13 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDroppable } from '@dnd-kit/core';
+import { useStripHeight } from '../hooks/useStripHeight';
+import { STRIP_MIN, STRIP_WRAPS } from '../utils/stripHeight';
 import { TRAY, zoneId } from '../utils/tierDrop';
-import { GhostButton, Input } from '../../../shared/ui';
+import { Badge, GhostButton, Input } from '../../../shared/ui';
 import { TrayTile } from './TierTile';
 
 // The unplaced cards, in a strip pinned to the bottom of the screen: a card has
 // to be draggable to any row, and under the board it was a screen or two away
-// from the top one. A phone swipes it sideways; a computer gets a short box the
-// mouse wheel scrolls, because a wheel cannot go sideways.
+// from the top one. A phone swipes one row of it sideways; a computer gets a box
+// the mouse wheel scrolls, because a wheel cannot go sideways. Its top edge drags
+// to show more cards or more board. The cards keep the board's size at any height:
+// one that changed size on its way to a row would land beside the gap it was shown.
 
 // Above this the strip shows a search-filtered window instead of everything.
 // A character pool runs to a few thousand cards, and the honest fix is to say
@@ -17,6 +21,8 @@ const TRAY_CAP = 120;
 
 export default function TierTray({ cards, held, heldPlaced, draggingId, onTile, onPutBack, onPutDown }) {
   const [query, setQuery] = useState('');
+  const { height, max, handlers } = useStripHeight();
+  const panel = useRef(null);
   const { setNodeRef, isOver } = useDroppable({ id: zoneId(TRAY) });
 
   const matches = useMemo(() => {
@@ -57,17 +63,61 @@ export default function TierTray({ cards, held, heldPlaced, draggingId, onTile, 
     onTile(shown[0].id);
   };
 
+  // The board leaves this much room under itself, so its last row can always be
+  // scrolled clear. Set on the page and not in state, or every pixel of a resize
+  // would draw the whole board again.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty('--strip-height', `${panel.current.offsetHeight}px`);
+  }, [height, cards.length]);
+  useEffect(() => () => document.documentElement.style.removeProperty('--strip-height'), []);
+
+  // Once made, a resize reuses these instead of drawing up to 120 cards a pixel.
+  const heldId = held?.id;
+  const tiles = useMemo(() => shown.map((card) => (
+    <TrayTile key={card.id} card={card} held={heldId === card.id} onTap={() => onTile(card.id)} />
+  )), [shown, heldId, onTile]);
+
+  const over = isOver && draggingId;
   return (
     // z-30, as StartBar: over the page, under the top bar and every dialog.
+    // Down to the bottom edge, never floating above it: a card let go in a gap
+    // under the panel would land on a row nobody can see.
     <section
+      ref={panel}
       data-strip
       aria-label="Unplaced cards"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-ink bg-surface/95 backdrop-blur-sm"
+      className={`fixed inset-x-0 bottom-0 z-30 mx-auto max-w-4xl border bg-surface shadow-pop
+        transition-colors ${over ? 'border-pop-amber' : 'border-ink'}`}
+      style={{
+        borderTopLeftRadius: 20,
+        borderTopRightRadius: 20,
+        borderBottomWidth: 0,
+        // Brighter than a panel's usual edge: the board it lies over is the same colour.
+        ...(over ? null : { borderColor: 'var(--color-line-loud)' }),
+      }}
     >
-      <div className="mx-auto w-full max-w-4xl px-3 py-2 sm:px-6">
+      {cards.length > 0 && (
+        <div
+          role="slider"
+          tabIndex={0}
+          aria-orientation="vertical"
+          aria-label="Height of the unplaced cards"
+          aria-valuemin={STRIP_MIN}
+          aria-valuemax={max}
+          aria-valuenow={height}
+          title="Drag to resize"
+          {...handlers}
+          className="focus-pop grid w-full touch-none place-items-center rounded-pop-sm text-fg-icon hover:text-fg-strong"
+          style={{ height: 24, cursor: 'ns-resize' }}
+        >
+          <span aria-hidden="true" className="rounded-full" style={{ width: 48, height: 5, background: 'currentColor' }} />
+        </div>
+      )}
+      <div className="px-3 pb-3 sm:px-6">
         <div className="mb-2 flex h-14 items-center gap-3">
-          <h2 className={`font-display text-base font-extrabold text-fg-strong ${held ? 'sr-only' : 'flex-shrink-0'}`}>
-            Unplaced · {cards.length}
+          <h2 className={`font-display text-lg font-extrabold text-fg-strong ${held ? 'sr-only' : 'flex flex-shrink-0 items-center gap-2'}`}>
+            Unplaced <Badge tone="amber">{cards.length}</Badge>
           </h2>
           <p role="status" className={held ? 'min-w-0 flex-1 text-sm text-fg-helper' : 'sr-only'}>
             {held && (
@@ -98,13 +148,16 @@ export default function TierTray({ cards, held, heldPlaced, draggingId, onTile, 
             brought over it opens it again. */}
         <div
           ref={setNodeRef}
-          className={`flex gap-1.5 overflow-x-auto overflow-y-auto rounded-pop-sm border-2 border-dashed p-1.5
-            transition-colors ${cards.length ? 'h-36' : 'h-14'} sm:flex-wrap
-            ${isOver && draggingId ? 'border-pop-amber bg-pop-amber/10' : 'border-line'}`}
+          className={`flex gap-1.5 overflow-x-auto overflow-y-auto rounded-pop-sm transition-colors sm:flex-wrap
+            ${over ? 'bg-pop-amber/10' : ''}`}
+          style={{
+            height: cards.length ? height : 40,
+            alignContent: 'flex-start',
+            // Taller than a row, a phone's strip fills down instead of sideways.
+            ...(height >= STRIP_WRAPS ? { flexWrap: 'wrap' } : null),
+          }}
         >
-          {shown.map((card) => (
-            <TrayTile key={card.id} card={card} held={held?.id === card.id} onTap={() => onTile(card.id)} />
-          ))}
+          {tiles}
           {/* Said out loud rather than silently truncated: a strip that shows the
               first 120 of two thousand looks identical to one that is complete. */}
           {hidden > 0 && (

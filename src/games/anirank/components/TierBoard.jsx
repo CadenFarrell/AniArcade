@@ -206,7 +206,7 @@ export default function TierBoard({
         </Card>
 
         {/* Room for the strip, so the last row can be scrolled clear of it. */}
-        <div aria-hidden="true" className="h-64" />
+        <div aria-hidden="true" style={{ height: 'calc(var(--strip-height, 14rem) + 2rem)' }} />
       </Screen>
 
       {/* Outside Screen, like every pinned bar: its page-turn clips what is in it. */}

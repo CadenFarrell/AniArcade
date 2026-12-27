@@ -33,7 +33,7 @@ test.beforeEach(async ({ page, context }, info) => {
   await page.getByRole('button', { name: /play on this device/i }).click();
   await page.getByRole('button', { name: /open tier lists/i }).click();
   await page.getByRole('button', { name: /new list for/i }).first().click();
-  await page.getByRole('combobox', { name: /^name$/i }).fill('Drag check');
+  await page.getByRole('textbox', { name: /^name$/i }).fill('Drag check');
   await page.getByRole('button', { name: /^create$/i }).click();
   await page.getByText(/0 \/ \d+ placed/i).waitFor();
 });
@@ -150,6 +150,25 @@ test('AniRank tier board: search, Enter, click a row, search again', async ({ pa
     await expect(box).toHaveValue('');
     await expect.poll(async () => (await drawn(page))[0].length).toBe(i + 1);
   }
+});
+
+test('AniRank tier board: the strip drags taller, and a card still drops from it', async ({ page }) => {
+  const handle = page.getByRole('slider', { name: 'Height of the unplaced cards' });
+  const tall = async () => (await strip(page).boundingBox()).height;
+  const before = await tall();
+  const from = await centre(handle);
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(from.x, from.y - 150, { steps: 10 });
+  await page.mouse.up();
+  expect(Math.round(await tall() - before)).toBe(150);
+
+  const [a] = await stripIds(page, 1);
+  await lift(page, tile(page, a));
+  const s = await centre(lane(page, 0));
+  await page.mouse.move(s.x, s.y, { steps: 10 });
+  await page.mouse.up();
+  await expect.poll(() => drawn(page)).toEqual([[a], [], [], [], []]);
 });
 
 test.describe('on a phone', () => {

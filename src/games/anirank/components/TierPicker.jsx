@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AXES } from '../axes';
-import { nameIdeas } from '../listNames';
+import ListNameInput from './ListNameInput';
 import { FORMAT_NAMES, MAX_LIST_NAME_LEN } from '../tiers';
 import {
   Badge,
@@ -15,7 +15,6 @@ import {
   Screen,
   Wordmark,
 } from '../../../shared/ui';
-import Combobox from '../../../shared/ui/Combobox';
 
 // Every tier list saved on this device, grouped by whose it is.
 //
@@ -178,7 +177,7 @@ function NewListModal({ player, axis, defaultFormat, taken, onCreate, onClose })
   const [name, setName] = useState('');
   const duel = defaultFormat === 'duel';
   const noun = axis.items === 'characters' ? 'characters' : 'shows';
-  const ideas = nameIdeas({ axis, format: defaultFormat, taken, typed: name, year: new Date().getFullYear() });
+  const ideas = { axis, format: defaultFormat, taken, year: new Date().getFullYear(), max: MAX_LIST_NAME_LEN };
   const create = () => onCreate({ name: name.trim() || (duel ? `Favourite ${noun}` : ''), format: defaultFormat });
 
   return (
@@ -188,20 +187,7 @@ function NewListModal({ player, axis, defaultFormat, taken, onCreate, onClose })
       </h2>
 
       <Field label="Name" htmlFor="tier-list-name" className="mb-4">
-        <Combobox
-          id="tier-list-name"
-          value={name}
-          onChange={setName}
-          suggestions={ideas}
-          onSelect={setName}
-          onSubmit={create}
-          optionKey={(idea) => idea}
-          renderOption={(idea) => <span className="truncate text-base text-fg-strong">{idea}</span>}
-          ariaLabel="Name"
-          maxLength={MAX_LIST_NAME_LEN}
-          placeholder={duel ? `Favourite ${noun}` : 'All-time'}
-          autoFocus
-        />
+        <ListNameInput id="tier-list-name" value={name} onChange={setName} onEnter={create} ideas={ideas} />
       </Field>
 
       {/* The mode is fixed at creation because it decides which pool the list

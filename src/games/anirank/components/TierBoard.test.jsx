@@ -127,8 +127,8 @@ it('names a new list with Tab and makes it with Enter', async () => {
   const user = userEvent.setup();
   renderArcade(<TierMode players={[ana]} sharedOnly={false} axis="best" format="tiers" onBack={() => {}} />);
   await press(user, /New list for Ana/);
-  expect(document.activeElement).toBe(screen.getByRole('combobox', { name: 'Name' }));
-  await user.keyboard('best s');
+  expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Name' }));
+  await user.keyboard('best');
   await user.tab();
   await user.keyboard('{Enter}');
   expect(saved().name).toBe('Best shows');
@@ -147,4 +147,15 @@ it('picks up the top match with Enter and goes back to the search once it is pla
   expect(saved().rows[0].cards).toHaveLength(1);
   expect(document.activeElement).toBe(screen.getByRole('searchbox'));
   expect(screen.getByRole('searchbox').value).toBe('');
+});
+
+it('makes the strip taller from the keyboard, and remembers it', async () => {
+  const user = userEvent.setup();
+  await newBoard(user);
+  const handle = screen.getByRole('slider', { name: 'Height of the unplaced cards' });
+  const before = Number(handle.getAttribute('aria-valuenow'));
+  act(() => handle.focus());
+  await user.keyboard('{ArrowUp}');
+  expect(Number(handle.getAttribute('aria-valuenow'))).toBe(before + 40);
+  expect(JSON.parse(localStorage.getItem('anirank_strip_height'))).toBe(before + 40);
 });

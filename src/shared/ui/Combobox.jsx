@@ -27,7 +27,6 @@ const isTouch = () => Boolean(window.matchMedia?.('(pointer: coarse)')?.matches)
 // genuinely shared is this shell — keyboard handling, the highlight, and the
 // ARIA below.
 export default function Combobox({
-  id,
   value,
   onChange,
   suggestions: allSuggestions = [],
@@ -112,7 +111,6 @@ export default function Combobox({
   return (
     <div ref={rootRef} className={className}>
       <Input
-        id={id}
         type={type}
         value={value}
         onChange={(e) => change(e.target.value)}
