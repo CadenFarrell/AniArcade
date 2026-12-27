@@ -208,11 +208,16 @@ activates on Space/Enter, the same keypress that fires a button's click, so tile
   line, and `over` is as old as the last render. A quick flick used to land nowhere.
 - **The mouse release ends the drag by itself** (`finish`). On a very quick flick dnd-kit never calls
   `onDragEnd`, which left a card in the air and the page scrolling.
-- **The unplaced strip is pinned over the board** (`TierTray.jsx`), so it is asked before the rows it
+- **On a phone the unplaced strip is pinned over the board** (`TierTray.jsx`), so it is asked before the rows it
   covers. dnd-kit's auto-scroll is off because the strip lies in its bottom trigger zone: lifting a
   card scrolled the board away. The hook scrolls near the top bar and just above the strip.
-- **The strip's top edge drags to resize it** (`useStripHeight.js`), kept per device and clamped so a card and
-  some board always show. Its cards never change size, or a drag would land beside its gap.
+- **The whole board and some unplaced cards share the screen** (Caden, 2026-12-27). From 1024px the strip
+  stands beside the board, below that under it, and `useBoardFit.js` picks the card size at which every row
+  fits (`utils/boardFit.js`), counting second lines, down to `CARD_MIN` and then it scrolls. A phone fits the
+  empty board only. The size is CSS variables on the page, so board, strip and the card in the air never
+  differ. It is worked out from the saved list, never a drag's draft, or the target would move mid-drag.
+- **The strip's edge facing the board drags to resize it** (`useStripSize.js`), kept per device. The heading is
+  one line because every line up there makes the cards smaller. Styles are `TierBoard.css`, outside the hub's budget.
 - **Enter in the strip's search picks up the first card shown**, and the search has focus again once
   that card is placed (Caden, 2026-12-27): type, Enter, click a row. A mouse only, or a phone's
   keyboard covers the board.

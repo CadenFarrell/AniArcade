@@ -2,9 +2,8 @@
 // pointer. Pure numbers, so it is tested without a browser; hooks/useTierDrag.js
 // feeds it the live boxes.
 
-// A card's height in the Tiers view and the strip, and so an empty row's: they
-// have to match, or a row grows as a card is dragged into it. A style and not a
-// class because every new class is paid for in the hub's startup stylesheet.
+// A full-size card's height in the Tiers view and the strip. utils/boardFit.js
+// makes them smaller when the rows would not fit the screen.
 export const CARD_HEIGHT = 104;
 
 // Droppable zones are namespaced because card ids are folded titles: a show

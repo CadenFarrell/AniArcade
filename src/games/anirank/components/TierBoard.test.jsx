@@ -149,13 +149,13 @@ it('picks up the top match with Enter and goes back to the search once it is pla
   expect(screen.getByRole('searchbox').value).toBe('');
 });
 
-it('makes the strip taller from the keyboard, and remembers it', async () => {
+it('makes the strip wider from the keyboard, and remembers it', async () => {
   const user = userEvent.setup();
   await newBoard(user);
-  const handle = screen.getByRole('slider', { name: 'Height of the unplaced cards' });
+  const handle = screen.getByRole('slider', { name: 'Width of the unplaced cards' });
   const before = Number(handle.getAttribute('aria-valuenow'));
   act(() => handle.focus());
-  await user.keyboard('{ArrowUp}');
+  await user.keyboard('{ArrowLeft}');
   expect(Number(handle.getAttribute('aria-valuenow'))).toBe(before + 40);
-  expect(JSON.parse(localStorage.getItem('anirank_strip_height'))).toBe(before + 40);
+  expect(JSON.parse(localStorage.getItem('anirank_strip_width'))).toBe(before + 40);
 });

@@ -1,17 +1,17 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useDroppable } from '@dnd-kit/core';
-import { useStripHeight } from '../hooks/useStripHeight';
-import { STRIP_MIN, STRIP_WRAPS } from '../utils/stripHeight';
+import { useStripSize } from '../hooks/useStripSize';
+import { STRIP_WRAPS } from '../utils/boardFit';
 import { TRAY, zoneId } from '../utils/tierDrop';
 import { Badge, GhostButton, Input } from '../../../shared/ui';
 import { TrayTile } from './TierTile';
 
-// The unplaced cards, in a strip pinned to the bottom of the screen: a card has
-// to be draggable to any row, and under the board it was a screen or two away
-// from the top one. A phone swipes one row of it sideways; a computer gets a box
-// the mouse wheel scrolls, because a wheel cannot go sideways. Its top edge drags
-// to show more cards or more board. The cards keep the board's size at any height:
-// one that changed size on its way to a row would land beside the gap it was shown.
+// The unplaced cards, always on screen with the board: a card has to be
+// draggable to any row, and under the board it was a screen or two away from the
+// top one. On a computer they stand beside it, on a phone in a strip pinned
+// under it that one swipe slides sideways. The edge facing the board drags to
+// show more of either. The cards are the board's size in both: one that changed
+// size on its way to a row would land beside the gap it was shown.
 
 // Above this the strip shows a search-filtered window instead of everything.
 // A character pool runs to a few thousand cards, and the honest fix is to say
@@ -21,8 +21,8 @@ const TRAY_CAP = 120;
 
 export default function TierTray({ cards, held, heldPlaced, draggingId, onTile, onPutBack, onPutDown }) {
   const [query, setQuery] = useState('');
-  const { height, max, handlers } = useStripHeight();
   const panel = useRef(null);
+  const { side, size, min, max, handlers } = useStripSize(panel);
   const { setNodeRef, isOver } = useDroppable({ id: zoneId(TRAY) });
 
   const matches = useMemo(() => {
@@ -63,14 +63,16 @@ export default function TierTray({ cards, held, heldPlaced, draggingId, onTile, 
     onTile(shown[0].id);
   };
 
-  // The board leaves this much room under itself, so its last row can always be
-  // scrolled clear. Set on the page and not in state, or every pixel of a resize
-  // would draw the whole board again.
-  useEffect(() => {
-    const root = document.documentElement;
-    root.style.setProperty('--strip-height', `${panel.current.offsetHeight}px`);
-  }, [height, cards.length]);
-  useEffect(() => () => document.documentElement.style.removeProperty('--strip-height'), []);
+  // How much room the board leaves (TierBoard.css). On the page and not in
+  // state, or every pixel of a resize would draw the whole board again.
+  useLayoutEffect(() => {
+    const { style } = document.documentElement;
+    if (side) style.setProperty('--strip-width', `${size}px`);
+    else style.setProperty('--strip-height', `${panel.current.offsetHeight}px`);
+  }, [side, size, cards.length]);
+  useEffect(() => () => {
+    for (const name of ['--strip-width', '--strip-height']) document.documentElement.style.removeProperty(name);
+  }, []);
 
   // Once made, a resize reuses these instead of drawing up to 120 cards a pixel.
   const heldId = held?.id;
@@ -85,37 +87,30 @@ export default function TierTray({ cards, held, heldPlaced, draggingId, onTile, 
     // under the panel would land on a row nobody can see.
     <section
       ref={panel}
-      data-strip
+      data-strip={side ? 'side' : 'under'}
       aria-label="Unplaced cards"
-      className={`fixed inset-x-0 bottom-0 z-30 mx-auto max-w-4xl border bg-surface shadow-pop
-        transition-colors ${over ? 'border-pop-amber' : 'border-ink'}`}
-      style={{
-        borderTopLeftRadius: 20,
-        borderTopRightRadius: 20,
-        borderBottomWidth: 0,
-        // Brighter than a panel's usual edge: the board it lies over is the same colour.
-        ...(over ? null : { borderColor: 'var(--color-line-loud)' }),
-      }}
+      className={`tier-strip fixed z-30 bg-surface shadow-pop transition-colors ${over ? 'border-pop-amber' : 'border-ink'}`}
+      // Brighter than a panel's usual edge: the board it lies over is the same colour.
+      style={over ? undefined : { borderColor: 'var(--color-line-loud)' }}
     >
-      {cards.length > 0 && (
+      {(side || cards.length > 0) && (
         <div
           role="slider"
           tabIndex={0}
-          aria-orientation="vertical"
-          aria-label="Height of the unplaced cards"
-          aria-valuemin={STRIP_MIN}
+          aria-orientation={side ? 'horizontal' : 'vertical'}
+          aria-label={`${side ? 'Width' : 'Height'} of the unplaced cards`}
+          aria-valuemin={min}
           aria-valuemax={max}
-          aria-valuenow={height}
+          aria-valuenow={size ?? min}
           title="Drag to resize"
           {...handlers}
-          className="focus-pop grid w-full touch-none place-items-center rounded-pop-sm text-fg-icon hover:text-fg-strong"
-          style={{ height: 24, cursor: 'ns-resize' }}
+          className="tier-strip-handle focus-pop grid touch-none place-items-center rounded-pop-sm text-fg-icon hover:text-fg-strong"
         >
-          <span aria-hidden="true" className="rounded-full" style={{ width: 48, height: 5, background: 'currentColor' }} />
+          <span aria-hidden="true" className="rounded-full" style={{ background: 'currentColor' }} />
         </div>
       )}
-      <div className="px-3 pb-3 sm:px-6">
-        <div className="mb-2 flex h-14 items-center gap-3">
+      <div className="tier-strip-body">
+        <div className="tier-strip-head">
           <h2 className={`font-display text-lg font-extrabold text-fg-strong ${held ? 'sr-only' : 'flex flex-shrink-0 items-center gap-2'}`}>
             Unplaced <Badge tone="amber">{cards.length}</Badge>
           </h2>
@@ -148,13 +143,13 @@ export default function TierTray({ cards, held, heldPlaced, draggingId, onTile, 
             brought over it opens it again. */}
         <div
           ref={setNodeRef}
-          className={`flex gap-1.5 overflow-x-auto overflow-y-auto rounded-pop-sm transition-colors sm:flex-wrap
+          data-strip-cards
+          className={`tier-strip-cards flex gap-1.5 overflow-x-auto overflow-y-auto rounded-pop-sm transition-colors sm:flex-wrap
             ${over ? 'bg-pop-amber/10' : ''}`}
-          style={{
-            height: cards.length ? height : 40,
-            alignContent: 'flex-start',
+          style={side ? undefined : {
+            ...(cards.length ? (size && { height: size }) : { height: 40 }),
             // Taller than a row, a phone's strip fills down instead of sideways.
-            ...(height >= STRIP_WRAPS ? { flexWrap: 'wrap' } : null),
+            ...(size >= STRIP_WRAPS ? { flexWrap: 'wrap' } : null),
           }}
         >
           {tiles}

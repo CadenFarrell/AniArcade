@@ -1,0 +1,62 @@
+/* The tier board's page: every row and some unplaced cards on one screen.
+   A file of its own, so it downloads with the board and costs the hub nothing.
+   1024px is utils/boardFit.js SIDE_FROM; --card-* come from hooks/useBoardFit.js
+   and --strip-* from TierTray.jsx. */
+
+.tier-page { padding-top: 68px; padding-bottom: 12px; }
+.tier-page > div { display: flex; flex-direction: column; }
+
+.tier-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.tier-head h1 { flex: 1 1 120px; min-width: 0; }
+.tier-views { display: flex; flex: 1 1 160px; gap: 8px; }
+
+/* What to do, under the board on a phone, where the height is the rows'. */
+.tier-help { order: 1; margin-top: 12px; }
+.tier-hold { display: none; margin-bottom: 8px; }
+@media (pointer: coarse) { .tier-hold { display: block; } }
+/* Room for the strip, so the last row can be scrolled clear of it. */
+.tier-room { order: 2; height: calc(var(--strip-height, 14rem) + 2rem); flex-shrink: 0; }
+
+.tier-row { padding: 4px 0; border-bottom-width: 1px; }
+.tier-lane { padding: 4px; }
+.tier-lane-cards { min-height: var(--card-h, 104px); }
+
+.tier-card { width: var(--card-w, 96px); height: var(--card-h, 104px); }
+.tier-card img { height: var(--card-art, 56px); }
+.tier-card img + span { -webkit-line-clamp: var(--card-lines, 2); word-break: var(--card-break, normal); }
+
+.tier-strip {
+  left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 56rem;
+  border-width: 1px 1px 0; border-radius: 20px 20px 0 0;
+}
+.tier-strip-handle { height: 24px; width: 100%; cursor: ns-resize; }
+.tier-strip-handle span { width: 48px; height: 5px; }
+.tier-strip-body { padding: 0 12px 12px; }
+.tier-strip-head { display: flex; align-items: center; gap: 12px; height: 56px; margin-bottom: 8px; }
+.tier-strip-cards { align-content: flex-start; height: calc(var(--card-h, 104px) + 16px); }
+
+@media (min-width: 640px) {
+  .tier-strip-body { padding: 0 24px 12px; }
+}
+
+@media (min-width: 1024px) {
+  .tier-page { padding-right: calc(var(--strip-width, 348px) + 24px); }
+  .tier-page > div { max-width: 1400px; }
+  .tier-views { flex: 0 1 260px; }
+  .tier-help { order: 0; margin: 0 0 8px; display: flex; flex-wrap: wrap; column-gap: 12px; }
+  .tier-room { display: none; }
+
+  .tier-strip {
+    top: 56px; left: auto; margin: 0; max-width: none; width: var(--strip-width, 348px);
+    display: flex; border-width: 0 0 0 1px; border-radius: 0;
+  }
+  .tier-strip-handle { height: 100%; width: 20px; flex-shrink: 0; cursor: ew-resize; }
+  .tier-strip-handle span { width: 5px; height: 48px; }
+  .tier-strip-body {
+    display: flex; flex-direction: column; flex: 1; min-width: 0; padding: 12px 16px 0 4px;
+  }
+  /* One height holding a card or not, so the cards under it never jump. */
+  .tier-strip-head { flex-wrap: wrap; align-content: flex-start; gap: 8px; height: 96px; }
+  .tier-strip-head > h2, .tier-strip-head > [role='status']:not(.sr-only) { flex: 1 0 100%; }
+  .tier-strip-cards { flex: 1; height: auto; min-height: 0; padding-bottom: 12px; }
+}

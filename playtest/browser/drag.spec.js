@@ -152,16 +152,16 @@ test('AniRank tier board: search, Enter, click a row, search again', async ({ pa
   }
 });
 
-test('AniRank tier board: the strip drags taller, and a card still drops from it', async ({ page }) => {
-  const handle = page.getByRole('slider', { name: 'Height of the unplaced cards' });
-  const tall = async () => (await strip(page).boundingBox()).height;
-  const before = await tall();
+test('AniRank tier board: the strip drags wider, and a card still drops from it', async ({ page }) => {
+  const handle = page.getByRole('slider', { name: 'Width of the unplaced cards' });
+  const wide = async () => (await strip(page).boundingBox()).width;
+  const before = await wide();
   const from = await centre(handle);
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();
-  await page.mouse.move(from.x, from.y - 150, { steps: 10 });
+  await page.mouse.move(from.x - 150, from.y, { steps: 10 });
   await page.mouse.up();
-  expect(Math.round(await tall() - before)).toBe(150);
+  expect(Math.round(await wide() - before)).toBe(150);
 
   const [a] = await stripIds(page, 1);
   await lift(page, tile(page, a));
@@ -170,6 +170,30 @@ test('AniRank tier board: the strip drags taller, and a card still drops from it
   await page.mouse.up();
   await expect.poll(() => drawn(page)).toEqual([[a], [], [], [], []]);
 });
+
+// Every row whole, and unplaced cards beside or under them, with no scrolling.
+const allInView = (page) => page.evaluate(() => {
+  const box = (el) => el.getBoundingClientRect();
+  const strip = document.querySelector('[data-strip]');
+  const floor = strip.dataset.strip === 'side' ? window.innerHeight : box(strip).top;
+  const rows = [...document.querySelectorAll('[data-lane]')];
+  const card = box(strip.querySelector('[data-card]'));
+  return { last: Math.round(box(rows.at(-1)).bottom - floor), card: card.bottom <= window.innerHeight };
+});
+
+for (const [width, height] of [[1280, 720], [1536, 730], [1920, 950]]) {
+  test(`AniRank tier board: the whole board and some cards at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const fits = async () => { const v = await allInView(page); return v.last <= 0 && v.card; };
+    await expect.poll(fits).toBe(true);
+    // Sixteen in one row is a second line, which the cards shrink to make room for.
+    await page.getByRole('button', { name: 'Edit rows' }).click();
+    await page.getByRole('button', { name: 'Fill from tray into row S' }).click();
+    await page.getByRole('button', { name: 'Done editing' }).click();
+    await page.locator('[data-lane] [data-card]').first().getByRole('button', { name: /^Return/ }).click();
+    await expect.poll(fits).toBe(true);
+  });
+}
 
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 412, height: 839 }, hasTouch: true, isMobile: true });
@@ -190,6 +214,7 @@ test.describe('on a phone', () => {
       await touch('touchEnd');
       await page.waitForTimeout(300);
     };
+    await expect.poll(async () => (await allInView(page)).last).toBeLessThanOrEqual(0);
     const [a] = await stripIds(page, 1);
 
     const from = await centre(tile(page, a));

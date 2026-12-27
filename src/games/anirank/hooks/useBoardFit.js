@@ -1,0 +1,67 @@
+import { useLayoutEffect } from 'react';
+import { SIDE_FROM, cardWidth, fitCard } from '../utils/boardFit';
+
+// Sizes the cards so every row is on screen at once, beside or above the
+// unplaced ones (Caden, 2026-12-27).
+//
+// The size goes on the page as CSS variables (TierBoard.css reads them), so the
+// board, the strip and the card in the air are always one size, and a resize
+// draws nothing again. Counted from the REAL list, never the draft a drag
+// draws: cards that shrank as one was carried over a full row would move the
+// place being aimed at.
+
+// Under the board's rows: its card's padding, and a little page.
+const BELOW = 32;
+// The strip under the board, apart from its cards: handle, heading, padding.
+const STRIP_CHROME = 118;
+const VARS = ['--card-h', '--card-w', '--card-art', '--card-lines', '--card-break'];
+
+export function useBoardFit({ board, list, ranked, editing }) {
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const node = board.current;
+    // Ranking is one long column that cannot fit, so its cards keep their size.
+    // The controls of "Edit rows" are taller than any card: the size stays put.
+    if (ranked) { for (const name of VARS) root.style.removeProperty(name); return undefined; }
+    if (editing || !node) return undefined;
+
+    const fit = () => {
+      const lanes = [...node.querySelectorAll('[data-lane-cards]')];
+      const width = lanes[0]?.clientWidth;
+      if (!width) return; // jsdom, which lays nothing out
+      const side = window.innerWidth >= SIDE_FROM;
+      // Not innerHeight: a phone's changes as its address bar slides away, and
+      // the cards would change size under a scrolling thumb.
+      const screen = root.clientHeight;
+      const top = node.getBoundingClientRect().top + window.scrollY;
+      const edges = node.offsetHeight - lanes.reduce((sum, l) => sum + l.offsetHeight, 0);
+      const height = fitCard({
+        room: screen - top - BELOW - edges - (side ? 0 : STRIP_CHROME),
+        width,
+        // A phone's rows fill after four cards, so there only the empty board
+        // is made to fit, and it scrolls from then on.
+        counts: list.rows.map((r) => (side ? r.cards.length : 0)),
+        spare: side ? 0 : 1,
+      });
+      // Two lines of name, or one on a small card, which leaves the art more.
+      const lines = height >= 92 ? 2 : 1;
+      root.style.setProperty('--card-h', `${height}px`);
+      root.style.setProperty('--card-w', `${cardWidth(height)}px`);
+      root.style.setProperty('--card-art', `${height - (lines === 2 ? 48 : 35)}px`);
+      root.style.setProperty('--card-lines', String(lines));
+      // One line cut at a word is "The…" for half a list.
+      root.style.setProperty('--card-break', lines === 1 ? 'break-all' : 'normal');
+    };
+    fit();
+    // The page as well as the board: a heading that wraps pushes the rows down.
+    const watch = window.ResizeObserver && new ResizeObserver(fit);
+    watch?.observe(node);
+    if (node.closest('.tier-page')) watch?.observe(node.closest('.tier-page').firstElementChild);
+    window.addEventListener('resize', fit);
+    return () => { watch?.disconnect(); window.removeEventListener('resize', fit); };
+  }, [board, list, ranked, editing]);
+
+  useLayoutEffect(() => () => {
+    for (const name of VARS) document.documentElement.style.removeProperty(name);
+  }, []);
+}

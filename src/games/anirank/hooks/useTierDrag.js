@@ -166,7 +166,7 @@ export function useTierDrag({ list, ranked, onStart, onDrop }) {
 /**
  * Scrolls the page while something is dragged near the top bar or just above
  * the strip. dnd-kit's own version works from the window's edges, and the strip
- * lies along the bottom one: lifting an unplaced card scrolled the board away.
+ * lies along the bottom one on a phone: lifting an unplaced card scrolled the board away.
  */
 export function useEdgeScroll(active, pointer) {
   useEffect(() => {
@@ -178,7 +178,12 @@ export function useEdgeScroll(active, pointer) {
       frame = requestAnimationFrame(step);
       const y = pointer.current?.y;
       if (y == null) return;
-      const floor = document.querySelector('[data-strip]')?.getBoundingClientRect().top ?? window.innerHeight;
+      const strip = document.querySelector('[data-strip]');
+      const box = strip?.getBoundingClientRect();
+      // Beside the board it covers neither edge, and over it nothing scrolls.
+      const side = strip?.dataset.strip === 'side';
+      if (side && pointer.current.x >= box.left) { since = 0; return; }
+      const floor = side || !box ? window.innerHeight : box.top;
       const up = TOP_BAR + EDGE - y;
       const down = y > floor ? 0 : y - (floor - EDGE);
       // Picked up in the strip, or already on the board?

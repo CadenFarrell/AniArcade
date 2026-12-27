@@ -1,7 +1,6 @@
 import { useDraggable } from '@dnd-kit/core';
 import { defaultAnimateLayoutChanges, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { CARD_HEIGHT } from '../utils/tierDrop';
 import { Icon } from '../../../shared/ui';
 
 // The cards of the tier board: one look (Tile), and the two ways it is picked
@@ -59,7 +58,8 @@ export function TrayTile({ card, held, onTap }) {
  * imported. The art is a thumbnail on top of the name, not instead of it.
  *
  * EVERY CARD IS THE SAME SIZE, one-line name or two, because cards slide into
- * each other's places and a taller one would shove the line under it about.
+ * each other's places and a taller one would shove the line under it about. What
+ * that size is depends on the screen (hooks/useBoardFit.js, TierBoard.css).
  *
  * No `touch-none`: a swipe that starts on a card has to scroll the page. The
  * hold that lifts one instead must not also select its text or open the
@@ -74,7 +74,7 @@ export function Tile({
   const frame = wide
     ? 'flex h-full w-full min-w-0 items-center gap-2 p-1.5'
     : 'flex h-full w-full flex-col items-center justify-center gap-1 p-1.5';
-  const art = wide ? 'h-10 w-10' : 'h-14 w-full';
+  const art = wide ? 'h-10 w-10' : 'w-full';
   const name = wide
     ? 'min-w-0 flex-1 truncate text-sm'
     : 'line-clamp-2 w-full text-center text-[11px]';
@@ -83,9 +83,9 @@ export function Tile({
     <div
       ref={innerRef}
       data-card={dragging ? undefined : card.id}
-      style={{ WebkitTouchCallout: 'none', ...(wide ? null : { height: CARD_HEIGHT }), ...style }}
+      style={{ WebkitTouchCallout: 'none', ...style }}
       className={`relative flex-shrink-0 select-none rounded-pop-sm border-2
-        ${wide ? 'flex h-14 w-full items-center' : 'w-24'}
+        ${wide ? 'flex h-14 w-full items-center' : 'tier-card'}
         ${held || gap ? 'border-pop-amber bg-pop-amber/20' : 'border-line bg-surface-2'}
         ${gap ? 'border-dashed' : ''}
         ${dragging ? 'shadow-pop' : ''}`}
