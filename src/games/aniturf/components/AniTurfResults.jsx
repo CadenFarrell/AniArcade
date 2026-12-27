@@ -3,26 +3,18 @@ import { StartBar } from '../../../shared/components/SetupLayout';
 import { computeRankedPlayers } from '../../../shared/utils/ranking';
 import { Badge, Button } from '../../../shared/ui';
 import { KANA } from '../../../shared/ui/kanaText';
-import { TEAM_NAMES, teamOf, turfAwards } from '../rules';
+import { teamOf, turfAwards } from '../rules';
 import ClueLog from './ClueLog';
 import TurfBoard from './TurfBoard';
-import { TEAM_STYLE } from './teamStyle';
+import { winLine } from './winLine';
+import { TEAM_STYLE } from '../../../shared/components/teams/teamStyle';
 import descriptor from '../index';
 import { useRecordResult } from '../../../shared/hooks/useRecordResult';
 
-// How the game was won, in the splash: a route across, a team cut off, or a
-// team with nobody left to guess (online only).
-function reasonFor(game) {
-  const loser = TEAM_NAMES[game.loser] ?? 'The other team';
-  if (game.winBy === 'cut') return `${loser} had no route left across the board.`;
-  if (game.winBy === 'forfeit') return `${loser} had nobody left to guess.`;
-  return `Crossed the board ${TEAM_STYLE[game.winner].goal}.`;
-}
-
 // The end of a game. The splash is the winning team — every one of them, since
 // a team win is shared — and the standings count wins across the session, a
-// win for each player on the team that took the turf. Below them the final
-// board and the clue log: the recap a table actually argues over.
+// win for each player on the winning team. Below them the final board, with
+// whose everybody was, and the clue log: the recap a table actually argues over.
 export default function AniTurfResults({
   game, players, totalScores, departedIds = [], onPlayAgain, playAgainLabel = 'Play again', onChangeTeams,
 }) {
@@ -45,7 +37,7 @@ export default function AniTurfResults({
       players={players}
       splash={(
         <Splash players={winners} stamp="Winner" kana={KANA.winner} kicker={`${s.name} team`}>
-          {reasonFor(game)}
+          {winLine(game)}
         </Splash>
       )}
       bar={(
@@ -72,15 +64,7 @@ export default function AniTurfResults({
         }}
       />
       <Awards awards={turfAwards(game, players)} />
-      <TurfBoard board={game.board} marks={game.marks} reveal={game.reveal} />
-      {/* Online a key is revealed by its own clue-giver's phone; one who left
-          took theirs with them. Only said for a giver who HAS left — a reveal
-          lands a moment after the screen opens. */}
-      {['red', 'blue'].filter((t) => !game.reveal?.[t] && departedIds.includes(game.clueGivers[t])).map((t) => (
-        <p key={t} className="-mt-3 mb-5 rounded-md bg-canvas px-2 py-1 text-center text-sm text-fg-helper">
-          {TEAM_STYLE[t].name}&apos;s key isn’t shown because its clue-giver left.
-        </p>
-      ))}
+      <TurfBoard board={game.board} marks={game.marks} keyView={game.reveal} />
       <ClueLog game={game} players={players} />
     </ResultsLayout>
   );

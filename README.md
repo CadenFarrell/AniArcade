@@ -18,7 +18,7 @@ Play it at **https://aniarcade.web.app/**.
 | **AniWave** | One of you knows where the target is. Say the right words. No list needed. |
 | **AniTag** | Everyone picks a secret category. Name things until you work out somebody else's. No list needed. |
 | **AniQuiz** | A trivia board built from the credits of the shows you've watched. Bet big on the Daily Double. |
-| **AniTurf** | Two teams race to claim a route across a board of characters, led by one-word clues. |
+| **AniTurf** | Two teams race to find their own characters on one board, led by one-word clues. |
 | **AniPeek** | A face hides under sixteen tiles. Bid how few you need to name them, then prove it. |
 | **AniOut** | Six characters from your lists. Five share something. Spot the one who's out, and say why. |
 | **AniName** | Bid how many of a category you can name, then name them before the clock runs out. |

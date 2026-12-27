@@ -54,7 +54,7 @@ const bannedList = (raw) => rules.listOf(raw)
  * **The card is the one secret, and only the two givers may hold it.** It is
  * hidden from everyone else, so it goes in `secrets/{giverId}` (owner-read),
  * written into BOTH givers' nodes by the FIRST giver's device — AniTurf's
- * "nobody deals a key but its owner", stretched to a pair: no guesser's
+ * rule for its two clue-givers: no guesser's
  * device, the host's included, ever draws or holds it. Each card is stamped
  * with the game, the turn and the deal number, and is shown only when all
  * three match, so a stale card is invisible rather than wrong.

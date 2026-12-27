@@ -7,7 +7,7 @@ import { boardPool } from '../utils/board';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
 import { Card, Field, NumberInput } from '../../../shared/ui';
 import { DEFAULT_PREFS } from '../prefs';
-import { MAX_TRAPS } from '../rules';
+import { HEAD_START, MAX_FIND, MIN_FIND } from '../rules';
 
 /**
  * AniTurf's Settings card, rendered by both the local setup screen and the
@@ -19,7 +19,7 @@ import { MAX_TRAPS } from '../rules';
  * two screens back one level down.
  */
 export default function AniTurfSettings({ values, onChange, onReset, players = [], host = false }) {
-  const { sharedOnly, traps } = values;
+  const { sharedOnly, toFind } = values;
   return (
     <Card title="Settings" action={<DetailToggle />} padding="lg" className="mb-6">
       <ShowPicker
@@ -43,21 +43,21 @@ export default function AniTurfSettings({ values, onChange, onReset, players = [
       )}
 
       <MoreSettings>
-        <Field label="Traps per team" htmlFor="aniturf-traps" className="mb-2">
+        <Field label="Characters to find" htmlFor="aniturf-find" className="mb-2">
           <NumberInput
-            id="aniturf-traps"
-            ariaLabel="Traps per team"
-            min={0}
-            max={MAX_TRAPS}
-            value={traps}
-            onChange={(v) => onChange('traps', v)}
+            id="aniturf-find"
+            ariaLabel="Characters to find"
+            min={MIN_FIND}
+            max={MAX_FIND}
+            value={toFind}
+            onChange={(v) => onChange('toFind', v)}
           />
         </Field>
         <SettingHelp
           className="mb-2"
-          more="A trap blocks one of the other team’s safe squares and takes back their newest claim."
+          more="Going first is an advantage, so that team has one more to find."
         >
-          {traps ? 'Planted against the other team before the first clue.' : 'No traps.'}
+          {`The team that goes first finds ${toFind}. The other team finds ${toFind - HEAD_START}.`}
         </SettingHelp>
       </MoreSettings>
 

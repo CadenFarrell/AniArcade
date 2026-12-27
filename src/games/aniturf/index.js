@@ -4,7 +4,7 @@ export default {
   id: 'aniturf',
   title: 'AniTurf',
   kana: 'アニターフ', // decorative only — see shared/ui/kanaText.js
-  blurb: 'Two teams race across a board of characters, using one-word clues.',
+  blurb: 'Two teams race to find their own characters on one board, using one-word clues.',
   shortBlurb: 'Two teams, one-word clues',
   accent: 'plum', // drives the hub card's colour — see src/shared/ui/Badge.jsx tones
   players: { min: 4 },
@@ -16,7 +16,7 @@ export default {
   // The final card's award titles, for the trophy page's collection. They
   // live in rules.js's award() calls; hub/awards.test.js keeps the two equal.
   awards: {
-    good: ['Finishing move', 'Best clue', 'It’s a trap!', 'Unstoppable', 'Speedrun'],
-    roasts: ['Overpromised', 'Scorched earth', 'Trap magnet', 'Played it safe', 'Dead end'],
+    good: ['Finishing move', 'Best clue', 'Bonus round', 'Unstoppable', 'Speedrun'],
+    roasts: ['Overpromised', 'Double agent', 'Wild goose chase', 'Played it safe', 'So close'],
   },
 };

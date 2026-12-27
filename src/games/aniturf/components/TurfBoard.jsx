@@ -1,154 +1,95 @@
 import { useState } from 'react';
 import { Icon } from '../../../shared/ui';
-import { TEAM_STYLE } from './teamStyle';
+import { TEAM_STYLE } from '../../../shared/components/teams/teamStyle';
+import { TEAMS, ownerOf } from '../rules';
 
-// The 5×5 board, framed by each team's goal: Red's rails down both sides (it
-// crosses left to right), Blue's along the top and bottom. Every screen of the
-// game draws it, in one of three modes:
+// The 5×5 board. Every screen of the game draws it. With `onSelect` the open
+// characters are buttons named "Pick <name>"; without it, all are pictures.
 //
-//   view   nothing to press — the table watching, the results recap
-//   pick   the team on turn choosing a square: the squares it may claim are
-//          buttons named "Pick <name>", everything else is a picture
-//   plant  a clue-giver choosing trap squares, buttons named "Trap <name>"
+// `keyView` ({ red, blue }) overlays the key: whose each character is, ringed in
+// that team's ink with its letter, and nobody's dimmed. It is passed ONLY where
+// the key may be seen — on a clue-giver's own screen (locally, between a
+// handoff and "Give the clue") and on the results, when it is a secret no more.
+// `keyTeam` is the clue-giver's team, whose ring is the thicker of the two.
 //
-// `keyView` ({ team, footing, traps }) overlays a clue-giver's secret — their
-// footing ringed in the team's ink and the traps they planted — and is passed
-// ONLY on that clue-giver's own screen. Locally that means between a handoff
-// and its "hide"; online, on their own phone.
-//
-// `reveal` ({ red?, blue? }, each `{ footing, traps }`) is the results
-// screen's: both keys, once the game is over and they are secrets no more.
-// A team's footing is an outlined chip in its ink (a claim is a SOLID one), a
-// trap it planted a skull in its ink.
-//
-// A claimed square takes its team's ink AND texture AND letter, rubble is
-// greyed with a ✗ (a miss) or a skull (a sprung trap), and each square's
-// accessible name says all of it, so nothing on the board is colour alone.
+// A found character takes its team's ink AND texture AND letter, one who was
+// nobody's is greyed with a ✗, and each square's accessible name says all of
+// it, so nothing on the board is colour alone.
 export default function TurfBoard({
-  board, marks, mode = 'view', canPick, selected = null, onSelect, keyView = null,
-  planted = null, onTogglePlant, reveal = null, className = '',
+  board, marks, onSelect = null, selected = null, keyView = null, keyTeam = null, className = '',
 }) {
-  const footing = keyView ? new Set(keyView.footing ?? []) : null;
-  const fresh = new Set(keyView?.fresh ?? []);
-  const traps = new Set(planted ?? keyView?.traps ?? []);
-  const shown = ['red', 'blue'].map((team) => ({
-    team,
-    footing: new Set(reveal?.[team]?.footing ?? []),
-    traps: new Set(reveal?.[team]?.traps ?? []),
-  }));
   return (
     // max-w-md: at max-w-xl the board ran ~710px tall and past the bottom of an
     // 800px laptop window. A phone is narrower than either, so it is unchanged.
     <div className={`mx-auto mb-5 w-full max-w-md ${className}`}>
-      <div className="grid grid-cols-[0.6rem_minmax(0,1fr)_0.6rem] grid-rows-[0.6rem_auto_0.6rem] gap-1.5">
-        <span />
-        <Rail team="blue" />
-        <span />
-        <Rail team="red" />
-        <ol aria-label="Board" className="grid grid-cols-5 gap-1 sm:gap-1.5">
-          {board.map((ch, i) => (
-            <li key={ch.id ?? i} className="min-w-0">
-              <Cell
-                ch={ch}
-                mark={marks[i]}
-                mode={mode}
-                pickable={mode === 'pick' && marks[i] == null && Boolean(canPick?.(i))}
-                plantable={mode === 'plant' && marks[i] == null}
-                selected={selected === i}
-                keyTeam={keyView?.team ?? null}
-                footing={footing?.has(i) ?? false}
-                fresh={fresh.has(i)}
-                trapped={traps.has(i)}
-                revealed={reveal ? shown.map((s) => ({ team: s.team, footing: s.footing.has(i), trap: s.traps.has(i) })) : null}
-                onPress={() => (mode === 'plant' ? onTogglePlant?.(i) : onSelect?.(i))}
-              />
-            </li>
-          ))}
-        </ol>
-        <Rail team="red" />
-        <span />
-        <Rail team="blue" />
-        <span />
-      </div>
-      <p className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-fg-helper">
-        <span><strong className={TEAM_STYLE.red.text}>Red</strong> crosses left to right</span>
-        <span><strong className={TEAM_STYLE.blue.text}>Blue</strong> crosses top to bottom</span>
-      </p>
-      {/* What the marks on a key mean, wherever a key is shown: the skull went
-          unexplained on the clue-giver's screen. */}
+      <ol aria-label="Board" className="grid grid-cols-5 gap-1 sm:gap-1.5">
+        {board.map((ch, i) => (
+          <li key={ch.id ?? i} className="min-w-0">
+            <Cell
+              ch={ch}
+              mark={marks[i]}
+              onPress={onSelect && marks[i] == null ? () => onSelect(i) : null}
+              selected={selected === i}
+              keyed={Boolean(keyView)}
+              owner={ownerOf(keyView, i)}
+              keyTeam={keyTeam}
+            />
+          </li>
+        ))}
+      </ol>
+      {/* What the marks on a key mean, wherever a key is shown. */}
       {keyView && (
-        <p className="mt-1 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-fg-helper">
-          <span className="flex items-center gap-1">
-            <span aria-hidden="true" className={`grid h-4 w-4 place-items-center rounded-md border border-ink text-[9px] text-paper ${TEAM_STYLE[keyView.team].fill}`}>
-              <Icon name="check" />
+        <p className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-fg-helper">
+          {TEAMS.map((team) => (
+            <span key={team} className="flex items-center gap-1">
+              <Letter team={team} className="h-4 w-4 text-[9px]" />
+              {TEAM_STYLE[team].name}’s{team === keyTeam ? ' (your team)' : ''}
             </span>
-            Ringed: your safe squares
-          </span>
-          <span className="flex items-center gap-1">
-            <span aria-hidden="true" className="grid h-4 w-4 place-items-center rounded-md border border-ink bg-ink text-[9px] text-paper">
-              <Icon name="skull" />
-            </span>
-            Your traps
-          </span>
-          {fresh.size > 0 && <span>NEW: your new safe squares</span>}
-        </p>
-      )}
-      {reveal && (
-        <p className="mt-1 text-center text-xs text-fg-helper">
-          Outlined letters: each team’s safe squares. Skulls: the traps each team planted.
+          ))}
+          <span>Dimmed: nobody’s</span>
         </p>
       )}
     </div>
   );
 }
 
-function Rail({ team }) {
-  const s = TEAM_STYLE[team];
-  return <span aria-hidden="true" className={`block rounded-pop border border-ink ${s.fill} ${s.texture}`} />;
+function Letter({ team, className = '' }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`grid place-items-center rounded-md border border-ink font-display font-bold leading-none text-paper
+        ${TEAM_STYLE[team].fill} ${className}`}
+    >
+      {TEAM_STYLE[team].letter}
+    </span>
+  );
 }
 
-function describe(ch, mark, { footing, trapped, fresh, revealed }) {
-  const parts = [ch.name];
-  if (mark === 'red' || mark === 'blue') parts.push(`claimed by ${TEAM_STYLE[mark].name}`);
-  else if (mark === 'miss') parts.push('blocked');
-  else if (mark === 'trap') parts.push('trap sprung');
-  else {
-    if (footing) parts.push(fresh ? 'safe for your team, new' : 'safe for your team');
-    if (trapped) parts.push('trap planted');
-  }
-  for (const r of revealed ?? []) {
-    if (r.footing) parts.push(`${TEAM_STYLE[r.team].name}’s safe square`);
-    if (r.trap && mark !== 'trap') parts.push(`${TEAM_STYLE[r.team].name}'s trap`);
-  }
-  return parts.join(', ');
+function describe(ch, mark, keyed, owner) {
+  if (mark === 'miss') return `${ch.name}, guessed, nobody’s`;
+  if (mark) return `${ch.name}, found, ${TEAM_STYLE[mark].name}’s`;
+  if (!keyed) return ch.name;
+  return `${ch.name}, ${owner ? `${TEAM_STYLE[owner].name}’s` : 'nobody’s'}`;
 }
 
-function Cell({ ch, mark, mode, pickable, plantable, selected, keyTeam, footing, fresh, trapped, revealed, onPress }) {
-  const claimed = mark === 'red' || mark === 'blue' ? TEAM_STYLE[mark] : null;
-  const rubble = mark === 'miss' || mark === 'trap';
-  // A mark that changed while this square was on screen lands — a claim's ink
-  // floods in and its letter stamps down, a scorch burns in. Only a CHANGE:
-  // the board remounts on every screen of a turn, and replaying every mark
-  // each time would turn the board into noise. Compared during render, the
-  // arcade's pattern for state that follows a prop.
+function Cell({ ch, mark, onPress, selected, keyed, owner, keyTeam }) {
+  const found = mark && mark !== 'miss' ? TEAM_STYLE[mark] : null;
+  const missed = mark === 'miss';
+  // A mark that changed while this square was on screen lands — a team's ink
+  // floods in and its letter stamps down. Only a CHANGE: the board remounts on
+  // every screen of a turn, and replaying every mark each time would turn the
+  // board into noise. Compared during render, the arcade's pattern for state
+  // that follows a prop.
   const [seenMark, setSeenMark] = useState(mark);
   const [landed, setLanded] = useState(false);
   if (seenMark !== mark) {
     setSeenMark(mark);
     setLanded(mark != null);
   }
-  const keyed = keyTeam && mark == null;
-  const interactive = pickable || plantable;
-  const label = describe(ch, mark, { footing: keyed && footing, trapped: mark == null && trapped, fresh, revealed });
-
-  // An open square the team cannot reach this turn takes a DASHED soft rule:
-  // a shape, not just a lighter line, since without portraits the weight of
-  // the border was the only difference and it read as barely one.
-  const unreachable = mode === 'pick' && !pickable && mark == null;
-  const frame = `relative flex w-full flex-col overflow-hidden border-2 bg-surface text-left
-    ${unreachable ? 'border-dashed border-line-loud' : 'border-ink'}
+  const open = mark == null;
+  const frame = `relative flex w-full flex-col overflow-hidden border-2 border-ink bg-surface text-left
     ${selected ? 'ring-3 ring-focus ring-offset-2 ring-offset-canvas' : ''}
-    ${interactive ? 'btn-pop focus-pop cursor-pointer shadow-pop-sm' : ''}`;
+    ${onPress ? 'btn-pop focus-pop cursor-pointer shadow-pop-sm' : ''}`;
 
   const body = (
     <>
@@ -156,111 +97,58 @@ function Cell({ ch, mark, mode, pickable, plantable, selected, keyTeam, footing,
         <CardArt
           ch={ch}
           // Pictures dim, never text: an opacity over the name would take it
-          // under 4.5:1. A clue-giver's non-footing squares dim so their route
-          // stands out; so do squares a team cannot reach this turn.
-          dim={rubble || (keyed && !footing) || unreachable}
-          grey={Boolean(claimed) || rubble}
+          // under 4.5:1.
+          dim={missed || (keyed && open && !owner)}
+          grey={!open}
         />
-        {claimed && (
+        {found && (
           <>
-            <span aria-hidden="true" className={`absolute inset-0 ${claimed.fill} opacity-75 mix-blend-multiply ${landed ? 'curtain-in' : ''}`} />
-            <span aria-hidden="true" className={`absolute inset-0 ${claimed.texture}`} />
+            <span aria-hidden="true" className={`absolute inset-0 ${found.fill} opacity-75 mix-blend-multiply ${landed ? 'curtain-in' : ''}`} />
+            <span aria-hidden="true" className={`absolute inset-0 ${found.texture}`} />
             <span
               aria-hidden="true"
               style={landed ? { animationDelay: '260ms' } : undefined}
-              className={`absolute top-1 left-1 grid h-6 w-6 place-items-center rounded-md border border-ink ${claimed.fill}
-                font-display text-sm font-bold leading-none text-paper ${landed ? 'stamp-in' : ''}`}
+              className={`absolute top-1 left-1 ${landed ? 'stamp-in' : ''}`}
             >
-              {claimed.letter}
+              <Letter team={mark} className="h-6 w-6 text-sm" />
             </span>
           </>
         )}
-        {rubble && (
+        {missed && (
           <span aria-hidden="true" className={`plus-grid absolute inset-0 grid place-items-center bg-surface-2/70 ${landed ? 'curtain-in' : ''}`}>
             <span
               style={landed ? { animationDelay: '300ms' } : undefined}
-              className={`grid h-8 w-8 place-items-center rounded-pop-sm border border-ink text-lg text-paper sm:h-10 sm:w-10 sm:text-2xl
-                ${mark === 'trap' ? 'bg-pop-amber' : 'bg-ink'} ${landed ? 'stamp-in' : ''}`}
+              className={`grid h-8 w-8 place-items-center rounded-pop-sm border border-ink bg-ink text-lg text-paper sm:h-10 sm:w-10 sm:text-2xl
+                ${landed ? 'stamp-in' : ''}`}
             >
-              <Icon name={mark === 'trap' ? 'skull' : 'cross'} />
+              <Icon name="cross" />
             </span>
           </span>
         )}
-        {keyed && footing && (
-          <span
-            aria-hidden="true"
-            className={`pointer-events-none absolute inset-0 ring-4 ring-inset ${TEAM_STYLE[keyTeam].ring}`}
-          />
-        )}
-        {keyed && footing && (
-          <span
-            aria-hidden="true"
-            className={`absolute right-1 bottom-1 grid h-5 w-5 place-items-center rounded-md border border-ink
-              ${TEAM_STYLE[keyTeam].fill} text-xs text-paper`}
-          >
-            <Icon name="check" />
-          </span>
-        )}
-        {keyed && footing && fresh && (
-          <span
-            aria-hidden="true"
-            className="absolute top-1 right-1 rounded-md border border-ink bg-surface px-1 font-display text-[10px] font-bold
-              leading-tight text-fg-strong"
-          >
-            New
-          </span>
-        )}
-        {revealed && (
-          <span aria-hidden="true" className="absolute right-1 bottom-1 flex gap-0.5">
-            {revealed.filter((r) => r.footing).map((r) => (
-              <span
-                key={`f-${r.team}`}
-                className={`grid h-5 w-5 place-items-center border-2 bg-surface font-display text-[10px] font-bold
-                  leading-none ${TEAM_STYLE[r.team].border} ${TEAM_STYLE[r.team].text}`}
-              >
-                {TEAM_STYLE[r.team].letter}
-              </span>
-            ))}
-            {revealed.filter((r) => r.trap && mark !== 'trap').map((r) => (
-              <span key={`t-${r.team}`} className={`grid h-5 w-5 place-items-center rounded-md border border-ink text-[10px] text-paper ${TEAM_STYLE[r.team].fill}`}>
-                <Icon name="skull" />
-              </span>
-            ))}
-          </span>
-        )}
-        {mark == null && trapped && (
-          <span
-            aria-hidden="true"
-            className="absolute top-1 left-1 grid h-6 w-6 place-items-center rounded-md border border-ink bg-ink text-sm text-paper"
-          >
-            <Icon name="skull" />
-          </span>
+        {open && owner && (
+          <>
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-0 ring-inset ${TEAM_STYLE[owner].ring}
+                ${owner === keyTeam ? 'ring-6' : 'ring-3'}`}
+            />
+            <Letter team={owner} className="absolute right-1 bottom-1 h-5 w-5 text-xs" />
+          </>
         )}
       </span>
       <span
         className={`min-h-[2.4em] px-1 py-0.5 text-[10px] font-bold leading-tight [overflow-wrap:anywhere]
-          line-clamp-2 sm:text-xs ${claimed ? `${claimed.fill} text-paper` : rubble ? 'text-fg-subtle' : 'text-fg-strong'}`}
+          line-clamp-2 sm:text-xs ${found ? `${found.fill} text-paper` : missed ? 'text-fg-subtle' : 'text-fg-strong'}`}
       >
         {ch.name}
       </span>
     </>
   );
 
-  if (!interactive) {
-    return <div role="img" aria-label={label} className={frame}>{body}</div>;
-  }
-  // A pickable square is always open, so its name needs no status; a square
-  // being trapped says whether it is the planter's own footing, the one thing
-  // the clue-giver weighs when choosing.
-  const name = plantable ? `Trap ${ch.name}${keyed && footing ? ', safe for your team' : ''}` : `Pick ${ch.name}`;
+  if (!onPress) return <div role="img" aria-label={describe(ch, mark, keyed, owner)} className={frame}>{body}</div>;
+  // A pickable square is always open, so its name needs no status.
   return (
-    <button
-      type="button"
-      aria-label={name}
-      aria-pressed={selected || (plantable && trapped)}
-      onClick={onPress}
-      className={frame}
-    >
+    <button type="button" aria-label={`Pick ${ch.name}`} aria-pressed={selected} onClick={onPress} className={frame}>
       {body}
     </button>
   );

@@ -6,30 +6,26 @@ import ResultImpact from '../../../shared/components/ResultImpact';
 import RoundHeader from '../../../shared/components/RoundHeader';
 import { Backdrop, Screen } from '../../../shared/ui';
 import { useAniTurfRound } from '../hooks/useAniTurfRound';
-import { TEAM_NAMES, other, trapsFor } from '../rules';
-
-// A claim's outcome as the impact frame says it: a sprung trap has its own.
-const IMPACT = { claim: 'correct', miss: 'wrong', trap: 'trap' };
+import { publishKey } from '../rules';
 import ClueLog from './ClueLog';
 import ClueTurn from './ClueTurn';
 import GuessPanel from './GuessPanel';
 import TeamStrip from './TeamStrip';
-import TrapPlanting from './TrapPlanting';
 import TurfBoard from './TurfBoard';
-import { TEAM_STYLE } from './teamStyle';
+import { winLine } from './winLine';
+import { TEAM_STYLE } from '../../../shared/components/teams/teamStyle';
 
-// One game on one device. The only secrets are the two keys and the traps,
-// and each is shown to exactly one person: a Handoff names the clue-giver, the
-// key appears only after they say "show me", and it leaves the screen the
-// moment they plant or give the clue. Guessing needs no handoff — the team on
-// turn and the team watching may both see the board.
+// One game on one device. The only secret is the key, and only the clue-givers
+// may see it: a Handoff names the one whose clue it is, the key appears only
+// after they say "show me", and it leaves the screen the moment they give the
+// clue. Guessing needs no handoff — everybody may see the board.
 //
-// `revealed` names the handoff that has been answered ("plant:red",
-// "clue:3"), so the next one always starts closed: a key left open on one
-// step can never carry over into the next.
+// `revealed` names the handoff that has been answered ("clue:3"), so the next
+// one always starts closed: a key left open on one turn can never carry over
+// into the next.
 export default function LocalRound({ setup, players, onFinish }) {
   const round = useAniTurfRound(setup);
-  const { game, keys, planted, last } = round;
+  const { game, key: secret, last } = round;
   const [revealed, setRevealed] = useState(null);
   const byId = new Map(players.map((p) => [p.id, p]));
   const giverOf = (team) => byId.get(game.clueGivers[team]);
@@ -47,32 +43,11 @@ export default function LocalRound({ setup, players, onFinish }) {
   );
 
   const body = () => {
-    if (game.phase === 'plant') {
-      const team = !game.planted[game.startTeam] ? game.startTeam : other(game.startTeam);
-      const step = `plant:${team}`;
-      if (revealed !== step) {
-        return handoff(step, team, `${TEAM_NAMES[team]}'s clue-giver only. This is your team's secret key.`);
-      }
-      return (
-        <Screen width="md">
-          <TrapPlanting
-            key={step}
-            board={game.board}
-            marks={game.marks}
-            team={team}
-            footing={keys[team]}
-            count={trapsFor(game.traps, team, game.startTeam)}
-            onDone={(cells) => { round.plantTraps(team, cells); setRevealed(null); }}
-          />
-        </Screen>
-      );
-    }
-
     if (game.phase === 'clue') {
       const team = game.turn;
       const step = `clue:${game.log.length}`;
       if (revealed !== step) {
-        return handoff(step, team, `Everyone else, look away. ${TEAM_NAMES[team]}'s key is about to show.`);
+        return handoff(step, team, 'Only the two clue-givers can look. Everyone else, turn away.');
       }
       return (
         <Screen width="md" className="pb-48!">
@@ -80,9 +55,7 @@ export default function LocalRound({ setup, players, onFinish }) {
             key={step}
             game={game}
             team={team}
-            footing={keys[team]}
-            traps={planted[team]}
-            detour={round.detours[team]}
+            keyView={secret}
             onClue={(word, number) => { round.giveClue(word, number); setRevealed(null); }}
           />
         </Screen>
@@ -98,25 +71,13 @@ export default function LocalRound({ setup, players, onFinish }) {
           <RoundHeader
             title={`${s.name} wins`}
             tag="Game over"
-            hint={game.winBy === 'cut'
-              ? `${TEAM_NAMES[game.loser]} has no route left across the board.`
-              : `${s.name} crossed the board ${s.goal}.`}
+            hint={winLine(game)}
           />
           <TurfBoard board={game.board} marks={game.marks} />
-          {/* Both keys go to the results with the game — they are secrets
-              no more, and where the routes really ran is the recap. */}
-          <StartBar width="md" ready status="Both keys are on the next screen.">
-            <NextButton
-              variant="primary"
-              size="lg"
-              onClick={() => onFinish({
-                ...game,
-                reveal: {
-                  red: { footing: keys.red, traps: planted.red },
-                  blue: { footing: keys.blue, traps: planted.blue },
-                },
-              })}
-            >
+          {/* The key goes to the results with the game: it is a secret no more,
+              and whose everybody was is the recap. */}
+          <StartBar width="md" ready status="The next screen shows whose everybody was.">
+            <NextButton variant="primary" size="lg" onClick={() => onFinish({ ...game, ...publishKey(game, secret).patch })}>
               See results
             </NextButton>
           </StartBar>
@@ -142,14 +103,14 @@ export default function LocalRound({ setup, players, onFinish }) {
   };
 
   // The impact frame sits at one fixed place in the tree on EVERY screen, so it
-  // is one instance for the whole game: the claim that ends a turn is followed
+  // is one instance for the whole game: the guess that ends a turn is followed
   // straight away by the next handoff, and its ✗ must still land there — but a
   // fresh instance per screen would replay the last result each time a screen
   // changed.
   return (
     <>
       <Backdrop />
-      {last && <ResultImpact result={IMPACT[last.outcome] ?? 'wrong'} eventKey={last.key} />}
+      {last && <ResultImpact result={last.outcome === 'claim' ? 'correct' : 'wrong'} eventKey={last.key} />}
       {body()}
     </>
   );

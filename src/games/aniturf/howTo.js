@@ -1,40 +1,35 @@
 import { DEFAULT_PREFS } from './prefs';
-import { MIN_PLAYERS, OPENING_CLUE } from './rules';
+import { CELLS, EXTRA_GUESSES, HEAD_START, MIN_PLAYERS } from './rules';
 
 // The game's rules sheet (shared/components/HowToSheet.jsx), built from the
 // rules' and prefs' own constants, so a retuned number reaches it by itself.
 // Kept short on purpose: .claude/rules/copy.md, and the cap in hub/howTo.test.js.
 export const HOW_TO = {
-  goal: 'Be the first team to connect a route across the board. Red goes left to right, Blue top to bottom.',
+  goal: 'Be the first team to find all of your characters on the board.',
   players: `${MIN_PLAYERS}+ players, in two teams`,
   sections: [
     {
       title: 'Setting up',
       items: [
-        'Each team has a clue-giver. Only they see their team’s safe squares.',
-        `Each clue-giver hides traps for the other team (${DEFAULT_PREFS.traps} to start with).`,
+        `The board has ${CELLS} characters. Some are Red’s, some are Blue’s, and the rest are nobody’s.`,
+        'Each team has a clue-giver. Only the two clue-givers see whose is whose.',
+        `The team that goes first finds ${DEFAULT_PREFS.toFind}. The other team finds ${DEFAULT_PREFS.toFind - HEAD_START}.`,
       ],
     },
     {
       title: 'A turn',
       items: [
-        'The clue-giver says one word and a number.',
-        'The team claims up to that many squares. Each must touch their route or their own edge.',
-        'A safe square is yours to keep. Any other square is blocked for everyone, and your turn ends.',
-        'A trap blocks that square and takes back your newest claim.',
-        `The first clue of the game allows only ${OPENING_CLUE} claim.`,
-      ],
-    },
-    {
-      title: 'Winning',
-      items: [
-        'Link your two edges first and you win.',
-        'A team with no way across loses.',
+        'The clue-giver says one word, and how many characters it points to.',
+        `The team can guess that many characters, plus ${EXTRA_GUESSES} more.`,
+        'If it’s yours, you can keep guessing or stop.',
+        'If it’s nobody’s, your turn ends.',
+        'If it’s the other team’s, they get it and your turn ends.',
       ],
     },
     {
       title: 'Settings',
       items: [
+        'Characters to find: fewer makes a shorter game.',
         'Choose shows: turn off shows you don’t want.',
       ],
     },

@@ -1,9 +1,10 @@
 import PlayerFace from '../../../shared/components/PlayerFace';
 import { Badge, Card, Mark } from '../../../shared/ui';
-import { TEAM_STYLE } from './teamStyle';
+import { TEAM_STYLE } from '../../../shared/components/teams/teamStyle';
+import { other } from '../rules';
 
-// Every clue so far, newest first, each with what its claims turned up: the
-// table's memory of which word was meant for which squares — worth having when
+// Every clue so far, newest first, each with what its guesses turned up: the
+// table's memory of which word was meant for which characters — worth having when
 // a later clue says "Ninja: 2" again and a guesser wonders whether one of those
 // was already found.
 export default function ClueLog({ game, players, limit = null }) {
@@ -35,13 +36,10 @@ export default function ClueLog({ game, players, limit = null }) {
                 <ul className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 pl-1 text-sm text-fg-body">
                   {events.map((e, j) => (
                     <li key={j} className="flex items-center gap-1">
-                      {e.kind === 'claim' && <><Mark yes label="claimed" /> {name(e.cell)}</>}
-                      {e.kind === 'miss' && <><Mark yes={false} label="blocked" /> {name(e.cell)}</>}
-                      {e.kind === 'trap' && (
-                        <>
-                          <Mark yes={false} label="trap" /> {name(e.cell)}
-                          {e.undone != null && <>, lost {name(e.undone)}</>}
-                        </>
+                      {e.kind === 'claim' && <><Mark yes label="found" /> {name(e.cell)}</>}
+                      {e.kind === 'miss' && <><Mark yes={false} label="nobody’s" /> {name(e.cell)}</>}
+                      {e.kind === 'other' && (
+                        <><Mark yes={false} label="wrong" /> {name(e.cell)} ({TEAM_STYLE[other(e.team)].name}’s)</>
                       )}
                       {e.kind === 'stop' && <span className="text-fg-helper">Stopped</span>}
                     </li>

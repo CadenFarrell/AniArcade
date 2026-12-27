@@ -2,7 +2,7 @@
 // can read in source). Colour is never the whole signal: a team also has its
 // own texture — Red's hatch, Blue's dots — and its letter, so a team
 // reads for a colour-blind player and in greyscale print alike. Lifted out of
-// AniTurf with the teams card; AniTurf adds which way each team crosses.
+// AniTurf with the teams card.
 export const TEAM_STYLE = {
   red: {
     name: 'Red',

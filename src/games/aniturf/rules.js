@@ -1,286 +1,78 @@
 // AniTurf's whole game as pure functions: no React, no storage, no network.
 // Both hooks (local useState, online RTDB) apply these patches, which is what
-// keeps a claim, a scorch and a sprung trap meaning the same thing on one couch
-// and across six phones.
+// keeps a guess meaning the same thing on one couch and across six phones.
 //
-// The board is 25 characters in a 5×5 grid, indexed row-major (i = row*5+col).
-// Red crosses LEFT to RIGHT, Blue crosses TOP to BOTTOM, and squares connect
-// orthogonally only. That pairing is the game: on a square grid with 4-way
-// adjacency, any left-right route and any top-bottom route must share a square,
-// so every board has crossroads both teams need and only one can hold.
-//
-// Each team's FOOTING is the secret: the squares it may stand on, known only to
-// its clue-giver. A claim on footing sticks; anything else is scorched to
-// rubble for both teams. Traps are the other team's secret: planted on squares
-// the planter guesses the other team's route must cross.
+// The board is 25 characters. Some belong to Red, some to Blue and the rest to
+// nobody, and only the two clue-givers know which: that is the KEY, one per
+// game, `{ red: [cells], blue: [cells] }`. A clue is one word and a number; the
+// team guesses up to that number plus one, and a wrong guess ends its turn.
+// First team with all its characters found wins.
 //
 // marks[i] is the public board, one of:
-//   null     open
-//   'red' / 'blue'  claimed
-//   'miss'   scorched by a wrong claim — rubble, impassable to both
-//   'trap'   scorched by a sprung trap — rubble too, marked apart so the table
-//            can see where a trap was
-import { award, clearBest, clearLeader, tally, times } from '../../shared/utils/awards';
+//   null            open
+//   'red' / 'blue'  found, and whose it is (whoever guessed it)
+//   'miss'          guessed, and nobody's
+import { award, clearBest, clearLeader, longestRuns, tally, times } from '../../shared/utils/awards';
 import { characterNameKey } from '../../shared/utils/character';
 import { TEAMS, other, teamsReady as teamsReadyFor } from '../../shared/utils/teams';
 
 // The team split itself is shared (AniChain has the same two teams).
 export { TEAMS, TEAM_NAMES, other, splitTeams, teamOf } from '../../shared/utils/teams';
 
-export const SIZE = 5;
-export const CELLS = SIZE * SIZE;
-// Decoy squares on every key: footing that touches no square of the route, so
-// a lone hit proves nothing about which way the route runs (see makeFooting).
-export const DECOYS = 2;
+export const CELLS = 25;
 export const MIN_TEAM = 2; // a clue-giver and at least one guesser
 export const MIN_PLAYERS = MIN_TEAM * 2;
-export const MAX_CLUE = 9;
-// The game's opening clue allows one claim, whatever its number would say.
-// Moving first is a real head start — the first team reaches the crossroads
-// first — and this is what pays it back (see clueLimit).
-export const OPENING_CLUE = 1;
-export const MAX_TRAPS = 3;
+// How many characters the team that goes first has to find (the setting). The
+// other team always finds HEAD_START fewer: moving first is an advantage, and
+// this is what pays it back. At the top, 9 and 8 still leave 8 for nobody.
+export const MIN_FIND = 5;
+export const MAX_FIND = 9;
+export const DEFAULT_FIND = 8;
+export const HEAD_START = 1;
+// Guesses a clue allows beyond its number: room to go back for a character an
+// earlier clue pointed at.
+export const EXTRA_GUESSES = 1;
 export const MAX_CLUE_LENGTH = 24;
 
-export const rowOf = (i) => Math.floor(i / SIZE);
-export const colOf = (i) => i % SIZE;
-const at = (r, c) => r * SIZE + c;
 const ALL = Array.from({ length: CELLS }, (_, i) => i);
 
-export function neighbors(i) {
-  const r = rowOf(i);
-  const c = colOf(i);
-  const out = [];
-  if (r > 0) out.push(at(r - 1, c));
-  if (r < SIZE - 1) out.push(at(r + 1, c));
-  if (c > 0) out.push(at(r, c - 1));
-  if (c < SIZE - 1) out.push(at(r, c + 1));
-  return out;
+// --- the key ------------------------------------------------------------------
+
+/** How many characters each team has to find, from the setting. */
+export function targetsFor(toFind, startTeam) {
+  const n = Math.min(MAX_FIND, Math.max(MIN_FIND, Math.round(Number(toFind)) || DEFAULT_FIND));
+  return { [startTeam]: n, [other(startTeam)]: n - HEAD_START };
 }
 
-// A team's two goal edges. Either one is a place to start: a route is just a
-// connected run touching both, and forcing every team to grow from one fixed
-// side would make half the board's first claims pointless.
-const startEdge = (team, i) => (team === 'red' ? colOf(i) === 0 : rowOf(i) === 0);
-const endEdge = (team, i) => (team === 'red' ? colOf(i) === SIZE - 1 : rowOf(i) === SIZE - 1);
-export const onEdge = (team, i) => startEdge(team, i) || endEdge(team, i);
-
-// --- routes -----------------------------------------------------------------
+/** How many characters `team` still has to find. */
+export function remaining(game, team) {
+  return Math.max(0, (game.targets[team] ?? 0) - game.marks.filter((m) => m === team).length);
+}
 
 /**
- * How many routes across the board, sharing no square, run through `cells` (a
- * Set or array of indices) for `team` — counted up to `cap`, since nothing
- * asks past two. Max-flow with each square split into an in and an out of
- * capacity one, which is Menger's theorem doing the work: two square-disjoint
- * routes exist exactly when no single square cuts every route.
+ * A key that agrees with everything the table has seen: each team keeps the
+ * characters already found, nothing already shown to be nobody's is on it, and
+ * the rest is dealt at random from the open board. On a new game that is simply
+ * the deal. Mid-game it is the replacement when BOTH clue-givers have gone and
+ * taken the only two copies with them (see promoteGiver). There is always room:
+ * a miss is only ever marked on a character that was nobody's.
  */
-export function routeCount(cells, team, cap = 2) {
-  const open = cells instanceof Set ? cells : new Set(cells);
-  // Node ids: square i is in = 2i, out = 2i+1; source and sink after them.
-  const S = CELLS * 2;
-  const T = S + 1;
-  const cap2 = new Map(); // "u,v" -> residual capacity
-  const adj = Array.from({ length: T + 1 }, () => []);
-  // Every edge here joins a distinct ordered pair (in→out within a square,
-  // out→in between squares, source→in, out→sink), so its reverse is only ever
-  // the residual, which starts empty.
-  const edge = (u, v) => {
-    adj[u].push(v);
-    adj[v].push(u);
-    cap2.set(`${u},${v}`, 1);
-    cap2.set(`${v},${u}`, 0);
-  };
-  for (const i of open) {
-    edge(2 * i, 2 * i + 1);
-    if (startEdge(team, i)) edge(S, 2 * i);
-    if (endEdge(team, i)) edge(2 * i + 1, T);
-    for (const n of neighbors(i)) if (open.has(n)) edge(2 * i + 1, 2 * n);
+export function dealKey(game, rng = Math.random) {
+  const open = ALL.filter((i) => game.marks[i] == null);
+  for (let i = open.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [open[i], open[j]] = [open[j], open[i]];
   }
-  let flow = 0;
-  while (flow < cap) {
-    const prev = new Map([[S, S]]);
-    const queue = [S];
-    while (queue.length && !prev.has(T)) {
-      const u = queue.shift();
-      for (const v of adj[u]) {
-        if (!prev.has(v) && (cap2.get(`${u},${v}`) ?? 0) > 0) { prev.set(v, u); queue.push(v); }
-      }
-    }
-    if (!prev.has(T)) break;
-    for (let v = T; v !== S; v = prev.get(v)) {
-      const u = prev.get(v);
-      cap2.set(`${u},${v}`, cap2.get(`${u},${v}`) - 1);
-      cap2.set(`${v},${u}`, (cap2.get(`${v},${u}`) ?? 0) + 1);
-    }
-    flow += 1;
+  const key = {};
+  for (const team of TEAMS) {
+    const found = ALL.filter((i) => game.marks[i] === team);
+    key[team] = [...found, ...open.splice(0, remaining(game, team))].sort((a, b) => a - b);
   }
-  return flow;
+  return key;
 }
 
-/** Whether `team`'s claims already join its two edges — the win. */
-export function connected(marks, team) {
-  return routeCount(ALL.filter((i) => marks[i] === team), team, 1) >= 1;
-}
-
-/**
- * Whether `team` can still win: a route across through its footing that
- * nothing has blocked — every square on it is footing, and is open or already
- * the team's own. Only the device holding the footing can ask this, which is
- * why online the clue-giver's device is the one that reroutes its own team or
- * declares it cut.
- */
-export function routeAlive(footing, marks, team) {
-  const usable = (footing ?? []).filter((i) => marks[i] == null || marks[i] === team);
-  return routeCount(usable, team, 1) >= 1;
-}
-
-// --- dealing a key ----------------------------------------------------------
-
-const pickFrom = (list, rng) => list[Math.floor(rng() * list.length)];
-
-// The most squares a route runs straight before it must bend. Two: a key's
-// straight runs were what made the game guessable without clues (makeFooting).
-const MAX_RUN = 2;
-
-// One winding route across, left to right: a start row, then a step right per
-// column, bending up or down one or two rows before a step about half the time
-// and always after MAX_RUN straight steps. Never in the first column, where a
-// bend would only move the start.
-function walk(rng) {
-  let r = Math.floor(rng() * SIZE);
-  const cells = [at(r, 0)];
-  let run = 0;
-  for (let c = 0; c < SIZE - 1; c++) {
-    if (c > 0 && (run >= MAX_RUN || rng() < 0.5)) {
-      const d = pickFrom([-2, -1, 1, 2].filter((m) => r + m >= 0 && r + m < SIZE), rng);
-      for (let k = 1; k <= Math.abs(d); k++) cells.push(at(r + Math.sign(d) * k, c));
-      r += d;
-      run = 0;
-    }
-    cells.push(at(r, c + 1));
-    run += 1;
-  }
-  return cells;
-}
-
-// Blue's board is Red's turned on its diagonal: generating left-to-right and
-// transposing keeps one generator for both teams.
-const transpose = (i) => at(colOf(i), rowOf(i));
-
-// DECOYS open squares, each touching nothing else on the key — the route or
-// another decoy, since two decoys side by side read as a stub of route.
-function addDecoys(set, marks, rng) {
-  for (let k = 0; k < DECOYS; k++) {
-    const spare = ALL.filter((i) => marks[i] == null && !set.has(i) && !neighbors(i).some((n) => set.has(n)));
-    if (!spare.length) break;
-    set.add(spare[Math.floor(rng() * spare.length)]);
-  }
-  return set;
-}
-
-/**
- * A team's secret footing: one winding route across, plus DECOYS squares that
- * lead nowhere.
- *
- * It used to be two near-straight routes with no square in common, filled to
- * twelve squares, and that made the key guessable without hearing a clue: with
- * half the board footing and the routes running straight, the square straight
- * ahead of a footing square was footing 81% of the time, and a team pushing in
- * a straight line crossed in about 3 turns. One winding route plus decoys
- * measured 6.9 turns for the same clue-blind push; rules.test.js's
- * 'guessability' block pins the property.
- *
- * Two routes were there to stop a crossroads being a coin toss — with one route
- * each, whoever took the first shared square cut the other team off. A cut team
- * now gets a detour instead (rerouteFooting), so losing a crossroads costs time
- * rather than the game.
- */
-export function makeFooting(team, rng = Math.random) {
-  // A bend that doubles back can still fill a whole row (across, down, across,
-  // up, across) — a straight line by another name, so it is dealt again.
-  let route = walk(rng);
-  const fullRow = (cells) => Array.from({ length: SIZE }, (_, r) => r)
-    .some((r) => ALL.slice(r * SIZE, (r + 1) * SIZE).every((i) => cells.includes(i)));
-  for (let attempt = 0; attempt < 50 && fullRow(route); attempt++) route = walk(rng);
-  const cells = [...addDecoys(new Set(route), Array(CELLS).fill(null), rng)];
-  return (team === 'red' ? cells : cells.map(transpose)).sort((x, y) => x - y);
-}
-
-// The cheapest route across for `team` through squares `usable(i)` allows. A
-// square in `free` (the team's own claims, squares already on its key) costs
-// nothing and any other open square one plus a little jitter, so a new route
-// reuses what the team holds and knows, by a way nobody could predict.
-function cheapestRoute(team, usable, rng, free) {
-  const cost = ALL.map((i) => (free.has(i) ? 0 : 1 + rng() * 0.5));
-  const dist = new Map();
-  const prev = new Map();
-  const done = new Set();
-  for (const i of ALL) if (usable(i) && startEdge(team, i)) dist.set(i, cost[i]);
-  while (true) {
-    let u = null;
-    for (const [i, d] of dist) if (!done.has(i) && (u == null || d < dist.get(u))) u = i;
-    if (u == null) return null;
-    if (endEdge(team, u)) {
-      const path = [u];
-      while (prev.has(path[0])) path.unshift(prev.get(path[0]));
-      return path;
-    }
-    done.add(u);
-    for (const n of neighbors(u)) {
-      if (!usable(n) || done.has(n)) continue;
-      const d = dist.get(u) + cost[n];
-      if (!dist.has(n) || d < dist.get(n)) { dist.set(n, d); prev.set(n, u); }
-    }
-  }
-}
-
-/**
- * A detour for a team whose route has just been cut: its key so far (`keep`)
- * plus the cheapest route across through squares still open, reusing the
- * team's claims and existing footing wherever it can. Nothing on the key is
- * taken away — a clue already given may point at a square still there — so a
- * detour only ever adds squares. Null when no route across exists at all: then
- * the team really is cut off, and loses.
- *
- * Run by whoever holds the key: the one device locally, the team's clue-giver's
- * own phone online. It never touches the room — the key changes in secrets/,
- * and the clue-giver is told on their next clue screen.
- */
-export function rerouteFooting(game, team, keep = [], rng = Math.random) {
-  const { marks } = game;
-  const open = (i) => marks[i] == null || marks[i] === team;
-  const set = new Set([...(game.claimOrder?.[team] ?? []), ...keep]);
-  const path = cheapestRoute(team, open, rng, new Set([...set].filter(open)));
-  if (!path) return null;
-  path.forEach((i) => set.add(i));
-  return [...set].sort((x, y) => x - y);
-}
-
-/**
- * The detour notice a clue-giver should see: the squares just added, plus any
- * an earlier detour added that they have not been shown yet (one since their
- * team's last clue). `at` is the log length when it happened.
- */
-export function nextDetour(game, team, prev, added) {
-  const lastClue = game.log.findLastIndex((e) => e.kind === 'clue' && e.team === team);
-  const unseen = prev && prev.at - 1 > lastClue ? prev.squares : [];
-  return { squares: [...new Set([...unseen, ...added])], at: game.log.length };
-}
-
-/**
- * A replacement key for a team whose clue-giver left mid-game, made on the new
- * clue-giver's device. The old key is gone with the old device (secrets/ is
- * read-gated to its owner), so this deals one that agrees with everything the
- * table has SEEN — every square the team claimed is footing, nothing it
- * scorched is — as a route through open squares plus fresh decoys. A team the
- * board has already cut off gets only its claims; routeAlive says so on the
- * next check, and the team loses.
- */
-export function rebuildFooting(game, team, rng = Math.random) {
-  const route = rerouteFooting(game, team, [], rng);
-  if (!route) return [...(game.claimOrder?.[team] ?? [])].sort((x, y) => x - y);
-  return [...addDecoys(new Set(route), game.marks, rng)].sort((x, y) => x - y);
-}
+/** Whose character is on this square: 'red', 'blue' or null for nobody's. */
+export const ownerOf = (key, cell) => TEAMS.find((t) => key?.[t]?.includes(cell)) ?? null;
 
 // --- teams ------------------------------------------------------------------
 
@@ -325,18 +117,6 @@ export function rotateGivers(teams, givers) {
 /** Who moves first: a coin flip, seeded by whatever `rng` the caller has. */
 export const pickStartTeam = (rng = Math.random) => TEAMS[Math.floor(rng() * TEAMS.length)];
 
-/**
- * How many traps a team plants: the setting, the same for both. The second
- * team used to plant one extra to make up for moving first, and it measured
- * wrong both ways — it overshot (the first team won ~47%) and, with traps off,
- * paid back nothing at all (~55–59%). The opening clue's cap does that job now
- * (clueLimit). `team` and `startTeam` stay in the signature for its callers.
- */
-// eslint-disable-next-line no-unused-vars
-export function trapsFor(traps, team, startTeam) {
-  return traps || 0;
-}
-
 // --- clues ------------------------------------------------------------------
 
 /**
@@ -368,106 +148,92 @@ const emptyMarks = () => Array(CELLS).fill(null);
 /**
  * A new game. `teams` and `clueGivers` are settled by the setup screen;
  * `startTeam` is the caller's coin flip, so a seeded run replays.
+ *
+ * It opens in 'deal', which lasts until both clue-givers have the key. Locally
+ * that is at once; online the key has to reach two phones first.
  */
-export function startGame({ board, teams, clueGivers, startTeam = 'red', traps = 2, round = 1 }) {
+export function startGame({ board, teams, clueGivers, startTeam = 'red', toFind = DEFAULT_FIND, round = 1 }) {
   return {
     board,
     teams: { red: [...teams.red], blue: [...teams.blue] },
     clueGivers: { ...clueGivers },
     startTeam,
     turn: startTeam,
-    phase: 'plant', // plant | clue | guess | over
-    traps,
+    phase: 'deal', // deal | clue | guess | over
+    targets: targetsFor(toFind, startTeam),
     marks: emptyMarks(),
-    claimOrder: { red: [], blue: [] },
-    planted: { red: false, blue: false },
     clue: null,
     claimsLeft: 0,
     claimsMade: 0,
     log: [],
     winner: null,
-    winBy: null, // connect | cut | forfeit
+    winBy: null, // found | gift (the other team guessed the last one) | forfeit
     loser: null,
     round,
-    // Bumped when a team's clue-giver changes hands, so the key the old one held
-    // (still sitting in secrets/) stops matching — the stamp, never a clear.
-    keyStamp: { red: 1, blue: 1 },
+    // Which deal of the key counts, and which clue-givers hold it. A key left
+    // in secrets/ from an earlier deal fails the number — a stamp, never a clear.
+    keyNo: 1,
+    hasKey: { red: false, blue: false },
     pending: null,
     seq: 0,
   };
 }
 
-/** A clue-giver has read the key and planted their traps. */
-export function plant(game, team) {
-  if (game.phase !== 'plant' || game.planted[team]) return { patch: {} };
-  const planted = { ...game.planted, [team]: true };
+/** A team's clue-giver has key number `keyNo`. Clues open once both do. */
+export function confirmKey(game, team, keyNo) {
+  if (game.phase === 'over' || game.keyNo !== keyNo || game.hasKey[team]) return { patch: {} };
+  const hasKey = { ...game.hasKey, [team]: true };
   return {
-    patch: {
-      planted,
-      ...(planted.red && planted.blue ? { phase: 'clue' } : {}),
-    },
+    patch: { hasKey, ...(game.phase === 'deal' && hasKey.red && hasKey.blue ? { phase: 'clue' } : {}) },
   };
 }
 
 /**
- * The most a clue may be for right now: OPENING_CLUE for the game's very first
- * clue, MAX_CLUE after it. Simulated over 20,000 games a setting, the first
- * team won 54–59% with nothing to offset the head start; capping its opening
- * clue at one claim brought that to 48–51% with traps on or off. "First" means
- * no clue in the log yet, not an empty log: a clue-giver handing over during
- * planting logs before anyone has clued.
+ * The team whose clue-giver deals the key, or null when somebody holds it
+ * already (they copy it across instead, so the two can never differ).
  */
-export function clueLimit(game) {
-  return (game?.log ?? []).some((e) => e.kind === 'clue') ? MAX_CLUE : OPENING_CLUE;
-}
+export const dealingTeam = (game) => (game.hasKey.red || game.hasKey.blue ? null : game.startTeam);
+
+/** The most a clue may be for: what the team has left, which the table can see. */
+export const clueLimit = (game, team) => remaining(game, team);
 
 export function giveClue(game, team, word, number, by = null) {
   if (game.phase !== 'clue' || game.turn !== team) return { patch: {} };
   if (!validClue(word, game.board).ok) return { patch: {} };
   const n = Number(number);
-  if (!Number.isInteger(n) || n < 1 || n > clueLimit(game)) return { patch: {} };
+  if (!Number.isInteger(n) || n < 1 || n > clueLimit(game, team)) return { patch: {} };
   const clue = { team, word: String(word).trim(), number: n, by: by ?? null };
   return {
     patch: {
       phase: 'guess',
       clue,
-      claimsLeft: n,
+      claimsLeft: n + EXTRA_GUESSES,
       claimsMade: 0,
       log: [...game.log, { kind: 'clue', ...clue }],
     },
   };
 }
 
-/** Whether `team` may claim square `i` right now. */
-export function canClaim(game, team, i) {
-  const { marks } = game;
-  if (marks[i] != null) return false;
-  return onEdge(team, i) || neighbors(i).some((n) => marks[n] === team);
-}
+/** Whether square `i` can still be guessed: any character nobody has guessed. */
+export const canClaim = (game, i) => i >= 0 && i < CELLS && game.marks[i] == null;
 
-export const claimable = (game, team) => ALL.filter((i) => canClaim(game, team, i));
+/** Whether the guess about to be made is past the clue's number: the extra one. */
+export const onExtraGuess = (game) => Boolean(game.clue) && game.claimsMade >= game.clue.number;
 
 /**
- * Online only: a guesser asks to claim a square. Nobody on the guesser's side
- * of the network knows whether it is footing, so the claim waits in `pending`
- * for the two devices that do — see useAniTurfRoom. One at a time, which is
- * what stops two teammates' taps racing each other into two resolutions.
+ * Online only: a guesser asks about a square. Their own phone does not know
+ * whose it is, so the guess waits in `pending` for their clue-giver's, which
+ * does — see useAniTurfRoom. One at a time, which is what stops two teammates'
+ * taps racing each other into two answers.
  */
 export function requestClaim(game, team, cell, by) {
   if (game.phase !== 'guess' || game.turn !== team || game.pending) return { patch: {} };
-  if (game.claimsLeft < 1 || !canClaim(game, team, cell)) return { patch: {} };
+  if (game.claimsLeft < 1 || !canClaim(game, cell) || hasSeenKey(game, by)) return { patch: {} };
   const seq = game.seq + 1;
-  return { patch: { seq, pending: { cell, team, by: by ?? null, seq, footing: false } } };
+  return { patch: { seq, pending: { cell, team, by: by ?? null, seq } } };
 }
 
-/** Online only: the active clue-giver's device confirms the square is footing. */
-export function markFooting(game, seq) {
-  const p = game.pending;
-  if (!p || p.seq !== seq || p.footing) return { patch: {} };
-  return { patch: { pending: { ...p, footing: true } } };
-}
-
-const endTurn = (game, team) => ({
+const endTurn = (team) => ({
   turn: other(team),
   phase: 'clue',
   clue: null,
@@ -477,85 +243,57 @@ const endTurn = (game, team) => ({
 });
 
 /**
- * A claim lands. `footing` and `trapped` are the two secret answers — whether
- * the square is the claiming team's footing, and whether the other team trapped
- * it — supplied by whoever holds them (the one device locally; two different
- * devices online).
+ * A guess lands. `owner` is the key's answer (ownerOf), supplied by whoever
+ * holds the key: the one device locally, the team's clue-giver's online.
  *
- *   footing, not trapped → claimed; play on while the clue allows
- *   footing, trapped     → scorched, the team's NEWEST claim is taken back,
- *                          turn over
- *   not footing          → scorched for both teams, turn over
- *
- * A trap fires only on footing because a square that is not footing ends the
- * turn anyway — so a trap is a bet on where the other team's route must run.
+ *   their own        → found; play on while the clue allows
+ *   the other team's → found for THEM, turn over (it can win them the game)
+ *   nobody's         → marked, turn over
  */
-export function resolveClaim(game, { cell, footing, trapped = false, by = null }) {
+export function resolveClaim(game, { cell, owner, by = null }) {
   const team = game.turn;
-  if (game.phase !== 'guess' || !canClaim(game, team, cell)) return { patch: {}, outcome: null };
+  if (game.phase !== 'guess' || !canClaim(game, cell)) return { patch: {}, outcome: null };
+  const outcome = owner === team ? 'claim' : owner ? 'other' : 'miss';
   const marks = [...game.marks];
-  const claimOrder = { red: [...game.claimOrder.red], blue: [...game.claimOrder.blue] };
-  let outcome;
-  let undone = null;
-  if (!footing) {
-    marks[cell] = 'miss';
-    outcome = 'miss';
-  } else if (trapped) {
-    marks[cell] = 'trap';
-    outcome = 'trap';
-    undone = claimOrder[team].pop() ?? null;
-    if (undone != null) marks[undone] = null;
-  } else {
-    marks[cell] = team;
-    claimOrder[team].push(cell);
-    outcome = 'claim';
-  }
+  marks[cell] = owner ?? 'miss';
   const base = {
     marks,
-    claimOrder,
     pending: null,
-    log: [...game.log, { kind: outcome, team, cell, by: by ?? null, undone }],
+    log: [...game.log, {
+      kind: outcome, team, cell, by: by ?? null,
+      ...(outcome === 'claim' && onExtraGuess(game) ? { extra: true } : {}),
+    }],
   };
-
-  if (outcome !== 'claim') return { patch: { ...base, ...endTurn(game, team) }, outcome };
-  if (connected(marks, team)) {
+  if (owner && remaining({ ...game, marks }, owner) === 0) {
     return {
-      patch: { ...base, phase: 'over', winner: team, loser: other(team), winBy: 'connect', claimsLeft: 0 },
+      patch: {
+        ...base, phase: 'over', winner: owner, loser: other(owner), claimsLeft: 0,
+        winBy: owner === team ? 'found' : 'gift',
+      },
       outcome,
     };
   }
   const claimsLeft = game.claimsLeft - 1;
-  if (claimsLeft <= 0) return { patch: { ...base, ...endTurn(game, team) }, outcome };
+  if (outcome !== 'claim' || claimsLeft <= 0) return { patch: { ...base, ...endTurn(team) }, outcome };
   return { patch: { ...base, claimsLeft, claimsMade: game.claimsMade + 1 }, outcome };
 }
 
-/**
- * The guessers stop. After at least one claim, as a clue is worth at least
- * one — unless there is nothing left they could claim, when stopping is the
- * only move there is.
- */
+/** The guessers may stop, but only after at least one guess. */
 export function canStop(game, team) {
-  if (game.phase !== 'guess' || game.turn !== team || game.pending) return false;
-  return game.claimsMade > 0 || claimable(game, team).length === 0;
+  return game.phase === 'guess' && game.turn === team && !game.pending && game.claimsMade > 0;
 }
 
 // `by` is the guesser who pressed it, online, for the awards — null on one
-// shared device, where nobody knows who tapped.
+// shared device, where nobody knows who tapped. `short` marks a stop with the
+// clue's own number not reached: passing on the extra guess is not timid.
 export function stopGuessing(game, team, by = null) {
   if (!canStop(game, team)) return { patch: {} };
-  return { patch: { ...endTurn(game, team), log: [...game.log, { kind: 'stop', team, by: by ?? null }] } };
-}
-
-/**
- * A team can no longer cross at all — not even by a detour (rerouteFooting
- * found none): it loses on the spot. A single move only ever cuts one team off
- * — a claim or a scorch hurts the other side, a sprung trap hurts the mover —
- * so there is never a board where both are cut at once, and a team with no
- * route left could never win by playing on.
- */
-export function declareCut(game, team) {
-  if (game.phase === 'over') return { patch: {} };
-  return { patch: { phase: 'over', winner: other(team), loser: team, winBy: 'cut', pending: null } };
+  return {
+    patch: {
+      ...endTurn(team),
+      log: [...game.log, { kind: 'stop', team, by: by ?? null, ...(onExtraGuess(game) ? {} : { short: true }) }],
+    },
+  };
 }
 
 export function forfeit(game, team) {
@@ -563,49 +301,55 @@ export function forfeit(game, team) {
   return { patch: { phase: 'over', winner: other(team), loser: team, winBy: 'forfeit', pending: null } };
 }
 
-/** Who on `team` is still here to guess — everyone present but its clue-giver. */
+/**
+ * Whether this player has seen the key: a clue-giver now, or one who left, lost
+ * the job and came back. The key does not change when a clue-giver is replaced,
+ * so somebody who has read it can never guess again this game.
+ */
+export function hasSeenKey(game, playerId) {
+  return TEAMS.some((t) => game.clueGivers[t] === playerId)
+    || game.log.some((e) => e.kind === 'migrate' && e.from === playerId);
+}
+
+/** Who on `team` is still here to guess — everyone present who has not seen the key. */
 export function guessersLeft(game, team, activeIds) {
-  return (game.teams[team] ?? []).filter((id) => activeIds.includes(id) && id !== game.clueGivers[team]);
+  return (game.teams[team] ?? []).filter((id) => activeIds.includes(id) && !hasSeenKey(game, id));
 }
 
 /**
- * Online only: a team's clue-giver has gone for good. The next teammate still
- * here takes the role, the team's key stamp moves on (their device deals a new
- * key that agrees with the board — rebuildFooting), and the traps the old giver
- * planted go with them: they lived on a device that is no longer in the room.
+ * Online only: a team's clue-giver has gone for good. A teammate still here takes
+ * the role: one who has seen the key before if there is one, since they cannot
+ * guess anyway, else the next in seat order. The other clue-giver holds the same key and copies it to
+ * them, so nothing about the board changes. Only when neither clue-giver has it
+ * any more does the key number move on and a new one get dealt (dealKey).
  * A team left with nobody to guess forfeits instead.
  */
 export function promoteGiver(game, team, activeIds) {
   if (game.phase === 'over') return { patch: {} };
   const from = game.clueGivers[team];
-  const heir = (game.teams[team] ?? []).find((id) => id !== from && activeIds.includes(id));
-  const guessers = (game.teams[team] ?? []).filter((id) => id !== from && id !== heir && activeIds.includes(id));
-  if (!heir || !guessers.length) return forfeit(game, team);
+  const here = (game.teams[team] ?? []).filter((id) => id !== from && activeIds.includes(id));
+  const heir = here.find((id) => hasSeenKey(game, id)) ?? here[0];
+  if (!heir || !guessersLeft(game, team, activeIds).some((id) => id !== heir)) return forfeit(game, team);
+  const hasKey = { ...game.hasKey, [team]: false };
+  const lost = !hasKey[other(team)];
   return {
     patch: {
       clueGivers: { ...game.clueGivers, [team]: heir },
-      keyStamp: { ...game.keyStamp, [team]: (game.keyStamp[team] ?? 1) + 1 },
-      ...(game.phase === 'plant' ? { planted: { ...game.planted, [team]: false } } : {}),
-      // Whether traps went with the old giver: only once they were planted —
-      // an heir crowned during planting plants their own.
-      log: [...game.log, {
-        kind: 'migrate', team, from, to: heir,
-        trapsLost: game.phase !== 'plant' && trapsFor(game.traps, team, game.startTeam) > 0,
-      }],
+      hasKey,
+      ...(lost ? { keyNo: game.keyNo + 1 } : {}),
+      log: [...game.log, { kind: 'migrate', team, from, to: heir }],
     },
   };
 }
 
 /**
- * Once the game is over a key is a secret no more: each team's clue-giver
- * publishes theirs — footing and the traps they planted — so the results can
- * show where both routes really ran. Online only the owner can (secrets/ is
- * read-gated), so each publishes its own, AniFake's publishCard pattern; a
- * team whose clue-giver has gone simply stays unrevealed.
+ * Once the game is over the key is a secret no more: a clue-giver publishes it,
+ * so the results can show whose everybody was. Online only the two of them can
+ * (secrets/ is read-gated), and either will do since they hold the same one.
  */
-export function publishKey(game, team, { footing, traps = [] }) {
-  if (game.phase !== 'over' || game.reveal?.[team]) return { patch: {} };
-  return { patch: { reveal: { ...(game.reveal ?? {}), [team]: { footing: [...footing], traps: [...traps] } } } };
+export function publishKey(game, key) {
+  if (game.phase !== 'over' || game.reveal || !key) return { patch: {} };
+  return { patch: { reveal: { red: [...key.red], blue: [...key.blue] } } };
 }
 
 /** Banks a finished game: every player on the winning team scores a win. */
@@ -644,33 +388,37 @@ export function normalizeMarks(raw) {
   return out;
 }
 
-/** Repairs a stored game at every point it enters a hook. */
+/**
+ * Repairs a stored game at every point it enters a hook. Null for one saved
+ * without `targets`: a room left over from the old route game, whose board
+ * means nothing to these rules.
+ */
 export function normalizeGame(raw) {
-  if (!raw) return null;
+  if (!raw?.targets) return null;
   return {
     ...raw,
     board: toArray(raw.board),
     teams: { red: toArray(raw.teams?.red), blue: toArray(raw.teams?.blue) },
     clueGivers: { red: raw.clueGivers?.red ?? null, blue: raw.clueGivers?.blue ?? null },
     marks: normalizeMarks(raw.marks),
-    claimOrder: { red: toArray(raw.claimOrder?.red), blue: toArray(raw.claimOrder?.blue) },
-    planted: { red: Boolean(raw.planted?.red), blue: Boolean(raw.planted?.blue) },
-    keyStamp: { red: raw.keyStamp?.red ?? 1, blue: raw.keyStamp?.blue ?? 1 },
+    keyNo: raw.keyNo ?? 1,
+    hasKey: { red: Boolean(raw.hasKey?.red), blue: Boolean(raw.hasKey?.blue) },
     clue: raw.clue ?? null,
     claimsLeft: raw.claimsLeft ?? 0,
     claimsMade: raw.claimsMade ?? 0,
-    traps: raw.traps ?? 0,
     log: toArray(raw.log),
     winner: raw.winner ?? null,
     winBy: raw.winBy ?? null,
     loser: raw.loser ?? null,
-    pending: raw.pending ? { ...raw.pending, footing: Boolean(raw.pending.footing) } : null,
-    reveal: raw.reveal ? Object.fromEntries(TEAMS.filter((t) => raw.reveal[t]).map((t) => [t, {
-      footing: toArray(raw.reveal[t].footing),
-      traps: toArray(raw.reveal[t].traps),
-    }])) : null,
+    pending: raw.pending ?? null,
+    reveal: normalizeKey(raw.reveal),
     seq: raw.seq ?? 0,
   };
+}
+
+/** A key as RTDB hands it back, or null when there is none. */
+export function normalizeKey(raw) {
+  return raw ? { red: toArray(raw.red), blue: toArray(raw.blue) } : null;
 }
 
 // --- the game's story ----------------------------------------------------------
@@ -680,99 +428,107 @@ export function normalizeGame(raw) {
  * roasts, each a clear leader or nothing (a tie drops it rather than picking
  * by seat). The card (shared/utils/awards.js's pickAwards) shows two of each.
  *
- * Who did it: a clue is its clue-giver's (`by`); a claim, a miss, a trap or a
- * stop is the guesser who tapped online (`by`). On one shared device nobody
- * knows who tapped (`by` is null), so a claim, miss or trap falls to the
- * team's clue-giver — the clue they were acting on — and the line says
- * "their team", while an unattributed stop counts for nobody.
+ * Who did it: a clue is its clue-giver's (`by`); a guess or a stop is the
+ * guesser who tapped online (`by`). On one shared device nobody knows who
+ * tapped (`by` is null), so a guess falls to the team's clue-giver — the clue
+ * they were acting on — and the line says "their team", while an unattributed
+ * stop counts for nobody.
  *
- *   Finishing move  the claim that crossed the board
- *   Best clue       the clue that landed the most claims (3+)
- *   It's a trap!    the clue-giver whose traps were sprung most
- *   Unstoppable     crossed the board through the other side's traps
- *   Speedrun        crossed the board in four clues or fewer
- *   Overpromised    the biggest clue (2+) that found nothing (roast)
- *   Scorched earth  the most squares burned (2+, roast)
- *   Trap magnet     sprang the most traps (roast)
- *   Played it safe  the most early stops (2+, roast)
- *   Dead end        their team was cut off with no route left (roast)
+ *   Finishing move    found their team's last character
+ *   Best clue         the clue that found the most characters (3+)
+ *   Bonus round       found the most characters with the extra guess
+ *   Unstoppable       the longest run of right guesses (4+)
+ *   Speedrun          won in four clues or fewer
+ *   Overpromised      the biggest clue (2+) that found nothing (roast)
+ *   Double agent      found the most characters for the other team (roast)
+ *   Wild goose chase  guessed the most characters who were nobody's (2+, roast)
+ *   Played it safe    stopped short of the clue's number most (2+, roast)
+ *   So close          lost with one character left to find (roast)
  */
 export function turfAwards(game, players = []) {
   const byId = (id) => players.find((p) => p.id === id) ?? null;
   const log = game?.log ?? [];
-  const nameAt = (i) => game?.board?.[i]?.name ?? 'a square';
+  const nameAt = (i) => game?.board?.[i]?.name ?? 'a character';
   const said = (c) => `“${c.word} · ${c.number}”`;
   const giver = (team) => game?.clueGivers?.[team] ?? null;
   const out = [];
 
-  // Every claim, miss, trap and stop under the clue it was acting on.
+  // Every guess and stop under the clue it was acting on.
   const clues = [];
-  const lastClue = {};
   const acts = [];
   for (const e of log) {
-    if (e?.kind === 'clue') {
-      const c = { ...e, claims: 0 };
-      clues.push(c);
-      lastClue[e.team] = c;
-    } else if (e && ['claim', 'miss', 'trap', 'stop'].includes(e.kind)) {
-      const clue = lastClue[e.team] ?? null;
+    if (e?.kind === 'clue') clues.push({ ...e, claims: 0 });
+    else if (e && ['claim', 'other', 'miss', 'stop'].includes(e.kind)) {
+      const clue = clues.at(-1) ?? null;
       if (e.kind === 'claim' && clue) clue.claims += 1;
-      acts.push({ ...e, clue, planter: lastClue[other(e.team)]?.by ?? giver(other(e.team)) });
+      acts.push({ ...e, clue });
     }
   }
   const actor = (e) => e.by ?? e.clue?.by ?? null;
-  const crossed = game?.winBy === 'connect' && game.winner;
+  const guesses = acts.filter((e) => e.kind !== 'stop' && actor(e));
+  const tapped = (id, list) => list.filter((e) => actor(e) === id).some((e) => e.by);
 
-  if (crossed) {
-    const last = [...acts].reverse().find((e) => e.kind === 'claim' && e.team === game.winner);
-    if (last && actor(last)) {
+  if (game?.winBy === 'found') {
+    const last = guesses.at(-1);
+    if (last) {
       out.push(award('Finishing move', byId(actor(last)), last.by
-        ? `Claimed ${nameAt(last.cell)} to cross the board`
-        : `Their clue ${said(last.clue)} crossed the board`, { weight: 3 }));
+        ? `Found ${nameAt(last.cell)}, their team’s last character`
+        : `Their clue ${said(last.clue)} found the last character`, { weight: 3 }));
     }
   }
   const best = clearBest(clues.filter((c) => c.by), (c) => c.claims);
-  if (best && best.claims >= 3) out.push(award('Best clue', byId(best.by), `${said(best)} landed ${best.claims} claims`, { weight: 2 }));
+  if (best && best.claims >= 3) out.push(award('Best clue', byId(best.by), `${said(best)} found ${best.claims} characters`, { weight: 2 }));
 
-  const traps = acts.filter((e) => e.kind === 'trap');
-  const planted = clearLeader(tally(traps, (e) => e.planter));
-  if (planted) {
-    const e = traps.filter((x) => x.planter === planted.id).at(-1);
-    out.push(award('It’s a trap!', byId(planted.id), planted.n === 1
-      ? `Their trap on ${nameAt(e.cell)} sprang`
-      : `${planted.n} of their traps sprang`));
+  const extras = guesses.filter((e) => e.kind === 'claim' && e.extra);
+  const bonus = clearLeader(tally(extras, actor));
+  if (bonus) {
+    const e = extras.filter((x) => actor(x) === bonus.id).at(-1);
+    out.push(award('Bonus round', byId(bonus.id), bonus.n === 1
+      ? `${e.by ? 'Found' : 'Their team found'} ${nameAt(e.cell)} with the extra guess`
+      : `${e.by ? 'Found' : 'Their team found'} ${bonus.n} characters with extra guesses`, { weight: 2 }));
   }
-  if (crossed) {
-    const hit = traps.filter((e) => e.team === game.winner).length;
-    if (hit) out.push(award('Unstoppable', byId(giver(game.winner)), `Crossed the board through ${times(hit, 'trap')}`, { weight: 2 }));
+  // Each player's own guesses in order: somebody else's turn does not break a
+  // run, only a wrong guess of theirs does.
+  const runs = {};
+  for (const id of new Set(guesses.map(actor))) {
+    const mine = guesses.filter((e) => actor(e) === id);
+    runs[id] = longestRuns(mine, (e) => (e.kind === 'claim' ? [id] : []))[id] ?? 0;
+  }
+  const run = clearLeader(runs, { min: 4 });
+  if (run) {
+    out.push(award('Unstoppable', byId(run.id), tapped(run.id, guesses)
+      ? `Guessed ${run.n} right in a row`
+      : `Their team guessed ${run.n} right in a row`));
+  }
+  if (game?.winBy === 'found') {
     const used = clues.filter((c) => c.team === game.winner).length;
-    if (used && used <= 4) out.push(award('Speedrun', byId(giver(game.winner)), `Crossed the board in ${times(used, 'clue')}`, { weight: 2 }));
+    if (used && used <= 4) out.push(award('Speedrun', byId(giver(game.winner)), `Won in ${times(used, 'clue')}`, { weight: 2 }));
   }
 
-  const dud = clearBest(clues.filter((c) => c.by && c.number >= 2 && c.claims === 0), (c) => c.number);
+  const dud = clearBest(clues.filter((c) => c.by && c.number >= 2 && c.claims === 0
+    && acts.some((e) => e.clue === c)), (c) => c.number);
   if (dud) out.push(award('Overpromised', byId(dud.by), `${said(dud)} found nothing`, { roast: true }));
 
-  const misses = acts.filter((e) => e.kind === 'miss' && actor(e));
-  const burn = clearLeader(tally(misses, actor), { min: 2 });
-  if (burn) {
-    const blind = misses.filter((e) => actor(e) === burn.id).every((e) => !e.by);
-    out.push(award('Scorched earth', byId(burn.id), blind
-      ? `Their team burned ${burn.n} squares on their clues`
-      : `Burned ${burn.n} squares`, { roast: true }));
+  const gifts = guesses.filter((e) => e.kind === 'other');
+  const agent = clearLeader(tally(gifts, actor));
+  if (agent) {
+    const e = gifts.filter((x) => actor(x) === agent.id).at(-1);
+    const who = e.by ? 'Found' : 'Their team found';
+    out.push(award('Double agent', byId(agent.id), agent.n === 1
+      ? `${who} ${nameAt(e.cell)} for the other team`
+      : `${who} ${agent.n} characters for the other team`, { roast: true, weight: 2 }));
   }
-  const sprung = traps.filter((e) => actor(e));
-  const magnet = clearLeader(tally(sprung, actor));
-  if (magnet) {
-    const e = sprung.filter((x) => actor(x) === magnet.id).at(-1);
-    const what = magnet.n === 1 ? `walked into a trap on ${nameAt(e.cell)}` : `sprang ${magnet.n} traps`;
-    out.push(award('Trap magnet', byId(magnet.id), e.by
-      ? what[0].toUpperCase() + what.slice(1)
-      : `Their team ${what}`, { roast: true }));
+  const misses = guesses.filter((e) => e.kind === 'miss');
+  const goose = clearLeader(tally(misses, actor), { min: 2 });
+  if (goose) {
+    out.push(award('Wild goose chase', byId(goose.id), tapped(goose.id, misses)
+      ? `Guessed ${goose.n} characters who were on nobody’s team`
+      : `Their team guessed ${goose.n} characters who were on nobody’s team`, { roast: true }));
   }
-  const safe = clearLeader(tally(acts, (e) => (e.kind === 'stop' ? e.by : null)), { min: 2 });
+  const safe = clearLeader(tally(acts, (e) => (e.kind === 'stop' && e.short ? e.by : null)), { min: 2 });
   if (safe) out.push(award('Played it safe', byId(safe.id), `Stopped early ${safe.n} times`, { roast: true }));
-  if (game?.winBy === 'cut' && game.loser) {
-    out.push(award('Dead end', byId(giver(game.loser)), 'Their team was cut off with no route left across', { roast: true }));
+  if (game?.loser && game.winBy !== 'forfeit' && remaining(game, game.loser) === 1) {
+    out.push(award('So close', byId(giver(game.loser)), 'Their team lost with one character left to find', { roast: true }));
   }
   return out.filter(Boolean);
 }

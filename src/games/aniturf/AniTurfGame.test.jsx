@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 //
 // Whole local games through the real screens: four players split into teams,
-// both clue-givers planting traps behind their handoffs, clues given, squares
-// claimed, through to the results — and a second game with the crown moved on.
-// The rules tests prove a claim resolves correctly; this proves a couch can get
-// from Start to "Final Board" without a screen dead-ending.
+// clues given behind handoffs, characters guessed, through to the results — and
+// a second game with the crown moved on. The rules tests prove a guess resolves
+// correctly; this proves a couch can get from Start to "Final Board" without a
+// screen dead-ending.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -56,18 +56,6 @@ async function step(user) {
   const q = (role, name) => screen.queryByRole(role, { name });
   const show = q('button', /show me$/i);
   if (show) { await user.click(show); return 'handoff'; }
-  const plant = q('button', /^plant traps/i);
-  if (plant) {
-    if (plant.disabled) {
-      const open = screen.getAllByRole('button', { name: /^Trap / }).find((b) => b.getAttribute('aria-pressed') !== 'true');
-      await user.click(open);
-      return 'trap';
-    }
-    await user.click(plant);
-    return 'plant';
-  }
-  const gotIt = q('button', /^got it$/i);
-  if (gotIt) { await user.click(gotIt); return 'key'; }
   const clue = q('textbox', /^clue$/i);
   if (clue) {
     clueNo += 1;
@@ -79,8 +67,8 @@ async function step(user) {
   const picks = screen.queryAllByRole('button', { name: /^Pick / });
   if (picks.length) {
     await user.click(picks[0]);
-    await user.click(screen.getByRole('button', { name: /^Claim / }));
-    return 'claim';
+    await user.click(screen.getByRole('button', { name: /^Guess / }));
+    return 'guess';
   }
   const end = q('button', /^end turn$/i);
   if (end && !end.disabled) { await user.click(end); return 'stop'; }
@@ -115,8 +103,8 @@ describe('AniTurf, played locally', { timeout: 60000 }, () => {
     expect(screen.getByText(/needs 4 players/i)).toBeTruthy();
   });
 
-  it('plays a whole game with traps, then a second with the crown moved on', async () => {
-    seedPrefs({ sharedOnly: false, traps: 1 });
+  it('plays a whole game, then a second with the crown moved on', async () => {
+    seedPrefs({ sharedOnly: false, toFind: 5 });
     const user = userEvent.setup();
     await seatTable(user);
     // Seats alternate, so Caden and Ben are Red, Ayu and Dee Blue; the first
@@ -129,18 +117,14 @@ describe('AniTurf, played locally', { timeout: 60000 }, () => {
     await user.click(start);
 
     const seen = await playToResults(user);
-    // Both clue-givers saw their key and planted one trap each: the same for
-    // both teams, since the opening clue's cap pays back moving first.
-    expect(seen.filter((s) => s === 'plant')).toHaveLength(2);
-    expect(seen.filter((s) => s === 'trap')).toHaveLength(2);
-    expect(seen).toContain('clue');
-    expect(seen).toContain('claim');
+    // Every clue came from behind a handoff.
+    expect(seen.filter((s) => s === 'handoff')).toHaveLength(seen.filter((s) => s === 'clue').length);
+    expect(seen).toContain('guess');
     expect(screen.getByRole('region', { name: /^winner:/i })).toBeTruthy();
-    expect(screen.getByText(/takes the turf/i)).toBeTruthy();
-    // Both keys are revealed on the final board.
+    // The final board says whose everybody was.
     const squares = screen.getAllByRole('img').map((el) => el.getAttribute('aria-label') ?? '');
-    expect(squares.some((l) => /Red.s safe square/.test(l))).toBe(true);
-    expect(squares.some((l) => /Blue.s safe square/.test(l))).toBe(true);
+    expect(squares.filter((l) => /Red.s$/.test(l)).length + squares.filter((l) => /Blue.s$/.test(l)).length).toBe(9);
+    expect(squares.filter((l) => /nobody.s$/.test(l))).toHaveLength(16);
 
     // Play again: the same teams, the crown on each team's next seat.
     await user.click(screen.getByRole('button', { name: /^play again$/i }));
@@ -149,26 +133,31 @@ describe('AniTurf, played locally', { timeout: 60000 }, () => {
     expect(errors).not.toHaveBeenCalled();
   });
 
-  it('opens on the first clue when traps are off', async () => {
-    seedPrefs({ sharedOnly: false, traps: 0 });
+  it('shows the key to the clue-giver only, and refuses a name on the board', async () => {
+    seedPrefs({ sharedOnly: false, toFind: 8 });
     const user = userEvent.setup();
     await seatTable(user);
     await user.click(screen.getByRole('button', { name: /start game/i }));
     await user.click(await screen.findByRole('button', { name: /show me$/i }));
     expect(screen.getByRole('heading', { name: /your clue/i })).toBeTruthy();
-    // A board name is refused as a clue, with the reason.
+    const labels = () => within(screen.getByRole('list', { name: 'Board' })).getAllByRole('img').map((el) => el.getAttribute('aria-label'));
+    expect(labels().filter((l) => /, (Red|Blue).s$/.test(l))).toHaveLength(15);
     // One that is on it: the deal is random, and any single hero may sit out.
-    const onBoard = within(screen.getByRole('list', { name: 'Board' })).getAllByRole('img')[0].getAttribute('aria-label').split(' ')[0];
-    await user.type(screen.getByRole('textbox', { name: /^clue$/i }), onBoard);
+    const onBoard = labels()[0].split(/[ ,]/)[0];
+    const clue = screen.getByRole('textbox', { name: /^clue$/i });
+    await user.type(clue, onBoard);
     expect(screen.getByText(new RegExp(`part of ${onBoard}`, 'i'))).toBeTruthy();
     expect(screen.getByRole('button', { name: /give the clue/i }).disabled).toBe(true);
-    const seen = await playToResults(user);
-    expect(seen).not.toContain('plant');
-    expect(errors).not.toHaveBeenCalled();
+    // Given, the key is gone: the guessers see names and nothing else.
+    await user.clear(clue);
+    await user.type(clue, 'zeta');
+    await user.click(screen.getByRole('button', { name: /give the clue/i }));
+    expect(screen.getAllByRole('button', { name: /^Pick / })).toHaveLength(25);
+    expect(screen.queryByText(/nobody.s/i)).toBe(null);
   });
 
   it('keeps the teams a table arranged when it goes back to change them', async () => {
-    seedPrefs({ sharedOnly: false, traps: 0 });
+    seedPrefs({ sharedOnly: false, toFind: 5 });
     const user = userEvent.setup();
     await seatTable(user);
     await user.click(screen.getByRole('button', { name: /move ben to blue/i }));

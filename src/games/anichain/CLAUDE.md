@@ -111,8 +111,8 @@ game learns only that a turn was dealt (`dealt`), and learns the character when 
 
 **The card is in `secrets/{giverId}` for both givers**, because it is hidden from everyone
 else, and owner-read is the only node that does that.
-- **Who deals:** the FIRST giver still here deals it (AniTurf's "nobody deals but the
-  owner", stretched to a pair). It writes both nodes in one multi-path `update`, then opens
+- **Who deals:** the FIRST giver still here deals it (as AniTurf's clue-givers do: no
+  guesser's phone ever draws it). It writes both nodes in one multi-path `update`, then opens
   the chain with `markDealt`.
 - **Stamps:** each card is stamped `forGame` (`gameNo`), `forTurn` and `deal`, and shows only
   when all three match. The deal waits for the first `secrets/` snapshot.

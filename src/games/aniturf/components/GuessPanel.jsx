@@ -3,58 +3,59 @@ import RoundHeader from '../../../shared/components/RoundHeader';
 import SpeechBubble from '../../../shared/components/SpeechBubble';
 import { StartBar } from '../../../shared/components/SetupLayout';
 import { Button } from '../../../shared/ui';
-import { TEAM_NAMES, canClaim, canStop } from '../rules';
+import { TEAM_NAMES, canClaim, canStop, onExtraGuess, remaining } from '../rules';
 import TurfBoard from './TurfBoard';
 
-// The team on turn at the board. A square is picked first and claimed second,
-// so a stray tap on a phone is a highlighted square, not a scorched one.
+// The team on turn at the board. A character is picked first and guessed
+// second, so a stray tap on a phone is a highlight, not a lost turn.
 //
-// The board comes straight after the heading, and Claim / End turn ride in a
+// The board comes straight after the heading, and Guess / End turn ride in a
 // bar pinned to the bottom of the viewport (the setup screens' StartBar) with
 // the clue beside them. On a phone the team rows and the clue bubble above the
-// board pushed it ~680px down and Claim ~1,200px down, so every claim was
-// scroll down, tap, scroll down again. Whatever the caller passes as
+// board pushed it ~680px down and the main button ~1,200px down, so every guess
+// was scroll down, tap, scroll down again. Whatever the caller passes as
 // `children` (the team strip, the clue log) goes under the board; the screen
 // around this needs `pb-36!` to clear the bar, as setup screens do.
 //
 // `canAct` is false for everyone who may watch but not press — the other team,
-// and online the clue-giver of the team on turn, whose key is on their screen.
-// `keyView` is only ever that clue-giver's. `waiting` is online's pending
-// claim: the two devices that hold the answers have not answered yet.
+// and online anyone who has seen the key. `keyView` is only ever a clue-giver's.
+// `waiting` is online's pending guess: the clue-giver's phone has not answered.
 export default function GuessPanel({
-  game, giverName, canAct, onClaim, onStop, keyView = null, waiting = false, children,
+  game, giverName, canAct, onClaim, onStop, keyView = null, keyTeam = null, waiting = false, children,
 }) {
   const team = game.turn;
   const [selected, setSelected] = useState(null);
   const pickable = canAct && !waiting;
-  // A square somebody else just took (online) stops being a valid pick.
-  const live = selected != null && canClaim(game, team, selected) ? selected : null;
+  // A character somebody else just guessed (online) stops being a valid pick.
+  const live = selected != null && canClaim(game, selected) ? selected : null;
   const left = game.claimsLeft;
-  const clueLine = game.clue ? `“${game.clue.word}” · ${game.clue.number}` : '';
-  const status = waiting ? `${clueLine}. Checking the key…`
-    : canAct ? `${clueLine}. ${live != null ? `Claim ${game.board[live].name}?` : 'Pick a square, then claim it.'}`
-      : `${clueLine}. ${TEAM_NAMES[team]} is choosing.`;
+  const extra = onExtraGuess(game);
+  const number = game.clue?.number;
+  const clueLine = game.clue ? `“${game.clue.word}” · ${number}` : '';
+  const status = waiting ? `${clueLine}. Checking…`
+    : canAct ? `${clueLine}. ${live != null ? `Guess ${game.board[live].name}?` : 'Pick a character, then guess.'}`
+      : `${clueLine}. ${TEAM_NAMES[team]} is guessing.`;
+  const hint = !canAct ? `${TEAM_NAMES[team]} has ${remaining(game, team)} left to find.`
+    : extra ? `You found ${number === 1 ? 'the one' : `all ${number}`} from this clue. You can guess once more or end your turn.`
+      : 'Which characters does the clue point to? A wrong guess ends your turn.';
   return (
     <>
       <RoundHeader
         title={`${TEAM_NAMES[team]}'s Turn`}
-        tag={`${left} claim${left === 1 ? '' : 's'} left`}
-        hint={canAct
-          ? 'Pick a square on your edge, or next to one you hold.'
-          : `${TEAM_NAMES[team]} is choosing squares.`}
+        tag={extra ? 'Extra guess' : `${left} guess${left === 1 ? '' : 'es'} left`}
+        hint={hint}
       />
       <TurfBoard
         board={game.board}
         marks={game.marks}
-        mode={pickable ? 'pick' : 'view'}
-        canPick={(i) => canClaim(game, team, i)}
+        onSelect={pickable ? (i) => setSelected((cur) => (cur === i ? null : i)) : null}
         selected={pickable ? live : null}
-        onSelect={(i) => setSelected((cur) => (cur === i ? null : i))}
         keyView={keyView}
+        keyTeam={keyTeam}
       />
       {game.clue && (
         <SpeechBubble who={giverName} verb="says">
-          {game.clue.word} · {game.clue.number}
+          {game.clue.word} · {number}
         </SpeechBubble>
       )}
       {children}
@@ -71,7 +72,7 @@ export default function GuessPanel({
               disabled={live == null || waiting}
               onClick={() => { const cell = live; setSelected(null); onClaim(cell); }}
             >
-              {waiting ? 'Checking…' : live != null ? `Claim ${game.board[live].name}` : 'Claim'}
+              {waiting ? 'Checking…' : live != null ? `Guess ${game.board[live].name}` : 'Guess'}
             </Button>
           </>
         )}

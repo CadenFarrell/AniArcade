@@ -9,7 +9,9 @@ export const DEFAULT_PREFS = {
   // rarely reaches that at a table of four. The draw already leans toward
   // shared characters (utils/board.js), which is most of what the option is for.
   sharedOnly: false,
-  traps: 2,
+  // How many characters the team that goes first has to find; the other team
+  // finds one fewer (rules.targetsFor).
+  toFind: 8,
   // The shows the table left out (ShowPicker, shared/utils/showFilter.js);
   // empty is every show. Only the host's deal reads it.
   showsOff: [],

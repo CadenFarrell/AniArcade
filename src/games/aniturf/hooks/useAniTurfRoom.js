@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ref, onValue, set, update, runTransaction } from 'firebase/database';
+import { ref, onValue, set, runTransaction } from 'firebase/database';
 import { getFirebaseDb } from '../../../shared/services/firebase';
 import { useRoomCore } from '../../../shared/hooks/useRoomCore';
 import { drawBoard } from '../utils/board';
@@ -14,8 +14,8 @@ const initialState = (localProfile) => ({
   settings: null,
   game: null,
   totalScores: {},
-  // Stamps every key a clue-giver deals into secrets/, so last game's key —
-  // still sitting there, never cleared — cannot pass for this game's.
+  // Stamps every key written into secrets/, so last game's key — still sitting
+  // there, never cleared — cannot pass for this game's.
   roundNumber: 0,
   // The lobby's team choices: `teams/{playerId}` is the side a player picked
   // (anyone may set their own; the host may move anyone), `givers/{team}` the
@@ -43,34 +43,31 @@ const normalizeState = (val) => {
   };
 };
 
-const toCells = (raw) => (Array.isArray(raw) ? raw : Object.values(raw ?? {})).filter((x) => x != null);
-
 // The Firebase-backed twin of useAniTurfRound. Same rules; the room lifecycle
 // is shared/hooks/useRoomCore.js.
 //
-// The two secrets are each team's key (its footing) and the traps each team
-// planted against the other. Each is known to exactly ONE person — that team's
-// clue-giver — and hidden from everyone else, their own guessers included. So,
-// asking "who must not see it": everybody but the owner, which is secrets/
-// (owner-read), never assignments/ (everyone-but-owner) and never state/.
+// The one secret is the key: whose each character is. Exactly TWO people may see
+// it, the clue-givers, and everyone else — their own guessers included — must
+// not. So, asking "who must not see it": everybody but the owner of the node,
+// which is secrets/ (owner-read), one copy in each clue-giver's, never
+// assignments/ (everyone-but-owner) and never state/.
 //
-// And nobody deals a key but its owner. AniFake's host computes every card and
-// so, for an instant, holds the answer; here each clue-giver's OWN device makes
-// its team's footing (rules.makeFooting) and writes it to its own secrets/
-// node, so no other device — the host's included — ever holds it, not even in
-// passing. The cost is that only that device can answer for it, which is the
-// shape of the whole claim protocol below.
+// And only a clue-giver ever deals it. AniFake's host computes every card and
+// so, for an instant, holds the answer; here the first team's clue-giver's OWN
+// device makes the key, and a guesser's device — the host's included — never
+// holds it, not even in passing.
 //
-// A claim is answered by two devices, each telling the room only what it was
-// dealt:
-//   1. a guesser asks (state/game/pending), one claim at a time;
-//   2. their own clue-giver's device says whether the square is footing — a
-//      miss resolves there and then;
-//   3. on footing, the OTHER clue-giver's device says whether it trapped the
-//      square, and resolves the claim.
-// Each device likewise checks its own team's route after every move: a detour
-// when the board still has a way across (written to its own secret only), a
-// declared cut when it has none — nobody else could know either.
+//   1. The first team's clue-giver deals the key into their own node.
+//   2. Whoever holds the key copies it into the other clue-giver's node until
+//      that device says it has it (state/game/hasKey).
+//   3. Clues open once both do (rules.confirmKey).
+//
+// Step 2 is also how a clue-giver who leaves is replaced: the next one gets the
+// same key from the one still here. Only when both copies are gone is a new key
+// dealt, under a new keyNo, agreeing with everything already on the board.
+//
+// A guess is answered by the guessing team's clue-giver's device: a guesser
+// asks (state/game/pending), one at a time, and that device resolves it.
 export function useAniTurfRoom() {
   const core = useRoomCore({
     storageKey: ROOM_KEY,
@@ -89,10 +86,9 @@ export function useAniTurfRoom() {
   // --- my key ----------------------------------------------------------------
   //
   // secrets/ is a sibling of state/, so useRoomCore's subscription never sees
-  // it. `loaded` matters more here than in AniFake: this device WRITES its own
-  // key when it finds none, and acting on the empty value before the first
-  // snapshot arrives would deal a second key over the real one on every
-  // refresh.
+  // it. `loaded` matters more here than in AniFake: this device WRITES a key
+  // when it finds none, and acting on the empty value before the first snapshot
+  // arrives would deal a second key over the real one on every refresh.
   const [secret, setSecret] = useState({ loaded: false, value: null });
   useEffect(() => {
     if (!roomCode || !myPlayerId) return undefined;
@@ -107,16 +103,14 @@ export function useAniTurfRoom() {
 
   const myTeam = game ? rules.teamOf(game, myPlayerId) : null;
   const amGiver = Boolean(myTeam) && game?.clueGivers?.[myTeam] === myPlayerId;
-  // A key from an earlier game, or from before this team's crown changed
-  // hands, is still sitting in secrets/; the stamps are what make it
-  // invisible rather than wrong.
+  // A key from an earlier game, or from before both clue-givers were lost, is
+  // still sitting in secrets/; the stamps are what make it invisible rather
+  // than wrong.
   const raw = secret.value;
-  const stamp = game?.keyStamp?.[myTeam] ?? null;
+  const keyNo = game?.keyNo ?? null;
   const key = useMemo(() => (
-    amGiver && raw && raw.forRound === roundNumber && raw.team === myTeam && raw.forKey === stamp
-      ? { footing: toCells(raw.footing), traps: toCells(raw.traps), detour: raw.detour ? { ...raw.detour, squares: toCells(raw.detour.squares) } : null }
-      : null
-  ), [amGiver, raw, roundNumber, myTeam, stamp]);
+    amGiver && raw && raw.forRound === roundNumber && raw.keyNo === keyNo ? rules.normalizeKey(raw) : null
+  ), [amGiver, raw, roundNumber, keyNo]);
 
   // --- writes ----------------------------------------------------------------
 
@@ -173,25 +167,12 @@ export function useAniTurfRoom() {
         teams,
         clueGivers: rules.resolveGivers(teams, state?.lobby?.givers),
         startTeam: rules.pickStartTeam(),
-        traps: settings.traps,
+        toFind: settings.toFind,
         round: nextRound,
       }),
       view: 'play',
     });
   }, [isHost, rosterRef, state, roundNumber, roomCode, patchState, bestEffort, setSyncError]);
-
-  // My traps go into my own secret first, then the room hears only THAT I
-  // planted. In that order, so the room can never move on to clues while the
-  // traps it will be asked about are still in flight.
-  const plantTraps = useCallback(async (cells) => {
-    if (!amGiver || !key) return false;
-    const db = getFirebaseDb();
-    const stored = await update(ref(db, `rooms/${roomCode}/secrets/${myPlayerId}`), { traps: cells })
-      .then(() => true)
-      .catch((e) => { setSyncError(e?.message || 'Couldn’t plant the traps. Check your connection.'); return false; });
-    if (!stored) return false;
-    return applyGame((g) => rules.plant(g, myTeam));
-  }, [amGiver, key, roomCode, myPlayerId, myTeam, applyGame, setSyncError]);
 
   const giveClue = useCallback((word, number) => (
     applyGame((g) => (g.clueGivers[myTeam] === myPlayerId
@@ -200,9 +181,8 @@ export function useAniTurfRoom() {
   ), [applyGame, myTeam, myPlayerId]);
 
   const requestClaim = useCallback((cell) => (
-    applyGame((g) => (g.clueGivers[myTeam] === myPlayerId
-      ? { patch: {} } // a clue-giver never claims: their key is on their screen
-      : rules.requestClaim(g, myTeam, cell, myPlayerId)))
+    // Refused for a clue-giver, past or present: they have seen the key.
+    applyGame((g) => rules.requestClaim(g, myTeam, cell, myPlayerId))
   ), [applyGame, myTeam, myPlayerId]);
 
   const stop = useCallback(() => applyGame((g) => rules.stopGuessing(g, myTeam, myPlayerId)), [applyGame, myTeam, myPlayerId]);
@@ -243,84 +223,52 @@ export function useAniTurfRoom() {
 
   // --- my clue-giver duties --------------------------------------------------
   //
-  // Everything this device answers for, because it alone holds the key. Each
-  // is a one-shot keyed on what it is once PER — the deal on the key stamp, a
-  // claim on its sequence number — since the view stays 'play' for the whole
-  // game and useRoomCore only re-arms one-shots on a view change.
+  // Everything this device answers for, because it holds the key. Each is a
+  // one-shot keyed on what it is once PER — the deal on the key number, a guess
+  // on its sequence number — since the view stays 'play' for the whole game and
+  // useRoomCore only re-arms one-shots on a view change.
   useEffect(() => {
     if (!roomCode || !game || !amGiver) return;
-    // Game over: my key is a secret no more, and the results show both. Only I
-    // can publish it — nobody else can read it — so I do, once.
+    // Game over: the key is a secret no more, and the results show it. Only a
+    // clue-giver can publish it — nobody else can read it — so either one does.
     if (game.phase === 'over') {
-      if (key && !game.reveal?.[myTeam]) {
-        once(`reveal:${roundNumber}:${myTeam}`, () => applyGame((g) => rules.publishKey(g, myTeam, key)));
-      }
+      if (key && !game.reveal) once(`reveal:${roundNumber}`, () => applyGame((g) => rules.publishKey(g, key)));
       return;
     }
     if (state?.view !== 'play') return;
-    const stamp = game.keyStamp[myTeam];
+    const writeKey = (playerId, k) => set(ref(getFirebaseDb(), `rooms/${roomCode}/secrets/${playerId}`), {
+      forRound: roundNumber, keyNo: game.keyNo, red: k.red, blue: k.blue,
+    }).then(() => true).catch(() => false);
 
-    // Deal my own key. A fresh one at the start; a rebuilt one, agreeing with
-    // the board, when the crown has just come to me mid-game.
+    // 1. No key anywhere, and it is my team's to deal.
     if (!key) {
-      if (!secret.loaded) return;
-      once(`deal:${roundNumber}:${myTeam}:${stamp}`, () => {
-        const fresh = game.phase === 'plant' && game.marks.every((m) => m == null);
-        const footing = fresh ? rules.makeFooting(myTeam) : rules.rebuildFooting(game, myTeam);
-        const db = getFirebaseDb();
-        return set(ref(db, `rooms/${roomCode}/secrets/${myPlayerId}`), {
-          team: myTeam, forRound: roundNumber, forKey: stamp, footing, traps: [],
-        }).then(() => true).catch(() => false);
-      });
+      if (secret.loaded && rules.dealingTeam(game) === myTeam) {
+        once(`deal:${roundNumber}:${game.keyNo}:${myPlayerId}`, () => writeKey(myPlayerId, rules.dealKey(game)));
+      }
       return;
     }
 
-    // Traps off: nothing to plant, so reading the key is planting.
-    if (game.phase === 'plant' && !game.planted[myTeam]
-      && rules.trapsFor(game.traps, myTeam, game.startTeam) === 0) {
-      once(`plant:${roundNumber}:${myTeam}:${stamp}`, () => applyGame((g) => rules.plant(g, myTeam)));
-    }
-
-    const p = game.pending;
-    // 2. My team's claim: is it footing?
-    if (game.phase === 'guess' && p && p.team === myTeam && !p.footing) {
-      const footing = key.footing.includes(p.cell);
-      once(`foot:${roundNumber}:${p.seq}`, () => applyGame((g) => {
-        if (g.pending?.seq !== p.seq) return { patch: {} };
-        // A miss needs nobody else; nor does footing when traps are off.
-        if (!footing || !g.traps) return rules.resolveClaim(g, { cell: p.cell, footing, trapped: false, by: p.by });
-        return rules.markFooting(g, p.seq);
-      }));
-    }
-    // 3. The other team's claim landed on their footing: did I trap it?
-    if (game.phase === 'guess' && p && p.team !== myTeam && p.footing) {
-      const trapped = key.traps.includes(p.cell);
-      once(`trap:${roundNumber}:${p.seq}`, () => applyGame((g) => (
-        g.pending?.seq === p.seq && g.pending.footing
-          ? rules.resolveClaim(g, { cell: p.cell, footing: true, trapped, by: p.by })
-          : { patch: {} }
+    // 3. I have it: say so.
+    if (!game.hasKey[myTeam]) {
+      once(`have:${roundNumber}:${game.keyNo}:${myPlayerId}`, () => applyGame((g) => (
+        g.clueGivers[myTeam] === myPlayerId ? rules.confirmKey(g, myTeam, game.keyNo) : { patch: {} }
       )));
     }
+    // 2. The other clue-giver does not: hand them mine. Only once mine is the
+    // confirmed one, so a key the room has moved past is never passed on.
+    const them = rules.other(myTeam);
+    const theirGiver = game.clueGivers[them];
+    if (game.hasKey[myTeam] && !game.hasKey[them] && theirGiver) {
+      once(`copy:${roundNumber}:${game.keyNo}:${theirGiver}`, () => writeKey(theirGiver, key));
+    }
 
-    // Is my team cut off? Keyed on the board, so each new move asks again. A
-    // detour, when the board still has a way across, is written to my own
-    // secret only — the room never learns a route was cut, which would tell
-    // the other team they had just taken one of our squares. No way across at
-    // all, and the team loses.
-    if ((game.phase === 'clue' || game.phase === 'guess') && !rules.routeAlive(key.footing, game.marks, myTeam)) {
-      once(`cut:${roundNumber}:${myTeam}:${game.marks.join(',')}`, () => {
-        const next = rules.rerouteFooting(game, myTeam, key.footing);
-        if (!next) {
-          return applyGame((g) => (
-            rules.routeAlive(key.footing, g.marks, myTeam) ? { patch: {} } : rules.declareCut(g, myTeam)
-          ));
-        }
-        const db = getFirebaseDb();
-        return update(ref(db, `rooms/${roomCode}/secrets/${myPlayerId}`), {
-          footing: next,
-          detour: rules.nextDetour(game, myTeam, key.detour, next.filter((i) => !key.footing.includes(i))),
-        }).then(() => true).catch(() => false);
-      });
+    // My team's guess: whose character is it?
+    const p = game.pending;
+    if (game.phase === 'guess' && p && p.team === myTeam) {
+      const owner = rules.ownerOf(key, p.cell);
+      once(`guess:${roundNumber}:${p.seq}`, () => applyGame((g) => (
+        g.pending?.seq === p.seq ? rules.resolveClaim(g, { cell: p.cell, owner, by: p.by }) : { patch: {} }
+      )));
     }
   }, [roomCode, game, amGiver, myTeam, key, secret.loaded, state?.view, roundNumber, myPlayerId, once, applyGame]);
 
@@ -328,7 +276,7 @@ export function useAniTurfRoom() {
   //
   // useRoomCore has already moved the host's crown. What is left is the two
   // roles a game cannot do without: each team's clue-giver (the only device
-  // that can answer for its key) and at least one guesser. Any device may run
+  // that can answer its guesses) and at least one guesser. Any device may run
   // these; each is a transaction that re-checks inside, so racing devices
   // agree.
   useEffect(() => {
@@ -338,7 +286,7 @@ export function useAniTurfRoom() {
     for (const team of rules.TEAMS) {
       const giver = game.clueGivers[team];
       if (giver && departedIds.includes(giver)) {
-        once(`migrate:${team}:${giver}`, () => applyGame((g) => (
+        once(`migrate:${team}:${giver}:${game.log.length}`, () => applyGame((g) => (
           g.clueGivers[team] === giver ? rules.promoteGiver(g, team, activeIds) : { patch: {} }
         )));
       } else if (!rules.guessersLeft(game, team, activeIds).length) {
@@ -384,7 +332,7 @@ export function useAniTurfRoom() {
     alone: core.alone,
     dropping: core.dropping,
     graceMs: core.graceMs,
-    startGame, chooseTeam, setGiver, plantTraps, giveClue, requestClaim, stop, finishGame, returnToLobby,
+    startGame, chooseTeam, setGiver, giveClue, requestClaim, stop, finishGame, returnToLobby,
     guard: core.guard,
   };
 }

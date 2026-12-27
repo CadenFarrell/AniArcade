@@ -1,18 +1,14 @@
-// AniTurf: two teams claim a route across a 5×5 board of characters. Each
-// clue-giver sees their own team's footing behind a handoff (locally) or on
-// their own phone (online), plants traps, then gives one-word clues; their
-// teammates pick and claim squares.
+// AniTurf: two teams each find their own characters on one board of 25. Each
+// clue-giver sees the key behind a handoff (locally) or on their own phone
+// (online) and gives one-word clues; their teammates pick and guess.
 //
 // What the bot has to get right that the generic fallback would not:
-//   - a square is picked, THEN claimed — pressing random buttons would pick
+//   - a character is picked, THEN guessed — pressing random buttons would pick
 //     and un-pick forever;
-//   - Plant traps opens only at exactly the right count, so traps are toggled
-//     one at a time until it does;
 //   - a clue that is part of a board name is refused (Give the clue stays
 //     disabled), so a refused word is replaced rather than retried.
-// The bots claim at random among the squares their team can reach, which
-// scorches plenty — good: it exercises misses, traps and cut-off routes as
-// often as clean wins.
+// The bots guess at random, which is good: it hits nobody's characters, the
+// other team's and the extra guess as often as clean runs.
 import { makeStrategy } from './base.js';
 import { find, findAll, click, fill, has } from '../core/generic.js';
 
@@ -22,7 +18,7 @@ export default makeStrategy({
   players: [4, 6],
   onlinePlayers: [4, 4],
   axes: {
-    traps: [0, 1, 2, 3],
+    toFind: [5, 7, 8, 9],
     sharedOnly: [false, true],
   },
   // A small shared list cannot fill 25 squares; the warning says what to do.
@@ -34,21 +30,10 @@ export default makeStrategy({
   onBlocked: () => ({ expected: true }),
 
   act(snap, ctx) {
-    const { rng, memory } = ctx;
+    const { rng } = ctx;
 
     const show = find(snap, /show me$/i);
     if (show) return click(show, 'the clue-giver looks at the key');
-
-    const plant = find(snap, /^plant traps/i, { enabled: false });
-    if (plant) {
-      if (!plant.disabled) return click(plant, 'plant the traps');
-      const open = findAll(snap, /^Trap /).filter((c) => !c.pressed);
-      // Half the time on their own footing — the crossroads bet the game is about.
-      const own = open.filter((c) => /safe for your team$/.test(c.name));
-      return click(own.length && rng.chance(0.5) ? rng.pick(own) : rng.pick(open), 'plant a trap');
-    }
-    const gotIt = find(snap, /^got it$/i);
-    if (gotIt) return click(gotIt, 'read the key');
 
     const clue = find(snap, /^clue$/i, { role: 'textbox' });
     if (clue) {
@@ -58,16 +43,14 @@ export default makeStrategy({
       return fill(clue, `${rng.pick(WORDS)}${rng.int(1, 99)}`, 'write a clue');
     }
 
-    const claim = find(snap, /^Claim /);
-    if (claim) return click(claim, 'claim the square');
+    const guess = find(snap, /^Guess /);
+    if (guess) return click(guess, 'guess the character');
     const picks = findAll(snap, /^Pick /);
     const end = find(snap, /^end turn$/i);
     if (picks.length) {
       if (end && rng.chance(0.15)) return click(end, 'stop while ahead');
-      memory.picks = (memory.picks ?? 0) + 1;
-      return click(rng.pick(picks), 'pick a square');
+      return click(rng.pick(picks), 'pick a character');
     }
-    if (end) return click(end, 'nothing left to reach');
 
     const results = find(snap, /^see results$/i);
     if (results) return click(results, 'see results');

@@ -19,7 +19,7 @@ export default function LocalGame({ onExit, onBack }) {
   const [setup, setSetup] = useState(null); // the round's own inputs, board included
   const [finished, setFinished] = useState(null);
   const [totals, setTotals] = useState({});
-  // Bumped per game so LocalRound remounts and deals fresh keys rather than
+  // Bumped per game so LocalRound remounts and deals a fresh key rather than
   // reusing a hook whose lazy initializer has already run.
   const [roundKey, setRoundKey] = useState(0);
 
@@ -40,7 +40,7 @@ export default function LocalGame({ onExit, onBack }) {
       board,
       teams: chosen.teams,
       clueGivers: chosen.clueGivers,
-      traps: chosen.traps,
+      toFind: chosen.toFind,
       startTeam: pickStartTeam(),
     });
     setFinished(null);
@@ -64,7 +64,7 @@ export default function LocalGame({ onExit, onBack }) {
           game={finished}
           players={table.players}
           totalScores={totals}
-          // Same teams, the next clue-giver on each, a fresh board and keys.
+          // Same teams, the next clue-giver on each, a fresh board and key.
           onPlayAgain={() => start({ ...table, clueGivers: rotateGivers(table.teams, table.clueGivers) })}
           onChangeTeams={() => setView('setup')}
         />

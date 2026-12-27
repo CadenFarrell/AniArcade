@@ -12,12 +12,11 @@ import { TEAM_STYLE } from './teamStyle';
 // The controls keep stable words — "Move <name> to Blue", "Make <name> clue-
 // giver" — because the playtest bots and tests press them by name.
 //
-// `subtitle(team)` is the header's small line after the count (AniTurf's
-// "crosses left to right"); `note` the line under both columns. The crown is
-// drawn only when `onCrown` is given.
+// `note` is the line under both columns. The crown is drawn only when `onCrown`
+// is given.
 export default function TeamsCard({
   teams, players, canMove = () => true, onMove, youId = null,
-  givers = {}, canCrown = true, onCrown = null, subtitle = null, note = null,
+  givers = {}, canCrown = true, onCrown = null, note = null,
 }) {
   const byId = new Map(players.map((p) => [p.id, p]));
   return (
@@ -27,7 +26,6 @@ export default function TeamsCard({
           const s = TEAM_STYLE[team];
           const to = team === 'red' ? 'blue' : 'red';
           const members = (teams[team] ?? []).map((id) => byId.get(id)).filter(Boolean);
-          const extra = subtitle?.(team);
           return (
             <section key={team} aria-label={`${s.name} team`} className="rounded-pop border border-ink">
               <header className={`relative border-b border-ink px-3 py-1.5 text-paper ${s.fill}`}>
@@ -36,7 +34,7 @@ export default function TeamsCard({
                     paper lines fell to ~3.4:1 where it crossed them, and axe
                     cannot measure text over a background image. */}
                 <span className={`relative px-1.5 font-display text-lg font-bold ${s.fill}`}>
-                  {s.name} <span className="text-xs tracking-normal normal-case">· {members.length}{extra ? ` · ${extra}` : ''}</span>
+                  {s.name} <span className="text-xs tracking-normal normal-case">· {members.length}</span>
                 </span>
               </header>
               <ul>

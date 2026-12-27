@@ -1,10 +1,11 @@
 import PlayerRow from '../../../shared/components/PlayerRow';
 import { Icon } from '../../../shared/ui';
-import { TEAM_STYLE } from './teamStyle';
+import { TEAM_STYLE } from '../../../shared/components/teams/teamStyle';
+import { remaining } from '../rules';
 
 // Both teams as rows of faces, each under a header in its own ink and
-// texture: how many squares it holds, which way it crosses, and an ON TURN tab
-// on the team whose go it is. The clue-giver wears the crown; during a clue
+// texture: how many characters it has left to find, and a tab on the team whose
+// go it is. The clue-giver wears the crown; during a clue
 // they are NOW (PlayerRow's whose-turn frame), since the whole table is waiting
 // on that one person.
 export default function TeamStrip({ game, players, youId = null, departedIds = [] }) {
@@ -14,8 +15,7 @@ export default function TeamStrip({ game, players, youId = null, departedIds = [
       {['red', 'blue'].map((team) => {
         const s = TEAM_STYLE[team];
         const members = (game.teams[team] ?? []).map((id) => byId.get(id)).filter(Boolean);
-        const held = game.marks.filter((m) => m === team).length;
-        const onTurn = game.phase !== 'plant' && game.phase !== 'over' && game.turn === team;
+        const onTurn = game.phase !== 'deal' && game.phase !== 'over' && game.turn === team;
         const giver = game.clueGivers[team];
         return (
           <section key={team} aria-label={`${s.name} team`} className="rounded-pop border border-ink bg-surface">
@@ -26,7 +26,7 @@ export default function TeamStrip({ game, players, youId = null, departedIds = [
                   and axe cannot measure text over a background image. */}
               <span className={`relative flex items-baseline gap-2 px-1.5 ${s.fill}`}>
                 <span className="font-display text-lg font-bold">{s.name}</span>
-                <span className="text-xs font-bold">{held} square{held === 1 ? '' : 's'} · {s.goal}</span>
+                <span className="text-xs font-bold">{remaining(game, team)} of {game.targets[team]} left</span>
               </span>
               {onTurn && (
                 <span
