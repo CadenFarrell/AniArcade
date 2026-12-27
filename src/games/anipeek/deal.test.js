@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { dealGame, dealtKeys } from './deal';
 import { portraitPool, hasPortrait } from './utils/pool';
-import { SPARES } from './rules';
+import { FREE_TILES, SPARES, TILES } from './rules';
 
 // A deterministic rng, so a failure replays.
 function seeded(seed = 1) {
@@ -69,6 +69,17 @@ describe('dealGame', () => {
     expect(deal.rounds).toBe(6);
     expect(deal.cards).toHaveLength(6 + SPARES);
     expect(new Set(deal.cards.map((c) => c.key)).size).toBe(deal.cards.length);
+  });
+
+  it('opens three different tiles on every card, spares too, the same for the same seed', () => {
+    for (let seed = 1; seed < 20; seed++) {
+      const { deal } = dealGame([ann, ben], settings, null, seeded(seed));
+      for (const c of deal.cards) {
+        expect(new Set(c.open).size).toBe(FREE_TILES);
+        expect(c.open.every((t) => Number.isInteger(t) && t >= 0 && t < TILES)).toBe(true);
+      }
+      expect(dealGame([ann, ben], settings, null, seeded(seed)).deal).toEqual(deal);
+    }
   });
 
   it('says so when the lists are too small', () => {

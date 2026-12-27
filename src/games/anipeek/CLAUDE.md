@@ -6,31 +6,44 @@ build on (rules.js, online rooms, presence, settings, profiles, styling) is in t
 
 ## The game
 
-`games/anipeek/` (id `anipeek`) hides a character's portrait under a 5×7 grid of tiles (`COLS`×`ROWS`, 35). The
-opener (rotating each round) must bid how few tiles they need to name the character; round the
+`games/anipeek/` (id `anipeek`) hides a character's portrait under a 5×7 grid of tiles (`COLS`×`ROWS`, 35),
+`FREE_TILES` (3) of them already off, drawn at random per card by the deal. The
+opener (rotating each round) must bid how few MORE tiles they need to name the character; round the
 table, everyone else bids LOWER or passes, and a pass sits out the round's bidding. The lowest
 bidder then spends the bid: a tile costs 1, a hint card (studio, first aired, format, source)
-costs `HINT_COST` (4), and they may name the character at any point. Right scores `35 − bid`;
-wrong pays `WRONG_BONUS` (7) to every other player still here, and in multiple choice also
-costs the bidder `MISS_COST` (7, scores may go negative). It is an original design,
+costs `HINT_COST` (4), and they may name the character at any point. Right scores `32 − bid`
+(`BUYABLE`, the covered tiles). Wrong opens the **steal**: one other player gets one guess at the same
+picture for `STEAL_POINTS` (7), and in multiple choice the miss
+costs the bidder `MISS_COST` (11, scores may go negative). It is an original design,
 settled in a question round — keep the bid-down-then-prove loop as its core.
 
-**The score is `TILES − bid`, never "tiles still covered".** With hints in the game the two
+**The free tiles and the steal are Caden's calls (2026-12-27).** Merging the game into AniName or
+AniFrame, or dropping it, was weighed and turned down. Two things were wrong: every round was bid on a
+fully covered board, so a bid was a guess about nothing, and a miss paid every other player 7 for
+sitting still, so nobody but the bidder had a reason to look. The free tiles are anywhere on the
+board on purpose, so some portraits open on a face and some on wallpaper.
+
+**Who steals (`stealerFor`):** the last player other than the bidder to bid or pass (`rival`, kept by
+`placeBid` and `pass`), or the next seat here when nobody did or they have left. The bidder's wrong
+name comes off the stealer's options. A wrong steal costs nothing. One stealer and not a secret guess
+from everyone, because on one device that is a hand-off per player.
+
+**The score is `BUYABLE − bid`, never "tiles still covered".** With hints in the game the two
 disagree, and the bid is the number the bidder chose in front of the table. Stopping early
 never changes the score, which keeps the bid the one decision that prices a round. The miss
-bonus exists so the lowest bid is never free.
+cost exists so the lowest bid is never free.
 
-**Multiple choice charges the bidder for a miss (`MISS_COST`, 2026-11-04).** With the bonus
-alone, a blind guess among four names (right a quarter of the time) at a 1-tile bid averaged
-8.5 points against each opponent's 5.25, and a bid of 1 closes the bidding, so the opener's
-best move was always "1" and the round a coin toss. With the cost the blind guess loses ground
-(`rules.test.js` pins the arithmetic), while recognising a face from one tile still pays.
-Typed answers keep the bonus alone: a blind typed guess is almost never right. No floor at
+**Multiple choice charges the bidder for a miss (`MISS_COST`, 2026-11-04).** Without it a blind
+guess among four names (right a quarter of the time) makes "1" the opener's best move every round,
+since a bid of 1 closes the bidding, and the round is a coin toss. It is the break-even of that
+blind bid rounded up, so it averages −0.5 (`rules.test.js` pins it), while recognising a face from
+one tile still pays. It was 7 while a miss also paid every opponent; without those points 7 would have
+let the blind bid win. A typed miss costs only the steal: a blind typed guess is almost never right. No floor at
 zero, or the cost would be free at the start of every game.
 
 **The board was 4×4 and became 5×7** (16 tiles gave away a sixteenth of the face per tile and
-left bids only 1–15). `HINT_COST` and `WRONG_BONUS` were tuned at 2 and 3 on the 16-tile
-board and are derived from `TILES` (×TILES/16) so a hint and a miss keep their weight on any
+left bids only 1–15). `HINT_COST` and `STEAL_POINTS` (then a miss's bonus) were tuned at 2 and 3 on the 16-tile
+board and are derived from `TILES` (×TILES/16) so a hint and a steal keep their weight on any
 board; the opener's default bid (`OPENING_BID`) and the reveal cascade's per-tile delay follow
 `TILES` too. Retune the board in `COLS`/`ROWS` alone — but the playtest strategy copies
 `MAX_BID` as a literal (Node cannot load `rules.js` there).
@@ -87,9 +100,10 @@ spare left, the round is void. jsdom never fires `load` or `error`, so nothing g
 image loading; the tiles are live as soon as the round is.
 
 **The board gives way to the button where one sits under it** (`PeekBoard`'s `fit`, 2026-12-10):
-while bidding and naming, its width is capped by `100dvh - --peek-chrome`, AniFrame's
+while bidding, naming and stealing, its width is capped by `100dvh - --peek-chrome`, AniFrame's
 `FrameView` pattern, because on a Pixel 7 "Bid N" started at 891px and "Lock in" at 828px of
-839. Peeking and the reveal pin their button in a `StartBar` and keep the full board. Retune
+839. Bidding pins its buttons too since the free tiles, so the tiles a bid is judged on are drawn as
+large as the stepper allows. Peeking and the reveal pin their button in a `StartBar` and keep the full board. Retune
 `FIT_CHROME` if what sits around the board changes.
 
 A tile that comes off while the board is on screen leaves a GHOST that lifts away (`tile-lift`,
@@ -109,13 +123,14 @@ act as this device's seat and ignore the id `PeekRound` passes first.
 
 - a departed bidder whose turn it is passes (or, before any bid, the opening turn moves on);
 - a bidder who leaves mid-peek voids the round (`result.void: 'left'`, no points either way);
+- a stealer who leaves ends the round with no steal; a bidder who leaves by then changes nothing;
 - below two players, the game ends.
 
-The one-shot key names round, card, phase, turn and bid, because the view stays `round` all
-game. `smoke/anipeek.smoke.test.js` covers a full three-device game and both departures.
+The one-shot key names round, card, phase, turn, stealer and bid, because the view stays `round` all
+game. `smoke/anipeek.smoke.test.js` covers a full three-device game with steals and all three departures.
 
 Words the playtest strategy (`playtest/strategies/anipeek.js`) and `AniPeekGame.test.jsx`
 press: the "Tiles" stepper, "Bid N", "Pass", "Uncover tile N", "Hint: <label>", "Name them",
 the "Answers" radios with "Lock in", the "Your answer" box, "Skip this character", "Next
 round", "See results". The headings are "<name>'s Bid" / "Your Bid", "<name>'s Peek", "Name
-Them", "Named!" / "Missed!" / "Round Void".
+Them", "<name>'s Steal" / "Your Steal", "Named!" / "Missed!" / "Round Void".

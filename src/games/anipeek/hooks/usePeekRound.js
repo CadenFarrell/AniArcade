@@ -21,10 +21,11 @@ export function usePeekRound(players, deal) {
     game,
     bid: useCallback((id, n) => apply((g) => rules.placeBid(g, id, n, ids)), [apply, ids]),
     pass: useCallback((id) => apply((g) => rules.pass(g, id, ids)), [apply, ids]),
-    uncover: useCallback((id, tile) => apply((g) => rules.uncoverTile(g, id, tile)), [apply]),
+    uncover: useCallback((id, tile) => apply((g) => rules.uncoverTile(g, deal, id, tile)), [apply, deal]),
     hint: useCallback((id, kind) => apply((g) => rules.takeHint(g, deal, id, kind)), [apply, deal]),
     nameNow: useCallback((id) => apply((g) => rules.nameNow(g, id)), [apply]),
     answer: useCallback((id, text) => apply((g) => rules.submitAnswer(g, deal, id, text, ids)), [apply, deal, ids]),
+    steal: useCallback((id, text) => apply((g) => rules.submitSteal(g, deal, id, text)), [apply, deal]),
     skip: useCallback(() => apply((g) => rules.skipCard(g, deal, ids)), [apply, deal, ids]),
     next: useCallback(() => apply((g) => rules.nextRound(g, ids)), [apply, ids]),
   };

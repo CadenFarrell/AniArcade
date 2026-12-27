@@ -14,10 +14,11 @@ const CASCADE_MS = Math.round((45 * 16) / TILES);
 // screen. AniFrame's FrameView does the same for its frame, and the board stays 2:3
 // by narrowing. Measured by the browser bots on a Pixel 7 (412x839, what Chrome
 // leaves of a phone), playtest 2026-12-10, where the 240px-wide board ran:
-// - bidding: "Bid N" at 891-956px, under the bid card's heading, stepper and
-//   worth line. Nothing is uncovered yet, so the board only has to show its
-//   grid: 38rem leaves it ~230px tall.
-// - answering: "Lock in" at 828-893px, with "<name>, who is it?" and the box.
+// - bidding: 38rem, ~230px tall, was enough while the board only had to show
+//   its grid. The free tiles are what a bid is judged on, so the stepper,
+//   Bid and Pass moved into a StartBar and the board took the room (2026-12-27).
+//   31.5rem is the heading above plus that bar.
+// - answering, and the steal: "Lock in" at 828-893px, with "<name>, who is it?" and the box.
 //   34rem. Bought hint cards sit there too, so with hints on, 42rem.
 // Peeking and the reveal pin their button in a StartBar and keep the full
 // board, since the tiles are what the bidder presses and the reveal is the payoff.
@@ -25,7 +26,7 @@ const CASCADE_MS = Math.round((45 * 16) / TILES);
 // which scrolls.
 const FLOOR_PX = 150;
 const FIT_CHROME = {
-  bidding: '[--peek-chrome:38rem]',
+  bidding: '[--peek-chrome:31.5rem]',
   answering: '[--peek-chrome:34rem]',
   answeringHints: '[--peek-chrome:42rem]',
 };
@@ -54,9 +55,11 @@ const FIT_WIDTH = `min(100%, max(${FLOOR_PX}px, calc((100dvh - var(--peek-chrome
 // service worker never caches another origin) leaves every tile covered and
 // says so, with `onSkip` when a fresh card is still allowed.
 //
+// `free` is the tiles that started off (the deal's); `uncovered` the bought ones.
+//
 // `fit` (a FIT_CHROME key) caps the board by the viewport's height; off, it
 // takes its column's width up to the max-w.
-export default function PeekBoard({ imageUrl, name, uncovered = [], revealAll = false, onPick = null, onSkip = null, fit = null }) {
+export default function PeekBoard({ imageUrl, name, free = [], uncovered = [], revealAll = false, onPick = null, onSkip = null, fit = null }) {
   const [broken, setBroken] = useState(false);
   // Reset when the card changes without a remount (a skip, the next round) —
   // setState during render, Avatar.jsx's pattern, so a broken picture cannot
@@ -67,7 +70,7 @@ export default function PeekBoard({ imageUrl, name, uncovered = [], revealAll = 
     setBroken(false);
   }
 
-  const open = new Set(uncovered);
+  const open = new Set([...free, ...uncovered]);
   const failed = broken || !imageUrl;
 
   // The tiles that came off since the last render — a ghost of each lifts away

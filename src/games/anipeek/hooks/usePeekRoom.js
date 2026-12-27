@@ -115,11 +115,12 @@ export function usePeekRoom() {
     applyGame((g) => rules.placeBid(g, me, n, rosterRef.current.activeIds)), [applyGame, me, rosterRef]);
   const pass = useCallback(() =>
     applyGame((g) => rules.pass(g, me, rosterRef.current.activeIds)), [applyGame, me, rosterRef]);
-  const uncover = useCallback((_, tile) => applyGame((g) => rules.uncoverTile(g, me, tile)), [applyGame, me]);
+  const uncover = useCallback((_, tile) => applyGame((g, d) => rules.uncoverTile(g, d, me, tile)), [applyGame, me]);
   const hint = useCallback((_, kind) => applyGame((g, d) => rules.takeHint(g, d, me, kind)), [applyGame, me]);
   const nameNow = useCallback(() => applyGame((g) => rules.nameNow(g, me)), [applyGame, me]);
   const answer = useCallback((_, text) =>
     applyGame((g, d) => rules.submitAnswer(g, d, me, text, rosterRef.current.activeIds)), [applyGame, me, rosterRef]);
+  const steal = useCallback((_, text) => applyGame((g, d) => rules.submitSteal(g, d, me, text)), [applyGame, me]);
   // Any device may skip a portrait that did not load on it: the picture is the
   // same URL everywhere, so one phone failing is usually every phone failing,
   // and the rule refuses once a tile is open.
@@ -133,13 +134,13 @@ export function usePeekRoom() {
   // --- Departure reconciliation ---
   //
   // useRoomCore has already moved the crown. What is left is what an absence
-  // breaks in THIS game: a bid turn waiting on someone who has gone, or a
-  // bidder who left mid-peek. settleIfComplete answers both; any device may
+  // breaks in THIS game: a bid turn waiting on someone who has gone, a
+  // bidder who left mid-peek, or a stealer who left before guessing. settleIfComplete answers both; any device may
   // run it — a transaction that aborts if somebody got there first.
   //
   // The one-shot key names the round, the card and the phase, because the view
   // stays 'round' all game and useRoomCore only re-arms keys on a view change.
-  const turnKey = game ? `${game.round}:${game.cardIndex}:${game.phase}:${game.turnId}:${game.bid?.n ?? ''}` : '';
+  const turnKey = game ? `${game.round}:${game.cardIndex}:${game.phase}:${game.turnId}:${game.stealerId}:${game.bid?.n ?? ''}` : '';
   useEffect(() => {
     if (!roomCode || !state || !myPlayerId || state.view !== 'round' || !game || !deal) return;
     const ids = roster.activeIds;
@@ -169,6 +170,6 @@ export function usePeekRoom() {
     deal,
     game,
     startGame, returnToLobby,
-    bid, pass, uncover, hint, nameNow, answer, skip, next,
+    bid, pass, uncover, hint, nameNow, answer, steal, skip, next,
   };
 }

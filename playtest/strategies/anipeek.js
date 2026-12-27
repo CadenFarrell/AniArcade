@@ -10,15 +10,16 @@
 //     "Name them" whenever it feels sure — pressed at random, a tile press
 //     and a Name press look the same to the fallback;
 //   - the answer is a radio + Lock in, or the "Your answer" box.
-// The bot cannot see the picture, so it answers at random: misses pay the
-// rest of the table, which exercises both scoring paths every game.
+// The bot cannot see the picture, so it answers at random. Most answers miss,
+// so nearly every round reaches the steal ("<name>'s Steal"), which is the same
+// radios or box and needs no branch of its own.
 import { makeStrategy } from './base.js';
 import { find, findAll, click, fill, openFold } from '../core/generic.js';
 
-// rules.js's MAX_BID (5×7 tiles, minus one). Copied, not imported: the browser
+// rules.js's MAX_BID (5×7 tiles, less the three that start open, minus one). Copied, not imported: the browser
 // layer loads strategies in plain Node, where rules.js's extensionless imports
 // do not resolve. A bid past it is still safe — the stepper clamps on blur.
-const MAX_BID = 34;
+const MAX_BID = 31;
 
 export default makeStrategy({
   players: [2, 5],

@@ -1,10 +1,10 @@
-import { WRONG_BONUS } from '../rules';
 import { Card, Mark } from '../../../shared/ui';
 
 // Who it was, and what that did to the scores. The right/wrong is a Mark (a
 // ✓/✗ shape with its word), never colour alone. `who(id)` is the caller's
 // naming — "You" online for this device's player, the name otherwise.
 export default function RevealCard({ card, result, who, children }) {
+  const steal = result?.steal;
   let line;
   if (result?.void === 'left') line = <p className="text-fg-body">{who(result.by)} left, so there are no points this round.</p>;
   else if (result?.void === 'broken') line = <p className="text-fg-body">No portrait left to deal, so there are no points this round.</p>;
@@ -19,13 +19,25 @@ export default function RevealCard({ card, result, who, children }) {
     );
   } else if (result) {
     line = (
-      <p className="flex flex-wrap items-center justify-center gap-2 text-fg-body">
-        <Mark yes={false} label="Wrong" />
-        <span>
-          {result.text ? `${who(result.by)} said “${result.text}”.` : `${who(result.by)} passed.`}
-          {' '}Everyone else +{WRONG_BONUS}{result.points < 0 ? `, ${who(result.by)} ${result.points}` : ''}.
-        </span>
-      </p>
+      <div className="space-y-2">
+        <p className="flex flex-wrap items-center justify-center gap-2 text-fg-body">
+          <Mark yes={false} label="Wrong" />
+          <span>
+            {result.text ? `${who(result.by)} said “${result.text}”` : `${who(result.by)} passed`}
+            {result.points < 0 ? ` and lost ${-result.points} points` : ''}.
+          </span>
+        </p>
+        {steal && (
+          <p className="flex flex-wrap items-center justify-center gap-2 text-fg-body">
+            <Mark yes={steal.correct} label={steal.correct ? 'Stolen' : 'Wrong'} />
+            <span>
+              {steal.correct
+                ? <>{who(steal.by)} stole it for <span className="font-bold text-pop-amber">{steal.points} points</span>.</>
+                : steal.text ? `${who(steal.by)} said “${steal.text}”.` : `${who(steal.by)} passed.`}
+            </span>
+          </p>
+        )}
+      </div>
     );
   }
   return (

@@ -5,7 +5,7 @@ import ResultImpact from '../../../shared/components/ResultImpact';
 import { ChoiceEntry, TypedEntry } from '../../../shared/components/AnswerEntry';
 import { StartBar } from '../../../shared/components/SetupLayout';
 import { Backdrop, Button, Card, Screen } from '../../../shared/ui';
-import { CHOICE, budgetLeft, currentCard, missCost, pointsFor } from '../rules';
+import { CHOICE, STEAL_POINTS, budgetLeft, currentCard, missCost, pointsFor, MAX_BID, MIN_BID } from '../rules';
 import PeekBoard from './PeekBoard';
 import BidPanel from './BidPanel';
 import HintCards from './HintCards';
@@ -24,13 +24,13 @@ import RevealCard from './RevealCard';
 // under it: a phone holds the portrait and the bid together without a scroll
 // on most screens, and the portrait is what everyone is looking at.
 //
-// "Name them" and the reveal's "Next round" are pinned to the bottom in a
+// The bid's buttons, "Name them" and the reveal's "Next round" are pinned to the bottom in a
 // StartBar. Under the 2:3 board and the hint cards, they sat below the fold
 // on a phone and on a short laptop window. The Screen carries `pb-36!` while a
-// bar shows.
+// bar shows, and `pb-48!` for the bid's, which holds the stepper too.
 export default function PeekRound({
   game, deal, players, departedIds = [], youId = null, canActAs, suggestions = [],
-  onBid, onPass, onUncover, onHint, onNameNow, onAnswer, onSkip, onNext,
+  onBid, onPass, onUncover, onHint, onNameNow, onAnswer, onSteal, onSkip, onNext,
 }) {
   const card = currentCard(game, deal);
   const nameOf = (id) => players.find((p) => p.id === id)?.name ?? 'Someone';
@@ -39,6 +39,8 @@ export default function PeekRound({
   const { bid, phase, result } = game;
   const bidder = bid?.by ?? null;
   const left = budgetLeft(game);
+  const stealer = game.stealerId;
+  const said = result?.text ? `${who(result.by)} said “${result.text}”, which is wrong.` : result ? `${who(result.by)} passed.` : '';
   const roundKey = `${game.round}:${game.cardIndex}`;
   const lastRound = game.round + 1 >= game.rounds;
 
@@ -46,13 +48,18 @@ export default function PeekRound({
   let hint;
   if (phase === 'bidding') {
     title = `${possessive(game.turnId)} Bid`;
-    hint = bid ? `Lowest bid: ${who(bid.by)}, ${bid.n} tile${bid.n === 1 ? '' : 's'}.` : 'No bid yet.';
+    const mine = canActAs(game.turnId);
+    if (bid) hint = `Lowest bid: ${who(bid.by)}, ${bid.n} tile${bid.n === 1 ? '' : 's'}.${mine ? ' Go lower, or pass.' : ''}`;
+    else hint = mine ? `You go first, so you can’t pass. Bid ${MIN_BID} to ${MAX_BID} more tiles.` : 'No bid yet.';
   } else if (phase === 'peeking') {
     title = `${possessive(bidder)} Peek`;
     hint = `${left} of ${bid.n} tile${bid.n === 1 ? '' : 's'} left to spend · worth ${pointsFor(bid.n)} points.`;
   } else if (phase === 'answering') {
     title = 'Name Them';
     hint = `${who(bidder)} bid ${bid.n}, worth ${pointsFor(bid.n)} points.`;
+  } else if (phase === 'stealing') {
+    title = `${possessive(stealer)} Steal`;
+    hint = `${said} One guess, worth ${STEAL_POINTS} points.`;
   } else {
     title = result?.void ? 'Round Void' : result?.correct ? 'Named!' : 'Missed!';
     hint = null;
@@ -64,12 +71,32 @@ export default function PeekRound({
     </Card>
   );
 
+  // One guess at the picture, for the bidder and then the stealer. The bidder's
+  // wrong name is off the stealer's options: the table just heard it was wrong.
+  const entry = (id, onSubmit, ruledOut = null) => (
+    <div key={`${roundKey}:${id}`}>
+      {!youId && (
+        <p className="mb-3 text-center font-display text-xl font-extrabold text-fg-strong">
+          {nameOf(id)}, who is it?
+        </p>
+      )}
+      {deal.answerStyle === CHOICE && card?.choices?.length ? (
+        <ChoiceEntry options={card.choices.filter((c) => c !== ruledOut)} onSubmit={(text) => onSubmit(id, text)} />
+      ) : (
+        <TypedEntry
+          suggestions={suggestions}
+          placeholder="Type their name…"
+          onSubmit={(text) => onSubmit(id, text)}
+        />
+      )}
+    </div>
+  );
+
   let panel;
   if (phase === 'bidding') {
     panel = canActAs(game.turnId) ? (
       <BidPanel
         key={`${roundKey}:${game.turnId}:${bid?.n ?? 'open'}`}
-        heading={youId ? 'Your bid' : `${nameOf(game.turnId)}, your bid`}
         bid={bid}
         onBid={(n) => onBid(game.turnId, n)}
         onPass={() => onPass(game.turnId)}
@@ -99,24 +126,16 @@ export default function PeekRound({
     panel = (
       <>
         <HintCards game={game} deal={deal} card={card} canBuy={false} />
-        {mine ? (
-          <div key={roundKey}>
-            {!youId && (
-              <p className="mb-3 text-center font-display text-xl font-extrabold text-fg-strong">
-                {nameOf(bidder)}, who is it?
-              </p>
-            )}
-            {deal.answerStyle === CHOICE && card?.choices?.length ? (
-              <ChoiceEntry options={card.choices} onSubmit={(text) => onAnswer(bidder, text)} />
-            ) : (
-              <TypedEntry
-                suggestions={suggestions}
-                placeholder="Type their name…"
-                onSubmit={(text) => onAnswer(bidder, text)}
-              />
-            )}
-          </div>
-        ) : waiting(`${nameOf(bidder)} is naming them…`)}
+        {mine ? entry(bidder, onAnswer) : waiting(`${nameOf(bidder)} is naming them…`)}
+      </>
+    );
+  } else if (phase === 'stealing') {
+    panel = (
+      <>
+        <HintCards game={game} deal={deal} card={card} canBuy={false} />
+        {canActAs(stealer)
+          ? entry(stealer, onSteal, result?.text)
+          : waiting(`${nameOf(stealer)} gets one guess at them…`)}
       </>
     );
   } else {
@@ -135,28 +154,29 @@ export default function PeekRound({
 
   // Online, only this player's own answer lands on their phone (the sound rule
   // in .claude/rules/styling.md); locally the table's result is everyone's.
-  const impact = phase === 'revealed' && result && !result.void && (!youId || result.by === youId)
-    ? (result.correct ? 'correct' : 'wrong')
-    : null;
+  // A miss lands as the steal opens, and the steal's own result at the reveal.
+  const landed = ['stealing', 'revealed'].includes(phase) && result && !result.void ? (result.steal ?? result) : null;
+  const impact = landed && (!youId || landed.by === youId) ? (landed.correct ? 'correct' : 'wrong') : null;
 
   const canPick = phase === 'peeking' && canActAs(bidder) && left >= 1;
   const canSkip = ['bidding', 'peeking'].includes(phase) && game.uncovered.length === 0;
-  const pinned = phase === 'revealed' || (phase === 'peeking' && canActAs(bidder));
-  // Where the phase's button sits under the board rather than in a StartBar,
-  // the board gives way to it (PeekBoard's FIT_CHROME). Only on the screen
-  // that holds the button: a watcher's "Waiting for…" card is short.
+  const pinned = phase === 'revealed'
+    || (phase === 'peeking' && canActAs(bidder));
+  // Where the phase's controls sit under the board, the board gives way to
+  // them (PeekBoard's FIT_CHROME). Only on the screen that holds them: a
+  // watcher's "Waiting for…" card is short.
   let fit = null;
   if (phase === 'bidding' && canActAs(game.turnId)) fit = 'bidding';
-  else if (phase === 'answering' && canActAs(bidder)) fit = deal?.hintsOn ? 'answeringHints' : 'answering';
+  else if ((phase === 'answering' && canActAs(bidder)) || (phase === 'stealing' && canActAs(stealer))) fit = deal?.hintsOn ? 'answeringHints' : 'answering';
 
   return (
     <>
       <Backdrop />
-      <ResultImpact result={impact} eventKey={impact ? roundKey : null} />
-      <Screen width="md" className={pinned ? 'pb-36!' : ''}>
+      <ResultImpact result={impact} eventKey={impact ? `${roundKey}:${landed === result ? 'bid' : 'steal'}` : null} />
+      <Screen width="md" className={fit === 'bidding' ? 'pb-48!' : pinned ? 'pb-36!' : ''}>
         <PlayerRow
           players={players}
-          activeId={phase === 'bidding' ? game.turnId : bidder}
+          activeId={phase === 'bidding' ? game.turnId : phase === 'stealing' ? stealer : bidder}
           youId={youId}
           dimIds={departedIds}
           label="Scores"
@@ -172,6 +192,7 @@ export default function PeekRound({
         <PeekBoard
           imageUrl={card?.imageUrl}
           name={card?.name ?? ''}
+          free={card?.open}
           uncovered={game.uncovered}
           revealAll={phase === 'revealed'}
           onPick={canPick ? (tile) => onUncover(bidder, tile) : null}

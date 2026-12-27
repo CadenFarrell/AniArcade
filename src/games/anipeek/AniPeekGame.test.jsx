@@ -11,7 +11,7 @@ import userEvent from '@testing-library/user-event';
 import { readFile } from 'node:fs/promises';
 import AniPeekGame from './AniPeekGame';
 import { makeProfile, renderArcade, seedProfiles } from '../../shared/testing/arcade';
-import { OPENING_BID, TILES, WRONG_BONUS } from './rules';
+import { BUYABLE, OPENING_BID, STEAL_POINTS } from './rules';
 
 vi.mock('../../shared/services/firebase', () => ({
   firebaseEnabled: false,
@@ -82,7 +82,8 @@ const portrait = () => document.querySelector('figure img');
 
 // Whatever the screen asks for, the cheapest answer. `answer(right, options)`
 // picks what to say. Returns a label for what it did.
-async function step(user, { answer, hint = false }) {
+// `steal` answers for the stealer; the bidder's answer otherwise.
+async function step(user, { answer, steal = answer, hint = false }) {
   const q = (role, name) => screen.queryByRole(role, { name });
   const pass = q('button', /^pass$/i);
   const bid = q('button', /^bid \d+$/i);
@@ -96,24 +97,30 @@ async function step(user, { answer, hint = false }) {
   const tiles = screen.queryAllByRole('button', { name: /^uncover tile \d+$/i });
   if (tiles.length && screen.getAllByRole('heading').some((h) => /peek$/i.test(h.textContent))) {
     // Two tiles, then name them: a bot that is sure after two.
-    const open = TILES - tiles.length;
+    const open = BUYABLE - tiles.length;
     if (open < 2) { await user.click(tiles[0]); return 'tile'; }
   }
   const nameThem = q('button', /^name them$/i);
   if (nameThem) { await user.click(nameThem); return 'name'; }
   const right = portrait() && nameFromSrc(portrait().getAttribute('src'));
+  const stealing = screen.getAllByRole('heading').some((h) => /steal$/i.test(h.textContent));
+  const say = stealing ? steal : answer;
+  const did = stealing ? 'steal' : 'answer';
+  // Until the round is over the picture never carries its name.
+  if (stealing) expect(portrait().getAttribute('alt')).toBe('');
   const radios = screen.queryAllByRole('radio');
   if (radios.length) {
-    const pick = answer(right, radios.map((r) => r.textContent.replace(/^[A-D]/, '')));
+    if (stealing) expect(radios).toHaveLength(3); // the bidder's wrong name is gone
+    const pick = say(right, radios.map((r) => r.textContent.replace(/^[A-D]/, '')));
     await user.click(radios.find((r) => r.textContent.replace(/^[A-D]/, '').toLowerCase() === pick.toLowerCase()));
     await user.click(screen.getByRole('button', { name: /^lock in$/i }));
-    return 'answer';
+    return did;
   }
   const box = q('combobox', /your answer/i);
   if (box) {
-    await user.type(box, answer(right, []));
+    await user.type(box, say(right, []));
     await user.click(screen.getByRole('button', { name: /^lock in$/i }));
-    return 'answer';
+    return did;
   }
   const next = q('button', /^(next round|see results)$/i);
   if (next) { await user.click(next); return 'next'; }
@@ -134,7 +141,7 @@ async function playToEnd(user, opts) {
 // quiet machine — right at vitest's 5s default, so a busy one failed them.
 // AniTurfGame.test.jsx's allowance.
 describe('AniPeek, played locally', { timeout: 60000 }, () => {
-  it('plays a whole game with multiple choice, a hint, and right answers scored TILES minus the bid', async () => {
+  it('plays a whole game with multiple choice, a hint, and right answers scored BUYABLE minus the bid', async () => {
     seedPrefs({ rounds: 4, answerStyle: 'choice', hints: true });
     const user = userEvent.setup();
     await openSetup(user);
@@ -150,13 +157,26 @@ describe('AniPeek, played locally', { timeout: 60000 }, () => {
     expect(did.filter((d) => d === 'answer')).toHaveLength(4);
 
     // Every round: the opener bid the default OPENING_BID and the other passed,
-    // so each right answer was worth TILES − OPENING_BID, two rounds each — a
+    // so each right answer was worth BUYABLE − OPENING_BID, two rounds each — a
     // shared win.
-    expect(screen.getAllByText(`${2 * (TILES - OPENING_BID)} pts`).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(`${2 * (BUYABLE - OPENING_BID)} pts`).length).toBeGreaterThan(0);
     expect(errors).not.toHaveBeenCalled();
   });
 
-  it('pays the other player for a typed miss', async () => {
+  it('hands a multiple-choice miss to the other player, without the wrong name', async () => {
+    seedPrefs({ rounds: 4, answerStyle: 'choice', hints: false });
+    const user = userEvent.setup();
+    await openSetup(user);
+    await user.click(screen.getByRole('button', { name: /start game/i }));
+    const did = await playToEnd(user, {
+      answer: (right, options) => options.find((o) => o.toLowerCase() !== right.toLowerCase()),
+      steal: (right) => right,
+    });
+    expect(did.filter((d) => d === 'steal')).toHaveLength(4);
+    expect(errors).not.toHaveBeenCalled();
+  });
+
+  it('pays the other player only for a right steal after a typed miss', async () => {
     seedPrefs({ rounds: 4, answerStyle: 'typed', hints: false });
     const user = userEvent.setup();
     await openSetup(user);
@@ -164,9 +184,9 @@ describe('AniPeek, played locally', { timeout: 60000 }, () => {
     // Hints off: no hint cards anywhere.
     expect(screen.queryByRole('region', { name: /hint cards/i })).toBeNull();
 
-    await playToEnd(user, { answer: () => 'Nobody At All' });
-    // Four misses, each paying the other player: two rounds each way.
-    expect(screen.getAllByText(`${2 * WRONG_BONUS} pts`).length).toBeGreaterThan(0);
+    await playToEnd(user, { answer: () => 'Nobody At All', steal: (right) => right });
+    // Four misses, each stolen by the other player: two rounds each way.
+    expect(screen.getAllByText(`${2 * STEAL_POINTS} pts`).length).toBeGreaterThan(0);
     expect(errors).not.toHaveBeenCalled();
   });
 

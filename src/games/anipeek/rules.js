@@ -4,24 +4,27 @@
 //
 // A round, start to finish:
 //
-//   bidding    a portrait sits under TILES covered tiles. The opener (it rotates
-//              round the table) must bid; in turn everyone else bids LOWER or
-//              passes, and a pass sits out the rest of the round's bidding.
+//   bidding    a portrait sits under TILES tiles, FREE_TILES of them already
+//              off. The opener (it rotates round the table) must bid; in turn
+//              everyone else bids LOWER or passes, and a pass sits out the
+//              rest of the round's bidding.
 //   peeking    the lowest bidder spends their bid: a tile costs 1, a hint card
 //              (studio, year, format, source) costs HINT_COST. They may stop
 //              and name the character at any point.
 //   answering  the budget is spent (or they chose to stop); only the answer is
 //              left.
+//   stealing   the bidder missed: one other player (stealerFor) gets one guess
+//              at the same picture.
 //   revealed   the whole portrait, the name, and the points.
 //   finished   after the last round.
 //
-// **The score is TILES − the bid, not "tiles still covered".** A hint costs
+// **The score is BUYABLE − the bid, not "tiles still covered".** A hint costs
 // HINT_COST tiles of budget, so once hints exist the covered count and the bid disagree,
 // and the bid is the number the bidder chose and the table watched them choose.
 // Stopping early never changes it, which keeps the bid the one decision that
-// prices the round. A wrong answer pays WRONG_BONUS to every other player still
-// here — a miss has to cost something, or the lowest bid is always free —
-// and in multiple choice it also costs the bidder MISS_COST.
+// prices the round. A wrong answer opens the steal, worth STEAL_POINTS, and in
+// multiple choice it also costs the bidder MISS_COST. Nobody scores for sitting
+// still: a miss used to pay the whole table, which left it nothing to watch for.
 //
 // Two objects, AniQuiz's split:
 //
@@ -31,7 +34,7 @@
 //
 // Online every move is a transaction on `game` alone, so the writes stay small
 // and every rule takes the deal as an argument.
-import { award, clearBest, clearLeader, sumBy, tally, times } from '../../shared/utils/awards';
+import { award, clearBest, clearLeader, tally, times } from '../../shared/utils/awards';
 import { characterNameKey } from '../../shared/utils/character';
 
 // 5 across × 7 down over AniList's 2:3 portrait, so each tile is nearly square
@@ -41,30 +44,39 @@ import { characterNameKey } from '../../shared/utils/character';
 export const COLS = 5;
 export const ROWS = 7;
 export const TILES = COLS * ROWS;
+// Tiles already off when the bidding opens, drawn at random by the deal. With
+// the board fully covered every round opened from the same nothing, so a bid
+// was a guess about the game and never a judgement about this picture.
+export const FREE_TILES = 3;
+// What a bid can buy.
+export const BUYABLE = TILES - FREE_TILES;
 // A bid of every tile would be the whole picture for nothing; the most anyone
 // can ask for is one fewer, which still scores one point.
-export const MAX_BID = TILES - 1;
+export const MAX_BID = BUYABLE - 1;
 export const MIN_BID = 1;
 // Both were tuned on the 16-tile board (a hint 2 tiles, a miss 3 points) and
 // scale with it: on a finer board one tile shows less of the face, so a hint
-// is worth more tiles, and a right name pays more, so a miss has to cost more
-// to keep the lowest bid from being free. 4 and 7 on the 5×7 board.
+// is worth more tiles, and a right name pays more, so the steal has to as well.
+// 4 and 7 on the 5×7 board.
 export const HINT_COST = Math.round((2 * TILES) / 16);
-export const WRONG_BONUS = Math.round((3 * TILES) / 16);
-// What a miss costs the BIDDER, in multiple choice only. The bonus alone left
-// the lowest bid free there: four names make a blind guess right a quarter of
-// the time, and at a 1-tile bid that is 0.25 × 34 = 8.5 points against each
-// opponent's 0.75 × 7 = 5.25 — so the opener bid 1, which closes the bidding,
-// and the round was a coin toss nobody else touched. With the cost the blind
-// guess nets 8.5 − 5.25 = 3.25 against the opponent's 5.25, a loss, while a
-// bidder who really knows the face from one tile still comes out well ahead.
-// Typed answers have no such floor (a blind guess is almost never right), so
-// they keep the bonus alone. Scores may go below zero, as in AniQuiz: a floor
-// at zero would make the cost free at the start of every game.
-export const MISS_COST = WRONG_BONUS;
+export const STEAL_POINTS = Math.round((3 * TILES) / 16);
+// Names offered in multiple choice.
+export const CHOICES = 4;
+export const pointsFor = (bid) => BUYABLE - bid;
+// What a miss costs the BIDDER, in multiple choice only. Without it the lowest
+// bid is free there: four names make a blind guess right a quarter of the time,
+// so the opener bids 1, which closes the bidding, and the round is a coin toss
+// nobody else touched. Set at the break-even of that blind 1-tile bid, rounded
+// up, so it loses on average: 0.25 × 31 − 0.75 × 11 = −0.5. It was 7 while a
+// miss also paid every opponent 7; with those points gone the blind bid would
+// have been the best move again. A bidder who knows the face still comes out
+// well ahead. Typed answers have no such floor (a blind guess is almost never
+// right), so a typed miss costs nothing but the steal. Scores may go below
+// zero, as in AniQuiz: a floor at zero would make the cost free at the start.
+export const MISS_COST = Math.ceil(pointsFor(1) / (CHOICES - 1));
 export const missCost = (answerStyle) => (answerStyle === CHOICE ? MISS_COST : 0);
-// Where the opener's stepper sits before they touch it: half the board.
-export const OPENING_BID = Math.floor(TILES / 2);
+// Where the opener's stepper sits before they touch it: half of what is left.
+export const OPENING_BID = Math.floor(BUYABLE / 2);
 // Cards dealt beyond the rounds, for a portrait that will not load (skipCard).
 export const SPARES = 2;
 export const MIN_PLAYERS = 2;
@@ -80,8 +92,6 @@ export const HINTS = [
   { id: 'format', label: 'Format' },
   { id: 'source', label: 'Source' },
 ];
-
-export const pointsFor = (bid) => TILES - bid;
 
 /** The card on screen, from the deal. */
 export function currentCard(game, deal) {
@@ -123,6 +133,11 @@ const bidReset = (opener) => ({
   turnId: opener,
   bid: null,
   passed: {},
+  // Who last bid or passed, and who did so last before (or against) the player
+  // holding the bid: the rival a miss hands the picture to (stealerFor).
+  lastActor: null,
+  rival: null,
+  stealerId: null,
   uncovered: [],
   hintsTaken: [],
   result: null,
@@ -184,23 +199,44 @@ export function placeBid(game, playerId, n, activeIds = null) {
   const bid = Number(n);
   const ceiling = game.bid ? game.bid.n - 1 : MAX_BID;
   if (!Number.isInteger(bid) || bid < MIN_BID || bid > ceiling) return { patch: {} };
-  return changed(game, afterBidding({ ...game, bid: { by: playerId, n: bid } }, playerId, activeIds));
+  return changed(game, afterBidding({
+    ...game, bid: { by: playerId, n: bid }, rival: game.lastActor ?? null, lastActor: playerId,
+  }, playerId, activeIds));
 }
 
 /** `playerId` passes. The opener cannot — somebody has to set the first price. */
 export function pass(game, playerId, activeIds = null) {
   if (game?.phase !== 'bidding' || game.turnId !== playerId || !game.bid) return { patch: {} };
-  return changed(game, afterBidding({ ...game, passed: { ...game.passed, [playerId]: true } }, playerId, activeIds));
+  return changed(game, afterBidding({
+    ...game, passed: { ...game.passed, [playerId]: true }, rival: playerId, lastActor: playerId,
+  }, playerId, activeIds));
+}
+
+// Who gets the steal: the last player other than the bidder to bid or pass —
+// the one who fought hardest for the picture — or, when nobody did (a bid of 1
+// from the opener) or they have left, the next seat after the bidder who is
+// here. Null when the bidder is the only one left.
+function stealerFor(game, activeIds) {
+  const by = game.bid.by;
+  const here = (id) => id !== by && (!activeIds || activeIds.includes(id));
+  if (game.rival && here(game.rival)) return game.rival;
+  const start = game.order.indexOf(by);
+  for (let step = 1; step < game.order.length; step++) {
+    const id = game.order[(start + step) % game.order.length];
+    if (here(id)) return id;
+  }
+  return null;
 }
 
 // Spent: straight to the answer, with nothing left to choose.
 const spendCheck = (game) => (budgetLeft(game) === 0 ? { ...game, phase: 'answering' } : game);
 
-/** The bidder uncovers one tile. */
-export function uncoverTile(game, playerId, tile) {
+/** The bidder uncovers one tile. Never one that started open: it would be paid for and show nothing new. */
+export function uncoverTile(game, deal, playerId, tile) {
   if (game?.phase !== 'peeking' || game.bid?.by !== playerId) return { patch: {} };
   const t = Number(tile);
   if (!Number.isInteger(t) || t < 0 || t >= TILES || game.uncovered.includes(t)) return { patch: {} };
+  if (currentCard(game, deal)?.open?.includes(t)) return { patch: {} };
   if (budgetLeft(game) < 1) return { patch: {} };
   return changed(game, spendCheck({ ...game, uncovered: [...game.uncovered, t] }));
 }
@@ -232,6 +268,7 @@ export function names(card, text) {
 /**
  * The bidder's answer. Graded here, from the card in the deal, so a room grades
  * inside the transaction on whichever device sent it. A blank (Pass) is wrong.
+ * Right reveals the picture; wrong hands it to the stealer, still covered.
  */
 export function submitAnswer(game, deal, playerId, text, activeIds = null) {
   if (!['peeking', 'answering'].includes(game?.phase) || game.bid?.by !== playerId) return { patch: {} };
@@ -248,17 +285,31 @@ export function submitAnswer(game, deal, playerId, text, activeIds = null) {
       points = -cost; // never `-cost` for 0: -0 is a different value to Object.is and RTDB
       scores[playerId] = (scores[playerId] ?? 0) + points;
     }
-    // Everyone else still here. Departed players keep their frozen score.
-    for (const id of game.order) {
-      if (id === playerId || (activeIds && !activeIds.includes(id))) continue;
-      scores[id] = (scores[id] ?? 0) + WRONG_BONUS;
-    }
   }
+  const stealerId = correct ? null : stealerFor(game, activeIds);
+  return {
+    patch: {
+      phase: stealerId ? 'stealing' : 'revealed',
+      stealerId,
+      scores,
+      result: { by: playerId, text: typeof text === 'string' ? text.trim() : '', correct, points, steal: null, void: null },
+    },
+  };
+}
+
+/** The stealer's one guess after a miss. Right is STEAL_POINTS; wrong or blank costs nothing. */
+export function submitSteal(game, deal, playerId, text) {
+  if (game?.phase !== 'stealing' || game.stealerId !== playerId) return { patch: {} };
+  const correct = names(currentCard(game, deal), text);
+  const points = correct ? STEAL_POINTS : 0;
   return {
     patch: {
       phase: 'revealed',
-      scores,
-      result: { by: playerId, text: typeof text === 'string' ? text.trim() : '', correct, points, void: null },
+      scores: { ...game.scores, [playerId]: (game.scores[playerId] ?? 0) + points },
+      result: {
+        ...game.result,
+        steal: { by: playerId, text: typeof text === 'string' ? text.trim() : '', correct, points },
+      },
     },
   };
 }
@@ -281,7 +332,7 @@ export function skipCard(game, deal, activeIds = null) {
       },
     };
   }
-  return { patch: { phase: 'revealed', turnId: null, result: { by: null, text: '', correct: false, points: 0, void: 'broken' } } };
+  return { patch: { phase: 'revealed', turnId: null, result: { by: null, text: '', correct: false, points: 0, steal: null, void: 'broken' } } };
 }
 
 /** On to the next round, or the end. Anyone may press it. */
@@ -289,7 +340,8 @@ export function nextRound(game, activeIds = null) {
   if (game?.phase !== 'revealed') return { patch: {} };
   // The round just revealed, kept for the final screen's portrait strip: the
   // card (its index into the deal), the bid, what it cost, and how it ended —
-  // plus, for the awards, who passed in the bidding and a wrong answer's words.
+  // plus who tried to steal it and, for the awards, who passed in the bidding
+  // and a wrong answer's words.
   const r = game.result;
   const missedWith = !r?.correct && !r?.void && r?.text ? String(r.text).slice(0, 60) : '';
   const line = {
@@ -303,6 +355,7 @@ export function nextRound(game, activeIds = null) {
     void: r?.void ?? null,
     passed: Object.keys(game.passed ?? {}).filter((id) => game.passed[id]),
     ...(missedWith ? { text: missedWith } : {}),
+    ...(r?.steal ? { steal: { by: r.steal.by, correct: r.steal.correct } } : {}),
   };
   const log = [...(game.log ?? []), line];
   const round = game.round + 1;
@@ -328,7 +381,7 @@ export function nextRound(game, activeIds = null) {
  *   Big payday       the most points from one portrait
  *   Leftovers        the most of their own bid left unspent on a right name (2+)
  *   Clue collector   named it after buying two hints or more
- *   Vulture          banked the most off other people's misses
+ *   Vulture          the most portraits stolen after somebody's miss (2+)
  *   Overconfident    the lowest bid that missed (roast)
  *   Seeing things    a wrong name, quoted (roast)
  *   Staring contest  missed with the most tiles uncovered, ten or more (roast)
@@ -359,12 +412,9 @@ export function peekAwards(log = [], players = [], { nameOf = () => '' } = {}) {
   const collector = clearBest(rights.filter((l) => l.hints >= 2), (l) => l.hints);
   if (collector) out.push(award('Clue collector', byId(collector.by), `Bought ${collector.hints} hints, then named ${them(collector)}`));
 
-  // A miss pays everyone else at the table.
   const missed = lines.filter((l) => !l.correct);
-  const vulture = clearLeader(sumBy(missed, (l) => Object.fromEntries(
-    players.filter((p) => p.id !== l.by).map((p) => [p.id, WRONG_BONUS]),
-  )), { min: 2 * WRONG_BONUS });
-  if (vulture) out.push(award('Vulture', byId(vulture.id), `Banked ${vulture.n} off other people’s misses`));
+  const vulture = clearLeader(tally(missed.filter((l) => l.steal?.correct), (l) => l.steal.by), { min: 2 });
+  if (vulture) out.push(award('Vulture', byId(vulture.id), `Stole ${vulture.n * STEAL_POINTS} points from other people’s misses`));
 
   const bold = clearBest(missed.filter((l) => Number.isInteger(l.bid)), (l) => l.bid, { dir: 'min' });
   if (bold) out.push(award('Overconfident', byId(bold.by), `Bid ${bold.bid} on ${them(bold)} and missed`, { roast: true }));
@@ -390,7 +440,9 @@ export function peekAwards(log = [], players = [], { nameOf = () => '' } = {}) {
  *   - the player whose turn it is to bid has gone: a pass, or — when no bid is
  *     on the table yet — the turn to open moves to the next player here;
  *   - the bidder has gone mid-peek or mid-answer: the round is void, with no
- *     points either way, because nobody else may answer their bid.
+ *     points either way, because nobody else may answer their bid;
+ *   - the stealer has gone: the picture is revealed with no steal. A bidder who
+ *     leaves by then changes nothing, since their miss is already scored.
  */
 export function settleIfComplete(game, activeIds) {
   if (!game || !activeIds) return { patch: {} };
@@ -405,12 +457,15 @@ export function settleIfComplete(game, activeIds) {
     }
     return { patch: {} };
   }
+  if (game.phase === 'stealing') {
+    return here(game.stealerId) ? { patch: {} } : { patch: { phase: 'revealed' } };
+  }
   if (['peeking', 'answering'].includes(game.phase) && game.bid && !here(game.bid.by)) {
     return {
       patch: {
         phase: 'revealed',
         turnId: null,
-        result: { by: game.bid.by, text: '', correct: false, points: 0, void: 'left' },
+        result: { by: game.bid.by, text: '', correct: false, points: 0, steal: null, void: 'left' },
       },
     };
   }
@@ -456,6 +511,12 @@ function normalizeResult(raw) {
     text: typeof raw.text === 'string' ? raw.text : '',
     correct: Boolean(raw.correct),
     points: numberOr(raw.points, 0),
+    steal: raw.steal?.by != null ? {
+      by: raw.steal.by,
+      text: typeof raw.steal.text === 'string' ? raw.steal.text : '',
+      correct: Boolean(raw.steal.correct),
+      points: numberOr(raw.steal.points, 0),
+    } : null,
     void: raw.void === 'left' || raw.void === 'broken' ? raw.void : null,
   };
 }
@@ -467,7 +528,7 @@ export function normalizeGame(raw) {
   const passed = {};
   for (const [id, v] of Object.entries(raw.passed ?? {})) if (v) passed[id] = true;
   const bid = raw.bid && raw.bid.by != null ? { by: raw.bid.by, n: numberOr(raw.bid.n, MAX_BID) } : null;
-  const phases = ['bidding', 'peeking', 'answering', 'revealed', 'finished'];
+  const phases = ['bidding', 'peeking', 'answering', 'stealing', 'revealed', 'finished'];
   return {
     order: listOf(raw.order),
     scores,
@@ -479,6 +540,9 @@ export function normalizeGame(raw) {
     turnId: raw.turnId ?? null,
     bid,
     passed,
+    lastActor: raw.lastActor ?? null,
+    rival: raw.rival ?? null,
+    stealerId: raw.stealerId ?? null,
     uncovered: listOf(raw.uncovered).map(Number).filter((t) => Number.isInteger(t)),
     hintsTaken: listOf(raw.hintsTaken).filter((h) => typeof h === 'string'),
     result: normalizeResult(raw.result),
@@ -493,6 +557,7 @@ export function normalizeGame(raw) {
       void: l.void === 'left' || l.void === 'broken' ? l.void : null,
       passed: listOf(l.passed).filter((id) => typeof id === 'string'),
       ...(typeof l.text === 'string' && l.text ? { text: l.text } : {}),
+      ...(l.steal?.by != null ? { steal: { by: l.steal.by, correct: Boolean(l.steal.correct) } } : {}),
     })),
   };
 }
@@ -508,6 +573,7 @@ function normalizeCard(raw) {
     name: raw.name ?? '',
     series: raw.series ?? '',
     imageUrl: raw.imageUrl ?? '',
+    open: listOf(raw.open).map(Number).filter((t) => Number.isInteger(t)),
     choices: listOf(raw.choices).filter((c) => typeof c === 'string'),
     hints,
   };

@@ -64,6 +64,8 @@ function Recap({ log, deal, players }) {
         let how;
         if (l.void) how = 'No points this round';
         else if (!l.by) how = '';
+        // The steal in place of the tiles: the line truncates on a phone.
+        else if (l.steal?.correct) how = `${nameOf(l.by)} bid ${l.bid} · ${nameOf(l.steal.by)} stole it`;
         else how = `${nameOf(l.by)} bid ${l.bid} · used ${l.tiles} tile${l.tiles === 1 ? '' : 's'}${l.hints ? `, ${l.hints} hint${l.hints === 1 ? '' : 's'}` : ''}`;
         return (
           // The log only grows, and a round's place in it is its identity.

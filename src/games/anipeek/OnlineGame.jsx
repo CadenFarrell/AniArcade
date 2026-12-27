@@ -30,13 +30,14 @@ export default function OnlineGame({ onBack, onExit }) {
   );
   const suggestions = useMemo(() => suggestionsFor(table), [table]);
 
-  // My move coming round — my turn to bid, or my bid won — once per move.
+  // My move coming round — my turn to bid, my bid won, or a steal — once per move.
   const me = room.myPlayerId;
-  const myTurn = game && ((game.phase === 'bidding' && game.turnId === me) || (game.phase === 'peeking' && game.bid?.by === me));
+  const myTurn = game && ((game.phase === 'bidding' && game.turnId === me) || (game.phase === 'peeking' && game.bid?.by === me)
+    || (game.phase === 'stealing' && game.stealerId === me));
   useSoundCue('turn', myTurn ? `${game.round}:${game.cardIndex}:${game.phase}:${game.bid?.n ?? ''}` : null);
   // Someone else's answer landing: the reveal sound (mine plays through
   // ResultImpact, with the frame).
-  const othersReveal = game?.phase === 'revealed' && game.result && game.result.by !== me;
+  const othersReveal = game?.phase === 'revealed' && game.result && (game.result.steal ?? game.result).by !== me;
   useSoundCue('reveal', othersReveal ? `${game.round}:${game.cardIndex}` : null);
 
   if (!room.roomCode) {
@@ -88,6 +89,7 @@ export default function OnlineGame({ onBack, onExit }) {
       onHint={room.hint}
       onNameNow={room.nameNow}
       onAnswer={room.answer}
+      onSteal={room.steal}
       onSkip={room.skip}
       onNext={room.next}
     />,

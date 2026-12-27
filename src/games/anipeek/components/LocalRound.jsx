@@ -29,6 +29,7 @@ export default function LocalRound({ players, deal, onPlayAgain, onBack }) {
       onHint={round.hint}
       onNameNow={round.nameNow}
       onAnswer={round.answer}
+      onSteal={round.steal}
       onSkip={round.skip}
       onNext={round.next}
     />

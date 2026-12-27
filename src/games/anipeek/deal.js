@@ -7,11 +7,9 @@ import { shuffle } from '../../shared/utils/random';
 import { franchiseTitleKey } from '../../shared/utils/franchise';
 import { resolveShowKey } from '../../shared/utils/facts';
 import { FORMAT_NOUNS, SOURCE_LABELS } from '../../shared/utils/mediaLabels';
-import { CHOICE, HINTS, SPARES, TYPED } from './rules';
+import { CHOICE, CHOICES, FREE_TILES, HINTS, SPARES, TILES, TYPED } from './rules';
 import { preferFresh } from '../../shared/utils/recentDeals';
 import { everyCharacter, portraitPool } from './utils/pool';
-
-const CHOICES = 4;
 
 const capitalize = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
@@ -124,6 +122,10 @@ export function dealGame(players, settings, pack = null, rng = Math.random, { re
       name: card.name,
       series: card.series,
       imageUrl: card.imageUrl,
+      // The tiles that start off (rules.FREE_TILES). Anywhere on the board, so
+      // some portraits open on a face and some on wallpaper: how readable the
+      // three are is what a bid is a judgement about.
+      open: shuffle(Array.from({ length: TILES }, (_, i) => i), rng).slice(0, FREE_TILES),
       choices: answerStyle === CHOICE ? choicesFor(card, everyone, rng, { hintsOn }) : [],
       hints: hintsOn ? hintsFor(card.series, players, pack) : {},
     };
