@@ -40,14 +40,14 @@
 }
 
 @media (min-width: 1024px) {
-  .tier-page { padding-right: calc(var(--strip-width, 348px) + 24px); }
+  .tier-page { padding-right: calc(var(--strip-width, 364px) + 24px); }
   .tier-page > div { max-width: 1400px; }
   .tier-views { flex: 0 1 260px; }
   .tier-help { order: 0; margin: 0 0 8px; display: flex; flex-wrap: wrap; column-gap: 12px; }
   .tier-room { display: none; }
 
   .tier-strip {
-    top: 56px; left: auto; margin: 0; max-width: none; width: var(--strip-width, 348px);
+    top: 56px; left: auto; margin: 0; max-width: none; width: var(--strip-width, 364px);
     display: flex; border-width: 0 0 0 1px; border-radius: 0;
   }
   .tier-strip-handle { height: 100%; width: 20px; flex-shrink: 0; cursor: ew-resize; }

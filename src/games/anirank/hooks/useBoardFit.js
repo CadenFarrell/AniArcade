@@ -1,4 +1,5 @@
 import { useLayoutEffect } from 'react';
+import { setFormat } from '../tiers';
 import { SIDE_FROM, cardWidth, fitCard } from '../utils/boardFit';
 
 // Sizes the cards so every row is on screen at once, beside or above the
@@ -14,33 +15,39 @@ import { SIDE_FROM, cardWidth, fitCard } from '../utils/boardFit';
 const BELOW = 32;
 // The strip under the board, apart from its cards: handle, heading, padding.
 const STRIP_CHROME = 118;
+// What Tiers has that Ranking does not: the letter beside a row, and the padding
+// and borders round each row (TierBoard.css).
+const LETTER = 72;
+const ROW_EDGES = 21;
 const VARS = ['--card-h', '--card-w', '--card-art', '--card-lines', '--card-break'];
 
 export function useBoardFit({ board, list, ranked, editing }) {
   useLayoutEffect(() => {
     const root = document.documentElement;
     const node = board.current;
-    // Ranking is one long column that cannot fit, so its cards keep their size.
     // The controls of "Edit rows" are taller than any card: the size stays put.
-    if (ranked) { for (const name of VARS) root.style.removeProperty(name); return undefined; }
     if (editing || !node) return undefined;
 
+    // Ranking is one long column that cannot fit, but its unplaced cards are the
+    // size Tiers would make them. Full size there, they changed size and count
+    // across with the view, which read as a bug (Caden, 2026-12-27).
+    const { rows } = ranked ? setFormat(list, 'tiers') : list;
     const fit = () => {
       const lanes = [...node.querySelectorAll('[data-lane-cards]')];
-      const width = lanes[0]?.clientWidth;
-      if (!width) return; // jsdom, which lays nothing out
+      if (!lanes[0]?.clientWidth) return; // jsdom, which lays nothing out
+      const width = lanes[0].clientWidth - (ranked ? LETTER : 0);
       const side = window.innerWidth >= SIDE_FROM;
       // Not innerHeight: a phone's changes as its address bar slides away, and
       // the cards would change size under a scrolling thumb.
       const screen = root.clientHeight;
       const top = node.getBoundingClientRect().top + window.scrollY;
-      const edges = node.offsetHeight - lanes.reduce((sum, l) => sum + l.offsetHeight, 0);
+      const edges = ranked ? rows.length * ROW_EDGES : node.offsetHeight - lanes.reduce((sum, l) => sum + l.offsetHeight, 0);
       const height = fitCard({
         room: screen - top - BELOW - edges - (side ? 0 : STRIP_CHROME),
         width,
         // A phone's rows fill after four cards, so there only the empty board
         // is made to fit, and it scrolls from then on.
-        counts: list.rows.map((r) => (side ? r.cards.length : 0)),
+        counts: rows.map((r) => (side ? r.cards.length : 0)),
         spare: side ? 0 : 1,
       });
       // Two lines of name, or one on a small card, which leaves the art more.

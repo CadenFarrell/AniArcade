@@ -33,8 +33,10 @@ export function fitCard({ room, width, counts, spare = 0 }) {
 /** The strip's own size: a height under the board, a width beside it. */
 export const STRIP = {
   height: { min: CARD_MIN + 16, step: 40 },
-  // Three full-size cards across to start with.
-  width: { min: 200, step: 40, start: 348 },
+  // Three full-size cards across to start with, beside a Windows scrollbar (17px)
+  // and the panel's own handle and padding (41px). Without the scrollbar counted
+  // the third card dropped to the next line.
+  width: { min: 200, step: 40, start: 364 },
 };
 /** Tall enough for two rows, where a phone's strip wraps and stops sliding sideways. */
 export const STRIP_WRAPS = 180;

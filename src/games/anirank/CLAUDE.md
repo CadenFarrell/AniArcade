@@ -217,6 +217,7 @@ activates on Space/Enter, the same keypress that fires a button's click, so tile
   fits (`utils/boardFit.js`), counting second lines, down to `CARD_MIN` and then it scrolls. A phone fits the
   empty board only. The size is CSS variables on the page, so board, strip and the card in the air never
   differ. It is worked out from the saved list, never a drag's draft, or the target would move mid-drag.
+  Ranking's unplaced cards take the size Tiers would give them, so switching views changes nothing there.
 - **The strip's edge facing the board drags to resize it** (`useStripSize.js`), kept per device. The heading is
   one line because every line up there makes the cards smaller. Styles are `TierBoard.css`, outside the hub's budget.
 - **Enter in the strip's search picks up the first card shown**, and the search has focus again once

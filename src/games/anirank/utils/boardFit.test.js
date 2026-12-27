@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CARD_MIN, STRIP, clampStrip, fitCard } from './boardFit';
+import { CARD_GAP, CARD_MIN, STRIP, cardWidth, clampStrip, fitCard } from './boardFit';
 import { CARD_HEIGHT } from './tierDrop';
 
 const empty = [0, 0, 0, 0, 0];
@@ -29,6 +29,10 @@ describe('fitCard', () => {
   it('stops where a name still reads, and lets the board scroll', () => {
     expect(fitCard({ room: 300, width: 800, counts: [90, 90, 90, 90, 90] })).toBe(CARD_MIN);
   });
+});
+
+it('starts the strip wide enough for three full-size cards and a scrollbar', () => {
+  expect(STRIP.width.start - 41 - 17).toBeGreaterThanOrEqual(3 * cardWidth(CARD_HEIGHT) + 2 * CARD_GAP);
 });
 
 it('keeps the strip big enough to use, and some board beside it', () => {

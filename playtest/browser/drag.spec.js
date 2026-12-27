@@ -186,6 +186,12 @@ for (const [width, height] of [[1280, 720], [1536, 730], [1920, 950]]) {
     await page.setViewportSize({ width, height });
     const fits = async () => { const v = await allInView(page); return v.last <= 0 && v.card; };
     await expect.poll(fits).toBe(true);
+    // Unplaced cards are one size in both views.
+    const size = async () => (await page.locator('[data-strip] [data-card]').first().boundingBox()).height;
+    const inTiers = await size();
+    await page.getByRole('button', { name: 'Ranking', exact: true }).click();
+    await expect.poll(size).toBe(inTiers);
+    await page.getByRole('button', { name: 'Tiers', exact: true }).click();
     // Sixteen in one row is a second line, which the cards shrink to make room for.
     await page.getByRole('button', { name: 'Edit rows' }).click();
     await page.getByRole('button', { name: 'Fill from tray into row S' }).click();
