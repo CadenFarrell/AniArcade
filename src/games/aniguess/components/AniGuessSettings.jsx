@@ -157,7 +157,12 @@ export default function AniGuessSettings({ values, onChange, local, onReset, pla
 
         {readOnly ? (
           <Field label="Points">
-            <SettingValue>{['1st', '2nd', '3rd', 'everyone else'].map((who, i) => `${who} ${pointsPerPosition[i]}`).join(', ')}</SettingValue>
+            {/* A line a place: in one row with commas the places and the numbers ran together. */}
+            <ul className="mt-1">
+              {POSITIONS.map(({ label }, i) => (
+                <li key={label}>{label}: <SettingValue>{pointsPerPosition[i]}</SettingValue></li>
+              ))}
+            </ul>
           </Field>
         ) : <p className="mb-1 text-base text-fg-strong">Points for each place:</p>}
         {/* One per row rather than four across. Four steppers sharing a row left

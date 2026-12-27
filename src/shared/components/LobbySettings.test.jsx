@@ -41,6 +41,9 @@ describe('the settings in a lobby', () => {
     // fieldset, where a browser stops only the form controls.
     fireEvent.click(screen.getByText('More settings'));
     expect(fold.open).toBe(true);
+    // One place a line, never packed into one with commas.
+    expect([...container.querySelectorAll('li')].map((li) => li.textContent))
+      .toEqual(['1st place: 3', '2nd place: 2', '3rd place: 1', 'Everyone else: 0']);
     // Nothing that only the host can use.
     expect(screen.queryByText(/You're the host/)).toBeNull();
     expect(screen.queryByText(/Reset to defaults/)).toBeNull();

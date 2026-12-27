@@ -11,16 +11,17 @@ import { eligibleItems, opinionPoolCounts, popularItems } from '../utils/deck';
 import { DEFAULT_PREFS, axisIdOf, resolveSavedAxis } from '../prefs';
 import { AXES, axisForPopular, getAxis, popularAllows } from '../axes';
 import { usePopularShowList } from '../hooks/usePopularShowList';
-import { modeSummary } from '../modeSummary';
+import { modeLines, modeSummary } from '../modeSummary';
 import { BOARD_SIZE } from '../rules';
 import LobbySettings, { HostNote } from '../../../shared/components/LobbySettings';
 import { useLobbySettings } from '../../../shared/hooks/useLobbySettings';
 import SetupLayout, { StartBar } from '../../../shared/components/SetupLayout';
 import descriptor from '../index';
-import { Banner, Button, Card } from '../../../shared/ui';
+import { Banner, Button, Card, Field, SettingValue } from '../../../shared/ui';
 
-// Everything a guest reads: the saved options, plus the mode in a sentence.
-const SHARED_PREFS = { ...DEFAULT_PREFS, summary: '' };
+// Everything a guest reads: the saved options, plus the mode in words. `lines` is
+// empty for a comparison, and from a host still on the build before it.
+const SHARED_PREFS = { ...DEFAULT_PREFS, summary: '', lines: [] };
 
 // The online lobby. The room code, roster, list import and guest wait card are
 // shared/components/Lobby.jsx; what lives here is AniRank's own host-only
@@ -56,13 +57,13 @@ export default function OnlineLobby({ room }) {
     blind: ownBlind, format: ownFormat, rounds: ownRounds, axisId: axisIdOf(ownAxis),
   };
   // What this room will play: these on the host's phone, the host's on a
-  // guest's. The mode goes along as a sentence, since a prompt the host wrote is
+  // guest's. The mode goes along in words, since a prompt the host wrote is
   // on their phone alone and its id means nothing here.
-  const summary = modeSummary({
+  const mode = {
     axis: ownAxis, format: ownPool === 'popular' ? 'round' : ownFormat, online: true,
     popular: ownPool === 'popular', rounds: ownRounds, scoring: ownScoring,
-  });
-  const shown = useLobbySettings(room, { ...remembered, summary }, SHARED_PREFS);
+  };
+  const shown = useLobbySettings(room, { ...remembered, summary: modeSummary(mode), lines: modeLines(mode) }, SHARED_PREFS);
   const { pool, sharedOnly, showsOff, scoring, blind, format, rounds } = shown;
   const axis = room.isHost ? ownAxis : resolveSavedAxis(shown.axisId, []);
 
@@ -242,7 +243,11 @@ export default function OnlineLobby({ room }) {
             />
           ) : (
             <Card title="What you’ll play" className="mb-6">
-              <p className="text-lg text-fg-strong">{shown.summary}</p>
+              {shown.lines.length
+                ? shown.lines.map(([label, value]) => (
+                  <Field key={label} label={label}><SettingValue>{value}</SettingValue></Field>
+                ))
+                : <p className="text-lg text-fg-strong">{shown.summary}</p>}
             </Card>
           )}
 
