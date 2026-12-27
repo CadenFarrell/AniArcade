@@ -2,7 +2,8 @@
 // tap a tray card to lift it, tap "Place X in slot N" to drop it, and a filled
 // slot offers "Pick up", "Swap … with …" and "Take … out". Drag exists too,
 // but it is pointer-only by design (TierBoard.jsx's note), so jsdom cannot do
-// it; the browser layer has one real drag check instead.
+// it. On the tier board drag is the main way, and tapping the backup the bot
+// plays; the browser layer drags for real (browser/drag.spec.js).
 //
 // The bot fills every slot in a random order, now and then rearranging a
 // placed card first so the swap and take-out paths are exercised, and locks
@@ -43,8 +44,9 @@ function boardAction(snap, ctx) {
 }
 
 // The tier builder (TierMode.jsx): a picker of saved lists per player, then a
-// board of rows. A held card shows "＋ Place in <row>" targets; a placed card
-// carries a "Return … to the tray" control, which is how tray cards are told
+// board of rows. While a card is held each row's letter is a "Place in <row>"
+// button (Ranking has "Place at the bottom"), and a tap on a placed card takes
+// its place. A placed card carries a "Return … to the tray" control, which is how tray cards are told
 // apart from placed ones (both are aria-pressed tiles).
 function tierAction(snap, ctx) {
   const { rng, memory, playing = ctx.scenario.names } = ctx;
@@ -73,16 +75,22 @@ function tierAction(snap, ctx) {
     return click(find(snap, /saved lists/i), 'back to lists');
   }
 
-  const zones = findAll(snap, /^place/i);
-  if (zones.length) return click(rng.pick(zones), 'place in a row');
+  const placed = new Set(findAll(snap, /^return .* to the tray$/i).map((c) => c.name.replace(/^return | to the tray$/gi, '')));
+  // In Ranking a placed card's name starts with its number.
+  const isPlaced = (c) => placed.has(c.name) || placed.has(c.name.replace(/^\d+\s*/, ''));
+  const zones = findAll(snap, /^place (in .+|at the bottom)$/i);
+  if (zones.length) {
+    const tiles = snap.controls.filter((c) => c.pressed === false && !c.disabled && isPlaced(c));
+    if (tiles.length && rng.chance(0.2)) return click(rng.pick(tiles), 'take a placed card’s place');
+    return click(rng.pick(zones), 'place in a row');
+  }
 
   if (rng.chance(0.03)) {
     const odd = findAll(snap, /^tiers$|^ranking$|edit rows|done editing|^▲$|^▼$|return .* to the tray/i);
     if (odd.length) return click(rng.pick(odd), 'rearrange the board');
   }
-  const placed = new Set(findAll(snap, /^return .* to the tray$/i).map((c) => c.name.replace(/^return | to the tray$/gi, '')));
   const tray = snap.controls.filter((c) => c.pressed === false && !c.disabled
-    && !/^(tiers|ranking|edit rows)$/i.test(c.name) && !placed.has(c.name.replace(/^\d+\s*/, '').replace(/\s*, row .{1,4}$/, '')));
+    && !/^(tiers|ranking|edit rows)$/i.test(c.name) && !isPlaced(c));
   if (tray.length) return click(rng.pick(tray), 'pick up a card');
   return null;
 }

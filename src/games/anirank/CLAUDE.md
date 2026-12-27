@@ -132,8 +132,10 @@ so **the rows survive it** (Caden's call; it used to flatten and re-cut them beh
 - **A ranking that never had rows is one unlabelled row** (`isUntiered`): every ranking saved before
   the toggle, and an empty default list flipped to Ranking, whose cards would otherwise all be filed
   under S. Showing one as tiers cuts it into five even rows, once.
-- **In Ranking a card joins the row of the card it is dropped on** (`moveInRanking`, which ends in the
-  one mutator, `moveCard`). Each card wears its row as a chip, so that is never a surprise.
+- **Ranking shows numbers only, and a card's tier follows from its number and the row SIZES**
+  (`moveInRanking`; Caden, 2026-12-26, replacing "join the row of the card you drop it on"). With 2 in
+  S and 3 in A, moving #7 to #1 makes it S and pushes the old #2 into A. A new card makes the row
+  owning that number one bigger, a removed one makes its row one smaller, and empty rows stay empty.
 - A comparison reads the view a list was left in: a row's cards tie in Tiers and have places in Ranking.
 - `prefs.js` `setupFormat` reads a remembered `'ranked'` as the tier list.
 
@@ -184,13 +186,30 @@ saved list, so a half-finished ranking resumes on the same question.
 - **Its cards are the owner's own list**, never the table's shared pool, unlike the other formats.
 - `publishedList` drops how a list was made before it goes to a room; `chosen` can be hundreds of names.
 
-**Tap-to-assign is the primary gesture and the only keyboard path; drag is pointer-only.**
-dnd-kit's `KeyboardSensor` activates on Space/Enter, the same keypress that fires a button's
-click, so wiring it to a tile that is also tap-to-hold makes one key mean two things. Every
-tile and every row target is a real `<button>` instead, which is a complete keyboard story;
-`@dnd-kit` adds `useDroppable` per row and a `DragOverlay` on top of it for pointers only.
-`PointerSensor` needs `activationConstraint: { distance: 8 }` or it swallows the click and
-the primary gesture stops working.
+## The tier board: dragging (`hooks/useTierDrag.js`)
+
+**Drag is the main way to place cards, tuned for a mouse; tapping is the quiet backup and the only
+keyboard path** (Caden, 2026-12-26). Both end in `moveCard` / `moveInRanking` with a row and an
+index, and a tap on a placed card means what a drop on it means. dnd-kit's `KeyboardSensor`
+activates on Space/Enter, the same keypress that fires a button's click, so tiles are real
+`<button>`s instead, and each row's letter becomes a "Place in S" button while a card is held.
+
+- **Cards slide apart where the card will land.** Sortable only does that inside one row, so a card
+  over another row, or lifted from the strip, is put into a `draft` list that the board draws.
+  Nothing is saved until the drop, which is one move on the real list.
+- **Where it lands is read off the page at that moment** (`targetAt`, with the maths in
+  `utils/tierDrop.js`), never from dnd-kit's `over` or its measured boxes: rows shift as one grows a
+  line, and `over` is as old as the last render. A quick flick used to land nowhere.
+- **The mouse release ends the drag by itself** (`finish`). On a very quick flick dnd-kit never calls
+  `onDragEnd`, which left a card in the air and the page scrolling.
+- **The unplaced strip is pinned over the board** (`TierTray.jsx`), so it is asked before the rows it
+  covers. dnd-kit's auto-scroll is off because the strip lies in its bottom trigger zone: lifting a
+  card scrolled the board away. The hook scrolls near the top bar and just above the strip.
+- **Every tile is one size** and slides with `CSS.Translate`, or cards stretch into each other's boxes.
+- **A finger holds a card (220ms) to lift it, so no `touch-none` on tiles**: a swipe has to scroll.
+  `MouseSensor` needs its few pixels of `distance` or it swallows the click.
+
+jsdom cannot drag. `playtest/browser/drag.spec.js` does; look at a change here in a real browser too.
 
 **`utils/tierTone.js` is the one place red-at-the-bottom is semantic rather than vibe.**
 `index.css` assigns lime = yes/correct and red = no/wrong; a tier list's top row *is* the

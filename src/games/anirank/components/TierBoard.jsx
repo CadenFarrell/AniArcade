@@ -1,56 +1,59 @@
 import { useMemo, useState } from 'react';
-import {
-  DndContext, DragOverlay, PointerSensor, closestCorners, useDroppable, useSensor, useSensors,
-} from '@dnd-kit/core';
-import { SortableContext, rectSortingStrategy, useSortable } from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
+import { DndContext, DragOverlay, useDroppable } from '@dnd-kit/core';
+import { SortableContext, rectSortingStrategy, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import {
   MAX_ROWS, RANKED_ROW_ID, addRow, clearRow, fillRow, isUntiered, moveCard, moveInRanking, moveRow,
   placedIds, removeRow, renameRow, rowOf, setFormat, trayCards,
 } from '../tiers';
 import { boardLine } from '../modeSummary';
 import { tierTone } from '../utils/tierTone';
-import { Badge, Banner, Button, Card, GhostButton, Icon, Input, Screen } from '../../../shared/ui';
+import { CARD_HEIGHT, zoneId } from '../utils/tierDrop';
+import { useTierDrag } from '../hooks/useTierDrag';
+import { SortableTile, Tile } from './TierTile';
+import TierTray from './TierTray';
+import { Badge, Banner, Button, Card, Icon, Input, Screen } from '../../../shared/ui';
 
 // The tier list builder, and its two views of one list: Tiers draws the rows,
-// Ranking draws every card in one numbered column with its row as a chip. The
-// toggle between them keeps the rows (see ../tiers.js setFormat), so it needs
-// no warning.
+// Ranking draws every card in one numbered column. Ranking shows no letters: a
+// card's tier follows from its number and the size of each row (see
+// ../tiers.js moveInRanking). The toggle keeps the rows, so it needs no warning.
 //
-// TWO GESTURES, ONE MUTATOR. Every tap and every drag ends in tiers.moveCard
-// (through moveInRanking in the Ranking view),
-// which is what stops the two from drifting the way a second implementation
-// always does.
+// TWO GESTURES, ONE MUTATOR. Every tap and every drag ends in tiers.moveCard or
+// moveInRanking with a row and an index, which is what stops the two from
+// drifting the way a second implementation always does.
 //
-//   tap   the primary gesture, and the reason is the same one RankBoard gives:
-//         this is built for a phone. At two hundred cards it is also simply
-//         better than dragging, because there is no drag-while-the-page-scrolls
-//         problem — you tap a card, then tap the row you want it in.
-//   drag  the refinement, for ordering inside a row and for a mouse.
+//   drag  the main way, tuned for a mouse (Caden, 2026-12-26). Cards slide
+//         apart where the card will land; hooks/useTierDrag.js. A finger holds
+//         a card for a moment to lift it, so a swipe still scrolls.
+//   tap   the quiet backup: tap a card, then tap where it goes. A tap on a card
+//         means the same as a drop on it.
 //
 // DRAG IS DELIBERATELY POINTER-ONLY. dnd-kit's KeyboardSensor activates on
 // Space/Enter, which is the same keypress that fires a button's click — so
 // wiring it to these tiles would make one key mean both "pick up" and "hold".
-// The keyboard path is the tap path instead, and it is complete: every tile and
-// every row is a real <button>, so a keyboard user can place any card anywhere
-// without a pointer. That is a better answer than a half-working keyboard drag.
+// The keyboard path is the tap path instead, and it is complete: every tile is a
+// real <button>, and so is every row's letter while a card is held.
 
-// Droppable zones are namespaced because card ids are folded titles: a show
-// called "Tray" would otherwise produce the id the tray is listening on.
-const ZONE = 'zone:';
-const TRAY = 'tray';
-
-// Above this the tray renders a search-filtered window instead of everything.
-// A character pool runs to a few thousand cards, and the honest fix is to say
-// so rather than to quietly render the first N (see the note under the tray) or
-// to pull in a virtualization library this app has never needed.
-const TRAY_CAP = 120;
-
-const zoneIdOf = (list, id) => {
-  const key = String(id);
-  if (key.startsWith(ZONE)) return key.slice(ZONE.length);
-  return rowOf(list, key)?.id ?? TRAY;
+// Space, Enter and Tab reach the tap path, so dnd-kit's own spoken instructions
+// ("press space to pick up, arrow keys to move") would describe nothing here.
+const SPOKEN = {
+  screenReaderInstructions: { draggable: 'Press Enter to hold this card, then choose where it goes.' },
 };
+
+const lanesOf = (list) => (list.format === 'ranked'
+  ? [{ id: RANKED_ROW_ID, label: '', cards: placedIds(list) }]
+  : list.rows);
+
+const reducedMotion = () => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+
+/** What to do in this view, with the player's own numbers in it. */
+function helpLine(list) {
+  if (list.format !== 'ranked') return 'Drag a card to where you want it. The order inside a row only counts in Ranking.';
+  const top = isUntiered(list) ? null : list.rows.find((r) => r.cards.length);
+  if (!top) return 'Drag a card to its place.';
+  const n = top.cards.length;
+  return `Drag a card to its place. Your rows keep their sizes, so ${n === 1 ? `number 1 is ${top.label}` : `the top ${n} are ${top.label}`}.`;
+}
 
 export default function TierBoard({
   list, cards, axis, dropped = 0, saveError, onChange, onBack, onCompare, canCompare,
@@ -59,79 +62,44 @@ export default function TierBoard({
   // they are two different gestures and sharing one variable made a drag look
   // like a held card once it ended.
   const [heldId, setHeldId] = useState(null);
-  const [draggingId, setDraggingId] = useState(null);
-  const [query, setQuery] = useState('');
   const [editRows, setEditRows] = useState(false);
 
-  const byId = useMemo(() => new Map(cards.map((c) => [c.id, c])), [cards]);
-  const tray = useMemo(() => trayCards(list, cards), [list, cards]);
-  const placed = placedIds(list).length;
-  const ranked = list.format === 'ranked';
-  const untiered = isUntiered(list);
-
-  // Ranking is one lane holding every row's cards, each wearing its row's chip.
-  const lanes = ranked ? [{ id: RANKED_ROW_ID, label: '', cards: placedIds(list) }] : list.rows;
-  const chips = useMemo(() => new Map(ranked && !untiered
-    ? list.rows.flatMap((row, i) => row.cards.map((id) => [
-      id, { label: row.label, tone: tierTone(i, list.rows.length) },
-    ]))
-    : []), [list, ranked, untiered]);
-
-  const shown = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return tray.slice(0, TRAY_CAP);
-    return tray
-      .filter((c) => `${c.title} ${c.subtitle}`.toLowerCase().includes(q))
-      .slice(0, TRAY_CAP);
-  }, [tray, query]);
-  const matched = query.trim()
-    ? tray.filter((c) => `${c.title} ${c.subtitle}`.toLowerCase().includes(query.trim().toLowerCase())).length
-    : tray.length;
-
-  // A distance constraint rather than a delay: without it dnd-kit swallows the
-  // click, and tap-to-place — the primary gesture — would stop working on every
-  // tile that is also draggable.
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }));
-
   const apply = (next) => { if (next !== list) onChange(next); };
+  const ranked = list.format === 'ranked';
+
+  // `shown` is the list with the card in the air already where it would land.
+  const { shown, draggingId, board, dndProps } = useTierDrag({
+    list, ranked, onStart: () => setHeldId(null), onDrop: apply,
+  });
+
+  const byId = useMemo(() => new Map(cards.map((c) => [c.id, c])), [cards]);
+  const tray = useMemo(() => trayCards(shown, cards), [shown, cards]);
+  const placed = placedIds(list).length;
+  const lanes = lanesOf(shown);
+  const held = heldId ? byId.get(heldId) : null;
 
   const showAs = (format) => {
     setEditRows(false);
     apply(setFormat(list, format));
   };
 
-  // One tap handler for every tile, placed or not. Tapping the held card again
-  // puts it down; tapping a different one swaps what is held, rather than
-  // silently doing nothing.
-  const handleTile = (cardId) => setHeldId((prev) => (prev === cardId ? null : cardId));
-
-  const handleZone = (rowId) => {
-    if (!heldId) return;
-    apply(ranked && rowId != null ? moveInRanking(list, heldId) : moveCard(list, heldId, rowId));
+  const place = (rowId, index = null) => {
+    if (!held) return;
+    apply(ranked && rowId != null ? moveInRanking(list, heldId, index) : moveCard(list, heldId, rowId, index));
     setHeldId(null);
   };
 
-  const handleDragEnd = ({ active, over }) => {
-    setDraggingId(null);
-    if (!over) return;
-    const toZone = zoneIdOf(list, over.id);
-    if (toZone === TRAY) return apply(moveCard(list, active.id, null));
-    if (ranked) {
-      return apply(moveInRanking(list, String(active.id), String(over.id).startsWith(ZONE) ? null : String(over.id)));
-    }
-
-    // Dropped ON a card: take that card's slot. The index is read BEFORE the
-    // lift, which is what makes this match arrayMove for a move inside one row —
-    // moveCard resolves the index after removing, and the two cancel out.
-    const row = list.rows.find((r) => r.id === toZone);
-    const at = String(over.id).startsWith(ZONE) ? -1 : row?.cards.indexOf(String(over.id)) ?? -1;
-    // `at >= 0` alone would be wrong: null >= 0 is true in JS, so a drop on the
-    // lane itself would insert at index null and land at the front.
-    apply(moveCard(list, active.id, toZone, at >= 0 ? at : null));
+  // A tap on a placed card: put down what is held, in that card's place, or
+  // pick this one up. The same place a drop on it would take.
+  const tapPlaced = (row, cardId) => {
+    if (!held || heldId === cardId) setHeldId(held ? null : cardId);
+    else place(row.id, row.cards.indexOf(cardId));
   };
+  // The strip has no places in it, so a tap there only ever picks up.
+  const tapTray = (cardId) => setHeldId((prev) => (prev === cardId ? null : cardId));
 
   return (
-    <>
+    <DndContext accessibility={SPOKEN} {...dndProps}>
       <Screen width="lg" onBack={onBack} backLabel="← Saved lists">
         <header className="mb-6">
           <h1 className="font-display text-3xl font-black text-fg-strong">{list.name || 'Untitled list'}</h1>
@@ -156,9 +124,8 @@ export default function TierBoard({
           <ViewButton active={ranked} onClick={() => showAs('ranked')}>Ranking</ViewButton>
         </div>
         <p className="mb-4 text-sm text-fg-helper">
-          {ranked
-            ? `Drag a card onto another to take its place${untiered ? '' : ' and join its row'}.`
-            : 'The order inside a row only counts in Ranking.'}
+          {helpLine(list)}
+          <span className="hidden pointer-coarse:inline"> Hold a card for a moment to pick it up.</span>
         </p>
 
         <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -181,14 +148,8 @@ export default function TierBoard({
           )}
         </div>
 
-        <DndContext
-          sensors={sensors}
-          collisionDetection={closestCorners}
-          onDragStart={({ active }) => { setDraggingId(String(active.id)); setHeldId(null); }}
-          onDragCancel={() => setDraggingId(null)}
-          onDragEnd={handleDragEnd}
-        >
-          <Card padding="sm" className="mb-6">
+        <Card padding="sm" className="mb-6">
+          <div ref={board}>
             {lanes.map((row, i) => (
               <TierRow
                 key={row.id}
@@ -197,11 +158,11 @@ export default function TierBoard({
                 count={lanes.length}
                 ranked={ranked}
                 byId={byId}
-                chips={chips}
                 heldId={heldId}
+                draggingId={draggingId}
                 editing={editRows}
-                onTile={handleTile}
-                onZone={() => handleZone(row.id)}
+                onTile={(cardId) => tapPlaced(row, cardId)}
+                onZone={() => place(row.id)}
                 onEject={(cardId) => apply(moveCard(list, cardId, null))}
                 onRename={(label) => apply(renameRow(list, row.id, label))}
                 onMove={(delta) => apply(moveRow(list, row.id, delta))}
@@ -211,53 +172,40 @@ export default function TierBoard({
                 canRemove={list.rows.length > 1}
               />
             ))}
+          </div>
 
-            {editRows && !ranked && list.rows.length < MAX_ROWS && (
-              <div className="pt-2">
-                <Button variant="neutral" size="sm" fullWidth onClick={() => apply(addRow(list))}>
-                  ＋ Add a row
-                </Button>
-              </div>
-            )}
-          </Card>
+          {editRows && !ranked && list.rows.length < MAX_ROWS && (
+            <div className="pt-2">
+              <Button variant="neutral" size="sm" fullWidth onClick={() => apply(addRow(list))}>
+                ＋ Add a row
+              </Button>
+            </div>
+          )}
+        </Card>
 
-          <TrayZone
-            cards={shown}
-            total={tray.length}
-            matched={matched}
-            query={query}
-            onQuery={setQuery}
-            heldId={heldId}
-            onTile={handleTile}
-            onDropHere={() => handleZone(null)}
-          />
-
-          {/* Without an overlay a tile dragged out of its row is clipped by the
-              row it came from, so it vanishes exactly when you need to aim it. */}
-          <DragOverlay>
-            {draggingId && byId.get(draggingId)
-              ? <Tile card={byId.get(draggingId)} dragging />
-              : null}
-          </DragOverlay>
-        </DndContext>
+        {/* Room for the strip, so the last row can be scrolled clear of it. */}
+        <div aria-hidden="true" className="h-64" />
       </Screen>
 
-      {/* Sticky rather than inline, because at two hundred cards the tray and
-          the row you are aiming at are rarely on screen together. */}
-      {heldId && byId.get(heldId) && (
-        <div
-          role="status"
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-ink bg-surface-2 px-4 py-3
-            text-center"
-        >
-          <span className="font-display text-base font-extrabold text-fg-strong">
-            Holding {byId.get(heldId).title}
-          </span>
-          <span className="ml-2 text-base text-fg-helper">{ranked ? 'Tap “Place at the bottom”' : 'Tap a row to place it'}</span>
-          <GhostButton className="ml-3" onClick={() => setHeldId(null)}>Put down</GhostButton>
-        </div>
-      )}
-    </>
+      {/* Outside Screen, like every pinned bar: its page-turn clips what is in it. */}
+      <TierTray
+        cards={tray}
+        held={held}
+        heldPlaced={Boolean(held && rowOf(list, heldId))}
+        draggingId={draggingId}
+        onTile={tapTray}
+        onPutBack={() => place(null)}
+        onPutDown={() => setHeldId(null)}
+      />
+
+      {/* Without an overlay a tile dragged out of its row is clipped by the
+          row it came from, so it vanishes exactly when you need to aim it. */}
+      <DragOverlay dropAnimation={reducedMotion() ? null : undefined}>
+        {draggingId && byId.get(draggingId)
+          ? <Tile card={byId.get(draggingId)} wide={ranked && Boolean(rowOf(list, draggingId))} dragging />
+          : null}
+      </DragOverlay>
+    </DndContext>
   );
 }
 
@@ -278,22 +226,26 @@ function ViewButton({ active, onClick, children }) {
   );
 }
 
-// One lane. The label chip is the row's identity and the lane is its drop
-// target; they are never the same control, because "place the card I am
-// holding" and "rename this row" must not share a tap.
+// One lane. The letter is the row's identity and the lane is its drop target.
+// While a card is held the letter is also the button that places it at the end
+// of the row. That comes before editing: with the rename boxes left up, a card
+// held in "Edit rows" had nowhere a keyboard could put it.
 function TierRow({
-  row, index, count, ranked, byId, chips, heldId, editing,
+  row, index, count, ranked, byId, heldId, draggingId, editing,
   onTile, onZone, onEject, onRename, onMove, onRemove, onClear, onFill, canRemove,
 }) {
-  const { setNodeRef, isOver } = useDroppable({ id: `${ZONE}${row.id}` });
+  const { setNodeRef } = useDroppable({ id: zoneId(row.id) });
   const tone = tierTone(index, count);
+  const letter = `grid h-full w-full min-h-14 place-items-center rounded-pop-sm border-2 ${tone.bg}`;
+  const label = <span className={`font-display text-2xl font-black ${tone.text}`}>{row.label}</span>;
+  const landing = draggingId && row.cards.includes(draggingId);
 
   return (
     <div className="border-b-2 border-line-soft py-2 last:border-b-0">
       <div className="flex items-stretch gap-2">
         {!ranked && (
           <div className="flex w-16 flex-shrink-0 flex-col gap-1">
-            {editing ? (
+            {editing && !heldId ? (
               // Uncontrolled on purpose. renameRow refuses to blank a label —
               // a row with no name has nothing to tap — so a controlled input
               // would snap back the moment you cleared it to retype.
@@ -304,25 +256,43 @@ function TierRow({
                 aria-label={`Rename row ${row.label}`}
                 className="h-11 w-full text-center font-display text-lg font-black"
               />
-            ) : (
-              <div
-                className={`grid h-full min-h-14 place-items-center rounded-pop-sm border-2
-                  border-ink ${tone.bg}`}
+            ) : heldId ? (
+              <button
+                type="button"
+                onClick={onZone}
+                aria-label={`Place in ${row.label}`}
+                className={`focus-pop cursor-pointer border-pop-amber ${letter}`}
               >
-                <span className={`font-display text-2xl font-black ${tone.text}`}>{row.label}</span>
-              </div>
+                {label}
+              </button>
+            ) : (
+              <div className={`border-ink ${letter}`}>{label}</div>
             )}
           </div>
         )}
 
+        {/* The blank part of a row takes a held card too. Mouse and finger
+            only: the row's letter is the same press for a keyboard. `relative`
+            because useTierDrag measures the tiles from this box. */}
+        {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
         <div
           ref={setNodeRef}
-          className={`min-w-0 flex-1 rounded-pop-sm border-2 border-dashed p-1.5 transition-colors
-            ${isOver ? 'border-pop-amber bg-pop-amber/10' : 'border-line'}`}
+          data-lane={row.id}
+          onClick={(e) => { if (heldId && !e.target.closest('button')) onZone(); }}
+          className={`relative min-w-0 flex-1 rounded-pop-sm border-2 border-dashed p-1.5 transition-colors
+            ${landing ? 'border-pop-amber bg-pop-amber/10' : 'border-line'}
+            ${heldId ? 'cursor-pointer' : ''}`}
         >
-          <SortableContext items={row.cards} strategy={rectSortingStrategy}>
-            <div className={ranked ? 'flex flex-col gap-1.5' : 'flex flex-wrap gap-1.5'}>
-              {row.cards.map((id, i) => {
+          <SortableContext
+            id={row.id}
+            items={row.cards}
+            strategy={ranked ? verticalListSortingStrategy : rectSortingStrategy}
+          >
+            <div
+              className={ranked ? 'flex flex-col gap-1.5' : 'flex flex-wrap gap-1.5'}
+              style={ranked ? undefined : { minHeight: CARD_HEIGHT }}
+            >
+              {row.cards.map((id) => {
                 const card = byId.get(id);
                 if (!card) return null;
                 return (
@@ -330,8 +300,6 @@ function TierRow({
                     key={id}
                     card={card}
                     held={heldId === id}
-                    position={ranked ? i + 1 : null}
-                    chip={chips.get(id)}
                     wide={ranked}
                     onTap={() => onTile(id)}
                     onEject={() => onEject(id)}
@@ -339,27 +307,27 @@ function TierRow({
                 );
               })}
 
-              {/* The tap target. Only rendered while something is held, so a
-                  finished board is not littered with empty placeholders. */}
-              {heldId && (
-                <button
-                  type="button"
-                  onClick={onZone}
-                  className={`focus-pop rounded-pop-sm border-2 border-dashed border-pop-amber
-                    bg-pop-amber/10 px-3 font-display text-sm font-extrabold text-pop-amber
-                    hover:bg-pop-amber/20 ${ranked ? 'h-12 w-full' : 'h-24 w-24'}`}
-                >
-                  ＋ Place {ranked ? 'at the bottom' : `in ${row.label}`}
-                </button>
-              )}
-
               {/* fg-subtle, not fg-disabled: this is a note to read, and only a
                   disabled control is exempt from 4.5:1. */}
-              {!heldId && row.cards.length === 0 && (
-                <span className="px-2 py-6 text-sm text-fg-subtle">Empty</span>
+              {row.cards.length === 0 && (
+                <span className="px-2 py-6 text-sm text-fg-subtle">
+                  {ranked ? 'Drag your first card here.' : 'Empty'}
+                </span>
               )}
             </div>
           </SortableContext>
+
+          {/* Ranking has no letters to press, so last place has a line. */}
+          {ranked && heldId && (
+            <button
+              type="button"
+              onClick={onZone}
+              className="focus-pop mt-1.5 w-full rounded-pop-sm py-2 text-center text-sm font-bold
+                text-pop-amber"
+            >
+              Place at the bottom
+            </button>
+          )}
         </div>
       </div>
 
@@ -385,171 +353,6 @@ function TierRow({
             Remove row<span className="sr-only"> {row.label}</span>
           </Button>
         </div>
-      )}
-    </div>
-  );
-}
-
-function TrayZone({ cards, total, matched, query, onQuery, heldId, onTile, onDropHere }) {
-  const { setNodeRef, isOver } = useDroppable({ id: `${ZONE}${TRAY}` });
-  const hidden = matched - cards.length;
-
-  return (
-    <Card title={`Unplaced · ${total}`} padding="lg" className="mb-6">
-      <Input
-        type="search"
-        value={query}
-        onChange={(e) => onQuery(e.target.value)}
-        placeholder="Search unplaced…"
-        aria-label="Search unplaced cards"
-        className="mb-3 w-full"
-      />
-
-      {heldId && (
-        <Button variant="neutral" size="sm" fullWidth className="mb-3" onClick={onDropHere}>
-          Put it back here
-        </Button>
-      )}
-
-      <div
-        ref={setNodeRef}
-        className={`min-h-24 rounded-pop-sm border-2 border-dashed p-1.5 transition-colors
-          ${isOver ? 'border-pop-amber bg-pop-amber/10' : 'border-line'}`}
-      >
-        <SortableContext items={cards.map((c) => c.id)} strategy={rectSortingStrategy}>
-          <div className="flex flex-wrap gap-1.5">
-            {cards.map((card) => (
-              <SortableTile
-                key={card.id}
-                card={card}
-                held={heldId === card.id}
-                onTap={() => onTile(card.id)}
-              />
-            ))}
-            {!cards.length && (
-              <span className="px-2 py-6 text-sm text-fg-subtle">
-                {total ? 'Nothing matches that search.' : 'Everything is placed.'}
-              </span>
-            )}
-          </div>
-        </SortableContext>
-      </div>
-
-      {/* Said out loud rather than silently truncated: a tray that shows the
-          first 120 of two thousand looks identical to one that is complete. */}
-      {hidden > 0 && (
-        <p className="mt-3 text-center text-sm text-fg-helper">
-          {hidden} more not shown. Search to narrow it down.
-        </p>
-      )}
-    </Card>
-  );
-}
-
-function SortableTile({ card, held, position, chip, wide, onTap, onEject }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
-    useSortable({ id: card.id });
-
-  return (
-    <Tile
-      card={card}
-      held={held}
-      position={position}
-      chip={chip}
-      wide={wide}
-      onTap={onTap}
-      onEject={onEject}
-      innerRef={setNodeRef}
-      style={{ transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.3 : 1 }}
-      handleProps={{ ...attributes, ...listeners }}
-    />
-  );
-}
-
-/**
- * One card.
- *
- * TITLE-FIRST, NEVER IMAGE-ONLY. Seed and hand-entered profiles carry no
- * coverImageUrl at all — only an AniList import writes one — so a tiermaker-style
- * grid of covers renders as a wall of grey boxes for anyone who has not
- * imported. The art is a thumbnail on top of the name, not instead of it.
- *
- * `touch-none` on the draggable surface, or a drag on a phone scrolls the page
- * underneath it instead of moving the card.
- */
-function Tile({
-  card, held, position, chip, wide, dragging, onTap, onEject, innerRef, style, handleProps = {},
-}) {
-  // Two layouts, and every size class picked in one place per layout: mixing
-  // `text-[11px]` and `text-sm` into one class string is a coin toss, because
-  // Tailwind resolves conflicts by CSS order and not by the order they are written.
-  const frame = wide
-    ? 'flex w-full items-center gap-2 p-1.5'
-    : 'flex w-24 flex-col items-center gap-1 p-1.5';
-  const art = wide ? 'h-10 w-10' : 'h-14 w-full';
-  const name = wide
-    ? 'min-w-0 flex-1 truncate text-sm'
-    : 'line-clamp-2 w-full text-center text-[11px]';
-
-  return (
-    <div
-      ref={innerRef}
-      style={style}
-      className={`relative touch-none rounded-pop-sm border-2 transition-colors
-        ${wide ? 'flex items-center' : ''}
-        ${held ? 'border-pop-amber bg-pop-amber/20' : 'border-line bg-surface-2'}
-        ${dragging ? 'shadow-pop' : ''}`}
-    >
-      <button
-        type="button"
-        {...handleProps}
-        onClick={onTap}
-        aria-pressed={held}
-        title={card.title}
-        className={`focus-pop cursor-grab rounded-pop-sm text-left ${frame}`}
-      >
-        {position != null && (
-          <span className="w-8 flex-shrink-0 text-center font-display text-base font-black text-pop-amber">
-            {position}
-          </span>
-        )}
-        {card.imageUrl ? (
-          <img
-            src={card.imageUrl}
-            alt=""
-            loading="lazy"
-            className={`flex-shrink-0 rounded-sm border border-ink object-cover ${art}`}
-          />
-        ) : null}
-        <span className={`font-display font-extrabold leading-tight text-fg-strong ${name}`}>
-          {card.title}
-        </span>
-        {chip && (
-          <span
-            className={`min-w-8 flex-shrink-0 rounded-md px-1.5 py-0.5 text-center font-display
-              text-sm font-black ${chip.tone.bg} ${chip.tone.text}`}
-          >
-            <span className="sr-only">, row </span>{chip.label}
-          </span>
-        )}
-      </button>
-
-      {/* A corner badge on a square tile, but an inline control on a full-width
-          row — floating it off the corner of a row that spans the board leaves
-          it hovering in the gap above, pointing at nothing. */}
-      {onEject && (
-        <button
-          type="button"
-          onClick={onEject}
-          aria-label={`Return ${card.title} to the tray`}
-          className={`focus-pop grid place-items-center rounded-full border border-ink
-            bg-surface font-black text-pop-red hover:bg-pop-red hover:text-paper
-            ${wide
-              ? 'mr-2 h-8 w-8 flex-shrink-0 text-sm'
-              : 'absolute -right-1 -top-1 h-6 w-6 text-xs'}`}
-        >
-          <Icon name="cross" />
-        </button>
       )}
     </div>
   );

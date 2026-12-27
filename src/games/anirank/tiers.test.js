@@ -328,26 +328,47 @@ describe('setFormat', () => {
 });
 
 describe('moveInRanking', () => {
-  const l = list([['S', ['a', 'b']], ['A', ['c', 'd']], ['B', []]], 'ranked');
-  const after = (card, over) => rowCards(moveInRanking(l, card, over));
+  const l = list([['S', ['a', 'b']], ['A', ['c', 'd', 'e']], ['B', []], ['C', ['f', 'g']]], 'ranked');
+  const after = (card, at) => rowCards(moveInRanking(l, card, at));
 
-  it('takes the place of the card it is dropped on, and joins its row', () => {
-    expect(after('d', 'a')).toEqual([['d', 'a', 'b'], ['c'], []]);   // up, across rows
-    expect(after('a', 'c')).toEqual([['b'], ['c', 'a', 'd'], []]);   // down, across rows
-    expect(after('a', 'b')).toEqual([['b', 'a'], ['c', 'd'], []]);   // down, own row
-    expect(after('d', 'c')).toEqual([['a', 'b'], ['d', 'c'], []]);   // up, own row
-    expect(after('new', 'c')).toEqual([['a', 'b'], ['new', 'c', 'd'], []]);
+  it('works the tiers out from the numbers, keeping every row its size', () => {
+    // #7 to #1: it is S now, and the old #2 is pushed into A.
+    expect(after('g', 0)).toEqual([['g', 'a'], ['b', 'c', 'd'], [], ['e', 'f']]);
+    expect(after('a', 4)).toEqual([['b', 'c'], ['d', 'e', 'a'], [], ['f', 'g']]);
+    expect(after('a', 1)).toEqual([['b', 'a'], ['c', 'd', 'e'], [], ['f', 'g']]);
+    expect(after('a')).toEqual([['b', 'c'], ['d', 'e', 'f'], [], ['g', 'a']]);
   });
 
-  it('goes to the bottom when dropped on no card', () => {
-    expect(after('new')).toEqual([['a', 'b'], ['c', 'd', 'new'], []]);
-    expect(after('a')).toEqual([['b'], ['c', 'd', 'a'], []]);
+  it('makes the row a new card lands in one bigger', () => {
+    expect(after('new', 0)).toEqual([['new', 'a', 'b'], ['c', 'd', 'e'], [], ['f', 'g']]);
+    // #3 is A's first number, so A grows and not S.
+    expect(after('new', 2)).toEqual([['a', 'b'], ['new', 'c', 'd', 'e'], [], ['f', 'g']]);
+    expect(after('new', 5)).toEqual([['a', 'b'], ['c', 'd', 'e'], [], ['new', 'f', 'g']]);
+    // Last place joins the lowest row in use, never an empty one below it.
+    expect(rowCards(moveInRanking(list([['S', ['a']], ['A', []]], 'ranked'), 'new'))).toEqual([['a', 'new'], []]);
   });
 
-  it('fills an empty list, and ignores a card that is gone', () => {
+  it('makes a row one smaller when a card is taken out', () => {
+    expect(rowCards(moveCard(l, 'd', null))).toEqual([['a', 'b'], ['c', 'e'], [], ['f', 'g']]);
+  });
+
+  it('fills an empty list', () => {
     expect(rowCards(moveInRanking(ranked([]), 'a'))).toEqual([['a']]);
-    expect(moveInRanking(l, 'a', 'zzz')).toBe(l);
-    expect(moveInRanking(l, 'a', 'a')).toBe(l);
+    expect(rowCards(moveInRanking(list([['YES', []], ['NO', []]], 'ranked'), 'a', 3))).toEqual([['a'], []]);
+  });
+
+  // The board saves whatever is not the same object.
+  it('changes nothing when a card is put back where it was', () => {
+    expect(moveInRanking(l, 'c', 2)).toBe(l);
+    expect(moveInRanking(l, 'g')).toBe(l);
+    expect(moveInRanking(l, null, 0)).toBe(l);
+    expect(moveCard(l, 'd', 'r1', 1)).toBe(l);
+  });
+
+  it('shows its tiers when flipped back', () => {
+    const t = setFormat(moveInRanking(l, 'g', 0), 'tiers');
+    expect(rowOf(t, 'g').label).toBe('S');
+    expect(rowOf(t, 'b').label).toBe('A');
   });
 });
 

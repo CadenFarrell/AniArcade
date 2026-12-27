@@ -1,13 +1,18 @@
-// The one interaction the jsdom bots cannot perform: a real pointer drag.
-// AniRank's tier board is drag-first (dnd-kit's PointerSensor, which needs an
-// 8px move before it activates) with tap-to-place as the accessible twin; the
-// bots play the twin everywhere else, so this checks the drag itself — tray
-// card onto a row, then a row card back out again.
+// The one interaction the jsdom bots cannot perform: a real drag on AniRank's
+// tier board. The bots play its tap twin everywhere else, so this checks the
+// drag itself: that a gap opens where the card will land, that it lands there,
+// and that a phone tells a hold from a swipe.
+//
+// A miss is a failure, first try. This used to allow a second one, because the
+// first drag sometimes did nothing, "automation timing". It was the board: a
+// quick flick was dropped (hooks/useTierDrag.js).
 import { test, expect } from '@playwright/test';
 import { seedContext, routeNetwork } from './harness.js';
 import { FIXTURE_PROFILES } from '../core/scenarios.js';
 
-test('AniRank tier board: drag a card into a row and back to the tray', async ({ page, context }, info) => {
+const offsite = [];
+
+test.beforeEach(async ({ page, context }, info) => {
   const profile = FIXTURE_PROFILES[0];
   await seedContext(context, {
     seed: 1,
@@ -20,7 +25,7 @@ test('AniRank tier board: drag a card into a row and back to the tray', async ({
       aniarcade_howto_seen: ['anirank'],
     },
   });
-  const offsite = [];
+  offsite.length = 0;
   await routeNetwork(context, { origin: info.project.use.baseURL, offsite });
   await page.goto('/');
   await page.getByRole('button', { name: /press start/i }).click({ timeout: 5000 }).catch(() => {});
@@ -30,60 +35,135 @@ test('AniRank tier board: drag a card into a row and back to the tray', async ({
   await page.getByRole('button', { name: /new list for/i }).first().click();
   await page.getByRole('textbox', { name: /^name$/i }).fill('Drag check');
   await page.getByRole('button', { name: /^create$/i }).click();
-
   await page.getByText(/0 \/ \d+ placed/i).waitFor();
-  const card = page.locator('button[aria-pressed="false"][title]').first();
-  const title = await card.getAttribute('title');
-  // The S row's drop zone sits to the right of its label; aimed at by position
-  // rather than by class, so a restyle of the board does not break the check.
-  const label = page.getByText('S', { exact: true }).first();
+});
 
-  async function drag(from, to, dx = 0) {
-    const a = await from.boundingBox();
-    const t = await to.boundingBox();
-    const b = { x: t.x + dx, y: t.y, width: dx ? 80 : t.width, height: t.height };
-    await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
-    await page.mouse.down();
-    // Paced like a hand, not a script: dnd-kit measures the droppables when a
-    // drag activates, and a drop that lands in the same frame races that.
-    await page.waitForTimeout(80);
-    // Many small steps: dnd-kit's collision detection runs per pointermove,
-    // and a jump straight to the target never registers as "over" it.
-    await page.mouse.move(a.x + a.width / 2 + 10, a.y + a.height / 2 + 10, { steps: 4 });
-    await page.mouse.move(b.x + Math.min(40, b.width / 2), b.y + b.height / 2, { steps: 20 });
-    await page.waitForTimeout(150);
-    await page.mouse.up();
-    await page.waitForTimeout(150);
-  }
+test.afterEach(() => { expect(offsite).toEqual([]); });
 
-  // A gesture gets a second try, and a miss on the first is recorded rather
-  // than failed: in probing, the FIRST drag after the board mounts sometimes
-  // never activated at all (no lane lit, nothing moved) while the same drag a
-  // moment later worked every time — automation timing, not the board. Both
-  // tries missing is a failure: then drag itself is broken.
-  async function attempt(what, gesture, landed) {
-    for (let i = 1; i <= 2; i++) {
-      await gesture();
-      if (await landed()) {
-        if (i > 1) info.annotations.push({ type: 'drag-retry', description: `${what}: took a second drag` });
-        return true;
+const lane = (page, i) => page.locator('[data-lane]').nth(i);
+const strip = (page) => page.locator('[data-strip]');
+const tile = (page, id) => page.locator(`[data-card=${JSON.stringify(id)}]`);
+const stripIds = (page, n) => strip(page).locator('[data-card]')
+  .evaluateAll((els, count) => els.slice(0, count).map((e) => e.dataset.card), n);
+
+/** The cards of each row by where they are DRAWN, so a gap mid-drag counts. */
+const drawn = (page) => page.locator('[data-lane]').evaluateAll((lanes) => lanes.map((l) => (
+  [...l.querySelectorAll('[data-card]')]
+    .map((e) => ({ id: e.dataset.card, box: e.getBoundingClientRect() }))
+    .sort((a, b) => Math.round(a.box.top - b.box.top) || a.box.left - b.box.left)
+    .map((c) => c.id)
+)));
+
+async function centre(target) {
+  const box = await target.boundingBox();
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+}
+
+async function lift(page, target) {
+  const { x, y } = await centre(target);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 10, y + 10, { steps: 3 });
+}
+
+test('AniRank tier board: cards move apart, and a card lands in the gap', async ({ page }) => {
+  const [a, b, c, d] = await stripIds(page, 4);
+
+  // The very first drag on a fresh board, let go at once.
+  await lift(page, tile(page, a));
+  const s = await centre(lane(page, 0));
+  await page.mouse.move(s.x, s.y);
+  await page.mouse.up();
+  await expect.poll(() => drawn(page)).toEqual([[a], [], [], [], []]);
+
+  await lift(page, tile(page, b));
+  await page.mouse.move(s.x, s.y, { steps: 15 });
+  await page.mouse.up();
+  await expect.poll(() => drawn(page)).toEqual([[a, b], [], [], [], []]);
+
+  // From the strip, between two cards: the gap is there before letting go.
+  await lift(page, tile(page, c));
+  const second = await centre(tile(page, b));
+  await page.mouse.move(second.x, second.y, { steps: 15 });
+  await expect.poll(() => drawn(page)).toEqual([[a, c, b], [], [], [], []]);
+  await page.mouse.up();
+  await expect.poll(() => drawn(page)).toEqual([[a, c, b], [], [], [], []]);
+
+  // Row to row, into an empty one, and the old row closes up.
+  await lift(page, tile(page, a));
+  const row = await centre(lane(page, 1));
+  await page.mouse.move(row.x, row.y, { steps: 15 });
+  await expect.poll(() => drawn(page)).toEqual([[c, b], [a], [], [], []]);
+  await page.mouse.up();
+  // dnd-kit swallows clicks for 50ms after a drop, so the drop is not a tap too.
+  await page.waitForTimeout(150);
+
+  // Ranking: last to first. S still holds two, so b is pushed into A.
+  await page.getByRole('button', { name: 'Ranking', exact: true }).click();
+  await expect.poll(() => drawn(page)).toEqual([[c, b, a]]);
+  await lift(page, tile(page, a));
+  const top = await centre(tile(page, c));
+  await page.mouse.move(top.x, top.y, { steps: 15 });
+  await expect.poll(() => drawn(page)).toEqual([[a, c, b]]);
+  await page.mouse.up();
+  await page.waitForTimeout(150);
+  await page.getByRole('button', { name: 'Tiers', exact: true }).click();
+  await expect.poll(() => drawn(page)).toEqual([[a, c], [b], [], [], []]);
+
+  // Back to the strip, and a drag let go up in the top bar changes nothing.
+  await lift(page, tile(page, b));
+  const home = await centre(tile(page, d));
+  await page.mouse.move(home.x, home.y, { steps: 15 });
+  await page.mouse.up();
+  await expect.poll(() => drawn(page)).toEqual([[a, c], [], [], [], []]);
+  await lift(page, tile(page, a));
+  await page.mouse.move(200, 10, { steps: 15 });
+  await page.mouse.up();
+  await expect.poll(() => drawn(page)).toEqual([[a, c], [], [], [], []]);
+});
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 412, height: 839 }, hasTouch: true, isMobile: true });
+
+  test('AniRank tier board: a hold picks a card up, a swipe scrolls', async ({ page, context }) => {
+    const cdp = await context.newCDPSession(page);
+    const touch = (type, at) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: at ? [at] : [] });
+    // By hand: CDP's own synthesizeScrollGesture moved nothing here, on or off a card.
+    const swipe = async (at, dx, dy) => {
+      await touch('touchStart', at);
+      for (let i = 1; i <= 12; i++) {
+        await touch('touchMove', { x: at.x + dx * (i / 12), y: at.y + dy * (i / 12) });
+        await page.waitForTimeout(16);
       }
+      await touch('touchEnd');
+      await page.waitForTimeout(300);
+    };
+    const [a] = await stripIds(page, 1);
+
+    const from = await centre(tile(page, a));
+    await touch('touchStart', from);
+    await page.waitForTimeout(400);
+    const target = await centre(lane(page, 0));
+    for (let i = 1; i <= 15; i++) {
+      await touch('touchMove', { x: from.x + (target.x - from.x) * (i / 15), y: from.y + (target.y - from.y) * (i / 15) });
+      await page.waitForTimeout(16);
     }
-    return false;
-  }
+    await expect.poll(() => drawn(page)).toEqual([[a], [], [], [], []]);
+    await touch('touchEnd');
+    await expect.poll(() => drawn(page)).toEqual([[a], [], [], [], []]);
 
-  const lb = await label.boundingBox();
-  const eject = page.getByRole('button', { name: `Return ${title} to the tray` });
-  const placedNow = async () => (await eject.count()) > 0;
-  expect(await attempt('tray → row S', () => drag(card, label, lb.width + 30), placedNow),
-    `"${title}" should be placed in the first row after a drag`).toBe(true);
+    // A swipe that starts on that same card moves the page, not the card.
+    const card = await centre(tile(page, a));
+    const before = await page.evaluate(() => window.scrollY);
+    await swipe(card, 0, -200);
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(before + 100);
+    expect(await drawn(page)).toEqual([[a], [], [], [], []]);
 
-  // And back: the placed tile dropped in the middle of the tray's own lane.
-  // Probed at the lane's top, middle and bottom: all three return the card.
-  const placed = page.locator(`button[title="${title.replace(/"/g, '\\"')}"]`).first();
-  const trayLane = page.getByText(/^Unplaced · \d+/).first()
-    .locator('xpath=ancestor::*[.//input[@type="search"]][1]').locator('[class*="border-dashed"]').first();
-  expect(await attempt('row S → tray', () => drag(placed, trayLane), async () => !(await placedNow())),
-    'a placed card dragged onto the tray should go back to it').toBe(true);
-  expect(offsite).toEqual([]);
+    // And one along the strip slides the strip.
+    const next = await centre(strip(page).locator('[data-card]').nth(2));
+    await swipe(next, -200, 0);
+    const slid = await strip(page).locator('[data-card]').first().evaluate((e) => e.parentElement.scrollLeft);
+    expect(slid).toBeGreaterThan(100);
+    expect(await drawn(page)).toEqual([[a], [], [], [], []]);
+  });
 });

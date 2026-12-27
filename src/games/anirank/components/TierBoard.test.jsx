@@ -2,7 +2,8 @@
 //
 // A tier list's two views through the real screens: the rows have to survive a
 // look at the ranking, which is the whole promise of the toggle. Taps only,
-// since jsdom cannot drag; where a drop lands is tiers.test.js's.
+// since jsdom cannot drag: where a drop lands is tiers.test.js's and
+// tierDrop.test.js's, and playtest/browser/drag.spec.js drags for real.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -40,7 +41,7 @@ it('numbers the rows as one ranking and brings them back', async () => {
   expect(screen.queryByRole('dialog')).toBe(null);
   expect(screen.getByText('Put your shows in order. Number 1: Best. Last place: Worst.')).toBeTruthy();
   expect(screen.getAllByTitle(/^Test Show/).slice(0, 2).map((b) => b.textContent))
-    .toEqual([`1${titles[1]}, row S`, `2${titles[0]}, row B`]);
+    .toEqual([`1${titles[1]}`, `2${titles[0]}`]);
 
   await press(user, 'Tiers');
   expect(saved()).toMatchObject({ format: 'tiers', rows });
@@ -58,7 +59,49 @@ it('ranks from nothing without filing it all under S', async () => {
   const titles = screen.getAllByRole('button', { name: /^Test Show/ }).map((b) => b.title);
   await place(user, titles[0], /Place at the bottom/);
   await place(user, titles[1], /Place at the bottom/);
-  expect(screen.queryByText(/, row/)).toBe(null);
   await press(user, 'Tiers');
   expect(saved().rows.map((r) => r.cards.length)).toEqual([1, 1, 0, 0, 0]);
+});
+
+it('puts a held card in the place of the one tapped, in both views', async () => {
+  const user = userEvent.setup();
+  await newBoard(user);
+  const [a, b, c, d] = screen.getAllByRole('button', { name: /^Test Show/ }).map((x) => x.title);
+  const order = () => screen.getAllByTitle(/^Test Show/).slice(0, 3).map((x) => x.title);
+  await place(user, a, 'Place in S');
+  await place(user, b, 'Place in A');
+  await place(user, c, a);
+  expect(saved().rows.map((r) => r.cards.length)).toEqual([2, 1, 0, 0, 0]);
+  expect(order()).toEqual([c, a, b]);
+
+  // The rows keep their sizes: b is S now, and a is pushed into A.
+  await press(user, 'Ranking');
+  expect(screen.getByText(/the top 2 are S\./)).toBeTruthy();
+  await user.click(screen.getByTitle(b));
+  await user.click(screen.getByTitle(c));
+  expect(order()).toEqual([b, c, a]);
+  expect(saved().rows.map((r) => r.cards.length)).toEqual([2, 1, 0, 0, 0]);
+
+  // Back to the strip, which makes its row one smaller.
+  await user.click(screen.getByTitle(c));
+  await press(user, 'Put it back here');
+  expect(saved().rows.map((r) => r.cards.length)).toEqual([1, 1, 0, 0, 0]);
+
+  // The strip only picks up: tapping a second unplaced card holds that one.
+  await user.click(screen.getByTitle(c));
+  await user.click(screen.getByTitle(d));
+  expect(screen.getByText(`Holding ${d}.`)).toBeTruthy();
+  await press(user, 'Put down');
+  await user.type(screen.getByRole('searchbox'), 'zzz');
+  expect(screen.getByText('Nothing matches that search.')).toBeTruthy();
+});
+
+it('can still place a held card while the rows are being edited', async () => {
+  const user = userEvent.setup();
+  await newBoard(user);
+  await press(user, 'Edit rows');
+  expect(screen.getByRole('textbox', { name: 'Rename row S' })).toBeTruthy();
+  await place(user, /^Test Show A/, 'Place in S');
+  expect(saved().rows[0].cards).toHaveLength(1);
+  expect(screen.getByRole('textbox', { name: 'Rename row S' })).toBeTruthy();
 });

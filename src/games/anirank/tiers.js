@@ -20,7 +20,8 @@
 // A "numbered list" is therefore not a second data structure, it is another way
 // of reading the same rows, and the board's Tiers | Ranking toggle only flips
 // `format`: the rows survive it (settled with Caden 2026-12-26; it used to
-// flatten them, so flipping back cut the cards into even rows). A ranking that
+// flatten them, so flipping back cut the cards into even rows). Ranking shows
+// numbers only, and moves there keep the rows' SIZES (moveInRanking). A ranking that
 // NEVER had rows is one row with no label (isUntiered). Every ranking saved
 // before that change is one.
 //
@@ -323,8 +324,8 @@ export function labelFor(list, cardId) {
  *   the card leaves whatever row it was in, and lands in `toRowId` at
  *   `toIndex` — or in the tray, which is simply the absence of a row.
  *
- * So tapping a tray card onto a row appends, dragging between rows moves, and
- * dropping a card above another in its own row reorders. RankBoard's placeCard
+ * So dropping a tray card on a row places it, dragging between rows moves, and
+ * dropping a card on another in its own row reorders; taps do the same. RankBoard's placeCard
  * states its one rule the same way and for the same reason.
  *
  * `toIndex` is resolved AFTER the removal, so moving a card down inside its own
@@ -338,6 +339,10 @@ export function labelFor(list, cardId) {
 export function moveCard(list, cardId, toRowId, toIndex = null) {
   if (!cardId) return list;
   if (toRowId != null && !list.rows.some((r) => r.id === toRowId)) return list;
+
+  // Let go where it was picked up: the same object, so nothing is saved.
+  const home = list.rows.find((r) => r.id === toRowId);
+  if (home && toIndex != null && home.cards[toIndex] === cardId) return list;
 
   const rows = list.rows.map((row) => (
     row.cards.includes(cardId) ? { ...row, cards: row.cards.filter((id) => id !== cardId) } : row
@@ -361,28 +366,38 @@ export function moveCard(list, cardId, toRowId, toIndex = null) {
 }
 
 /**
- * moveCard for the Ranking view, where the board is one long column and the
- * rows are only chips. The card takes `overId`'s place and joins ITS row, so
- * the row a card lands in is always the one shown on the card it was dropped
- * on. Moving down lands after that card and moving up before it, which is what
- * a sortable column shows while dragging.
+ * moveCard for the Ranking view, where a card has a number and no row: its
+ * tier is worked out from the number and the player's OWN row sizes (settled
+ * with Caden 2026-12-26). With 2 in S and 3 in A, #1-2 are S and #3-5 are A, so
+ * moving #7 to #1 makes it S and pushes the old #2 into A.
  *
- * With no `overId` it goes to the very bottom, in the lowest row holding
- * another card: an empty D below it is not somewhere the player can see.
+ * `index` is where the card ends up, counted after the lift, as in moveCard;
+ * none means last. A card already placed never changes a row's size, so an
+ * empty row stays empty. A new one makes the row it lands in one bigger: the
+ * row owning that number today, or for last place the lowest row in use (an
+ * empty D below it is not somewhere the player can see).
  */
-export function moveInRanking(list, cardId, overId = null) {
-  if (overId == null) {
-    const last = list.rows.findLast((r) => r.cards.some((id) => id !== cardId)) ?? list.rows[0];
-    return moveCard(list, cardId, last.id);
-  }
-  const row = rowOf(list, overId);
-  if (!row || overId === cardId) return list;
+export function moveInRanking(list, cardId, index = null) {
+  if (!cardId) return list;
   const order = placedIds(list);
   const from = order.indexOf(cardId);
-  const down = from >= 0 && from < order.indexOf(overId);
-  // Inside one row the lift already shifts everything up by one (moveCard).
-  const at = row.cards.indexOf(overId) + (down && !row.cards.includes(cardId) ? 1 : 0);
-  return moveCard(list, cardId, row.id, at);
+  const rest = order.filter((id) => id !== cardId);
+  const at = index == null ? rest.length : Math.max(0, Math.min(rest.length, index));
+  if (from === at) return list;
+
+  const sizes = list.rows.map((r) => r.cards.length);
+  if (from < 0) {
+    let end = 0;
+    let row = sizes.findIndex((n) => at < (end += n));
+    if (row < 0) row = Math.max(0, sizes.findLastIndex((n) => n > 0));
+    sizes[row] += 1;
+  }
+  rest.splice(at, 0, cardId);
+  let start = 0;
+  return {
+    ...list,
+    rows: list.rows.map((r, i) => ({ ...r, cards: rest.slice(start, (start += sizes[i])) })),
+  };
 }
 
 /** Everything currently in the tray, into one row. The bulk gesture a 200-show list needs. */
