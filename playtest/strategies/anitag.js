@@ -11,7 +11,7 @@
 // end all get played — a bot that only ever named random characters would run
 // the clock out on every round and never see a solve.
 import { makeStrategy } from './base.js';
-import { find, click, fill, has, DENY } from '../core/generic.js';
+import { find, click, fill, has, wait, DENY } from '../core/generic.js';
 import { FIXTURE_PROFILES } from '../core/scenarios.js';
 
 const NAMES = FIXTURE_PROFILES.flatMap((p) => p.animeList.flatMap((a) => a.characters.map((c) => c.name)));
@@ -53,7 +53,10 @@ export default makeStrategy({
       if (top && !picked) counter[pickingFor] ??= rng.chance(0.15);
       if (top && (picked || !counter[pickingFor])) {
         if (/^approve/i.test(top.name)) return click(top, 'approve the top pick');
-        return null;
+        // A wait, never null: null hands over to the fallback, which read
+        // "Approve … the anime never finished" as a way forward, so three bots
+        // swapped votes until the run timed out.
+        return wait(300, 'voted, waiting on the others');
       }
       const commit = find(snap, /^(lock in|propose) “/i);
       if (commit && !commit.disabled) {

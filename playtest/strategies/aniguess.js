@@ -84,7 +84,8 @@ export default makeStrategy({
         return click(random, 'add a pick of my own');
       }
       if (/^approve/i.test(top.name)) return click(top, 'approve the top pick');
-      return null;
+      // Never null: the fallback would press another pick, or undo this vote.
+      return wait(300, 'voted, waiting on the others');
     }
     memory.pickedOver = false;
     if (random && manual) return click(rng.chance(0.75) ? random : manual, 'how to pick');
