@@ -225,7 +225,7 @@ export default function OnlineGame({ onBack, onExit }) {
   // The miss frame rides in the shell, because the guesser's turn has already
   // moved on (to somebody else's) by the time their wrong guess lands.
   const shell = (children, opts) => (
-    <RoomShell room={room} onExit={onExit} {...opts}>{children}{missImpact}</RoomShell>
+    <RoomShell room={room} onExit={onExit} seats={room.gameSession?.players?.map((p) => p.id)} {...opts}>{children}{missImpact}</RoomShell>
   );
 
   if (!room.view) {

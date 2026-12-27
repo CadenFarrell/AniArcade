@@ -5,7 +5,7 @@ import {
   submitAnswer, beginEntry, startGuessing, submitOnlineAnswer, revealNow, giveUp, nextQuestion,
   openWindow, scoreAnswer, expireQuestion, livePlayerIds, answerElapsedMs, resumeRound,
   songMultiplier, FINAL_MULTIPLIER, claimSpoken, awardSpoken, selfReport, roundAwards,
-  scoreParts, rankLives, lostOn,
+  scoreParts, rankLives, lostOn, seatIdsOf,
 } from './rules';
 import { QUESTION_POINTS } from '../../shared/utils/deadline';
 
@@ -784,5 +784,22 @@ describe('scoring an answer (property tests)', () => {
       expect(scoreAnswer({ correct: true, ms: fast }, w))
         .toBeGreaterThanOrEqual(scoreAnswer({ correct: true, ms: slow }, w));
     }));
+  });
+});
+
+describe('joining Last one standing as Start was pressed', () => {
+  it('leaves them out, so they cannot finish as the last one standing', () => {
+    const g = startRound([{ id: 'x' }, { id: 'y' }], LIVES, { ...TIMED, startingLives: 1 });
+    expect(seatIdsOf(g)).toEqual(['x', 'y']);
+    expect(livePlayerIds(g, ['x', 'y', 'late'])).toEqual(['x', 'y']);
+    const out = { ...g, phase: 'revealed', eliminated: ['y'] };
+    const three = [{ id: 'x' }, { id: 'y' }, { id: 'late' }];
+    expect(nextQuestion(out, three, 10).finished).toBe(true);
+  });
+
+  it('lets a late joiner simply play the other modes', () => {
+    const g = startRound([{ id: 'x' }], RACE, TIMED);
+    expect(seatIdsOf(g)).toBeNull();
+    expect(livePlayerIds(g, ['x', 'late'])).toEqual(['x', 'late']);
   });
 });

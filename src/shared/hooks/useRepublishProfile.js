@@ -33,7 +33,15 @@ export function useRepublishProfile(room, me) {
     // Only your own seat. Switching to a different profile mid-room must not
     // republish over the seat you claimed — claims/{playerId} is per-seat, and
     // the roster would silently change name and list under everyone else.
-    if (!me || !activeProfile || activeProfile.id !== room.myPlayerId) return;
+    if (!activeProfile || activeProfile.id !== room.myPlayerId) return;
+    // In the room but not on its list: AniGuess's Start dealt without you
+    // (updateMyProfile says how). Back in the lobby, take the seat again.
+    if (!me) {
+      if (lastPushedRef.current === 'seat') return;
+      lastPushedRef.current = 'seat';
+      room.updateMyProfile(activeProfile, { seat: true });
+      return;
+    }
     const mine = profileFingerprint(activeProfile);
     if (mine === profileFingerprint(me) || mine === lastPushedRef.current) return;
     lastPushedRef.current = mine;

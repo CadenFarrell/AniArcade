@@ -125,7 +125,8 @@ export const cellsLeft = (game, deal) => totalCells(deal) - Object.keys(game?.us
  * asked (locally, everyone; online, whoever presence still counts). A Daily
  * Double waits on its finder alone; the final's answers wait only on those who
  * wagered, because a player who was gone during the wagers has no stake to win
- * or lose and nothing to answer for.
+ * or lose and nothing to answer for. Never someone the game was not dealt to: they
+ * joined as Start was pressed, and have no score to play for.
  */
 export function requiredIds(game, activeIds) {
   if (!game) return [];
@@ -133,7 +134,7 @@ export function requiredIds(game, activeIds) {
   if (game.round === 'final' && game.phase === 'answering') {
     return activeIds.filter((id) => game.wagers?.[id] != null);
   }
-  return [...activeIds];
+  return activeIds.filter((id) => game.order.includes(id));
 }
 
 /** Who still has to act in this phase, in `activeIds` order — local play's pass order. */

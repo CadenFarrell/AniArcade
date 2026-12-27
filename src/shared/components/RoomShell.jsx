@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useCoverGame } from '../context/coverGameContext';
 import { HistoryScopeContext } from '../context/historyScopeContext';
@@ -59,6 +59,11 @@ import { NightChampion, TonightCard } from './Night';
 //   Quiet while the table follows a host to the next game, who leaves first.
 // - The last one left mid-game gets AloneScreen in place of the game. Not in a
 //   lobby or over final results, where one person can carry on by themselves.
+// - Somebody who joined as Start was pressed is in the room but not in the game
+//   (the join read `open` a moment before Start closed it). `seats` is who the
+//   game was dealt to, or null where a newcomer simply plays; anyone missing from
+//   it is told so. `sitsOut` is what they wait for: 'game', or 'round' where each
+//   round is dealt afresh.
 // Both ways out of a room ask the same question: the room outlives you while
 // anyone is still in it (useRoomCore's leaveRoom), so nothing is lost yet.
 const LEAVE_ROOM = {
@@ -66,7 +71,21 @@ const LEAVE_ROOM = {
   message: 'You can rejoin with the same name and room code while anyone is still in it.',
 };
 
-export default function RoomShell({ room, onExit, codeInPage = false, nextGame = false, children }) {
+// Its own component so a dismissal lasts exactly as long as the wait: dealt into
+// the next one, it unmounts, and a second late arrival would say so again.
+function SittingOut({ until }) {
+  const [open, setOpen] = useState(true);
+  if (!open) return null;
+  return (
+    <Banner onDismiss={() => setOpen(false)} className="shadow-pop-sm">
+      This {until} started just before you joined. You’re in the next one.
+    </Banner>
+  );
+}
+
+export default function RoomShell({
+  room, onExit, codeInPage = false, nextGame = false, seats = null, sitsOut = 'game', children,
+}) {
   const bar = useTopBar();
   // Results are recorded on each player's own device (useRecordResult), and
   // each device also reports the game to the table's night — the room keeps
@@ -104,6 +123,8 @@ export default function RoomShell({ room, onExit, codeInPage = false, nextGame =
   const nightOver = !following && Boolean(room.handoff?.night?.ended);
   const players = roster;
   const alone = Boolean(room.alone) && !codeInPage && !nextGame && !following && !nightOver;
+  const late = Boolean(seats?.length) && room.myPlayerId != null && !seats.includes(room.myPlayerId)
+    && !codeInPage && !nextGame && !following && !nightOver && !alone;
   const notices = useLeaveNotices(players, room.playerStatuses, room.myPlayerId)
     // AloneScreen already says who left.
     .filter((n) => !next && !(alone && n.left));
@@ -173,6 +194,7 @@ export default function RoomShell({ room, onExit, codeInPage = false, nextGame =
             {room.syncError}
           </Banner>
         )}
+        {late && <SittingOut until={sitsOut} />}
         {notices.slice(-2).map((n) => (
           <Banner key={n.key} tone={n.left ? 'warning' : 'success'} className="shadow-pop-sm">
             {n.name} {n.left ? 'left the room' : 'is back'}

@@ -374,3 +374,9 @@ describe('the clue log and awards', () => {
     expect(t['Comeback kid']).toBeUndefined();
   });
 });
+
+it('never waits on somebody the game was not dealt to', () => {
+  // The final's bets are what the whole table is waited on for.
+  const g = { ...startGame(IDS, boardDeal()), round: 'final', phase: 'wager', solo: null };
+  expect(requiredIds(g, [...IDS, 'late'])).toEqual(IDS);
+});

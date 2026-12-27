@@ -282,12 +282,23 @@ export function answerElapsedMs(answer) {
  * there, watching.
  */
 export function livePlayerIds(state, activeIds) {
-  const out = state?.eliminated ?? [];
-  return (activeIds ?? []).filter((id) => !out.includes(id));
+  return (activeIds ?? []).filter((id) => !isEliminated(state, id));
+}
+
+/**
+ * Who Last one standing was dealt to, or null in a mode anyone may join late.
+ * Somebody who joined as Start was pressed holds no lives, and without this they
+ * could never be knocked out, so they finished as the last one standing.
+ */
+export function seatIdsOf(state) {
+  const ids = hasLives(state?.mode) ? Object.keys(state.lives ?? {}) : [];
+  return ids.length ? ids : null;
 }
 
 export function isEliminated(state, playerId) {
-  return (state?.eliminated ?? []).includes(playerId);
+  if ((state?.eliminated ?? []).includes(playerId)) return true;
+  const seats = seatIdsOf(state);
+  return seats != null && !seats.includes(playerId);
 }
 
 // A miss as the final awards quote it. The right show with the wrong season

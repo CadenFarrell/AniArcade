@@ -226,4 +226,23 @@ describe('AniGuess online', () => {
     expect((await get(ref(A.db, `rooms/${A.r.roomCode}/open`))).val()).toBe(true);
     expect(syncErrors(devs)).toEqual([]);
   });
+
+  it('gives back the seat of somebody Start dealt without', async () => {
+    const devs = [mk('g1'), mk('g2'), mk('g3')];
+    const [A, , C] = devs;
+    const P = [profile('Rae'), profile('Sid'), profile('Tam')];
+    await seatTable(devs, P);
+    // Tam's join landed between the host's screen and the host's write.
+    await A.act((r) => r.handleStartGame({ players: r.gameSession.players.slice(0, 2), settings: SETTINGS }));
+    await until(() => devs.every((d) => d.r.view === 'assignment' && d.r.gameSession.players.length === 2), { what: 'dealt without Tam' });
+    await A.act((r) => r.returnToLobby());
+    await until(() => C.r.view === 'setup', { what: 'lobby' });
+    // An ordinary republish never adds anyone; the lobby's own call does, once.
+    await C.act((r) => r.updateMyProfile(P[2]));
+    expect(C.r.gameSession.players).toHaveLength(2);
+    for (let i = 0; i < 2; i++) await C.act((r) => r.updateMyProfile(P[2], { seat: true }));
+    await until(() => devs.every((d) => d.r.gameSession.players.length === 3), { what: 'Tam back on the list' });
+    expect(A.r.gameSession.players.map((p) => p.id)).toEqual(['rae', 'sid', 'tam']);
+    expect(syncErrors(devs)).toEqual([]);
+  });
 });

@@ -530,13 +530,15 @@ export function useRoomCore({
 
   // Republishes this device's profile into the room — used when a player
   // imports their AniList from the lobby after already joining. Transactional
-  // so it can't clobber someone else joining at the same moment.
-  const updateMyProfile = useCallback((profile) => {
+  // so it can't clobber someone else joining at the same moment. `seat` puts back
+  // a player the roster lost: AniGuess's Start replaces its list with whoever it
+  // dealt in, which drops somebody who joined that instant.
+  const updateMyProfile = useCallback((profile, { seat = false } = {}) => {
     const db = getFirebaseDb();
     return guard(runTransaction(ref(db, `rooms/${roomCode}/state/${playersPath}`), (current) => {
       const list = current || [];
       const idx = list.findIndex((p) => p.id === profile.id);
-      if (idx === -1) return list;
+      if (idx === -1) return seat ? [...list, inNameStyle(profile, namesRef.current)] : list;
       const next = [...list];
       next[idx] = inNameStyle(profile, namesRef.current);
       return next;

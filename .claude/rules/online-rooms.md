@@ -297,6 +297,19 @@ than two players" effect no longer fires at one player; `AloneScreen`'s "See the
 hook's `seeScores` instead (absent where a game cannot end early). Clocks keep running behind it. A
 hook that names its fields passes `alone: core.alone`.
 
+**Somebody can join as Start is pressed** (2026-12-27): `joinRoom` read `open` just before Start
+closed it, so they are in the roster, present, and not in the deal. Two duties for a game:
+
+- **No gate may wait on them.** Filter the active roster by who was dealt in (`game.order`,
+  `teams`, the keys of `lives`), or the table waits for an answer that cannot come: AniFake froze.
+- **Tell them.** Pass `seats` (the ids dealt in) to `RoomShell`, which says "This game started just
+  before you joined. You’re in the next one." `sitsOut="round"` where every round is dealt afresh.
+  Pass null where a newcomer simply plays (AniRank, AniWave, AniTag, AniTune and AniFrame outside
+  Last one standing).
+
+AniGuess's Start replaces its player list with whoever it dealt in, which can drop them from the
+room's list. Their lobby puts them back (`useRepublishProfile`, `updateMyProfile`'s `seat`).
+
 `RoomShell` also says "Ben left the room" and "Ben is back" for five seconds
 (`useLeaveNotices.js`), from the statuses each device already has.
 

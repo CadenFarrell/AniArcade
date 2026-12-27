@@ -71,7 +71,7 @@ export default function OnlineGame({ onBack, onExit }) {
 
   // Every in-room screen goes through RoomShell: the way out, the room code and
   // Leave in the top bar, and the connection banners.
-  const shell = (children, opts) => <RoomShell room={room} onExit={onExit} {...opts}>{children}</RoomShell>;
+  const shell = (children, opts) => <RoomShell room={room} onExit={onExit} seats={room.seatIds} sitsOut="round" {...opts}>{children}</RoomShell>;
 
   if (!room.view) return shell(<WaitingScreen title="Loading room…" />);
 
@@ -119,7 +119,7 @@ export default function OnlineGame({ onBack, onExit }) {
         voted={room.votedIds}
         // The players the ballot is genuinely waiting on, so a closed tab does
         // not leave the count stuck one short of a total nobody will reach.
-        voterIds={room.activeIds}
+        voterIds={room.activeIds.filter((id) => room.seatIds?.includes(id))}
         departedIds={room.departedIds}
         clues={room.clues}
         myVote={room.myVote}

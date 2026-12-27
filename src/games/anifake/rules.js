@@ -333,16 +333,25 @@ export function respondToCheck(state, playerId, { asked = false } = {}) {
   };
 }
 
+/**
+ * The players a gate may wait on: here, and dealt into this round. Somebody who
+ * joined as the host pressed Start is in the room with no card, so they never
+ * confirm, vote or turn one over, and counting them froze the table (2026-12-27).
+ */
+const dealtIn = (state, activeIds) => (state?.order?.length
+  ? (activeIds ?? []).filter((id) => state.order.includes(id))
+  : activeIds ?? []);
+
 // Against the ACTIVE roster, like everyoneVoted: a closed tab drops out of
 // activeIds and the gate clears itself rather than wedging the room forever.
 export function everyoneChecked(state, activeIds) {
-  if (!activeIds?.length) return false;
-  return activeIds.every((id) => state.check?.responded?.[id]);
+  const ids = dealtIn(state, activeIds);
+  return ids.length > 0 && ids.every((id) => state.check?.responded?.[id]);
 }
 
 export function pendingCheckers(state, activeIds) {
   if (!state.check) return [];
-  return (activeIds ?? []).filter((id) => !state.check.responded?.[id]);
+  return dealtIn(state, activeIds).filter((id) => !state.check.responded?.[id]);
 }
 
 /**
@@ -571,14 +580,14 @@ export function castVote(state, voterId, targetId) {
 }
 
 export function everyoneVoted(state, activeIds) {
-  if (!activeIds?.length) return false;
+  const ids = dealtIn(state, activeIds);
   const { votes } = currentBallot(state);
-  return activeIds.every((id) => votes[id]);
+  return ids.length > 0 && ids.every((id) => votes[id]);
 }
 
 export function pendingVoters(state, activeIds) {
   const { votes } = currentBallot(state);
-  return (activeIds ?? []).filter((id) => !votes[id]);
+  return dealtIn(state, activeIds).filter((id) => !votes[id]);
 }
 
 // Who a single ballot landed on. `caught` is null on a tie — what that MEANS
@@ -700,8 +709,8 @@ export function publishCard(state, playerId, card) {
 }
 
 export function everyoneRevealed(state, activeIds) {
-  if (!activeIds?.length) return false;
-  return activeIds.every((id) => state.reveal?.[id]);
+  const ids = dealtIn(state, activeIds);
+  return ids.length > 0 && ids.every((id) => state.reveal?.[id]);
 }
 
 /**

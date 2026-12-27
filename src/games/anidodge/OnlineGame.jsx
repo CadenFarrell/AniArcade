@@ -42,7 +42,7 @@ export default function OnlineGame({ onBack, onExit }) {
     );
   }
 
-  const shell = (children, opts) => <RoomShell room={room} onExit={onExit} {...opts}>{children}</RoomShell>;
+  const shell = (children, opts) => <RoomShell room={room} onExit={onExit} seats={seatIds} {...opts}>{children}</RoomShell>;
 
   if (!room.view) return shell(<WaitingScreen title="Loading room…" />);
   if (room.view === 'lobby') return shell(<OnlineLobby room={room} pack={pack} />, { codeInPage: true });

@@ -1093,3 +1093,24 @@ describe('the match log and awards', () => {
     ]).Scapegoat).toEqual(['c', 'Innocent, but drew 3 votes']);
   });
 });
+
+describe('somebody who joined as Start was pressed', () => {
+  // In the room, with no card: no gate may wait on them.
+  const here = ['a', 'b', 'c', 'late'];
+  const all = { a: true, b: true, c: true };
+
+  it('is not waited on for the check, the vote or the reveal', () => {
+    const checked = round({ check: { responded: all, asked: false } });
+    expect(rules.everyoneChecked(checked, here)).toBe(true);
+    expect(rules.pendingCheckers(checked, here)).toEqual([]);
+    const voted = round({ votes: { a: 'b', b: 'a', c: 'a' } });
+    expect(rules.everyoneVoted(voted, here)).toBe(true);
+    expect(rules.pendingVoters(voted, here)).toEqual([]);
+    expect(rules.everyoneRevealed(round({ reveal: all }), here)).toBe(true);
+    expect(rules.everyoneRevealed(round({ reveal: { a: true, b: true } }), here)).toBe(false);
+  });
+
+  it('cannot close a gate alone', () => {
+    expect(rules.everyoneVoted(round(), ['late'])).toBe(false);
+  });
+});

@@ -91,3 +91,33 @@ describe('the last one left', () => {
     }
   });
 });
+
+describe('joining as Start was pressed', () => {
+  const LATE = /started just before you joined\. You’re in the next one/;
+
+  it('tells whoever was not dealt in, until they dismiss it', () => {
+    render(tree(room(), { seats: ['ben', 'cy'] }));
+    expect(screen.getByText(LATE).textContent).toMatch(/^This game/);
+    expect(screen.getByText('The game')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /dismiss/i }));
+    expect(screen.queryByText(LATE)).toBeNull();
+  });
+
+  it('says round where each round is dealt afresh, and goes once they are in', () => {
+    const { rerender } = render(tree(room(), { seats: ['ben', 'cy'], sitsOut: 'round' }));
+    expect(screen.getByText(LATE).textContent).toMatch(/^This round/);
+    rerender(tree(room(), { seats: ['ana', 'ben', 'cy'], sitsOut: 'round' }));
+    expect(screen.queryByText(LATE)).toBeNull();
+  });
+
+  it('says nothing to a player, before a deal, in the lobby or over the results', () => {
+    for (const opts of [
+      { seats: ['ana', 'ben'] }, { seats: null }, { seats: [] },
+      { seats: ['ben'], codeInPage: true }, { seats: ['ben'], nextGame: true },
+    ]) {
+      const { unmount } = render(tree(room(), opts));
+      expect(screen.queryByText(LATE)).toBeNull();
+      unmount();
+    }
+  });
+});

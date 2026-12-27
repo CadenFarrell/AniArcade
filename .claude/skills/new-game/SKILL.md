@@ -49,7 +49,7 @@ Check `GAME_IDEAS.md` for an existing write-up of the idea.
   tagline in `copy.js`. Never copy another game's picker.
 - `LocalGame.jsx` and `OnlineGame.jsx` are thin view-routers holding a `view` string and
   rendering dumb screens from `components/`. `OnlineGame.jsx` wraps every screen in
-  `RoomShell`'s `shell()`.
+  `RoomShell`'s `shell()`, with `seats` (the ids dealt in) so a late joiner is told they sit out.
 - Screens are built from the shared pieces in `.claude/rules/shared-screens.md` — keep
   their headings and button words, which the playtest bots read.
 

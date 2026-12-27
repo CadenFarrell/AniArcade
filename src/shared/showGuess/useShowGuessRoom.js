@@ -354,6 +354,8 @@ export function useShowGuessRoom({ storageKey, deal, orphanMessage }) {
   const iAmReady = Boolean(game?.ready?.[myPlayerId]);
   const isMyBuzz = game?.buzzedBy != null && game.buzzedBy === myPlayerId;
   const iHaveAnswered = Boolean(game?.answers?.[myPlayerId]);
+  // Null where a late joiner simply plays (every mode but Last one standing).
+  const seatIds = rules.seatIdsOf(game);
   const iAmOut = game != null && rules.isEliminated(game, myPlayerId);
 
   // The shared countdown. Every device derives it from the same absolute
@@ -481,6 +483,8 @@ export function useShowGuessRoom({ storageKey, deal, orphanMessage }) {
     settings: state?.settings ?? null,
     players,
     playerIds,
+    seatIds,
+    seatedPlayers: seatIds ? players.filter((p) => seatIds.includes(p.id)) : players,
     // The roster minus anyone who left or timed out. Components should count
     // these, not `players`, for anything the room has to wait on.
     activePlayers: core.activePlayers,

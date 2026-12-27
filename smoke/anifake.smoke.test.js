@@ -1,5 +1,5 @@
 import { describe, it, expect, afterAll } from 'vitest';
-import { ref, get } from 'firebase/database';
+import { ref, get, set } from 'firebase/database';
 import { device, profile, seatTable, until, sleep, GRACE_WAIT, syncErrors } from './harness';
 
 const HOOK = ['src/games/anifake/hooks/useAniFakeRoom.js', 'useAniFakeRoom'];
@@ -171,5 +171,36 @@ describe('AniFake online', () => {
     await until(() => devs.every((d) => d.r.matchRound === 1 && d.r.matchLog.length === 0), { what: 'a fresh match' });
     expect(A.r.totalScores).toEqual({});
     expect(syncErrors(devs)).toEqual([]);
+  });
+
+  it('somebody who joined as Start was pressed holds nothing up, and is dealt into the next round', async () => {
+    const devs = [mk('h4'), mk('b4'), mk('c4')];
+    const [A] = devs;
+    const code = await seatTable(devs, [profile('Lou'), profile('Mo'), profile('Nan')]);
+    await A.act((r) => r.startGame({ ...SETTINGS, rounds: 2 }));
+    await until(() => devs.every((d) => d.r.view === 'check' && d.r.card), { what: 'check phase with cards' });
+    // Their join read `open` before Start closed it: opened again for a moment.
+    const late = mk('late4');
+    await late.mount();
+    await set(ref(A.db, `rooms/${code}/open`), true);
+    await late.act((r) => r.joinRoom(code, profile('Oz')));
+    await set(ref(A.db, `rooms/${code}/open`), false);
+    await until(() => devs.every((d) => d.r.activeIds.length === 4) && late.r.view === 'check', { what: 'late player in the room' });
+    expect(late.r.seatIds).not.toContain('oz');
+
+    for (const d of devs) await d.act((r) => r.respondToCheck(false));
+    await until(() => devs.every((d) => d.r.view === 'clues'), { what: 'clues without the late player' });
+    await playClues(devs);
+    const fakeId = devs.find((d) => d.r.card.isFake).r.myPlayerId;
+    const crewId = devs.find((d) => !d.r.card.isFake).r.myPlayerId;
+    for (const d of devs) await d.act((r) => r.castVote(d.r.myPlayerId === fakeId ? crewId : fakeId));
+    await until(() => devs.every((d) => ['steal', 'reveal', 'results'].includes(d.r.view)), { what: 'past the vote' });
+    if (devs.some((d) => d.r.view === 'steal')) await devs.find((d) => d.r.card.isFake).act((r) => r.submitSteal('nobody'));
+    await until(() => devs.every((d) => d.r.view === 'results'), { what: 'results', timeout: 20_000 });
+    expect(A.r.fakeId).toBe(fakeId);
+
+    await A.act((r) => r.nextRound());
+    await until(() => late.r.view === 'check' && late.r.card && late.r.seatIds.includes('oz'), { what: 'late player dealt in' });
+    expect(syncErrors([...devs, late])).toEqual([]);
   });
 });

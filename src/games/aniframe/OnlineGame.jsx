@@ -126,7 +126,7 @@ export default function OnlineGame({ onBack, onExit }) {
     );
   }
 
-  const shell = (children, opts) => <RoomShell room={room} onExit={onExit} {...opts}>{children}</RoomShell>;
+  const shell = (children, opts) => <RoomShell room={room} onExit={onExit} seats={room.seatIds} {...opts}>{children}</RoomShell>;
 
   if (!room.view) return shell(<WaitingScreen title="Loading room…" />);
 
@@ -303,7 +303,7 @@ export default function OnlineGame({ onBack, onExit }) {
   if (room.view === 'results' && room.game) {
     return shell(
       <AniFrameResults
-        players={room.players}
+        players={room.seatedPlayers}
         scores={room.game.scores}
         mode={room.game.mode}
         lives={room.game.lives}

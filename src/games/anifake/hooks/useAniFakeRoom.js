@@ -486,7 +486,13 @@ export function useAniFakeRoom() {
   // Memoized so finishRound's identity is stable between renders — every player
   // in the room, not the active ones: a departed crew member's published card
   // is still evidence, and dropping it would change who deriveTruth blames.
-  const playerIds = useMemo(() => players.map((p) => p.id), [players]);
+  // Only those dealt in: a late joiner has no card, and "no card" is how a fake
+  // who never owned up is found.
+  const dealtTo = game?.order;
+  const playerIds = useMemo(
+    () => (dealtTo?.length ? dealtTo : players.map((p) => p.id)),
+    [dealtTo, players],
+  );
   const truth = game
     ? rules.deriveTruth(game.reveal, playerIds)
     : { fakeId: null, secret: null, fakeCard: null };
@@ -737,6 +743,7 @@ export function useAniFakeRoom() {
         (id) => players.find((p) => p.id === id)?.name ?? id
       )
       : [],
+    seatIds: game?.order ?? null,
     activePlayers: core.activePlayers,
     activeIds: core.activeIds,
     departedIds: core.departedIds,
