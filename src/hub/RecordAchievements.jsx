@@ -67,7 +67,7 @@ export function RecordCollection({ rec, games }) {
   );
 }
 
-// One ladder (games played, wins, streaks, crew, collector) as one row: a pip
+// One ladder (games played, wins, streaks, people met, collector) as one row: a pip
 // per step and the next one to go for, folded over every step with its date or
 // progress. Seventeen steps as seventeen rows were most of the tab; folded,
 // nothing is lost — `hidden` rather than unmounted, like GameAwards.

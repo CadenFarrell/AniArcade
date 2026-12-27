@@ -252,7 +252,7 @@ const LADDERS = {
   played: 'Games played',
   won: 'Wins',
   streak: 'Win streaks',
-  crew: 'Crew',
+  crew: 'People met',
   collect: 'Collector',
 };
 

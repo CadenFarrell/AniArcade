@@ -146,6 +146,12 @@ export default function RecordScreen({ profile, games, onBack, backLabel }) {
 
           {record.rivals.length > 0 && (
             <Card title="Head to head">
+              {/* FriendScore's numbers differ for the same person: it matches by
+                  device and adds up only the saved online games. */}
+              <p className="mb-2 text-sm text-fg-helper">
+                Recent games on this device, local and online, matched by name.
+                Scores on the Friends page count online games only.
+              </p>
               <ul>
                 {record.rivals.map((r, n) => (
                   <li key={r.key} hidden={rivals.isHidden(n)} className="flex items-center gap-3 border-b border-line py-2 last:border-0">
