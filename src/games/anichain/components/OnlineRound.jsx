@@ -67,7 +67,7 @@ export default function OnlineRound({ room }) {
     return shell(
       <>
         <RoundHeader
-          title={amGiver ? 'Your Character' : `${givers} Look`}
+          title={amGiver ? 'Your Character' : 'Next Character'}
           tag={`Turn ${turn + 1}/${totalTurns(game)}`}
           hint={amGiver ? 'Dealing your character…' : `Dealing a character to ${givers}…`}
         />
@@ -135,7 +135,7 @@ export default function OnlineRound({ room }) {
     );
   } else {
     const status = !n ? `Waiting for ${plain(first)}’s first word.`
-      : forMe ? 'Guess in. Waiting for the next word.'
+      : forMe ? 'Your guess is in. Waiting for the next word.'
         : forTeam ? `${forTeam} is guessing ${plain(game.chain[n - 1].by)}’s word.`
           : 'Watching. This turn is the other team’s.';
     bar = <StartBar width="md" status={status}>{null}</StartBar>;

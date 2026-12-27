@@ -65,7 +65,7 @@ export default function OnlineRound({ room }) {
         {...frameProps}
         width="lg"
         title="Guess the Drawing"
-        hint={`${drawerName} is drawing someone from their list. Type who.`}
+        hint={`${drawerName} is drawing someone from their list. Type who it is.`}
         clock={clock}
         impact={mine ? 'correct' : null}
         impactKey={`${game.turn}`}

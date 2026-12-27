@@ -42,7 +42,7 @@ export function revealWords(game, done, { host = 'Turn' } = {}) {
   return {
     tag: done ? round : `Role ${game.shown + 1}/${ROLES_PER_ROUND}`,
     hint: done ? 'Every role turned over.' : host,
-    status: 'Reveal the next role.',
+    status: 'Next: another role.',
     button: 'Next role',
   };
 }

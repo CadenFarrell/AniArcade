@@ -155,7 +155,7 @@ export default function OnlineGame({ onBack, onExit }) {
       // which axe read as two controls of one name while the dialog was open.
       onClick={() => ask({
         title: 'Reveal now?',
-        message: waitingOn ? `${waitingOn} hasn’t locked in a guess, so they will score nothing.` : null,
+        message: waitingOn ? `${waitingOn} ${room.pending.length === 1 ? 'hasn’t' : 'haven’t'} locked in a guess, so they will score nothing.` : null,
         confirmLabel: 'Reveal now',
         cancelLabel: 'Keep waiting',
         tone: 'primary',
@@ -226,7 +226,7 @@ export default function OnlineGame({ onBack, onExit }) {
       if (room.iAmPsychic) {
         return shell(
           <WaitingScreen
-            title="Your clue is out"
+            title={game.mode === 'readroom' ? 'Your answer is in' : 'Your clue is out'}
             subtitle={waitingOn ? `Still guessing: ${waitingOn}` : 'Everyone has guessed…'}
           >
             {seats(null, room.pending)}
@@ -241,7 +241,7 @@ export default function OnlineGame({ onBack, onExit }) {
         return shell(
           <WaitingScreen
             icon="check"
-            title="Dial locked in"
+            title="Your guess is in"
             subtitle={waitingOn ? `Waiting on: ${waitingOn}` : 'Revealing…'}
           >
             {seats(null, room.pending)}

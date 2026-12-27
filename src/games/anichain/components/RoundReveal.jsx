@@ -11,7 +11,8 @@ export default function RoundReveal({ game, players, youId = null, children }) {
   const nameOf = (id) => (youId && id === youId ? 'You' : players.find((p) => p.id === id)?.name ?? 'Someone');
   const entry = game.log[game.log.length - 1];
   const character = reveal?.character ?? null;
-  const [a, b] = game.givers.map(nameOf);
+  // Only ever said mid-sentence.
+  const [a, b] = game.givers.map((id) => (youId && id === youId ? 'you' : nameOf(id)));
 
   let line = null;
   if (result?.kind === 'got') {

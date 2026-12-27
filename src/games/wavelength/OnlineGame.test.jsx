@@ -83,7 +83,7 @@ describe('AniWave online auto-lock', () => {
 
     // The write lands: iHaveDialled is the guard, and nothing fires again.
     draw({ iHaveDialled: true, pending: ['cat'] });
-    expect(screen.getByText(/dial locked in/i)).toBeTruthy();
+    expect(screen.getByText(/your guess is in/i)).toBeTruthy();
     expect(placeDial).toHaveBeenCalledTimes(1);
   });
 

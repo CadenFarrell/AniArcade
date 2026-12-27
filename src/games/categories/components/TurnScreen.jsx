@@ -120,6 +120,9 @@ export default function TurnScreen({
     if (hinting) return iRule ? `Help ${seatName} out.` : 'Someone is thinking of a hint.';
     if (iRule && judgingGuess) return `Vote: only say yes if ${seatName}'s guess means the same thing as their category.`;
     if (iRule) return `Answer ${seatName} honestly.`;
+    // The seat's own phone while the others answer: the naming box is gone, so
+    // "Name one" would ask for something it cannot do.
+    if (iAmSeat && waitingOnJudge) return judgingGuess ? 'The others are voting on your guess.' : 'Waiting for a yes or no.';
     if (finalGuess && !waitingOnJudge) return 'Out of names. Make your last guess, or give up.';
     if (canName) return `Name one ${noun}. The judge will tell you yes or no.`;
     if (laterNames || ruler) return 'Watch, and say nothing.';
@@ -186,7 +189,7 @@ export default function TurnScreen({
       {waitingOnJudge && pending && !hinting && (
         <Card padding="md" className="mb-5 text-center">
           <p className="font-display text-sm font-extrabold text-fg-helper">
-            {pending.kind === 'declaration' ? 'Their guess at the category' : `Does this ${noun} fit the category?`}
+            {pending.kind === 'declaration' ? `${iAmSeat ? 'Your' : 'Their'} guess at the category` : `Does this ${noun} fit the category?`}
           </p>
           <SpeechBubble who={seatName} verb={pending.kind === 'declaration' ? 'guesses' : 'names'} className="my-3">
             {pending.text}
@@ -280,7 +283,8 @@ export default function TurnScreen({
             disabled={!draft.trim()}
             onClick={submit}
           >
-            {guessing ? 'That is my category' : 'Ask, then pass'}
+            {/* "Pass" is the device's. Online it read as giving the turn up. */}
+            {guessing ? 'That is my category' : myPlayerId ? 'Ask the judge' : 'Ask, then pass'}
           </Button>
 
           {/* DECLARING IS A REAL BUTTON, NOT A GHOST LINK. It is the win

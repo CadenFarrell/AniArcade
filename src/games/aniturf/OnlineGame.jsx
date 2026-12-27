@@ -117,7 +117,7 @@ export default function OnlineGame({ onBack, onExit }) {
     const still = ['red', 'blue'].filter((t) => !game.planted[t]).map((t) => giverOf(t)?.name).filter(Boolean);
     return shell(
       <WaitingScreen
-        title="Reading the keys"
+        title="The clue-givers are reading their keys"
         subtitle={still.length ? `Waiting for ${still.join(' and ')}.` : 'Starting…'}
       />,
     );

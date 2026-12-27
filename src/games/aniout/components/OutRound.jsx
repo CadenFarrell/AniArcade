@@ -57,10 +57,14 @@ export default function OutRound({
   }
   // A custom board says so, and who made it — they are the one not playing.
   if (!revealed && set?.custom) {
-    const maker = author ? (youId && author.id === youId ? 'You' : author.name) : 'One of you';
-    hint = `${maker} made this one${author ? ', and sits it out' : ''}. ${hint}`;
-    // A choose-style match can hold a board whose cards had no decoys to offer.
-    if (typed && deal.reasonStyle !== 'type') hint += ' Type the reason for this one.';
+    if (author && author.id === youId) {
+      // On the maker's own phone there is nothing to pick, so no instructions.
+      hint = 'You made this one, so you sit it out.';
+    } else {
+      hint = `${author ? `${author.name} made this one, and sits it out` : 'One of you made this one'}. ${hint}`;
+      // A choose-style match can hold a board whose cards had no decoys to offer.
+      if (typed && deal.reasonStyle !== 'type') hint += ' Type the reason for this one.';
+    }
   }
 
   let panel;
@@ -101,7 +105,6 @@ export default function OutRound({
             {/* "Locked in" only for a seat that has: someone who joined the
                 room after the deal has no pick to have locked. */}
             {youId && locked(youId) ? 'Locked in. ' : ''}
-            {youId && author?.id === youId ? 'You made this one, so you sit it out. ' : ''}
             {waitingOn.length ? `Waiting for ${waitingOn.join(', ')}…` : 'Revealing…'}
           </p>
         </Card>

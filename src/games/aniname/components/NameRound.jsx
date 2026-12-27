@@ -55,7 +55,7 @@ export default function NameRound({
     hint = game.deadlineAt == null ? (youId ? `${bid.n} to name.` : 'Hand the device over.') : `${right} of ${bid.n} named.`;
   } else if (phase === 'review') {
     title = 'Table Decides';
-    hint = `${right} of ${bid.n} right so far. Decide on the names the game doesn’t know.`;
+    hint = `${right} of ${bid.n} right so far. ${youId === bidder ? 'The others decide' : 'Decide'} on the names the game doesn’t know.`;
   } else {
     title = result?.void ? 'Round Void' : result?.made ? 'Named Them!' : 'Fell Short';
   }
@@ -122,7 +122,7 @@ export default function NameRound({
     const judges = judgesFor(game, ids);
     panel = (
       <>
-        {!mayJudge && waiting(`The others are checking ${nameOf(bidder)}’s answers…`)}
+        {!mayJudge && waiting(`The others are checking ${youId === bidder ? 'your' : `${nameOf(bidder)}’s`} answers…`)}
         {mayJudge && youId && judges.length > 1 && (
           <p className="mb-3 text-center text-sm text-fg-helper">
             Vote on each name. It counts if at least half say yes.

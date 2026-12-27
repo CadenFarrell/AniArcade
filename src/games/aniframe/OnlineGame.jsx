@@ -223,6 +223,8 @@ export default function OnlineGame({ onBack, onExit }) {
                 fit={revealed ? 'reveal' : 'live'}
                 hidden={!revealed && !uncovered}
                 hiddenNote={hiddenNote}
+                // No skip in a room: one phone's bad load is not the table's.
+                failedNote="Your device couldn’t load it. You can still guess."
                 onLoad={() => { setFrameState({ index: g.index, state: 'loaded' }); sayReady(); }}
                 onError={() => { setFrameState({ index: g.index, state: 'failed' }); sayReady(); }}
               />

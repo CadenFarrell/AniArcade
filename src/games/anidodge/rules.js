@@ -55,7 +55,7 @@ export const MODES = { LADDER: 'ladder', PICK: 'pick', WRITE: 'write' };
 
 /** Every reason a dodger can lose a life, in the order a round checks them. */
 export const REASONS = {
-  blank: 'Ran out of time',
+  blank: 'No answer',
   repeat: 'Said it before',
   unfit: 'Doesn’t fit',
   caught: 'Caught by the judge',

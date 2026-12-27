@@ -123,9 +123,9 @@ export default makeStrategy({
       if (know && memory.named > 3 && rng.chance(0.3)) return click(know, 'I know the category');
       if (rng.chance(0.02)) return click(find(snap, /^give up/i) ?? know, 'give up');
       if (!try_.value) return fill(try_, rng.pick(/show/i.test(try_.name) ? SHOWS : NAMES), 'name one');
-      return click(find(snap, /^ask, then pass/i), 'ask and pass');
+      return click(find(snap, /^ask(, then pass| the judge)/i), 'ask and pass');
     }
-    const ask = find(snap, /^ask, then pass/i);
+    const ask = find(snap, /^ask(, then pass| the judge)/i);
     if (ask) return click(ask, 'ask and pass');
     return null;
   },

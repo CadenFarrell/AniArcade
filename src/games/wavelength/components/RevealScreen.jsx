@@ -94,7 +94,7 @@ export default function RevealScreen({
 
       {abandoned && (
         <Banner tone="warning" className="mb-6">
-          The psychic left, so this round doesn’t count.
+          This round was skipped, so nobody scores.
         </Banner>
       )}
 

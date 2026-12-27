@@ -70,7 +70,7 @@ export default function OnlineSimultaneousRound({
         <p className="mt-1 text-fg-helper">
           Keep watching. {waitingOn.length
             ? `${waitingOn.map((p) => p.name).join(', ')} still to answer.`
-            : 'revealing…'}
+            : 'Revealing…'}
         </p>
         {strip}
         {revealNow}

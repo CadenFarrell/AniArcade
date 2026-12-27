@@ -52,7 +52,7 @@ const FIT_WIDTH = `min(100%, max(${FLOOR_PX}px, calc((100dvh - var(--frame-chrom
  * `fit` ('live', 'check' or 'reveal') caps the panel to the viewport's height
  * (FIT_WIDTH) by what surrounds it in that phase; off, it is full width.
  */
-export default function FrameView({ question, step = 0, revealed = false, hidden = false, hiddenNote, fit = null, onLoad, onError }) {
+export default function FrameView({ question, step = 0, revealed = false, hidden = false, hiddenNote, failedNote = 'The rest of the table can still play it, or skip it below.', fit = null, onLoad, onError }) {
   // Keyed by the frame, so the next question starts unloaded without an effect.
   const [status, setStatus] = useState({ url: null, state: 'loading' });
   const state = status.url === question?.stillUrl ? status.state : 'loading';
@@ -100,7 +100,7 @@ export default function FrameView({ question, step = 0, revealed = false, hidden
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-surface-2 p-4 text-center">
             <div aria-hidden="true" className="glow absolute inset-0 opacity-60" />
             <p className="relative font-display text-lg font-bold text-fg-strong">This frame didn’t load</p>
-            <p className="relative text-sm text-fg-body">The rest of the table can still play it, or skip it below.</p>
+            <p className="relative text-sm text-fg-body">{failedNote}</p>
           </div>
         )}
       </div>

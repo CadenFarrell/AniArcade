@@ -28,6 +28,12 @@ import { AllTeams, TeamSheet } from './TeamSheet';
 // pick: online, a clock running out picks for you while a card is selected.
 // So is the optional "why them?" line typed with it, which the voters read on
 // the ballot: a reason never carries over to the next picker's card.
+function nextLine(after, twice, you, nameOf) {
+  if (!after) return 'Last pick of the round.';
+  if (twice) return you ? 'You pick twice in a row.' : `${nameOf(after)} picks twice in a row.`;
+  return you ? 'You’re next.' : `${nameOf(after)} is next.`;
+}
+
 export default function DraftScreen({
   game, players, youId = null, canPick, onPick, onReshuffle = null, clock = null,
 }) {
@@ -53,7 +59,7 @@ export default function DraftScreen({
   const hint = [
     build && !first ? question : null,
     `Round ${game.round + 1}/${game.rounds}.`,
-    after ? `${after === youId ? 'You' : nameOf(after)} next${after === picker ? ', picking twice in a row' : ''}.` : 'Last pick of the round.',
+    nextLine(after, after === picker, after === youId, nameOf),
   ].filter(Boolean).join(' ');
 
   let status;

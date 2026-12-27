@@ -46,6 +46,10 @@ say it across a table, rewrite it. Clear beats short: add words when a line coul
   a list padded to three, a trailing "-ing" clause, "serves as" or "features", drama ("Sudden
   death", "the fake walks"), and a closing line that only repeats the point.
 
+**Online, read each line as the player it is about.** Most round screens are shared with local play, so
+"You" dropped into a sentence written for a name breaks it ("You is out", "Waiting for You"), and
+a watcher or a guest gets told to do what only someone else can. `onlineWording.test.jsx` renders these.
+
 **Rules sheets (`howTo.js`) have a budget**, checked by `hub/howTo.test.js`: 20 words a line and
 150 a sheet. Over it, cut a rule the screens already explain. Never raise the number. Numbers still
 come from `rules.js` and `prefs.js`.

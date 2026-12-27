@@ -127,7 +127,7 @@ export default function DodgeRound({
           ready={pending === 0}
           status={pending
             ? `${pending} answer${pending === 1 ? '' : 's'} for the table to decide.`
-            : waitingOn.length ? `Waiting for ${waitingOn.map(who).join(', ')} to challenge or accept it.` : 'All decided.'}
+            : waitingLine(waitingOn, youId, nameOf)}
         >
           {local && (
             <Button variant="primary" size="lg" disabled={pending > 0} onClick={onSettle}>Continue</Button>
@@ -179,7 +179,7 @@ export default function DodgeRound({
         <RoundHeader title={title} tag={`Round ${game.round + 1}`} hint={hint} />
         <Card padding="lg" className="mb-5 text-center">
           <p className="font-display text-sm font-bold text-fg-helper">
-            Name one, just not the judge’s
+            {youId && youId === game.judgeId ? 'Name one the others will say' : 'Name one, just not the judge’s'}
           </p>
           <p className="font-display text-2xl font-bold leading-tight text-fg-strong [overflow-wrap:anywhere] sm:text-3xl">
             {game.rung ? promptText(game.rung) : phase === 'prompt' ? '…' : 'This round could not be loaded'}
@@ -199,8 +199,19 @@ function outcomeLine(game, who) {
   const judgeLine = result.judgeValid ? '' : ' The judge’s answer didn’t count, so nobody was caught.';
   if (!lost.length) return `Nobody lost a life.${judgeLine}`;
   const lines = lost.map(([id, why]) => `${who(id)}: ${REASONS[why].toLowerCase()}`);
-  const outs = lost.filter(([id]) => (game.lives?.[id] ?? 0) <= 0).map(([id]) => who(id));
-  return `${lines.join('. ')}.${outs.length ? ` ${outs.join(' and ')} ${outs.length === 1 ? 'is' : 'are'} out.` : ''}${judgeLine}`;
+  // "You" goes first, so it is never a capital in mid-sentence, and takes "are".
+  const outs = lost.filter(([id]) => (game.lives?.[id] ?? 0) <= 0).map(([id]) => who(id))
+    .sort((a, b) => (b === 'You') - (a === 'You'));
+  const verb = outs.length === 1 && outs[0] !== 'You' ? 'is' : 'are';
+  return `${lines.join('. ')}.${outs.length ? ` ${outs.join(' and ')} ${verb} out.` : ''}${judgeLine}`;
+}
+
+// Whose answer was marked wrong and is still theirs to argue. Your own comes
+// first: it names the two buttons that are waiting on you.
+function waitingLine(waitingOn, youId, nameOf) {
+  if (!waitingOn.length) return 'All decided.';
+  if (waitingOn.includes(youId)) return 'Your answer was marked wrong. Press Challenge or Fair enough.';
+  return `Waiting for ${waitingOn.map(nameOf).join(', ')} to accept or challenge being marked wrong.`;
 }
 
 // One local player's turn at the device: the handoff, then their answer
