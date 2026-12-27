@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import {
-  Avatar, Badge, Button, Card, Combobox, GhostButton, Input, Screen,
+  Avatar, Badge, Button, Card, GhostButton, Input, Screen,
 } from '../../../shared/ui';
+import Combobox from '../../../shared/ui/Combobox';
 import { MAX_CLUE_LEN, needsCardPool } from '../rules';
 import { browseCards, poolNoun, rankCards } from '../utils/cards';
 import ClueCard from './ClueCard';

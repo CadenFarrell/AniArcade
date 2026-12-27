@@ -1,8 +1,9 @@
 import { useId, useMemo, useState } from 'react';
 import { useProfileStore } from '../../../shared/context/profileContext';
 import {
-  Badge, Button, Card, CardRow, Combobox, Field, GhostButton, Input, Modal, Select,
+  Badge, Button, Card, CardRow, Field, GhostButton, Input, Modal, Select,
 } from '../../../shared/ui';
+import Combobox from '../../../shared/ui/Combobox';
 import {
   BOARD_GROUP_COUNT, MAX_SENTENCE_LEN, ODD_SIZE, normalizeBoard, parseAnswers,
 } from '../boards';

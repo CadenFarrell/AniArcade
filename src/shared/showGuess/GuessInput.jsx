@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { suggestTitles } from './titleMatch';
 import { SEASON_MAX, seasonLabel } from './rules';
-import { Button, Combobox } from '../ui';
+import { Button } from '../ui';
+import Combobox from '../ui/Combobox';
 
 // The title entry field, shared by both modes. Owns its own draft text so the
 // round state only ever sees a submitted answer.

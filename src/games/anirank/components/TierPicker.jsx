@@ -8,7 +8,6 @@ import {
   Button,
   Card,
   CardRow,
-  Combobox,
   Field,
   GhostButton,
   Icon,
@@ -16,6 +15,7 @@ import {
   Screen,
   Wordmark,
 } from '../../../shared/ui';
+import Combobox from '../../../shared/ui/Combobox';
 
 // Every tier list saved on this device, grouped by whose it is.
 //

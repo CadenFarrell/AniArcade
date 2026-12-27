@@ -4,7 +4,8 @@ export { default as Badge } from './Badge';
 export { default as Banner } from './Banner';
 export { default as Button, GhostButton } from './Button';
 export { default as Card, CardRow } from './Card';
-export { default as Combobox } from './Combobox';
+// Combobox is imported from its own file: the hub never draws one, and listed
+// here it was part of what every visit downloads before the menu.
 export { default as HubButton } from './HubButton';
 export { default as Icon, PlaceMark } from './Icon';
 export { default as Kana } from './Kana';

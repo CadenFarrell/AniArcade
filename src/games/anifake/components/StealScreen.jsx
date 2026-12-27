@@ -8,12 +8,12 @@ import {
   Backdrop,
   Button,
   Card,
-  Combobox,
   GhostButton,
   Icon,
   Screen,
   Wordmark,
 } from '../../../shared/ui';
+import Combobox from '../../../shared/ui/Combobox';
 
 // A caught fake's one shot: name the secret and take a point back. Blind mode
 // only — in decoy mode they were dealt a character of their own and have

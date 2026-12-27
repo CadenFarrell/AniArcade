@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { rankSuggestions } from '../utils/guessSuggest';
-import { Button, Combobox } from '../ui';
+import { Button } from '../ui';
+import Combobox from '../ui/Combobox';
 
 // The two ways a player answers in the arcade's quiz-style games: pick one of
 // a few lettered options, or type with suggestions. Lifted out of AniQuiz's

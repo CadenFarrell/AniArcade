@@ -5,7 +5,8 @@ import { useStillsIndex } from '../../../shared/hooks/useStillsIndex';
 import { loadPopularCast } from '../../../shared/services/popularCast';
 import { popularShows } from '../../../shared/showGuess/popularPool';
 import { rankSuggestions } from '../../../shared/utils/guessSuggest';
-import { Avatar, Button, Card, Combobox, GhostButton, Input } from '../../../shared/ui';
+import { Avatar, Button, Card, GhostButton, Input } from '../../../shared/ui';
+import Combobox from '../../../shared/ui/Combobox';
 
 /**
  * The caught fake's one guess in the "Any popular show" pool: find the show,
