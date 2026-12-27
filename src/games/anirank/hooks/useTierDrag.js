@@ -23,6 +23,9 @@ const FASTEST = 16;
 // A card lifted from the strip crosses the bottom edge on its way up. The page
 // must not run off underneath it, so an edge scrolls only once it is held on.
 const DWELL_MS = 250;
+// Until it has cleared that edge once: a slow lift took longer than 250ms, and
+// the board crept down far enough to drop the card a row off.
+const LIFT_MS = 1000;
 
 /** The boxes of a row's cards, where they LIE: offsetTop ignores the slide of a card moving aside. */
 function cardBoxes(zone) {
@@ -150,30 +153,7 @@ export function useTierDrag({ list, ranked, onStart, onDrop }) {
     onDragEnd: finish,
   };
 
-  // The page scrolls itself near the top bar and just above the strip. dnd-kit's
-  // own version works from the window's edges, and the strip lies along the
-  // bottom one: lifting an unplaced card would have scrolled the board away.
-  useEffect(() => {
-    if (!draggingId) return undefined;
-    let frame;
-    let since = 0;
-    const step = (now) => {
-      frame = requestAnimationFrame(step);
-      const y = pointer.current?.y;
-      if (y == null) return;
-      const floor = document.querySelector('[data-strip]')?.getBoundingClientRect().top ?? window.innerHeight;
-      const up = TOP_BAR + EDGE - y;
-      const down = y > floor ? 0 : y - (floor - EDGE);
-      const into = Math.max(up, down);
-      if (into <= 0) { since = 0; return; }
-      since ||= now;
-      if (now - since < DWELL_MS) return;
-      const by = Math.ceil(Math.min(1, into / EDGE) * FASTEST);
-      window.scrollBy(0, up > 0 ? -by : by);
-    };
-    frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
-  }, [draggingId]);
+  useEdgeScroll(Boolean(draggingId), pointer);
 
   return {
     shown: draft ?? list,
@@ -181,4 +161,37 @@ export function useTierDrag({ list, ranked, onStart, onDrop }) {
     draggingId,
     dndProps: { sensors, collisionDetection, autoScroll: false, ...handlers },
   };
+}
+
+/**
+ * Scrolls the page while something is dragged near the top bar or just above
+ * the strip. dnd-kit's own version works from the window's edges, and the strip
+ * lies along the bottom one: lifting an unplaced card scrolled the board away.
+ */
+export function useEdgeScroll(active, pointer) {
+  useEffect(() => {
+    if (!active) return undefined;
+    let frame;
+    let since = 0;
+    let lifting = null;
+    const step = (now) => {
+      frame = requestAnimationFrame(step);
+      const y = pointer.current?.y;
+      if (y == null) return;
+      const floor = document.querySelector('[data-strip]')?.getBoundingClientRect().top ?? window.innerHeight;
+      const up = TOP_BAR + EDGE - y;
+      const down = y > floor ? 0 : y - (floor - EDGE);
+      // Picked up in the strip, or already on the board?
+      lifting ??= y > floor;
+      if (y < floor - EDGE) lifting = false;
+      const into = Math.max(up, down);
+      if (into <= 0) { since = 0; return; }
+      since ||= now;
+      if (now - since < (lifting ? LIFT_MS : DWELL_MS)) return;
+      const by = Math.ceil(Math.min(1, into / EDGE) * FASTEST);
+      window.scrollBy(0, up > 0 ? -by : by);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [active, pointer]);
 }

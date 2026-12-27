@@ -5,7 +5,7 @@
 // since jsdom cannot drag: where a drop lands is tiers.test.js's and
 // tierDrop.test.js's, and playtest/browser/drag.spec.js drags for real.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { cleanup, screen } from '@testing-library/react';
+import { act, cleanup, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import TierMode from '../TierMode';
 import { makeProfile, renderArcade, seedProfiles } from '../../../shared/testing/arcade';
@@ -76,7 +76,8 @@ it('puts a held card in the place of the one tapped, in both views', async () =>
 
   // The rows keep their sizes: b is S now, and a is pushed into A.
   await press(user, 'Ranking');
-  expect(screen.getByText(/the top 2 are S\./)).toBeTruthy();
+  const line = screen.getByRole('slider', { name: 'Where S ends' });
+  expect(line.getAttribute('aria-valuetext')).toBe('After number 2');
   await user.click(screen.getByTitle(b));
   await user.click(screen.getByTitle(c));
   expect(order()).toEqual([b, c, a]);
@@ -104,4 +105,20 @@ it('can still place a held card while the rows are being edited', async () => {
   await place(user, /^Test Show A/, 'Place in S');
   expect(saved().rows[0].cards).toHaveLength(1);
   expect(screen.getByRole('textbox', { name: 'Rename row S' })).toBeTruthy();
+});
+
+it('moves where a tier ends from the keyboard, and keeps hold of the line', async () => {
+  const user = userEvent.setup();
+  await newBoard(user);
+  const [a, b, c] = screen.getAllByRole('button', { name: /^Test Show/ }).map((x) => x.title);
+  for (const title of [a, b, c]) await place(user, title, 'Place in S');
+  await press(user, 'Ranking');
+  const line = screen.getByRole('slider', { name: 'Where S ends' });
+  act(() => line.focus());
+  await user.keyboard('{ArrowUp}{ArrowUp}');
+  expect(document.activeElement).toBe(line);
+  expect(saved().rows.map((r) => r.cards)).toMatchObject([{ length: 1 }, { length: 2 }, [], [], []]);
+  // Down again past the line under it, which it pushes along.
+  await user.keyboard('{End}');
+  expect(saved().rows.map((r) => r.cards.length)).toEqual([3, 0, 0, 0, 0]);
 });

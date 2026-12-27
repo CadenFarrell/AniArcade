@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   DEFAULT_TIER_LABELS, MAX_ROWS, RANKED_ROW_ID,
-  addRow, clearRow, compareLists, fillRow, isUntiered, labelFor, moveCard, moveInRanking, moveRow, newList,
+  addRow, clearRow, compareLists, cutoffs, moveCutoff, fillRow, isUntiered, labelFor, moveCard, moveInRanking, moveRow, newList,
   isPileOrdered, normalizeList, placedIds, publishedList, rankOf, reconcileList, removeRow, renameRow, rowOf,
   setFormat, trayCards,
 } from './tiers';
@@ -369,6 +369,30 @@ describe('moveInRanking', () => {
     const t = setFormat(moveInRanking(l, 'g', 0), 'tiers');
     expect(rowOf(t, 'g').label).toBe('S');
     expect(rowOf(t, 'b').label).toBe('A');
+  });
+});
+
+describe('moveCutoff', () => {
+  const l = list([['S', ['a', 'b']], ['A', ['c', 'd', 'e']], ['B', []], ['C', ['f']]], 'ranked');
+  const after = (row, end) => rowCards(moveCutoff(l, row, end));
+
+  it('changes which row the cards are in, never their order', () => {
+    expect(cutoffs(l)).toEqual([2, 5, 5]);
+    expect(after(0, 1)).toEqual([['a'], ['b', 'c', 'd', 'e'], [], ['f']]);
+    expect(after(0, 4)).toEqual([['a', 'b', 'c', 'd'], ['e'], [], ['f']]);
+    expect(after(2, 6)).toEqual([['a', 'b'], ['c', 'd', 'e'], ['f'], []]);
+  });
+
+  it('pushes the lines it meets along with it', () => {
+    expect(after(0, 6)).toEqual([['a', 'b', 'c', 'd', 'e', 'f'], [], [], []]);
+    expect(after(2, 0)).toEqual([[], [], [], ['a', 'b', 'c', 'd', 'e', 'f']]);
+  });
+
+  it('stays inside the list, and changes nothing where there is no line', () => {
+    expect(after(0, 99)).toEqual(after(0, 6));
+    expect(moveCutoff(l, 0, 2)).toBe(l);
+    expect(moveCutoff(l, 3, 1)).toBe(l);
+    expect(moveCutoff(ranked(['a', 'b']), 0, 1).rows).toHaveLength(1);
   });
 });
 

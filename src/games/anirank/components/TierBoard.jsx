@@ -1,22 +1,24 @@
 import { useMemo, useState } from 'react';
 import { DndContext, DragOverlay, useDroppable } from '@dnd-kit/core';
-import { SortableContext, rectSortingStrategy, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { SortableContext, rectSortingStrategy } from '@dnd-kit/sortable';
 import {
-  MAX_ROWS, RANKED_ROW_ID, addRow, clearRow, fillRow, isUntiered, moveCard, moveInRanking, moveRow,
-  placedIds, removeRow, renameRow, rowOf, setFormat, trayCards,
+  MAX_ROWS, RANKED_ROW_ID, addRow, clearRow, cutoffs, fillRow, isUntiered, moveCard, moveCutoff,
+  moveInRanking, moveRow, placedIds, removeRow, renameRow, rowOf, setFormat, trayCards,
 } from '../tiers';
 import { boardLine } from '../modeSummary';
 import { tierTone } from '../utils/tierTone';
 import { CARD_HEIGHT, zoneId } from '../utils/tierDrop';
+import { useCutoffDrag } from '../hooks/useCutoffDrag';
 import { useTierDrag } from '../hooks/useTierDrag';
+import CutoffLine from './CutoffLine';
 import { SortableTile, Tile } from './TierTile';
 import TierTray from './TierTray';
 import { Badge, Banner, Button, Card, Icon, Input, Screen } from '../../../shared/ui';
 
 // The tier list builder, and its two views of one list: Tiers draws the rows,
-// Ranking draws every card in one numbered column. Ranking shows no letters: a
-// card's tier follows from its number and the size of each row (see
-// ../tiers.js moveInRanking). The toggle keeps the rows, so it needs no warning.
+// Ranking draws every card in one numbered column. A card shows no letter there:
+// its tier follows from its number and the lines between tiers, which can be
+// dragged (CutoffLine) and are only the sizes of the rows (../tiers.js). The toggle keeps the rows, so it needs no warning.
 //
 // TWO GESTURES, ONE MUTATOR. Every tap and every drag ends in tiers.moveCard or
 // moveInRanking with a row and an index, which is what stops the two from
@@ -46,13 +48,12 @@ const lanesOf = (list) => (list.format === 'ranked'
 
 const reducedMotion = () => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
-/** What to do in this view, with the player's own numbers in it. */
+/** What to do in this view. */
 function helpLine(list) {
   if (list.format !== 'ranked') return 'Drag a card to where you want it. The order inside a row only counts in Ranking.';
-  const top = isUntiered(list) ? null : list.rows.find((r) => r.cards.length);
-  if (!top) return 'Drag a card to its place.';
-  const n = top.cards.length;
-  return `Drag a card to its place. Your rows keep their sizes, so ${n === 1 ? `number 1 is ${top.label}` : `the top ${n} are ${top.label}`}.`;
+  return isUntiered(list)
+    ? 'Drag a card to its place. Tiers splits your list into even rows, and then you can change them.'
+    : 'Drag a card to its place. Drag a line to change where a tier ends.';
 }
 
 export default function TierBoard({
@@ -68,15 +69,35 @@ export default function TierBoard({
   const ranked = list.format === 'ranked';
 
   // `shown` is the list with the card in the air already where it would land.
-  const { shown, draggingId, board, dndProps } = useTierDrag({
+  const { shown: dragged, draggingId, board, dndProps } = useTierDrag({
     list, ranked, onStart: () => setHeldId(null), onDrop: apply,
   });
+  // One hand, so a card and a line are never in the air together.
+  const cut = useCutoffDrag({ list, board, onDrop: apply });
+  const shown = draggingId ? dragged : cut.shown;
 
   const byId = useMemo(() => new Map(cards.map((c) => [c.id, c])), [cards]);
   const tray = useMemo(() => trayCards(shown, cards), [shown, cards]);
   const placed = placedIds(list).length;
   const lanes = lanesOf(shown);
   const held = heldId ? byId.get(heldId) : null;
+
+  // The lines between tiers: after how many cards each one goes.
+  const lines = ranked && !isUntiered(shown) && placedIds(shown).length
+    ? cutoffs(shown).map((end, i) => ({
+      end, label: shown.rows[i].label, tone: tierTone(i, shown.rows.length),
+    }))
+    : [];
+  const linesAt = (end) => lines.flatMap((line, i) => (line.end !== end ? [] : [
+    <CutoffLine
+      key={`cutoff:${i}`}
+      {...line}
+      total={placedIds(shown).length}
+      grabbed={cut.grabbed === i}
+      onGrab={(e) => cut.grab(e, i, line.end)}
+      onMove={(to) => apply(moveCutoff(list, i, to))}
+    />,
+  ]));
 
   const showAs = (format) => {
     setEditRows(false);
@@ -157,6 +178,7 @@ export default function TierBoard({
                 index={i}
                 count={lanes.length}
                 ranked={ranked}
+                linesAt={linesAt}
                 byId={byId}
                 heldId={heldId}
                 draggingId={draggingId}
@@ -233,7 +255,7 @@ function ViewButton({ active, onClick, children }) {
 // of the row. That comes before editing: with the rename boxes left up, a card
 // held in "Edit rows" had nowhere a keyboard could put it.
 function TierRow({
-  row, index, count, ranked, byId, heldId, draggingId, editing,
+  row, index, count, ranked, linesAt, byId, heldId, draggingId, editing,
   onTile, onZone, onEject, onRename, onMove, onRemove, onClear, onFill, canRemove,
 }) {
   const { setNodeRef } = useDroppable({ id: zoneId(row.id) });
@@ -280,7 +302,7 @@ function TierRow({
         <div
           ref={setNodeRef}
           data-lane={row.id}
-          onClick={(e) => { if (heldId && !e.target.closest('button')) onZone(); }}
+          onClick={(e) => { if (heldId && !e.target.closest('button, [role=slider]')) onZone(); }}
           className={`relative min-w-0 flex-1 rounded-pop-sm border-2 border-dashed p-1.5 transition-colors
             ${landing ? 'border-pop-amber bg-pop-amber/10' : 'border-line'}
             ${heldId ? 'cursor-pointer' : ''}`}
@@ -288,16 +310,20 @@ function TierRow({
           <SortableContext
             id={row.id}
             items={row.cards}
-            strategy={ranked ? verticalListSortingStrategy : rectSortingStrategy}
+            // For the column too: it moves cards between PLACES, and the vertical
+            // one shifts them by a card's height, straight across a line.
+            strategy={rectSortingStrategy}
           >
             <div
               className={ranked ? 'flex flex-col gap-1.5' : 'flex flex-wrap gap-1.5'}
               style={ranked ? undefined : { minHeight: CARD_HEIGHT }}
             >
-              {row.cards.map((id) => {
+              {/* Cards and lines are one flat run, so a line keeps its element, and
+                  a keyboard its focus, as it passes a card. */}
+              {[...linesAt(0), ...row.cards.flatMap((id, at) => {
                 const card = byId.get(id);
-                if (!card) return null;
-                return (
+                if (!card) return [];
+                return [
                   <SortableTile
                     key={id}
                     card={card}
@@ -305,9 +331,10 @@ function TierRow({
                     wide={ranked}
                     onTap={() => onTile(id)}
                     onEject={() => onEject(id)}
-                  />
-                );
-              })}
+                  />,
+                  ...linesAt(at + 1),
+                ];
+              })]}
 
               {/* fg-subtle, not fg-disabled: this is a note to read, and only a
                   disabled control is exempt from 4.5:1. */}

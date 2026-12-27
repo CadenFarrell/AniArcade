@@ -136,6 +136,10 @@ so **the rows survive it** (Caden's call; it used to flatten and re-cut them beh
   (`moveInRanking`; Caden, 2026-12-26, replacing "join the row of the card you drop it on"). With 2 in
   S and 3 in A, moving #7 to #1 makes it S and pushes the old #2 into A. A new card makes the row
   owning that number one bigger, a removed one makes its row one smaller, and empty rows stay empty.
+- **A line shows where each tier ends, and dragging it moves the cutoff** (`CutoffLine.jsx`,
+  `hooks/useCutoffDrag.js`, `moveCutoff`; Caden, 2026-12-27). Without it, shows added near the top all
+  went into S with nothing saying S was growing. A line pushes the ones it meets, so an empty tier's
+  line sits right under the one above it. A ranking that never had rows has no lines yet.
 - A comparison reads the view a list was left in: a row's cards tie in Tiers and have places in Ranking.
 - `prefs.js` `setupFormat` reads a remembered `'ranked'` as the tier list.
 

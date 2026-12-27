@@ -400,6 +400,30 @@ export function moveInRanking(list, cardId, index = null) {
   };
 }
 
+/** Where each row but the last ends in Ranking, as a count of the cards above: [2, 5, 5, 7]. */
+export function cutoffs(list) {
+  let end = 0;
+  return list.rows.slice(0, -1).map((r) => (end += r.cards.length));
+}
+
+/**
+ * Moves the line under a row, so it ends after `end` cards. The order stays;
+ * only which row a card belongs to changes. A line pushes the ones it meets
+ * along with it, so rows can be emptied but never overlap.
+ */
+export function moveCutoff(list, rowIndex, end) {
+  const order = placedIds(list);
+  const now = cutoffs(list);
+  if (rowIndex < 0 || rowIndex >= now.length) return list;
+  const at = Math.max(0, Math.min(order.length, end));
+  if (now[rowIndex] === at) return list;
+  const ends = now.map((e, i) => (i < rowIndex ? Math.min(e, at) : i > rowIndex ? Math.max(e, at) : at));
+  return {
+    ...list,
+    rows: list.rows.map((r, i) => ({ ...r, cards: order.slice(ends[i - 1] ?? 0, ends[i] ?? order.length) })),
+  };
+}
+
 /** Everything currently in the tray, into one row. The bulk gesture a 200-show list needs. */
 export function fillRow(list, toRowId, cards) {
   const tray = trayCards(list, cards);

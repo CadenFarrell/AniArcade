@@ -107,6 +107,20 @@ test('AniRank tier board: cards move apart, and a card lands in the gap', async 
   await expect.poll(() => drawn(page)).toEqual([[a, c, b]]);
   await page.mouse.up();
   await page.waitForTimeout(150);
+
+  // The line where S ends, up past one card and back down again.
+  const line = page.getByRole('slider', { name: 'Where S ends' });
+  await expect(line).toHaveAttribute('aria-valuetext', 'After number 2');
+  for (const [past, text, by] of [[c, 'After number 1', -10], [c, 'After number 2', 10]]) {
+    const from = await centre(line);
+    const to = await centre(tile(page, past));
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(to.x, to.y + by, { steps: 10 });
+    await expect(line).toHaveAttribute('aria-valuetext', text);
+    await page.mouse.up();
+    await expect(line).toHaveAttribute('aria-valuetext', text);
+  }
   await page.getByRole('button', { name: 'Tiers', exact: true }).click();
   await expect.poll(() => drawn(page)).toEqual([[a, c], [b], [], [], []]);
 
@@ -135,6 +149,9 @@ test.describe('on a phone', () => {
         await touch('touchMove', { x: at.x + dx * (i / 12), y: at.y + dy * (i / 12) });
         await page.waitForTimeout(16);
       }
+      // Still before lifting, or it is a flick: the page or strip glides on, and
+      // Chrome spends the next tap on stopping it.
+      await page.waitForTimeout(200);
       await touch('touchEnd');
       await page.waitForTimeout(300);
     };
@@ -146,8 +163,10 @@ test.describe('on a phone', () => {
     const target = await centre(lane(page, 0));
     for (let i = 1; i <= 15; i++) {
       await touch('touchMove', { x: from.x + (target.x - from.x) * (i / 15), y: from.y + (target.y - from.y) * (i / 15) });
-      await page.waitForTimeout(16);
+      await page.waitForTimeout(60);
     }
+    // Slowly, and the board stayed put under it.
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
     await expect.poll(() => drawn(page)).toEqual([[a], [], [], [], []]);
     await touch('touchEnd');
     await expect.poll(() => drawn(page)).toEqual([[a], [], [], [], []]);
@@ -165,5 +184,13 @@ test.describe('on a phone', () => {
     const slid = await strip(page).locator('[data-card]').first().evaluate((e) => e.parentElement.scrollLeft);
     expect(slid).toBeGreaterThan(100);
     expect(await drawn(page)).toEqual([[a], [], [], [], []]);
+
+    // A tier's line follows a finger at once, with no hold.
+    await page.getByRole('button', { name: 'Ranking', exact: true }).tap();
+    const line = page.getByRole('slider', { name: 'Where S ends' });
+    await line.scrollIntoViewIfNeeded();
+    await expect(line).toHaveAttribute('aria-valuetext', 'After number 1');
+    await swipe(await centre(line), 0, -70);
+    await expect(line).toHaveAttribute('aria-valuetext', 'S is empty');
   });
 });
