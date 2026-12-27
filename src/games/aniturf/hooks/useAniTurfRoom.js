@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ref, onValue, set, runTransaction } from 'firebase/database';
 import { getFirebaseDb } from '../../../shared/services/firebase';
 import { useRoomCore } from '../../../shared/hooks/useRoomCore';
@@ -42,6 +42,9 @@ const normalizeState = (val) => {
     game: rules.normalizeGame(val.game),
   };
 };
+
+// How long before a write or a listener that failed is tried again.
+const RETRY_MS = 500;
 
 // The Firebase-backed twin of useAniTurfRound. Same rules; the room lifecycle
 // is shared/hooks/useRoomCore.js.
@@ -89,17 +92,22 @@ export function useAniTurfRoom() {
   // it. `loaded` matters more here than in AniFake: this device WRITES a key
   // when it finds none, and acting on the empty value before the first snapshot
   // arrives would deal a second key over the real one on every refresh.
+  // A refused listener is dead for good, so it is opened again: left alone it
+  // would never show this device its own key, and counting the refusal as "no
+  // key" would deal over a real one.
   const [secret, setSecret] = useState({ loaded: false, value: null });
+  const [listenTry, setListenTry] = useState(0);
   useEffect(() => {
     if (!roomCode || !myPlayerId) return undefined;
     const db = getFirebaseDb();
+    let timer = null;
     const unsub = onValue(
       ref(db, `rooms/${roomCode}/secrets/${myPlayerId}`),
       (snap) => setSecret({ loaded: true, value: snap.val() ?? null }),
-      () => setSecret({ loaded: true, value: null }),
+      () => { timer = setTimeout(() => setListenTry((n) => n + 1), RETRY_MS); },
     );
-    return () => { unsub(); setSecret({ loaded: false, value: null }); };
-  }, [roomCode, myPlayerId]);
+    return () => { clearTimeout(timer); unsub(); setSecret({ loaded: false, value: null }); };
+  }, [roomCode, myPlayerId, listenTry]);
 
   const myTeam = game ? rules.teamOf(game, myPlayerId) : null;
   const amGiver = Boolean(myTeam) && game?.clueGivers?.[myTeam] === myPlayerId;
@@ -131,6 +139,20 @@ export function useAniTurfRoom() {
     });
   }, [roomCode, setSyncError]);
 
+  // `once`, for a step the room cannot go on without. A transaction can end
+  // without committing and without an error (it ran against a game another
+  // write was just replacing), and `once` alone would call that done. It also
+  // only re-arms: nothing runs the effect again until the room changes, which
+  // it never will if everybody is waiting on this step. So a write that did not
+  // land re-runs the effects, whose own conditions say if it is still needed.
+  const [retry, setRetry] = useState(0);
+  const untilDone = useCallback((name, run) => once(name, async () => {
+    const result = await Promise.resolve().then(run).catch(() => false);
+    const landed = result === true || result?.committed === true;
+    if (!landed) setTimeout(() => setRetry((n) => n + 1), RETRY_MS);
+    return landed;
+  }), [once]);
+
   const chooseTeam = useCallback((playerId, team) => (
     patchState({ [`lobby/teams/${playerId}`]: team })
   ), [patchState]);
@@ -139,8 +161,18 @@ export function useAniTurfRoom() {
     isHost ? patchState({ [`lobby/givers/${team}`]: playerId }) : Promise.resolve()
   ), [isHost, patchState]);
 
+  // Start takes two round trips, and the button is still there meanwhile, so a
+  // double tap used to deal twice. The second deal replaced the first with
+  // nobody marked as having the key, while the clue-givers' one-shots said they
+  // had already answered, and the whole room froze on "Dealing the board…". So:
+  // one start at a time, none once the game is up (a tap can come from a screen
+  // that has not caught up), and a keyNo no other deal has, which every one-shot
+  // below is keyed on.
+  const starting = useRef(false);
+  const viewRef = useRef(null);
+  useEffect(() => { viewRef.current = state?.view ?? null; }, [state?.view]);
   const startGame = useCallback(async (settings) => {
-    if (!isHost) return;
+    if (!isHost || starting.current || viewRef.current === 'play') return;
     // Seated from the players actually here, in join order.
     const here = rosterRef.current.active;
     const ids = here.map((p) => p.id);
@@ -158,6 +190,7 @@ export function useAniTurfRoom() {
     rememberDealt('aniturf', board.map((c) => c.id));
     const nextRound = roundNumber + 1;
     const db = getFirebaseDb();
+    starting.current = true;
     await bestEffort(set(ref(db, `rooms/${roomCode}/open`), false));
     await patchState({
       settings,
@@ -170,9 +203,10 @@ export function useAniTurfRoom() {
         toFind: settings.toFind,
         rivals: settings.rivals,
         round: nextRound,
+        keyNo: 1 + Math.floor(Math.random() * 1e9),
       }),
       view: 'play',
-    });
+    }).finally(() => { starting.current = false; });
   }, [isHost, rosterRef, state, roundNumber, roomCode, patchState, bestEffort, setSyncError]);
 
   const giveClue = useCallback((word, number) => (
@@ -233,7 +267,7 @@ export function useAniTurfRoom() {
     // Game over: the key is a secret no more, and the results show it. Only a
     // clue-giver can publish it — nobody else can read it — so either one does.
     if (game.phase === 'over') {
-      if (key && !game.reveal) once(`reveal:${roundNumber}`, () => applyGame((g) => rules.publishKey(g, key)));
+      if (key && !game.reveal) untilDone(`reveal:${roundNumber}:${game.keyNo}`, () => applyGame((g) => rules.publishKey(g, key)));
       return;
     }
     if (state?.view !== 'play') return;
@@ -244,14 +278,14 @@ export function useAniTurfRoom() {
     // 1. No key anywhere, and it is my team's to deal.
     if (!key) {
       if (secret.loaded && rules.dealingTeam(game) === myTeam) {
-        once(`deal:${roundNumber}:${game.keyNo}:${myPlayerId}`, () => writeKey(myPlayerId, rules.dealKey(game)));
+        untilDone(`deal:${roundNumber}:${game.keyNo}:${myPlayerId}`, () => writeKey(myPlayerId, rules.dealKey(game)));
       }
       return;
     }
 
     // 3. I have it: say so.
     if (!game.hasKey[myTeam]) {
-      once(`have:${roundNumber}:${game.keyNo}:${myPlayerId}`, () => applyGame((g) => (
+      untilDone(`have:${roundNumber}:${game.keyNo}:${myPlayerId}`, () => applyGame((g) => (
         g.clueGivers[myTeam] === myPlayerId ? rules.confirmKey(g, myTeam, game.keyNo) : { patch: {} }
       )));
     }
@@ -260,18 +294,18 @@ export function useAniTurfRoom() {
     const them = rules.other(myTeam);
     const theirGiver = game.clueGivers[them];
     if (game.hasKey[myTeam] && !game.hasKey[them] && theirGiver) {
-      once(`copy:${roundNumber}:${game.keyNo}:${theirGiver}`, () => writeKey(theirGiver, key));
+      untilDone(`copy:${roundNumber}:${game.keyNo}:${theirGiver}`, () => writeKey(theirGiver, key));
     }
 
     // My team's guess: whose character is it?
     const p = game.pending;
     if (game.phase === 'guess' && p && p.team === myTeam) {
       const owner = rules.ownerOf(key, p.cell);
-      once(`guess:${roundNumber}:${p.seq}`, () => applyGame((g) => (
+      untilDone(`guess:${roundNumber}:${game.keyNo}:${p.seq}`, () => applyGame((g) => (
         g.pending?.seq === p.seq ? rules.resolveClaim(g, { cell: p.cell, owner, by: p.by }) : { patch: {} }
       )));
     }
-  }, [roomCode, game, amGiver, myTeam, key, secret.loaded, state?.view, roundNumber, myPlayerId, once, applyGame]);
+  }, [roomCode, game, amGiver, myTeam, key, secret.loaded, state?.view, roundNumber, myPlayerId, untilDone, applyGame, retry]);
 
   // --- departures ------------------------------------------------------------
   //
@@ -287,16 +321,16 @@ export function useAniTurfRoom() {
     for (const team of rules.TEAMS) {
       const giver = game.clueGivers[team];
       if (giver && departedIds.includes(giver)) {
-        once(`migrate:${team}:${giver}:${game.log.length}`, () => applyGame((g) => (
+        untilDone(`migrate:${team}:${giver}:${game.log.length}`, () => applyGame((g) => (
           g.clueGivers[team] === giver ? rules.promoteGiver(g, team, activeIds) : { patch: {} }
         )));
       } else if (!rules.guessersLeft(game, team, activeIds).length) {
-        once(`forfeit:${team}:${activeIds.join(',')}`, () => applyGame((g) => (
+        untilDone(`forfeit:${team}:${activeIds.join(',')}`, () => applyGame((g) => (
           rules.guessersLeft(g, team, activeIds).length ? { patch: {} } : rules.forfeit(g, team)
         )));
       }
     }
-  }, [roomCode, game, state?.view, roster, once, applyGame]);
+  }, [roomCode, game, state?.view, roster, untilDone, applyGame, retry]);
 
   const byId = new Map(players.map((p) => [p.id, p]));
   // The table in team order, Red then Blue — the order the strips and results

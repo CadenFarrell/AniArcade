@@ -1,4 +1,4 @@
-import { describe, it, expect, afterAll } from 'vitest';
+import { describe, it, expect, vi, afterAll } from 'vitest';
 import { ref, get } from 'firebase/database';
 import { device, profile, seatTable, until, sleep, GRACE_WAIT, syncErrors } from './harness';
 import * as rules from '../src/games/aniturf/rules.js';
@@ -129,6 +129,8 @@ describe('AniTurf online', () => {
     const key = await start(devs, 8);
     expect(game(devs).teams.red).toHaveLength(3);
 
+    const { keyNo } = game(devs);
+
     // The red clue-giver closes the tab.
     const oldGiver = giverOf(devs, 'red');
     const live = devs.filter((d) => d !== oldGiver);
@@ -138,7 +140,7 @@ describe('AniTurf online', () => {
     await until(() => live.every((d) => d.r.game.clueGivers.red !== oldId), { what: 'crown moved', timeout: 30_000 });
     await until(() => Boolean(giverOf(live, 'red')?.r.key), { what: 'heir handed the key' });
     expect(giverOf(live, 'red').r.key).toEqual(key);
-    expect(game(live).keyNo).toBe(1);
+    expect(game(live).keyNo).toBe(keyNo);
     expect(game(live).log.at(-1)).toMatchObject({ kind: 'migrate', team: 'red', from: oldId });
 
     // And the heir's phone answers guesses with it.
@@ -160,6 +162,55 @@ describe('AniTurf online', () => {
     expect(syncErrors(rest)).toEqual([]);
   });
 
+  it('a Start pressed twice still deals one game everybody can play', async () => {
+    const devs = ['h4', 'b4', 'c4', 'd4'].map(mk);
+    await seatTable(devs, ['Pam', 'Quin', 'Rae', 'Sol'].map((n) => profile(n)));
+    // Not through act(), which would hold every screen update until both
+    // presses were done and so never let the first deal get under way. The late
+    // gaps are a press from a screen that had not caught up yet.
+    for (const gap of [0, 30, 80, 150]) {
+      const press = devs[0].r.startGame;
+      const opts = { sharedOnly: false, toFind: 8, rivals: 2 };
+      await Promise.all([press(opts), sleep(gap).then(() => press(opts))]);
+      await until(() => devs.every((d) => d.r.view === 'play' && d.r.game?.phase === 'clue'), { what: `clues open, presses ${gap}ms apart` });
+      await until(() => giverOf(devs, 'red')?.r.key && giverOf(devs, 'blue')?.r.key, { what: 'both keys' });
+      const key = giverOf(devs, 'red').r.key;
+      expect(giverOf(devs, 'blue').r.key).toEqual(key);
+      for (const t of rules.TEAMS) expect(key[t]).toHaveLength(game(devs).targets[t]);
+      await devs[0].act((r) => r.returnToLobby());
+      await until(() => devs.every((d) => d.r.view === 'lobby'), { what: 'lobby' });
+    }
+    expect(syncErrors(devs)).toEqual([]);
+  });
+
+  // What froze rooms on "Dealing the board…": Firebase can end a transaction
+  // uncommitted and without an error when another write replaces what it was
+  // changing. Timing that is luck, so here each device simply loses its first two.
+  it('a game write that quietly comes to nothing is tried again', async () => {
+    const actual = await vi.importActual('firebase/database');
+    const lost = new Map();
+    vi.doMock('firebase/database', () => ({
+      ...actual,
+      runTransaction: (at, ...rest) => {
+        const who = at._repo; // one connection per device
+        const n = lost.get(who) ?? 0;
+        if (!at.toString().endsWith('/state/game') || n >= 2) return actual.runTransaction(at, ...rest);
+        lost.set(who, n + 1);
+        return Promise.resolve({ committed: false, snapshot: null });
+      },
+    }));
+    try {
+      const devs = ['h5', 'b5', 'c5', 'd5'].map(mk);
+      await seatTable(devs, ['Una', 'Vic', 'Wes', 'Xan'].map((n) => profile(n)));
+      await devs[0].act((r) => r.startGame({ sharedOnly: false, toFind: 8, rivals: 2 }));
+      await until(() => devs.every((d) => d.r.game?.phase === 'clue'), { timeout: 10_000, what: 'clues open' });
+      // Both clue-givers', so the drop really happened.
+      expect([...lost.values()]).toEqual([2, 2]);
+    } finally {
+      vi.doUnmock('firebase/database');
+    }
+  });
+
   it('both clue-givers leaving gets a new key that agrees with the board', async () => {
     const devs = ['h3', 'b3', 'c3', 'd3', 'e3', 'f3'].map(mk);
     await seatTable(devs, ['Jon', 'Kay', 'Lee', 'Mia', 'Ned', 'Oda'].map((n) => profile(n)));
@@ -170,11 +221,12 @@ describe('AniTurf online', () => {
     const nobody = cellOf(devs, key, null);
     await guess(devs, team, nobody);
 
+    const { keyNo } = game(devs);
     const gone = [giverOf(devs, 'red'), giverOf(devs, 'blue')];
     const live = devs.filter((d) => !gone.includes(d));
     for (const d of gone) await d.crash();
     await sleep(GRACE_WAIT);
-    await until(() => live.every((d) => d.r.game.hasKey.red && d.r.game.hasKey.blue && d.r.game.keyNo > 1), { what: 'new key held by both', timeout: 30_000 });
+    await until(() => live.every((d) => d.r.game.hasKey.red && d.r.game.hasKey.blue && d.r.game.keyNo > keyNo), { what: 'new key held by both', timeout: 30_000 });
     const next = giverOf(live, 'red').r.key;
     expect(giverOf(live, 'blue').r.key).toEqual(next);
     expect(rules.ownerOf(next, found)).toBe(team);

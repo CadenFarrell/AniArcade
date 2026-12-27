@@ -168,7 +168,7 @@ const emptyMarks = () => Array(CELLS).fill(null);
  * It opens in 'deal', which lasts until both clue-givers have the key. Locally
  * that is at once; online the key has to reach two phones first.
  */
-export function startGame({ board, teams, clueGivers, startTeam = 'red', toFind = DEFAULT_FIND, rivals = DEFAULT_RIVALS, round = 1 }) {
+export function startGame({ board, teams, clueGivers, startTeam = 'red', toFind = DEFAULT_FIND, rivals = DEFAULT_RIVALS, round = 1, keyNo = 1 }) {
   return {
     board,
     teams: { red: [...teams.red], blue: [...teams.blue] },
@@ -189,7 +189,8 @@ export function startGame({ board, teams, clueGivers, startTeam = 'red', toFind 
     round,
     // Which deal of the key counts, and which clue-givers hold it. A key left
     // in secrets/ from an earlier deal fails the number — a stamp, never a clear.
-    keyNo: 1,
+    // Online the room starts it somewhere random, so no two deals share one.
+    keyNo,
     hasKey: { red: false, blue: false },
     pending: null,
     seq: 0,

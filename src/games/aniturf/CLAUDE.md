@@ -49,6 +49,12 @@ The key is in `secrets/{clueGiverId}` (owner-read), one copy in each clue-giver'
   The game sits in `deal` until both do.
 - **The dealing effect waits for the first `secrets/` snapshot** (`secret.loaded`). It writes a key
   whenever it finds none, so acting on the empty value would deal over the real one on every refresh.
+- **Every deal has its own `keyNo`** (random online), and every one-shot is keyed on it. Start takes two
+  round trips, so a double tap dealt twice under one number and the room froze on "Dealing the
+  board…". `startGame` also ignores a press while one is under way or the game is up.
+- **Every step the room waits on goes through `untilDone`, never bare `once`.** A transaction can end
+  uncommitted with no error, which `once` counts as done, and a re-armed `once` still needs something
+  to run its effect again. `untilDone` retries until the write lands.
 - **A guess** goes in `state/game/pending`, one at a time, and the guessing team's clue-giver's
   device resolves it. Its one-shot is keyed on `seq`, because the view stays `play` all game and
   `useRoomCore` only re-arms on a view change.
