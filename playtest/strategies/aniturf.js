@@ -19,6 +19,7 @@ export default makeStrategy({
   onlinePlayers: [4, 4],
   axes: {
     toFind: [5, 7, 8, 9],
+    rivals: [0, 1, 2, 3],
     sharedOnly: [false, true],
   },
   // A small shared list cannot fill 25 squares; the warning says what to do.

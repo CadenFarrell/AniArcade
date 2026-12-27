@@ -33,7 +33,7 @@ export default function AniTurfSetup({ onStart, onBack, error, initial = null })
   const [showPicker, setShowPicker] = useState(false);
   const [importTarget, setImportTarget] = useState(null);
   const { prefs, savePrefs, resetPrefs } = useGamePrefs('aniturf', DEFAULT_PREFS);
-  const [settings, setSettings] = useState(() => ({ sharedOnly: prefs.sharedOnly, toFind: prefs.toFind, showsOff: prefs.showsOff }));
+  const [settings, setSettings] = useState(() => ({ sharedOnly: prefs.sharedOnly, toFind: prefs.toFind, rivals: prefs.rivals, showsOff: prefs.showsOff }));
   const change = (key, value) => setSettings((s) => ({ ...s, [key]: value }));
 
   const ids = players.map((p) => p.id);

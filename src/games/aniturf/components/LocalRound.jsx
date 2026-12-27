@@ -73,7 +73,7 @@ export default function LocalRound({ setup, players, onFinish }) {
             tag="Game over"
             hint={winLine(game)}
           />
-          <TurfBoard board={game.board} marks={game.marks} />
+          <TurfBoard game={game} />
           {/* The key goes to the results with the game: it is a secret no more,
               and whose everybody was is the recap. */}
           <StartBar width="md" ready status="The next screen shows whose everybody was.">

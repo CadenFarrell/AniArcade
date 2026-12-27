@@ -1,5 +1,5 @@
 import RoundHeader from '../../../shared/components/RoundHeader';
-import { TEAM_NAMES, clueLimit, other, remaining } from '../rules';
+import { TEAM_NAMES, clueLimit, other, remaining, rivalsLeft } from '../rules';
 import ClueForm from './ClueForm';
 import TurfBoard from './TurfBoard';
 
@@ -13,9 +13,9 @@ export default function ClueTurn({ game, team, keyView, onClue }) {
       <RoundHeader
         title="Your clue"
         tag={`${TEAM_NAMES[team]}: ${remaining(game, team)} left`}
-        hint={`Give a clue for the characters marked ${TEAM_NAMES[team]}. Steer your team away from ${TEAM_NAMES[other(team)]}’s.`}
+        hint={`Give a clue for the characters marked ${TEAM_NAMES[team]}. Steer your team away from ${TEAM_NAMES[other(team)]}’s.${rivalsLeft(game) ? ' A rival counts for you if your team finds it first.' : ''}`}
       />
-      <TurfBoard board={game.board} marks={game.marks} keyView={keyView} keyTeam={team} />
+      <TurfBoard game={game} keyView={keyView} keyTeam={team} />
       <ClueForm board={game.board} onSubmit={onClue} max={clueLimit(game, team)} />
     </>
   );

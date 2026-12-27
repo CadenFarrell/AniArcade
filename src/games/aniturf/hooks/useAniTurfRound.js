@@ -9,9 +9,9 @@ import * as rules from '../rules';
 // Every change goes through a functional setState, so two presses in one tick
 // (a double-tapped Guess) each see the other's result rather than one render's
 // stale game.
-export function useAniTurfRound({ board, teams, clueGivers, toFind, startTeam }) {
+export function useAniTurfRound({ board, teams, clueGivers, toFind, rivals, startTeam }) {
   const [state, setState] = useState(() => {
-    let game = rules.startGame({ board, teams, clueGivers, startTeam, toFind });
+    let game = rules.startGame({ board, teams, clueGivers, startTeam, toFind, rivals });
     const key = rules.dealKey(game);
     // Both clue-givers "have" the key at once: it is on this device.
     for (const team of rules.TEAMS) game = { ...game, ...rules.confirmKey(game, team, game.keyNo).patch };

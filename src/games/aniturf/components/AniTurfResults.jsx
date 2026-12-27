@@ -64,7 +64,7 @@ export default function AniTurfResults({
         }}
       />
       <Awards awards={turfAwards(game, players)} />
-      <TurfBoard board={game.board} marks={game.marks} keyView={game.reveal} />
+      <TurfBoard game={game} keyView={game.reveal} />
       <ClueLog game={game} players={players} />
     </ResultsLayout>
   );

@@ -36,7 +36,7 @@ async function clue(devs, number = 1) {
 }
 
 async function start(devs, toFind) {
-  await devs[0].act((r) => r.startGame({ sharedOnly: false, toFind }));
+  await devs[0].act((r) => r.startGame({ sharedOnly: false, toFind, rivals: 2 }));
   await until(() => devs.every((d) => d.r.view === 'play' && d.r.game?.phase === 'clue'), { what: 'first clue' });
   return giverOf(devs, 'red').r.key;
 }
@@ -50,6 +50,7 @@ describe('AniTurf online', () => {
     expect(targets[startTeam]).toBe(6);
     expect(targets[rules.other(startTeam)]).toBe(5);
     for (const t of rules.TEAMS) expect(key[t]).toHaveLength(targets[t]);
+    expect(key.rival).toHaveLength(2);
 
     // Both clue-givers have the same key, and nobody else can read either copy.
     expect(giverOf(devs, 'blue').r.key).toEqual(key);
@@ -85,6 +86,17 @@ describe('AniTurf online', () => {
     expect((await guess(devs, team, cellOf(devs, key, them))).kind).toBe('other');
     expect(rules.remaining(game(devs), them)).toBe(left - 1);
     expect(game(devs).turn).toBe(them);
+
+    // A rival: counts for whoever finds it, and the turn goes on.
+    team = await clue(devs, 1);
+    const mine = rules.remaining(game(devs), team);
+    const theirs = rules.remaining(game(devs), rules.other(team));
+    expect(await guess(devs, team, cellOf(devs, key, 'rival'))).toMatchObject({ kind: 'claim', rival: true });
+    expect(rules.remaining(game(devs), team)).toBe(mine - 1);
+    expect(rules.remaining(game(devs), rules.other(team))).toBe(theirs);
+    expect(rules.rivalsLeft(game(devs))).toBe(1);
+    expect(game(devs).turn).toBe(team);
+    await guess(devs, team, cellOf(devs, key, null));
 
     // Then the team on turn finds everything it has left, stopping never.
     for (let turn = 0; turn < 20 && game(devs).phase !== 'over'; turn++) {

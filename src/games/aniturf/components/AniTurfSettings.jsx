@@ -7,7 +7,7 @@ import { boardPool } from '../utils/board';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
 import { Card, Field, NumberInput } from '../../../shared/ui';
 import { DEFAULT_PREFS } from '../prefs';
-import { HEAD_START, MAX_FIND, MIN_FIND } from '../rules';
+import { HEAD_START, MAX_FIND, MAX_RIVALS, MIN_FIND } from '../rules';
 
 /**
  * AniTurf's Settings card, rendered by both the local setup screen and the
@@ -19,7 +19,7 @@ import { HEAD_START, MAX_FIND, MIN_FIND } from '../rules';
  * two screens back one level down.
  */
 export default function AniTurfSettings({ values, onChange, onReset, players = [], host = false }) {
-  const { sharedOnly, toFind } = values;
+  const { sharedOnly, toFind, rivals } = values;
   return (
     <Card title="Settings" action={<DetailToggle />} padding="lg" className="mb-6">
       <ShowPicker
@@ -58,6 +58,22 @@ export default function AniTurfSettings({ values, onChange, onReset, players = [
           more="Going first is an advantage, so that team has one more to find."
         >
           {`The team that goes first finds ${toFind}. The other team finds ${toFind - HEAD_START}.`}
+        </SettingHelp>
+        <Field label="Rivals" htmlFor="aniturf-rivals" className="mb-2">
+          <NumberInput
+            id="aniturf-rivals"
+            ariaLabel="Rivals"
+            min={0}
+            max={MAX_RIVALS}
+            value={rivals}
+            onChange={(v) => onChange('rivals', v)}
+          />
+        </Field>
+        <SettingHelp
+          className="mb-2"
+          more="A team that finds a rival has one fewer of its own characters to find."
+        >
+          {rivals ? 'Characters that count for whichever team finds them first.' : 'No rivals.'}
         </SettingHelp>
       </MoreSettings>
 

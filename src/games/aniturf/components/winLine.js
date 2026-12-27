@@ -4,6 +4,6 @@ import { TEAM_NAMES } from '../rules';
 export function winLine(game) {
   const [winner, loser] = [TEAM_NAMES[game.winner], TEAM_NAMES[game.loser]];
   if (game.winBy === 'forfeit') return `${loser} had nobody left to guess.`;
-  if (game.winBy === 'gift') return `${loser} guessed ${winner}’s last character for them.`;
-  return `${winner} found all ${game.targets[game.winner]} of their characters.`;
+  if (game.winBy === 'gift') return `${loser} guessed the last character ${winner} needed.`;
+  return `${winner} found the ${game.targets[game.winner]} characters they needed.`;
 }

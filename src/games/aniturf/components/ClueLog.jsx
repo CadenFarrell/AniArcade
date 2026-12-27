@@ -36,7 +36,7 @@ export default function ClueLog({ game, players, limit = null }) {
                 <ul className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 pl-1 text-sm text-fg-body">
                   {events.map((e, j) => (
                     <li key={j} className="flex items-center gap-1">
-                      {e.kind === 'claim' && <><Mark yes label="found" /> {name(e.cell)}</>}
+                      {e.kind === 'claim' && <><Mark yes label="found" /> {name(e.cell)}{e.rival ? ' (rival)' : ''}</>}
                       {e.kind === 'miss' && <><Mark yes={false} label="nobody’s" /> {name(e.cell)}</>}
                       {e.kind === 'other' && (
                         <><Mark yes={false} label="wrong" /> {name(e.cell)} ({TEAM_STYLE[other(e.team)].name}’s)</>

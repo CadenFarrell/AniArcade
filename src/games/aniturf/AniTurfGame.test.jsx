@@ -104,7 +104,7 @@ describe('AniTurf, played locally', { timeout: 60000 }, () => {
   });
 
   it('plays a whole game, then a second with the crown moved on', async () => {
-    seedPrefs({ sharedOnly: false, toFind: 5 });
+    seedPrefs({ sharedOnly: false, toFind: 5, rivals: 2 });
     const user = userEvent.setup();
     await seatTable(user);
     // Seats alternate, so Caden and Ben are Red, Ayu and Dee Blue; the first
@@ -123,8 +123,9 @@ describe('AniTurf, played locally', { timeout: 60000 }, () => {
     expect(screen.getByRole('region', { name: /^winner:/i })).toBeTruthy();
     // The final board says whose everybody was.
     const squares = screen.getAllByRole('img').map((el) => el.getAttribute('aria-label') ?? '');
-    expect(squares.filter((l) => /Red.s$/.test(l)).length + squares.filter((l) => /Blue.s$/.test(l)).length).toBe(9);
-    expect(squares.filter((l) => /nobody.s$/.test(l))).toHaveLength(16);
+    expect(squares.filter((l) => /, (Red|Blue).s$/.test(l))).toHaveLength(9);
+    expect(squares.filter((l) => /, rival/.test(l))).toHaveLength(2);
+    expect(squares.filter((l) => /nobody.s$/.test(l))).toHaveLength(14);
 
     // Play again: the same teams, the crown on each team's next seat.
     await user.click(screen.getByRole('button', { name: /^play again$/i }));
@@ -134,7 +135,7 @@ describe('AniTurf, played locally', { timeout: 60000 }, () => {
   });
 
   it('shows the key to the clue-giver only, and refuses a name on the board', async () => {
-    seedPrefs({ sharedOnly: false, toFind: 8 });
+    seedPrefs({ sharedOnly: false, toFind: 8, rivals: 2 });
     const user = userEvent.setup();
     await seatTable(user);
     await user.click(screen.getByRole('button', { name: /start game/i }));
@@ -142,6 +143,7 @@ describe('AniTurf, played locally', { timeout: 60000 }, () => {
     expect(screen.getByRole('heading', { name: /your clue/i })).toBeTruthy();
     const labels = () => within(screen.getByRole('list', { name: 'Board' })).getAllByRole('img').map((el) => el.getAttribute('aria-label'));
     expect(labels().filter((l) => /, (Red|Blue).s$/.test(l))).toHaveLength(15);
+    expect(labels().filter((l) => /, rival$/.test(l))).toHaveLength(2);
     // One that is on it: the deal is random, and any single hero may sit out.
     const onBoard = labels()[0].split(/[ ,]/)[0];
     const clue = screen.getByRole('textbox', { name: /^clue$/i });
@@ -157,7 +159,7 @@ describe('AniTurf, played locally', { timeout: 60000 }, () => {
   });
 
   it('keeps the teams a table arranged when it goes back to change them', async () => {
-    seedPrefs({ sharedOnly: false, toFind: 5 });
+    seedPrefs({ sharedOnly: false, toFind: 5, rivals: 2 });
     const user = userEvent.setup();
     await seatTable(user);
     await user.click(screen.getByRole('button', { name: /move ben to blue/i }));

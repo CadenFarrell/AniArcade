@@ -168,6 +168,7 @@ export function useAniTurfRoom() {
         clueGivers: rules.resolveGivers(teams, state?.lobby?.givers),
         startTeam: rules.pickStartTeam(),
         toFind: settings.toFind,
+        rivals: settings.rivals,
         round: nextRound,
       }),
       view: 'play',
@@ -237,7 +238,7 @@ export function useAniTurfRoom() {
     }
     if (state?.view !== 'play') return;
     const writeKey = (playerId, k) => set(ref(getFirebaseDb(), `rooms/${roomCode}/secrets/${playerId}`), {
-      forRound: roundNumber, keyNo: game.keyNo, red: k.red, blue: k.blue,
+      forRound: roundNumber, keyNo: game.keyNo, red: k.red, blue: k.blue, rival: k.rival,
     }).then(() => true).catch(() => false);
 
     // 1. No key anywhere, and it is my team's to deal.

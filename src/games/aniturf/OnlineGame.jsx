@@ -126,7 +126,7 @@ export default function OnlineGame({ onBack, onExit }) {
             tag="Game over"
             hint={winLine(game)}
           />
-          <TurfBoard board={game.board} marks={game.marks} keyView={keyView} keyTeam={myTeam} />
+          <TurfBoard game={game} keyView={keyView} keyTeam={myTeam} />
           {/* Pinned, as on one device: under the board it sat below a laptop's fold. */}
           <StartBar width="md" ready status="The next screen shows whose everybody was.">
             <HostNext readyKey={`over:${room.roundNumber}`} variant="primary" size="lg" onClick={room.finishGame}>See results</HostNext>
@@ -155,7 +155,7 @@ export default function OnlineGame({ onBack, onExit }) {
                 tag="Clue"
                 hint={`Waiting for ${giverOf(game.turn)?.name ?? 'the clue-giver'} to give a clue.`}
               />
-              <TurfBoard board={game.board} marks={game.marks} keyView={keyView} keyTeam={myTeam} />
+              <TurfBoard game={game} keyView={keyView} keyTeam={myTeam} />
             </>
           )}
           {strip}

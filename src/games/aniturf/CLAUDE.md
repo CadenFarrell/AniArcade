@@ -6,12 +6,12 @@ build on (rules.js, online rooms, `secrets/`, presence, settings) is in the root
 ## The game
 
 `games/aniturf/` (id `aniturf`) is two teams finding their own characters on one board of 25,
-drawn from the seated players' lists. The **key** says whose each one is: Red's, Blue's or
-nobody's. Only the two clue-givers see it, and both see all of it, so they can steer around the
+drawn from the seated players' lists. The **key** says whose each one is: Red's, Blue's, a
+rival or nobody's. Only the two clue-givers see it, and both see all of it, so they can steer around the
 other team's. A clue is one word and a number; the team guesses up to that number **plus one**
 (`EXTRA_GUESSES`), and must guess once before it may stop. Theirs: keep going. Nobody's: turn over.
 The other team's: found for THEM and turn over, which can win them the game (`winBy: 'gift'`).
-First team with nobody left to find wins. There is no character that loses the game outright
+A team wins on finding as many characters as it has of its own (`targets`). There is no character that loses the game outright
 (asked, and turned down).
 
 It replaced a game of routes, safe squares and traps on the same board (Caden, 2026-12-27: no
@@ -23,6 +23,14 @@ The setting, "Characters to find" (`toFind`, 5 to 9, default 8), is the first te
 Simulated over 4,000 games a setting (clues for 1 to 3, guesses right 55%, 70% or 85% of the time),
 the first team wins 42-45%, 44-46% and 47-49%, much the same at every setting: a slight overpayment,
 left alone until Caden says otherwise.
+
+**Rivals** (Caden, 2026-12-27; `rivals`, 0 to 3, default 2) are characters on the key that count for
+whichever team finds them first, and the finder keeps guessing. They are EXTRA, taken from nobody's,
+so no team ever needs one: finding one leaves a character of its own it no longer has to find. "The
+other team then needs one fewer" was the first idea and does nothing, since both sides gain equally.
+A found rival is an ordinary mark in the finder's colour; the log line's `rival: true` is what says
+it was one (`rivalsFound`), and how many are left is shown to everybody. They do not change who wins:
+5,000 simulated games a setting put the first team at 43-49% with 0, 1, 2 or 3.
 
 **A clue is capped at what the team has left** (`clueLimit`), which the whole table can see.
 
@@ -55,7 +63,8 @@ The key is in `secrets/{clueGiverId}` (owner-read), one copy in each clue-giver'
 ## Screens
 
 `TurfBoard` is every screen's board. `onSelect` makes open characters "Pick <name>" buttons;
-`keyView` draws the key (a ring and letter in the team's ink, nobody's dimmed, a legend under the
+`keyView` draws the key (a ring and letter in the team's ink, a rival in
+amber with a burst, nobody's dimmed, a legend under the
 board) and goes only to a clue-giver's own screen and the results. A guess is pick-then-Guess, so a
 stray tap on a phone highlights rather than ends the turn. **The guessing screen puts the board
 straight under its heading and pins Guess / End turn, with the clue, in a `StartBar`** — with the

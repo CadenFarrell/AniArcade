@@ -3,14 +3,16 @@
 // keeps a guess meaning the same thing on one couch and across six phones.
 //
 // The board is 25 characters. Some belong to Red, some to Blue and the rest to
-// nobody, and only the two clue-givers know which: that is the KEY, one per
-// game, `{ red: [cells], blue: [cells] }`. A clue is one word and a number; the
+// nobody, except a few RIVALS, which count for whichever team finds them first.
+// Only the two clue-givers know which is which: that is the KEY, one per game,
+// `{ red: [cells], blue: [cells], rival: [cells] }`. A clue is one word and a number; the
 // team guesses up to that number plus one, and a wrong guess ends its turn.
-// First team with all its characters found wins.
+// A team wins on finding as many as it has of its own, rivals included, so a
+// rival is always a short cut and never needed.
 //
 // marks[i] is the public board, one of:
 //   null            open
-//   'red' / 'blue'  found, and whose it is (whoever guessed it)
+//   'red' / 'blue'  found, and whose it counts for (whoever guessed it)
 //   'miss'          guessed, and nobody's
 import { award, clearBest, clearLeader, longestRuns, tally, times } from '../../shared/utils/awards';
 import { characterNameKey } from '../../shared/utils/character';
@@ -29,6 +31,10 @@ export const MIN_FIND = 5;
 export const MAX_FIND = 9;
 export const DEFAULT_FIND = 8;
 export const HEAD_START = 1;
+// Rivals on the board (the setting). At the most, 9 + 8 + 3 still leaves 5
+// characters for nobody.
+export const MAX_RIVALS = 3;
+export const DEFAULT_RIVALS = 2;
 // Guesses a clue allows beyond its number: room to go back for a character an
 // earlier clue pointed at.
 export const EXTRA_GUESSES = 1;
@@ -38,7 +44,7 @@ const ALL = Array.from({ length: CELLS }, (_, i) => i);
 
 // --- the key ------------------------------------------------------------------
 
-/** How many characters each team has to find, from the setting. */
+/** How many characters each team has of its own, and so has to find. */
 export function targetsFor(toFind, startTeam) {
   const n = Math.min(MAX_FIND, Math.max(MIN_FIND, Math.round(Number(toFind)) || DEFAULT_FIND));
   return { [startTeam]: n, [other(startTeam)]: n - HEAD_START };
@@ -49,9 +55,15 @@ export function remaining(game, team) {
   return Math.max(0, (game.targets[team] ?? 0) - game.marks.filter((m) => m === team).length);
 }
 
+/** The rivals found so far: the log says so, since a mark only says for whom. */
+export const rivalsFound = (game) => game.log.filter((e) => e.rival).map((e) => e.cell);
+
+/** How many rivals are still on the board, which the whole table may know. */
+export const rivalsLeft = (game) => game.rivals - rivalsFound(game).length;
+
 /**
  * A key that agrees with everything the table has seen: each team keeps the
- * characters already found, nothing already shown to be nobody's is on it, and
+ * characters already found, rivals found stay rivals, nothing already shown to be nobody's is on it, and
  * the rest is dealt at random from the open board. On a new game that is simply
  * the deal. Mid-game it is the replacement when BOTH clue-givers have gone and
  * taken the only two copies with them (see promoteGiver). There is always room:
@@ -63,16 +75,20 @@ export function dealKey(game, rng = Math.random) {
     const j = Math.floor(rng() * (i + 1));
     [open[i], open[j]] = [open[j], open[i]];
   }
+  const rivals = rivalsFound(game);
+  // Dealt to each group's full size, whatever the score: a rival a team took
+  // leaves one of its own characters it no longer has to find.
+  const fill = (found, size) => [...found, ...open.splice(0, size - found.length)].sort((a, b) => a - b);
   const key = {};
   for (const team of TEAMS) {
-    const found = ALL.filter((i) => game.marks[i] === team);
-    key[team] = [...found, ...open.splice(0, remaining(game, team))].sort((a, b) => a - b);
+    key[team] = fill(ALL.filter((i) => game.marks[i] === team && !rivals.includes(i)), game.targets[team]);
   }
+  key.rival = fill(rivals, game.rivals);
   return key;
 }
 
-/** Whose character is on this square: 'red', 'blue' or null for nobody's. */
-export const ownerOf = (key, cell) => TEAMS.find((t) => key?.[t]?.includes(cell)) ?? null;
+/** Whose character is on this square: 'red', 'blue', 'rival', or null for nobody's. */
+export const ownerOf = (key, cell) => [...TEAMS, 'rival'].find((t) => key?.[t]?.includes(cell)) ?? null;
 
 // --- teams ------------------------------------------------------------------
 
@@ -152,7 +168,7 @@ const emptyMarks = () => Array(CELLS).fill(null);
  * It opens in 'deal', which lasts until both clue-givers have the key. Locally
  * that is at once; online the key has to reach two phones first.
  */
-export function startGame({ board, teams, clueGivers, startTeam = 'red', toFind = DEFAULT_FIND, round = 1 }) {
+export function startGame({ board, teams, clueGivers, startTeam = 'red', toFind = DEFAULT_FIND, rivals = DEFAULT_RIVALS, round = 1 }) {
   return {
     board,
     teams: { red: [...teams.red], blue: [...teams.blue] },
@@ -161,6 +177,7 @@ export function startGame({ board, teams, clueGivers, startTeam = 'red', toFind 
     turn: startTeam,
     phase: 'deal', // deal | clue | guess | over
     targets: targetsFor(toFind, startTeam),
+    rivals: Math.min(MAX_RIVALS, Math.max(0, Math.round(Number(rivals)) || 0)),
     marks: emptyMarks(),
     clue: null,
     claimsLeft: 0,
@@ -247,28 +264,32 @@ const endTurn = (team) => ({
  * holds the key: the one device locally, the team's clue-giver's online.
  *
  *   their own        → found; play on while the clue allows
+ *   a rival          → the same, and the other team can no longer have it
  *   the other team's → found for THEM, turn over (it can win them the game)
  *   nobody's         → marked, turn over
  */
 export function resolveClaim(game, { cell, owner, by = null }) {
   const team = game.turn;
   if (game.phase !== 'guess' || !canClaim(game, cell)) return { patch: {}, outcome: null };
-  const outcome = owner === team ? 'claim' : owner ? 'other' : 'miss';
+  const rival = owner === 'rival';
+  const finder = rival ? team : owner; // whose count it goes on
+  const outcome = finder === team ? 'claim' : finder ? 'other' : 'miss';
   const marks = [...game.marks];
-  marks[cell] = owner ?? 'miss';
+  marks[cell] = finder ?? 'miss';
   const base = {
     marks,
     pending: null,
     log: [...game.log, {
       kind: outcome, team, cell, by: by ?? null,
       ...(outcome === 'claim' && onExtraGuess(game) ? { extra: true } : {}),
+      ...(rival ? { rival: true } : {}),
     }],
   };
-  if (owner && remaining({ ...game, marks }, owner) === 0) {
+  if (finder && remaining({ ...game, marks }, finder) === 0) {
     return {
       patch: {
-        ...base, phase: 'over', winner: owner, loser: other(owner), claimsLeft: 0,
-        winBy: owner === team ? 'found' : 'gift',
+        ...base, phase: 'over', winner: finder, loser: other(finder), claimsLeft: 0,
+        winBy: finder === team ? 'found' : 'gift',
       },
       outcome,
     };
@@ -349,7 +370,7 @@ export function promoteGiver(game, team, activeIds) {
  */
 export function publishKey(game, key) {
   if (game.phase !== 'over' || game.reveal || !key) return { patch: {} };
-  return { patch: { reveal: { red: [...key.red], blue: [...key.blue] } } };
+  return { patch: { reveal: { red: [...key.red], blue: [...key.blue], rival: [...key.rival] } } };
 }
 
 /** Banks a finished game: every player on the winning team scores a win. */
@@ -401,6 +422,7 @@ export function normalizeGame(raw) {
     teams: { red: toArray(raw.teams?.red), blue: toArray(raw.teams?.blue) },
     clueGivers: { red: raw.clueGivers?.red ?? null, blue: raw.clueGivers?.blue ?? null },
     marks: normalizeMarks(raw.marks),
+    rivals: raw.rivals ?? 0,
     keyNo: raw.keyNo ?? 1,
     hasKey: { red: Boolean(raw.hasKey?.red), blue: Boolean(raw.hasKey?.blue) },
     clue: raw.clue ?? null,
@@ -418,7 +440,7 @@ export function normalizeGame(raw) {
 
 /** A key as RTDB hands it back, or null when there is none. */
 export function normalizeKey(raw) {
-  return raw ? { red: toArray(raw.red), blue: toArray(raw.blue) } : null;
+  return raw ? { red: toArray(raw.red), blue: toArray(raw.blue), rival: toArray(raw.rival) } : null;
 }
 
 // --- the game's story ----------------------------------------------------------
@@ -472,7 +494,7 @@ export function turfAwards(game, players = []) {
     const last = guesses.at(-1);
     if (last) {
       out.push(award('Finishing move', byId(actor(last)), last.by
-        ? `Found ${nameAt(last.cell)}, their team’s last character`
+        ? `Found ${nameAt(last.cell)}, the last character their team needed`
         : `Their clue ${said(last.clue)} found the last character`, { weight: 3 }));
     }
   }

@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { Icon } from '../../../shared/ui';
 import { TEAM_STYLE } from '../../../shared/components/teams/teamStyle';
-import { TEAMS, ownerOf } from '../rules';
+import { TEAMS, ownerOf, rivalsFound, rivalsLeft } from '../rules';
 
 // The 5×5 board. Every screen of the game draws it. With `onSelect` the open
 // characters are buttons named "Pick <name>"; without it, all are pictures.
 //
-// `keyView` ({ red, blue }) overlays the key: whose each character is, ringed in
-// that team's ink with its letter, and nobody's dimmed. It is passed ONLY where
+// `keyView` ({ red, blue, rival }) overlays the key: whose each character is, ringed in
+// that team's ink with its letter, a rival in amber with a burst, and nobody's
+// dimmed. A rival somebody has found keeps its burst for the whole table to see. It is passed ONLY where
 // the key may be seen — on a clue-giver's own screen (locally, between a
 // handoff and "Give the clue") and on the results, when it is a secret no more.
 // `keyTeam` is the clue-giver's team, whose ring is the thicker of the two.
@@ -16,8 +17,11 @@ import { TEAMS, ownerOf } from '../rules';
 // nobody's is greyed with a ✗, and each square's accessible name says all of
 // it, so nothing on the board is colour alone.
 export default function TurfBoard({
-  board, marks, onSelect = null, selected = null, keyView = null, keyTeam = null, className = '',
+  game, onSelect = null, selected = null, keyView = null, keyTeam = null, className = '',
 }) {
+  const { board, marks } = game;
+  const taken = rivalsFound(game);
+  const left = rivalsLeft(game);
   return (
     // max-w-md: at max-w-xl the board ran ~710px tall and past the bottom of an
     // 800px laptop window. A phone is narrower than either, so it is unchanged.
@@ -32,6 +36,7 @@ export default function TurfBoard({
               selected={selected === i}
               keyed={Boolean(keyView)}
               owner={ownerOf(keyView, i)}
+              rival={taken.includes(i)}
               keyTeam={keyTeam}
             />
           </li>
@@ -46,7 +51,18 @@ export default function TurfBoard({
               {TEAM_STYLE[team].name}’s{team === keyTeam ? ' (your team)' : ''}
             </span>
           ))}
+          {keyView.rival.length > 0 && (
+            <span className="flex items-center gap-1">
+              <RivalMark className="h-4 w-4 text-[9px]" />
+              Rival, for whoever finds it first
+            </span>
+          )}
           <span>Dimmed: nobody’s</span>
+        </p>
+      )}
+      {!keyView && left > 0 && (
+        <p className="mt-2 text-center text-xs text-fg-helper">
+          {left === 1 ? '1 rival is' : `${left} rivals are`} still hidden. {left === 1 ? 'It counts' : 'They count'} for whichever team finds {left === 1 ? 'it' : 'them'} first.
         </p>
       )}
     </div>
@@ -65,14 +81,23 @@ function Letter({ team, className = '' }) {
   );
 }
 
-function describe(ch, mark, keyed, owner) {
+function RivalMark({ className = '' }) {
+  return (
+    <span aria-hidden="true" className={`grid place-items-center rounded-md border border-ink bg-pop-amber text-paper ${className}`}>
+      <Icon name="burst" />
+    </span>
+  );
+}
+
+function describe(ch, mark, keyed, owner, rival) {
   if (mark === 'miss') return `${ch.name}, guessed, nobody’s`;
-  if (mark) return `${ch.name}, found, ${TEAM_STYLE[mark].name}’s`;
+  if (mark) return `${ch.name}, ${rival ? 'rival, found by' : 'found,'} ${TEAM_STYLE[mark].name}${rival ? '' : '’s'}`;
   if (!keyed) return ch.name;
+  if (owner === 'rival') return `${ch.name}, rival`;
   return `${ch.name}, ${owner ? `${TEAM_STYLE[owner].name}’s` : 'nobody’s'}`;
 }
 
-function Cell({ ch, mark, onPress, selected, keyed, owner, keyTeam }) {
+function Cell({ ch, mark, onPress, selected, keyed, owner, rival, keyTeam }) {
   const found = mark && mark !== 'miss' ? TEAM_STYLE[mark] : null;
   const missed = mark === 'miss';
   // A mark that changed while this square was on screen lands — a team's ink
@@ -112,6 +137,7 @@ function Cell({ ch, mark, onPress, selected, keyed, owner, keyTeam }) {
             >
               <Letter team={mark} className="h-6 w-6 text-sm" />
             </span>
+            {rival && <RivalMark className="absolute right-1 bottom-1 h-5 w-5 text-xs" />}
           </>
         )}
         {missed && (
@@ -125,7 +151,13 @@ function Cell({ ch, mark, onPress, selected, keyed, owner, keyTeam }) {
             </span>
           </span>
         )}
-        {open && owner && (
+        {open && owner === 'rival' && (
+          <>
+            <span aria-hidden="true" className="pointer-events-none absolute inset-0 ring-6 ring-inset ring-pop-amber" />
+            <RivalMark className="absolute right-1 bottom-1 h-5 w-5 text-xs" />
+          </>
+        )}
+        {open && owner && owner !== 'rival' && (
           <>
             <span
               aria-hidden="true"
@@ -145,7 +177,7 @@ function Cell({ ch, mark, onPress, selected, keyed, owner, keyTeam }) {
     </>
   );
 
-  if (!onPress) return <div role="img" aria-label={describe(ch, mark, keyed, owner)} className={frame}>{body}</div>;
+  if (!onPress) return <div role="img" aria-label={describe(ch, mark, keyed, owner, rival)} className={frame}>{body}</div>;
   // A pickable square is always open, so its name needs no status.
   return (
     <button type="button" aria-label={`Pick ${ch.name}`} aria-pressed={selected} onClick={onPress} className={frame}>

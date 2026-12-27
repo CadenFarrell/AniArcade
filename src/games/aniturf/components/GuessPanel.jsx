@@ -46,8 +46,7 @@ export default function GuessPanel({
         hint={hint}
       />
       <TurfBoard
-        board={game.board}
-        marks={game.marks}
+        game={game}
         onSelect={pickable ? (i) => setSelected((cur) => (cur === i ? null : i)) : null}
         selected={pickable ? live : null}
         keyView={keyView}

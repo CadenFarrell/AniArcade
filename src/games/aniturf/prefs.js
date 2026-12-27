@@ -12,6 +12,8 @@ export const DEFAULT_PREFS = {
   // How many characters the team that goes first has to find; the other team
   // finds one fewer (rules.targetsFor).
   toFind: 8,
+  // Characters either team can take (rules.js's header); 0 plays without them.
+  rivals: 2,
   // The shows the table left out (ShowPicker, shared/utils/showFilter.js);
   // empty is every show. Only the host's deal reads it.
   showsOff: [],

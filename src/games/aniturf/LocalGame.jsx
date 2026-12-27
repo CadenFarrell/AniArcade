@@ -41,6 +41,7 @@ export default function LocalGame({ onExit, onBack }) {
       teams: chosen.teams,
       clueGivers: chosen.clueGivers,
       toFind: chosen.toFind,
+      rivals: chosen.rivals,
       startTeam: pickStartTeam(),
     });
     setFinished(null);

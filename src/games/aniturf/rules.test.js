@@ -46,7 +46,8 @@ describe('the key', () => {
       const g = fresh({ targets: rules.targetsFor(5 + (seed % 5), seed % 2 ? 'red' : 'blue') });
       const key = rules.dealKey(g, seeded(seed));
       for (const t of TEAMS) expect(key[t]).toHaveLength(g.targets[t]);
-      expect(new Set([...key.red, ...key.blue]).size).toBe(key.red.length + key.blue.length);
+      expect(key.rival).toHaveLength(2);
+      expect(new Set([...key.red, ...key.blue, ...key.rival]).size).toBe(key.red.length + key.blue.length + 2);
       expect(rules.dealKey(g, seeded(seed))).toEqual(key);
     }
   });
@@ -56,11 +57,19 @@ describe('the key', () => {
       const rng = seeded(seed);
       const g = fresh();
       const old = rules.dealKey(g, rng);
-      const marks = all.map((i) => (rules.ownerOf(old, i) ? (rng() < 0.4 ? rules.ownerOf(old, i) : null) : 'miss'));
-      const key = rules.dealKey({ ...g, marks }, rng);
+      // One rival taken by Blue, the other still out there.
+      const taken = old.rival[0];
+      const log = [{ kind: 'claim', team: 'blue', cell: taken, rival: true }];
+      const marks = all.map((i) => {
+        const owner = rules.ownerOf(old, i);
+        if (owner === 'rival') return i === taken ? 'blue' : null;
+        return owner ? (rng() < 0.4 ? owner : null) : 'miss';
+      });
+      const key = rules.dealKey({ ...g, marks, log }, rng);
+      expect(key.rival).toHaveLength(2);
       for (const i of all) {
         if (marks[i] === 'miss') expect(rules.ownerOf(key, i)).toBe(null);
-        else if (marks[i]) expect(rules.ownerOf(key, i)).toBe(marks[i]);
+        else if (marks[i]) expect(rules.ownerOf(key, i)).toBe(i === taken ? 'rival' : marks[i]);
       }
       for (const t of TEAMS) expect(key[t]).toHaveLength(g.targets[t]);
     }
@@ -131,6 +140,16 @@ describe('a turn', () => {
     expect(g.log.at(-1).kind).toBe('other');
   });
 
+  it('counts a rival for the team that finds it, and plays on', () => {
+    const g = claim(clued(3), 4, 'rival');
+    expect(g).toMatchObject({ phase: 'guess', turn: 'red', claimsLeft: 3 });
+    expect(g.marks[4]).toBe('red');
+    expect(rules.remaining(g, 'red')).toBe(7);
+    expect(rules.remaining(g, 'blue')).toBe(7);
+    expect(rules.rivalsFound(g)).toEqual([4]);
+    expect(rules.rivalsLeft(g)).toBe(1);
+  });
+
   it('refuses a character already guessed', () => {
     const g = claim(clued(3), 4, 'red');
     expect(rules.resolveClaim(g, { cell: 4, owner: 'red' }).outcome).toBe(null);
@@ -156,6 +175,10 @@ describe('winning', () => {
     expect(claim(clued(1, nearly('red')), 20, 'red')).toMatchObject({ phase: 'over', winner: 'red', loser: 'blue', winBy: 'found' });
   });
 
+  it('can be a rival, with one of your own still out there', () => {
+    expect(claim(clued(1, nearly('red')), 20, 'rival')).toMatchObject({ phase: 'over', winner: 'red', winBy: 'found' });
+  });
+
   it('can be handed over by the other team', () => {
     expect(claim(clued(1, nearly('blue')), 20, 'blue')).toMatchObject({ phase: 'over', winner: 'blue', loser: 'red', winBy: 'gift' });
   });
@@ -165,7 +188,7 @@ describe('winning', () => {
   });
 
   it('publishes the key only once the game is over, and only once', () => {
-    const key = { red: [1], blue: [2] };
+    const key = { red: [1], blue: [2], rival: [3] };
     expect(rules.publishKey(ready(), key).patch).toEqual({});
     expect(rules.publishKey(fresh({ phase: 'over' }), key).patch).toEqual({ reveal: key });
     expect(rules.publishKey(fresh({ phase: 'over', reveal: key }), key).patch).toEqual({});
@@ -282,7 +305,7 @@ describe('turfAwards', () => {
       clue('red', 'Isekai', 1, 'r1'), act('claim', 'red', 20, 'r2'),
     ];
     const t = titles({ log, winBy: 'found', winner: 'red', loser: 'blue', marks: all.map((i) => (i < 6 ? 'blue' : null)) });
-    expect(t['Finishing move']).toEqual(['r2', 'Found C20, their team’s last character']);
+    expect(t['Finishing move']).toEqual(['r2', 'Found C20, the last character their team needed']);
     expect(t['Best clue']).toEqual(['r1', '“Ninja · 2” found 3 characters']);
     expect(t['Bonus round']).toEqual(['r2', 'Found C10 with the extra guess']);
     expect(t.Unstoppable).toEqual(['r2', 'Guessed 4 right in a row']);

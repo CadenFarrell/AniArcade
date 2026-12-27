@@ -20,7 +20,7 @@ import descriptor from '../index';
 export default function OnlineLobby({ room }) {
   const { prefs, savePrefs, resetPrefs } = useGamePrefs('aniturf', DEFAULT_PREFS);
   // ONE OBJECT, because it IS what leaves the host's device at Start.
-  const [own, setSettings] = useState(() => ({ sharedOnly: prefs.sharedOnly, toFind: prefs.toFind, showsOff: prefs.showsOff }));
+  const [own, setSettings] = useState(() => ({ sharedOnly: prefs.sharedOnly, toFind: prefs.toFind, rivals: prefs.rivals, showsOff: prefs.showsOff }));
   // What this room will play: these on the host's phone, the host's on a guest's.
   const settings = useLobbySettings(room, own, DEFAULT_PREFS);
   const change = (key, value) => setSettings((s) => ({ ...s, [key]: value }));
