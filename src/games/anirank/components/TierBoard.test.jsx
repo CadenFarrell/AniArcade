@@ -85,14 +85,14 @@ it('puts a held card in the place of the one tapped, in both views', async () =>
 
   // Back to the strip, which makes its row one smaller.
   await user.click(screen.getByTitle(c));
-  await press(user, 'Put it back here');
+  await press(user, 'Unplace');
   expect(saved().rows.map((r) => r.cards.length)).toEqual([1, 1, 0, 0, 0]);
 
   // The strip only picks up: tapping a second unplaced card holds that one.
   await user.click(screen.getByTitle(c));
   await user.click(screen.getByTitle(d));
-  expect(screen.getByText(`Holding ${d}.`)).toBeTruthy();
-  await press(user, 'Put down');
+  expect(screen.getByText(`Holding ${d}`)).toBeTruthy();
+  await press(user, 'Cancel');
   await user.type(screen.getByRole('searchbox'), 'zzz');
   expect(screen.getByText('Nothing matches that search.')).toBeTruthy();
 });
@@ -123,6 +123,26 @@ it('moves where a tier ends from the keyboard, and keeps hold of the line', asyn
   expect(saved().rows.map((r) => r.cards.length)).toEqual([3, 0, 0, 0, 0]);
 });
 
+it('hides the tier lines for this list, and keeps its tiers', async () => {
+  const user = userEvent.setup();
+  await newBoard(user);
+  const [a, b] = screen.getAllByRole('button', { name: /^Test Show/ }).map((x) => x.title);
+  await place(user, a, 'Place in S');
+  await place(user, b, 'Place in A');
+  await press(user, 'Ranking');
+  const { rows } = saved();
+  await press(user, 'Hide tier lines');
+  expect(screen.queryByRole('slider', { name: /ends$/ })).toBe(null);
+  expect(saved().hideLines).toBe(true);
+  expect(saved().rows).toEqual(rows);
+  await press(user, 'Tiers');
+  expect(saved().rows).toEqual(rows);
+  await press(user, 'Ranking');
+  await press(user, 'Show tier lines');
+  expect(screen.getByRole('slider', { name: 'Where S ends' })).toBeTruthy();
+  expect(saved().hideLines).toBeUndefined();
+});
+
 it('names a new list with Tab and makes it with Enter', async () => {
   const user = userEvent.setup();
   renderArcade(<TierMode players={[ana]} sharedOnly={false} axis="best" format="tiers" onBack={() => {}} />);
@@ -142,7 +162,7 @@ it('picks up the top match with Enter and goes back to the search once it is pla
   await user.type(box, '{Enter}');
   expect(screen.queryByText(/^Holding/)).toBe(null);
   await user.type(box, `${title}{Enter}`);
-  expect(screen.getByText(`Holding ${title}.`)).toBeTruthy();
+  expect(screen.getByText(`Holding ${title}`)).toBeTruthy();
   await press(user, 'Place in S');
   expect(saved().rows[0].cards).toHaveLength(1);
   expect(document.activeElement).toBe(screen.getByRole('searchbox'));

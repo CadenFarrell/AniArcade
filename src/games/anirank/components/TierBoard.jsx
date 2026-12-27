@@ -3,7 +3,7 @@ import { DndContext, DragOverlay, useDroppable } from '@dnd-kit/core';
 import { SortableContext, rectSortingStrategy } from '@dnd-kit/sortable';
 import {
   MAX_ROWS, RANKED_ROW_ID, addRow, clearRow, cutoffs, fillRow, isUntiered, moveCard, moveCutoff,
-  moveInRanking, moveRow, placedIds, removeRow, renameRow, rowOf, setFormat, trayCards,
+  moveInRanking, moveRow, normalizeList, placedIds, removeRow, renameRow, rowOf, setFormat, trayCards,
 } from '../tiers';
 import { boardLine } from '../modeSummary';
 import { tierTone } from '../utils/tierTone';
@@ -53,6 +53,7 @@ const reducedMotion = () => Boolean(window.matchMedia?.('(prefers-reduced-motion
 /** What to do in this view. */
 function helpLine(list) {
   if (list.format !== 'ranked') return 'Drag a card to where you want it. The order inside a row only counts in Ranking.';
+  if (list.hideLines && !isUntiered(list)) return 'Drag a card to its place.';
   return isUntiered(list)
     ? 'Drag a card to its place. Tiers splits your list into even rows, and then you can change them.'
     : 'Drag a card to its place. Drag a line to change where a tier ends.';
@@ -86,7 +87,8 @@ export default function TierBoard({
   const held = heldId ? byId.get(heldId) : null;
 
   // The lines between tiers: after how many cards each one goes.
-  const lines = ranked && !isUntiered(shown) && placedIds(shown).length
+  const hasLines = ranked && !isUntiered(list) && placed > 0;
+  const lines = ranked && !list.hideLines && !isUntiered(shown) && placedIds(shown).length
     ? cutoffs(shown).map((end, i) => ({
       end, label: shown.rows[i].label, tone: tierTone(i, shown.rows.length),
     }))
@@ -144,6 +146,15 @@ export default function TierBoard({
               onClick={() => setEditRows((v) => !v)}
             >
               {editRows ? 'Done editing' : 'Edit rows'}
+            </Button>
+          )}
+          {hasLines && (
+            <Button
+              variant="neutral"
+              size="sm"
+              onClick={() => apply(normalizeList({ ...list, hideLines: !list.hideLines }))}
+            >
+              {list.hideLines ? 'Show tier lines' : 'Hide tier lines'}
             </Button>
           )}
           {canCompare && (

@@ -167,6 +167,9 @@ export function normalizeList(raw) {
     rows,
     updatedAt: Number.isFinite(raw?.updatedAt) ? raw.updatedAt : 0,
     ...(format === 'duel' ? duelState(raw, rows) : {}),
+    // Ranking without its lines, for someone who only wants the numbers (Caden,
+    // 2026-12-27). The rows are still there underneath. Absent, not false.
+    ...(raw?.hideLines === true ? { hideLines: true } : {}),
   };
 }
 
@@ -197,7 +200,7 @@ function duelState(raw, rows) {
  */
 export function publishedList(raw) {
   const list = normalizeList(raw);
-  for (const key of ['working', 'seek', 'checked', 'recheck', 'skipped', 'chosen']) delete list[key];
+  for (const key of ['working', 'seek', 'checked', 'recheck', 'skipped', 'chosen', 'hideLines']) delete list[key];
   return list;
 }
 

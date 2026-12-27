@@ -3,7 +3,7 @@ import { useDroppable } from '@dnd-kit/core';
 import { useStripSize } from '../hooks/useStripSize';
 import { STRIP_WRAPS } from '../utils/boardFit';
 import { TRAY, zoneId } from '../utils/tierDrop';
-import { Badge, GhostButton, Input } from '../../../shared/ui';
+import { Badge, Button, Input } from '../../../shared/ui';
 import { TrayTile } from './TierTile';
 
 // The unplaced cards, always on screen with the board: a card has to be
@@ -39,7 +39,7 @@ export default function TierTray({ cards, held, heldPlaced, draggingId, onTile, 
 
   // Enter picks up the top match, so a whole list can be placed as type, Enter,
   // click a row, type the next. The box is gone while a card is held, so focus
-  // is handed to "Put down" and brought back once the card has landed: not on a
+  // is handed to "Cancel" and brought back once the card has landed: not on a
   // phone, where that would throw the keyboard up over the board.
   const box = useRef(null);
   const putDown = useRef(null);
@@ -56,7 +56,7 @@ export default function TierTray({ cards, held, heldPlaced, draggingId, onTile, 
   }, [holding]);
   const onSearchKey = (e) => {
     if (e.key !== 'Enter' || e.repeat || !query.trim() || !shown[0]) return;
-    // Or the same press goes on to click "Put down", which has focus by then.
+    // Or the same press goes on to click "Cancel", which has focus by then.
     e.preventDefault();
     bySearch.current = true;
     setQuery('');
@@ -116,13 +116,18 @@ export default function TierTray({ cards, held, heldPlaced, draggingId, onTile, 
           </h2>
           <p role="status" className={held ? 'min-w-0 flex-1 text-sm text-fg-helper' : 'sr-only'}>
             {held && (
-              <><strong className="text-fg-strong">Holding {held.title}.</strong> Tap where it goes.</>
+              // Two lines, the name cut to one: a long title used to wrap into
+              // the buttons and leave the hint hanging off its end.
+              <>
+                <strong className="block truncate text-fg-strong">Holding {held.title}</strong>
+                <span className="block">Choose where it goes.</span>
+              </>
             )}
           </p>
           {held ? (
             <>
-              {heldPlaced && <GhostButton onClick={onPutBack}>Put it back here</GhostButton>}
-              <GhostButton ref={putDown} onClick={onPutDown}>Put down</GhostButton>
+              {heldPlaced && <Button variant="neutral" size="sm" onClick={onPutBack}>Unplace</Button>}
+              <Button ref={putDown} variant="neutral" size="sm" sound="back" onClick={onPutDown}>Cancel</Button>
             </>
           ) : cards.length > 0 && (
             <Input

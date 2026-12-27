@@ -139,7 +139,8 @@ so **the rows survive it** (Caden's call; it used to flatten and re-cut them beh
 - **A line shows where each tier ends, and dragging it moves the cutoff** (`CutoffLine.jsx`,
   `hooks/useCutoffDrag.js`, `moveCutoff`; Caden, 2026-12-27). Without it, shows added near the top all
   went into S with nothing saying S was growing. A line pushes the ones it meets, so an empty tier's
-  line sits right under the one above it. A ranking that never had rows has no lines yet.
+  line sits right under the one above it. A ranking that never had rows has no lines yet. "Hide tier lines"
+  (`hideLines`, kept on the list) is for people who only want the numbers: the rows keep their sizes.
 - A comparison reads the view a list was left in: a row's cards tie in Tiers and have places in Ranking.
 - Naming a list offers one name in grey, which Tab takes (`listNames.js`, `ListNameInput.jsx`). A dropdown of
   four lasted a day (Caden, 2026-12-27). A new opinion axis needs a line in `listNames.js`.

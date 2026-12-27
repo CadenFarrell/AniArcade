@@ -137,14 +137,14 @@ test('AniRank tier board: cards move apart, and a card lands in the gap', async 
 });
 
 // Here because only a real browser sends the press on: Enter moves focus to
-// "Put down", and without care the same keypress then clicks it.
+// "Cancel", and without care the same keypress then clicks it.
 test('AniRank tier board: search, Enter, click a row, search again', async ({ page }) => {
   const box = page.getByRole('searchbox');
   for (const [i, id] of (await stripIds(page, 2)).entries()) {
     const title = await tile(page, id).getByRole('button').getAttribute('title');
     await box.pressSequentially(title);
     await page.keyboard.press('Enter');
-    await expect(page.getByText(`Holding ${title}.`)).toBeVisible();
+    await expect(page.getByText(`Holding ${title}`)).toBeVisible();
     await page.getByRole('button', { name: 'Place in S' }).click();
     await expect(box).toBeFocused();
     await expect(box).toHaveValue('');
