@@ -3,6 +3,7 @@ import { ref, onValue, get, set, runTransaction } from 'firebase/database';
 import { getFirebaseDb } from '../../../shared/services/firebase';
 import { useRoomCore } from '../../../shared/hooks/useRoomCore';
 import { isLocked, lockPick, newPick, readBoard, roundStamp } from '../../../shared/utils/pickBoard';
+import { notReady } from '../../../shared/utils/ready';
 import * as rules from '../rules';
 
 // Which room this device is in, so a refresh / accidental tab close drops the
@@ -124,6 +125,19 @@ export function useRoom() {
     () => (assigneeId ? hereIds.filter((id) => id !== assigneeId) : []),
     [hereIds, assigneeId],
   );
+  // The reveal waits for everyone reading it. Any one of them could close it
+  // on the rest (Caden, 2026-12-26). Not HostNext: the host may be the assignee,
+  // who sees no card. Named by round and seat, since a round has one per player.
+  const revealKey = state?.view === 'reveal' ? `reveal:${state.roundNumber}:${state.assignmentIndex}` : null;
+  const revealeeId = seats?.[state?.assignmentIndex]?.id;
+  const readerIds = useMemo(
+    () => (revealKey ? hereIds.filter((id) => id !== revealeeId) : []),
+    [revealKey, hereIds, revealeeId],
+  );
+  const { ready, markReady } = core.handoff;
+  const revealWaiting = useMemo(() => notReady(readerIds, ready, revealKey), [readerIds, ready, revealKey]);
+  const markRevealReady = useCallback(() => markReady(revealKey), [markReady, revealKey]);
+
   const pickBoard = useMemo(
     () => readBoard(pickNode, { stamp, seatIds, voterIds }),
     [pickNode, stamp, seatIds, voterIds],
@@ -554,6 +568,13 @@ export function useRoom() {
     once, patchState, clearPendingAction, dropUnsureQuestion, endSession,
   ]);
 
+  // One device moves the reveal on: the first reader still here. If they go, the
+  // next one is first.
+  useEffect(() => {
+    if (!revealKey || !readerIds.length || revealWaiting.length || readerIds[0] !== myPlayerId) return;
+    once(revealKey, handleRevealDone);
+  }, [revealKey, readerIds, revealWaiting, myPlayerId, once, handleRevealDone]);
+
   return {
     uid: core.uid, roomCode, myPlayerId,
     error: core.error, syncError: core.syncError,
@@ -583,7 +604,7 @@ export function useRoom() {
     turnsLeft: state?.gameSession?.players ? rules.turnsLeft(state, core.departedIds) : null,
     pendingAction: state?.turnState?.pendingAction ?? null,
     lastOutcome: state?.lastOutcome ?? null,
-    pickBoard, voterIds,
+    pickBoard, voterIds, revealWaiting, markRevealReady,
     currentGuesser, assignmentPlayer, hasPeeked, lastLocked,
     isMyAssignmentTurn, isMyTurn,
     // The roster minus anyone who left or timed out. Components should count

@@ -129,6 +129,11 @@ pattern is explained in `.claude/rules/online-rooms.md`.
   of their own in the assignee's `assignments/` slot, all shown side by side (`PickBoard`), and it
   locks when everyone here approves the same one: `shared/utils/pickBoard.js`, AniTag's too.
   Picking does not approve, or a table of two would lock its first roll.
+- **The reveal waits for everyone who can see it** (Caden, 2026-12-26; one tap used to close it on the
+  whole table). `revealWaiting` drops leavers, and the first reader still here moves the room on. A
+  card that fails to load still offers Ready, or one phone would hold everybody.
+- **Two question lists on the answering screen** (`QuestionLog`): the guesser's open and purple, your
+  own folded and blue, each with its player's face. Entries are numbered from the first one asked.
 - **Stamped, never cleared:** picks and the locked character carry the match id AND the round, so a
   stale one is unreadable rather than silently wrong. The match id because rounds restart on a rematch.
 - **`lastOutcome`** is the shared "what just happened" line. A remote guesser's turn ends the

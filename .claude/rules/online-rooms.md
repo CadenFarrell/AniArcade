@@ -242,6 +242,10 @@ on (`utils/ready.js`), so rounds need no clearing; the core clears it in the lob
 own button action (`next`, `advance`, `nextTurn`, `revealNext`, `finishGame`) returns early for a guest
 too. Automatic moves (clocks, departures) stay any device's: never put them behind `isHost`.
 
+**One reveal has no host to press Next:** AniGuess's character card, which the host may be the one
+player who cannot see. Everyone reading it presses Ready and it moves on when none is left
+(`notReady` in `utils/ready.js`, `revealWaiting` in its `useRoom`).
+
 **Every lobby can change the game too** (`ChangeGame`, drawn by `PlayerRoster`; Caden, 2026-12-26):
 the same list and the same `state/next` move, from "Change game" (host) or "Suggest a game". Never
 mid-game. **A lobby left with `next` set is not deleted by its last one out** (`leaveRoom`): the

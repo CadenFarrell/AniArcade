@@ -146,7 +146,7 @@ export default function AniTagSettings({
           </SettingHelp>
 
           <Checkbox
-            label={picked ? 'Offer my own categories too' : 'Deal my own categories too'}
+            label={readOnly ? 'The host’s own categories too' : picked ? 'Offer my own categories too' : 'Deal my own categories too'}
             checked={useCustom}
             onChange={(e) => onChange('useCustom', e.target.checked)}
             className="mb-2"

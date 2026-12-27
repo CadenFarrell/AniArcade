@@ -69,8 +69,11 @@ there the switch stands alone as `SharedSwitch`; AniQuiz's pool select already s
 above its picker and is left as it is.
 
 **A guest reads the same card** (`LobbySettings.jsx`; Caden, 2026-12-26): one `<fieldset
-disabled>` around it, so a new option can never be left editable by mistake; `.host-settings` in `index.css` greys the
-controls and leaves the labels readable. `useReadOnly()` is
+disabled>` around it, so a new option can never be left editable by mistake; and the
+controls draw as WORDS there ("Turn timer  Off"), because a greyed box still read as one to edit:
+`Select`, `Checkbox`, `NumberInput` and `Field` do it themselves, so build an option from those.
+A card's own mode buttons need `aria-pressed`: `.host-settings` in `index.css` keeps the picked one,
+flat, and hides every other button. `LobbySettings.test.jsx` checks every card. `useReadOnly()` is
 true inside: the footer, the Detail switch and `HostNote` leave, and `MoreSettings` becomes a
 native `<details>`, since a button in there would be dead. A note counting something saved on this
 device (own roles, boards, categories) must check it, or a guest reads their own count as the

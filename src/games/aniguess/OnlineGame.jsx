@@ -12,6 +12,7 @@ import { countCharacters } from '../../shared/utils/profileStats';
 import OnlineLobby from './components/OnlineLobby';
 import OnlineCharacterAssignment from './components/OnlineCharacterAssignment';
 import CharacterReveal from './components/CharacterReveal';
+import RevealReady from './components/RevealReady';
 import OnlineGameScreen from './components/OnlineGameScreen';
 import OnlineAnswererView from './components/OnlineAnswererView';
 import CorrectGuessScreen from './components/CorrectGuessScreen';
@@ -85,14 +86,10 @@ export default function OnlineGame({ onBack, onExit }) {
   // null — OnlineGameScreen must never receive its own player's character.
   const guesserCharacter = whoIsWho.find((e) => e.playerId === room.currentGuesser?.id)?.character ?? null;
 
-  // Assignment progress counts the players still here, and "last" means nobody
-  // active is left to assign — not merely the end of the original array.
+  // Assignment progress counts the players still here.
   const assignmentNumber = Math.max(
     1, room.activePlayers.findIndex((p) => p.id === room.assignmentPlayer?.id) + 1
   );
-  const isLastAssignment = !(room.gameSession?.players ?? [])
-    .slice((room.assignmentIndex ?? 0) + 1)
-    .some((p) => room.activeIds.includes(p.id));
 
   // Auto-resolve a pending GUESS — no human decision needed, any non-guesser
   // device races to claim it via the transaction-guarded resolvePendingAction;
@@ -243,9 +240,8 @@ export default function OnlineGame({ onBack, onExit }) {
     if (room.isMyAssignmentTurn) {
       return shell(
         <WaitingScreen
-          icon="eye-off"
-          title="Look away!"
-          subtitle="Everyone else is picking your character."
+          title="The others are picking your character"
+          subtitle="You’ll start guessing once everyone has one."
         />
       );
     }
@@ -277,22 +273,29 @@ export default function OnlineGame({ onBack, onExit }) {
     if (room.isMyAssignmentTurn) {
       return shell(
         <WaitingScreen
-          icon="eye-off"
-          title="Still looking away!"
-          subtitle="Everyone else is learning your character."
+          icon="check"
+          title="Your character is picked"
+          subtitle="The others are reading who you are."
         />
       );
     }
+    const iAmReady = !room.revealWaiting.includes(room.myPlayerId);
+    const readyBar = (
+      <RevealReady
+        ready={iAmReady}
+        waiting={room.revealWaiting.map((id) => room.gameSession.players.find((p) => p.id === id)?.name)}
+        onReady={room.markRevealReady}
+      />
+    );
+    // Ready here too: a card this phone cannot load must not hold the table.
     if (!revealCharacter) {
-      return shell(<WaitingScreen title="Loading character…" />);
+      return shell(<WaitingScreen title="Loading character…">{readyBar}</WaitingScreen>);
     }
     return shell(
       <CharacterReveal
         character={revealCharacter}
         guesserName={room.assignmentPlayer.name}
-        onStartQuestioning={room.handleRevealDone}
-        isLastPlayer={isLastAssignment}
-        online
+        action={readyBar}
       />
     );
   }

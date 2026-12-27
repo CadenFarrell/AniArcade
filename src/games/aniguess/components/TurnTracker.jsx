@@ -14,8 +14,10 @@ export default function TurnTracker({ players, currentPlayerId, lockedPositions 
       label="Turn order"
       status={(player) => {
         const locked = lockFor(player.id);
+        // Gave up, or ran out of turns: locked with no place to show.
+        if (locked?.unsolved) return <span className="text-sm text-fg-helper">Out</span>;
         if (locked) {
-          const tied = lockedPositions.filter((lp) => lp.turnsUsed === locked.turnsUsed).length > 1;
+          const tied = lockedPositions.filter((lp) => !lp.unsolved && lp.turnsUsed === locked.turnsUsed).length > 1;
           return (
             <span className="inline-flex items-center gap-1 text-sm">
               <PlaceMark place={locked.position} />

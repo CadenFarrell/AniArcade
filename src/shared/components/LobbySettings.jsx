@@ -10,8 +10,9 @@ import { Icon } from '../ui';
  *
  * One <fieldset disabled>, so every control in every game's card goes inert
  * without the card knowing: a new option cannot be left editable by mistake.
- * index.css greys the controls and leaves their labels alone: at full colour it
- * read as a card you could edit (Caden's playtest, 2026-12-26). The fold cannot be a button inside it (disabled too), so
+ * The controls draw as words in here (useReadOnly, in ui/Field.jsx), because a
+ * greyed box still read as one you could edit (Caden's playtest, 2026-12-26);
+ * index.css flattens the cards' own mode buttons to the picked one. The fold cannot be a button inside it (disabled too), so
  * MoreSettings draws a native <details> instead.
  */
 export default function LobbySettings({ room, children }) {

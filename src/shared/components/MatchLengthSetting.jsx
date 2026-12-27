@@ -1,4 +1,5 @@
-import { Checkbox, Field, NumberInput } from '../ui';
+import { useReadOnly } from '../context/readOnlyContext';
+import { Checkbox, Field, NumberInput, SettingValue } from '../ui';
 import SettingHelp from './SettingHelp';
 import { MAX_MATCH_ROUNDS, isEndless } from '../utils/match';
 
@@ -13,9 +14,11 @@ import { MAX_MATCH_ROUNDS, isEndless } from '../utils/match';
  */
 export default function MatchLengthSetting({ id, value, defaultRounds, onChange, unit = 'round', className = 'mb-5' }) {
   const endless = isEndless(value);
+  const readOnly = useReadOnly();
   return (
     <div className={className}>
       <Field label="Rounds" htmlFor={id} className="mb-2">
+        {readOnly ? <SettingValue>{endless ? 'Endless' : value}</SettingValue> : (
         <div className="flex flex-wrap items-center gap-4">
           {!endless && (
             // w-40: NumberInput's field is w-0 flex-1 (it takes what the two
@@ -38,6 +41,7 @@ export default function MatchLengthSetting({ id, value, defaultRounds, onChange,
             onChange={(e) => onChange('rounds', e.target.checked ? 0 : defaultRounds)}
           />
         </div>
+        )}
       </Field>
       <SettingHelp
         more={`Endless keeps going until someone ends it. Then the scores so far decide.`}

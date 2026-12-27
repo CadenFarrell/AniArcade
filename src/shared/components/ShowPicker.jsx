@@ -1,5 +1,6 @@
 import { useId, useMemo, useState } from 'react';
 import { Button, Checkbox, Input, Modal } from '../ui';
+import { useReadOnly } from '../context/readOnlyContext';
 import SettingHelp from './SettingHelp';
 import { cleanShowsOff, countOn, tableShows } from '../utils/showFilter';
 
@@ -45,8 +46,10 @@ import { cleanShowsOff, countOn, tableShows } from '../utils/showFilter';
  * Reports through the card's one `onChange(next)`, the whole new list.
  */
 export default function ShowPicker({
-  players, showsOff, onChange, onlyShows = null, shared = null, disabled = false, className = 'mb-5',
+  players, showsOff, onChange, onlyShows = null, shared = null, disabled: locked = false, className = 'mb-5',
 }) {
+  const readOnly = useReadOnly();
+  const disabled = locked || readOnly;
   const [open, setOpen] = useState(false);
   const everyRow = useMemo(() => tableShows(players), [players]);
   const limited = Array.isArray(onlyShows);

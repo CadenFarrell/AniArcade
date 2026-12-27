@@ -6,6 +6,8 @@ import {
   sanitizeDraft,
   stepValue,
 } from '../utils/numberField';
+import { useReadOnly } from '../context/readOnlyContext';
+import { SettingValue } from './Field';
 
 // Every numeric setting in the arcade — AniGuess's timer and point values,
 // AniTune's question count and clip length, AniFake's clue rounds, the AniList
@@ -50,7 +52,12 @@ const SIZES = {
   sm: { button: 'w-11 text-xl', input: 'py-2.5 text-base' },
 };
 
-export default function NumberInput({
+// A guest reading the host's settings gets the number and no stepper (Field.jsx).
+export default function NumberInput(props) {
+  return useReadOnly() ? <SettingValue>{props.value}</SettingValue> : <Stepper {...props} />;
+}
+
+function Stepper({
   value,
   onChange,
   min = 0,

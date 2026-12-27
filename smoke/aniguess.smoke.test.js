@@ -10,7 +10,7 @@ const mk = (n) => { const d = device(n, ...HOOK); all.push(d); return d; };
 afterAll(() => all.forEach((d) => d.unmount()));
 
 // OnlineGame.jsx's orchestration, replayed: pick → everyone approves →
-// lockInAssignment → a non-assignee presses "start questioning".
+// lockInAssignment → every non-assignee presses Ready.
 async function assignEveryone(devs, P) {
   for (let guard = 0; guard < 12; guard++) {
     await until(() => devs.every((d) => ['assignment', 'reveal', 'game'].includes(d.r.view)), { what: 'assignment/reveal/game' });
@@ -32,7 +32,11 @@ async function assignEveryone(devs, P) {
       // The assignee's own slot is unreadable from their device.
       const own = await get(ref(assignee.db, `rooms/${devs[0].r.roomCode}/assignments/${assignee.r.myPlayerId}`)).then(() => 'READ', (e) => String(e.message));
       expect(own).toMatch(/permission/i);
-      await others[0].act((r) => r.handleRevealDone());
+      // The card stays up until everybody reading it is ready.
+      for (const d of others) {
+        expect(devs[0].r.view).toBe('reveal');
+        await d.act((r) => r.markRevealReady());
+      }
       await until(() => devs.every((d) => d.r.view !== 'reveal'), { what: 'past reveal' });
     }
   }
@@ -151,7 +155,7 @@ describe('AniGuess online', () => {
     await x.act((r) => Promise.all([r.lockInAssignment(), y.r.lockInAssignment()]));
     await until(() => devs.every((d) => d.r.view === 'reveal'), { what: 'reveal' });
     expect((await x.r.readAssignment(assignee.r.myPlayerId)).name).toBe(two.name);
-    await x.act((r) => r.handleRevealDone());
+    for (const d of [x, y]) await d.act((r) => r.markRevealReady());
     await until(() => devs.every((d) => d.r.view !== 'reveal'), { what: 'past reveal' });
     await assignEveryone(devs, P);
 

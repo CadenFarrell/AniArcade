@@ -101,13 +101,31 @@ describe('a turn online', () => {
     expect(screen.queryByText(/Nobody was sure/)).toBeNull();
   });
 
-  it('shows your own questions while somebody else is up, once you have asked any', () => {
+  it('shows your own questions while somebody else is up, once you have asked any', async () => {
+    const user = userEvent.setup();
     const { rerender } = renderArcade(<OnlineAnswererView {...answering()} />);
-    expect(screen.queryByText('Your questions')).toBeNull();
-    const myQuestionLog = [{ id: 'm1', type: 'question', text: 'Am I a villain?', answer: 'No' }];
+    expect(screen.queryByRole('button', { name: /Your questions/ })).toBeNull();
+    // Newest first, as the log is kept: the first one asked is still number 1.
+    const myQuestionLog = [
+      { id: 'm2', type: 'question', text: 'Am I old?', answer: 'No' },
+      { id: 'm1', type: 'question', text: 'Am I a villain?', answer: 'No' },
+    ];
     rerender(<OnlineAnswererView {...answering({ myQuestionLog })} />);
-    expect(screen.getByText('Your questions')).toBeTruthy();
-    expect(screen.getByText('Am I a villain?')).toBeTruthy();
+    // Folded, so it cannot be taken for the guesser's list.
+    expect(screen.queryByText('Am I a villain?')).toBeNull();
+    await user.click(screen.getByRole('button', { name: /Your questions \(2\)/ }));
+    expect(screen.getByText('Am I a villain?').closest('li').textContent).toMatch(/^1/);
+  });
+
+  it('marks a player who gave up as out, with no place and no part in a tie', () => {
+    const lockedPositions = [
+      { playerId: 'Ben', position: 1, turnsUsed: 4 },
+      { playerId: 'Cat', position: null, unsolved: true, turnsUsed: 4 },
+    ];
+    renderArcade(<OnlineAnswererView {...answering({ lockedPositions })} />);
+    expect(screen.getByText('Out')).toBeTruthy();
+    expect(screen.queryByText('Tie')).toBeNull();
+    expect(screen.queryByText('#null')).toBeNull();
   });
 
   it('lets someone who said "Not sure" still answer', () => {

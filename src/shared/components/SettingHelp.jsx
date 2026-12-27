@@ -26,6 +26,7 @@ import { useReadOnly } from '../context/readOnlyContext';
  */
 export default function SettingHelp({ indent = false, more, className = '', children }) {
   const { detail } = useHelpDetail();
+  const readOnly = useReadOnly();
   // A note can be Detail-only (no children): a picker whose options carry their
   // own hints needs no line under them, only the argument. With Detail off it
   // takes no space at all, margin included, so the controls close up.
@@ -34,8 +35,9 @@ export default function SettingHelp({ indent = false, more, className = '', chil
   return (
     // ml-10 lines the note up with a Checkbox's label, clearing the 7-unit box
     // plus its 3-unit gap. A note under a Field (which has no box) takes no
-    // indent — hence the prop rather than baking it in.
-    <div className={`${indent ? 'ml-10' : ''} ${className}`}>
+    // indent — hence the prop rather than baking it in — and nor does a
+    // guest's, whose boxes are words.
+    <div className={`${indent && !readOnly ? 'ml-10' : ''} ${className}`}>
       {children && <p className="text-sm text-fg-helper">{children}</p>}
       {/* Rendered in flow rather than as an overlay, the way every other
           disclosure in the app does it (see Combobox's note on why popovers were

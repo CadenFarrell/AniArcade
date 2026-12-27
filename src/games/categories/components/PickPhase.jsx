@@ -78,7 +78,7 @@ export default function PickPhase({
             Everyone else is choosing your category…
           </p>
           <p className="mt-3 text-base text-fg-helper">
-            Don&apos;t look at anyone else&apos;s screen. Working it out is the whole game.
+            Everyone else will see it. You have to work it out.
           </p>
         </Card>
       </>

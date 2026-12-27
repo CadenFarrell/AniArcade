@@ -7,7 +7,9 @@ import { Button, Screen } from '../../../shared/ui';
 // (the one place in the arcade a character is NOT inked grey, because this is
 // the moment everybody has to recognise them later) beside a profile column of
 // labelled facts.
-export default function CharacterReveal({ character, guesserName, onStartQuestioning, isLastPlayer, online = false }) {
+//
+// `action` is online play's: its own button (RevealReady) in place of Next.
+export default function CharacterReveal({ character, guesserName, onStartQuestioning, isLastPlayer, action = null }) {
   // Normalize defensively — a character hand-made in ListManager's old form
   // still carries the raw singular-`genre` shape, and so may a profile that
   // reached here without passing through normalizeProfile. Hair colour and
@@ -77,16 +79,18 @@ export default function CharacterReveal({ character, guesserName, onStartQuestio
       )}
 
       <p className="mb-6 text-center text-lg text-fg-helper">
-        {online ? (
+        {action ? (
           <>Remember this. <strong className="text-fg-strong">{guesserName}</strong> has to guess it.</>
         ) : (
           <>Remember this, then pass the device to <strong className="text-fg-strong">{guesserName}</strong>.</>
         )}
       </p>
 
-      <Button variant="primary" size="xl" fullWidth onClick={onStartQuestioning}>
-        {isLastPlayer ? 'Start Game!' : 'Next Player'}
-      </Button>
+      {action ?? (
+        <Button variant="primary" size="xl" fullWidth onClick={onStartQuestioning}>
+          {isLastPlayer ? 'Start Game!' : 'Next Player'}
+        </Button>
+      )}
     </Screen>
   );
 }

@@ -14,7 +14,7 @@ export const HOW_TO = {
     {
       title: 'Your turn',
       items: [
-        'Look away while the others pick your character.',
+        'The others pick your character. Sharing one device? Look away.',
         'Each turn, ask one yes/no question or make one guess.',
         'A wrong guess only ends your turn. You can guess again.',
         'If nobody knows the answer, ask something else for free.',

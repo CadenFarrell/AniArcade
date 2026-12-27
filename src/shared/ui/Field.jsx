@@ -1,3 +1,6 @@
+import { Children } from 'react';
+import { useReadOnly } from '../context/readOnlyContext';
+
 // Form controls. These take over the inputClass / selectClass / labelClass
 // consts that ListManager had already extracted locally — same idea, now
 // shared, and with a real focus ring instead of only a border-colour change.
@@ -19,7 +22,18 @@ export function Textarea({ className = '', ...rest }) {
   return <textarea className={`${BASE} resize-y ${className}`} {...rest} />;
 }
 
+// What a setting is set to, for a guest reading the host's card
+// (components/LobbySettings.jsx). Words and not a greyed control: a box still
+// looked like something to press, however faint (Caden, 2026-12-26).
+export function SettingValue({ children }) {
+  return <strong className="font-display text-lg text-fg-strong">{children}</strong>;
+}
+
 export function Select({ className = '', children, ...rest }) {
+  if (useReadOnly()) {
+    const picked = Children.toArray(children).find((o) => String(o.props?.value) === String(rest.value));
+    return <SettingValue>{picked?.props.children ?? rest.value}</SettingValue>;
+  }
   return (
     <select className={`${BASE} ${className}`} {...rest}>
       {children}
@@ -41,6 +55,15 @@ export function Label({ className = '', children, ...rest }) {
 
 // Label + control pair, so callers stop re-typing the wrapper div.
 export function Field({ label, htmlFor, className = '', children }) {
+  // The control it named is words now, so there is nothing to be a label for.
+  if (useReadOnly()) {
+    return (
+      <div className={`flex flex-wrap items-baseline justify-between gap-x-3 ${className}`}>
+        {label && <span className="text-fg-body">{label}</span>}
+        {children}
+      </div>
+    );
+  }
   return (
     <div className={className}>
       {label && <Label htmlFor={htmlFor}>{label}</Label>}
@@ -52,6 +75,14 @@ export function Field({ label, htmlFor, className = '', children }) {
 // The settings checkboxes were `w-5 h-5` native boxes, which render as tiny
 // pale-blue system controls that look nothing like the rest of the app.
 export function Checkbox({ label, className = '', ...rest }) {
+  if (useReadOnly()) {
+    return (
+      <div className={`flex items-baseline justify-between gap-3 ${className}`}>
+        <span className="text-fg-body">{label}</span>
+        <SettingValue>{rest.checked ? 'On' : 'Off'}</SettingValue>
+      </div>
+    );
+  }
   return (
     <label className={`flex items-center gap-3 cursor-pointer group ${className}`}>
       <input

@@ -654,17 +654,25 @@
   }
 }
 
-/* A guest reading the host's settings (LobbySettings.jsx). The controls go grey
-   and flat, so nobody tries to press them; the headings and notes beside them are
-   not controls and keep full contrast. 0.6 and not the usual 0.4: the picked
-   value is still something to read. Unlayered, so it beats the
-   `disabled:opacity-*` utilities the controls carry. A checkbox
-   draws its box beside the input, so its whole row goes. */
-.host-settings :disabled,
-.host-settings label:has(:disabled) {
-  opacity: 0.6;
-  filter: grayscale(1);
+/* A guest reading the host's settings (LobbySettings.jsx). The form controls draw
+   themselves as words there (Field.jsx, NumberInput.jsx); what is left is the
+   cards' own mode buttons. Only the picked one stays, flat, and a button that
+   does something goes. Unlayered, so it beats the buttons' own utilities. */
+.host-settings button:not([aria-pressed='true']) {
+  display: none;
 }
-.host-settings label :disabled {
+.host-settings button {
+  border: 0;
+  background: var(--color-surface-2);
+  box-shadow: none;
+  color: var(--color-fg-strong);
   opacity: 1;
+  pointer-events: none;
+}
+.host-settings .card-pop button {
+  background: none;
+  padding: 0;
+}
+.host-settings :has(> button) {
+  display: block;
 }

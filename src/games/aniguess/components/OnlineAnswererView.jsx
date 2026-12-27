@@ -121,14 +121,19 @@ export default function OnlineAnswererView({
         </p>
       )}
 
-      <QuestionLog title={`${guesser?.name}'s questions`} entries={questionLog} />
+      <QuestionLog title={`${guesser?.name}'s questions`} player={guesser} entries={questionLog} className="border-pop-purple" />
 
       {/* Yours, to think over while you wait (Caden's playtest, 2026-12-26).
-          Nothing here is news: it is what your own turns already showed you. */}
+          Folded and blue under the guesser's purple, so the two never read as
+          one list. Nothing here is news: your own turns showed you all of it. */}
       {myQuestionLog.length > 0 && (
-        <div className="mt-5">
-          <QuestionLog title="Your questions" entries={myQuestionLog} />
-        </div>
+        <QuestionLog
+          fold
+          title={`Your questions (${myQuestionLog.length})`}
+          player={players.find((p) => p.id === myPlayerId)}
+          entries={myQuestionLog}
+          className="mt-5 border-pop-blue"
+        />
       )}
     </Screen>
   );

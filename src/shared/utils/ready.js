@@ -24,6 +24,15 @@ export function readyCount({ players, statuses, hostId, ready, key }) {
   return { total: asked.length, ready: asked.length - waiting.length, waiting: waiting.map((p) => p.name) };
 }
 
+/**
+ * The ids in `ids` who are not ready on `key`: for a screen with no host to
+ * press Next, which moves on by itself when this is empty (AniGuess's reveal,
+ * where the host may be the one player who cannot look).
+ */
+export function notReady(ids, ready, key) {
+  return ids.filter((id) => ready?.[id] !== String(key));
+}
+
 /** That count as the host's line, or '' with nobody to wait for. */
 export function readyLine({ total, ready, waiting }) {
   if (!total) return '';
