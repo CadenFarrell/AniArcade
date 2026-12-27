@@ -20,7 +20,8 @@ Every finished ONLINE game, kept once, that every shared scoreboard adds up (set
   the first and refuse the rest. A page older than this writes a line with no id, and that game is not saved.
 - **The update puts a copy under every player**, all or nothing, and a device reads only its own list.
 - **Uids, not names; places, not points.** `placePoints` (`night.js`) is the one scoring.
-- **Never changed, never undone.** Caden turned an undo down.
+- **Never changed, never undone.** Caden turned an undo down. The one deletion is a whole list, by a uid
+  that is `closed` for good (deleting an account, `accounts.md`), and it can never save again.
 - A game that ranks nobody is not saved. Nor is one with a player whose uid is missing from `claims`:
   without them everybody else's points would be wrong for good.
 - **On trust, like the rest of a room**: any member could write a made-up result, but only for people

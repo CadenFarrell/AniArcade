@@ -89,6 +89,19 @@ describe('saved games', () => {
       await save(A, [a, b]);
       expect(await mine(B)).toHaveLength(2);
       expect(await mine(C)).toHaveLength(1);
+
+      // Deleting an account (account.js): the whole list goes, once the uid is
+      // closed for good, and nothing can be saved under it again.
+      const closed = (d, uid) => ref(d.db, `closed/${uid}`);
+      await refused(set(ref(C.db, `results/${c}`), null));
+      await refused(set(closed(A, c), true));
+      await set(closed(C, c), true);
+      await refused(set(closed(C, c), null));
+      await set(ref(C.db, `results/${c}`), null);
+      await refused(set(ref(C.db, `results/${c}/${game.id}`), {
+        at: game.at, room: code, game: 'anipeek', players: { [a]: 2, [c]: 1 },
+      }));
+      expect(await mine(A)).toHaveLength(2);
     } finally {
       devices.forEach((d) => d.unmount());
     }

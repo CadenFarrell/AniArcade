@@ -158,12 +158,17 @@
         }
       }
     },
+    "closed": {
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.val() === true"
+      }
+    },
     "results": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid && !newData.exists()",
+        ".write": "auth != null && auth.uid === $uid && !newData.exists() && root.child('closed/'+$uid).exists()",
         "$id": {
-          ".write": "auth != null && !data.exists() && newData.exists() && newData.child('players/'+auth.uid).exists() && newData.child('players/'+$uid).exists() && root.child('rooms/'+newData.child('room').val()+'/memberUids/'+auth.uid).exists()",
+          ".write": "auth != null && !data.exists() && newData.exists() && !root.child('closed/'+$uid).exists() && newData.child('players/'+auth.uid).exists() && newData.child('players/'+$uid).exists() && root.child('rooms/'+newData.child('room').val()+'/memberUids/'+auth.uid).exists()",
           ".validate": "newData.hasChildren(['at', 'room', 'game', 'players']) && $id === newData.child('at').val() + '_' + newData.child('room').val()",
           "at": {
             ".validate": "newData.isNumber() && newData.val() <= now + 60000 && newData.val() >= now - 3600000"

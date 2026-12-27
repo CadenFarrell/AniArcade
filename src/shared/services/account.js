@@ -317,7 +317,12 @@ export async function deleteAccount(prove = popup) {
     const { code, uid } = normalizeSaved(storage.getItem(FRIENDS_KEY));
     if (code && uid === fb.uid) await fb.remove(fb.at(`friendCodes/${code}`));
     stopFriends();
-    await Promise.all(['results', 'saves'].map((node) => fb.remove(fb.at(`${node}/${fb.uid}`))));
+    await fb.remove(fb.at(`saves/${fb.uid}`));
+    // Last, since it is for good: only a closed uid may delete its games, and it
+    // can never save another. Otherwise anybody could delete a game they lost
+    // and save it again as a win. Refused is an earlier try that got this far.
+    await fb.set(fb.at(`closed/${fb.uid}`), true).catch(() => {});
+    await fb.remove(fb.at(`results/${fb.uid}`));
     await sdk.deleteUser(user);
   } catch (e) {
     storage.setItem(ACCOUNT_KEY, before);

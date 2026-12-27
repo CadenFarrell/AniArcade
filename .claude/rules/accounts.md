@@ -41,7 +41,8 @@ never holds one of the 100 free connections. The design is the header of `utils/
 ## Leaving
 
 Sign out saves, then empties the device; if the save fails it asks first. "Delete my account" asks Google
-again (Firebase refuses an old sign-in), takes down everything online, and leaves the device its own data. Shared games stay in
+again (Firebase refuses an old sign-in), takes down everything online, and leaves the device its own data. It writes `closed/{uid}` last, without which
+the rules refuse to delete saved games (`results.md`: they never change). Shared games stay in
 other players' lists under a uid with no name.
 
 ## Setup, outside the repo
