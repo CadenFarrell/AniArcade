@@ -59,6 +59,7 @@ describe('ModeCard on the setup screen', () => {
     renderArcade(<AniRankSetup onStart={() => {}} onBack={() => {}} />);
     await pick(user, 'How is it judged?', /^Real facts/);
     await pick(user, 'What are we doing?', /^Tier list/);
+    expect(screen.queryByText('Full ranking')).toBe(null);
     expect(group('How is it judged?')).toBe(null);
     expect(picked('Which question?')).toHaveLength(1);
     expect(screen.getByText(/The list is saved, with no points/)).toBeTruthy();

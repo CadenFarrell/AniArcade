@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { DEFAULT_PREFS, resolveSavedAxis, axisIdOf } from './prefs';
+import { DEFAULT_PREFS, resolveSavedAxis, axisIdOf, setupFormat } from './prefs';
 import { DEFAULT_AXIS_ID, getAxis } from './axes';
 
 const prompt = (id) => ({ id, custom: true, text: `prompt ${id}`, items: 'anime' });
@@ -27,6 +27,14 @@ describe('DEFAULT_PREFS', () => {
   // The same backfill: the table's own lists is what everyone already played.
   it('defaults the pool to the table’s lists', () => {
     expect(DEFAULT_PREFS.pool).toBe('lists');
+  });
+});
+
+describe('setupFormat', () => {
+  it('reads a remembered full ranking as the tier list', () => {
+    expect(setupFormat({ pool: 'lists', format: 'ranked' })).toBe('tiers');
+    expect(setupFormat({ pool: 'lists', format: 'duel' })).toBe('duel');
+    expect(setupFormat({ pool: 'popular', format: 'ranked' })).toBe('round');
   });
 });
 

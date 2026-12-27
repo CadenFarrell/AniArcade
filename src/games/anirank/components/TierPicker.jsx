@@ -174,8 +174,7 @@ export default function TierPicker({
 
 function NewListModal({ player, axis, defaultFormat, onCreate, onClose }) {
   const [name, setName] = useState('');
-  const [format, setFormat] = useState(defaultFormat);
-  const duel = format === 'duel';
+  const duel = defaultFormat === 'duel';
   const noun = axis.items === 'characters' ? 'characters' : 'shows';
 
   return (
@@ -196,31 +195,9 @@ function NewListModal({ player, axis, defaultFormat, onCreate, onClose }) {
         />
       </Field>
 
-      {!duel && (
-        <>
-          <p className="mb-2 font-display text-xs font-extrabold text-fg-helper">
-            Format
-          </p>
-          <div className="mb-4 flex flex-col gap-2">
-            <FormatButton
-              active={format === 'tiers'}
-              onClick={() => setFormat('tiers')}
-              title="Tiers"
-              hint="Rows from S to D. Order inside a row doesn’t matter."
-            />
-            <FormatButton
-              active={format === 'ranked'}
-              onClick={() => setFormat('ranked')}
-              title="Full ranking"
-              hint="One order from first to last. Every card gets its own place."
-            />
-          </div>
-        </>
-      )}
-
       {/* The mode is fixed at creation because it decides which pool the list
           draws from — shows or characters — and switching it later would empty
-          the list. The format, which does not, is switchable on the board. */}
+          the list. Tiers or Ranking is the board's own toggle. */}
       <p className="mb-6 text-sm text-fg-helper">
         {duel ? (
           <>You sort your {noun} into piles, then pick between two at a time. You can stop and come back.</>
@@ -237,27 +214,12 @@ function NewListModal({ player, axis, defaultFormat, onCreate, onClose }) {
           variant="primary"
           size="lg"
           fullWidth
-          onClick={() => onCreate({ name: name.trim() || (duel ? `Favourite ${noun}` : ''), format })}
+          onClick={() => onCreate({ name: name.trim() || (duel ? `Favourite ${noun}` : ''), format: defaultFormat })}
         >
           Create
         </Button>
         <GhostButton onClick={onClose}>Cancel</GhostButton>
       </div>
     </Modal>
-  );
-}
-
-function FormatButton({ active, onClick, title, hint }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={`focus-pop rounded-pop-sm border-2 px-3 py-2.5 text-left transition-colors
-        ${active ? 'border-pop-amber bg-pop-amber/20' : 'border-line bg-surface-2/40 hover:border-line-loud'}`}
-    >
-      <span className="block font-display text-base font-extrabold text-fg-strong">{title}</span>
-      <span className="block text-sm text-fg-helper">{hint}</span>
-    </button>
   );
 }

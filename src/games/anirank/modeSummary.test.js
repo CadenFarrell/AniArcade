@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { AXES, normalizeCustomPrompt } from './axes';
-import { modeLines, modeSummary } from './modeSummary';
+import { AXES, getAxis, isOpinion, normalizeCustomPrompt } from './axes';
+import { boardLine, modeLines, modeSummary } from './modeSummary';
 
 describe('modeSummary', () => {
   it('says whose taste, and that it moves round the table', () => {
@@ -32,10 +32,33 @@ describe('modeSummary', () => {
 
   it('has a line for every mode and format', () => {
     for (const { id } of AXES) {
-      for (const format of ['round', 'tiers', 'ranked', 'duel']) {
+      for (const format of ['round', 'tiers', 'duel']) {
         for (const online of [true, false]) {
           expect(modeSummary({ axis: id, format, online, rounds: 3 })).not.toMatch(/undefined|null|NaN/);
         }
+      }
+    }
+  });
+});
+
+describe('boardLine', () => {
+  it('says what to do and which end is which', () => {
+    expect(boardLine({ axis: getAxis('best'), items: 'shows' }))
+      .toBe('Sort your shows into rows. Top row: Best. Bottom row: Worst.');
+    expect(boardLine({ axis: getAxis('rewatch'), items: 'shows', ranked: true }))
+      .toBe('Put your shows in order. Number 1: Rewatch forever. Last place: Drop it.');
+  });
+
+  it('names a written prompt', () => {
+    const prompt = { ...normalizeCustomPrompt({ text: 'best soundtrack', items: 'shows', topLabel: 'most', bottomLabel: 'least' }), custom: true };
+    expect(boardLine({ axis: getAxis(prompt), items: 'shows' }))
+      .toBe('Sort your shows into rows by best soundtrack. Top row: Most. Bottom row: Least.');
+  });
+
+  it('never prints an arrow or a blank for any opinion', () => {
+    for (const axis of AXES.filter(isOpinion)) {
+      for (const ranked of [true, false]) {
+        expect(boardLine({ axis: getAxis(axis.id), items: axis.items, ranked })).not.toMatch(/→|undefined|: \./);
       }
     }
   });

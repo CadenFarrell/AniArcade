@@ -115,13 +115,7 @@ export default function ModeCard({
               active={format === 'tiers'}
               onClick={() => onFormatChange('tiers')}
               title="Tier list"
-              hint="Sort everything on your list into S–D rows, and keep it."
-            />
-            <FormatOption
-              active={format === 'ranked'}
-              onClick={() => onFormatChange('ranked')}
-              title="Full ranking"
-              hint="Put everything on your list in one order, and keep it."
+              hint="Sort everything on your list into rows or one order, and keep it."
             />
           </>
         )}

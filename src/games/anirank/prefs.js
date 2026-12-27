@@ -32,8 +32,9 @@ export const DEFAULT_PREFS = {
   scoring: true,
   axisId: DEFAULT_AXIS_ID,
   // Which of AniRank's two halves the Start button opens: a scored round of ten
-  // ('round'), or the tier-list builder over the whole list ('tiers' for S–D
-  // rows, 'ranked' for a strict 1..N, 'duel' for the guided "This or that").
+  // ('round'), or a list of everything on a profile ('tiers' for the tier list,
+  // 'duel' for the guided "This or that"). An older save can also say 'ranked',
+  // which setupFormat reads.
   //
   // mergePrefs backfills a missing key from these defaults on the next read, so
   // adding this changed behaviour for everyone who has ever opened the settings
@@ -54,6 +55,17 @@ export const DEFAULT_PREFS = {
   // rather than ten (rules.isSeatPace).
   pace: 'seat',
 };
+
+/**
+ * The format a setup screen opens on. "Full ranking" was its own choice until
+ * it became a toggle on the tier list's board (2026-12-26), so a remembered
+ * 'ranked' is the tier list now, or the card would open with nothing picked.
+ * The popular pool plays rounds only.
+ */
+export function setupFormat({ pool, format }) {
+  if (pool === 'popular') return 'round';
+  return format === 'ranked' ? 'tiers' : format;
+}
 
 export const PACES = [
   { id: 'seat', label: 'Whole board each', blurb: 'Each player places all ten, then passes the device on.' },

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   DEFAULT_TIER_LABELS, MAX_ROWS, RANKED_ROW_ID,
-  addRow, clearRow, compareLists, fillRow, labelFor, moveCard, moveRow, newList,
+  addRow, clearRow, compareLists, fillRow, isUntiered, labelFor, moveCard, moveInRanking, moveRow, newList,
   isPileOrdered, normalizeList, placedIds, publishedList, rankOf, reconcileList, removeRow, renameRow, rowOf,
   setFormat, trayCards,
 } from './tiers';
@@ -31,11 +31,14 @@ describe('normalizeList', () => {
     expect(l.rows[0].cards).toEqual(['a', 'b']);
   });
 
-  it('flattens a ranked list into its one row, top row first', () => {
+  it('keeps a ranking’s rows, and leaves one that never had any unnamed', () => {
     const l = list([['S', ['a', 'b']], ['A', ['c']]], 'ranked');
-    expect(l.rows).toHaveLength(1);
-    expect(l.rows[0].id).toBe(RANKED_ROW_ID);
-    expect(l.rows[0].cards).toEqual(['a', 'b', 'c']);
+    expect(rowCards(l)).toEqual([['a', 'b'], ['c']]);
+    expect(isUntiered(l)).toBe(false);
+    // What every ranking saved before the toggle looks like.
+    const old = ranked(['a', 'b', 'c']);
+    expect(old.rows).toEqual([{ id: RANKED_ROW_ID, label: '', cards: ['a', 'b', 'c'] }]);
+    expect(isUntiered(old)).toBe(true);
   });
 
   // Repair-on-read means this runs on every load; a normalize that kept changing
@@ -45,6 +48,8 @@ describe('normalizeList', () => {
     expect(normalizeList(once)).toEqual(once);
     const r = ranked(['a', 'b']);
     expect(normalizeList(r)).toEqual(r);
+    const tiered = list([['S', ['a']], ['A', []]], 'ranked');
+    expect(normalizeList(tiered)).toEqual(tiered);
   });
 
   it('gives an empty list the default tiers', () => {
@@ -277,10 +282,25 @@ describe('row editing', () => {
 });
 
 describe('setFormat', () => {
-  it('flattens to ranked top row first', () => {
-    const r = setFormat(list([['S', ['a', 'b']], ['A', ['c']]]), 'ranked');
+  it('brings the rows back after a look at the ranking', () => {
+    const l = list([['GOAT', ['a', 'b']], ['A', []], ['MID', ['c']]]);
+    const r = setFormat(l, 'ranked');
     expect(r.format).toBe('ranked');
-    expect(r.rows[0].cards).toEqual(['a', 'b', 'c']);
+    expect(placedIds(r)).toEqual(['a', 'b', 'c']);
+    expect(setFormat(r, 'tiers')).toEqual(l);
+  });
+
+  // One row the player really did name is a row, not a missing one.
+  it('keeps a single labelled row', () => {
+    const l = list([['S', ['a', 'b']]]);
+    expect(setFormat(setFormat(l, 'ranked'), 'tiers')).toEqual(l);
+  });
+
+  it('starts an empty default list with no rows, but keeps renamed ones', () => {
+    const fresh = setFormat(newList({}), 'ranked');
+    expect(isUntiered(fresh)).toBe(true);
+    expect(rowLabels(setFormat(fresh, 'tiers'))).toEqual(DEFAULT_TIER_LABELS);
+    expect(rowLabels(setFormat(list([['YES', []], ['NO', []]]), 'ranked'))).toEqual(['YES', 'NO']);
   });
 
   it('cuts a ranking into contiguous tiers', () => {
@@ -289,18 +309,45 @@ describe('setFormat', () => {
     expect(rowCards(t)).toEqual([['a', 'b'], ['c', 'd']]);
   });
 
-  // Chunking preserves order, so this direction round-trips. The other does not,
-  // and must not: a tier list never had an order inside its rows to recover.
+  it('cuts an old ranking once, then keeps the rows it was given', () => {
+    const cutOnce = setFormat(ranked(['a', 'b', 'c', 'd', 'e', 'f']), 'tiers');
+    expect(setFormat(setFormat(cutOnce, 'ranked'), 'tiers')).toEqual(cutOnce);
+  });
+
   it('round-trips ranked → tiers → ranked', () => {
     const order = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
     const back = setFormat(setFormat(ranked(order), 'tiers'), 'ranked');
-    expect(back.rows[0].cards).toEqual(order);
+    expect(placedIds(back)).toEqual(order);
   });
 
   it('is a no-op for the format it already has, or an unknown one', () => {
     const l = list([['S', ['a']]]);
     expect(setFormat(l, 'tiers')).toBe(l);
     expect(setFormat(l, 'nonsense')).toBe(l);
+  });
+});
+
+describe('moveInRanking', () => {
+  const l = list([['S', ['a', 'b']], ['A', ['c', 'd']], ['B', []]], 'ranked');
+  const after = (card, over) => rowCards(moveInRanking(l, card, over));
+
+  it('takes the place of the card it is dropped on, and joins its row', () => {
+    expect(after('d', 'a')).toEqual([['d', 'a', 'b'], ['c'], []]);   // up, across rows
+    expect(after('a', 'c')).toEqual([['b'], ['c', 'a', 'd'], []]);   // down, across rows
+    expect(after('a', 'b')).toEqual([['b', 'a'], ['c', 'd'], []]);   // down, own row
+    expect(after('d', 'c')).toEqual([['a', 'b'], ['d', 'c'], []]);   // up, own row
+    expect(after('new', 'c')).toEqual([['a', 'b'], ['new', 'c', 'd'], []]);
+  });
+
+  it('goes to the bottom when dropped on no card', () => {
+    expect(after('new')).toEqual([['a', 'b'], ['c', 'd', 'new'], []]);
+    expect(after('a')).toEqual([['b'], ['c', 'd', 'a'], []]);
+  });
+
+  it('fills an empty list, and ignores a card that is gone', () => {
+    expect(rowCards(moveInRanking(ranked([]), 'a'))).toEqual([['a']]);
+    expect(moveInRanking(l, 'a', 'zzz')).toBe(l);
+    expect(moveInRanking(l, 'a', 'a')).toBe(l);
   });
 });
 
@@ -313,6 +360,13 @@ describe('rankOf and labelFor', () => {
 
   it('gives every card in a ranking its own rank', () => {
     expect(rankOf(ranked(['a', 'b', 'c']))).toEqual({ a: 0, b: 1, c: 2 });
+    const tiered = list([['S', ['a', 'b']], ['A', ['c']]], 'ranked');
+    expect(rankOf(tiered)).toEqual({ a: 0, b: 1, c: 2 });
+    expect(labelFor(tiered, 'c')).toBe('#3');
+    // Tiers makes no claim about a and b, the ranking does.
+    const swapped = list([['S', ['b', 'a']], ['A', ['c']]], 'ranked');
+    expect(compareLists(tiered, swapped).agree).toBe(2);
+    expect(compareLists(setFormat(tiered, 'tiers'), swapped).agree).toBe(3);
   });
 
   it('reads placement as a tier label or a position, and null when unplaced', () => {

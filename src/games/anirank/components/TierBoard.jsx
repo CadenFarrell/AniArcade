@@ -5,18 +5,20 @@ import {
 import { SortableContext, rectSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import {
-  MAX_ROWS, addRow, clearRow, fillRow, moveCard, moveRow, placedIds, removeRow, renameRow,
-  rowOf, setFormat, trayCards,
+  MAX_ROWS, RANKED_ROW_ID, addRow, clearRow, fillRow, isUntiered, moveCard, moveInRanking, moveRow,
+  placedIds, removeRow, renameRow, rowOf, setFormat, trayCards,
 } from '../tiers';
+import { boardLine } from '../modeSummary';
 import { tierTone } from '../utils/tierTone';
-import { Badge, Banner, Button, Card, GhostButton, Icon, Input, Modal, Screen } from '../../../shared/ui';
+import { Badge, Banner, Button, Card, GhostButton, Icon, Input, Screen } from '../../../shared/ui';
 
-// The tier list builder. Both formats, one component — a 'ranked' list is a
-// tier list with one row (see ../tiers.js), so the only thing that branches
-// here is whether a tile shows its position number and whether the row chrome
-// is drawn at all.
+// The tier list builder, and its two views of one list: Tiers draws the rows,
+// Ranking draws every card in one numbered column with its row as a chip. The
+// toggle between them keeps the rows (see ../tiers.js setFormat), so it needs
+// no warning.
 //
-// TWO GESTURES, ONE MUTATOR. Every tap and every drag ends in tiers.moveCard,
+// TWO GESTURES, ONE MUTATOR. Every tap and every drag ends in tiers.moveCard
+// (through moveInRanking in the Ranking view),
 // which is what stops the two from drifting the way a second implementation
 // always does.
 //
@@ -60,12 +62,20 @@ export default function TierBoard({
   const [draggingId, setDraggingId] = useState(null);
   const [query, setQuery] = useState('');
   const [editRows, setEditRows] = useState(false);
-  const [confirmFormat, setConfirmFormat] = useState(false);
 
   const byId = useMemo(() => new Map(cards.map((c) => [c.id, c])), [cards]);
   const tray = useMemo(() => trayCards(list, cards), [list, cards]);
   const placed = placedIds(list).length;
   const ranked = list.format === 'ranked';
+  const untiered = isUntiered(list);
+
+  // Ranking is one lane holding every row's cards, each wearing its row's chip.
+  const lanes = ranked ? [{ id: RANKED_ROW_ID, label: '', cards: placedIds(list) }] : list.rows;
+  const chips = useMemo(() => new Map(ranked && !untiered
+    ? list.rows.flatMap((row, i) => row.cards.map((id) => [
+      id, { label: row.label, tone: tierTone(i, list.rows.length) },
+    ]))
+    : []), [list, ranked, untiered]);
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -85,6 +95,11 @@ export default function TierBoard({
 
   const apply = (next) => { if (next !== list) onChange(next); };
 
+  const showAs = (format) => {
+    setEditRows(false);
+    apply(setFormat(list, format));
+  };
+
   // One tap handler for every tile, placed or not. Tapping the held card again
   // puts it down; tapping a different one swaps what is held, rather than
   // silently doing nothing.
@@ -92,7 +107,7 @@ export default function TierBoard({
 
   const handleZone = (rowId) => {
     if (!heldId) return;
-    apply(moveCard(list, heldId, rowId));
+    apply(ranked && rowId != null ? moveInRanking(list, heldId) : moveCard(list, heldId, rowId));
     setHeldId(null);
   };
 
@@ -101,6 +116,9 @@ export default function TierBoard({
     if (!over) return;
     const toZone = zoneIdOf(list, over.id);
     if (toZone === TRAY) return apply(moveCard(list, active.id, null));
+    if (ranked) {
+      return apply(moveInRanking(list, String(active.id), String(over.id).startsWith(ZONE) ? null : String(over.id)));
+    }
 
     // Dropped ON a card: take that card's slot. The index is read BEFORE the
     // lift, which is what makes this match arrayMove for a move inside one row —
@@ -118,9 +136,7 @@ export default function TierBoard({
         <header className="mb-6">
           <h1 className="font-display text-3xl font-black text-fg-strong">{list.name || 'Untitled list'}</h1>
           <p className="mt-1 text-base text-fg-helper">
-            {axis.label} · {list.items === 'characters' ? 'Characters' : 'Shows'}
-            {' · '}
-            {ranked ? `#1 = ${axis.topLabel}` : `top row = ${axis.topLabel}`}
+            {boardLine({ axis, items: list.items, ranked })}
           </p>
         </header>
 
@@ -135,26 +151,21 @@ export default function TierBoard({
           </Banner>
         )}
 
+        <div role="group" aria-label="Show as" className="mb-2 flex gap-2">
+          <ViewButton active={!ranked} onClick={() => showAs('tiers')}>Tiers</ViewButton>
+          <ViewButton active={ranked} onClick={() => showAs('ranked')}>Ranking</ViewButton>
+        </div>
+        <p className="mb-4 text-sm text-fg-helper">
+          {ranked
+            ? `Drag a card onto another to take its place${untiered ? '' : ' and join its row'}.`
+            : 'The order inside a row only counts in Ranking.'}
+        </p>
+
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <Badge tone={placed === cards.length ? 'lime' : 'amber'}>
             {placed} / {cards.length} placed
           </Badge>
           <span className="flex-1" />
-          {/* Switching format keeps every card, but it does RESHAPE them —
-              flattening loses the row boundaries and cutting back splits the
-              order into even chunks, so a round trip does not return the tiers
-              you started with. That is unavoidable (a tier list never had an
-              order inside its rows to recover) which is exactly why it has to
-              be asked rather than done on one tap next to "Edit rows". */}
-          <Button
-            variant="neutral"
-            size="sm"
-            onClick={() => (placed > 0
-              ? setConfirmFormat(true)
-              : apply(setFormat(list, ranked ? 'tiers' : 'ranked')))}
-          >
-            {ranked ? 'Use tiers' : 'Use one ranking'}
-          </Button>
           {!ranked && (
             <Button
               variant="neutral"
@@ -178,17 +189,17 @@ export default function TierBoard({
           onDragEnd={handleDragEnd}
         >
           <Card padding="sm" className="mb-6">
-            {list.rows.map((row, i) => (
+            {lanes.map((row, i) => (
               <TierRow
                 key={row.id}
                 row={row}
                 index={i}
-                count={list.rows.length}
+                count={lanes.length}
                 ranked={ranked}
                 byId={byId}
+                chips={chips}
                 heldId={heldId}
                 editing={editRows}
-                offset={ranked ? 0 : list.rows.slice(0, i).reduce((n, r) => n + r.cards.length, 0)}
                 onTile={handleTile}
                 onZone={() => handleZone(row.id)}
                 onEject={(cardId) => apply(moveCard(list, cardId, null))}
@@ -231,38 +242,6 @@ export default function TierBoard({
         </DndContext>
       </Screen>
 
-      {confirmFormat && (
-        <Modal onClose={() => setConfirmFormat(false)} width="sm">
-          <h2 className="mb-3 font-display text-2xl font-black text-fg-strong">
-            {ranked ? 'Cut this ranking into tiers?' : 'Flatten these tiers into one ranking?'}
-          </h2>
-          <p className="mb-6 text-base text-fg-body">
-            {ranked
-              ? 'Your order is kept and split into five even rows. You can change them after.'
-              : 'Every card is kept, top row first. If you switch back, the rows are split evenly.'}
-          </p>
-          <div className="flex gap-3">
-            <Button
-              variant="primary"
-              size="lg"
-              fullWidth
-              onClick={() => {
-                apply(setFormat(list, ranked ? 'tiers' : 'ranked'));
-                setConfirmFormat(false);
-              }}
-            >
-              {/* Not the toolbar button's words: that button is still on the
-                  page behind this dialog, and two controls with one name read
-                  as one control to a screen reader. */}
-              {ranked ? 'Switch to tiers' : 'Switch to one ranking'}
-            </Button>
-            <Button variant="neutral" size="lg" fullWidth onClick={() => setConfirmFormat(false)}>
-              Cancel
-            </Button>
-          </div>
-        </Modal>
-      )}
-
       {/* Sticky rather than inline, because at two hundred cards the tray and
           the row you are aiming at are rarely on screen together. */}
       {heldId && byId.get(heldId) && (
@@ -274,7 +253,7 @@ export default function TierBoard({
           <span className="font-display text-base font-extrabold text-fg-strong">
             Holding {byId.get(heldId).title}
           </span>
-          <span className="ml-2 text-base text-fg-helper">Tap a row to place it</span>
+          <span className="ml-2 text-base text-fg-helper">{ranked ? 'Tap “Place at the bottom”' : 'Tap a row to place it'}</span>
           <GhostButton className="ml-3" onClick={() => setHeldId(null)}>Put down</GhostButton>
         </div>
       )}
@@ -282,11 +261,28 @@ export default function TierBoard({
   );
 }
 
+function ViewButton({ active, onClick, children }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={`focus-pop flex-1 rounded-pop-sm border-2 px-3 py-2.5 text-center
+        font-display text-base font-extrabold transition-colors
+        ${active
+          ? 'border-pop-amber tint-pop-amber/20 text-fg-strong'
+          : 'border-line bg-surface text-fg-helper hover:border-line-loud'}`}
+    >
+      {children}
+    </button>
+  );
+}
+
 // One lane. The label chip is the row's identity and the lane is its drop
 // target; they are never the same control, because "place the card I am
 // holding" and "rename this row" must not share a tap.
 function TierRow({
-  row, index, count, ranked, byId, heldId, editing, offset,
+  row, index, count, ranked, byId, chips, heldId, editing,
   onTile, onZone, onEject, onRename, onMove, onRemove, onClear, onFill, canRemove,
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: `${ZONE}${row.id}` });
@@ -334,7 +330,8 @@ function TierRow({
                     key={id}
                     card={card}
                     held={heldId === id}
-                    position={ranked ? offset + i + 1 : null}
+                    position={ranked ? i + 1 : null}
+                    chip={chips.get(id)}
                     wide={ranked}
                     onTap={() => onTile(id)}
                     onEject={() => onEject(id)}
@@ -352,7 +349,7 @@ function TierRow({
                     bg-pop-amber/10 px-3 font-display text-sm font-extrabold text-pop-amber
                     hover:bg-pop-amber/20 ${ranked ? 'h-12 w-full' : 'h-24 w-24'}`}
                 >
-                  ＋ Place{!ranked && ` in ${row.label}`}
+                  ＋ Place {ranked ? 'at the bottom' : `in ${row.label}`}
                 </button>
               )}
 
@@ -449,7 +446,7 @@ function TrayZone({ cards, total, matched, query, onQuery, heldId, onTile, onDro
   );
 }
 
-function SortableTile({ card, held, position, wide, onTap, onEject }) {
+function SortableTile({ card, held, position, chip, wide, onTap, onEject }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: card.id });
 
@@ -458,6 +455,7 @@ function SortableTile({ card, held, position, wide, onTap, onEject }) {
       card={card}
       held={held}
       position={position}
+      chip={chip}
       wide={wide}
       onTap={onTap}
       onEject={onEject}
@@ -480,7 +478,7 @@ function SortableTile({ card, held, position, wide, onTap, onEject }) {
  * underneath it instead of moving the card.
  */
 function Tile({
-  card, held, position, wide, dragging, onTap, onEject, innerRef, style, handleProps = {},
+  card, held, position, chip, wide, dragging, onTap, onEject, innerRef, style, handleProps = {},
 }) {
   // Two layouts, and every size class picked in one place per layout: mixing
   // `text-[11px]` and `text-sm` into one class string is a coin toss, because
@@ -526,6 +524,14 @@ function Tile({
         <span className={`font-display font-extrabold leading-tight text-fg-strong ${name}`}>
           {card.title}
         </span>
+        {chip && (
+          <span
+            className={`min-w-8 flex-shrink-0 rounded-md px-1.5 py-0.5 text-center font-display
+              text-sm font-black ${chip.tone.bg} ${chip.tone.text}`}
+          >
+            <span className="sr-only">, row </span>{chip.label}
+          </span>
+        )}
       </button>
 
       {/* A corner badge on a square tile, but an inline control on a full-width

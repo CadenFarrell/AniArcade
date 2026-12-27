@@ -123,12 +123,21 @@ lists from localStorage and only chooses one. `startCompare` writes `tierLists: 
 list published two sessions ago can never be compared as if it were sent just now, and the
 room stays open, because publishing is not a turn and a late arrival can still join in.
 
-**One shape covers both formats, and that is the load-bearing decision.** A list is rows,
-each holding an ordered array of card ids; `format: 'ranked'` is *exactly one row* whose
-array is the whole 1..N ordering, and `format: 'tiers'` is N labelled rows. So a "numbered
-list" is not a second data structure, and every mutator, every test and the whole compare
-path is written once — only the renderer branches. Same trick `pendingPlacers` plays: branch
-at the single point the modes differ and nowhere else. The tray is derived (`trayCards`),
+**One shape covers both views, and that is the load-bearing decision.** A list is rows, each
+holding an ordered array of card ids. `format` says how the board reads them: `'tiers'` draws the
+rows, `'ranked'` reads the same rows straight through as one 1..N ordering. They were two choices in
+setup until 2026-12-26 and are now the board's **Tiers | Ranking** toggle, which only flips `format`,
+so **the rows survive it** (Caden's call; it used to flatten and re-cut them behind a warning).
+
+- **A ranking that never had rows is one unlabelled row** (`isUntiered`): every ranking saved before
+  the toggle, and an empty default list flipped to Ranking, whose cards would otherwise all be filed
+  under S. Showing one as tiers cuts it into five even rows, once.
+- **In Ranking a card joins the row of the card it is dropped on** (`moveInRanking`, which ends in the
+  one mutator, `moveCard`). Each card wears its row as a chip, so that is never a surprise.
+- A comparison reads the view a list was left in: a row's cards tie in Tiers and have places in Ranking.
+- `prefs.js` `setupFormat` reads a remembered `'ranked'` as the tier list.
+
+The tray is derived (`trayCards`),
 never stored, for the reason `unplacedCards` is.
 
 **Cards are stored by folded key, never by AniList id, and never as objects.**

@@ -8,7 +8,7 @@ import AniRankSettings from './AniRankSettings';
 import ModeCard from './ModeCard';
 import { useCustomPrompts } from '../hooks/useCustomPrompts';
 import { eligibleItems, opinionPoolCounts, popularItems } from '../utils/deck';
-import { DEFAULT_PREFS, axisIdOf, resolveSavedAxis } from '../prefs';
+import { DEFAULT_PREFS, axisIdOf, resolveSavedAxis, setupFormat } from '../prefs';
 import { AXES, axisForPopular, getAxis, popularAllows } from '../axes';
 import { usePopularShowList } from '../hooks/usePopularShowList';
 import { modeLines, modeSummary } from '../modeSummary';
@@ -50,7 +50,7 @@ export default function OnlineLobby({ room }) {
   const [ownBlind, setBlind] = useState(
     () => (axisIdOf(savedAxis) === prefs.axisId ? prefs.blind : getAxis(savedAxis).defaultBlind)
   );
-  const [ownFormat, setFormat] = useState(prefs.pool === 'popular' ? 'round' : prefs.format);
+  const [ownFormat, setFormat] = useState(() => setupFormat(prefs));
 
   const remembered = {
     pool: ownPool, sharedOnly: ownSharedOnly, showsOff: ownShowsOff, scoring: ownScoring,
@@ -81,7 +81,7 @@ export default function OnlineLobby({ room }) {
 
   // Online offers TWO formats where local offers three. Building a list is solo
   // and takes an hour, so the room's version of the tier half is publish-and-
-  // compare rather than a builder — which means the S–D-vs-1..N choice has
+  // compare rather than a builder — which means the tier-list-or-This-or-that choice has
   // nothing to act on here. Flipping into this half therefore restores whichever
   // tier format is remembered rather than picking one, so using the lobby never
   // silently rewrites a choice only the local builder can express.
@@ -96,7 +96,7 @@ export default function OnlineLobby({ room }) {
       if (!popularAllows(axis)) handleAxisChange(axisForPopular(axis));
     }
   };
-  const savedTierFormat = prefs.format !== 'round' ? prefs.format : 'tiers';
+  const savedTierFormat = prefs.format === 'duel' ? 'duel' : 'tiers';
 
   // The settings card reports every change as (key, value); the axis-coupled
   // state stays here, because an axis change resets `blind`.

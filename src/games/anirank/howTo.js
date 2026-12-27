@@ -38,7 +38,7 @@ export const HOW_TO = {
     {
       title: 'Settings',
       items: [
-        'This or that, Tier list, Full ranking: rank your own list, without points.',
+        'This or that, Tier list: rank your own list, without points.',
         'Choose shows: turn off shows you don’t want.',
       ],
     },

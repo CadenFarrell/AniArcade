@@ -6,8 +6,8 @@
 //
 // The bot fills every slot in a random order, now and then rearranging a
 // placed card first so the swap and take-out paths are exercised, and locks
-// in. Tier formats (tiers, ranked) sort the WHOLE list into rows and have no
-// answer key, so they end on the compare screen rather than a scoreboard.
+// in. A tier list sorts the WHOLE list into rows or one order and has no
+// answer key, so it ends on the compare screen rather than a scoreboard.
 import { makeStrategy } from './base.js';
 import { find, findAll, click, has, DENY, openFold } from '../core/generic.js';
 
@@ -50,14 +50,11 @@ function tierAction(snap, ctx) {
   const { rng, memory, playing = ctx.scenario.names } = ctx;
   memory.lists ??= 0;
 
-  // The new-list form: a name, a format, Create.
+  // The new-list form: a name, then Create.
   const name = find(snap, /^name$/i, { role: 'textbox' });
   const create = find(snap, /^create$/i);
   if (name && create) {
     if (!name.value) return { fill: name.id, name: name.name, text: `${rng.word()} list`, why: 'name the list' };
-    const fmt = findAll(snap, /^(tiers|full ranking)/i);
-    if (fmt.length && !memory.formatPicked) { memory.formatPicked = true; return click(rng.pick(fmt), 'list format'); }
-    memory.formatPicked = false;
     memory.lists++;
     return click(create, 'create list');
   }
@@ -80,11 +77,12 @@ function tierAction(snap, ctx) {
   if (zones.length) return click(rng.pick(zones), 'place in a row');
 
   if (rng.chance(0.03)) {
-    const odd = findAll(snap, /use tiers|use 1–n|edit rows|done editing|^▲$|^▼$|return .* to the tray/i);
+    const odd = findAll(snap, /^tiers$|^ranking$|edit rows|done editing|^▲$|^▼$|return .* to the tray/i);
     if (odd.length) return click(rng.pick(odd), 'rearrange the board');
   }
   const placed = new Set(findAll(snap, /^return .* to the tray$/i).map((c) => c.name.replace(/^return | to the tray$/gi, '')));
-  const tray = snap.controls.filter((c) => c.pressed === false && !c.disabled && !placed.has(c.name.replace(/^\d+\s*/, '')));
+  const tray = snap.controls.filter((c) => c.pressed === false && !c.disabled
+    && !/^(tiers|ranking|edit rows)$/i.test(c.name) && !placed.has(c.name.replace(/^\d+\s*/, '').replace(/\s*, row .{1,4}$/, '')));
   if (tray.length) return click(rng.pick(tray), 'pick up a card');
   return null;
 }
@@ -138,7 +136,7 @@ function duelAction(snap, ctx) {
 export default makeStrategy({
   players: [1, 4],
   axes: {
-    format: ['round', 'tiers', 'ranked', 'duel'],
+    format: ['round', 'tiers', 'duel'],
     axisId: ['best', 'year', 'rated', 'popular', 'length', 'watchtime', 'favourites', 'overrated', 'rewatch', 'fight', 'favchar'],
     sharedOnly: [true, false],
     scoring: [true, false],

@@ -113,7 +113,7 @@ export default function TierPublish({ room, onCompare }) {
             You haven&rsquo;t built a list yet
           </p>
           <p className="mt-1 text-fg-helper">
-            Leave the room, play AniRank on this device, and pick This or that, Tier list or Full ranking. Then come back
+            Leave the room, play AniRank on this device, and pick This or that or Tier list. Then come back
             and send it.
           </p>
         </Card>

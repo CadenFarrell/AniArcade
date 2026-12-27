@@ -14,15 +14,15 @@
 //
 //   tiers   N labelled rows (S/A/B/C/D). Order WITHIN a row means nothing —
 //           everything in S is equally S — so cards sharing a row tie.
-//   ranked  exactly ONE row whose `cards` array is the entire 1..N ordering.
+//   ranked  the same rows read straight through as one 1..N ordering, so every
+//           card has its own place.
 //
-// A "numbered list" is therefore not a second data structure, it is a tier list
-// that happens to have one row, and every mutator, every test and the whole
-// compare path is written once. Only the renderer branches. This is the trick
-// rules.js plays with pendingPlacers: branch at the single point the two modes
-// genuinely differ, and nowhere else. Getting this wrong means two move
-// implementations that drift, which is the exact failure the rules.js/hooks
-// split exists to prevent.
+// A "numbered list" is therefore not a second data structure, it is another way
+// of reading the same rows, and the board's Tiers | Ranking toggle only flips
+// `format`: the rows survive it (settled with Caden 2026-12-26; it used to
+// flatten them, so flipping back cut the cards into even rows). A ranking that
+// NEVER had rows is one row with no label (isUntiered). Every ranking saved
+// before that change is one.
 //
 // The stored shape is ids, strings and numbers — nothing else:
 //
@@ -53,7 +53,7 @@ import { DEFAULT_AXIS_ID } from './axes';
 export const TIER_FORMATS = ['tiers', 'ranked', 'duel'];
 
 // What a saved list is called beside its name, in the picker and the room.
-export const FORMAT_NAMES = { tiers: 'Tiers', ranked: 'Ranked', duel: 'This or that' };
+export const FORMAT_NAMES = { tiers: 'Tiers', ranked: 'Ranking', duel: 'This or that' };
 
 // The guided ranking's piles, best first, as the player answers them.
 export const PILES = ['Love it', 'Like it', 'It’s okay', 'Not for me'];
@@ -61,10 +61,13 @@ export const PILES = ['Love it', 'Like it', 'It’s okay', 'Not for me'];
 /** Whether every card in a guided list's pile has been put in order. */
 export const isPileOrdered = (row) => row.ordered >= row.cards.length;
 
-// The one row a 'ranked' list has. A constant rather than an invented id so
-// normalizeList is idempotent: re-normalizing a ranked list has to produce the
-// same row id it produced last time, or every read would look like an edit.
+// The one row of a ranking that never had rows. A constant rather than an
+// invented id so normalizeList is idempotent: re-normalizing one has to produce
+// the same row id it produced last time, or every read would look like an edit.
 export const RANKED_ROW_ID = 'rank';
+
+/** A ranking with no rows to go back to, which showing it as tiers has to cut. */
+export const isUntiered = (list) => list.format === 'ranked' && list.rows[0]?.id === RANKED_ROW_ID;
 
 // Labels a new row is named from, first unused one wins. S/A/B/C/D is what
 // people expect; the rest exist so addRow never has to invent a name.
@@ -110,8 +113,8 @@ export function newList({ name = '', format = 'tiers', axis } = {}) {
  *    not paranoia about corrupt storage: a card in two rows has two ranks, and
  *    every consumer below (rankOf, compareLists, trayCards) would then quietly
  *    disagree with itself about where it sits.
- *  - A 'ranked' list is FLATTENED to its single row here rather than in the
- *    screen, so switching format is just a field change plus a normalize.
+ *  - A 'ranked' list whose only row has no label never had rows, and keeps
+ *    that one row unnamed. Naming it S would claim everything is top tier.
  *  - Row ids are regenerated from position, so two rows can never share one.
  *    Nothing outside a single edit keeps a row id, so there is nothing to break.
  */
@@ -139,11 +142,8 @@ export function normalizeList(raw) {
     cards: keep(row?.cards),
   }));
 
-  if (format === 'ranked') {
-    // One row holding everything, in the order the rows were in. A tiers list
-    // converted this way keeps the ordering its tiers expressed, which is the
-    // whole point of converting rather than starting over.
-    rows = [{ id: RANKED_ROW_ID, label: '', cards: rows.flatMap((r) => r.cards) }];
+  if (format === 'ranked' && rows.length <= 1 && !clean(rawRows[0]?.label, MAX_ROW_LABEL_LEN)) {
+    rows = [{ id: RANKED_ROW_ID, label: '', cards: rows[0]?.cards ?? [] }];
   } else if (!rows.length) {
     rows = DEFAULT_TIER_LABELS.map((label, i) => ({ id: `r${i}`, label, cards: [] }));
   }
@@ -265,7 +265,7 @@ export function rowOf(list, cardId) {
  *   tiers   the ROW INDEX. Everything in S shares rank 0, so a tier list makes
  *           no claim about the order inside a row — and compareLists must not
  *           invent one by reading the array order it happens to be stored in.
- *   ranked  the POSITION. Every card has its own rank; there are no ties.
+ *   ranked  the POSITION, counted through every row. Every card has its own rank; there are no ties.
  *
  *   duel    the POSITION, once a pile is fully in order. Until then its cards
  *           TIE: the player has said which pile, not which place, and a
@@ -277,8 +277,7 @@ export function rowOf(list, cardId) {
 export function rankOf(list) {
   const out = {};
   if (list.format === 'ranked') {
-    const cards = list.rows[0]?.cards ?? [];
-    for (let i = 0; i < cards.length; i++) out[cards[i]] = i;
+    placedIds(list).forEach((id, i) => { out[id] = i; });
     return out;
   }
   if (list.format === 'duel') {
@@ -305,7 +304,7 @@ export function rankOf(list) {
  */
 export function labelFor(list, cardId) {
   if (list.format === 'ranked') {
-    const i = (list.rows[0]?.cards ?? []).indexOf(cardId);
+    const i = placedIds(list).indexOf(cardId);
     return i < 0 ? null : `#${i + 1}`;
   }
   const row = rowOf(list, cardId);
@@ -359,6 +358,31 @@ export function moveCard(list, cardId, toRowId, toIndex = null) {
     return { ...row, cards };
   });
   return { ...list, rows: next };
+}
+
+/**
+ * moveCard for the Ranking view, where the board is one long column and the
+ * rows are only chips. The card takes `overId`'s place and joins ITS row, so
+ * the row a card lands in is always the one shown on the card it was dropped
+ * on. Moving down lands after that card and moving up before it, which is what
+ * a sortable column shows while dragging.
+ *
+ * With no `overId` it goes to the very bottom, in the lowest row holding
+ * another card: an empty D below it is not somewhere the player can see.
+ */
+export function moveInRanking(list, cardId, overId = null) {
+  if (overId == null) {
+    const last = list.rows.findLast((r) => r.cards.some((id) => id !== cardId)) ?? list.rows[0];
+    return moveCard(list, cardId, last.id);
+  }
+  const row = rowOf(list, overId);
+  if (!row || overId === cardId) return list;
+  const order = placedIds(list);
+  const from = order.indexOf(cardId);
+  const down = from >= 0 && from < order.indexOf(overId);
+  // Inside one row the lift already shifts everything up by one (moveCard).
+  const at = row.cards.indexOf(overId) + (down && !row.cards.includes(cardId) ? 1 : 0);
+  return moveCard(list, cardId, row.id, at);
 }
 
 /** Everything currently in the tray, into one row. The bulk gesture a 200-show list needs. */
@@ -432,23 +456,23 @@ export function moveRow(list, rowId, delta) {
 // --- Format conversion ------------------------------------------------------
 
 /**
- * Switches a list between formats without losing the work in it.
+ * Switches a list between Tiers and Ranking. The rows are kept both ways, with
+ * two exceptions that are really one:
  *
- * → ranked  concatenates the rows top-first. normalizeList already does exactly
- *           this for any list carrying format 'ranked', so the conversion is a
- *           field change and nothing more.
- * → tiers   cuts the single ordering into `labels.length` contiguous chunks. A
- *           strict ranking already contains a tiering; slicing it is the only
- *           conversion that does not ask the player to start again.
- *
- * The two are inverses in one direction only, and deliberately: split then
- * flatten returns the original order, because chunking preserves it. Flatten
- * then split does NOT return the original tiers, because a tier list never had
- * an order inside its rows to recover.
+ * → ranked  an EMPTY list with the default rows drops them. Someone who starts
+ *           in Ranking never sorted anything into S, and keeping the rows would
+ *           file their whole ranking there.
+ * → tiers   a ranking with no rows (isUntiered) is cut into `labels.length`
+ *           contiguous chunks: a strict ranking already contains a tiering.
  */
 export function setFormat(list, format, labels = DEFAULT_TIER_LABELS) {
   if (!isFormat(format) || format === list.format) return list;
-  if (format === 'ranked') return normalizeList({ ...list, format });
+  if (format === 'ranked') {
+    const fresh = !placedIds(list).length
+      && list.rows.map((r) => r.label).join() === DEFAULT_TIER_LABELS.join();
+    return normalizeList({ ...list, format, rows: fresh ? [{ label: '', cards: [] }] : list.rows });
+  }
+  if (list.format === 'ranked' && !isUntiered(list)) return normalizeList({ ...list, format });
 
   const all = placedIds(list);
   const n = Math.max(1, labels.length);

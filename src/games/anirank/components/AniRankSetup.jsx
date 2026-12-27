@@ -9,7 +9,7 @@ import AniRankSettings from './AniRankSettings';
 import ModeCard from './ModeCard';
 import { useCustomPrompts } from '../hooks/useCustomPrompts';
 import { eligibleItems, opinionPoolCounts, popularItems } from '../utils/deck';
-import { DEFAULT_PREFS, axisIdOf, resolveSavedAxis } from '../prefs';
+import { DEFAULT_PREFS, axisIdOf, resolveSavedAxis, setupFormat } from '../prefs';
 import { AXES, axisForKind, axisForPopular, getAxis, isOpinion, popularAllows } from '../axes';
 import { duelAxisId } from '../duel';
 import { usePopularShowList } from '../hooks/usePopularShowList';
@@ -52,8 +52,8 @@ export default function AniRankSetup({ onStart, error, onBack }) {
   const [scoring, setScoring] = useState(prefs.scoring);
   const [rounds, setRounds] = useState(prefs.rounds);
   const [pace, setPace] = useState(prefs.pace);
-  // 'round' | 'duel' | 'tiers' | 'ranked' — which half of the game Start opens.
-  const [format, setFormat] = useState(prefs.pool === 'popular' ? 'round' : prefs.format);
+  // 'round' | 'duel' | 'tiers' — which half of the game Start opens.
+  const [format, setFormat] = useState(() => setupFormat(prefs));
   // The saved `blind` is only trusted when the axis it was saved beside is the
   // one we actually got back. resolveSavedAxis falls back when a custom prompt
   // has been deleted, and a blind flag chosen for that prompt says nothing about
