@@ -39,7 +39,8 @@ describe('groups', () => {
     const before = await play(ada, bo, cy); // before there was a group
 
     await ada.groups.createGroup('Us', [person(bo, 'Bo'), person(cy, 'Cy')], 'Ada');
-    await until(() => invitesOf(bo).length === 1 && invitesOf(cy).length === 1, { what: 'both are asked' });
+    // Ada's own group reaches her by a listener too, and can land after the invites.
+    await until(() => groupOf(ada) && invitesOf(bo).length === 1 && invitesOf(cy).length === 1, { what: 'Ada has the group and both are asked' });
     expect(groupOf(bo)).toBeNull();
     await refused(get(bo.at(`groups/${groupOf(ada).id}`)));
     await bo.groups.joinGroup(invitesOf(bo)[0], 'Bo');
