@@ -199,8 +199,10 @@ export default function TierBoard({
       />
 
       {/* Without an overlay a tile dragged out of its row is clipped by the
-          row it came from, so it vanishes exactly when you need to aim it. */}
-      <DragOverlay dropAnimation={reducedMotion() ? null : undefined}>
+          row it came from, so it vanishes exactly when you need to aim it.
+          Presses go through it: it glides home for 250ms after a drop, and it
+          swallowed a swipe, or a second grab, made on the card in that time. */}
+      <DragOverlay dropAnimation={reducedMotion() ? null : undefined} style={{ pointerEvents: 'none' }}>
         {draggingId && byId.get(draggingId)
           ? <Tile card={byId.get(draggingId)} wide={ranked && Boolean(rowOf(list, draggingId))} dragging />
           : null}
