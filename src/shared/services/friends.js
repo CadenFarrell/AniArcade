@@ -63,6 +63,11 @@ export function keepFriends() {
   standing = readSaved().on;
   settle();
 }
+/** Before this device becomes somebody else: takes it offline while it still may. */
+export function stopFriends() {
+  standing = false;
+  watch?.stop();
+}
 function turnOn() {
   save({ on: true });
   standing = true;

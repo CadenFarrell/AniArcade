@@ -494,7 +494,7 @@ describe('how to play and feedback', () => {
 
     await user.click(screen.getByRole('button', { name: 'Privacy' }));
     expect(await screen.findByRole('heading', { name: 'Privacy' })).toBeTruthy();
-    expect(screen.getByText('No accounts, no ads, no tracking.')).toBeTruthy();
+    expect(screen.getByText('No ads, no tracking, and you never need an account.')).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Close' }));
     expect(screen.queryByRole('heading', { name: 'Privacy' })).toBeNull();
 

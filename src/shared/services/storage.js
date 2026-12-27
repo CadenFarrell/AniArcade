@@ -1,4 +1,8 @@
 export const storage = {
+  // Told the key of every write and removal, once account.js sets it: that is
+  // what saves a change to the player's account.
+  onWrite: null,
+
   getItem(key) {
     try {
       const item = localStorage.getItem(key);
@@ -26,6 +30,7 @@ export const storage = {
         console.error(`localStorage did not persist "${key}"`);
         return false;
       }
+      storage.onWrite?.(key);
       return true;
     } catch {
       console.error('localStorage unavailable');
@@ -36,6 +41,7 @@ export const storage = {
   removeItem(key) {
     try {
       localStorage.removeItem(key);
+      storage.onWrite?.(key);
     } catch {
       console.error('localStorage unavailable');
     }

@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   ref, onValue, update, get, set, remove, runTransaction, query, orderByKey, endAt, limitToFirst,
 } from 'firebase/database';
-import { getFirebaseDb, ensureSignedIn } from '../services/firebase';
+import { databaseUrl, getFirebaseAuth, getFirebaseDb, ensureSignedIn } from '../services/firebase';
 import { whenAuthed } from '../services/whenAuthed';
 import { storage } from '../services/storage';
 import { provideFirebase } from '../services/connection';
@@ -21,6 +21,7 @@ import { resultId } from '../utils/results';
 // Friends and saved results use this connection rather than opening their own.
 provideFirebase({
   getFirebaseDb: () => getFirebaseDb(), ensureSignedIn: () => ensureSignedIn(), whenAuthed: (call) => whenAuthed(call),
+  getFirebaseAuth: () => getFirebaseAuth(), databaseUrl: (...args) => databaseUrl(...args),
 });
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no ambiguous 0/O/1/I

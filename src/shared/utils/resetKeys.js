@@ -27,10 +27,11 @@
 // Achievements (`aniarcade_achievements`, utils/achievements.js) likewise: the
 // award tallies and the lifetime counts past history's 200 lines exist nowhere
 // else. Friends (utils/friends.js) likewise: the friend code this device gave out, and the flag that connects it from the menu. Groups
-// (utils/groups.js): which "Save this group?" offers were turned down.
+// (utils/groups.js): which "Save this group?" offers were turned down. The account (utils/accountSave.js):
+// which one is signed in here, and how much of its save has arrived.
 export const PRESERVED_KEYS = [
   'aniguess_profiles', 'aniarcade_active_profile', 'aniarcade_history', 'aniarcade_achievements',
-  'aniarcade_friends', 'aniarcade_groups',
+  'aniarcade_friends', 'aniarcade_groups', 'aniarcade_account',
 ];
 
 /**

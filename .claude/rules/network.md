@@ -30,7 +30,7 @@ plus portraits and covers from AniList's CDN as `<img>` tags: the player's own i
 with no list (`src/hub/popularArt.js`), and in an "Any popular show" pool (AniFrame, AniTune, AniRank, AniGuess, AniFake;
 `src/shared/showGuess/popularPool.js`) the packs'.
 
-## The four exceptions
+## The five exceptions
 
 - **AniTune**: its songs come from AnimeThemes even on one device (`src/games/anitune/CLAUDE.md`).
 - **AniFrame**: its episode stills are Kitsu's (`media.kitsu.app`, added with Caden's OK 2026-12-26) and
@@ -42,6 +42,10 @@ with no list (`src/hub/popularArt.js`), and in an "Any popular show" pool (AniFr
 - **Friends**: a device with a friend, a group, a request or a friend code stays connected to the arcade's own
   Firebase from the menu, local games included, and says it is online. It never says which local
   game. A device with none connects to nothing (`.claude/rules/friends.md`).
+
+- **A signed-in player's save**: read from the arcade's own Firebase each time the menu comes up, and sent a few
+  seconds after a change, local games included. Google itself is contacted only from the sign-in dialog. A
+  device nobody signed in on sends nothing (`.claude/rules/accounts.md`).
 
 Not an exception, because it is online play: the Friends page's "Join a room" reads one room's `game` from
 Firebase, only when a player presses Join (`services/roomLookup.js`, which loads the SDK then).

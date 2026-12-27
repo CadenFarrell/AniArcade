@@ -48,6 +48,19 @@ export function getFirebaseDb() {
   return db;
 }
 
+// The database's plain web address for one path, for account.js: a save is read
+// and written by request, so it never holds one of the free plan's 100 live
+// connections.
+export function databaseUrl(path, token) {
+  const url = new URL(config.databaseURL);
+  const emulated = import.meta.env.VITE_USE_FIREBASE_EMULATOR === 'true';
+  const at = new URL(`${path}.json`, emulated ? 'http://127.0.0.1:9000/' : `${url.origin}/`);
+  // The emulator serves every database from one address, told apart by `ns`.
+  if (emulated) at.searchParams.set('ns', url.searchParams.get('ns') ?? url.hostname.split('.')[0]);
+  at.searchParams.set('auth', token);
+  return at.href;
+}
+
 // Signs this device in anonymously (idempotent — Firebase persists the
 // anonymous uid across reloads via IndexedDB) and resolves with the uid.
 export function ensureSignedIn() {

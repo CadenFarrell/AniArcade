@@ -42,7 +42,7 @@ npm run dev
 ```
 
 Local play needs nothing else. Online rooms need Firebase: copy `.env.local.example` to
-`.env.local` and fill in your Firebase web-app config (Realtime Database + anonymous auth).
+`.env.local` and fill in your Firebase web-app config (Realtime Database + anonymous auth, and Google for optional accounts).
 With no `.env.local`, online play is switched off and local play makes no third-party
 requests.
 

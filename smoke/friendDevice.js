@@ -4,23 +4,27 @@ import { FIREBASE_MODULE, REPO, STORAGE_MODULE, firebaseDevice, memStorage, unti
 
 // The real service over one simulated device. Its Firebase is handed over
 // (provideFirebase), as useRoomCore does, so no later mock can be picked up.
-export async function friendDevice(label) {
+export async function friendDevice(label, seed = {}) {
   const fb = firebaseDevice(label);
-  const storage = memStorage();
+  const storage = memStorage(seed);
+  const databaseUrl = (path, token) => `http://127.0.0.1:9000/${path}.json?ns=demo-aniguess-default-rtdb&auth=${token}`;
   vi.resetModules();
   vi.doMock(FIREBASE_MODULE, () => ({
-    firebaseEnabled: true, getFirebaseAuth: () => fb.auth, getFirebaseDb: () => fb.db, ensureSignedIn: fb.ensureSignedIn,
+    firebaseEnabled: true, getFirebaseAuth: () => fb.auth, getFirebaseDb: () => fb.db, ensureSignedIn: fb.ensureSignedIn, databaseUrl,
   }));
   vi.doMock(STORAGE_MODULE, () => ({ storage }));
   const { whenAuthed } = await import(/* @vite-ignore */ `${REPO}/src/shared/services/whenAuthed.js`);
   const friends = await import(/* @vite-ignore */ `${REPO}/src/shared/services/friends.js`);
   const groups = await import(/* @vite-ignore */ `${REPO}/src/shared/services/groups.js`);
   const results = await import(/* @vite-ignore */ `${REPO}/src/shared/services/results.js`);
+  const account = await import(/* @vite-ignore */ `${REPO}/src/shared/services/account.js`);
   const { provideFirebase } = await import(/* @vite-ignore */ `${REPO}/src/shared/services/connection.js`);
-  provideFirebase({ getFirebaseDb: () => fb.db, ensureSignedIn: fb.ensureSignedIn, whenAuthed });
+  provideFirebase({
+    getFirebaseDb: () => fb.db, getFirebaseAuth: () => fb.auth, ensureSignedIn: fb.ensureSignedIn, whenAuthed, databaseUrl,
+  });
   const uid = await fb.ensureSignedIn();
   return {
-    ...fb, uid, friends, groups, results,
+    ...fb, uid, storage, account, friends, groups, results,
     at: (path) => ref(fb.db, path),
     sees: (who) => friends.friendsState().seen[who.uid],
     names: () => friends.friendsState().friends.map((f) => f.name),

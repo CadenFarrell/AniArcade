@@ -18,12 +18,18 @@ export const TRY_AGAIN = 'That didn’t go through. Check your connection and tr
 let provided = null;
 export function provideFirebase(fb) { provided = fb; }
 
+/** services/firebase.js and whenAuthed, however this page came by them. */
+export const firebaseParts = async () => provided
+  ?? Promise.all([import('./firebase'), import('./whenAuthed')]).then(([a, b]) => ({ ...a, ...b }));
+
 let connection = null;
+/** Signing in to another account is another uid, and `connect` holds the old one. */
+export function forgetConnection() { connection = null; }
 export function connect() {
   connection ??= (async () => {
     const [sdk, fb] = await Promise.all([
       import('firebase/database'),
-      provided ?? Promise.all([import('./firebase'), import('./whenAuthed')]).then(([a, b]) => ({ ...a, ...b })),
+      firebaseParts(),
     ]);
     const uid = await fb.ensureSignedIn();
     const db = fb.getFirebaseDb();

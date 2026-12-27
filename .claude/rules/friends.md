@@ -16,8 +16,8 @@ paths:
 # Friends
 
 Who may see that this device is online, and join its room (settled with Caden 2026-12-26). A group
-(`groups.md`) is a shared points board; a friend is one other DEVICE, because there are no accounts.
-Google sign-in, optional, is planned after this: until then a cleared browser loses its friends.
+(`groups.md`) is a shared points board; a friend is one other uid: a DEVICE, or a Google account on
+several (`accounts.md`). Without an account a cleared browser loses its friends.
 
 ```
 friendCodes/{CODE}          → uid           claimed once, on "Get my code"

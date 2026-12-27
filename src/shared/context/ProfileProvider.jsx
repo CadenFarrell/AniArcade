@@ -138,6 +138,14 @@ export default function ProfileProvider({ children }) {
   // profilesRef reason above.
   const getProfile = useCallback((id) => profilesRef.current[id] ?? null, []);
 
+  // Storage changed underneath: another device's save arrived (services/account.js).
+  // Without this the copy held here would be written back over it.
+  const reloadProfiles = useCallback(() => {
+    const next = getAllProfiles();
+    commitProfiles(next);
+    setActiveId(resolveActiveProfileId(next, getActiveProfileId()));
+  }, [getAllProfiles, getActiveProfileId, commitProfiles]);
+
   const value = useMemo(() => ({
     profiles,
     activeId,
@@ -150,7 +158,8 @@ export default function ProfileProvider({ children }) {
     removeProfile,
     nameStyle,
     setNameStyle,
-  }), [nameStyle, setNameStyle, profiles, activeId, getProfile, selectProfile, createProfile, ensureProfile, saveProfile, removeProfile]);
+    reloadProfiles,
+  }), [reloadProfiles, nameStyle, setNameStyle, profiles, activeId, getProfile, selectProfile, createProfile, ensureProfile, saveProfile, removeProfile]);
 
   return (
     <ProfileContext.Provider value={value}>

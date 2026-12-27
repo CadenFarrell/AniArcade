@@ -40,7 +40,8 @@ project's original site `aniguess-a08f7.web.app` 301s every path there from
 its own redirect rule — `/:path*` does not match it, and the placeholder page served instead
 would drop an invite link's query, which a redirect keeps. One deploy updates both. A new
 origin the app is served from must also be in the MyAnimeList proxy's `ALLOWED_ORIGINS`
-(`workers/mal-proxy/wrangler.toml`), redeployed, or that import breaks there. The proxy's own
+(`workers/mal-proxy/wrangler.toml`), redeployed, or that import breaks there,
+and set up for Google sign-in (`accounts.md`). The proxy's own
 commands are in `.claude/rules/list-import.md`.
 
 `.env.local` (copied from `.env.local.example`) holds the `VITE_FIREBASE_*` config. When

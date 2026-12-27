@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import AccountModal from '../shared/components/AccountModal';
 import ListImport from '../shared/components/ListImport';
 import { useProfileStore } from '../shared/context/profileContext';
+import { onlineAvailable } from '../shared/services/onlineAvailable';
 import { Button, Modal } from '../shared/ui';
 import { markWelcomeSeen } from './welcomeSeen';
 
@@ -8,11 +10,12 @@ import { markWelcomeSeen } from './welcomeSeen';
 // this device has no profiles at all: the arcade is built from your anime list,
 // so the list is the first step, and the setup used to be a hint pointing at
 // the top bar, a picker, a name box and then the import. Here it is one press
-// to the import, which names the profile after the account. A player who has
-// played on another device just imports the same list again.
+// to the import, which names the profile after the account. A player with an
+// account signs in instead, and gets their profiles back.
 export default function WelcomeModal({ onClose }) {
   const { saveProfile, selectProfile } = useProfileStore();
   const [importing, setImporting] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
 
   const close = () => {
     markWelcomeSeen();
@@ -34,6 +37,8 @@ export default function WelcomeModal({ onClose }) {
     );
   }
 
+  if (signingIn) return <AccountModal onClose={() => setSigningIn(false)} />;
+
   return (
     <Modal onClose={close} width="sm">
       <h2 className="mb-2 font-display text-2xl font-extrabold text-fg-strong">Welcome to AniArcade</h2>
@@ -44,6 +49,11 @@ export default function WelcomeModal({ onClose }) {
       <Button variant="primary" size="lg" fullWidth onClick={() => setImporting(true)}>
         Add my list
       </Button>
+      {onlineAvailable && (
+        <Button variant="secondary" fullWidth className="mt-3" onClick={() => setSigningIn(true)}>
+          Sign in with Google
+        </Button>
+      )}
       <button
         type="button"
         onClick={close}

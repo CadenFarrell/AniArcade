@@ -76,7 +76,7 @@
     "friendCodes": {
       "$code": {
         ".read": "auth != null",
-        ".write": "auth != null && !data.exists() && newData.val() === auth.uid && $code.matches(/^[A-HJ-NP-Z2-9]{5}$/)"
+        ".write": "auth != null && ((!data.exists() && newData.val() === auth.uid && $code.matches(/^[A-HJ-NP-Z2-9]{5}$/)) || (!newData.exists() && data.val() === auth.uid))"
       }
     },
     "friends": {
@@ -137,9 +137,31 @@
         }
       }
     },
+    "saves": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && !newData.exists()",
+        "revs": {
+          "$part": {
+            ".write": "auth != null && auth.uid === $uid && (auth.provider !== 'anonymous' || auth.token.email != null) && newData.exists()",
+            ".validate": "$part.matches(/^(profiles|history|achievements|settings|friends|made)$/) && newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1)) && newData.parent().parent().child('data/'+$part).exists()"
+          }
+        },
+        "data": {
+          "$part": {
+            ".write": "auth != null && auth.uid === $uid && (auth.provider !== 'anonymous' || auth.token.email != null) && newData.exists() && newData.parent().parent().child('revs/'+$part).val() !== data.parent().parent().child('revs/'+$part).val()",
+            ".validate": "newData.isString() && newData.val().length > 2 && newData.val().length <= 3000000"
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
     "results": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && !newData.exists()",
         "$id": {
           ".write": "auth != null && !data.exists() && newData.exists() && newData.child('players/'+auth.uid).exists() && newData.child('players/'+$uid).exists() && root.child('rooms/'+newData.child('room').val()+'/memberUids/'+auth.uid).exists()",
           ".validate": "newData.hasChildren(['at', 'room', 'game', 'players']) && $id === newData.child('at').val() + '_' + newData.child('room').val()",

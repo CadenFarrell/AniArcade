@@ -99,6 +99,9 @@ const DENY_START = [
   // Taking back a mis-tap (AniGuess's TalkTurn; its "Change to No" is refused by
   // 'change'): pressed at random it would rewind the game for ever.
   'undo',
+  // Google sign-in (shared/components/AccountModal.jsx): a real account. 'sign out',
+  // 'delete' and 'not now' already refuse the rest of it.
+  'sign in', 'your account', 'use my account',
 ];
 // A name ending in a disclosure triangle opens or closes a panel and never
 // moves a game on; pressed at random it is the commonest way to look busy. And

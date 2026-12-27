@@ -7,9 +7,16 @@ import { KANA } from '../shared/ui/kanaText';
 // EVERY SENTENCE HERE IS A CLAIM ABOUT THE CODE, and a note that has drifted
 // from what the app does is worse than no note. Each one rests on:
 //
-//   no accounts, ads, tracking   nothing in the app loads an analytics or ad
-//                                script; sign-in is Firebase's anonymous one
+//   no ads, no tracking          nothing in the app loads an analytics or ad
+//                                script; without the optional Google sign-in a
+//                                device is Firebase's anonymous user
 //                                (services/firebase.js), and only for online play
+//   signing in                   services/account.js: the email is Google's, kept by
+//                                Firebase and on this device (aniarcade_account),
+//                                and shown to nobody. What is saved is
+//                                utils/accountSave.js's PARTS, in saves/{uid},
+//                                readable by that user alone; deleteAccount lists
+//                                what goes
 //   on this device               profiles, prefs, history and achievements are
 //                                localStorage (hooks/useProfile.js and the rest);
 //                                deleting a profile removes the profile and its
@@ -49,13 +56,27 @@ export default function PrivacyModal({ onClose }) {
     <Modal onClose={onClose} width="md">
       <Kana className="block text-sm text-pop-pink">{KANA.privacy}</Kana>
       <h2 className="mb-2 font-display text-3xl font-bold text-fg-strong">Privacy</h2>
-      <p className="mb-5 font-bold text-fg-strong">No accounts, no ads, no tracking.</p>
+      <p className="mb-5 font-bold text-fg-strong">No ads, no tracking, and you never need an account.</p>
 
       <Section title="On this device">
         <li className="text-fg-body">
-          Your profiles, anime lists, settings and play record are saved in this browser and
-          nowhere else. Deleting a profile removes it and its list. Clearing this site’s data in
+          Your profiles, anime lists, settings and play record are saved in this browser, and
+          nowhere else unless you sign in. Deleting a profile removes it and its list. Clearing this site’s data in
           your browser removes everything.
+        </li>
+      </Section>
+
+      <Section title="If you sign in with Google">
+        <li className="text-fg-body">
+          Your profiles, lists, settings, play record and anything you made for a game are also saved on Google
+          Firebase. Only you can read them. That includes every profile on the device you sign in on.
+        </li>
+        <li className="text-fg-body">
+          We get your name, email address and picture from Google. No other player sees them.
+        </li>
+        <li className="text-fg-body">
+          “Delete my account” removes your save, friends, groups and online scores. Games you shared stay in the
+          other players’ scores, with no name on them.
         </li>
       </Section>
 
@@ -78,12 +99,12 @@ export default function PrivacyModal({ onClose }) {
       <Section title="Playing online">
         <li className="text-fg-body">
           A room holds each player’s name and list while you play, stored on Google Firebase under
-          an anonymous id. It is deleted when the last player leaves. A room left behind is cleared
+          an id with no name in it. It is deleted when the last player leaves. A room left behind is cleared
           once it is a day old.
         </li>
         <li className="text-fg-body">
           When an online game ends, the game, the time, the room code and everyone’s place are kept
-          under each player’s anonymous id, with no names or lists. Only the people who played can
+          under each player’s id, with no names or lists. Only the people who played can
           see it.
         </li>
       </Section>

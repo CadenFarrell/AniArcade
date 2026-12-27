@@ -40,6 +40,11 @@ export default defineConfig(({ mode }) => ({
   // classic, failing on `React is not defined`. Gated on mode because Vite 8
   // treats `esbuild` as deprecated and the real build must not see it.
   ...(mode === 'test' && { esbuild: { jsx: 'automatic' } }),
+  build: {
+    // No polyfill for modulepreload (2026-12-27): it was 0.4 KB of every visit's
+    // startup, for browsers before Safari 17, which only skip the early fetch without it.
+    modulePreload: { polyfill: false },
+  },
   // `.test.js` is a pure module under node; `.test.jsx` is a component test and
   // must open with a `// @vitest-environment jsdom` docblock. Per file rather
   // than a global jsdom so the forty-odd rules suites keep running without a

@@ -95,7 +95,8 @@ off the screen (`generic.js`).
 Nothing on a list is typed by hand — AniList search or an import, and the one edit is deleting a
 whole show (`.claude/rules/list-import.md`).
 
-**Getting a profile onto another device is importing the same list there.** Backup codes
+**Getting a profile onto another device is signing in with Google (`accounts.md`), or importing the same
+list there.** Backup codes
 (`saves/{code}`, a cross-device sync with no sign-in) were built and removed: nobody keeps a
 code, and a re-import already rebuilds everything a profile holds except its play history. The
 effort went into making the import fast instead (`.claude/rules/list-import.md`).

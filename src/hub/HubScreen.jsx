@@ -33,6 +33,7 @@ import { useWakeLock } from '../shared/hooks/useWakeLock';
 import { useAutoRefreshList } from '../shared/hooks/useAutoRefreshList';
 import { refreshNotice } from '../shared/utils/listRefresh';
 import { setGameOpen } from '../shared/services/musicState';
+import { accountHub } from '../shared/services/accountHub';
 import { onlineAvailable } from '../shared/services/onlineAvailable';
 import { storage } from '../shared/services/storage';
 import { playSound } from '../shared/services/sound';
@@ -422,7 +423,7 @@ export default function HubScreen() {
   // `from` is 'hub' (the top bar's trophy) or 'picker' (a row's trophy). Null for
   // the menu. A full view for ListManager's reason.
   const [recordOf, setRecordOf] = useState(null);
-  const { profiles, activeId, activeProfile, saveProfile } = useProfileStore();
+  const { profiles, activeId, activeProfile, saveProfile, reloadProfiles } = useProfileStore();
   const { wipe, wipeId } = useWipe();
   // The first-visit welcome (WelcomeModal.jsx): only on a device with no
   // profiles, never over an invite (it already knows what the player came
@@ -495,20 +496,18 @@ export default function HubScreen() {
   // What the crew board kept on this device. Groups replaced it (2026-12-26).
   useEffect(() => ['aniarcade_crews', 'aniarcade_crew_outbox'].forEach((key) => storage.removeItem(key)), []);
 
-  // Friends (shared/services/friends.js): shows this device online to its
-  // friends, and counts requests and group invites for the bar's button. On a
-  // device with no friends, groups, requests or friend code it reads one saved flag and stops.
+  // Friends and a signed-in player's save (./online.js). Shows this device online to its
+  // friends, and counts requests and group invites for the bar's button.
   useEffect(() => {
     if (!onlineAvailable) return undefined;
     let stop = null;
     let gone = false;
-    import('../shared/services/friends').then((m) => {
+    import('./online').then((m) => {
       if (gone) return;
-      stop = m.subscribeFriends(() => {
-        setFriendRequests(m.friendsState().requests.length + m.friendsState().groupInvites.length);
-        setInvited(m.friendsState().invites.length > 0);
+      stop = m.startOnline((f) => {
+        setFriendRequests(f.requests.length + f.groupInvites.length);
+        setInvited(f.invites.length > 0);
       });
-      m.keepFriends();
     }).catch(() => {});
     return () => { gone = true; stop?.(); };
   }, []);
@@ -615,6 +614,13 @@ export default function HubScreen() {
   // coming back after six hours (shared/utils/listRefresh.js). Paused under a
   // game; the notice of what it added waits for the hub.
   const { findings: refreshed, dismiss: dismissRefreshed } = useAutoRefreshList({ paused: Boolean(active) });
+  // What another device changed in a signed-in player's save lands only on the plain
+  // menu: a game, an open list or a dialog holds a copy it would write back.
+  const calm = !(active || editingListId || recordOf || showPicker || showWelcome || friendsOpen);
+  useLayoutEffect(() => {
+    Object.assign(accountHub, { calm, reload: reloadProfiles });
+    if (calm) accountHub.menu?.();
+  }, [calm, reloadProfiles]);
   const refreshedText = refreshNotice(refreshed, activeId);
   // See shared/context/inviteContext.js. Provided for every open game, invite
   // or not, because the lobby's Share button needs the game's id either way.

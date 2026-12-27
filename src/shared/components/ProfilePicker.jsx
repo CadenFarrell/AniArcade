@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useProfileStore } from '../context/profileContext';
 import { portraitFor } from '../utils/portrait';
 import { summarizeProfiles } from '../utils/profileStats';
+import AccountModal from './AccountModal';
+import AccountRow from './AccountRow';
 import ListImport from './ListImport';
 import Portrait from './Portrait';
 import PortraitPicker from './PortraitPicker';
@@ -69,6 +71,9 @@ export default function ProfilePicker({
   // The profile whose character is being chosen. Its picker replaces this
   // dialog the way the import does, and closing it comes back here.
   const [faceFor, setFaceFor] = useState(null);
+
+  // Google sign-in, which replaces this dialog too.
+  const [accountOpen, setAccountOpen] = useState(false);
 
   const adding = mode === 'add';
   const rows = summarizeProfiles(profiles, activeId);
@@ -215,6 +220,8 @@ export default function ProfilePicker({
     );
   };
 
+  if (accountOpen) return <AccountModal onClose={() => setAccountOpen(false)} />;
+
   if (faceFor) {
     return (
       <PortraitPicker
@@ -355,6 +362,9 @@ export default function ProfilePicker({
             </button>
           </div>
         )}
+        {/* The menu's picker only. A room's (RoomSetup) is about to use the uid
+            that signing in can change. */}
+        {onOpenRecord && <AccountRow onOpen={() => setAccountOpen(true)} className="mt-6 text-center" />}
       </Modal>
       {dialog}
     </>

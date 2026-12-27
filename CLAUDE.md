@@ -215,6 +215,12 @@ Friends whose online games together add up to one board: `groups`, `groupInvites
 `groupResults` in RTDB. In only by accepting, no codes; a game counts if everyone in the group at that
 time played. "Save this group?" comes up on final results. `.claude/rules/groups.md`.
 
+### Accounts
+
+Google sign-in is optional and keeps the same uid; signed in, profiles, history, achievements, settings and
+player-made lists are saved in `saves/{uid}`. A new storage key a player would miss goes in `PARTS`
+(`utils/accountSave.js`). `.claude/rules/accounts.md`.
+
 ### Crash reports, feedback, wake lock
 
 Crash reports and feedback are write-only RTDB nodes sent through `shared/services/reports.js`.
@@ -276,8 +282,8 @@ fold a profile keys on (`franchiseTitleKey`, `characterNameKey`). Versions, outs
 
 **Local play touches no third-party network** (no `.env.local` → `firebaseEnabled` false,
 `ensureInitialized()` never called). Keep it that way: it requests same-origin static files and
-AniList CDN images, with four named exceptions (AniTune's songs, AniFrame's stills, the
-background list refresh, friends). What is allowed, the exceptions, the external
+AniList CDN images, with five named exceptions (AniTune's songs, AniFrame's stills, the
+background list refresh, friends, a signed-in player's save). What is allowed, the exceptions, the external
 clients' limits and the test that pins it: `.claude/rules/network.md`. Adding a request from
 anywhere else is a decision, not an edit.
 
