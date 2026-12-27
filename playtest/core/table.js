@@ -56,6 +56,16 @@ export const GRACE_WAIT = GRACE_MS + 6_000;
 const inLobby = (snap) => /the host picks the settings|share this code with the other players|waiting for .* to start/i.test(snap.text)
   || (/room code/i.test(snap.text) && /players \(\d+\)/i.test(snap.text) && Boolean(startButton(snap)));
 
+// Whether every seat has reached the host's lobby: the roster's own count, which
+// leaves out anyone who has dropped. Never a search for the names. AniDraft's
+// settings say "their strength", which holds "ren", so the host started a table
+// of four before Ren was in, and Ren watched a game they were not dealt into
+// (GitHub's sweep, 2026-12-26).
+export function everyoneSeated(text, seats) {
+  const count = text.match(/players \((\d+)\)/i);
+  return Boolean(count) && Number(count[1]) >= seats;
+}
+
 function roomAction(snap, ctx) {
   const { seat, table } = ctx;
   const sheet = closeRulesSheet(snap);
@@ -78,10 +88,7 @@ function roomAction(snap, ctx) {
   if (inLobby(snap)) {
     ctx.memory.phase = 'lobby';
     if (!seat.isHost) return null;
-    // Case-blind: the roster sets names in display caps, and a real browser's
-    // innerText reads them as "CADEN".
-    const text = snap.text.toLowerCase();
-    const everyone = table.seats.filter((s) => s.adapter.alive).every((s) => text.includes(s.name.toLowerCase()));
+    const everyone = everyoneSeated(snap.text, table.seats.filter((s) => s.adapter.alive).length);
     const start = startButton(snap);
     if (everyone && start && !start.disabled) {
       table.started = true;
