@@ -1,6 +1,7 @@
 import ResultsLayout, { Splash } from '../../../shared/components/Results';
+import NextButton from '../../../shared/components/NextButton';
 import { StartBar } from '../../../shared/components/SetupLayout';
-import { Badge, Button, Card } from '../../../shared/ui';
+import { Badge, Card } from '../../../shared/ui';
 import { KANA } from '../../../shared/ui/kanaText';
 import { getCategory } from '../categories';
 import descriptor from '../index';
@@ -70,9 +71,9 @@ export default function RoundEnd({
           ready={canAdvance}
         >
           {canAdvance && (
-            <Button variant="primary" size="lg" onClick={isFinalRound ? onFinish : onNext}>
+            <NextButton variant="primary" size="lg" onClick={isFinalRound ? onFinish : onNext}>
               {isFinalRound ? 'See the final scores' : 'Next round →'}
-            </Button>
+            </NextButton>
           )}
         </StartBar>
       )}

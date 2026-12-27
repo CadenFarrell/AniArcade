@@ -122,3 +122,29 @@ it('moves where a tier ends from the keyboard, and keeps hold of the line', asyn
   await user.keyboard('{End}');
   expect(saved().rows.map((r) => r.cards.length)).toEqual([3, 0, 0, 0, 0]);
 });
+
+it('names a new list with Tab and makes it with Enter', async () => {
+  const user = userEvent.setup();
+  renderArcade(<TierMode players={[ana]} sharedOnly={false} axis="best" format="tiers" onBack={() => {}} />);
+  await press(user, /New list for Ana/);
+  expect(document.activeElement).toBe(screen.getByRole('combobox', { name: 'Name' }));
+  await user.keyboard('best s');
+  await user.tab();
+  await user.keyboard('{Enter}');
+  expect(saved().name).toBe('Best shows');
+});
+
+it('picks up the top match with Enter and goes back to the search once it is placed', async () => {
+  const user = userEvent.setup();
+  await newBoard(user);
+  const title = screen.getAllByRole('button', { name: /^Test Show/ }).at(-1).title;
+  const box = screen.getByRole('searchbox');
+  await user.type(box, '{Enter}');
+  expect(screen.queryByText(/^Holding/)).toBe(null);
+  await user.type(box, `${title}{Enter}`);
+  expect(screen.getByText(`Holding ${title}.`)).toBeTruthy();
+  await press(user, 'Place in S');
+  expect(saved().rows[0].cards).toHaveLength(1);
+  expect(document.activeElement).toBe(screen.getByRole('searchbox'));
+  expect(screen.getByRole('searchbox').value).toBe('');
+});

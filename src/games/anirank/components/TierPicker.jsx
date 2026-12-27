@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { AXES } from '../axes';
+import { nameIdeas } from '../listNames';
 import { FORMAT_NAMES, MAX_LIST_NAME_LEN } from '../tiers';
 import {
   Badge,
@@ -7,10 +8,10 @@ import {
   Button,
   Card,
   CardRow,
+  Combobox,
   Field,
   GhostButton,
   Icon,
-  Input,
   Modal,
   Screen,
   Wordmark,
@@ -138,6 +139,7 @@ export default function TierPicker({
           player={creatingFor}
           axis={axis}
           defaultFormat={defaultFormat}
+          taken={listsFor(creatingFor.id).map((l) => l.name)}
           onCreate={(draft) => { onCreate(creatingFor.id, draft); setCreatingFor(null); }}
           onClose={() => setCreatingFor(null)}
         />
@@ -172,10 +174,12 @@ export default function TierPicker({
   );
 }
 
-function NewListModal({ player, axis, defaultFormat, onCreate, onClose }) {
+function NewListModal({ player, axis, defaultFormat, taken, onCreate, onClose }) {
   const [name, setName] = useState('');
   const duel = defaultFormat === 'duel';
   const noun = axis.items === 'characters' ? 'characters' : 'shows';
+  const ideas = nameIdeas({ axis, format: defaultFormat, taken, typed: name, year: new Date().getFullYear() });
+  const create = () => onCreate({ name: name.trim() || (duel ? `Favourite ${noun}` : ''), format: defaultFormat });
 
   return (
     <Modal onClose={onClose} width="sm">
@@ -184,14 +188,19 @@ function NewListModal({ player, axis, defaultFormat, onCreate, onClose }) {
       </h2>
 
       <Field label="Name" htmlFor="tier-list-name" className="mb-4">
-        <Input
+        <Combobox
           id="tier-list-name"
           value={name}
-          onChange={(e) => setName(e.target.value)}
+          onChange={setName}
+          suggestions={ideas}
+          onSelect={setName}
+          onSubmit={create}
+          optionKey={(idea) => idea}
+          renderOption={(idea) => <span className="truncate text-base text-fg-strong">{idea}</span>}
+          ariaLabel="Name"
           maxLength={MAX_LIST_NAME_LEN}
           placeholder={duel ? `Favourite ${noun}` : 'All-time'}
           autoFocus
-          className="w-full"
         />
       </Field>
 
@@ -214,7 +223,7 @@ function NewListModal({ player, axis, defaultFormat, onCreate, onClose }) {
           variant="primary"
           size="lg"
           fullWidth
-          onClick={() => onCreate({ name: name.trim() || (duel ? `Favourite ${noun}` : ''), format: defaultFormat })}
+          onClick={create}
         >
           Create
         </Button>

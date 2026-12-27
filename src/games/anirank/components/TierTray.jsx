@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDroppable } from '@dnd-kit/core';
 import { TRAY, zoneId } from '../utils/tierDrop';
 import { GhostButton, Input } from '../../../shared/ui';
@@ -21,10 +21,41 @@ export default function TierTray({ cards, held, heldPlaced, draggingId, onTile, 
 
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return q ? cards.filter((c) => `${c.title} ${c.subtitle}`.toLowerCase().includes(q)) : cards;
+    if (!q) return cards;
+    const starts = (c) => c.title.toLowerCase().startsWith(q);
+    // A title that starts with it first, because Enter takes the first card.
+    return cards
+      .filter((c) => `${c.title} ${c.subtitle}`.toLowerCase().includes(q))
+      .sort((a, b) => starts(b) - starts(a));
   }, [cards, query]);
   const shown = matches.slice(0, TRAY_CAP);
   const hidden = matches.length - shown.length;
+
+  // Enter picks up the top match, so a whole list can be placed as type, Enter,
+  // click a row, type the next. The box is gone while a card is held, so focus
+  // is handed to "Put down" and brought back once the card has landed: not on a
+  // phone, where that would throw the keyboard up over the board.
+  const box = useRef(null);
+  const putDown = useRef(null);
+  const bySearch = useRef(false);
+  const holding = Boolean(held);
+  useEffect(() => {
+    if (!bySearch.current) return;
+    if (holding) {
+      putDown.current?.focus({ preventScroll: true });
+      return;
+    }
+    bySearch.current = false;
+    if (!window.matchMedia?.('(pointer: coarse)')?.matches) box.current?.focus({ preventScroll: true });
+  }, [holding]);
+  const onSearchKey = (e) => {
+    if (e.key !== 'Enter' || e.repeat || !query.trim() || !shown[0]) return;
+    // Or the same press goes on to click "Put down", which has focus by then.
+    e.preventDefault();
+    bySearch.current = true;
+    setQuery('');
+    onTile(shown[0].id);
+  };
 
   return (
     // z-30, as StartBar: over the page, under the top bar and every dialog.
@@ -46,13 +77,15 @@ export default function TierTray({ cards, held, heldPlaced, draggingId, onTile, 
           {held ? (
             <>
               {heldPlaced && <GhostButton onClick={onPutBack}>Put it back here</GhostButton>}
-              <GhostButton onClick={onPutDown}>Put down</GhostButton>
+              <GhostButton ref={putDown} onClick={onPutDown}>Put down</GhostButton>
             </>
           ) : cards.length > 0 && (
             <Input
+              ref={box}
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={onSearchKey}
               placeholder="Search unplaced…"
               aria-label="Search unplaced cards"
               className="min-w-0 flex-1"

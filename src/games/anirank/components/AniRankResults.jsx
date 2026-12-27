@@ -4,6 +4,7 @@ import BoardList from './BoardList';
 import { useCeremonyTiming } from '../../../shared/context/ceremonyContext';
 import { computeRankedPlayers } from '../../../shared/utils/ranking';
 import ResultsLayout, { Splash } from '../../../shared/components/Results';
+import NextButton from '../../../shared/components/NextButton';
 import { StartBar } from '../../../shared/components/SetupLayout';
 import { Badge, Banner, Button, Card } from '../../../shared/ui';
 import { KANA } from '../../../shared/ui/kanaText';
@@ -88,7 +89,7 @@ export default function AniRankResults({
       bar={(
         <StartBar width="md" status={axis.label} ready>
           {onEndMatch && <Button variant="secondary" size="lg" onClick={onEndMatch}>End match</Button>}
-          {onPlayAgain && <Button variant="primary" size="lg" onClick={onPlayAgain}>{playAgainLabel}</Button>}
+          {onPlayAgain && <NextButton variant="primary" size="lg" onClick={onPlayAgain}>{playAgainLabel}</NextButton>}
         </StartBar>
       )}
     >

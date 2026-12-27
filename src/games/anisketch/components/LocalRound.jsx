@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Handoff from '../../../shared/components/Handoff';
+import NextButton from '../../../shared/components/NextButton';
 import { useSoundCue } from '../../../shared/hooks/useSoundCue';
 import { Button, TimerBar } from '../../../shared/ui';
 import { useLocalSketch } from '../hooks/useSketch';
@@ -105,9 +106,9 @@ export default function LocalRound({ players, settings, onPlayAgain, onBack }) {
   const last = game.turn + 1 >= game.turns;
   return frame({ title: 'It Was…' }, (
     <TurnReveal game={shown} players={players} strokes={sketch.strokes}>
-      <Button variant="primary" size="lg" fullWidth onClick={() => { setHolding(null); round.next(); }}>
+      <NextButton variant="primary" size="lg" fullWidth onClick={() => { setHolding(null); round.next(); }}>
         {last ? 'See results' : 'Next turn'}
-      </Button>
+      </NextButton>
     </TurnReveal>
   ));
 }

@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import Handoff from '../../../shared/components/Handoff';
+import NextButton from '../../../shared/components/NextButton';
 import { StartBar } from '../../../shared/components/SetupLayout';
 import ResultImpact from '../../../shared/components/ResultImpact';
 import RoundHeader from '../../../shared/components/RoundHeader';
-import { Backdrop, Button, Screen } from '../../../shared/ui';
+import { Backdrop, Screen } from '../../../shared/ui';
 import { useAniTurfRound } from '../hooks/useAniTurfRound';
 import { TEAM_NAMES, other, trapsFor } from '../rules';
 
@@ -105,7 +106,7 @@ export default function LocalRound({ setup, players, onFinish }) {
           {/* Both keys go to the results with the game — they are secrets
               no more, and where the routes really ran is the recap. */}
           <StartBar width="md" ready status="Both keys are on the next screen.">
-            <Button
+            <NextButton
               variant="primary"
               size="lg"
               onClick={() => onFinish({
@@ -117,7 +118,7 @@ export default function LocalRound({ setup, players, onFinish }) {
               })}
             >
               See results
-            </Button>
+            </NextButton>
           </StartBar>
         </Screen>
       );

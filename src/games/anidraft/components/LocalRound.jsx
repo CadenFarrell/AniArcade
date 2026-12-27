@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Handoff from '../../../shared/components/Handoff';
 import PlayerRow from '../../../shared/components/PlayerRow';
 import RoundHeader from '../../../shared/components/RoundHeader';
+import NextButton from '../../../shared/components/NextButton';
 import { StartBar } from '../../../shared/components/SetupLayout';
 import { Backdrop, Button, Screen } from '../../../shared/ui';
 import { useDraftRound } from '../hooks/useDraftRound';
@@ -93,8 +94,8 @@ export default function LocalRound({ players, settings, onPlayAgain, onBack }) {
         : <RoleReveal game={game} players={players} />}
       <StartBar width="md" status={done ? (last ? 'That was the last round.' : nextNote(game)) : words.status} ready>
         {done
-          ? <Button variant="primary" size="lg" onClick={round.next}>{last ? 'See results' : 'Next round'}</Button>
-          : <Button variant="primary" size="lg" onClick={round.revealNext}>{words.button}</Button>}
+          ? <NextButton enterKey="done" variant="primary" size="lg" onClick={round.next}>{last ? 'See results' : 'Next round'}</NextButton>
+          : <NextButton enterKey={game.shown} variant="primary" size="lg" onClick={round.revealNext}>{words.button}</NextButton>}
       </StartBar>
     </Shell>
   );

@@ -141,6 +141,7 @@ so **the rows survive it** (Caden's call; it used to flatten and re-cut them beh
   went into S with nothing saying S was growing. A line pushes the ones it meets, so an empty tier's
   line sits right under the one above it. A ranking that never had rows has no lines yet.
 - A comparison reads the view a list was left in: a row's cards tie in Tiers and have places in Ranking.
+- Naming a list offers ideas for its question (`listNames.js`); a new opinion axis needs a line there.
 - `prefs.js` `setupFormat` reads a remembered `'ranked'` as the tier list.
 
 The tray is derived (`trayCards`),
@@ -209,6 +210,9 @@ activates on Space/Enter, the same keypress that fires a button's click, so tile
 - **The unplaced strip is pinned over the board** (`TierTray.jsx`), so it is asked before the rows it
   covers. dnd-kit's auto-scroll is off because the strip lies in its bottom trigger zone: lifting a
   card scrolled the board away. The hook scrolls near the top bar and just above the strip.
+- **Enter in the strip's search picks up the first card shown**, and the search has focus again once
+  that card is placed (Caden, 2026-12-27): type, Enter, click a row. A mouse only, or a phone's
+  keyboard covers the board.
 - **Every tile is one size** and slides with `CSS.Translate`, or cards stretch into each other's boxes.
 - **A finger holds a card (220ms) to lift it, so no `touch-none` on tiles**: a swipe has to scroll.
   `MouseSensor` needs its few pixels of `distance` or it swallows the click.

@@ -1,6 +1,7 @@
-import { Badge, Banner, Button, Card, CardRow, GhostButton, Screen } from '../../../shared/ui';
+import { Badge, Banner, Card, CardRow, GhostButton, Screen } from '../../../shared/ui';
 import { useSoundCue } from '../../../shared/hooks/useSoundCue';
 import { useCountUp } from '../../../shared/hooks/useCountUp';
+import NextButton from '../../../shared/components/NextButton';
 import { StartBar } from '../../../shared/components/SetupLayout';
 import ClueCard from './ClueCard';
 import Dial from './Dial';
@@ -185,13 +186,13 @@ export default function RevealScreen({
       {advancing && (
         <StartBar width="md" ready status={isFinalRound ? 'That was the last round.' : 'Next: a new psychic.'}>
           {isFinalRound ? (
-            <Button variant="success" size="lg" onClick={onResults}>
+            <NextButton variant="success" size="lg" onClick={onResults}>
               Final scores
-            </Button>
+            </NextButton>
           ) : (
-            <Button variant="primary" size="lg" onClick={onNext}>
+            <NextButton variant="primary" size="lg" onClick={onNext}>
               Next round
-            </Button>
+            </NextButton>
           )}
         </StartBar>
       )}

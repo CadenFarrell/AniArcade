@@ -2,6 +2,7 @@ import { Card, CardRow, Mark } from '../../../shared/ui';
 import { useSoundCue } from '../../../shared/hooks/useSoundCue';
 import ResultImpact from '../../../shared/components/ResultImpact';
 import PlayerFace from '../../../shared/components/PlayerFace';
+import { CeremonyContext } from '../../../shared/context/ceremonyContext';
 import { useStagger } from '../../../shared/hooks/useStagger';
 import { useStepCues } from '../../../shared/hooks/useStepCues';
 
@@ -105,7 +106,10 @@ export default function ClueReveal({ clue, players, answers, required = null, my
       </Card>
       </div>
 
-      {children}
+      {/* So Enter on the way out waits for the last row (NextButton). */}
+      <CeremonyContext.Provider value={staged ? { ...stagger, splashAt: stagger.totalMs } : null}>
+        {children}
+      </CeremonyContext.Provider>
     </>
   );
 }

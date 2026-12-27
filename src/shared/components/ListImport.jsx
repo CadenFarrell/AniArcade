@@ -441,6 +441,7 @@ export default function ListImport({ profile, onClose, onImported }) {
                 type="text"
                 value={nameTouched ? nameInput : accountName}
                 onChange={(e) => { setNameTouched(true); setNameInput(e.target.value); }}
+                onKeyDown={(e) => e.key === 'Enter' && ready && fetchList({ auto: canRefresh })}
                 placeholder={usesFile ? 'Enter your name...' : 'Same as your username'}
                 disabled={step === 'loading-list'}
               />

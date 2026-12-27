@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -47,6 +47,16 @@ describe('HostNext', () => {
     expect(button('Next round')).toBeNull();
     expect(screen.getByRole('status').textContent).toBe('Waiting for Sam to continue.');
     await userEvent.click(button('Ready'));
+    expect(markReady).toHaveBeenCalledWith('2');
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it('gives a guest Ready from Enter too, never Next', () => {
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(0);
+    const { onClick, markReady } = mount({ myId: 'ben' });
+    clock.mockReturnValue(1000);
+    fireEvent.keyDown(document.body, { key: 'Enter' });
+    clock.mockRestore();
     expect(markReady).toHaveBeenCalledWith('2');
     expect(onClick).not.toHaveBeenCalled();
   });

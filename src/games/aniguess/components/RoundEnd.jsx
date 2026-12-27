@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import ResultsLayout, { Splash, Standings } from '../../../shared/components/Results';
+import NextButton from '../../../shared/components/NextButton';
 import { StartBar } from '../../../shared/components/SetupLayout';
 import { Button } from '../../../shared/ui';
 import { KANA } from '../../../shared/ui/kanaText';
@@ -78,11 +79,11 @@ export default function RoundEnd({
           ready={isHost}
         >
           {isHost && (last ? (
-            <Button variant="primary" size="lg" onClick={onEndSession}>Final Results →</Button>
+            <NextButton variant="primary" size="lg" onClick={onEndSession}>Final Results →</NextButton>
           ) : (
             <>
               <Button variant="neutral" size="lg" onClick={onEndSession}>End game</Button>
-              <Button variant="primary" size="lg" onClick={onNewRound}>New Round</Button>
+              <NextButton variant="primary" size="lg" onClick={onNewRound}>New Round</NextButton>
             </>
           ))}
         </StartBar>

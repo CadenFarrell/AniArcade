@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Combobox from './Combobox';
+import Modal from './Modal';
 import { followKeyboard, scrollNeeded } from './aboveKeyboard';
 
 afterEach(cleanup);
@@ -48,6 +49,17 @@ describe('Tab in a guess box', () => {
     await user.tab();
     expect(screen.getByLabelText('Guess').value).toBe('Lelouch');
   });
+});
+
+it('closes only its list on the first Escape, not the dialog around it', async () => {
+  const user = userEvent.setup();
+  const onClose = vi.fn();
+  render(<Modal onClose={onClose}><Box /></Modal>);
+  await user.type(screen.getByLabelText('Guess'), 'le{Escape}');
+  expect(screen.queryByRole('listbox')).toBe(null);
+  expect(onClose).not.toHaveBeenCalled();
+  await user.keyboard('{Escape}');
+  expect(onClose).toHaveBeenCalledOnce();
 });
 
 describe('on a phone', () => {

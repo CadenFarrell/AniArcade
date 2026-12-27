@@ -27,6 +27,7 @@ const isTouch = () => Boolean(window.matchMedia?.('(pointer: coarse)')?.matches)
 // genuinely shared is this shell — keyboard handling, the highlight, and the
 // ARIA below.
 export default function Combobox({
+  id,
   value,
   onChange,
   suggestions: allSuggestions = [],
@@ -101,6 +102,8 @@ export default function Combobox({
       e.preventDefault();
       pick(suggestions[Math.max(activeIdx, 0)]);
     } else if (e.key === 'Escape') {
+      // In a dialog, the first Escape closes the list and not the dialog.
+      if (open) e.stopPropagation();
       setDismissed(true);
       setActiveIdx(-1);
     }
@@ -109,6 +112,7 @@ export default function Combobox({
   return (
     <div ref={rootRef} className={className}>
       <Input
+        id={id}
         type={type}
         value={value}
         onChange={(e) => change(e.target.value)}

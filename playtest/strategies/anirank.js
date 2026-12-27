@@ -53,7 +53,7 @@ function tierAction(snap, ctx) {
   memory.lists ??= 0;
 
   // The new-list form: a name, then Create.
-  const name = find(snap, /^name$/i, { role: 'textbox' });
+  const name = find(snap, /^name$/i, { role: 'combobox' });
   const create = find(snap, /^create$/i);
   if (name && create) {
     if (!name.value) return { fill: name.id, name: name.name, text: `${rng.word()} list`, why: 'name the list' };

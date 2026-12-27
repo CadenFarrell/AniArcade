@@ -103,7 +103,8 @@ export default function ResultsLayout({
         </CeremonyContext.Provider>
         {nextGame}
       </Screen>
-      {bar}
+      {/* So Enter on the bar's Next waits for the reveal (NextButton). */}
+      <CeremonyContext.Provider value={staged}>{bar}</CeremonyContext.Provider>
     </TablePortraitsContext.Provider>
   );
 }

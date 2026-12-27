@@ -33,7 +33,7 @@ test.beforeEach(async ({ page, context }, info) => {
   await page.getByRole('button', { name: /play on this device/i }).click();
   await page.getByRole('button', { name: /open tier lists/i }).click();
   await page.getByRole('button', { name: /new list for/i }).first().click();
-  await page.getByRole('textbox', { name: /^name$/i }).fill('Drag check');
+  await page.getByRole('combobox', { name: /^name$/i }).fill('Drag check');
   await page.getByRole('button', { name: /^create$/i }).click();
   await page.getByText(/0 \/ \d+ placed/i).waitFor();
 });
@@ -134,6 +134,22 @@ test('AniRank tier board: cards move apart, and a card lands in the gap', async 
   await page.mouse.move(200, 10, { steps: 15 });
   await page.mouse.up();
   await expect.poll(() => drawn(page)).toEqual([[a, c], [], [], [], []]);
+});
+
+// Here because only a real browser sends the press on: Enter moves focus to
+// "Put down", and without care the same keypress then clicks it.
+test('AniRank tier board: search, Enter, click a row, search again', async ({ page }) => {
+  const box = page.getByRole('searchbox');
+  for (const [i, id] of (await stripIds(page, 2)).entries()) {
+    const title = await tile(page, id).getByRole('button').getAttribute('title');
+    await box.pressSequentially(title);
+    await page.keyboard.press('Enter');
+    await expect(page.getByText(`Holding ${title}.`)).toBeVisible();
+    await page.getByRole('button', { name: 'Place in S' }).click();
+    await expect(box).toBeFocused();
+    await expect(box).toHaveValue('');
+    await expect.poll(async () => (await drawn(page))[0].length).toBe(i + 1);
+  }
 });
 
 test.describe('on a phone', () => {

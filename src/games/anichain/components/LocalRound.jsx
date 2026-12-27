@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Handoff from '../../../shared/components/Handoff';
 import ResultImpact from '../../../shared/components/ResultImpact';
 import RoundHeader from '../../../shared/components/RoundHeader';
+import NextButton from '../../../shared/components/NextButton';
 import { StartBar } from '../../../shared/components/SetupLayout';
 import { TEAM_NAMES, teamOf } from '../../../shared/utils/teams';
 import LocalClock from '../../../shared/components/LocalClock';
@@ -126,7 +127,7 @@ export default function LocalRound({ players, settings, teams, pack, onPlayAgain
         <RoundHeader title={revealTitle(game.result)} tag={`Turn ${turnNo(game) + 1}/${totalTurns(game)}`} />
         <RoundReveal game={game} players={players} />
         <StartBar width="md" status={last ? 'That was the last turn.' : `Next up: a new pair of clue-givers.`} ready>
-          <Button variant="primary" size="lg" onClick={() => { setPicking(false); round.next(); }}>{label}</Button>
+          <NextButton variant="primary" size="lg" onClick={() => { setPicking(false); round.next(); }}>{label}</NextButton>
         </StartBar>
       </Shell>
     );

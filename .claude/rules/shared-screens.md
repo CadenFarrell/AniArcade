@@ -71,6 +71,10 @@ and behind your own face in a lobby. Both open the one dialog, `ListImport`.
 **The button that leaves a reveal is `HostNext`**, never a plain `Button`, on any screen online play
 draws: `<HostNext readyKey={round} variant="primary" size="lg" onClick={onNext}>Next round</HostNext>`.
 `readyKey` must differ between any two such screens of one game (`online-rooms.md`).
+On a screen only local play draws, and on a between-rounds results bar, it is `NextButton`, which `HostNext`
+is built on: **Enter presses it from anywhere**, after a short guard so the Enter that locked an answer
+cannot skip the reveal (Caden, 2026-12-27). Never in setup, a lobby, a handoff or on "Play again".
+A staged reveal wraps it in `CeremonyContext`, so Enter waits for the last thing to land.
 
 **Every results screen is `Results.jsx`:** the screen's title ("Final Scores", "Reveal") is the
 first heading with the game's name a line above it — the playtest strategies tell a results

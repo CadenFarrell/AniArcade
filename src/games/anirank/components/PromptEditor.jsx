@@ -108,6 +108,7 @@ export default function PromptEditor({ prompt, onSave, onDelete, onClose }) {
               id="prompt-top"
               value={topLabel}
               onChange={(e) => setTopLabel(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleSave()}
               maxLength={MAX_END_LABEL_LEN}
               placeholder="MOST"
             />
@@ -117,6 +118,7 @@ export default function PromptEditor({ prompt, onSave, onDelete, onClose }) {
               id="prompt-bottom"
               value={bottomLabel}
               onChange={(e) => setBottomLabel(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleSave()}
               maxLength={MAX_END_LABEL_LEN}
               placeholder="LEAST"
             />

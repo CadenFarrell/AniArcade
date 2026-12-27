@@ -3,6 +3,7 @@ import { getMode } from '../modes';
 import { computeRankedPlayers } from '../../../shared/utils/ranking';
 import ResultsLayout, { Splash, Standings } from '../../../shared/components/Results';
 import { useCeremonyTiming } from '../../../shared/context/ceremonyContext';
+import NextButton from '../../../shared/components/NextButton';
 import { StartBar } from '../../../shared/components/SetupLayout';
 import { Avatar, Badge, Banner, Button, Card, Icon } from '../../../shared/ui';
 import { KANA } from '../../../shared/ui/kanaText';
@@ -176,7 +177,7 @@ export default function AniFakeResults({
       bar={(
         <StartBar width="md" status={scored ? (wasCaught ? 'The fake was caught.' : 'The fake got away.') : 'This round doesn’t score.'} ready>
           {onEndMatch && <Button variant="secondary" size="lg" onClick={onEndMatch}>End match</Button>}
-          {onPlayAgain && <Button variant="primary" size="lg" onClick={onPlayAgain}>{playAgainLabel}</Button>}
+          {onPlayAgain && <NextButton variant="primary" size="lg" onClick={onPlayAgain}>{playAgainLabel}</NextButton>}
         </StartBar>
       )}
     >

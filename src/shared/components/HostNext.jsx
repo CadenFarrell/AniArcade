@@ -1,9 +1,9 @@
 import { useRoomTurn } from '../context/roomTurnContext';
 import { readyCount, readyLine } from '../utils/ready';
-import { Button } from '../ui';
+import NextButton from './NextButton';
 
 // The button that moves a game on from a reveal, for local play and a room
-// alike. Locally it is a plain Button. In a room only the HOST gets it, with a
+// alike. Locally it is a plain NextButton (Enter presses it, a guest's Ready too). In a room only the HOST gets it, with a
 // line saying who has finished reading; everyone else gets "Ready".
 //
 // It was anyone's to press, and guests started rounds other people were still
@@ -16,7 +16,11 @@ import { Button } from '../ui';
 export default function HostNext({ readyKey, onClick, children, className = '', fullWidth = false, ...button }) {
   const turn = useRoomTurn();
   if (!turn) {
-    return <Button fullWidth={fullWidth} className={className} onClick={onClick} {...button}>{children}</Button>;
+    return (
+      <NextButton enterKey={readyKey} fullWidth={fullWidth} className={className} onClick={onClick} {...button}>
+        {children}
+      </NextButton>
+    );
   }
 
   const key = String(readyKey);
@@ -27,11 +31,11 @@ export default function HostNext({ readyKey, onClick, children, className = '', 
   return (
     <div className={`flex flex-col gap-1 ${fullWidth ? 'w-full' : 'items-end'} ${className}`}>
       {turn.isHost ? (
-        <Button fullWidth={fullWidth} onClick={onClick} {...button}>{children}</Button>
+        <NextButton enterKey={key} fullWidth={fullWidth} onClick={onClick} {...button}>{children}</NextButton>
       ) : (
-        <Button fullWidth={fullWidth} {...button} disabled={iAmReady} onClick={() => turn.markReady?.(key)}>
+        <NextButton enterKey={key} fullWidth={fullWidth} {...button} disabled={iAmReady} onClick={() => turn.markReady?.(key)}>
           {iAmReady ? 'Ready ✓' : 'Ready'}
-        </Button>
+        </NextButton>
       )}
       {line && (
         <p role="status" className={`text-sm leading-snug text-fg-helper ${fullWidth ? 'text-center' : 'max-w-xs text-right'}`}>
