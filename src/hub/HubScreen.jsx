@@ -12,6 +12,7 @@ import RecordButton from './RecordButton';
 import FriendsButton from './FriendsButton';
 import TitleScreen from './TitleScreen';
 import { readWelcomeSeen } from './welcomeSeen';
+import { markRecordTipSeen, readRecordTip } from './recordTip';
 import { boardColumns } from './boardLayout';
 import { pinnedFirst, readPinnedGames, togglePinned, writePinnedGames } from './pinnedGames';
 import { drawTileCharacters, tileCandidates } from './tileCharacters';
@@ -42,7 +43,7 @@ import {
   GameInvite, WelcomeModal,
 } from './onDemand';
 import { nextGameChoices } from '../shared/utils/handoff';
-import { Backdrop, Badge, Banner, GhostButton, HubButton, Icon, Kana, Screen } from '../shared/ui';
+import { Backdrop, Badge, Banner, Button, GhostButton, HubButton, Icon, Kana, Screen } from '../shared/ui';
 import { accentBg } from '../shared/ui/accents';
 import { ART } from '../shared/ui/credits';
 import PosterWall from '../shared/ui/PosterWall';
@@ -429,6 +430,25 @@ export default function HubScreen() {
   const [welcomeDone, setWelcomeDone] = useState(() => readWelcomeSeen() || invite != null || friendInvite != null);
   const showWelcome = !welcomeDone && Object.keys(profiles).length === 0;
 
+  // The one line that points at the trophy, after a first finished game
+  // (recordTip.js). Read again on the way back to the menu, which is when there
+  // is a new game to have finished, and when the main profile changes.
+  const [recordTip, setRecordTip] = useState(() => readRecordTip(activeId));
+  const [recordTipFor, setRecordTipFor] = useState(activeId);
+  if (recordTipFor !== activeId) {
+    setRecordTipFor(activeId);
+    setRecordTip(readRecordTip(activeId));
+  }
+  const endRecordTip = () => {
+    markRecordTipSeen();
+    setRecordTip(false);
+  };
+  // Every way into a record. Whoever has opened one has found it: no tip.
+  const openRecord = (id, from) => {
+    endRecordTip();
+    setRecordOf({ id, from });
+  };
+
   // The tile characters: drawn once per visit to the menu, and again whenever
   // the main profile changes (a switch, an import, an edit). Held in state
   // rather than derived in render, so a re-render — a hover, the picker
@@ -546,6 +566,7 @@ export default function HubScreen() {
     setGameId(null);
     setInvite(null);
     setHowToFor(null);
+    setRecordTip(readRecordTip(activeId));
     setTiles(drawTileCharacters(facesFrom, boardIds()));
     setDraw(Math.random());
   });
@@ -738,7 +759,7 @@ export default function HubScreen() {
                 profile too (FriendsButton.jsx). */}
             {onlineAvailable && <FriendsButton onClick={() => setFriendsOpen(true)} requests={friendRequests} />}
             {activeProfile && (
-              <RecordButton onClick={() => setRecordOf({ id: activeProfile.id, from: 'hub' })} />
+              <RecordButton onClick={() => openRecord(activeProfile.id, 'hub')} />
             )}
             <ProfileButton profile={activeProfile} onOpen={() => setShowPicker(true)} />
           </>
@@ -763,6 +784,22 @@ export default function HubScreen() {
               No list yet? You can play AniWave and AniTag without one. For the rest, press <span className="font-bold">Set profile</span> up
               top to add your anime list.
             </p>
+          )}
+
+          {/* In the page rather than floating, so it covers no tile and never
+              meets the "Lists updated" notice pinned to the bottom. */}
+          {recordTip && activeProfile && (
+            <Banner onDismiss={endRecordTip} className="mx-auto mb-5 max-w-2xl text-left">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="flex min-w-0 flex-1 basis-56 items-center gap-2">
+                  <Icon name="trophy" className="shrink-0 text-xl text-pop-amber" />
+                  Your wins and achievements are saved here.
+                </span>
+                <Button variant="secondary" size="sm" onClick={() => openRecord(activeProfile.id, 'hub')}>
+                  See my record
+                </Button>
+              </div>
+            </Banner>
           )}
 
           {/* What a pin just did, for a screen reader (pinGame). Mounted with
@@ -832,7 +869,7 @@ export default function HubScreen() {
             <ProfilePicker
               onClose={() => setShowPicker(false)}
               onEditList={(id) => { setShowPicker(false); setEditingListId(id); }}
-              onOpenRecord={(id) => { setShowPicker(false); setRecordOf({ id, from: 'picker' }); }}
+              onOpenRecord={(id) => { setShowPicker(false); openRecord(id, 'picker'); }}
             />
           </OnDemandDialog>
         )}

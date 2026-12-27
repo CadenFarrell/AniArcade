@@ -255,6 +255,48 @@ describe('hub', () => {
     expect(boardHeight()).toMatch(/^[1-9]\d*px$/);
   });
 
+  // The tip that points at the trophy (recordTip.js).
+  const TIP = /your wins and achievements are saved here/i;
+  const finishAGame = (id) => localStorage.setItem('aniarcade_history', JSON.stringify({
+    [id]: [{ at: 1, game: games[0].id, won: true, place: 1, size: 2, with: ['Ayu'], fp: 'x' }],
+  }));
+
+  it('points at the record once there is a game in it, until it is opened', async () => {
+    const user = userEvent.setup();
+    const me = makeProfile('Caden');
+    seedProfiles([me]);
+    renderArcade(<HubScreen />);
+    expect(screen.queryByText(TIP)).toBeNull();
+
+    // Finished while a game was open: the tip is there on the way back.
+    await user.click(tileFor(games[0]));
+    await screen.findByRole('button', { name: /play on this device/i });
+    finishAGame(me.id);
+    await waitFor(() => expect(document.querySelector('[data-wipe]')).toBeNull());
+    await user.click(screen.getByRole('button', { name: /hub/i }));
+    expect(await screen.findByText(TIP)).toBeTruthy();
+    await waitFor(() => expect(document.querySelector('[data-wipe]')).toBeNull());
+
+    await user.click(screen.getByRole('button', { name: 'See my record' }));
+    await user.click(await screen.findByRole('button', { name: '← Hub' }));
+    await findTile(games[0]);
+    expect(screen.queryByText(TIP)).toBeNull();
+  });
+
+  it('keeps a dismissed record tip away', async () => {
+    const user = userEvent.setup();
+    const me = makeProfile('Caden');
+    seedProfiles([me]);
+    finishAGame(me.id);
+    renderArcade(<HubScreen />);
+    expect(screen.getByText(TIP)).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(screen.queryByText(TIP)).toBeNull();
+    cleanup();
+    renderArcade(<HubScreen />);
+    expect(screen.queryByText(TIP)).toBeNull();
+  });
+
   // Pinning (pinnedGames.js): pinned games lead the board in MENU order, the
   // choice outlives a reload, and the pin keeps the focus as its tile moves.
   it('pins a game to the front, remembers it, and keeps the focus on the pin', async () => {

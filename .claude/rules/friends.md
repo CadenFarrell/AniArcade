@@ -82,6 +82,7 @@ Settled with Caden 2026-12-26. Only friends who have AniArcade open: no phone no
   your code. Then groups and the room code box. Join goes through `followTable`.
 - `AddFriends.jsx`: "Add friend" beside each player in every lobby and under final results, never
   mid-round. Uids come from `rooms/{code}/claims`. It needs `handoff.uid`, so a screen in a test
-  without a room draws nothing.
+  without a room draws nothing. Its line says what a friend is for until this device has one; keep the
+  part about being seen online in both wordings.
 - Tapping a friend's name opens `FriendScore.jsx` (`results.md`).
 - The bar's button counts requests and group invites ("Friends (1)"). The bots deny all of these buttons.

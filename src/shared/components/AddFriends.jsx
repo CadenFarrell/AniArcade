@@ -52,7 +52,14 @@ function Table({ room }) {
       {asking.map((r) => <FriendRequest key={r.uid} person={r} myName={myName} className="mb-6" />)}
       {rows.length > 0 && (
         <Card title="Add friends" padding="sm" className="mb-6">
-          <p className="text-sm text-fg-helper">Friends see when you’re online and can join your room.</p>
+          {/* The longer line is for a device with no friends yet, who has never
+              been told what one is for. Being seen online stays in both: it is
+              the part somebody might say no to. */}
+          <p className="text-sm text-fg-helper">
+            {friends.length
+              ? 'Friends see when you’re online and can join your room.'
+              : 'Once they accept, you can join each other’s rooms without a code. You’ll also see when each other is online.'}
+          </p>
           <ul>
             {rows.map((p) => (
               <li key={p.uid} className="flex items-center gap-3 border-b border-line py-2 last:border-0">

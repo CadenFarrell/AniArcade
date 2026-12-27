@@ -227,8 +227,11 @@ describe('adding friends at a table', () => {
     const user = userEvent.setup();
     db.tree = { rooms: { ABCDE: { claims: { caden: 'me', ayu: 'ayu', mo: 'mo' } } } };
     render(<AddFriends room={room} />);
+    // Says what a friend is for, until this device has one.
+    expect(await screen.findByText(/join each other’s rooms without a code/)).toBeTruthy();
     // Mo has left the room.
     await user.click(await screen.findByRole('button', { name: 'Add Ayu as a friend' }));
+    expect(await screen.findByText('Friends see when you’re online and can join your room.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Add Mo as a friend' })).toBe(null);
     expect(await screen.findByText('Asked')).toBeTruthy();
 

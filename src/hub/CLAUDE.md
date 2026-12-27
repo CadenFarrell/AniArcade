@@ -193,6 +193,13 @@ log rows are `RecordLine.jsx`. The picker's trophy is a bare glyph like delete's
 block like edit's: a third block squeezed the name to a few letters on a phone. The playtest
 fallback denies both ways in.
 
+**One line on the menu points at it, once** (`recordTip.js`, 2026-12-27): "Your wins and achievements
+are saved here", after the main profile's first finished game, until it is pressed, dismissed or any
+record is opened. The trophy has no word beside it. A tour of the arcade was turned down with Caden:
+players skip long directions, and a new one has no friends or achievements to be shown yet. So teach
+a feature with one line where it first matters. Friends are taught in the "Add friends" card
+(`AddFriends.jsx`), groups by "Save this group?".
+
 ## Invite links skip the front door
 
 An invite link (`shared/utils/inviteLink.js`) opens its game with no title screen and no
