@@ -63,6 +63,19 @@ describe('ModeCard on the setup screen', () => {
     expect(picked('Which question?')).toHaveLength(1);
     expect(screen.getByText(/The list is saved, with no points/)).toBeTruthy();
   });
+
+  it('asks "This or that" only what to rank, and always about favourites', async () => {
+    const user = userEvent.setup();
+    const onStart = vi.fn();
+    renderArcade(<AniRankSetup onStart={onStart} onBack={() => {}} />);
+    await pick(user, 'How is it judged?', /^Real facts/);
+    await pick(user, 'What are we doing?', /^This or that/);
+    expect(group('How is it judged?')).toBe(null);
+    expect(group('Which question?')).toBe(null);
+    await pick(user, 'Rank what?', 'Characters');
+    await user.click(screen.getByRole('button', { name: 'Open my lists' }));
+    expect(onStart.mock.calls[0][0]).toMatchObject({ format: 'duel', axis: 'favchar', pool: 'lists' });
+  });
 });
 
 it('asks a lobby’s comparison nothing else', () => {

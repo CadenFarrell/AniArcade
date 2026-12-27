@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import TierPicker from './components/TierPicker';
 import TierBoard from './components/TierBoard';
+import DuelBoard from './components/DuelBoard';
 import TierCompare from './components/TierCompare';
 import { useTierLists } from './hooks/useTierLists';
 import { useCustomPrompts } from './hooks/useCustomPrompts';
@@ -8,6 +9,7 @@ import { eligibleItems } from './utils/deck';
 import { getAxis } from './axes';
 import { resolveSavedAxis } from './prefs';
 import { newList, reconcileList } from './tiers';
+import { duelAxisId } from './duel';
 import { Backdrop } from '../../shared/ui';
 
 // The tier-list half of AniRank: a thin view-router, the same shape LocalGame
@@ -24,6 +26,17 @@ import { Backdrop } from '../../shared/ui';
 // the list (see utils/deck.js).
 const SHOWS = { kind: 'opinion', items: 'shows' };
 const CHARACTERS = { kind: 'opinion', items: 'characters' };
+
+// One player's own cards, for "This or that": it asks for YOUR favourites, so
+// what the rest of the couch has seen has no say in it. Characters come best
+// known first, because that list opens on a grid to pick names from and it can
+// run to thousands.
+function ownCards(player, items) {
+  if (items !== 'characters') return eligibleItems([player], { axis: SHOWS });
+  const fame = new Map(eligibleItems([player], { axis: 'favourites' }).map((c) => [c.id, c.value]));
+  return eligibleItems([player], { axis: CHARACTERS })
+    .sort((a, b) => (fame.get(b.id) ?? 0) - (fame.get(a.id) ?? 0));
+}
 
 export default function TierMode({ players, sharedOnly, axis, format, onBack }) {
   const { prompts } = useCustomPrompts();
@@ -42,21 +55,35 @@ export default function TierMode({ players, sharedOnly, axis, format, onBack }) 
   // A list draws from the pool its OWN items field names, not the one the setup
   // screen currently has selected. Otherwise opening a saved character list
   // while "Best → Worst" is picked would empty it.
-  const cardsFor = useCallback((list) => pools[list.items] ?? pools.shows, [pools]);
+  // A guided ranking draws from its owner's list alone.
+  const ownPools = useMemo(() => Object.fromEntries(players.map((p) => [
+    p.id, { shows: ownCards(p, 'shows'), characters: ownCards(p, 'characters') },
+  ])), [players]);
+  const cardsFor = useCallback(
+    (list, profileId) => (
+      (list.format === 'duel' && ownPools[profileId]) || pools
+    )[list.items],
+    [pools, ownPools]
+  );
 
-  const stored = open ? byProfile[open.profileId]?.[open.listId] : null;
+  const profileId = open?.profileId;
+  const stored = open ? byProfile[profileId]?.[open.listId] : null;
   // Repaired for display here; the write happens on the next edit rather than
   // in a render-time effect. A list nobody touches again is one nobody has lost
   // anything from, and the banner on the board says what went either way.
   const { list, dropped } = useMemo(
-    () => (stored ? reconcileList(stored, cardsFor(stored)) : { list: null, dropped: 0 }),
-    [stored, cardsFor]
+    () => (stored ? reconcileList(stored, cardsFor(stored, profileId)) : { list: null, dropped: 0 }),
+    [stored, cardsFor, profileId]
   );
 
   const total = players.reduce((n, p) => n + listsFor(p.id).length, 0);
 
   const handleCreate = (profileId, draft) => {
-    const created = saveList(profileId, newList({ ...draft, axis: getAxis(axis) }));
+    const created = saveList(profileId, newList({
+      ...draft,
+      // The guided ranking asks one fixed question for each pool (duel.js).
+      axis: getAxis(draft.format === 'duel' ? duelAxisId(getAxis(axis).items) : axis),
+    }));
     if (created) {
       setOpen({ profileId, listId: created.id });
       setView('board');
@@ -69,11 +96,28 @@ export default function TierMode({ players, sharedOnly, axis, format, onBack }) 
     // A missing list falls back to the picker rather than rendering a blank
     // board — reachable by deleting the open list, and by a stored id that no
     // longer resolves.
+    if (view === 'board' && list?.format === 'duel') {
+      return (
+        <DuelBoard
+          // Undo and "see my list so far" belong to one list's visit.
+          key={list.id}
+          list={list}
+          cards={cardsFor(list, open.profileId)}
+          dropped={dropped}
+          saveError={saveError}
+          canCompare={total >= 2}
+          onChange={(next) => saveList(open.profileId, next)}
+          onCompare={() => setView('compare')}
+          onBack={toPicker}
+        />
+      );
+    }
+
     if (view === 'board' && list) {
       return (
         <TierBoard
           list={list}
-          cards={cardsFor(list)}
+          cards={cardsFor(list, open.profileId)}
           // The axis the LIST was saved with, not the one setup currently shows.
           // resolveSavedAxis is the same lookup prefs.js does for a remembered
           // id, and it is needed for the identical reason: a custom prompt can
@@ -106,7 +150,7 @@ export default function TierMode({ players, sharedOnly, axis, format, onBack }) 
         listsFor={listsFor}
         prompts={prompts}
         axis={getAxis(axis)}
-        defaultFormat={format === 'ranked' ? 'ranked' : 'tiers'}
+        defaultFormat={format}
         poolCounts={{ shows: pools.shows.length, characters: pools.characters.length }}
         saveError={saveError}
         onOpen={(profileId, listId) => { setOpen({ profileId, listId }); setView('board'); }}

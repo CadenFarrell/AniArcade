@@ -62,7 +62,7 @@ function tierAction(snap, ctx) {
     return click(create, 'create list');
   }
 
-  if (has(snap, /^.*tier lists/i) && find(snap, /new list for/i)) {
+  if (has(snap, /tier lists|your lists/i) && find(snap, /new list for/i)) {
     if (memory.lists >= 2 || (memory.lists >= 1 && playing.length === 1)) {
       const compare = find(snap, /compare two lists/i);
       if (compare) return click(compare, 'compare lists');
@@ -89,11 +89,57 @@ function tierAction(snap, ctx) {
   return null;
 }
 
+// "This or that" (DuelBoard.jsx): name a list, choose names for characters,
+// sort every card into a pile, then answer picks until the result. The bot
+// answers at random, which the ranking has to survive: contradicting itself is
+// what the double-checks are for. On the result it puts the other piles in
+// order too, now and then moves a card, and stops.
+function duelAction(snap, ctx) {
+  const { rng, memory } = ctx;
+  memory.duelMoves ??= 0;
+
+  // The card's own dialog, open over the result.
+  const move = findAll(snap, /^(ask me again|move to .+|leave it out)$/i);
+  if (find(snap, /^move to /i)) return click(rng.pick(move), 'move a card');
+
+  const done = find(snap, /^rank these \d+$/i);
+  if (done && (memory.chosen = (memory.chosen ?? 0) + 1) > 6) { memory.chosen = 0; return click(done, 'rank these'); }
+  if (done || find(snap, /^pick at least/i, { enabled: false })) {
+    const names = snap.controls.filter((c) => c.pressed === false && !c.disabled);
+    if (names.length) return click(rng.pick(names), 'choose a name');
+    if (done) return click(done, 'rank these');
+  }
+
+  if (has(snap, /how do you feel about this one/i)) {
+    if (rng.chance(0.04)) return click(find(snap, /^leave it out$/i), 'leave a card out');
+    if (rng.chance(0.04) && find(snap, /^undo$/i)) return click(find(snap, /^undo$/i), 'undo');
+    return click(rng.pick(findAll(snap, /^(love it|like it|it’s okay|not for me)$/i)), 'sort into a pile');
+  }
+  if (has(snap, /which do you like more/i)) {
+    if (rng.chance(0.08)) return click(find(snap, /^too close to call$/i), 'too close');
+    if (rng.chance(0.03)) return click(find(snap, /^see my list so far$/i), 'look at the list');
+    const pair = snap.controls.filter((c) => c.role === 'button' && !c.disabled && !DENY.test(c.name)
+      && !/^(too close|undo|see my list|pick out|←|hub|quit|mute|unmute|sound|music|how to|rules|detail)/i.test(c.name));
+    return click(rng.pick(pair.slice(-2)), 'pick one');
+  }
+
+  const carryOn = find(snap, /^carry on$/i);
+  if (carryOn) return click(carryOn, 'carry on');
+  const order = findAll(snap, /^put these in order/i);
+  if (order.length) return click(rng.pick(order), 'order another pile');
+  if (has(snap, /your ranking/i)) {
+    const back = find(snap, /^bring back /i);
+    if (back && memory.duelMoves++ < 1) return click(back, 'bring one back');
+    memory.tierDone = true;
+  }
+  return null;
+}
+
 export default makeStrategy({
   players: [1, 4],
   axes: {
-    format: ['round', 'tiers', 'ranked'],
-    axisId: ['best', 'year', 'rated', 'popular', 'length', 'watchtime', 'favourites', 'overrated', 'rewatch', 'fight'],
+    format: ['round', 'tiers', 'ranked', 'duel'],
+    axisId: ['best', 'year', 'rated', 'popular', 'length', 'watchtime', 'favourites', 'overrated', 'rewatch', 'fight', 'favchar'],
     sharedOnly: [true, false],
     scoring: [true, false],
     blind: [true, false],
@@ -108,7 +154,8 @@ export default makeStrategy({
   // design, so the scenario does not ask for them.
   adjustPrefs(prefs, { players }) {
     const out = { ...prefs };
-    if (out.format !== 'round') out.axisId = 'best';
+    // "This or that" starts characters by choosing names, a screen of its own.
+    if (out.format !== 'round') out.axisId = out.format === 'duel' && players % 2 === 0 ? 'favchar' : 'best';
     if (players === 1) out.scoring = false;
     return out;
   },
@@ -155,6 +202,9 @@ export default makeStrategy({
       const ready = find(snap, /^I'm .+ — ready$/);
       if (ready) return click(ready, 'take the device');
       return boardAction(snap, ctx);
+    }
+    if (ctx.scenario.prefs.format === 'duel' && !find(snap, /^create$/i) && !find(snap, /new list for/i)) {
+      return duelAction(snap, ctx);
     }
     return tierAction(snap, ctx);
   },

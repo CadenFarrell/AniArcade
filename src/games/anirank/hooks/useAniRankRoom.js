@@ -5,7 +5,7 @@ import { useRoomCore } from '../../../shared/hooks/useRoomCore';
 import { POPULAR_PER_SHOW, buildDeck, popularItems } from '../utils/deck';
 import { loadPopularList, POPULAR_LOAD_FAILED } from '../services/popularDeck';
 import { getAxis, isOpinion } from '../axes';
-import { normalizeList } from '../tiers';
+import { normalizeList, publishedList } from '../tiers';
 import * as rules from '../rules';
 
 const ROOM_KEY = 'anirank_online_room';
@@ -237,7 +237,7 @@ export function useAniRankRoom() {
     // up comparing lists that are not the same list.
     return set(
       ref(db, `rooms/${roomCode}/state/tierLists/${myPlayerId}`),
-      normalizeList(list)
+      publishedList(list)
     ).then(() => true).catch((e) => {
       setSyncError(e?.message || 'Couldn’t send your list. Check your connection.');
       return false;

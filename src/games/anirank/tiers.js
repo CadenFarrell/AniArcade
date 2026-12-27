@@ -44,7 +44,22 @@
 
 import { DEFAULT_AXIS_ID } from './axes';
 
-export const TIER_FORMATS = ['tiers', 'ranked'];
+//
+// A third format, 'duel', is the guided ranking ("This or that", duel.js): four
+// fixed rows, its piles, where order inside a row DOES count, but only as far
+// as the player has been asked. Its rows carry `ordered`, how many cards at the
+// front are in order, and the list carries what duel.js needs to resume.
+
+export const TIER_FORMATS = ['tiers', 'ranked', 'duel'];
+
+// What a saved list is called beside its name, in the picker and the room.
+export const FORMAT_NAMES = { tiers: 'Tiers', ranked: 'Ranked', duel: 'This or that' };
+
+// The guided ranking's piles, best first, as the player answers them.
+export const PILES = ['Love it', 'Like it', 'It’s okay', 'Not for me'];
+
+/** Whether every card in a guided list's pile has been put in order. */
+export const isPileOrdered = (row) => row.ordered >= row.cards.length;
 
 // The one row a 'ranked' list has. A constant rather than an invented id so
 // normalizeList is idempotent: re-normalizing a ranked list has to produce the
@@ -133,6 +148,15 @@ export function normalizeList(raw) {
     rows = DEFAULT_TIER_LABELS.map((label, i) => ({ id: `r${i}`, label, cards: [] }));
   }
 
+  if (format === 'duel') {
+    rows = PILES.map((label, i) => {
+      const cards = rows[i]?.cards ?? [];
+      const ordered = Math.trunc(Number(rawRows[i]?.ordered)) || 0;
+      // A pile's first card is in order by itself: there is nothing to ask.
+      return { id: `r${i}`, label, cards, ordered: Math.max(Math.min(1, cards.length), Math.min(cards.length, ordered)) };
+    });
+  }
+
   return {
     id: typeof raw?.id === 'string' && raw.id ? raw.id : `tl_${Date.now().toString(36)}`,
     name: clean(raw?.name, MAX_LIST_NAME_LEN),
@@ -141,7 +165,39 @@ export function normalizeList(raw) {
     items: raw?.items === 'characters' ? 'characters' : 'shows',
     rows,
     updatedAt: Number.isFinite(raw?.updatedAt) ? raw.updatedAt : 0,
+    ...(format === 'duel' ? duelState(raw, rows) : {}),
   };
+}
+
+// What a guided list remembers besides its piles. A search half way through a
+// card (`seek`) is kept only while it still describes the pile it was in.
+function duelState(raw, rows) {
+  const strings = (v) => (Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === 'string' && x))] : []);
+  const placed = new Set(rows.flatMap((r) => r.cards));
+  const s = raw?.seek;
+  const row = rows[s?.row];
+  const seekOk = row && row.cards[row.ordered] === s.card
+    && Number.isInteger(s.lo) && Number.isInteger(s.hi) && s.lo >= 0 && s.lo < s.hi && s.hi <= row.ordered;
+  return {
+    working: rows[raw?.working] ? raw.working : 0,
+    seek: seekOk ? { row: s.row, card: s.card, lo: s.lo, hi: s.hi } : null,
+    checked: strings(raw?.checked),
+    recheck: typeof raw?.recheck === 'string' ? raw.recheck : null,
+    skipped: strings(raw?.skipped).filter((id) => !placed.has(id)),
+    // null: never asked, which for shows means all of them.
+    chosen: Array.isArray(raw?.chosen) ? strings(raw.chosen) : null,
+  };
+}
+
+/**
+ * The list as a room gets it. How a guided ranking was reached is nobody
+ * else's business, and `chosen` can be hundreds of names every phone in the
+ * room would download.
+ */
+export function publishedList(raw) {
+  const list = normalizeList(raw);
+  for (const key of ['working', 'seek', 'checked', 'recheck', 'skipped', 'chosen']) delete list[key];
+  return list;
 }
 
 /**
@@ -163,9 +219,15 @@ export function reconcileList(list, cards) {
   const rows = list.rows.map((row) => {
     const kept = row.cards.filter((id) => known.has(id));
     dropped += row.cards.length - kept.length;
-    return kept.length === row.cards.length ? row : { ...row, cards: kept };
+    if (kept.length === row.cards.length) return row;
+    // A guided list's pile: the ones still in order are the ones kept from its front.
+    return list.format === 'duel'
+      ? { ...row, cards: kept, ordered: row.cards.slice(0, row.ordered).filter((id) => known.has(id)).length }
+      : { ...row, cards: kept };
   });
-  return dropped === 0 ? { list, dropped } : { list: { ...list, rows }, dropped };
+  if (dropped === 0) return { list, dropped };
+  const next = { ...list, rows };
+  return { list: list.format === 'duel' ? normalizeList({ ...next, seek: null }) : next, dropped };
 }
 
 // --- Reading ----------------------------------------------------------------
@@ -205,6 +267,10 @@ export function rowOf(list, cardId) {
  *           invent one by reading the array order it happens to be stored in.
  *   ranked  the POSITION. Every card has its own rank; there are no ties.
  *
+ *   duel    the POSITION, once a pile is fully in order. Until then its cards
+ *           TIE: the player has said which pile, not which place, and a
+ *           comparison must not claim an order nobody gave.
+ *
  * Same collapse rules.js's rankMap performs for the same reason: downstream
  * code compares ranks and never asks which mode produced them.
  */
@@ -213,6 +279,14 @@ export function rankOf(list) {
   if (list.format === 'ranked') {
     const cards = list.rows[0]?.cards ?? [];
     for (let i = 0; i < cards.length; i++) out[cards[i]] = i;
+    return out;
+  }
+  if (list.format === 'duel') {
+    let above = 0;
+    for (const row of list.rows) {
+      row.cards.forEach((id, i) => { out[id] = above + (isPileOrdered(row) ? i : 0); });
+      above += row.cards.length;
+    }
     return out;
   }
   for (let i = 0; i < list.rows.length; i++) {
@@ -234,7 +308,9 @@ export function labelFor(list, cardId) {
     const i = (list.rows[0]?.cards ?? []).indexOf(cardId);
     return i < 0 ? null : `#${i + 1}`;
   }
-  return rowOf(list, cardId)?.label ?? null;
+  const row = rowOf(list, cardId);
+  if (list.format === 'duel' && row && isPileOrdered(row)) return `#${rankOf(list)[cardId] + 1}`;
+  return row?.label ?? null;
 }
 
 // --- Moving cards -----------------------------------------------------------

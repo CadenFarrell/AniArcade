@@ -183,6 +183,18 @@ export const AXES = [
     topLabel: 'FOREVER',
     bottomLabel: 'DROP IT',
   },
+  // First of the characters' own, so it is what a table lands on when it turns
+  // to characters, and the question "This or that" asks (duel.js duelAxisId).
+  {
+    id: 'favchar',
+    kind: 'opinion',
+    items: 'characters',
+    defaultBlind: false,
+    label: 'Favourite → Least favourite',
+    prompt: (name) => `Rank these characters from favourite to least favourite, as ${name} would.`,
+    topLabel: 'FAVOURITE',
+    bottomLabel: 'LEAST',
+  },
   {
     id: 'fight',
     kind: 'opinion',

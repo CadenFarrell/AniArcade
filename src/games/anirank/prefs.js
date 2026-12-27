@@ -33,7 +33,7 @@ export const DEFAULT_PREFS = {
   axisId: DEFAULT_AXIS_ID,
   // Which of AniRank's two halves the Start button opens: a scored round of ten
   // ('round'), or the tier-list builder over the whole list ('tiers' for S–D
-  // rows, 'ranked' for a strict 1..N).
+  // rows, 'ranked' for a strict 1..N, 'duel' for the guided "This or that").
   //
   // mergePrefs backfills a missing key from these defaults on the next read, so
   // adding this changed behaviour for everyone who has ever opened the settings

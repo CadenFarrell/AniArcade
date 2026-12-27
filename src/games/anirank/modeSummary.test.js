@@ -32,7 +32,7 @@ describe('modeSummary', () => {
 
   it('has a line for every mode and format', () => {
     for (const { id } of AXES) {
-      for (const format of ['round', 'tiers', 'ranked']) {
+      for (const format of ['round', 'tiers', 'ranked', 'duel']) {
         for (const online of [true, false]) {
           expect(modeSummary({ axis: id, format, online, rounds: 3 })).not.toMatch(/undefined|null|NaN/);
         }

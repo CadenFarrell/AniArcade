@@ -34,6 +34,9 @@ export function modeSummary({ axis: spec, format = 'round', online = false, popu
   const noun = axis.items === 'characters' ? 'characters' : 'shows';
 
   if (format !== 'round') {
+    if (format === 'duel' && !online) {
+      return `Sort your ${noun} into piles, then pick between two at a time. You get your order with scores, and it is saved.`;
+    }
     if (online) return 'Everyone sends a tier list they already built, and you see where you agree.';
     const how = isCustom(axis) ? `by ${axis.text}` : axis.label;
     return format === 'ranked'

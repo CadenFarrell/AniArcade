@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AXES } from '../axes';
-import { MAX_LIST_NAME_LEN } from '../tiers';
+import { FORMAT_NAMES, MAX_LIST_NAME_LEN } from '../tiers';
 import {
   Badge,
   Banner,
@@ -43,16 +43,19 @@ export default function TierPicker({
   return (
     <>
       <Screen width="md" onBack={onBack} backLabel="← Setup">
-        <Wordmark tone="amber" subtitle="Your whole list, sorted once and kept" className="mb-8">
-          Tier lists
+        <Wordmark tone="amber" subtitle={defaultFormat === 'duel' ? 'Pick between two, and keep the order' : 'Your whole list, sorted once and kept'} className="mb-8">
+          {defaultFormat === 'duel' ? 'Your lists' : 'Tier lists'}
         </Wordmark>
 
         {saveError && <Banner tone="danger" className="mb-4">{saveError}</Banner>}
 
-        <p className="mb-6 text-center text-base text-fg-helper">
-          {poolCounts.shows} shows · {poolCounts.characters} characters to draw from
-          {players.length > 1 && ' (shared by everyone seated)'}
-        </p>
+        {/* A guided ranking draws on each player's own list, not this shared count. */}
+        {defaultFormat !== 'duel' && (
+          <p className="mb-6 text-center text-base text-fg-helper">
+            {poolCounts.shows} shows · {poolCounts.characters} characters to draw from
+            {players.length > 1 && ' (shared by everyone seated)'}
+          </p>
+        )}
 
         {players.map((player) => {
           const lists = listsFor(player.id);
@@ -76,7 +79,7 @@ export default function TierPicker({
                       {labelOf(list)} · {list.items === 'characters' ? 'Characters' : 'Shows'}
                     </span>
                   </button>
-                  <Badge tone="neutral">{list.format === 'ranked' ? '1–N' : 'Tiers'}</Badge>
+                  <Badge tone="neutral">{FORMAT_NAMES[list.format]}</Badge>
                   <Button
                     variant="neutral"
                     size="sm"
@@ -172,6 +175,8 @@ export default function TierPicker({
 function NewListModal({ player, axis, defaultFormat, onCreate, onClose }) {
   const [name, setName] = useState('');
   const [format, setFormat] = useState(defaultFormat);
+  const duel = format === 'duel';
+  const noun = axis.items === 'characters' ? 'characters' : 'shows';
 
   return (
     <Modal onClose={onClose} width="sm">
@@ -185,36 +190,46 @@ function NewListModal({ player, axis, defaultFormat, onCreate, onClose }) {
           value={name}
           onChange={(e) => setName(e.target.value)}
           maxLength={MAX_LIST_NAME_LEN}
-          placeholder="All-time"
+          placeholder={duel ? `Favourite ${noun}` : 'All-time'}
           autoFocus
           className="w-full"
         />
       </Field>
 
-      <p className="mb-2 font-display text-xs font-extrabold text-fg-helper">
-        Format
-      </p>
-      <div className="mb-4 flex flex-col gap-2">
-        <FormatButton
-          active={format === 'tiers'}
-          onClick={() => setFormat('tiers')}
-          title="Tiers"
-          hint="Rows from S to D. Order inside a row doesn’t matter."
-        />
-        <FormatButton
-          active={format === 'ranked'}
-          onClick={() => setFormat('ranked')}
-          title="Full ranking"
-          hint="One order from first to last. Every card gets its own place."
-        />
-      </div>
+      {!duel && (
+        <>
+          <p className="mb-2 font-display text-xs font-extrabold text-fg-helper">
+            Format
+          </p>
+          <div className="mb-4 flex flex-col gap-2">
+            <FormatButton
+              active={format === 'tiers'}
+              onClick={() => setFormat('tiers')}
+              title="Tiers"
+              hint="Rows from S to D. Order inside a row doesn’t matter."
+            />
+            <FormatButton
+              active={format === 'ranked'}
+              onClick={() => setFormat('ranked')}
+              title="Full ranking"
+              hint="One order from first to last. Every card gets its own place."
+            />
+          </div>
+        </>
+      )}
 
       {/* The mode is fixed at creation because it decides which pool the list
           draws from — shows or characters — and switching it later would empty
           the list. The format, which does not, is switchable on the board. */}
       <p className="mb-6 text-sm text-fg-helper">
-        Ranking <strong className="text-fg-strong">{axis.label}</strong> over your{' '}
-        {axis.items === 'characters' ? 'characters' : 'shows'}. Change the mode in setup.
+        {duel ? (
+          <>You sort your {noun} into piles, then pick between two at a time. You can stop and come back.</>
+        ) : (
+          <>
+            Ranking <strong className="text-fg-strong">{axis.label}</strong> over your {noun}. Change
+            the mode in setup.
+          </>
+        )}
       </p>
 
       <div className="flex gap-3">
@@ -222,7 +237,7 @@ function NewListModal({ player, axis, defaultFormat, onCreate, onClose }) {
           variant="primary"
           size="lg"
           fullWidth
-          onClick={() => onCreate({ name, format })}
+          onClick={() => onCreate({ name: name.trim() || (duel ? `Favourite ${noun}` : ''), format })}
         >
           Create
         </Button>

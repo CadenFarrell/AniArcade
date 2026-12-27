@@ -11,6 +11,7 @@ import { useCustomPrompts } from '../hooks/useCustomPrompts';
 import { eligibleItems, opinionPoolCounts, popularItems } from '../utils/deck';
 import { DEFAULT_PREFS, axisIdOf, resolveSavedAxis } from '../prefs';
 import { AXES, axisForKind, axisForPopular, getAxis, isOpinion, popularAllows } from '../axes';
+import { duelAxisId } from '../duel';
 import { usePopularShowList } from '../hooks/usePopularShowList';
 import { BOARD_SIZE } from '../rules';
 import { LocalRoster } from '../../../shared/components/PlayerSlots';
@@ -43,13 +44,15 @@ export default function AniRankSetup({ onStart, error, onBack }) {
   // the mode it can play: ModeCard asks about the pool only under facts.
   const [savedAxis] = useState(() => {
     const saved = resolveSavedAxis(prefs.axisId, prompts);
-    return prefs.pool === 'popular' ? axisForPopular(saved) : saved;
+    if (prefs.pool === 'popular') return axisForPopular(saved);
+    // The lobby can change the mode while keeping this format, so put it right here.
+    return prefs.format === 'duel' ? duelAxisId(getAxis(saved).items) : saved;
   });
   const [axis, setAxis] = useState(savedAxis);
   const [scoring, setScoring] = useState(prefs.scoring);
   const [rounds, setRounds] = useState(prefs.rounds);
   const [pace, setPace] = useState(prefs.pace);
-  // 'round' | 'tiers' | 'ranked' — which half of the game Start opens.
+  // 'round' | 'duel' | 'tiers' | 'ranked' — which half of the game Start opens.
   const [format, setFormat] = useState(prefs.pool === 'popular' ? 'round' : prefs.format);
   // The saved `blind` is only trusted when the axis it was saved beside is the
   // one we actually got back. resolveSavedAxis falls back when a custom prompt
@@ -82,7 +85,8 @@ export default function AniRankSetup({ onStart, error, onBack }) {
     setFormat(next);
     if (next !== 'round') {
       setPool('lists');
-      if (getAxis(axis).kind === 'fact') handleAxisChange(axisForKind(axis, 'opinion'));
+      if (next === 'duel') handleAxisChange(duelAxisId(getAxis(axis).items));
+      else if (getAxis(axis).kind === 'fact') handleAxisChange(axisForKind(axis, 'opinion'));
     }
   };
 
@@ -132,6 +136,7 @@ export default function AniRankSetup({ onStart, error, onBack }) {
   const opinion = isOpinion(resolved);
   const popular = pool === 'popular';
   const tiering = !popular && format !== 'round';
+  const duel = tiering && format === 'duel';
   // The popular pool's shows, for the counts: loaded only once it is picked.
   const popularList = usePopularShowList(popular);
   // The id, not the spec — persisting a custom prompt's object would freeze a
@@ -153,6 +158,14 @@ export default function AniRankSetup({ onStart, error, onBack }) {
         a.id, a.items === 'characters' || !popularList ? null : popularItems(popularList, a).length,
       ]));
     }
+    // "This or that" is each player's own list, so it can start if anyone's is
+    // long enough, whatever the table has in common.
+    if (duel) {
+      return Object.fromEntries(['shows', 'characters'].map((items) => [
+        duelAxisId(items),
+        Math.max(0, ...players.map((p) => opinionPoolCounts([p])[items])),
+      ]));
+    }
     // A tier list ignores the show pick (prefs.js), so its counts do too.
     const off = tiering ? [] : showsOff;
     const pools = opinionPoolCounts(players, { sharedOnly, showsOff: off });
@@ -162,7 +175,7 @@ export default function AniRankSetup({ onStart, error, onBack }) {
       ),
       ...Object.fromEntries(prompts.map((p) => [p.id, pools[p.items]])),
     };
-  }, [players, sharedOnly, showsOff, tiering, prompts, popular, popularList]);
+  }, [players, sharedOnly, showsOff, tiering, duel, prompts, popular, popularList]);
 
   // null: not countable yet (the popular pool loading, or its characters).
   const eligible = popular ? counts[resolved.id] ?? null : counts[resolved.id] ?? 0;
@@ -179,8 +192,8 @@ export default function AniRankSetup({ onStart, error, onBack }) {
   const status = !enoughPlayers
     ? (players.length === 0 ? 'Add at least one player.' : 'An opinion round needs a second player.')
     : !enough ? `Need ${need} ${noun}. Found ${eligible}.`
-      : `${players.length} player${players.length === 1 ? '' : 's'}${eligible != null ? ` · ${eligible} ${eligible === 1 ? noun.replace(/s$/, '') : noun} to draw from` : ''}${
-        !popular && sharedOnly && players.length > 1 ? ' (shared)' : ''}`;
+      : `${players.length} player${players.length === 1 ? '' : 's'}${eligible != null && !duel ? ` · ${eligible} ${eligible === 1 ? noun.replace(/s$/, '') : noun} to draw from` : ''}${
+        !popular && !duel && sharedOnly && players.length > 1 ? ' (shared)' : ''}`;
 
   return (
     <>
@@ -188,7 +201,7 @@ export default function AniRankSetup({ onStart, error, onBack }) {
         game={descriptor}
         // True of both deals. The old "one at a time, no takebacks" described
         // blind mode, but the default axis deals open.
-        tagline={tiering ? 'Your whole list, best at the top' : 'Ten cards, one board, best at the top'}
+        tagline={duel ? 'Your favourites, two at a time' : tiering ? 'Your whole list, best at the top' : 'Ten cards, one board, best at the top'}
         onBack={onBack}
         left={(
           <>
@@ -211,7 +224,7 @@ export default function AniRankSetup({ onStart, error, onBack }) {
                   ? ' Pick another mode.'
                   : resolved.kind === 'fact'
                   ? ' This mode needs stats that older lists don’t have. Tap a player’s face to update their list.'
-                  : sharedOnly && players.length > 1
+                  : sharedOnly && !duel && players.length > 1
                     ? ` Turn off “Shared ${noun} only”, or add more lists.`
                     : ' Tap a player’s face to add or update their list.'}
                 {!popular && !tiering && (
@@ -249,19 +262,23 @@ export default function AniRankSetup({ onStart, error, onBack }) {
               onDeletePrompt={deletePrompt}
             />
 
-            <AniRankSettings
-              values={{ sharedOnly, showsOff, blind, scoring, rounds, pace }}
-              popular={popular}
-              players={players}
-              axis={axis}
-              local
-              playerCount={players.length}
-              onChange={changeSetting}
-              noun={noun}
-              tiering={tiering}
-              remembered={remembered}
-              onReset={applyDefaults}
-            />
+            {/* Its one tier-list setting is what the table shares, and "This or
+                that" is each player's own list. */}
+            {!duel && (
+              <AniRankSettings
+                values={{ sharedOnly, showsOff, blind, scoring, rounds, pace }}
+                popular={popular}
+                players={players}
+                axis={axis}
+                local
+                playerCount={players.length}
+                onChange={changeSetting}
+                noun={noun}
+                tiering={tiering}
+                remembered={remembered}
+                onReset={applyDefaults}
+              />
+            )}
           </>
         )}
         start={(
@@ -276,7 +293,7 @@ export default function AniRankSetup({ onStart, error, onBack }) {
               }}
               disabled={!canStart}
             >
-              {tiering ? 'Open tier lists' : 'Start Game'}
+              {duel ? 'Open my lists' : tiering ? 'Open tier lists' : 'Start Game'}
             </Button>
           </StartBar>
         )}

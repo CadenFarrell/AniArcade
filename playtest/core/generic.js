@@ -254,7 +254,7 @@ export const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // only pressed once the table is seated and the settings are applied.
 // Found enabled or not: a greyed-out Start on a full table is itself a verdict.
 export const startButton = (snap) =>
-  find(snap, /start game|^start$|open tier lists/i, { enabled: false });
+  find(snap, /start game|^start$|open (tier|my) lists/i, { enabled: false });
 
 // For the fifth of runs that reach their settings through the settings card:
 // up to three presses on the card's own controls (toggles, steppers, radio

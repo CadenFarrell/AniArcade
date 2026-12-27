@@ -3,7 +3,7 @@ import { useTierLists } from '../hooks/useTierLists';
 import { useCustomPrompts } from '../hooks/useCustomPrompts';
 import { resolveSavedAxis } from '../prefs';
 import { getAxis } from '../axes';
-import { placedIds } from '../tiers';
+import { FORMAT_NAMES, placedIds } from '../tiers';
 import {
   Badge,
   Banner,
@@ -59,7 +59,7 @@ export default function TierPublish({ room, onCompare }) {
   const describe = (list) => {
     const axis = getAxis(resolveSavedAxis(list.axisId, prompts));
     const count = placedIds(list).length;
-    return `${list.format === 'ranked' ? 'Ranked' : 'Tiers'} · ${count} placed · ${axis.label}`;
+    return `${FORMAT_NAMES[list.format]} · ${count} placed · ${axis.label}`;
   };
 
   const publish = async () => {
@@ -113,7 +113,7 @@ export default function TierPublish({ room, onCompare }) {
             You haven&rsquo;t built a list yet
           </p>
           <p className="mt-1 text-fg-helper">
-            Leave the room, play AniRank on this device, and pick Tier list or Full ranking. Then come back
+            Leave the room, play AniRank on this device, and pick This or that, Tier list or Full ranking. Then come back
             and send it.
           </p>
         </Card>

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   DEFAULT_TIER_LABELS, MAX_ROWS, RANKED_ROW_ID,
   addRow, clearRow, compareLists, fillRow, labelFor, moveCard, moveRow, newList,
-  normalizeList, placedIds, rankOf, reconcileList, removeRow, renameRow, rowOf,
+  isPileOrdered, normalizeList, placedIds, publishedList, rankOf, reconcileList, removeRow, renameRow, rowOf,
   setFormat, trayCards,
 } from './tiers';
 
@@ -387,5 +387,54 @@ describe('compareLists', () => {
     expect(r).toMatchObject({ shared: 1, comparisons: 0, agree: 0 });
     expect(r.onlyA).toEqual(['mine']);
     expect(r.onlyB).toEqual(['yours']);
+  });
+});
+
+describe('a guided list (duel)', () => {
+  const duel = (rows, extra = {}) => normalizeList({
+    id: 'tl_d', format: 'duel', rows: rows.map(([cards, ordered]) => ({ cards, ordered })), ...extra,
+  });
+
+  it('always has its four piles, and clamps how much of each is in order', () => {
+    const l = duel([[['a', 'b'], 9], [['c', 'd'], -3]], { working: 7, seek: { row: 1, card: 'd', lo: 0, hi: 5 } });
+    expect(l.rows).toHaveLength(4);
+    expect(l.rows.map((r) => r.ordered)).toEqual([2, 1, 0, 0]);
+    expect(l).toMatchObject({ working: 0, seek: null, checked: [], skipped: [], chosen: null });
+    expect(normalizeList(l)).toEqual(l);
+  });
+
+  it('adds nothing to the other formats', () => {
+    expect(Object.keys(ranked(['a'])).sort()).toEqual(['axisId', 'format', 'id', 'items', 'name', 'rows', 'updatedAt']);
+    expect(Object.keys(ranked(['a']).rows[0]).sort()).toEqual(['cards', 'id', 'label']);
+  });
+
+  it('gives places only to a pile that is fully in order', () => {
+    const l = duel([[['a', 'b'], 2], [['c', 'd', 'e'], 2], [['f'], 1]]);
+    expect(rankOf(l)).toEqual({ a: 0, b: 1, c: 2, d: 2, e: 2, f: 5 });
+    expect(['a', 'b', 'c', 'f'].map((id) => labelFor(l, id))).toEqual(['#1', '#2', 'Like it', '#6']);
+  });
+
+  it('compares the same both ways round, and never on an order nobody gave', () => {
+    const l = duel([[['a', 'b'], 2], [['c', 'd', 'e'], 1]]);
+    const other = ranked(['b', 'a', 'e', 'd', 'c']);
+    expect(compareLists(l, other)).toMatchObject({ agree: 9, comparisons: 10 });
+    expect(compareLists(other, l)).toMatchObject({ agree: 9, comparisons: 10 });
+  });
+
+  it('keeps the order it has when a show leaves the profile', () => {
+    const l = duel([[['a', 'b', 'c', 'd'], 3]], { seek: { row: 0, card: 'd', lo: 1, hi: 3 } });
+    const { list: next, dropped } = reconcileList(l, pool('b', 'c', 'd'));
+    expect(dropped).toBe(1);
+    expect(next.rows[0]).toMatchObject({ cards: ['b', 'c', 'd'], ordered: 2 });
+    expect(next.seek).toBe(null);
+    expect(isPileOrdered(next.rows[0])).toBe(false);
+  });
+
+  it('goes to a room without how it was made, and reads back the same', () => {
+    const l = duel([[['a', 'b'], 2]], { chosen: ['a', 'b', 'c'], skipped: ['c'], checked: ['a\nb'] });
+    const sent = publishedList(l);
+    expect(Object.keys(sent)).not.toContain('chosen');
+    expect(JSON.stringify(sent)).not.toContain('undefined');
+    expect(rankOf(normalizeList(sent))).toEqual(rankOf(l));
   });
 });

@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { AXES, DEFAULT_AXIS_ID, axisForKind, axisForPool, getAxis, isOpinion, needsEndLabels, popularAllows } from '../axes';
+import { duelAxisId } from '../duel';
 import { modeSummary } from '../modeSummary';
 import { BOARD_SIZE } from '../rules';
 import FormatOption from './FormatOption';
@@ -26,6 +27,8 @@ import { Badge, Button, Card, Icon } from '../../../shared/ui';
  * - A tier list is never judged, so it skips that question, and is always
  *   opinion: a fact mode drops every card missing its stat, which would quietly
  *   tier a fraction of the list.
+ * - "This or that" skips "Which question?" too: its piles run from Love it to
+ *   Not for me, so favourites are the only thing it can ask about (duel.js).
  * - The popular pool is asked about last and only for facts, the one kind it can
  *   play (axes.js popularAllows). First, it silently moved an opinion table onto
  *   a fact mode. The screens' own "not enough cards" banners offer it too.
@@ -53,6 +56,8 @@ export default function ModeCard({
   const round = format === 'round';
   const taste = !round || isOpinion(selected);
   const comparing = online && !round;
+  const duel = !online && format === 'duel';
+  const forPool = (want) => (duel ? duelAxisId(want) : axisForPool(axis, want));
 
   const modes = AXES.filter((a) => a.items === items && isOpinion(a) === taste && (!popular || popularAllows(a.id)));
   const mine = taste ? prompts.filter((p) => getAxis(p).items === items) : [];
@@ -101,6 +106,12 @@ export default function ModeCard({
         ) : (
           <>
             <FormatOption
+              active={duel}
+              onClick={() => onFormatChange('duel')}
+              title="This or that"
+              hint="Pick between two favourites at a time, and get your order with scores."
+            />
+            <FormatOption
               active={format === 'tiers'}
               onClick={() => onFormatChange('tiers')}
               title="Tier list"
@@ -119,8 +130,8 @@ export default function ModeCard({
       {!comparing && (
         <>
           <Question text="Rank what?" row>
-            <Choice active={!characters} onClick={() => onAxisChange(axisForPool(axis, 'shows'))}>Shows</Choice>
-            <Choice active={characters} onClick={() => onAxisChange(axisForPool(axis, 'characters'))}>Characters</Choice>
+            <Choice active={!characters} onClick={() => onAxisChange(forPool('shows'))}>Shows</Choice>
+            <Choice active={characters} onClick={() => onAxisChange(forPool('characters'))}>Characters</Choice>
           </Question>
 
           {round && (
@@ -140,30 +151,32 @@ export default function ModeCard({
             </Question>
           )}
 
-          <Question text="Which question?">
-            {mine.map((prompt) => (
-              <div key={prompt.id} className="flex items-center gap-2">
-                <div className="min-w-0 flex-1">{modeButton(prompt)}</div>
-                <button
-                  type="button"
-                  aria-label={`Edit ${getAxis(prompt).label}`}
-                  onClick={() => setEditing(prompt)}
-                  className="focus-pop grid h-11 w-11 flex-shrink-0 place-items-center rounded-pop-sm
-                    text-lg hover:bg-wash"
-                >
-                  <Icon name="pencil" />
-                </button>
-              </div>
-            ))}
-            {modes.map((a) => <div key={a.id}>{modeButton(a.id)}</div>)}
-            {/* Seeded with the pool on screen, so a prompt written under
-                Characters is not saved as a shows one and lost from view. */}
-            {taste && (
-              <Button variant="neutral" size="md" fullWidth onClick={() => setEditing({ items })}>
-                {mine.length > 0 ? 'New prompt' : 'Write your own prompt'}
-              </Button>
-            )}
-          </Question>
+          {!duel && (
+            <Question text="Which question?">
+              {mine.map((prompt) => (
+                <div key={prompt.id} className="flex items-center gap-2">
+                  <div className="min-w-0 flex-1">{modeButton(prompt)}</div>
+                  <button
+                    type="button"
+                    aria-label={`Edit ${getAxis(prompt).label}`}
+                    onClick={() => setEditing(prompt)}
+                    className="focus-pop grid h-11 w-11 flex-shrink-0 place-items-center rounded-pop-sm
+                      text-lg hover:bg-wash"
+                  >
+                    <Icon name="pencil" />
+                  </button>
+                </div>
+              ))}
+              {modes.map((a) => <div key={a.id}>{modeButton(a.id)}</div>)}
+              {/* Seeded with the pool on screen, so a prompt written under
+                  Characters is not saved as a shows one and lost from view. */}
+              {taste && (
+                <Button variant="neutral" size="md" fullWidth onClick={() => setEditing({ items })}>
+                  {mine.length > 0 ? 'New prompt' : 'Write your own prompt'}
+                </Button>
+              )}
+            </Question>
+          )}
 
           {!taste && (
             <Question text={`Whose ${noun}?`}>

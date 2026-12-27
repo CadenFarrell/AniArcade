@@ -154,6 +154,27 @@ A consequence the compare screen has to say out loud: a card can carry conflicts
 sitting in the *same* row on both lists, because everything that moved past it is an
 inversion and conflicts blames both ends of one.
 
+## "This or that": the guided ranking (`duel.js`)
+
+Asked for by Caden (2026-12-26): it is hard to tell your own top 5 apart. The third list format,
+`'duel'`, asks easy questions and works the order out. Same storage, picker and comparison as the
+other lists; `DuelBoard.jsx` routes on `duel.js`'s `nextStep`, which reads everything off the
+saved list, so a half-finished ranking resumes on the same question.
+
+- **Piles come before picks.** A or B only says which is better, never how good, so scores from
+  picks alone would always run 10 to 1. The pile sets a card's score range (`SCORE_RANGE`), and
+  ordering inside a pile takes far fewer picks than ordering the lot (binary insertion).
+- **Only Love is put in order without being asked.** The lower piles wait behind a button, because
+  nobody finishes 200 picks about shows they feel nothing for.
+- **A pile not fully in order has no places or scores, and its cards tie** (`rankOf`): a comparison
+  must not claim an order nobody gave.
+- **The top `CHECK_TOP` of Love are asked about twice**, two disagreements to swap. `duel.test.js`
+  measures that it brings the top five closer to the truth when one tap in twenty is wrong.
+- **It is always about favourites**, so "Which question?" is skipped: `best` for shows, `favchar`
+  for characters. "Love it" is no answer to who wins a fight.
+- **Its cards are the owner's own list**, never the table's shared pool, unlike the other formats.
+- `publishedList` drops how a list was made before it goes to a room; `chosen` can be hundreds of names.
+
 **Tap-to-assign is the primary gesture and the only keyboard path; drag is pointer-only.**
 dnd-kit's `KeyboardSensor` activates on Space/Enter, the same keypress that fires a button's
 click, so wiring it to a tile that is also tap-to-hold makes one key mean two things. Every

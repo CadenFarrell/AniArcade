@@ -21,6 +21,7 @@ export default function TierCompare({ players, listsFor, cardsFor, onBack }) {
         key: keyOf(p.id, list.id),
         label: `${p.name} — ${list.name || 'Untitled list'}`,
         owner: p.name,
+        ownerId: p.id,
         list,
       }))
     ),
@@ -39,7 +40,7 @@ export default function TierCompare({ players, listsFor, cardsFor, onBack }) {
 
   const byId = useMemo(() => {
     if (!a || mismatched) return new Map();
-    return new Map(cardsFor(a.list).map((c) => [c.id, c]));
+    return new Map(cardsFor(a.list, a.ownerId).map((c) => [c.id, c]));
   }, [a, mismatched, cardsFor]);
 
   const result = useMemo(
