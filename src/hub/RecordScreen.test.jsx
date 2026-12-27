@@ -116,7 +116,9 @@ describe('the ways in', () => {
     // The record is not on the menu page any more — the board is games only.
     expect(screen.queryByRole('heading', { name: /your record/i })).toBeNull();
     await user.click(await screen.findByRole('button', { name: 'Your record' }));
-    expect(await screen.findByRole('heading', { level: 1, name: 'Caden' })).toBeTruthy();
+    // The first record of the run renders in ~1.07s on a laptop (measured 2026-12-27),
+    // just past findBy's default second.
+    expect(await screen.findByRole('heading', { level: 1, name: 'Caden' }, { timeout: 5000 })).toBeTruthy();
     await user.click(screen.getByRole('button', { name: '← Hub' }));
     expect(await screen.findByRole('button', { name: 'Your record' })).toBeTruthy();
   });
@@ -157,7 +159,7 @@ describe('RecordScreen achievements', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Achievements' }));
     const ach = screen.getByRole('heading', { name: 'Achievements' }).closest('.card-pop');
     expect(within(ach).getByText('First game').closest('li').textContent).toMatch(/Unlocked/);
-    expect(within(ach).getByText('Legend').closest('li').textContent).toMatch(/Locked\. ?60 \/ 100/);
+    expect(within(ach).getByText('Legend').closest('li').textContent).toMatch(/Locked\. Win 100 games60 \/ 100/);
     fireEvent.click(screen.getByRole('tab', { name: 'Awards' }));
     const col = screen.getByRole('heading', { name: 'Award collection' }).closest('.card-pop');
     expect(within(col).getByText('Lucky shot').closest('li').textContent).toMatch(/×7/);
@@ -208,6 +210,17 @@ describe('RecordScreen tabs', () => {
     expect(screen.getByRole('heading', { name: 'Every game' })).toBeTruthy();
   });
 
+  it.each([[12.86012, '12.9'], [1.98, '2'], [41, '41']])('prints a top score of %s as %s', (score, shown) => {
+    seedProfiles([caden, ayu]);
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(addEntries({}, entriesForGame({
+      game: 'aniframe', table, winnerIds: ['caden'],
+      places: { caden: 1, ayu: 2 }, scores: { caden: score, ayu: 0 }, forIds: ['caden'], at: T0,
+    }))));
+    renderArcade(<RecordScreen profile={caden} games={games} onBack={() => {}} />);
+    expect(screen.getByText('Top score').nextSibling.textContent).toBe(shown);
+    expect(screen.getByText('Avg place').nextSibling.textContent).toBe('1');
+  });
+
   it('folds a ladder into one row that says what is next', async () => {
     const user = userEvent.setup();
     seedProfiles([caden, ayu]);
@@ -217,12 +230,14 @@ describe('RecordScreen tabs', () => {
 
     // Twelve games backfilled: First game and Ten down unlocked, Game night next.
     const row = screen.getByRole('button', { name: /Games played.*2 of 5 steps unlocked/ });
-    expect(row.textContent).toMatch(/Next: Game night · Finish 50 games · 12 \/ 50/);
+    expect(row.textContent).toMatch(/Next: Finish 50 games12 \/ 50/);
+    expect(row.textContent).not.toMatch(/Game night/);
     expect(row.getAttribute('aria-expanded')).toBe('false');
     await user.click(row);
     const steps = document.getElementById(row.getAttribute('aria-controls'));
     expect(steps.hidden).toBe(false);
     expect(within(steps).getByText('Ten down').closest('li').textContent).toMatch(/Unlocked/);
+    expect(within(steps).getByText('Game night')).toBeTruthy();
     expect(within(steps).getByText('Arcade fixture').closest('li').textContent).toMatch(/12 \/ 250/);
   });
 

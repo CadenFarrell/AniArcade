@@ -67,8 +67,24 @@ export function RecordCollection({ rec, games }) {
   );
 }
 
+// What a step asks, with how far along it is held at the right edge. The count
+// never wraps: run into the sentence, "7 / 10" broke across two lines.
+function Goal({ step, before }) {
+  return (
+    <span className="flex items-baseline justify-between gap-3">
+      <span className="min-w-0 text-sm text-fg-helper">
+        <span className="sr-only">{before}</span>
+        {step.detail}
+      </span>
+      <span className="shrink-0 whitespace-nowrap text-xs text-fg-subtle tabular-nums">
+        {step.n} / {step.of}
+      </span>
+    </span>
+  );
+}
+
 // One ladder (games played, wins, streaks, people met, collector) as one row: a pip
-// per step and the next one to go for, folded over every step with its date or
+// per step and what the next one asks (its name is in the fold), folded over every step with its date or
 // progress. Seventeen steps as seventeen rows were most of the tab; folded,
 // nothing is lost — `hidden` rather than unmounted, like GameAwards.
 function Ladder({ ladder }) {
@@ -84,7 +100,7 @@ function Ladder({ ladder }) {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-controls={id}
-        className="focus-pop flex w-full items-center gap-3 p-2 text-left"
+        className="focus-pop flex w-full items-center gap-3 p-3 text-left"
       >
         <span
           aria-hidden="true"
@@ -104,7 +120,7 @@ function Ladder({ ladder }) {
               <span className="sr-only">, {done} of {steps.length} steps unlocked</span>
             </span>
           </span>
-          <span aria-hidden="true" className="my-1 flex gap-1">
+          <span aria-hidden="true" className="my-2 flex gap-1">
             {steps.map((m) => (
               <span
                 key={m.id}
@@ -112,13 +128,13 @@ function Ladder({ ladder }) {
               />
             ))}
           </span>
-          <span className="block text-sm text-fg-helper">
-            {next ? `Next: ${next.title} · ${next.detail} · ${next.n} / ${next.of}` : 'All unlocked'}
-          </span>
+          {next
+            ? <Goal step={next} before="Next: " />
+            : <span className="block text-sm text-fg-helper">All unlocked</span>}
         </span>
         <Icon name="chevron" className={`shrink-0 text-fg-icon transition-transform ${open ? 'rotate-90' : ''}`} />
       </button>
-      <ul id={id} hidden={!open} className="flex flex-col gap-1 border-t border-line p-2">
+      <ul id={id} hidden={!open} className="flex flex-col gap-2 border-t border-line p-2">
         {steps.map((m) => <Milestone key={m.id} m={m} flat />)}
       </ul>
     </li>
@@ -196,7 +212,7 @@ function Milestone({ m, flat = false }) {
   const unlocked = m.at != null;
   const frame = flat ? '' : unlocked ? 'rounded-pop border border-ink' : 'border border-line-strong';
   return (
-    <li className={`flex items-center gap-3 p-2 ${frame}`}>
+    <li className={`flex items-center gap-3 ${flat ? 'p-1' : 'p-3'} ${frame}`}>
       <span
         aria-hidden="true"
         className={`flex shrink-0 items-center justify-center ${flat ? 'h-7 w-7 text-sm' : 'h-10 w-10 text-lg'} ${
@@ -212,14 +228,13 @@ function Milestone({ m, flat = false }) {
         >
           {m.title}
         </span>
-        <span className="block text-sm text-fg-helper">{m.detail}</span>
-        <span className="block text-xs text-fg-subtle tabular-nums">
-          {unlocked ? `Unlocked ${when(m.at)}` : (
+        <span className="mt-1 block">
+          {unlocked ? (
             <>
-              <span className="sr-only">Locked. </span>
-              {m.n} / {m.of}
+              <span className="block text-sm text-fg-helper">{m.detail}</span>
+              <span className="mt-1 block text-xs text-fg-subtle tabular-nums">Unlocked {when(m.at)}</span>
             </>
-          )}
+          ) : <Goal step={m} before="Locked. " />}
         </span>
       </span>
     </li>

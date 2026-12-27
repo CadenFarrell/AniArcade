@@ -176,7 +176,7 @@ comes 1st eventually, so a best stopped saying anything.
 
 Its achievements are `RecordAchievements.jsx`'s two cards. `RecordMilestones`: each ladder
 (games played, wins, streaks, crew, collector: `achievements.js`'s `groupMilestones`) is one
-row with a pip per step and "Next: …", folded over every step with its date or progress; the
+row with a pip per step and the next step's goal and count (its name is in the fold), folded over every step with its date or progress; the
 single milestones are rows of their own, and each game's "ace" waits behind "Show all".
 `RecordCollection`: every game's ten titles from its descriptor, earned ones with a count, as
 "Hall of fame" / "Hall of shame" (the code's `roast`; never renamed in data, which would orphan

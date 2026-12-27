@@ -3,6 +3,7 @@ import Portrait from '../shared/components/Portrait';
 import { readAchievements } from '../shared/hooks/useAchievements';
 import { readHistory } from '../shared/hooks/useRecordResult';
 import { seedFromHistory } from '../shared/utils/achievements';
+import { formatPoints } from '../shared/utils/deadline';
 import { recordDetail } from '../shared/utils/history';
 import { portraitFor } from '../shared/utils/portrait';
 import { splitTitle } from '../shared/utils/splitTitle';
@@ -15,6 +16,11 @@ import RecordLine from './RecordLine';
 // full record is 200 lines (history.js's MAX_PER_PROFILE); all at once is a
 // page nobody scrolls to the end of.
 const PAGE = 20;
+
+// A number on a game card: one decimal at most, and no ".0". History keeps a
+// speed bonus unrounded (12.86012), so it is rounded here, before formatPoints,
+// which would print 1.98 as "2.0".
+const tidy = (n) => formatPoints(Math.round(n * 10) / 10);
 
 // The record's four tabs. One long page was the header, the game cards, ~25
 // milestones, fourteen award bars, head-to-head and the log, about eight phone
@@ -129,13 +135,13 @@ export default function RecordScreen({ profile, games, onBack, backLabel }) {
                     {g.avgPlace != null && (
                       <>
                         <dt>Avg place</dt>
-                        <dd className="font-bold">{g.avgPlace.toFixed(1)}</dd>
+                        <dd className="font-bold">{tidy(g.avgPlace)}</dd>
                       </>
                     )}
                     {g.bestScore != null && (
                       <>
                         <dt>Top score</dt>
-                        <dd className="font-bold">{g.bestScore}</dd>
+                        <dd className="font-bold">{tidy(g.bestScore)}</dd>
                       </>
                     )}
                   </dl>
