@@ -54,6 +54,8 @@ earlier for more points.
 - Guesses can reuse shared/utils/nameMatch.js.
 - Overlap: AniPeek's hint cards are similar; descriptions are short, so maybe 3–4 reveals.
 - Open questions: buzz-in vs everyone answers, typed vs choice, how much to redact.
+- Verdict (2026-12-27, judgement only): very doable. First check how many characters have
+  descriptions long enough to play with.
 
 ## 4. AniPitch — pitch a made-up anime
 A comedy party game in the pitch-and-vote genre. Design our own loop rather than following
@@ -65,6 +67,8 @@ any existing card game's rules.
 - Local: pitches spoken aloud, votes passed round. Online: typed title + one-line pitch.
 - Open questions: prompt categories, what makes the loop our own (e.g. a twist dealt
   mid-pitch, pitches built from the table's own shows), typed vs spoken, vote rules, rounds.
+- Verdict (2026-12-27, judgement only): the recommended next game. No technical obstacle; it
+  depends on how funny the prompts are.
 
 ## Built: AniSketch (was idea 5)
 Draw a character from your list against the clock; everyone else names them, typed online
@@ -90,31 +94,36 @@ dealt (default), picked by the judge from three, or written by the judge. Notes 
 src/games/anidodge/CLAUDE.md.
 
 ## Caden's other ideas (2026-12-08), with what each would take
-Brought with AniFrame; Dodge the judge is built (above), the rest are not. Feasibility as assessed that day:
+Brought with AniFrame; Dodge the judge is built (above), two were dropped ("Also considered", below),
+and these four are not built. Feasibility as assessed that day, each with a verdict from 2026-12-27
+(judgement only, nothing prototyped):
 - **Dub the line.** A clip with an iconic voice line plays, then plays again while a player
   records their own take over it. The arcade has no anime clips (AnimeThemes is openings and
   endings only, no dialogue) and no hosting for user audio on the free tier. Doable without
   clips: show a famous line (aniquiz/famousLines.js) and record each player with the phone's
   mic for the table to hear back on one device, never uploaded.
-- **Secret numbers.** A character beside five numbers that each mean something about them
-  (age, height, episode count, birthday…); guess all five before your lives run out. Needs
-  per-character numbers the arcade does not have (profiles hold role, gender, favourites);
-  AniList has age, birthday and height for some characters, so it would mean a new field in
-  the fact or cast pack and a fallback for the many characters with none.
+  Verdict: only that text version is realistic, and it loses "hear it, then copy it"; online
+  would mean sending recordings between phones.
 - **The column.** A column of linked words with only first letters showing, each connected to
   the one before; players race their columns in alternating turns and may spend a turn on an
   extra letter. Needs a chain generator over the data's links (character → show → studio →
   show → voice actor), which is the hard part.
-- **Silhouette.** Name the character from a blacked-out outline. Portraits are rectangles with
-  backgrounds, so a silhouette needs a cut-out (a segmentation model run offline over the
-  portraits), shipped as static images.
+  Verdict: generated chains could feel obscure; handwritten ones are better but run out.
 - **Guess the moment.** Each player picks an iconic moment and the table asks questions to
   work out each one. Close to AniGuess's ask-and-answer loop over moments instead of
   characters; there is no moment data, so players would describe their own.
+  Verdict: easy to build, but it plays a lot like AniGuess.
 - **Shout over the music.** Answer survey-style questions with what most people picked while
   loud music plays over the question. "Most people" needs survey data the arcade lacks (the
   table's own answers could stand in), and the noise would have to be on-device audio only.
+  Verdict: easy to build, but the table's own answers are a weak "most people" with 3 or 4 players.
 
 ## Also considered
 - Higher or lower on show stats: skipped because AniRank already ranks by facts.
 - Voice-actor categories in AniName: left out because the data is too thin.
+- Secret numbers (Caden's, 2026-12-08: guess five numbers about a character): dropped 2026-12-27.
+  Many characters have no age, height or birthday on AniList, and few fans know them, so it
+  would mostly be blind guessing.
+- Silhouette (Caden's, 2026-12-08: name the character from a blacked-out outline): dropped
+  2026-12-27. Portraits are mostly head-and-shoulders, so many outlines would look alike apart
+  from the hair, and every cut-out would need checking by hand.
