@@ -142,7 +142,7 @@ export default function AniTagSettings({
             />
           </Field>
           <SettingHelp className="mb-5" more={SETTING_HELP.proposalCap.more}>
-            {SETTING_HELP.proposalCap.short} {capHelp}
+            {SETTING_HELP.proposalCap.short} {!readOnly && capHelp}
           </SettingHelp>
 
           <Checkbox
@@ -152,7 +152,7 @@ export default function AniTagSettings({
             className="mb-2"
           />
           <SettingHelp indent more={SETTING_HELP.useCustom.more}>
-            {SETTING_HELP.useCustom.short} {!readOnly && customCount(customCategories)}
+            {readOnly ? SETTING_HELP.useCustom.guest : `${SETTING_HELP.useCustom.short} ${customCount(customCategories)}`}
           </SettingHelp>
         </MoreSettings>
 

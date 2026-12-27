@@ -62,6 +62,8 @@ describe('the settings in a lobby', () => {
       </LobbySettings>,
     );
     expect(container.querySelector('input, select, textarea')).toBeNull();
+    // Nor a line about something only the host can do.
+    expect(container.textContent).not.toMatch(/Between \d+ and|categories you wrote|OffOff/);
     // Mode buttons stay for LobbySettings.css to draw flat; each is one of a picked set.
     for (const b of container.querySelectorAll('button')) expect(b.matches(':disabled')).toBe(true);
   });

@@ -39,6 +39,7 @@ export const SETTING_HELP = {
 
   useCustom: {
     short: 'Add categories you wrote. Each is used once.',
+    guest: 'Categories the host wrote. Each is used once.',
     // Why "used once": everybody watched it be written, so a clause that has
     // already been played is one the whole table can guess.
     more: `To use one again, put it back from the list below.`,
@@ -72,7 +73,7 @@ export const customCount = (categories = []) => {
 export const poolCount = ({ size, players, pool, picked = false }) => {
   const noun = POOL_LABELS[pool]?.plural ?? 'cards';
   const base = `${size} categories about ${noun}.`;
-  if (picked) return `${base} You can also write your own.`;
+  if (picked) return `${base} When you pick one, you can also write your own.`;
   return players > size
     ? `${base} With ${players} playing, some of you will share one.`
     : base;

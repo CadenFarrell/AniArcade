@@ -213,7 +213,7 @@ export default function AniOutSettings({
 // `count` is null on a guest's phone, which cannot see how many the table has.
 function boardsLine(use, count, noun) {
   if (count == null) {
-    return use === 'off' ? 'Off.' : use === 'only' ? 'Only boards the players made.' : 'Boards the players made are mixed in.';
+    return use === 'off' ? 'Only boards the game makes.' : use === 'only' ? 'Only boards the players made.' : 'Boards the players made are mixed in.';
   }
   const have = `${count} ${noun} board${count === 1 ? '' : 's'} ready.`;
   if (use === 'off') return count ? `Off. ${have}` : 'Off. Build some under “Your boards”.';
