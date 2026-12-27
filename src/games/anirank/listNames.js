@@ -11,6 +11,7 @@ const BY_AXIS = {
   fight: () => ['Strongest characters', 'Who wins a fight', 'Power ranking'],
   betray: () => ['Least trustworthy', 'Biggest traitors', 'Loyal to the end'],
   roommate: () => ['Best roommates', 'Who I’d live with', 'Worst roommates'],
+  look: () => ['Best character designs', 'Best outfits', 'Best hair'],
 };
 // "This or that" is always about favourites (duel.js), whatever setup shows.
 const DUEL = {

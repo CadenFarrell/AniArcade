@@ -225,6 +225,19 @@ export const AXES = [
     topLabel: 'BEST',
     bottomLabel: 'WORST',
   },
+  // Asked for as "rate the baddest". It is worded about the DESIGN on purpose:
+  // lists are full of school-age characters and no profile stores an age, so
+  // the question is never how attractive somebody is.
+  {
+    id: 'look',
+    kind: 'opinion',
+    items: 'characters',
+    defaultBlind: false,
+    label: 'Best look → Worst look',
+    prompt: (name) => `Rank these characters by design, hair and outfit, best look to worst, as ${name} would.`,
+    topLabel: 'BEST LOOK',
+    bottomLabel: 'WORST LOOK',
+  },
 ];
 
 export const DEFAULT_AXIS_ID = 'best';
