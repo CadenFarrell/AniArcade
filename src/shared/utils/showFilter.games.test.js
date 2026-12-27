@@ -21,9 +21,11 @@ import { eligibleCards } from '../../games/wavelength/utils/cards';
 import { chainPool } from '../../games/anichain/deal';
 import { draftPool } from '../../games/anidraft/deal';
 import { sketchPool } from '../../games/anisketch/deal';
+import { actPool } from '../../games/aniact/deal';
 import * as chainRules from '../../games/anichain/rules';
 import * as draftRules from '../../games/anidraft/rules';
 import * as sketchRules from '../../games/anisketch/rules';
+import * as actRules from '../../games/aniact/rules';
 
 const OFF = 'Frieren';
 const KEPT = 'Bocchi the Rock!';
@@ -75,6 +77,14 @@ describe('a switched-off show is never in a game\'s pool', () => {
       expect(characterNames(rows).some((n) => offNames.has(n))).toBe(false);
       expect(rows.length).toBeGreaterThan(0);
     }
+  });
+
+  it('AniAct: its characters, its title and its moves', () => {
+    const cards = actPool(players, { showsOff }).map((c) => c.card);
+    expect(cards.some((c) => offNames.has(c.name) || c.name.startsWith(OFF))).toBe(false);
+    expect(cards.some((c) => c.key === 'm:mimic')).toBe(false);
+    expect(actPool(players).some((c) => c.card.key === 'm:mimic')).toBe(true);
+    expect(cards.length).toBeGreaterThan(0);
   });
 
   it('AniOut, whose pool is built after the deal takes the show off', () => {
@@ -163,6 +173,7 @@ describe('the pick rides the game node where a non-host device deals', () => {
     ['AniChain', chainRules, { ids: ['a', 'b'] }],
     ['AniDraft', draftRules, { ids: ['a', 'b'], board: [], roles: [] }],
     ['AniSketch', sketchRules, { ids: ['a', 'b'] }],
+    ['AniAct', actRules, { teams: { red: ['a', 'c'], blue: ['b', 'd'] } }],
   ])('%s', (_name, rules, args) => {
     const game = rules.startGame({ ...args, showsOff });
     expect(game.showsOff).toEqual(showsOff);

@@ -23,6 +23,7 @@ const TONES = {
   cyan: 'bg-pop-cyan text-paper border-pop-cyan',
   rust: 'bg-pop-rust text-paper border-pop-rust',
   mauve: 'bg-pop-mauve text-paper border-pop-mauve',
+  pine: 'bg-pop-pine text-paper border-pop-pine',
   'team-red': 'bg-team-red text-paper border-team-red',
   'team-blue': 'bg-team-blue text-paper border-team-blue',
 };

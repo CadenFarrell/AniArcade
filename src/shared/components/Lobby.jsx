@@ -109,6 +109,7 @@ const YOU_BADGE = {
   cyan: 'cyan',
   rust: 'rust',
   mauve: 'mauve',
+  pine: 'pine',
 };
 
 /**

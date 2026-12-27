@@ -27,6 +27,7 @@ const TONES = {
   cyan: '[--slash:var(--color-pop-cyan)]',
   rust: '[--slash:var(--color-pop-rust)]',
   mauve: '[--slash:var(--color-pop-mauve)]',
+  pine: '[--slash:var(--color-pop-pine)]',
 };
 
 const SIZES = {

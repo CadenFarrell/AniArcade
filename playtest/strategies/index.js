@@ -18,5 +18,6 @@ import anidraft from './anidraft.js';
 import anisketch from './anisketch.js';
 import aniframe from './aniframe.js';
 import anidodge from './anidodge.js';
+import aniact from './aniact.js';
 
-export const strategies = { aniguess, anitune, anirank, anifake, aniwave, anitag, aniquiz, aniturf, anipeek, aniout, aniname, anichain, anidraft, anisketch, aniframe, anidodge };
+export const strategies = { aniguess, anitune, anirank, anifake, aniwave, anitag, aniquiz, aniturf, anipeek, aniout, aniname, anichain, anidraft, anisketch, aniframe, anidodge, aniact };

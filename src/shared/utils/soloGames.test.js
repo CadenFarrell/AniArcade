@@ -10,6 +10,7 @@ import * as anipeek from '../../games/anipeek/rules';
 import * as anichain from '../../games/anichain/rules';
 import * as anidraft from '../../games/anidraft/rules';
 import * as anisketch from '../../games/anisketch/rules';
+import * as aniact from '../../games/aniact/rules';
 import * as aniname from '../../games/aniname/rules';
 import * as aniout from '../../games/aniout/rules';
 
@@ -24,7 +25,7 @@ describe('soloGames', () => {
   });
 
   it('never names a game whose own rules need a crowd', () => {
-    const crowd = { aniguess, anifake, aniwave, anitag, aniturf, anipeek, anichain, anidraft, anisketch };
+    const crowd = { aniguess, anifake, aniwave, anitag, aniturf, anipeek, anichain, anidraft, anisketch, aniact };
     for (const [id, rules] of Object.entries(crowd)) {
       expect(minOf(rules), id).toBeGreaterThan(1);
       expect(SOLO_GAME_IDS, id).not.toContain(id);

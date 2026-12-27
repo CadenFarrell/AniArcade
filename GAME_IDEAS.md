@@ -1,8 +1,8 @@
 # AniArcade — game ideas not built yet
 
-Context for the new chat: AniArcade (this repo) has 16 games — AniGuess, AniTune, AniRank,
+Context for the new chat: AniArcade (this repo) has 17 games — AniGuess, AniTune, AniRank,
 AniFake, AniWave, AniTag, AniQuiz, AniTurf, AniPeek, AniOut, AniName, AniChain, AniDraft, AniSketch,
-AniFrame, AniDodge. Every game has
+AniFrame, AniDodge, AniAct. Every game has
 a local (pass-and-play) and an online (Firebase room) mode, a rules sheet, a playtest bot
 strategy and a smoke test. Read CLAUDE.md first. Things that shape any new game:
 
@@ -11,8 +11,8 @@ strategy and a smoke test. Read CLAUDE.md first. Things that shape any new game:
   role Main/Supporting, gender, portrait, short description, favourites). The fact pack
   (public/facts/) adds ~1000 popular shows: tags, staff, theme songs, Japanese voice
   actors, main/supporting casts. There are NO quotes, synopses or hair/power data anywhere.
-- Big tile words already taken: GUESS TUNE RANK FAKE WAVE TAG QUIZ TURF PEEK OUT NAME CHAIN DRAFT SKETCH FRAME DODGE.
-- All 16 accent inks are taken (the newest is mauve, AniDodge's); a new game needs a new
+- Big tile words already taken: GUESS TUNE RANK FAKE WAVE TAG QUIZ TURF PEEK OUT NAME CHAIN DRAFT SKETCH FRAME DODGE ACT.
+- All 17 accent inks are taken (the newest is pine, AniAct's); a new game needs a new
   decorative colour token in src/index.css (+ accents.js, Badge, Wordmark, Lobby,
   OnlineIdentityCard maps). Each token's comment carries its two contrast ratios.
 - No third-party network in local play; anything new (e.g. quotes) ships as a static file.
@@ -92,6 +92,35 @@ answer in secret. A dodger loses a life for saying what the judge said, or for a
 doesn't fit, a blank or a repeat; last dodger standing wins. Prompts narrow round by round,
 dealt (default), picked by the judge from three, or written by the judge. Notes in
 src/games/anidodge/CLAUDE.md.
+
+## Built: AniAct (Caden's "Anime charades", 2026-12-27)
+Two teams, one actor at a time, their own team guesses: a card named in time is a point. Cards
+are characters, shows and a handwritten deck of famous moves (src/games/aniact/moves.js). Local,
+and online for a table that can see each other. Notes in src/games/aniact/CLAUDE.md. Growing the
+moves deck is the obvious next step.
+
+## Built: "Best look" in AniRank (Caden's "rate the baddest", 2026-12-27)
+An opinion question about character design, hair and outfits.
+
+## Next: guess the anime by emojis (Caden's, 2026-12-27)
+Chosen as the next build after AniAct; it needs a plan of its own.
+- Round: the emojis of one show appear one at a time; name it earlier for more points. It can
+  run on the shared round in src/shared/showGuess/ (AniTune's and AniFrame's).
+- Data: a few hundred handwritten puzzles shipped as a file. The game is only as good as that
+  list, and regular players will eventually have seen them all.
+- The app draws no emoji anywhere else (.claude/rules/styling.md), and phones draw them
+  differently, so decide how they are drawn first.
+
+## Later: swipe and guess your friends (Caden's "smash or pass", 2026-12-27)
+Each round asks a yes/no question about a run of characters ("On your crew?", "Survive a road
+trip with them?", "Trust them with your phone?"). Everyone swipes in secret, then guesses what
+the others said. Settled with Caden: mixed questions, never a sexual one, because many of these
+characters are minors and the arcade stores no ages.
+
+## Parked: guess the character's voice (Caden's, 2026-12-27)
+There is no known free, legitimate source of voice clips: AnimeThemes has openings and endings
+only. The fact pack does name Japanese voice actors, so a text question ("who shares a voice
+with…?") is possible, but AniQuiz is the place for it.
 
 ## Caden's other ideas (2026-12-08), with what each would take
 Brought with AniFrame; Dodge the judge is built (above), two were dropped ("Also considered", below),

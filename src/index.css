@@ -1,4 +1,12 @@
 @import "tailwindcss";
+/* Tailwind reads the whole repo for class names, so one only named in a design note
+   or a comment ships in the hub's startup stylesheet. Left out: the notes, and three
+   classes the design never uses (styling.md; `Screen` is the page shell), which prose
+   about them kept generating. */
+@source not "../**/*.md";
+@source not inline("text-white");
+@source not inline("min-h-screen");
+@source not inline("container");
 
 /* ---------------------------------------------------------------------------
    Fonts — self-hosted so there is no CDN request and no flash of fallback
@@ -110,6 +118,9 @@
   --color-pop-cyan: #0b7a99; /* AniSketch                 4.93 */
   --color-pop-rust: #c4470a; /* AniFrame                  4.94 */
   --color-pop-mauve: #a05a78; /* AniDodge                  4.97 */
+  /* A dark forest green, 31 from its nearest (moss): the only hues left further
+     out are blues that read as asking or whose-turn. */
+  --color-pop-pine: #3a502b; /* AniAct                    8.89 */
 
   --text-color-pop-pink: #ff7aa8;      /* 6.19 */
   --text-color-pop-purple: #b0a8ff;    /* 7.12 */
@@ -127,6 +138,7 @@
   --text-color-pop-cyan: #67d3ee;      /* 8.74 */
   --text-color-pop-rust: #ff9c70;      /* 7.38 */
   --text-color-pop-mauve: #f3a4c0;     /* 7.84 */
+  --text-color-pop-pine: #d3f4be;      /* 12.57 */
 
   /* AniTurf's two teams. Their own role, not pop-red and pop-blue: those mean
      wrong and asking, and a claimed square is neither. Never colour alone on the
@@ -261,6 +273,12 @@
   &.overflow-hidden:hover:not(:disabled),
   &.overflow-hidden:active:not(:disabled) {
     translate: none;
+  }
+  /* And no strip: with no `translate` the card is not its containing block, so it
+     spread over the whole panel and the hovered card took every other card's click
+     (AniAct's and AniSketch's picks, 2026-12-27). */
+  &.overflow-hidden:hover:not(:disabled)::after {
+    content: none;
   }
   &:active:not(:disabled) {
     translate: 0 2px;

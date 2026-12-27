@@ -27,6 +27,7 @@ Play it at **https://aniarcade.web.app/**.
 | **AniSketch** | Draw a character from your list against the clock while everyone races to name them — typed online, shouted on one device. |
 | **AniFrame** | One frame from a random episode, zooming out. Name the anime before the whole shot shows. |
 | **AniDodge** | One judge, a prompt that narrows every round. Say anything that fits — except what the judge says. |
+| **AniAct** | Team charades. Act out a character, a show or a famous move before time runs out. Online, play on a video call. |
 
 Every game has a local mode and an online mode, and every finished game goes into each
 player's play record. Online, the host can take the whole room on to another game from the
