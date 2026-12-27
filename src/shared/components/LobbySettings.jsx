@@ -1,6 +1,8 @@
 import { ReadOnlyContext, useReadOnly } from '../context/readOnlyContext';
 import { HostWaitCard } from './Lobby';
 import { Icon } from '../ui';
+// Its own file, so it loads with a game and not with the hub (.size-limit.js).
+import './LobbySettings.css';
 
 /**
  * A lobby's settings, for everyone in the room: the host's card as it always
@@ -12,7 +14,7 @@ import { Icon } from '../ui';
  * without the card knowing: a new option cannot be left editable by mistake.
  * The controls draw as words in here (useReadOnly, in ui/Field.jsx), because a
  * greyed box still read as one you could edit (Caden's playtest, 2026-12-26);
- * index.css flattens the cards' own mode buttons to the picked one. The fold cannot be a button inside it (disabled too), so
+ * LobbySettings.css flattens the cards' own mode buttons to the picked one. The fold cannot be a button inside it (disabled too), so
  * MoreSettings draws a native <details> instead.
  */
 export default function LobbySettings({ room, children }) {

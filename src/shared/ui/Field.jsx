@@ -58,8 +58,8 @@ export function Field({ label, htmlFor, className = '', children }) {
   // The control it named is words now, so there is nothing to be a label for.
   if (useReadOnly()) {
     return (
-      <div className={`flex flex-wrap items-baseline justify-between gap-x-3 ${className}`}>
-        {label && <span className="text-fg-body">{label}</span>}
+      <div className={`flex flex-wrap items-baseline justify-between gap-3 ${className}`}>
+        <span className="text-fg-body">{label}</span>
         {children}
       </div>
     );

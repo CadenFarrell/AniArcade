@@ -59,7 +59,7 @@ describe('the settings in a lobby', () => {
       </LobbySettings>,
     );
     expect(container.querySelector('input, select, textarea')).toBeNull();
-    // Mode buttons stay for index.css to draw flat; each is one of a picked set.
+    // Mode buttons stay for LobbySettings.css to draw flat; each is one of a picked set.
     for (const b of container.querySelectorAll('button')) expect(b.matches(':disabled')).toBe(true);
   });
 
