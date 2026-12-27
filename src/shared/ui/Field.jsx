@@ -85,7 +85,7 @@ export function Checkbox({ label, className = '', ...rest }) {
     );
   }
   return (
-    <label className={`flex items-center gap-3 cursor-pointer group ${className}`}>
+    <label className={`flex items-center gap-3 cursor-pointer ${className}`}>
       <input
         type="checkbox"
         className="peer sr-only"
@@ -103,7 +103,7 @@ export function Checkbox({ label, className = '', ...rest }) {
       >
         ✓
       </span>
-      <span className="text-fg-strong text-lg group-hover:text-fg-strong transition-colors">{label}</span>
+      <span className="text-fg-strong text-lg">{label}</span>
     </label>
   );
 }
