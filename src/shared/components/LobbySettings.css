@@ -17,6 +17,37 @@
   background: none;
   padding: 0;
 }
-.host-settings :has(> button) {
+/* One setting: its value straight after its name, on any width of screen, and
+   the same line and gap before every one. The value used to sit at the card's
+   far edge, where it was hard to tell which name it went with (Caden,
+   2026-12-27). */
+.setting {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-line);
+  color: var(--color-fg-body);
+}
+/* The fold draws its own line above its first. */
+.host-settings details {
+  margin-top: 0.75rem;
+}
+.host-settings details > div {
+  padding-top: 0;
+}
+.host-settings details > div > .setting:first-child {
+  border-top: 0;
+}
+.setting > span:not(:has(span))::after {
+  content: ': ';
+}
+/* A name with its own blurb under it (AniQuiz's categories): the value leads,
+   since there is no line's end to put it at. */
+.setting:has(> span > span) {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+.host-settings :has(> button, > .setting) {
   display: block;
 }

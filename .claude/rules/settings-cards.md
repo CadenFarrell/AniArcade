@@ -70,7 +70,8 @@ above its picker and is left as it is.
 
 **A guest reads the same card** (`LobbySettings.jsx`; Caden, 2026-12-26): one `<fieldset
 disabled>` around it, so a new option can never be left editable by mistake; and the
-controls draw as WORDS there ("Turn timer  Off"), because a greyed box still read as one to edit:
+controls draw as WORDS there ("Turn timer: Off", the value beside its name and one line between
+settings, `LobbySettings.css`), because a greyed box still read as one to edit:
 `Select`, `Checkbox`, `NumberInput` and `Field` do it themselves, so build an option from those.
 A card's own mode buttons need `aria-pressed`: `LobbySettings.css` keeps the picked one,
 flat, and hides every other button. `LobbySettings.test.jsx` checks every card. `useReadOnly()` is

@@ -4,7 +4,7 @@ import MoreSettings from '../../../shared/components/MoreSettings';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
 import ShowPicker from '../../../shared/components/ShowPicker';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
-import { Card, Checkbox, Field, NumberInput } from '../../../shared/ui';
+import { Card, Checkbox, Field, NumberInput, SettingValue } from '../../../shared/ui';
 import { BOARDS_RANGE, CARDS_RANGE, DEFAULT_PREFS, ROUNDS_RANGE } from '../prefs';
 import { GROUP_POINTS, REASON_POINTS } from '../rules';
 
@@ -31,6 +31,8 @@ const SOURCES = [
 // A row of small pressed buttons: one choice, said by its words and aria-pressed,
 // never by colour alone (the pressed one is an ink fill).
 function Choice({ label, options, value, onPick }) {
+  // A guest's card has the pick as words, like every other setting.
+  if (useReadOnly()) return <SettingValue>{options.find((o) => o.id === value)?.label}</SettingValue>;
   return (
     <div className="mb-2 flex flex-wrap gap-2" role="group" aria-label={label}>
       {options.map((o) => {

@@ -4,7 +4,8 @@ import MoreSettings from '../../../shared/components/MoreSettings';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
 import ShowPicker from '../../../shared/components/ShowPicker';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
-import { Card, Checkbox, Field, NumberInput } from '../../../shared/ui';
+import { useReadOnly } from '../../../shared/context/readOnlyContext';
+import { Card, Checkbox, Field, NumberInput, SettingValue } from '../../../shared/ui';
 import { CHOICES_RANGE, DEFAULT_PREFS, DRAW_SECONDS } from '../prefs';
 import { DRAWER_PER_GUESSER, GUESS_MAX, GUESS_MIN } from '../rules';
 
@@ -15,10 +16,14 @@ import { DRAWER_PER_GUESSER, GUESS_MAX, GUESS_MIN } from '../rules';
  * because the lobby's settings object is what leaves the host's device.
  */
 export default function AniSketchSettings({ values, playerCount, onChange, onReset, players = [], host = false }) {
+  const readOnly = useReadOnly();
   return (
     <Card title="Settings" action={<DetailToggle />} padding="lg" className="mb-6">
       <LapsSetting id="anisketch-laps" value={values.laps} playerCount={playerCount} role="the drawer" onChange={onChange} />
 
+      {readOnly ? (
+        <Field label="Drawing time"><SettingValue>{values.drawSeconds} seconds</SettingValue></Field>
+      ) : (
       <div className="mb-2">
         <span id="anisketch-time-label" className="mb-1.5 block font-display text-sm font-bold text-fg-strong">
           Drawing time
@@ -42,6 +47,7 @@ export default function AniSketchSettings({ values, playerCount, onChange, onRes
           })}
         </div>
       </div>
+      )}
       <SettingHelp className="mb-4" more={`A right guess scores ${GUESS_MAX} at first, down to ${GUESS_MIN} at the end. The drawer scores ${DRAWER_PER_GUESSER} for each player who gets it.`}>
         How long each drawing has.
       </SettingHelp>

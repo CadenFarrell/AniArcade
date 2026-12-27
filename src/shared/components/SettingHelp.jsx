@@ -37,7 +37,7 @@ export default function SettingHelp({ indent = false, more, className = '', chil
     // plus its 3-unit gap. A note under a Field (which has no box) takes no
     // indent — hence the prop rather than baking it in — and nor does a
     // guest's, whose boxes are words.
-    <div className={`${indent && !readOnly ? 'ml-10' : ''} ${className}`}>
+    <div className={readOnly ? 'mt-1' : `${indent ? 'ml-10' : ''} ${className}`}>
       {children && <p className="text-sm text-fg-helper">{children}</p>}
       {/* Rendered in flow rather than as an overlay, the way every other
           disclosure in the app does it (see Combobox's note on why popovers were

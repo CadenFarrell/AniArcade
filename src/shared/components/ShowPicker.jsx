@@ -74,10 +74,10 @@ export default function ShowPicker({
           : `${on} of ${total} ${noun}s.`;
 
   return (
-    <div className={className}>
+    <div className={readOnly ? (shared ? '' : 'setting') : className}>
       {shared && (
         <>
-          <p className="mb-2 text-lg text-fg-strong">Shows</p>
+          {!readOnly && <p className="mb-2 text-lg text-fg-strong">Shows</p>}
           <SharedSwitch shared={shared} disabled={disabled} />
         </>
       )}

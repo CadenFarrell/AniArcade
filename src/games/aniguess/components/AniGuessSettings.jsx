@@ -1,3 +1,4 @@
+import { useReadOnly } from '../../../shared/context/readOnlyContext';
 import { HostNote } from '../../../shared/components/LobbySettings';
 import MoreSettings from '../../../shared/components/MoreSettings';
 import ShowPicker from '../../../shared/components/ShowPicker';
@@ -5,7 +6,7 @@ import { showKeysOf } from '../../../shared/utils/showFilter';
 import { getAssignableAnimeList } from '../utils/characterPool';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
-import { Card, CardRow, Checkbox, Field, NumberInput, PlaceMark, Select } from '../../../shared/ui';
+import { Card, CardRow, Checkbox, Field, NumberInput, PlaceMark, Select, SettingValue } from '../../../shared/ui';
 import { POOLS } from '../../../shared/showGuess/popularPool';
 import PopularDials from '../../../shared/showGuess/PopularDials';
 import { DEFAULT_PREFS, POSITIONS } from '../prefs';
@@ -35,6 +36,7 @@ import MatchLengthSetting from '../../../shared/components/MatchLengthSetting';
 export default function AniGuessSettings({ values, onChange, local, onReset, players = [] }) {
   const { rounds, sharedShowsOnly, twoStepRandom, timerEnabled, timerSeconds, talkMode, pointsPerPosition } = values;
   const popular = values.pool === 'popular';
+  const readOnly = useReadOnly();
 
   // NumberInput hands over an already-parsed, already-clamped number, so this
   // only writes the slot — copied, so the array in state is never mutated.
@@ -71,7 +73,8 @@ export default function AniGuessSettings({ values, onChange, local, onReset, pla
         Run out of time and you lose the turn.
       </SettingHelp>
 
-      {timerEnabled && (
+      {timerEnabled && readOnly && <Field label="Seconds a turn"><SettingValue>{timerSeconds}</SettingValue></Field>}
+      {timerEnabled && !readOnly && (
         <div className="mb-5 ml-10 flex items-center gap-3 text-lg text-fg-strong">
           <span>Seconds:</span>
           {/* Steps by 15 — 30 to 300 in ones is 270 presses. */}
@@ -152,11 +155,15 @@ export default function AniGuessSettings({ values, onChange, local, onReset, pla
           Random picks choose a show first, then a character from it.
         </SettingHelp>
 
-        <p className="mb-1 text-base text-fg-strong">Points for each place:</p>
+        {readOnly ? (
+          <Field label="Points">
+            <SettingValue>{['1st', '2nd', '3rd', 'everyone else'].map((who, i) => `${who} ${pointsPerPosition[i]}`).join(', ')}</SettingValue>
+          </Field>
+        ) : <p className="mb-1 text-base text-fg-strong">Points for each place:</p>}
         {/* One per row rather than four across. Four steppers sharing a row left
             the number narrower than either of its own buttons, and the online
             lobby's max-w-md screen had no width for them at all. */}
-        {POSITIONS.map(({ place, label }, i) => (
+        {!readOnly && POSITIONS.map(({ place, label }, i) => (
           <CardRow key={label}>
             <span className="flex items-center gap-2 text-fg-strong">
               {/* aria-hidden: the label beside it already says the place */}

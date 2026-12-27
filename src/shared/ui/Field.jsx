@@ -56,10 +56,11 @@ export function Label({ className = '', children, ...rest }) {
 // Label + control pair, so callers stop re-typing the wrapper div.
 export function Field({ label, htmlFor, className = '', children }) {
   // The control it named is words now, so there is nothing to be a label for.
+  // LobbySettings.css spaces every `setting` alike, so the card's margins go.
   if (useReadOnly()) {
     return (
-      <div className={`flex flex-wrap items-baseline justify-between gap-3 ${className}`}>
-        <span className="text-fg-body">{label}</span>
+      <div className="setting">
+        <span>{label}</span>
         {children}
       </div>
     );
@@ -77,8 +78,8 @@ export function Field({ label, htmlFor, className = '', children }) {
 export function Checkbox({ label, className = '', ...rest }) {
   if (useReadOnly()) {
     return (
-      <div className={`flex items-baseline justify-between gap-3 ${className}`}>
-        <span className="text-fg-body">{label}</span>
+      <div className="setting">
+        <span>{label}</span>
         <SettingValue>{rest.checked ? 'On' : 'Off'}</SettingValue>
       </div>
     );
