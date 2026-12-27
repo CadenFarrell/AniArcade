@@ -7,6 +7,7 @@ import { countShows } from '../../shared/utils/profileStats';
 import { formatPoints } from '../../shared/utils/deadline';
 import OnlineLobby from './components/OnlineLobby';
 import SyncedClipPlayer from './components/SyncedClipPlayer';
+import StartWithout from './components/StartWithout';
 import OnlineRaceRound from '../../shared/showGuess/OnlineRaceRound';
 import OnlineSimultaneousRound from '../../shared/showGuess/OnlineSimultaneousRound';
 import QuestionReveal from '../../shared/showGuess/QuestionReveal';
@@ -20,7 +21,7 @@ import { useSoundCue } from '../../shared/hooks/useSoundCue';
 import PlayerRow from '../../shared/components/PlayerRow';
 import RoundHeader from '../../shared/components/RoundHeader';
 import SongHints from './components/SongHints';
-import { songMultiplier } from './rules';
+import { promptPlayedMs, songMultiplier } from './rules';
 import { usePrimedAudio } from './hooks/usePrimedAudio';
 import { listSuggestionPool } from '../../shared/showGuess/titleMatch';
 import { isPopularPool, popularSuggestions } from '../../shared/showGuess/popularPool';
@@ -253,6 +254,7 @@ export default function OnlineGame({ onBack, onExit }) {
             windowSeconds={windowSeconds}
             shared={sharedAudio}
             waitingOn={waitingOn}
+            playedMs={() => promptPlayedMs(game, Date.now() + room.serverOffset)}
             clipFraction={question.clipFraction ?? 0.45}
             playbackRate={room.settings?.playbackRate ?? 1}
             clipStartAt={game.clipStartAt}
@@ -268,6 +270,8 @@ export default function OnlineGame({ onBack, onExit }) {
             onUnplayable={() => setClipFailed(true)}
             onProgress={setHeard}
           />
+
+          <StartWithout key={`without:${game.index}`} room={room} />
 
           {/* Driven by the room's shared deadlineAt, corrected per device, so
               nobody's bar runs ahead of the clock their speed is scored on. The

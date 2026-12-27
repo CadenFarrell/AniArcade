@@ -39,28 +39,6 @@ export function zoomStep(fraction) {
 }
 
 /**
- * How far through its answer window the round is, 0–1, at `now` — or null
- * while no window is open. Read off the same fields the rules time answers
- * with, so the crop a player sees and the speed they are scored on are one
- * clock, and online every device derives the same step from the same server
- * instants.
- *
- * A race buzz PAUSES it (the window's `pausedRemainingMs`), exactly as it
- * pauses everyone else's clock: the frame must not widen for the rest of the
- * table while one player types, or a buzz would be a way to show them more.
- */
-export function windowFraction(state, now) {
-  const windowMs = state?.windowMs;
-  if (state?.windowStartAt == null || !windowMs) return null;
-  if (state.phase === 'revealed' || state.phase === 'finished') return 1;
-  let left;
-  if (state.phase === 'buzzed' && state.pausedRemainingMs != null) left = state.pausedRemainingMs;
-  else if (state.deadlineAt != null && state.phase !== 'buzzed') left = state.deadlineAt - now;
-  else return 1;
-  return Math.min(1, Math.max(0, (windowMs - left) / windowMs));
-}
-
-/**
  * The crop for a step: the CSS `scale` and the transform-origin that keeps the
  * question's focal point in view. Origin, not translate, because scaling about
  * a point keeps that point where it is — a focus at (0.3, 0.6) stays at 30%/60%

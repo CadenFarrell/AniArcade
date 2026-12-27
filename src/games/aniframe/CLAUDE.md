@@ -35,7 +35,8 @@ more; the crop shows the table what "earlier" was worth.
 - **Steps, not a smooth zoom.** A picture that is always moving is a picture nobody can study,
   and a step is a moment the table notices ("it's wider now").
 - **`windowFraction(state, now)` reads the window off the rules' own fields**
-  (`windowStartAt`, `windowMs`, `deadlineAt`). So the crop a player sees and the speed they are
+  (`windowStartAt`, `windowMs`, `deadlineAt`), and is in the shared rules, since AniTune places a
+  late phone in the song by it. So the crop a player sees and the speed they are
   scored on are one clock, and online every device derives the same step.
 - **A race buzz freezes the zoom** (`pausedRemainingMs`), the same way it pauses everyone's
   clock. Otherwise a buzz would show the rest of the table more of the frame.

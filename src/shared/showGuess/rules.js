@@ -229,6 +229,45 @@ function elapsedIn(state, now) {
 }
 
 /**
+ * How far through its answer window the round is, 0–1, at `now` — or null
+ * while no window is open. Read off the same fields the rules time answers
+ * with, so AniFrame's crop, AniTune's place in the song and the speed a player
+ * is scored on are one clock, and online every device derives the same answer
+ * from the same server instants.
+ *
+ * A race buzz PAUSES it (the window's `pausedRemainingMs`), exactly as it
+ * pauses everyone else's clock: the frame must not widen for the rest of the
+ * table while one player types, or a buzz would be a way to show them more.
+ */
+export function windowFraction(state, now) {
+  const windowMs = state?.windowMs;
+  if (state?.windowStartAt == null || !windowMs) return null;
+  if (state.phase === 'revealed' || state.phase === 'finished') return 1;
+  let left;
+  if (state.phase === 'buzzed' && state.pausedRemainingMs != null) left = state.pausedRemainingMs;
+  else if (state.deadlineAt != null && state.phase !== 'buzzed') left = state.deadlineAt - now;
+  else return 1;
+  return Math.min(1, Math.max(0, (windowMs - left) / windowMs));
+}
+
+/**
+ * How much of the prompt the room has already had, in ms, at `now` — or null
+ * when that cannot be known. It is where in the song a phone that starts late,
+ * or falls behind, should be.
+ *
+ * The window answers it when there is one, because a buzz pauses the window
+ * and the song together. An untimed round stores no pauses, so the shared
+ * start is only good until the first buzz.
+ */
+export function promptPlayedMs(state, now) {
+  if (!state || state.phase === 'revealed' || state.phase === 'finished') return null;
+  const fraction = windowFraction(state, now);
+  if (fraction != null) return fraction * state.windowMs;
+  if (state.clipStartAt == null || state.phase === 'buzzed' || state.lockedOut?.length) return null;
+  return Math.max(0, now - state.clipStartAt);
+}
+
+/**
  * What one answer is worth.
  *
  * The single scoring function — every path that awards a point goes through it,
@@ -669,6 +708,16 @@ export function revealNow(state, graded = []) {
     },
   };
 }
+
+/**
+ * How long past its deadline an ONLINE clock waits before anyone closes it: an
+ * answer locked in on the last second is still on its way when the first phone
+ * notices the time, and closing on the dot threw it away (and, in Lives, charged
+ * a life for it). AniName and AniQuiz wait the same second. The screen's bar
+ * still drains to the real deadline, and elapsedIn clamps a late answer to the
+ * window. One device has no gap to allow for, so local play passes no grace.
+ */
+export const EXPIRE_GRACE_MS = 1000;
 
 /**
  * The clock ran out.

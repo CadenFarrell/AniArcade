@@ -20,6 +20,17 @@ import { MAX_LOAD_ATTEMPTS } from './ClipPlayer';
 //      device schedules play at that instant, corrected by serverOffset. A short
 //      countdown fills the lead time.
 //
+// READY MEANS BUFFERED, not "knows how long the song is": a phone that said ready
+// on the metadata alone could still be downloading at the shared start, and then
+// played late. A silent play() is what fills the buffer (the ready tap needs one
+// anyway to unlock the element, and iOS downloads nothing until it is asked to
+// play). BUFFER_CAP_MS bounds it, so a slow phone cannot hold the room.
+//
+// A PHONE THAT STARTS LATE JOINS WHERE THE ROOM IS, never at the top: two phones
+// on one table a second apart are an echo. `playedMs` says how much of the clip
+// the room has had. It is checked at the start and after a buzz's pause, once
+// each, because every seek may have to buffer again.
+//
 // A PHONE THAT CANNOT LOAD THE CLIP STILL REPORTS READY. The room starts once
 // every active phone is ready, so a phone stuck in 'error' used to hold every
 // other phone on "Waiting for everyone…" for good — and in everyone-guesses,
@@ -32,6 +43,12 @@ import { MAX_LOAD_ATTEMPTS } from './ClipPlayer';
 // (503 stalls with no error event, no CORS) are handled the same way.
 const STALL_TIMEOUT_MS = 9000;
 const PROGRESS_STEP = 0.05;
+// How long a phone may keep the room waiting on its download.
+const BUFFER_CAP_MS = 5000;
+// HTMLMediaElement.HAVE_FUTURE_DATA: enough to start playing now.
+const CAN_PLAY = 3;
+// Closer to the room than this is left alone: the seek would be heard, and the gap is not.
+const DRIFT_SECONDS = 0.3;
 
 // "Gavin" / "Gavin and Sam" / "Gavin, Sam and Liv".
 function nameList(names) {
@@ -53,6 +70,9 @@ export default function SyncedClipPlayer({
   shared = null,
   // Names of the players the room is still waiting on to be ready.
   waitingOn = [],
+  // How much of the clip the room has already had, in ms (rules.promptPlayedMs),
+  // or null when nobody can say.
+  playedMs = null,
   onReady,
   onStarted,
   onWindowEnded,
@@ -70,6 +90,13 @@ export default function SyncedClipPlayer({
   const [elapsed, setElapsed] = useState(0);
   const [countdown, setCountdown] = useState(0);
   const [attempt, setAttempt] = useState(1);
+  // This phone has told the room it is ready.
+  const [told, setTold] = useState(false);
+  // The clip this element is on now. The element outlives the song, so a play()
+  // that settles late checks this before touching it.
+  const loadRef = useRef(null);
+  const primingRef = useRef(null);
+  const wasPausedRef = useRef(false);
 
   // Effects below are armed once per clip, so they'd capture stale callbacks.
   const readyRef = useRef(onReady); readyRef.current = onReady;
@@ -77,6 +104,41 @@ export default function SyncedClipPlayer({
   const endedRef = useRef(onWindowEnded); endedRef.current = onWindowEnded;
   const unplayableRef = useRef(onUnplayable); unplayableRef.current = onUnplayable;
   const progressRef = useRef(onProgress); progressRef.current = onProgress;
+  const playedRef = useRef(playedMs); playedRef.current = playedMs;
+
+  // Tells the room, once per clip.
+  function sayReady(load) {
+    if (loadRef.current !== load || load.told) return;
+    load.told = true;
+    clearTimeout(load.capTimer);
+    setTold(true);
+    readyRef.current?.();
+  }
+
+  // A silent play, stopped as soon as it sounds: it unlocks the element (from a
+  // tap) and fills the buffer where the clip starts. Ready follows it, or the cap.
+  function primeThenReady(load) {
+    const audio = audioRef.current;
+    // Read before the play, and synchronous when there is nothing to wait for.
+    const buffered = !audio.seeking && audio.readyState >= CAN_PLAY;
+    audio.muted = true;
+    const priming = audio.play()
+      .then(() => {
+        if (loadRef.current !== load) return;
+        audio.pause();
+        audio.muted = false;
+        audio.currentTime = offsetRef.current;
+        shared?.markPrimed(true);
+      })
+      .catch(() => { if (loadRef.current === load) audio.muted = false; })
+      .then(() => {
+        if (primingRef.current === priming) primingRef.current = null;
+        sayReady(load);
+      });
+    primingRef.current = priming;
+    if (buffered) sayReady(load);
+    else load.capTimer = setTimeout(() => sayReady(load), BUFFER_CAP_MS);
+  }
 
   // Load + seek. Mirrors ClipPlayer's stall-retry handling for the flaky CDN.
   useEffect(() => {
@@ -90,6 +152,11 @@ export default function SyncedClipPlayer({
     audioRef.current = audio;
     windowEndedRef.current = false;
     reportedRef.current = -1;
+    wasPausedRef.current = false;
+    primingRef.current = null;
+    const load = { told: false, capTimer: null };
+    loadRef.current = load;
+    setTold(false);
     setState('loading');
     setElapsed(0);
     setAttempt(1);
@@ -102,7 +169,7 @@ export default function SyncedClipPlayer({
     const fail = () => {
       setState('error');
       unplayableRef.current?.();
-      readyRef.current?.();
+      sayReady(load);
     };
 
     const armStallTimer = () => {
@@ -129,10 +196,10 @@ export default function SyncedClipPlayer({
       // Shared fraction, not Math.random(), so every device lands on the same spot.
       offsetRef.current = Math.min(latest, clipFraction * latest);
       audio.currentTime = offsetRef.current;
-      // Already unlocked by an earlier song's tap: no gate, just say ready.
+      // Already unlocked by an earlier song's tap: no gate, just buffer.
       if (shared?.primed) {
         setState('armed');
-        readyRef.current?.();
+        primeThenReady(load);
       } else {
         setState('gate');
       }
@@ -159,6 +226,8 @@ export default function SyncedClipPlayer({
 
     return () => {
       cancelled = true;
+      loadRef.current = null;
+      clearTimeout(load.capTimer);
       clearTimeout(stallTimer);
       clearInterval(tickRef.current);
       clearTimeout(startTimerRef.current);
@@ -180,35 +249,57 @@ export default function SyncedClipPlayer({
   // The Ready tap: a real user gesture, so prime the element for the later,
   // gesture-less programmatic play() and report readiness to the room.
   const handleReady = () => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    audio.muted = true;
-    audio.play()
-      .then(() => {
-        audio.pause();
-        audio.muted = false;
-        audio.currentTime = offsetRef.current;
-        shared?.markPrimed(true);
-      })
-      .catch(() => { audio.muted = false; });
+    if (!audioRef.current || !loadRef.current) return;
     setState('armed');
-    readyRef.current?.();
+    primeThenReady(loadRef.current);
   };
 
-  function startPlayback() {
+  // Moves to where the room is in the clip, if that is known and this phone is
+  // more than a moment away from it.
+  function joinRoom(audio) {
+    const played = playedRef.current?.();
+    if (played == null) return;
+    const end = Number.isFinite(audio.duration) ? audio.duration - 0.5 : Infinity;
+    const target = Math.min(end, offsetRef.current + (played / 1000) * (audio.playbackRate || 1));
+    if (Math.abs(target - audio.currentTime) > DRIFT_SECONDS) audio.currentTime = target;
+  }
+
+  // `live` starts where the room is; a replay starts at the top.
+  function startPlayback({ live = true } = {}) {
+    const load = loadRef.current;
+    if (!audioRef.current || !load) return;
+    // A tap after the shared start: the silent play is still running, and its
+    // own pause() would land on top of this one and stop the song.
+    if (primingRef.current) {
+      primingRef.current.then(() => { if (loadRef.current === load) startPlayback({ live }); });
+      return;
+    }
     const audio = audioRef.current;
-    if (!audio) return;
     clearInterval(tickRef.current);
     audio.currentTime = offsetRef.current;
     audio.volume = 1;
-    const startedAt = audio.currentTime;
+    // The bar and the hints count from the clip's own start, so a phone that
+    // joins partway through shows the same place in it as everyone else.
+    const startedAt = offsetRef.current;
+    if (live) joinRoom(audio);
     setElapsed(0);
 
     audio.play()
-      .then(() => { shared?.markPrimed(true); setState('playing'); startedRef.current?.(); })
+      .then(() => {
+        if (loadRef.current !== load) return;
+        shared?.markPrimed(true);
+        // Again, for a play() that had to wait for the download.
+        if (live) joinRoom(audio);
+        setState('playing');
+        startedRef.current?.();
+      })
       // The unlock did not take (or never happened) — offer a button, and ask
       // for the tap again on the next song.
-      .catch(() => { shared?.markPrimed(false); setState('blocked'); });
+      .catch(() => {
+        if (loadRef.current !== load) return;
+        shared?.markPrimed(false);
+        setState('blocked');
+      });
 
     tickRef.current = setInterval(() => {
       if (!audioRef.current) return;
@@ -247,15 +338,23 @@ export default function SyncedClipPlayer({
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio || state !== 'playing') return;
-    if (paused && !revealed) audio.pause();
-    else audio.play().catch(() => {});
+    if (paused && !revealed) {
+      audio.pause();
+      wasPausedRef.current = true;
+      return;
+    }
+    // Phones hear of a buzz at different moments, so they stopped at slightly
+    // different places.
+    if (wasPausedRef.current && !revealed) joinRoom(audio);
+    wasPausedRef.current = false;
+    audio.play().catch(() => {});
   }, [paused, revealed, state]);
 
   function replay() {
     const audio = audioRef.current;
     if (!audio) return;
-    audio.currentTime = offsetRef.current;
-    startPlayback();
+    // "Play clip" on a phone that refused to start is a late start, not a replay.
+    startPlayback({ live: state === 'blocked' });
   }
 
   const pct = Math.min(100, (elapsed / Math.max(windowSeconds, 1)) * 100);
@@ -285,7 +384,9 @@ export default function SyncedClipPlayer({
 
       {state === 'armed' && (
         <p className="py-2 text-lg">
-          {clipStartAt == null
+          {!told
+            ? 'Loading clip…'
+            : clipStartAt == null
             ? (waitingOn.length ? `Waiting on ${nameList(waitingOn)}…` : 'Waiting for everyone…')
             : `Get ready… ${countdown > 0 ? countdown : ''}`}
         </p>

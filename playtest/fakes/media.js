@@ -9,7 +9,9 @@
 // as fast as the bot advances time, and a ten-second window takes ten seconds
 // of fake time no matter how slow the machine is.
 //
-// A src containing "broken" fires `error` instead, for the unplayable path.
+// A src containing "broken" fires `error` instead, for the unplayable path. One
+// containing "slow" knows its length but has downloaded nothing: its play()
+// waits until finishBuffering(element), as a real one on a bad connection does.
 
 const DURATION = 90;
 const state = new WeakMap();
@@ -18,6 +20,15 @@ const st = (el) => {
   return state.get(el);
 };
 const now = () => Date.now();
+
+/** Lets a "slow" clip's play() go ahead. */
+export function finishBuffering(el) {
+  const s = st(el);
+  s.ready = 4;
+  const waiting = s.waiting ?? [];
+  s.waiting = [];
+  waiting.forEach((go) => go());
+}
 
 let installed = false;
 
@@ -39,15 +50,20 @@ export function installMediaStubs() {
       queueMicrotask(() => {
         if (!src) return;
         if (/broken/.test(src)) { this.dispatchEvent(new Event('error')); return; }
-        s.ready = 4;
+        s.ready = /slow/.test(src) ? 1 : 4;
         this.dispatchEvent(new Event('loadedmetadata'));
-        this.dispatchEvent(new Event('canplay'));
+        if (s.ready === 4) this.dispatchEvent(new Event('canplay'));
       });
     },
   });
   define('play', {
     value() {
       const s = st(this);
+      if (s.ready === 1) {
+        return new Promise((resolve) => {
+          (s.waiting ??= []).push(() => resolve(this.play()));
+        });
+      }
       if (s.startedAt == null) s.startedAt = now();
       queueMicrotask(() => this.dispatchEvent(new Event('playing')));
       return Promise.resolve();

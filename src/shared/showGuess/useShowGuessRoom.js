@@ -258,18 +258,24 @@ export function useShowGuessRoom({ storageKey, deal, orphanMessage }) {
 
   // --- Race ---
 
-  const buzz = useCallback(
-    () => applyGame((game) => rules.buzz(game, myPlayerId, nowRef.current())),
-    [applyGame, myPlayerId]
-  );
+  // In every player action the time is read ONCE, at the press, and never inside
+  // the transaction: that callback runs again whenever somebody else's write got
+  // there first, and a time read there charged the player for the retry.
+  const buzz = useCallback(() => {
+    const at = nowRef.current();
+    return applyGame((game) => rules.buzz(game, myPlayerId, at));
+  }, [applyGame, myPlayerId]);
 
-  const resolveBuzz = useCallback((question, guess, season) => applyGame((game) => {
-    // Only the buzzer resolves, and only while still buzzed — guards a stale tap.
-    if (game.phase !== 'buzzed' || game.buzzedBy !== myPlayerId) return { patch: {} };
-    // Active roster: a wrong buzz should reveal once everyone *still here* is
-    // locked out, not wait on players who have gone.
-    return rules.resolveBuzz(game, question, guess, rosterRef.current.active, nowRef.current(), season);
-  }), [applyGame, myPlayerId, rosterRef]);
+  const resolveBuzz = useCallback((question, guess, season) => {
+    const at = nowRef.current();
+    return applyGame((game) => {
+      // Only the buzzer resolves, and only while still buzzed — guards a stale tap.
+      if (game.phase !== 'buzzed' || game.buzzedBy !== myPlayerId) return { patch: {} };
+      // Active roster: a wrong buzz should reveal once everyone *still here* is
+      // locked out, not wait on players who have gone.
+      return rules.resolveBuzz(game, question, guess, rosterRef.current.active, at, season);
+    });
+  }, [applyGame, myPlayerId, rosterRef]);
 
   const giveUp = useCallback(
     () => applyGame((game) => rules.giveUp(game, liveIds(game))),
@@ -278,9 +284,11 @@ export function useShowGuessRoom({ storageKey, deal, orphanMessage }) {
 
   // --- Simultaneous ---
 
-  const submitAnswer = useCallback((question, text, season) => applyGame((game) =>
-    rules.submitOnlineAnswer(game, question, myPlayerId, text, liveIds(game), nowRef.current(), season)
-  ), [applyGame, myPlayerId, liveIds]);
+  const submitAnswer = useCallback((question, text, season) => {
+    const at = nowRef.current();
+    return applyGame((game) =>
+      rules.submitOnlineAnswer(game, question, myPlayerId, text, liveIds(game), at, season));
+  }, [applyGame, myPlayerId, liveIds]);
 
   // The manual escape hatch, used when someone has wandered off. Charges nobody
   // a life: it is reconciling a departure, and leaving the room should not also
@@ -290,9 +298,15 @@ export function useShowGuessRoom({ storageKey, deal, orphanMessage }) {
   // The clock closing on its own, which is a different event and does charge —
   // sitting out a question you were present for has to cost what guessing wrong
   // costs, or silence is the winning move.
-  const expireQuestion = useCallback((question) => applyGame((game) =>
-    rules.expireQuestion(game, question, liveIds(game), nowRef.current())
-  ), [applyGame, liveIds]);
+  //
+  // `deadlineAt` is the clock this device saw run out, and only that one may be
+  // closed: a wrong buzz landing at the same moment hands the room a NEW clock,
+  // and closing that one ended a question the others still had time on.
+  const expireQuestion = useCallback((question, deadlineAt) => applyGame((game) => (
+    game.deadlineAt !== deadlineAt
+      ? { patch: {} }
+      : rules.expireQuestion(game, question, liveIds(game), nowRef.current())
+  )), [applyGame, liveIds]);
 
   // --- Advancement ---
 
@@ -366,6 +380,11 @@ export function useShowGuessRoom({ storageKey, deal, orphanMessage }) {
     offsetMs: core.serverOffset,
     windowMs: game?.windowMs ?? null,
   });
+  // The one that closes the question: a second later, for answers on their way.
+  const closing = useDeadline(
+    game?.deadlineAt != null ? game.deadlineAt + rules.EXPIRE_GRACE_MS : null,
+    { offsetMs: core.serverOffset },
+  );
 
   // --- Departure reconciliation ----------------------------------------------
   //
@@ -453,18 +472,19 @@ export function useShowGuessRoom({ storageKey, deal, orphanMessage }) {
   // end of an ordinary question. It is also the only gate in the app that closes
   // without anyone doing anything.
   //
-  // The one-shot key carries the question index *and* the phase. A race question
-  // can expire twice — the buzz window, then a buzzer's answer window — without
-  // the view or the index changing, and a key that named only the index would
-  // fire once and leave the room parked on a dead deadline forever. That is the
-  // trap CLAUDE.md describes for `once`: name whatever the thing is meant to
-  // happen once *per*.
+  // The one-shot key names the DEADLINE. A race question can expire many times
+  // without the view or the index changing — the buzz window, and every buzzer's
+  // answer window. It named the index and the phase until 2026-12-27, so the
+  // second player to buzz and run out of time was never timed out, and the room
+  // sat on a dead clock until they answered or left. That is the trap CLAUDE.md
+  // describes for `once`: name whatever the thing is meant to happen once *per*.
   const currentQuestion = state?.round?.[game?.index ?? 0] ?? null;
   useEffect(() => {
     if (state?.view !== 'round' || !game || game.phase === 'revealed' || game.phase === 'finished') return;
-    if (!clock.expired) return;
-    once(`expire:${game.index}:${game.phase}`, () => expireQuestion(currentQuestion));
-  }, [clock.expired, state?.view, game, currentQuestion, once, expireQuestion]);
+    if (!closing.expired) return;
+    const { deadlineAt } = game;
+    once(`expire:${game.index}:${deadlineAt}`, () => expireQuestion(currentQuestion, deadlineAt));
+  }, [closing.expired, state?.view, game, currentQuestion, once, expireQuestion]);
 
   return {
     uid: core.uid, roomCode, myPlayerId,

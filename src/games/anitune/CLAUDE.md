@@ -58,8 +58,15 @@ durations. Devices agree on *when*, while disagreeing by hundreds of ms on *how 
   abbreviations.
 - **`expireQuestion` is the one gate in the app that closes on time** rather than on
   consensus or a departure: a present player who never answers is something presence cannot
-  see. Its one-shot key names the question index AND the phase, because a race question can
-  expire twice (the buzz window, then the buzzer's answer window) without either changing.
+  see. Its one-shot key names the DEADLINE, because a race question can expire many times (the
+  buzz window, then each buzzer's answer window). Naming the index and phase left the second
+  buzzer on a question never timed out (2026-12-27). It closes only the deadline it saw.
+- **Online, a clock closes `EXPIRE_GRACE_MS` (1s) after it runs out**, so an answer locked in on
+  the last second still arrives. The bar drains to the real deadline.
+- **A player's action reads the time once, at the press**, never inside the transaction, whose
+  callback runs again when another write got there first.
+- **The first buzz to reach the server wins**, not the earliest press (Caden, 2026-12-27): comparing
+  presses means holding every buzz back a third of a second.
 - **`resumeRound` re-asks the question rather than resuming mid-question:** a saved deadline is
   a moment that has already passed. Scores, lives and the elimination order carry over; the
   pass order is rebuilt from the survivors. It returns `null` (offer a fresh game), never
@@ -139,6 +146,11 @@ A guess that fits two shows is a coin toss, not an answer.
   fraction, and plays at a server-time `clipStartAt` corrected by `serverOffset`. **A phone
   that cannot load the clip still reports ready**, or one broken phone holds the room on
   "Waiting for everyone…" forever; it answers from what the others hear.
+  - **Ready means buffered**: a silent play fills the buffer first, for five seconds at most.
+  - **A late phone joins where the room is** (`promptPlayedMs`), at its start and after a buzz.
+  - **A player who never taps** holds the song until the host presses "Start without them", offered
+    after ten seconds (`StartWithout.jsx`). Their tap still joins the song partway through. Not a
+    timeout, because a song can cost a life.
 
 ## Local and online
 

@@ -79,6 +79,22 @@ describe('AniTune online', () => {
     expect(syncErrors(rest)).toEqual([]);
   });
 
+  // The second one was never timed out (2026-12-27): the room sat on a dead clock.
+  it('race: two buzzers running out of time in a row still ends the song', async () => {
+    const devs = [mk('h4'), mk('b4')];
+    const [A, B] = devs;
+    await seatTable(devs, [profile('Jon'), profile('Kim')]);
+    await A.act((r) => r.startGame({ ...BASE, mode: 'race', timed: true, answerSeconds: 2 }));
+    await until(() => devs.every((d) => d.r.view === 'round'), { what: 'round' });
+    await startClip(devs);
+    await until(() => devs.every((d) => d.r.game.windowStartAt != null), { what: 'window open' });
+    await A.act((r) => r.buzz());
+    await until(() => devs.every((d) => d.r.game.lockedOut.length === 1), { what: 'first buzzer timed out', timeout: 15_000 });
+    await B.act((r) => r.buzz());
+    await until(() => devs.every((d) => d.r.game.phase === 'revealed'), { what: 'second buzzer timed out', timeout: 15_000 });
+    expect(syncErrors(devs)).toEqual([]);
+  });
+
   it('a host who vanishes while finding songs does not strand the room', async () => {
     hang = true;
     const devs = [mk('h3'), mk('b3'), mk('c3')];
