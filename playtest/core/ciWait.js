@@ -12,6 +12,11 @@ const MINUTE = 60_000;
 export const PATIENCE = 90 * MINUTE;
 const NO_RUN_YET = 3 * MINUTE;
 
+// CI is done in a minute or two and /ship is waiting on it to deploy, so it is asked
+// about twice as often. Everything else keeps to a minute: 60 requests an hour is the
+// whole address's allowance, for every session here.
+const pace = (workflow) => (workflow === 'CI' ? MINUTE / 2 : MINUTE);
+
 class GaveUp extends Error {}
 
 const ok = (c) => c === 'success' || c === 'skipped' || c === 'neutral';
@@ -60,13 +65,13 @@ export async function watchRun({ workflow, jobName = null, sha, api, fetch, slee
     // A push takes a few seconds to start its runs; one that is only .md starts none.
     while (!run) {
       if (waited >= NO_RUN_YET) throw new GaveUp(`no ${workflow} run for ${sha.slice(0, 7)} (a docs-only push starts none)`);
-      await wait(MINUTE);
+      await wait(pace(workflow));
       run = await findRun();
     }
 
     let green = true;
     let jobs;
-    for (;; await wait(MINUTE)) {
+    for (;; await wait(pace(workflow))) {
       if (jobName) {
         // The jobs alone, once they are listed: requests are 60 an hour for the
         // whole address, and /ship runs three of these at a time.

@@ -32,8 +32,9 @@ Otherwise:
 npm run gate
 ```
 
-That is lint, the unit suite, the build and the size budget, side by side when there is RAM
-for it (`scripts/gate.js`); it prints a line each, and the end of a failing one's log. Run it
+That is lint, the unit tests, the build and the size budget, side by side when there is RAM
+for it (`scripts/gate.js`). When only one game changed it leaves the other games' own tests to CI,
+which always runs them all; it says which, and `-- --all` runs every one here. It prints a line each, and the end of a failing one's log. Run it
 in the background, not as a foreground wait: its exit wakes you. Locally that is all: the smoke suite
 and the online and browser playtest layers run on GitHub after the push
 (`.github/workflows/playtest.yml`), so don't run them here. The one local extra: a change to a
@@ -105,9 +106,11 @@ A push whose every changed file is `.md` starts no run (`paths-ignore` in `ci.ym
 poll for one, report "CI: not run (docs only)". GitHub skips only when EVERY file matches, so
 a mixed push runs as usual.
 
-Two workflows start per push: **CI** (lint, tests, build, size; about three minutes) and
-**Playtest** (smoke, and every playtest layer on the games the push reaches; ten minutes or so
-when that is all of them). Never sleep or loop on them yourself.
+Two workflows start per push: **CI** (lint, every test, build, size; a minute or two) and
+**Playtest** (smoke, and every playtest layer on the games the push reaches; the longest wait
+of the two when that is all of them). Never sleep or loop on them yourself.
+If this ship deploys Hosting, make the clean checkout and its build (step 5) while CI runs, and
+deploy from it only once CI is green. A red CI throws that build away.
 
 - **CI is the deploy gate.** A red CI is a stop: read the log (`html_url`), fix, ship again.
   Remember CI is Linux and case-sensitive.

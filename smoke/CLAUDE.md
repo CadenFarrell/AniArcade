@@ -6,7 +6,8 @@ still holds the cross-game architecture these notes build on.
 `smoke/` is the online half, and it is kept out of `npm test` on purpose: it needs an
 emulator and sits out `GRACE_MS` again and again — 5s here, not the real 20s, through
 `VITE_TEST_GRACE_MS` in its config (`src/shared/utils/presence.js` says why only vitest may
-shorten it). It runs on GitHub on every push (`.github/workflows/playtest.yml`); run it
+shorten it). It runs on GitHub on every push, its files dealt to two machines
+(`.github/workflows/playtest.yml`); run it
 locally only when asked or when fixing a failure it found, and in the background. It has its own
 `smoke/vitest.config.js`, and `test:smoke` wraps it in `firebase emulators:exec`, so each
 run gets a fresh database. `harness.js` mounts the game's REAL online hook once per

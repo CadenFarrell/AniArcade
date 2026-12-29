@@ -1,6 +1,6 @@
 // prepareQuestions against a canned AnimeThemes: how many requests a deal costs,
 // what it caches, and the two API shapes that would fail silently if broken.
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach, afterAll, afterEach, vi } from 'vitest';
 import { popularEntries, popularSampleSize, prepareQuestions, slimThemes } from './buildQuestions';
 import { decodeIndex } from '../../../shared/utils/stillsFormat';
 import { loadStillsIndex } from '../../../shared/services/stillsPack';
@@ -108,6 +108,22 @@ function fakeApi({ missing = new Set(), searchable = new Set(), latencyMs = 0 } 
   return { fetch, calls, startedAt };
 }
 
+// The client really does space its requests 300ms apart, and waiting that out was 12s of
+// every run. So the whole file runs on fake time. The clock and the timers TOGETHER, and
+// from start to finish: the client's throttle keeps its next free slot at module level, so
+// a clock faked for one test alone would leave that slot far from the time the next reads.
+beforeAll(() => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] }));
+afterAll(() => vi.useRealTimers());
+
+// prepareQuestions, moving time on to each timer it is waiting for.
+async function deal(...args) {
+  let done = false;
+  const dealt = prepareQuestions(...args).finally(() => { done = true; });
+  dealt.catch(() => {}); // the caller's await reports it
+  while (!done) await vi.advanceTimersToNextTimerAsync();
+  return dealt;
+}
+
 let store;
 beforeEach(() => {
   store = memoryStorage();
@@ -119,7 +135,7 @@ describe('prepareQuestions', () => {
   it('deals a cold 120-show pool in five requests, not two per show', async () => {
     const api = fakeApi();
     vi.stubGlobal('fetch', api.fetch);
-    const out = await prepareQuestions(table(imported(120)), { roundSize: 10 });
+    const out = await deal(table(imported(120)), { roundSize: 10 });
 
     expect(api.calls).toHaveLength(5);
     expect(api.calls.every((c) => c.op === 'ByAniList')).toBe(true);
@@ -139,20 +155,20 @@ describe('prepareQuestions', () => {
     const api = fakeApi({ latencyMs: 1000 });
     vi.stubGlobal('fetch', api.fetch);
     const t = Date.now();
-    await prepareQuestions(table(imported(100)));
+    await deal(table(imported(100)));
     const elapsed = Date.now() - t;
 
     expect(api.calls).toHaveLength(4);
     expect(elapsed).toBeLessThan(3000);
     const gaps = api.startedAt.slice(1).map((at, i) => at - api.startedAt[i]);
-    // The client's 300ms floor, less timer slop.
-    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(280);
+    // The client's 300ms floor, exactly: fake time has no slop.
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(300);
   }, 15000);
 
   it('asks only for the fields AniTune reads', async () => {
     const api = fakeApi();
     vi.stubGlobal('fetch', api.fetch);
-    await prepareQuestions(table(imported(1)));
+    await deal(table(imported(1)));
     const { query, variables } = api.calls[0];
     expect(variables).toEqual({ ids: [1] });
     expect(query).toContain('audio { link }');
@@ -165,11 +181,11 @@ describe('prepareQuestions', () => {
   it('makes no request at all on a warm cache', async () => {
     const first = fakeApi();
     vi.stubGlobal('fetch', first.fetch);
-    const cold = await prepareQuestions(table(imported(5)));
+    const cold = await deal(table(imported(5)));
 
     const second = fakeApi();
     vi.stubGlobal('fetch', second.fetch);
-    const warm = await prepareQuestions(table(imported(5)));
+    const warm = await deal(table(imported(5)));
 
     expect(second.calls).toHaveLength(0);
     expect(warm.questions.map((q) => q.id)).toEqual(cold.questions.map((q) => q.id));
@@ -178,7 +194,7 @@ describe('prepareQuestions', () => {
   it('searches an id-less show by title, then batches its themes by slug', async () => {
     const api = fakeApi({ searchable: new Set(['Cowboy Bebop', 'Trigun']) });
     vi.stubGlobal('fetch', api.fetch);
-    const out = await prepareQuestions(table([handAdded('Cowboy Bebop'), handAdded('Trigun')]));
+    const out = await deal(table([handAdded('Cowboy Bebop'), handAdded('Trigun')]));
 
     expect(api.calls.map((c) => c.op)).toEqual(['Search', 'Search', 'Slugs']);
     expect(out.questions.map((q) => q.animeTitle)).toEqual(['Cowboy Bebop', 'Cowboy Bebop', 'Trigun', 'Trigun']);
@@ -189,7 +205,7 @@ describe('prepareQuestions', () => {
     // fields — and a slug that matches nothing comes back null, not an error.
     const api = fakeApi({ searchable: new Set(['Trigun', 'Cowboy Bebop']) });
     vi.stubGlobal('fetch', api.fetch);
-    await prepareQuestions(table([handAdded('Trigun'), handAdded('Cowboy Bebop')]));
+    await deal(table([handAdded('Trigun'), handAdded('Cowboy Bebop')]));
 
     const slugCall = api.calls.find((c) => c.op === 'Slugs');
     expect(Object.values(slugCall.variables).sort()).toEqual(['cowboy_bebop', 'trigun']);
@@ -199,7 +215,7 @@ describe('prepareQuestions', () => {
   it('falls back to the title search when AnimeThemes has no AniList link', async () => {
     const api = fakeApi({ missing: new Set([2]), searchable: new Set(['Show 2']) });
     vi.stubGlobal('fetch', api.fetch);
-    const out = await prepareQuestions(table(imported(3)));
+    const out = await deal(table(imported(3)));
 
     expect(api.calls.map((c) => c.op)).toEqual(['ByAniList', 'Search', 'Slugs']);
     expect(out.unresolved).toEqual([]);
@@ -208,19 +224,19 @@ describe('prepareQuestions', () => {
 
   it('does not repeat a title search that already came up empty', async () => {
     vi.stubGlobal('fetch', fakeApi().fetch);
-    const first = await prepareQuestions(table([handAdded('Nothing Here')]));
+    const first = await deal(table([handAdded('Nothing Here')]));
     expect(first.unresolved.map((a) => a.title)).toEqual(['Nothing Here']);
 
     const again = fakeApi();
     vi.stubGlobal('fetch', again.fetch);
-    const second = await prepareQuestions(table([handAdded('Nothing Here')]));
+    const second = await deal(table([handAdded('Nothing Here')]));
     expect(again.calls).toHaveLength(0);
     expect(second.unresolved.map((a) => a.title)).toEqual(['Nothing Here']);
   });
 
   it('caches nothing for a dropped request, so the next game tries again', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('down', { status: 404 })));
-    const out = await prepareQuestions(table(imported(2)));
+    const out = await deal(table(imported(2)));
     expect(out.unresolved).toHaveLength(2);
     // ...and says the network failed, so the screen does not blame the shows.
     expect(out.networkFailed).toBe(true);
@@ -228,14 +244,14 @@ describe('prepareQuestions', () => {
 
     const api = fakeApi();
     vi.stubGlobal('fetch', api.fetch);
-    const retry = await prepareQuestions(table(imported(2)));
+    const retry = await deal(table(imported(2)));
     expect(api.calls).toHaveLength(1);
     expect(retry.unresolved).toEqual([]);
   });
 
   it('reports a clean deal as no network failure', async () => {
     vi.stubGlobal('fetch', fakeApi().fetch);
-    const out = await prepareQuestions(table(imported(3)));
+    const out = await deal(table(imported(3)));
     expect(out.networkFailed).toBe(false);
   });
 
@@ -249,7 +265,7 @@ describe('prepareQuestions', () => {
     }));
     const api = fakeApi();
     vi.stubGlobal('fetch', api.fetch);
-    const out = await prepareQuestions(table([handAdded('Trigun')]));
+    const out = await deal(table([handAdded('Trigun')]));
     expect(api.calls.map((c) => c.op)).toEqual(['Slugs']);
     expect(out.themeless).toEqual([]);
     expect(out.questions.length).toBeGreaterThan(0);
@@ -258,7 +274,7 @@ describe('prepareQuestions', () => {
   it('deletes the oversized v2 theme cache', async () => {
     store.setItem('anitune_theme_cache_v2', JSON.stringify({ big: { themes: [], cachedAt: 0 } }));
     vi.stubGlobal('fetch', fakeApi().fetch);
-    await prepareQuestions(table(imported(1)));
+    await deal(table(imported(1)));
     expect(store.getItem('anitune_theme_cache_v2')).toBeNull();
     expect(store.getItem('anitune_theme_cache_v3')).not.toBeNull();
   });
@@ -306,30 +322,21 @@ describe('slimThemes', () => {
   });
 });
 
-// Last in the file: whatever slots its retries reserved in the shared throttle
-// cannot hold up a later test.
 describe('a failing API', () => {
   it('backs off on a 503 even when Retry-After is hidden, then reports it', async () => {
     // CORS hides Retry-After, and Number(null) is 0: the REST build retried a
     // 503 instantly four times in ~3s. Now a missing header means backoff.
-    // setTimeout only: faking Date too would push the client's module-level
-    // throttle clock a minute ahead of the real one for every later test.
-    vi.useFakeTimers({ toFake: ['setTimeout'] });
-    try {
-      const fetch = vi.fn(async () => new Response('<html>503</html>', { status: 503 }));
-      vi.stubGlobal('fetch', fetch);
-      const pending = prepareQuestions(table(imported(1)));
-      await vi.advanceTimersByTimeAsync(1500);
-      // Two attempts inside the first 1.5s means no backoff happened.
-      expect(fetch.mock.calls.length).toBeLessThanOrEqual(1);
-      await vi.advanceTimersByTimeAsync(60000);
-      const out = await pending;
-      expect(fetch).toHaveBeenCalledTimes(4);
-      expect(out.networkFailed).toBe(true);
-      expect(out.unresolved).toHaveLength(1);
-    } finally {
-      vi.useRealTimers();
-    }
+    const fetch = vi.fn(async () => new Response('<html>503</html>', { status: 503 }));
+    vi.stubGlobal('fetch', fetch);
+    const pending = prepareQuestions(table(imported(1)));
+    await vi.advanceTimersByTimeAsync(1500);
+    // Two attempts inside the first 1.5s means no backoff happened.
+    expect(fetch.mock.calls.length).toBeLessThanOrEqual(1);
+    await vi.advanceTimersByTimeAsync(60000);
+    const out = await pending;
+    expect(fetch).toHaveBeenCalledTimes(4);
+    expect(out.networkFailed).toBe(true);
+    expect(out.unresolved).toHaveLength(1);
   });
 });
 
@@ -352,7 +359,7 @@ describe('the popular pool', () => {
     loadStillsIndex.mockResolvedValue(packIndex);
     const api = fakeApi();
     vi.stubGlobal('fetch', api.fetch);
-    const out = await prepareQuestions([{ id: 'p1', animeList: [] }], { pool: 'popular', roundSize: 10 });
+    const out = await deal([{ id: 'p1', animeList: [] }], { pool: 'popular', roundSize: 10 });
 
     // A sample of 30 shows: two id batches, no title search.
     expect(api.calls.map((c) => c.op)).toEqual(['ByAniList', 'ByAniList']);
@@ -368,7 +375,7 @@ describe('the popular pool', () => {
     loadStillsIndex.mockResolvedValue(null);
     const api = fakeApi();
     vi.stubGlobal('fetch', api.fetch);
-    const out = await prepareQuestions([], { pool: 'popular' });
+    const out = await deal([], { pool: 'popular' });
     expect(out).toMatchObject({ round: [], packFailed: true, networkFailed: false });
     expect(api.calls).toHaveLength(0);
   });

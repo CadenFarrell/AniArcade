@@ -17,8 +17,8 @@ npm run playtest -- --shards 1                     # local/online in one process
 **Where they run: on GitHub, not here** (`.github/workflows/playtest.yml`, `ci.js`; since
 2026-12-17). Every push to main plays, layer by layer, the games reached by everything since the
 last commit that layer was green on (the
-browser layer split over three machines with Playwright's `--shard`, the online layer over two
-by whole games); every night plays
+browser layer split over five machines with Playwright's `--shard`, the online layer over three
+by whole games: `PARTS` in `core/baseline.js`); every night plays
 everything, except a layer nothing has reached since its last green nightly; the Actions tab's "Run workflow" button plays a
 chosen layer and game. The laptop runs only the local layer for one game while building,
 or a one-seed replay of a failure the cloud found. The emulator suites sit out a 5s test

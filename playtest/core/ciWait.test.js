@@ -73,6 +73,19 @@ describe('watchRun', () => {
     expect(asked).toBe(4); // finding the run, then the jobs three times
   });
 
+  // The smoke suite is two machines' work under one name (playtest.yml).
+  it('waits for every job of the name, and one red is red', async () => {
+    const at = (a, b) => ({ runs: [run(RUNNING)], jobs: { 1: [job('smoke', a), job('smoke', b)] } });
+    const green = await watch([at(done(), RUNNING), at(done(), done())], { jobName: 'smoke' });
+    expect(green).toMatchObject({ code: 0, turns: 1 });
+    expect((await watch([at(done(), done('failure'))], { jobName: 'smoke' })).code).toBe(1);
+  });
+
+  it('asks about CI twice a minute and the rest once', async () => {
+    const paused = async (workflow) => (await watch([{ runs: [run(RUNNING, { name: workflow })], jobs: {} }], { workflow })).turns;
+    expect(await paused('CI')).toBe(2 * await paused('Playtest'));
+  });
+
   it('says so when a finished run never had the job', async () => {
     const { code, out } = await watch([{ runs: [run(done())], jobs: { 1: [job('other', done())] } }], { jobName: 'smoke' });
     expect(code).toBe(2);

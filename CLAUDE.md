@@ -40,13 +40,14 @@ npm run generate:facts # regenerate the fact pack in public/facts/ (Node script)
 npm run generate:casts # regenerate the cast pack in public/casts/ (Node script, a few minutes)
 npm run generate:stills # regenerate AniFrame's episode stills in public/stills/ (Node script)
 npm run generate:popular # regenerate the art a visitor with no list sees (src/hub/popularArt.js)
-npm run gate          # what CI checks (lint, test, build, size), side by side when RAM allows
+npm run gate          # lint, build, size and the tests this change can break (-- --all: every test)
 npm run size          # the hub's startup budget, over dist/ (run npm run build first)
 npm run knip          # unused files, exports and dependencies, across app, bots and scripts
 ```
 
 CI (`.github/workflows/ci.yml`) runs `npm run lint`, `npm test`, `npm run build` and
-`npm run size` on every push and pull request, on Linux. That makes the filesystem **case-sensitive** there, unlike
+`npm run size` on every push and pull request, on Linux, the tests dealt to three machines beside
+the rest. That makes the filesystem **case-sensitive** there, unlike
 this Windows checkout, so an import whose casing is off passes here and fails in CI (the
 `kanaText.js` story in `.claude/rules/styling-assets.md` is the same trap the other way round).
 
@@ -90,9 +91,10 @@ traps behind both are in `.claude/rules/testing.md`.
 nothing — no tests, lint or build, mid-work or at `/ship` (nothing lints, builds or fs-scans a
 `.md`; CI skips those pushes too). While building code, don't rerun after each edit — the edit
 hook already lints what it covers as it is written. When a piece is done, run only what it touches
-(`npx vitest run src/games/<game>`, or the shared module's own `.test.js`), once. The full suite
-runs once, as `/ship`'s gate, and CI runs it again. The full output is long, and every retry
-reads it again.
+(`npx vitest run src/games/<game>`, or the shared module's own `.test.js`), once. CI runs the
+full suite on every push, and nothing is deployed until it is green. So `/ship`'s gate leaves out
+the other games' own tests when only one game changed (`playtest/core/affected.js`); shared code,
+config or any doubt still runs them all. The full output is long, and every retry reads it again.
 
 `smoke/` is the online half (`npm run test:smoke`), kept out of `npm test` on purpose; how
 its harness simulates one device per player is in `smoke/CLAUDE.md`. Never `await` an

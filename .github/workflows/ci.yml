@@ -18,7 +18,26 @@ on:
 permissions:
   contents: read
 
+# The unit tests are most of the time, so they are dealt to three machines beside the
+# rest (2026-12-29: one after another was about three minutes). A run is green only when
+# every job is, and scripts/ci-wait.js waits for them all.
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      # Every slice reports, whatever another found.
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test -- --shard=${{ matrix.part }}/3
+
   check:
     runs-on: ubuntu-latest
     steps:
@@ -29,7 +48,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
-      - run: npm test
       - run: npm run build
       # The hub's startup budget (.size-limit.js): a game imported statically
       # instead of through lazyGame lands in the hub bundle and fails here.

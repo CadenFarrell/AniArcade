@@ -8,7 +8,7 @@
 //
 // No token (`gh` is not installed): a public repo's runs, jobs and annotations are
 // readable without one, at 60 requests an hour for the whole address. So it asks
-// once a minute at most, and when GitHub says the hour is used up it waits that out.
+// once a minute at most (CI, which a deploy waits on, every 30 seconds), and when GitHub says the hour is used up it waits that out.
 // A failure prints each failing job's annotations, which carry the replay command.
 //
 // A Playtest sweep still waiting when a newer push arrives is dropped for it

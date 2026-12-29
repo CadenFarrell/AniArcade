@@ -11,8 +11,11 @@ import { partGames } from './shard.js';
 
 // The machines each layer is dealt to. Online is 20 minutes on one, whole games split
 // by how long each takes (costs.json); the browser layer is most of a sweep's time
-// (~74 min on the laptop at one worker) and Playwright deals out its tests.
-export const PARTS = { local: [''], online: ['1/2', '2/2'], browser: ['1/3', '2/3', '3/3'] };
+// (~74 min on the laptop at one worker) and Playwright deals out its tests. With the smoke
+// suite's two and CI's four, a push starts about 15 jobs; GitHub runs 20 at once for free,
+// so more slices here would only make two pushes wait on each other.
+const slices = (n) => Array.from({ length: n }, (_, i) => `${i + 1}/${n}`);
+export const PARTS = { local: [''], online: slices(3), browser: slices(5) };
 
 // Which layer a job of playtest.yml vouches for, by its name: "smoke", or
 // "sweep / browser 2/3" (the calling job, then playtest-sweep.yml's own). Rename a job

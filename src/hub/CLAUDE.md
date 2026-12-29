@@ -268,7 +268,7 @@ where the words are.
 slab covers everything, and ignores any press until `WIPE_MS` — two taps on two tiles would
 otherwise queue two swaps. `PanelWipe` also catches pointer events for that half-second.
 Tests that press again after a wipe must wait for `[data-wipe]` to leave the DOM, which is
-what `HubScreen.test.jsx`'s `findTile` / `findHub` do. Reduced motion swaps immediately.
+what `findTile` / `findHub` in `src/shared/testing/hub.js` do. Reduced motion swaps immediately.
 
 ## Games load on demand
 
@@ -316,7 +316,7 @@ chunks stay in its cache for the page still running it — but everyone else is 
 screen stays. The failed promise is forgotten rather than memoized, so Back and a second tap
 genuinely retry.
 
-`HubScreen.test.jsx` preloads every game in `beforeAll`. The first import of a game under
+`HubScreen.test.jsx` and `everyGame.test.jsx` preload every game in `beforeAll`. The first import of a game under
 vitest transforms its whole folder, which can outlast `findBy`'s one-second wait on a cold
 run; preloading makes each test time the hub rather than the compiler, and the tap still
 goes through Suspense.

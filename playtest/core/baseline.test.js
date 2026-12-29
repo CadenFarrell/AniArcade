@@ -28,6 +28,14 @@ describe('lastGreen', () => {
     ])).toBe('green');
   });
 
+  it('needs both of the smoke suite’s machines, which share one name', async () => {
+    const smoke = (...c) => c.map((x) => job('smoke', x));
+    expect(await find([
+      { event: 'push', head_sha: 'half', jobs: smoke('success', 'failure') },
+      { event: 'push', head_sha: 'green', jobs: smoke('success', 'success') },
+    ], { layer: 'smoke' })).toBe('green');
+  });
+
   it('looks past a run that was replaced, or had nothing to play there', async () => {
     expect(await find([
       { event: 'push', head_sha: 'replaced', jobs: [job('smoke'), job('sweep', 'cancelled')] },
@@ -59,7 +67,7 @@ describe('matrixOf', () => {
 
   it('deals whole games to the online machines, each to exactly one', () => {
     const m = matrixOf({ online: { games: null, why: 'w' } }, ids);
-    expect(m.map((x) => x.part)).toEqual(['1/2', '2/2']);
+    expect(m.map((x) => x.part)).toEqual(['1/3', '2/3', '3/3']);
     expect(m.flatMap((x) => x.games.split(',')).sort()).toEqual([...ids].sort());
   });
 
@@ -69,7 +77,7 @@ describe('matrixOf', () => {
 
   it('tells every browser machine every game', () => {
     const m = matrixOf({ browser: { games: ['anitag', 'aniwave'], why: 'w' } }, ids);
-    expect(m.map((x) => x.games)).toEqual(['anitag,aniwave', 'anitag,aniwave', 'anitag,aniwave']);
-    expect(matrixOf({ browser: { games: null, why: 'w' } }, ids).map((x) => x.games)).toEqual(['', '', '']);
+    expect(m.map((x) => x.games)).toEqual(Array(5).fill('anitag,aniwave'));
+    expect(matrixOf({ browser: { games: null, why: 'w' } }, ids).map((x) => x.games)).toEqual(Array(5).fill(''));
   });
 });

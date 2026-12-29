@@ -112,7 +112,7 @@ game's `howTo.js`). `src/hub/howTo.test.js` fails a game without one or one prin
   the playtest fails on purpose. Internals: `playtest/CLAUDE.md`.
 - `smoke/<id>.smoke.test.js` driving the real online hook per simulated device
   (`smoke/CLAUDE.md`).
-- The registry-wide tests pick the game up by themselves (`HubScreen.test.jsx`,
+- The registry-wide tests pick the game up by themselves (`everyGame.test.jsx`, `HubScreen.test.jsx`,
   `howTo.test.js`, `boardLayout.test.js`, `splitTitle.test.js`, `kanaText.test.js`,
   `playHistory.test.jsx`, `RecordScreen.test.jsx`).
 

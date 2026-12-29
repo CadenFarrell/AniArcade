@@ -7,6 +7,8 @@ paths:
   - "src/shared/components/Portrait.jsx"
   - "src/hub/HubScreen.jsx"
   - "src/hub/HubScreen.test.jsx"
+  - "src/hub/everyGame.test.jsx"
+  - "src/shared/testing/hub.js"
 ---
 
 # What the app requests, and from where
@@ -52,6 +54,7 @@ Firebase, only when a player presses Join (`services/roomLookup.js`, which loads
 
 ## The test that pins it
 
-`src/hub/HubScreen.test.jsx`: its `fetch` stub fails every URL except `/facts/` and `/stills/`.
+`src/hub/HubScreen.test.jsx` and `everyGame.test.jsx`: their `fetch` stub (`serveOnlyOwnFiles`,
+`src/shared/testing/hub.js`) fails every URL except `/facts/` and `/stills/`.
 A new request from the hub's startup path fails it — add it here as an exception only as a
 decision, never to make the test pass.

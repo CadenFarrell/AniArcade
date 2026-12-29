@@ -40,12 +40,19 @@ permissions:
   contents: read
 
 jobs:
-  # The online hooks against the emulator, ~2 min with the test grace
-  # (smoke/vitest.config.js). Every push and night: cheap, and /ship waits on
+  # The online hooks against the emulator, with the test grace (smoke/vitest.config.js),
+  # its files dealt to two machines with an emulator each. More machines, not more workers
+  # on one: these tests time real rooms, and a crowded machine fails them for no reason.
+  # Both keep the one name, and everything that reads it wants every job of it green. Every push and night: cheap, and /ship waits on
   # it before deploying a change to rooms or database.rules.json, which is why it
   # is outside the sweep's queue below. It sits out only a commit it has already
   # passed on (a nightly after a quiet day).
   smoke:
+    name: smoke
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2]
     if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -77,7 +84,8 @@ jobs:
           key: firebase-emulators-${{ hashFiles('package-lock.json') }}
       - run: npm ci
         if: steps.due.outputs.run == 'true'
-      - run: npm run test:smoke
+      # `npm run test:smoke`, less the slice: arguments after it would go to firebase.
+      - run: npx firebase emulators:exec --only database,auth --project demo-aniguess "vitest run --config smoke/vitest.config.js --shard=${{ matrix.part }}/2"
         if: steps.due.outputs.run == 'true'
 
   # One sweep of a kind at a time. A push during a sweep waits, and a later push
