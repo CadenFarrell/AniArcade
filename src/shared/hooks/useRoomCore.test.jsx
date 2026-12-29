@@ -6,7 +6,7 @@ import { act, cleanup, renderHook } from '@testing-library/react';
 // These are the two races that suite only ever hit by luck, so they are pinned
 // here with a scripted database: `listeners` holds each onValue by path.
 const fake = vi.hoisted(() => ({
-  listeners: new Map(), touched: [], signIn: null, refreshes: 0, get: null,
+  listeners: new Map(), touched: [], signIn: null, refreshes: 0, get: null, transact: null, saved: null,
 }));
 
 vi.mock('../services/firebase', () => ({
@@ -16,7 +16,7 @@ vi.mock('../services/firebase', () => ({
   ensureSignedIn: () => fake.signIn.promise,
 }));
 vi.mock('../services/storage', () => ({
-  storage: { getItem: () => ({ roomCode: 'ABCDE', playerId: 'ann' }), setItem: () => true, removeItem: () => {} },
+  storage: { getItem: () => fake.saved, setItem: () => true, removeItem: () => {} },
 }));
 vi.mock('firebase/database', () => ({
   ref: (_, path) => path ?? '',
@@ -30,7 +30,7 @@ vi.mock('firebase/database', () => ({
   update: async () => {},
   set: async () => {},
   remove: async () => {},
-  runTransaction: async () => ({ committed: true }),
+  runTransaction: (...args) => fake.transact(...args),
   query: () => '', orderByKey: () => '', endAt: () => '', limitToFirst: () => '',
 }));
 
@@ -46,6 +46,8 @@ beforeEach(() => {
   fake.listeners.clear();
   fake.touched = [];
   fake.refreshes = 0;
+  fake.transact = async () => ({ committed: true });
+  fake.saved = { roomCode: 'ABCDE', playerId: 'ann' };
   fake.signIn = Promise.withResolvers();
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
@@ -139,5 +141,87 @@ describe('the last one left', () => {
       expect(result.current.activeIds).toEqual(['ann']);
       unmount();
     }
+  });
+});
+
+describe('taking a seat', () => {
+  const STATE = 'rooms/ABCDE/state';
+  const LIST = `${STATE}/players`;
+  const [ann, ben, cy] = ['ann', 'ben', 'cy'].map((id) => ({ id, name: id, animeList: [] }));
+  const roomSnap = (value) => ({ ...snap(value), child: (k) => snap(value[k] ?? null) });
+
+  // `seats` is the list on the server. `before` runs ahead of each transaction,
+  // to slip somebody else in between the slot being chosen and written.
+  const join = async (seats, { before = () => {} } = {}) => {
+    fake.saved = null;
+    const writes = [];
+    fake.get = async (path) => {
+      if (path.endsWith('/createdAt')) return snap(1);
+      return snap(path === LIST ? [...seats] : null);
+    };
+    fake.transact = async (path, fn) => {
+      before(seats, writes.length);
+      const slot = Number(path.slice(LIST.length + 1));
+      const next = fn(seats[slot] ?? null);
+      writes.push(path);
+      if (next === undefined) return { committed: false };
+      seats[slot] = next;
+      return { committed: true };
+    };
+    const hook = mount();
+    await signIn();
+    const joined = hook.result.current.joinRoom('ABCDE', cy);
+    joined.catch(() => {}); // each test reads the outcome itself
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    return { ...hook, joined, writes, seats };
+  };
+  const arrive = (value) => act(async () => { fake.listeners.get(STATE)(roomSnap(value)); });
+
+  it('writes only the joiner’s own slot', async () => {
+    const { joined, writes, seats } = await join([ann, ben]);
+    await arrive({ players: [ann, ben] });
+    await act(() => joined);
+    expect(writes).toEqual([`${LIST}/2`]);
+    expect(seats).toEqual([ann, ben, cy]);
+  });
+
+  it('moves along when somebody else takes the slot first', async () => {
+    const before = (seats, n) => { if (n === 0) seats[1] = ben; };
+    const { joined, writes, seats } = await join([ann], { before });
+    await arrive({ players: [ann] });
+    await act(() => joined);
+    expect(writes).toEqual([`${LIST}/1`, `${LIST}/2`]);
+    expect(seats).toEqual([ann, ben, cy]);
+  });
+
+  it('never seats somebody twice when the list moves under a rejoin', async () => {
+    // Cy was in slot 2; the list is replaced by one with cy in slot 1.
+    const before = (seats, n) => { if (n === 0) seats.splice(0, 3, ann, cy); };
+    const { joined, seats } = await join([ann, ben, cy], { before });
+    await arrive({ players: [ann, ben, cy] });
+    await act(() => joined);
+    expect(seats).toEqual([ann, cy]);
+  });
+
+  it('stops listening when the join fails', async () => {
+    const { joined } = await join([ann], { before: () => { throw new Error('offline'); } });
+    expect(fake.listeners.has(STATE)).toBe(true);
+    await arrive({ players: [ann] });
+    await expect(joined).rejects.toThrow('offline');
+    expect(fake.listeners.has(STATE)).toBe(false);
+  });
+
+  it('stops listening when the screen goes away mid-join', async () => {
+    const { unmount } = await join([ann]);
+    expect(fake.listeners.has(STATE)).toBe(true);
+    unmount();
+    expect(fake.listeners.has(STATE)).toBe(false);
+  });
+
+  it('closes a gap in the list before the game sees it', async () => {
+    const { result } = mount();
+    await signIn();
+    await arrive({ view: 'lobby', players: [ann, null, cy], presence: {} });
+    expect(result.current.state.players).toEqual([ann, cy]);
   });
 });

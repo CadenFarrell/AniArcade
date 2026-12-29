@@ -17,6 +17,7 @@ import { normalizeNext, normalizeWishes } from '../utils/handoff';
 import { normalizeReady } from '../utils/ready';
 import { LOBBY_VIEWS, addNightLine, carriedNight, countedGameId, nightLatchStale, normalizeNight } from '../utils/night';
 import { resultId } from '../utils/results';
+import { seatFor, tidySeats } from '../utils/seats';
 
 // Friends and saved results use this connection rather than opening their own.
 provideFirebase({
@@ -99,6 +100,59 @@ function readPath(obj, path) {
   return path.split('/').reduce((o, k) => (o == null ? o : o[k]), obj);
 }
 
+// `obj` with the value at `path` replaced, copying only what is on the way there.
+function withPath(obj, [key, ...rest], value) {
+  return { ...obj, [key]: rest.length ? withPath(obj[key], rest, value) : value };
+}
+
+// The state with any gap in its players list closed (utils/seats.js says where
+// one comes from), before a game's normalizeState or rules can meet it.
+function withTidySeats(val, playersPath) {
+  const raw = readPath(val, playersPath);
+  if (raw == null) return val;
+  const seats = tidySeats(raw);
+  return seats === raw ? val : withPath(val, playersPath.split('/'), seats);
+}
+
+// Each miss means somebody else took the slot first, so this many is a table of
+// people all joining in the same second and then some.
+const SEAT_TRIES = 12;
+
+// Puts one player in the room's list by writing THEIR slot and nothing else.
+// Both writers used to run a transaction on the whole list, which sent every
+// player's anime list to every device again on each join.
+//
+// Only call it while something is listening to the room's `state`: the reads
+// below are then answered from this device's own copy, and download nothing.
+//
+// The slot is chosen outside the transaction, so the transaction checks it is
+// still the right one: empty for a newcomer, still theirs for somebody seated.
+// Anything else (another join, AniGuess's Start replacing the list) writes
+// nothing and chooses again. `append: false` leaves an unseated player out.
+async function writeSeat(db, listPath, player, { append = true } = {}) {
+  for (let i = 0; i < SEAT_TRIES; i++) {
+    const { slot, seated } = seatFor((await get(ref(db, listPath))).val(), player.id);
+    if (!seated && !append) return;
+    const { committed } = await runTransaction(ref(db, `${listPath}/${slot}`), (current) => {
+      if (seated ? current?.id !== player.id : current && current.id !== player.id) return undefined;
+      return player;
+    });
+    if (committed) return;
+  }
+  throw new Error('Couldn’t get a seat in the room. Please try again.');
+}
+
+// One listener on a room's `state`, resolved with the first value. Held through
+// a join so that everything it reads, and the hook's own subscription after it,
+// share a single download of the room.
+function holdState(db, code) {
+  let stop = () => {};
+  const first = new Promise((resolve, reject) => {
+    stop = onValue(ref(db, `rooms/${code}/state`), resolve, reject);
+  });
+  return { first, stop: () => stop() };
+}
+
 // Everything every online game needs from a room and nothing any one game needs
 // alone: claiming a code, the membership/claims dance, the state subscription,
 // who is still connected, and the one-shot helper the departure-reconciliation
@@ -115,7 +169,7 @@ function readPath(obj, path) {
 //                 can't clobber each other.
 //   playersPath   where the roster lives under state/. AniGuess keeps it at
 //                 'gameSession/players', AniTune at 'players'; both the join
-//                 transaction and the roster read follow this.
+//                 write and the roster read follow this.
 //   initialState  (hostProfile) => the state/ subtree a new room starts with.
 //   normalizeState (raw) => repaired state. Realtime Database does not store
 //                 empty objects/arrays, so a {} or [] write simply doesn't
@@ -198,6 +252,20 @@ export function useRoomCore({
     onExitRef.current?.();
   }, [forgetSavedRoom]);
 
+  // The listener a join holds until the subscription below takes over. A hook
+  // that unmounts mid-join must drop it, or the page downloads that room's
+  // every change until it closes.
+  const holdRef = useRef(null);
+  const mountedRef = useRef(false);
+  const releaseHold = useCallback(() => {
+    holdRef.current?.stop();
+    holdRef.current = null;
+  }, []);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; releaseHold(); };
+  }, [releaseHold]);
+
   // Sign in, then restore a saved room if there is one.
   const restoredRef = useRef(false);
   useEffect(() => {
@@ -249,7 +317,7 @@ export function useRoomCore({
           setError('That room no longer exists. Create or join another one.');
           return;
         }
-        setState(normalizeRef.current(val));
+        setState(normalizeRef.current(withTidySeats(val, playersPath)));
         namesRef.current = cleanNameStyle(val.names);
         setNext(normalizeNext(val.next));
         setNight(normalizeNight(val.night));
@@ -265,8 +333,10 @@ export function useRoomCore({
         setError('Lost access to that room. Rejoin with the room code.');
       }
     );
+    // This subscription has the room now, so the join's own can go.
+    releaseHold();
     return () => unsubscribe();
-  }, [roomCode, exitRoom]);
+  }, [roomCode, exitRoom, playersPath, releaseHold]);
 
   // --- Who is still here -----------------------------------------------------
 
@@ -479,27 +549,27 @@ export function useRoomCore({
     await update(ref(db), { [`rooms/${code}/memberUids/${myUid}`]: playerId });
     if (!isRejoin) await update(ref(db), { [`rooms/${code}/claims/${playerId}`]: myUid });
 
-    // In the room's names. Readable only now: state/ is for members. A room
-    // that cannot say reads as English, like one from before the setting.
-    const namesSnap = await bestEffort(get(ref(db, `rooms/${code}/state/names`)));
-    const mine = inNameStyle(localProfile, namesSnap?.val());
-
-    // Transactional so two people joining at the same moment can't clobber each
-    // other's append. Rejoining refreshes the stored profile, picking up any
-    // characters imported since.
-    await runTransaction(ref(db, `rooms/${code}/state/${playersPath}`), (current) => {
-      const list = current || [];
-      const idx = list.findIndex((p) => p.id === playerId);
-      if (idx === -1) return [...list, mine];
-      const next = [...list];
-      next[idx] = mine;
-      return next;
-    });
+    // Readable only now: state/ is for members.
+    releaseHold();
+    const hold = holdState(db, code);
+    holdRef.current = hold;
+    try {
+      // In the room's names. A room that cannot say reads as English, like one
+      // from before the setting.
+      const names = (await hold.first).child('names').val();
+      // Rejoining refreshes the stored profile, picking up any characters
+      // imported since.
+      await writeSeat(db, `rooms/${code}/state/${playersPath}`, inNameStyle(localProfile, names));
+    } catch (e) {
+      hold.stop();
+      throw e;
+    }
+    if (!mountedRef.current) hold.stop();
 
     rememberRoom(code, playerId);
     setRoomCode(code);
     setMyPlayerId(playerId);
-  }, [uid, rememberRoom, bestEffort, playersPath]);
+  }, [uid, rememberRoom, bestEffort, playersPath, releaseHold]);
 
   // Tell the room on the way out — but never let a slow network trap someone in
   // a room they've asked to leave, so the local exit doesn't wait on the write.
@@ -530,21 +600,18 @@ export function useRoomCore({
   }, [roomCode, myPlayerId, markLeft, exitRoom]);
 
   // Republishes this device's profile into the room — used when a player
-  // imports their AniList from the lobby after already joining. Transactional
-  // so it can't clobber someone else joining at the same moment. `seat` puts back
-  // a player the roster lost: AniGuess's Start replaces its list with whoever it
-  // dealt in, which drops somebody who joined that instant.
-  const updateMyProfile = useCallback((profile, { seat = false } = {}) => {
-    const db = getFirebaseDb();
-    return guard(runTransaction(ref(db, `rooms/${roomCode}/state/${playersPath}`), (current) => {
-      const list = current || [];
-      const idx = list.findIndex((p) => p.id === profile.id);
-      if (idx === -1) return seat ? [...list, inNameStyle(profile, namesRef.current)] : list;
-      const next = [...list];
-      next[idx] = inNameStyle(profile, namesRef.current);
-      return next;
-    }));
-  }, [roomCode, guard, playersPath]);
+  // imports their AniList from the lobby after already joining. Writes only its
+  // own seat, so it can't clobber someone else joining at the same moment. `seat`
+  // puts back a player the roster lost: AniGuess's Start replaces its list with
+  // whoever it dealt in, which drops somebody who joined that instant.
+  const updateMyProfile = useCallback((profile, { seat = false } = {}) => (
+    guard(writeSeat(
+      getFirebaseDb(),
+      `rooms/${roomCode}/state/${playersPath}`,
+      inNameStyle(profile, namesRef.current),
+      { append: seat },
+    ))
+  ), [roomCode, guard, playersPath]);
 
   const patchState = useCallback((patch) => {
     if (!roomCode) return Promise.resolve();
