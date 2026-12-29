@@ -64,7 +64,7 @@ export default function OnlineLobby({ room, index }) {
     : active.length < 2 ? 'Waiting for more players to join.'
       : !popular && !everyoneHasShows ? 'Someone has no anime list.'
         : eligible === 0 ? 'No shows with frames in play.'
-          : `${active.length} players${eligible != null ? ` · ${eligible} show${eligible === 1 ? '' : 's'} in play` : ''}`;
+          : `${active.length} players${eligible != null ? `, ${eligible} show${eligible === 1 ? '' : 's'} in play` : ''}`;
 
   return (
     <SetupLayout

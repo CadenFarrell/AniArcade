@@ -62,7 +62,7 @@ export function ChangeGame({ room }) {
   return (
     <div className="mb-6">
       <Button variant="secondary" fullWidth onClick={() => setOpen(true)}>{label}</Button>
-      {wants.length > 0 && <p className="mt-2 text-sm text-fg-helper">{wants.join(' · ')}</p>}
+      {wants.map((line) => <p key={line} className="mt-2 text-sm text-fg-helper">{line}</p>)}
       {open && (
         <Modal width="lg" labelledBy={titleId} onClose={() => setOpen(false)}>
           <h2 id={titleId} className="mb-2 font-display text-2xl font-bold text-fg-strong">{label}</h2>

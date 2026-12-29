@@ -34,7 +34,7 @@ export default function TeamsCard({
                     paper lines fell to ~3.4:1 where it crossed them, and axe
                     cannot measure text over a background image. */}
                 <span className={`relative px-1.5 font-display text-lg font-bold ${s.fill}`}>
-                  {s.name} <span className="text-xs tracking-normal normal-case">· {members.length}</span>
+                  {s.name} <span className="text-xs tracking-normal normal-case">({members.length})</span>
                 </span>
               </header>
               <ul>

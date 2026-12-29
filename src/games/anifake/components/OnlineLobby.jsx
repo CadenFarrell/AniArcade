@@ -96,13 +96,13 @@ export default function OnlineLobby({ room }) {
   const status = !room.isHost ? `Waiting for ${room.hostName || 'the host'} to start.`
     : active.length < MIN_PLAYERS ? `Waiting for players. This game needs ${MIN_PLAYERS}.`
       : popular ? (popularCount === 0 ? 'No popular shows from those years.'
-        : `${active.length} players · ${popularCount == null ? 'any popular show' : `${popularCount} popular shows`}`)
+        : `${active.length} players, ${popularCount == null ? 'any popular show' : `${popularCount} popular shows`}`)
       : !everyoneHasShows ? 'Someone has no anime list.'
         : !enough ? `Not enough characters. Found ${eligible}.`
           // The host picks the level for the whole room, so the host is who
           // needs to see what it costs.
-          : `${active.length} players · ${eligible} shared character${eligible === 1 ? '' : 's'}${
-            famous > 0 ? ` · “${getFame(fame).label}” narrows it to ${famous}` : ''}`;
+          : `${active.length} players, ${eligible} shared character${eligible === 1 ? '' : 's'}${
+            famous > 0 ? `, “${getFame(fame).label}” narrows it to ${famous}` : ''}`;
 
   return (
     <SetupLayout

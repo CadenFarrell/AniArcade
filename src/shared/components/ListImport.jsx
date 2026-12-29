@@ -643,9 +643,9 @@ export default function ListImport({ profile, onClose, onImported }) {
           {!isFirstImport && (
             <p className="mb-2 text-xs text-fg-subtle">
               {counts.new} new
-              {counts.partial > 0 && ` · ${counts.partial} with a new season`}
-              {counts.stale > 0 && ` · ${counts.stale} missing character details`}
-              {` · ${counts.known} already added`}
+              {counts.partial > 0 && `, ${counts.partial} with a new season`}
+              {counts.stale > 0 && `, ${counts.stale} missing character details`}
+              {`, ${counts.known} already added`}
             </p>
           )}
 

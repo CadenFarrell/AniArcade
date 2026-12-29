@@ -21,6 +21,6 @@ export function setupStatus({ count, trial, settings, packStatus, online = false
   if (count < min) status = online ? 'Waiting for more players to join.' : 'Add at least one player.';
   else if (loading) status = 'Loading show facts…';
   else if (short) status = `Need ${rounds} categories, and these lists have ${trial.found}.`;
-  else status = `${count} player${count === 1 ? '' : 's'} · ${rounds} rounds · ${settings.seconds} seconds to name`;
+  else status = `${count} player${count === 1 ? '' : 's'}, ${rounds} rounds, ${settings.seconds} seconds to name`;
   return { status, ready: count >= min && !loading && !short, short, rounds };
 }

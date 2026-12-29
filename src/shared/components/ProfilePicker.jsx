@@ -175,7 +175,7 @@ export default function ProfilePicker({
             <span aria-hidden="true">{row.isActive && !adding ? '▸ ' : ''}</span>{row.name}
           </span>
           <span className="mt-0.5 block text-sm text-fg-subtle">
-            {row.shows} show{row.shows === 1 ? '' : 's'} · {row.characters} characters
+            {row.shows} show{row.shows === 1 ? '' : 's'}, {row.characters} characters
           </span>
         </button>
 

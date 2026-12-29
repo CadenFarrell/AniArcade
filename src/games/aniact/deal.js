@@ -67,7 +67,7 @@ export function actPool(players, { kinds = KINDS, showsOff = [] } = {}) {
           key: `m:${move.id}`,
           kind: 'moves',
           name: move.name,
-          detail: `${move.by} · ${from[0].title}`,
+          detail: `${move.by}, ${from[0].title}`,
           imageUrl: from.find((r) => r.imageUrl)?.imageUrl ?? '',
         },
         owners: new Set(from.flatMap((r) => [...r.owners])),

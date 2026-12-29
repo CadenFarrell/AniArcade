@@ -61,7 +61,7 @@ export default function AniFrameResults({
     return (
       <Badge tone={out ? 'red' : 'lime'}>
         {out
-          ? <><Icon name="skull" /> Out{Number.isFinite(at) ? ` · frame ${at + 1}` : ''}</>
+          ? <><Icon name="skull" /> Out{Number.isFinite(at) ? `, frame ${at + 1}` : ''}</>
           : <><Icon name="heart" /> {lives?.[p.id] ?? 0}</>}
       </Badge>
     );
@@ -141,7 +141,7 @@ export default function AniFrameResults({
                 <span className="block truncate text-sm text-fg-subtle">
                   {/* The year first: a long episode title truncates, and it
                       took the year with it. */}
-                  {[q.year, episodeLine(q)].filter(Boolean).join(' · ') || '—'}
+                  {[q.year, episodeLine(q)].filter(Boolean).join(', ') || '—'}
                 </span>
               </span>
             </CardRow>

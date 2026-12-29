@@ -31,7 +31,7 @@ export default function GuessPanel({
   const left = game.claimsLeft;
   const extra = onExtraGuess(game);
   const number = game.clue?.number;
-  const clueLine = game.clue ? `“${game.clue.word}” · ${number}` : '';
+  const clueLine = game.clue ? `“${game.clue.word}: ${number}”` : '';
   const status = waiting ? `${clueLine}. Checking…`
     : canAct ? `${clueLine}. ${live != null ? `Guess ${game.board[live].name}?` : 'Pick a character, then guess.'}`
       : `${clueLine}. ${TEAM_NAMES[team]} is guessing.`;
@@ -54,7 +54,7 @@ export default function GuessPanel({
       />
       {game.clue && (
         <SpeechBubble who={giverName} verb="says">
-          {game.clue.word} · {number}
+          {game.clue.word}: {number}
         </SpeechBubble>
       )}
       {children}

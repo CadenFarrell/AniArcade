@@ -72,7 +72,7 @@ describe('RecordScreen', () => {
     renderArcade(<RecordScreen profile={caden} games={games} onBack={() => {}} />);
 
     expect(screen.getByRole('heading', { level: 1, name: 'Caden' })).toBeTruthy();
-    expect(document.querySelector('header').textContent).toMatch(/5 games · 3 wins · 60%/);
+    expect(document.querySelector('header').textContent).toMatch(/5 games, 3 wins \(60%\)/);
     expect(screen.getByRole('heading', { name: 'AniQuiz' })).toBeTruthy();
     expect(screen.getByText('3 of 5')).toBeTruthy();
     // Places 1, 1, 1, 2, 2: an average, since a best place sticks at 1st.
@@ -155,7 +155,7 @@ describe('RecordScreen achievements', () => {
     renderArcade(<RecordScreen profile={caden} games={games} onBack={() => {}} />);
 
     // Lifetime totals win over history's capped count.
-    expect(document.querySelector('header').textContent).toMatch(/250 games · 60 wins · 24%/);
+    expect(document.querySelector('header').textContent).toMatch(/250 games, 60 wins \(24%\)/);
     fireEvent.click(screen.getByRole('tab', { name: 'Achievements' }));
     const ach = screen.getByRole('heading', { name: 'Achievements' }).closest('.card-pop');
     expect(within(ach).getByText('First game').closest('li').textContent).toMatch(/Unlocked/);

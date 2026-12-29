@@ -13,7 +13,7 @@ export default function StandingsList({ rows, me }) {
               {row.id === me && <Badge tone="pink">You</Badge>}
             </span>
             <span className="block text-sm text-fg-helper">
-              {row.played} {row.played === 1 ? 'game' : 'games'} · {row.wins} {row.wins === 1 ? 'win' : 'wins'}
+              {row.played} {row.played === 1 ? 'game' : 'games'}, {row.wins} {row.wins === 1 ? 'win' : 'wins'}
             </span>
           </span>
           <span className="shrink-0 font-display text-2xl font-bold tabular-nums text-pop-amber">

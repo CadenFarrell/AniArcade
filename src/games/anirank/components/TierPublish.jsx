@@ -59,7 +59,7 @@ export default function TierPublish({ room, onCompare }) {
   const describe = (list) => {
     const axis = getAxis(resolveSavedAxis(list.axisId, prompts));
     const count = placedIds(list).length;
-    return `${FORMAT_NAMES[list.format]} · ${count} placed · ${axis.label}`;
+    return `${FORMAT_NAMES[list.format]}, ${count} placed, ${axis.label}`;
   };
 
   const publish = async () => {

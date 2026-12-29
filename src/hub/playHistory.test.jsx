@@ -55,7 +55,7 @@ describe('play history', () => {
       <RecordScreen profile={{ id: 'caden', name: 'Caden' }} games={games} onBack={() => {}} backLabel="← Hub" />,
     );
     expect(screen.getByRole('heading', { level: 1, name: 'Caden' }).nextElementSibling.textContent)
-      .toMatch(/^1 game · 1 win/);
+      .toMatch(/^1 game, 1 win/);
     expect(screen.getByRole('heading', { name: 'AniQuiz' })).toBeTruthy();
     expect(screen.getByText('1 of 1')).toBeTruthy();
     expect(screen.getByText('with Ayu')).toBeTruthy();

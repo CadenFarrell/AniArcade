@@ -51,7 +51,7 @@ export default function DodgeResults({
       bar={(
         <StartBar
           width="md"
-          status={!onPlayAgain ? 'Waiting for the host…' : turns ? `${dodgers.length} players took turns judging` : `${judge ? `${judge.name} judged` : 'One judge'} · ${dodgers.length} dodgers`}
+          status={!onPlayAgain ? 'Waiting for the host…' : turns ? `${dodgers.length} players took turns judging` : `${judge ? `${judge.name} judged` : 'One judge'}, ${dodgers.length} dodgers`}
           ready
         >
           {onPlayAgain && <Button variant="primary" size="lg" onClick={onPlayAgain}>{againLabel}</Button>}

@@ -56,7 +56,7 @@ describe('AnimeSearch', () => {
     expect(searchAnime).toHaveBeenCalledWith('frieren', expect.anything());
     const results = screen.getByRole('list', { name: /search results/i });
     expect(within(results).getByText("Frieren: Beyond Journey's End")).toBeTruthy();
-    expect(within(results).getByText('TV · 2023')).toBeTruthy();
+    expect(within(results).getByText('TV, 2023')).toBeTruthy();
 
     await user.click(screen.getByRole('button', { name: "Add Frieren: Beyond Journey's End" }));
 

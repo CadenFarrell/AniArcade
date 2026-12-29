@@ -218,10 +218,10 @@ function Reveal({ game, cat, index, who, children }) {
           <h3 id="aniname-known" className="mb-2 font-display text-sm font-bold text-fg-helper">
             Other right answers
           </h3>
-          <p className="text-fg-body">
-            {known.slice(0, SAMPLE).map(([, label]) => label).join(' · ')}
-            {known.length > SAMPLE && ` · and ${known.length - SAMPLE} more`}
-          </p>
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-1 text-fg-body [overflow-wrap:anywhere]">
+            {known.slice(0, SAMPLE).map(([key, label]) => <li key={key}>{label}</li>)}
+            {known.length > SAMPLE && <li className="text-fg-helper">and {known.length - SAMPLE} more</li>}
+          </ul>
         </section>
       )}
       {children}

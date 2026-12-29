@@ -52,7 +52,7 @@ export default function TierPicker({
         {/* A guided ranking draws on each player's own list, not this shared count. */}
         {defaultFormat !== 'duel' && (
           <p className="mb-6 text-center text-base text-fg-helper">
-            {poolCounts.shows} shows · {poolCounts.characters} characters to draw from
+            {poolCounts.shows} shows, {poolCounts.characters} characters to draw from
             {players.length > 1 && ' (shared by everyone seated)'}
           </p>
         )}
@@ -76,7 +76,7 @@ export default function TierPicker({
                       {list.name || 'Untitled list'}
                     </span>
                     <span className="block truncate text-sm text-fg-helper">
-                      {labelOf(list)} · {list.items === 'characters' ? 'Characters' : 'Shows'}
+                      {labelOf(list)}, {list.items === 'characters' ? 'characters' : 'shows'}
                     </span>
                   </button>
                   <Badge tone="neutral">{FORMAT_NAMES[list.format]}</Badge>

@@ -53,7 +53,7 @@ export default function PeekRound({
     else hint = mine ? `You go first, so you can’t pass. Bid ${MIN_BID} to ${MAX_BID} more tiles.` : 'No bid yet.';
   } else if (phase === 'peeking') {
     title = `${possessive(bidder)} Peek`;
-    hint = `${left} of ${bid.n} tile${bid.n === 1 ? '' : 's'} left to spend · worth ${pointsFor(bid.n)} points.`;
+    hint = `${left} of ${bid.n} tile${bid.n === 1 ? '' : 's'} left to spend, worth ${pointsFor(bid.n)} points.`;
   } else if (phase === 'answering') {
     title = 'Name Them';
     hint = `${who(bidder)} bid ${bid.n}, worth ${pointsFor(bid.n)} points.`;

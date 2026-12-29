@@ -45,7 +45,7 @@ import { computeRankedPlayers } from './ranking';
 // and AniQuiz broke it. Its results screen comes up while the view is still
 // 'round' (the game's phase is 'finished') and the view turns to 'results' a
 // moment later, so the latch re-armed under a results screen that was still
-// up and two slower phones each added the game again — "Tonight · 3 games"
+// up and two slower phones each added the game again — "Tonight: 3 games"
 // after one (the online playtest caught it, 2026-11-16). And the room's view,
 // never what one device happens to be showing: a device on a loading screen
 // would otherwise re-arm the latch the same way.

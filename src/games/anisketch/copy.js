@@ -19,5 +19,5 @@ export function setupStatus({ count, settings, poolSize, online = false }) {
   if (poolSize < need) {
     return { ready: false, short: true, status: `These lists have ${poolSize} characters with pictures, and the game needs ${need}.` };
   }
-  return { ready: true, short: false, status: `${count} players · ${turns} drawings · ${settings.drawSeconds}s each` };
+  return { ready: true, short: false, status: `${count} players, ${turns} drawings, ${settings.drawSeconds} seconds each` };
 }

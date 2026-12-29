@@ -60,8 +60,8 @@ export const POOL_OPTIONS = [
 ];
 export const CLOCK_OPTIONS = [
   { value: 0, label: 'No clock' },
-  { value: 30, label: '30 seconds a pick' },
-  { value: 60, label: '60 seconds a pick' },
+  { value: 30, label: '30 seconds' },
+  { value: 60, label: '60 seconds' },
 ];
 
 /** A saved blob's values back onto what the card offers (mergePrefs only checks types). */

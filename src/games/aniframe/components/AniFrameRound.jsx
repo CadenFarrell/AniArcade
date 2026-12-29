@@ -189,7 +189,7 @@ export default function AniFrameRound({
               lockedOut={state.lockedOut}
               buzzedBy={state.buzzedBy}
               question={question}
-              detail={[spokenSeason !== 'off' && `Season ${question.season}`, question.year].filter(Boolean).join(' · ') || null}
+              detail={[spokenSeason !== 'off' && `Season ${question.season}`, question.year].filter(Boolean).join(', ') || null}
               seasonMode={spokenSeason}
               clipDone={wholeShown}
               onClaim={claimSpoken}

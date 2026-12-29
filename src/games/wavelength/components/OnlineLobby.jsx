@@ -75,8 +75,8 @@ export default function OnlineLobby({ room }) {
     : !enoughPlayers ? `Waiting for players. This game needs ${MIN_PLAYERS}.`
       : !everyoneHasList ? 'Everyone needs an anime list for this mode.'
         : needsCards && eligible < MIN_CARD_POOL ? `Not enough ${noun}. Found ${eligible}.`
-          : needsCards ? `${active.length} players · ${eligible} ${noun} to draw from`
-            : `${active.length} players · no list needed`;
+          : needsCards ? `${active.length} players, ${eligible} ${noun} to draw from`
+            : `${active.length} players, no list needed`;
 
   return (
     <SetupLayout

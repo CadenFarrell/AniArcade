@@ -130,7 +130,7 @@ export default makeStrategy({
       const lock = find(snap, /^lock in /i);
       if (lock) return click(lock, 'lock in the steal');
       if (options.length) {
-        const known = options.find((o) => memory.cards.some((c) => c.includes(o.name.split(/\s{2,}|·/)[0].trim())));
+        const known = options.find((o) => memory.cards.some((c) => c.includes(o.name.split(/\s{2,}/)[0].trim())));
         return click(known && rng.chance(0.5) ? known : rng.pick(options), 'steal guess');
       }
       if (!search.value) return fill(search, rng.pick(['a', 'e', 'ki', 'ra']), 'search the steal');

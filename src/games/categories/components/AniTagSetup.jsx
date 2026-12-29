@@ -63,7 +63,7 @@ export default function AniTagSetup({ onStart, onBack }) {
   };
 
   const status = enoughPlayers
-    ? `${players.length} players · no list needed`
+    ? `${players.length} players, no list needed`
     : `Needs ${MIN_PLAYERS} players.`;
 
   return (

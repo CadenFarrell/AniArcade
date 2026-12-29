@@ -4,7 +4,7 @@ import * as rules from './rules';
 const even = { red: ['a', 'c'], blue: ['b', 'd'] };
 const uneven = { red: ['a', 'c', 'e'], blue: ['b', 'd'] };
 const ALL = ['a', 'b', 'c', 'd', 'e'];
-const CARD = { key: 'm:rasengan', kind: 'moves', name: 'Rasengan', detail: 'Naruto · Naruto', imageUrl: '' };
+const CARD = { key: 'm:rasengan', kind: 'moves', name: 'Rasengan', detail: 'Naruto, Naruto', imageUrl: '' };
 const apply = (g, { patch }) => ({ ...g, ...patch });
 const refused = ({ patch }) => Object.keys(patch).length === 0;
 const acting = (opts = {}, now = 1000) => {

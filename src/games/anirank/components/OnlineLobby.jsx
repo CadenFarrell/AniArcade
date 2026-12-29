@@ -170,10 +170,10 @@ export default function OnlineLobby({ room }) {
 
   const status = !room.isHost ? `Waiting for ${room.hostName || 'the host'} to start.`
     : active.length < 2 ? 'Waiting for more players to join.'
-      : comparing ? `${active.length} players · everyone picks a list to send after Start`
+      : comparing ? `${active.length} players, everyone picks a list to send after Start`
         : !popular && !everyoneHasShows ? 'Someone has no anime list.'
           : !enough ? `Need ${BOARD_SIZE} ${noun}. Found ${eligible}.`
-            : `${active.length} players${eligible != null ? ` · ${eligible} ${noun} to draw from` : ''}${!popular && sharedOnly ? ' (shared)' : ''}`;
+            : `${active.length} players${eligible != null ? `, ${eligible} ${noun} to draw from` : ''}${!popular && sharedOnly ? ' (shared)' : ''}`;
 
   const popularButton = (
     <Button variant="secondary" size="sm" className="mt-3" onClick={() => handlePoolChange('popular')}>

@@ -60,7 +60,7 @@ export default function BoardEditor({ boards, onSave, onDelete, fixedAuthor = nu
             <Badge tone="neutral">{boards.length}</Badge>
           </div>
           {boards.map((b) => {
-            const title = b.mode === 'groups' ? b.groups.map((g) => g.sentence).join(' · ') : b.sentence;
+            const title = b.mode === 'groups' ? b.groups.map((g) => g.sentence).join(', ') : b.sentence;
             return (
               <CardRow key={b.id}>
                 <span className="min-w-0 flex-1">
@@ -315,7 +315,7 @@ function CharacterSearch({ pool, taken, onPick, label }) {
       optionKey={(c) => c.key}
       renderOption={(c) => (
         <span className="min-w-0 flex-1 truncate text-base text-fg-strong">
-          {c.name} <span className="text-sm text-fg-helper">· {c.series}</span>
+          {c.name} <span className="text-sm text-fg-helper">({c.series})</span>
         </span>
       )}
       ariaLabel={label}

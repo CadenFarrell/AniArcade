@@ -68,7 +68,7 @@ export default function OnlineLobby({ room }) {
       : !popular && !everyoneHasShows ? 'Someone has no anime list.'
         : noKinds ? 'Pick openings, endings, or both.'
           : eligible === 0 ? 'No shows in play.'
-            : `${active.length} players${eligible != null ? ` · ${eligible} show${eligible === 1 ? '' : 's'} in play` : ''}${!popular && settings.sharedSongsOnly ? ' (shared)' : ''}`;
+            : `${active.length} players${eligible != null ? `, ${eligible} show${eligible === 1 ? '' : 's'} in play` : ''}${!popular && settings.sharedSongsOnly ? ' (shared)' : ''}`;
 
   return (
     <SetupLayout

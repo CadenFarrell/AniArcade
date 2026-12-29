@@ -43,7 +43,7 @@ export default function OnlineLobby({ room, pack }) {
       : pack.status === 'loading' ? 'Loading the questions…'
         : pack.status !== 'ready' ? 'Couldn’t load the questions.'
           : !report?.playable ? 'Not enough clues to fill a game.'
-            : `${active.length} players · ${report.shows} shows · ${report.characters} characters`;
+            : `${active.length} players, ${report.shows} shows, ${report.characters} characters`;
 
   return (
     <SetupLayout

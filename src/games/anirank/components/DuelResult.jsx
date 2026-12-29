@@ -69,7 +69,7 @@ export default function DuelResult({
           <ol>{block.entries.map((e) => line(e.id, e))}</ol>
         </Card>
       ) : (
-        <Card key={`p${block.pile}`} title={`${PILES[block.pile]} · ${block.ids.length}`} className="mb-4">
+        <Card key={`p${block.pile}`} title={`${PILES[block.pile]} (${block.ids.length})`} className="mb-4">
           <p className="mb-2 text-base text-fg-helper">These aren’t in order yet.</p>
           <ul>{block.ids.map((id) => line(id))}</ul>
           {/* Not while cards still need a pile: they come first, whatever is pressed. */}

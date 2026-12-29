@@ -18,7 +18,7 @@ export function stakeLabelFor(game, deal) {
   if (game?.round === 'final') return 'Final';
   if (isDailyDouble(game, deal)) {
     const w = game.wagers?.[game.solo];
-    return w != null ? `Daily Double · ${w.toLocaleString()}` : 'Daily Double';
+    return w != null ? `Daily Double: ${w.toLocaleString()}` : 'Daily Double';
   }
   return currentClue(game, deal)?.value ?? '';
 }

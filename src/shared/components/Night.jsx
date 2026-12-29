@@ -105,7 +105,7 @@ export function TonightCard({ room }) {
     <section aria-label="Tonight">
       {dialog}
       <Standings
-        title={`Tonight · ${gamesLabel(count)}`}
+        title={`Tonight: ${gamesLabel(count)}`}
         ranked={ranked}
         departedIds={goneIds}
         score={points}

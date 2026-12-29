@@ -406,7 +406,7 @@ describe('groups', () => {
     // Caden 2 + 0, Ayu 1 + 1: level, and Bo is not in the group.
     const list = within((await dialog.findAllByRole('list'))[0]);
     await waitFor(() => expect(list.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
-      expect.stringMatching(/Ayu.*2 games · 1 win.*2pts/), expect.stringMatching(/Caden.*You.*2 games · 1 win.*2pts/),
+      expect.stringMatching(/Ayu.*2 games, 1 win.*2pts/), expect.stringMatching(/Caden.*You.*2 games, 1 win.*2pts/),
     ]));
     expect(Object.keys(db.tree.groupResults.g1)).toHaveLength(2);
   });

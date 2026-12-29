@@ -247,7 +247,7 @@ describe('the night\'s table', () => {
 
   it('is up from the first game, and not before it', () => {
     results(nightRoom({ ...two, games: two.games.slice(0, 1) }), invite());
-    expect(screen.getByRole('heading', { name: 'Tonight · 1 game' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Tonight: 1 game' })).toBeTruthy();
     cleanup();
     results(nightRoom(null), invite());
     expect(screen.queryByRole('region', { name: 'Tonight' })).toBeNull();
@@ -256,7 +256,7 @@ describe('the night\'s table', () => {
   it('shows everyone the table, with who has left it', () => {
     results(nightRoom(two, { isHost: false, myPlayerId: 'ben' }), invite());
     const card = within(screen.getByRole('region', { name: 'Tonight' }));
-    expect(card.getByRole('heading', { name: 'Tonight · 2 games' })).toBeTruthy();
+    expect(card.getByRole('heading', { name: 'Tonight: 2 games' })).toBeTruthy();
     const rows = card.getAllByRole('listitem').map((li) => li.textContent);
     // Cy played one game tonight and is not in this room.
     expect(rows[0]).toMatch(/Cy.*left.*1 game.*2 pts/);

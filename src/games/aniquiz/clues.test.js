@@ -672,7 +672,7 @@ describe('Which Came First? and Fan Favourites', () => {
         expect(trails(clue.field, answer, other), `${clue.id}: ${o}`).toBe(true);
       }
       expect(mc.options.filter((o) => isCorrect(mc, o))).toHaveLength(1);
-      expect(mc.detail.split(' · ')).toHaveLength(CHOICES);
+      expect(mc.detail.split('), ')).toHaveLength(CHOICES);
       expect(mc.detail.startsWith(answer.title)).toBe(true);
     }
   });
@@ -733,9 +733,9 @@ describe('Name That Character', () => {
   });
 
   it('keeps the picture and the comparison detail through Realtime Database', () => {
-    const back = normalizeClue(JSON.parse(JSON.stringify({ prompt: 'x', accept: ['a'], image: 'https://a/b.png', detail: 'A 2009 · B 2011' })));
+    const back = normalizeClue(JSON.parse(JSON.stringify({ prompt: 'x', accept: ['a'], image: 'https://a/b.png', detail: 'A (2009), B (2011)' })));
     expect(back.image).toBe('https://a/b.png');
-    expect(back.detail).toBe('A 2009 · B 2011');
+    expect(back.detail).toBe('A (2009), B (2011)');
     expect(normalizeClue({ prompt: 'x', accept: ['a'] })).toMatchObject({ image: null, detail: null });
   });
 

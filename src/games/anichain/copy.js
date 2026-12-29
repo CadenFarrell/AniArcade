@@ -37,5 +37,5 @@ export function setupStatus({ count, teams, settings, poolSize, packStatus, onli
   if (packStatus === 'loading') return { ready: false, status: 'Loading show facts…' };
   if (poolSize < need) return { ready: false, status: `These lists have ${poolSize} characters, and the game needs ${need}.` };
   const who = isTeamShape(shape) ? `Red ${teams.red.length} v Blue ${teams.blue.length}` : `${count} players`;
-  return { ready: true, status: `${who} · ${settings.rounds} rounds · up to ${settings.cap} words` };
+  return { ready: true, status: `${who}, ${settings.rounds} rounds, up to ${settings.cap} words` };
 }

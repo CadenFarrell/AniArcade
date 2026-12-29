@@ -36,7 +36,11 @@ export default function SecretCard({ card, compact = false, children }) {
           {GROUPS.map(({ from, title }) => {
             const list = banned.filter((b) => b.from === from).map((b) => b.word);
             if (!list.length) return null;
-            const body = <p className="text-sm text-fg-body [overflow-wrap:anywhere]">{list.join(' · ')}</p>;
+            const body = (
+              <ul className="grid grid-cols-2 gap-x-4 gap-y-0.5 text-sm text-fg-body [overflow-wrap:anywhere]">
+                {list.map((word, i) => <li key={i}>{word}</li>)}
+              </ul>
+            );
             // The cast's words can run to dozens; online they fold, since the
             // word box refuses one anyway and says why.
             if (compact && from === 'cast') {

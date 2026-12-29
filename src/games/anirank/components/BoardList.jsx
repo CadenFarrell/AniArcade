@@ -65,7 +65,7 @@ export default function BoardList({
                 </span>
               )}
               <span className="min-w-0 flex-1 truncate font-display text-lg font-extrabold text-fg-strong">
-                {p.name}{gone && ' · left'}
+                {p.name}{gone && ' (left)'}
               </span>
               {subj && <Badge tone="purple">Subject</Badge>}
               {detail.perfect && <Badge tone="lime">Perfect!</Badge>}
@@ -94,7 +94,7 @@ export default function BoardList({
                   <strong className="font-bold text-fg-strong">
                     {detail.concordant} of {detail.comparisons}
                   </strong>{' '}
-                  comparisons right · {detail.inversions} crossed
+                  comparisons right, {detail.inversions} crossed
                 </p>
               )}
             </div>

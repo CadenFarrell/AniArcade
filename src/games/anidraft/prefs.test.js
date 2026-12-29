@@ -32,7 +32,7 @@ describe('setupStatus', () => {
     expect(need).toBe(15 * 3 + 3);
     expect(setupStatus({ count: 3, settings, poolSize: need - 1 }).status).toMatch(/needs 48/);
     expect(setupStatus({ count: 3, settings, poolSize: need }).ready).toBe(true);
-    expect(setupStatus({ count: 5, settings, poolSize: 999 }).status).toBe('5 teams · 2 rounds · 30 cards a board');
+    expect(setupStatus({ count: 5, settings, poolSize: 999 }).status).toBe('5 teams, 2 rounds, 30 cards a board');
     expect(setupStatus({ count: 5, settings: { ...settings, rounds: '3' }, poolSize: 999 }).status).toMatch(/3 rounds/);
   });
 

@@ -22,7 +22,7 @@ describe('themeLabel', () => {
 
 describe('themeAndYear', () => {
   it('joins both halves', () => {
-    expect(themeAndYear({ type: 'ED', sequence: 2, year: 2020 })).toBe('Ending 2 · 2020');
+    expect(themeAndYear({ type: 'ED', sequence: 2, year: 2020 })).toBe('Ending 2, 2020');
   });
 
   it('leaves no stranded separator when the year is missing', () => {

@@ -58,7 +58,7 @@ export default function CorrectGuessScreen({ lastLocked, lockedPositions, onCont
             className="absolute inset-0 h-full w-full object-cover object-[50%_15%]"
           />
         ) : null}
-        stamp={unsolved ? 'Unsolved' : tied ? `${place} · tied` : place}
+        stamp={unsolved ? 'Unsolved' : tied ? `${place}, tied` : place}
         kana={unsolved ? KANA.miss : KANA.hit}
         kicker={ch ? `${lastLocked.name} was` : (unsolved ? 'Out of the round' : 'Solved')}
         title={ch?.name ?? lastLocked.name}

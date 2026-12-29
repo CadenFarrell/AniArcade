@@ -71,7 +71,7 @@ above its picker and is left as it is.
 **A guest reads the same card** (`LobbySettings.jsx`; Caden, 2026-12-26): one `<fieldset
 disabled>` around it, so a new option can never be left editable by mistake; and the
 controls draw as WORDS there, because a greyed box still read as one to edit. **Every choice is
-listed, the host's one ticked** (Caden, 2026-12-29), so a guest on a call can say what they would
+listed, the host's one ticked**, short ones in even columns under the name (Caden, 2026-12-29), so a guest on a call can say what they would
 rather without the host reading the options out: `Select`, `Checkbox`, `NumberInput` (value and
 range) and `Field` do it themselves, so build an option from those (`SettingOptions` for anything
 else). A choice whose name does not explain itself has a `blurb` in the game's `prefs.js`: pass the

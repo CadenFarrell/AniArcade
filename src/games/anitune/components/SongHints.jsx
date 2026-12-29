@@ -31,7 +31,7 @@ function nameList(names) {
  */
 export default function SongHints({ question, players = [], fraction }) {
   if (fraction == null || fraction < FIRST_AT) return null;
-  const theme = [themeLabel(question), question?.year].filter(Boolean).join(' · ');
+  const theme = [themeLabel(question), question?.year].filter(Boolean).join(', ');
   const owners = players.filter((p) => (question?.owners ?? []).includes(p.id)).map((p) => p.name);
   const showOwners = fraction >= SECOND_AT && owners.length > 0 && owners.length < players.length;
   return (

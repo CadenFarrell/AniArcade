@@ -72,7 +72,7 @@ export default function AniTuneSetup({ onStart, preparing, progress, error, onBa
       : !popular && !everyoneHasShows ? 'Everyone needs an anime list, or play “Any popular show”.'
         : noKinds ? 'Pick openings, endings, or both.'
           : eligible === 0 ? 'No shows in play.'
-            : `${players.length} player${players.length === 1 ? '' : 's'}${eligible != null ? ` · ${eligible} show${eligible === 1 ? '' : 's'} in play` : ''}${
+            : `${players.length} player${players.length === 1 ? '' : 's'}${eligible != null ? `, ${eligible} show${eligible === 1 ? '' : 's'} in play` : ''}${
               !popular && settings.sharedSongsOnly && players.length > 1 ? ' (shared)' : ''}`;
 
   const left = (

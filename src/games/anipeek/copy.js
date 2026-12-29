@@ -14,7 +14,7 @@ export function setupStatus({ count, available, settings, packStatus, online = f
     status = online ? 'Waiting for more players to join.' : `Add at least ${MIN_PLAYERS} players.`;
   } else if (short) status = `Need ${settings.rounds} portraits. Found ${available}.`;
   else if (settings.hints && packStatus === 'loading') status = 'Loading show facts for the hint cards…';
-  else status = `${count} players · ${available} portraits to draw from`;
+  else status = `${count} players, ${available} portraits to draw from`;
   const ready = count >= MIN_PLAYERS && !short && !(settings.hints && packStatus === 'loading');
   return { status, ready, short };
 }

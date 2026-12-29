@@ -72,7 +72,7 @@ export default function OnlineLobby({ room }) {
   const enoughPlayers = active.length >= MIN_PLAYERS;
 
   const status = !room.isHost ? `Waiting for ${room.hostName || 'the host'} to start.`
-    : enoughPlayers ? `${active.length} players · no list needed`
+    : enoughPlayers ? `${active.length} players, no list needed`
       : `Waiting for players. This game needs ${MIN_PLAYERS}.`;
 
   return (

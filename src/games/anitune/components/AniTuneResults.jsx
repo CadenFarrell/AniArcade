@@ -66,7 +66,7 @@ export default function AniTuneResults({
     return (
       <Badge tone={out ? 'red' : 'lime'}>
         {out
-          ? <><Icon name="skull" /> Out{Number.isFinite(at) ? ` · song ${at + 1}` : ''}</>
+          ? <><Icon name="skull" /> Out{Number.isFinite(at) ? `, song ${at + 1}` : ''}</>
           : <><Icon name="heart" /> {lives?.[p.id] ?? 0}</>}
       </Badge>
     );
@@ -134,7 +134,7 @@ export default function AniTuneResults({
                   {songCredit(q) || '—'}
                 </span>
                 <span className="block truncate text-sm text-fg-subtle">
-                  {q.animeTitle} · {themeAndYear(q)}
+                  {q.animeTitle} ({themeAndYear(q)})
                 </span>
               </span>
             </CardRow>

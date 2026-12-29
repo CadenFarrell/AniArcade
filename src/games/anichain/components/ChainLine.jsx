@@ -24,7 +24,7 @@ export default function ChainLine({ game, players }) {
     return (
       <p className="mb-5 text-center font-display text-lg font-bold text-fg-strong">
         {game.chain.length
-          ? `${said} word${said === 1 ? '' : 's'} said${lost ? ` · ${lost} lost` : ''}`
+          ? `${said} word${said === 1 ? '' : 's'} said${lost ? `, ${lost} lost` : ''}`
           : 'No words yet'}
         <span className="sr-only"> by {who}</span>
       </p>

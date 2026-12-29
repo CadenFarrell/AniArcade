@@ -63,7 +63,7 @@ export default function AniRankResults({
     <ResultsLayout
       game={descriptor}
       title="Results"
-      subtitle={[`${axis.label}${opinion && subject ? ` · as ${subject.name} would` : ''}`, matchTag].filter(Boolean).join(' · ')}
+      subtitle={[`${axis.label}${opinion && subject ? ` as ${subject.name} would` : ''}`, matchTag].filter(Boolean).join(', ')}
       players={players}
       // The real order lands as a countdown, #10 up to #1, then the best board
       // is unveiled: the order coming out is the moment the round was for.

@@ -192,7 +192,7 @@ export default function AniRankSetup({ onStart, error, onBack }) {
   const status = !enoughPlayers
     ? (players.length === 0 ? 'Add at least one player.' : 'An opinion round needs a second player.')
     : !enough ? `Need ${need} ${noun}. Found ${eligible}.`
-      : `${players.length} player${players.length === 1 ? '' : 's'}${eligible != null && !duel ? ` · ${eligible} ${eligible === 1 ? noun.replace(/s$/, '') : noun} to draw from` : ''}${
+      : `${players.length} player${players.length === 1 ? '' : 's'}${eligible != null && !duel ? `, ${eligible} ${eligible === 1 ? noun.replace(/s$/, '') : noun} to draw from` : ''}${
         !popular && !duel && sharedOnly && players.length > 1 ? ' (shared)' : ''}`;
 
   return (

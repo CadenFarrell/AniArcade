@@ -94,9 +94,9 @@ export default function RecordScreen({ profile, games, onBack, backLabel }) {
           </h1>
           <span className="mt-1 block font-display text-lg font-bold text-fg-body">
             {played} {played === 1 ? 'game' : 'games'}
-            <span className="text-fg-subtle"> · </span>
+            {', '}
             <span className="text-pop-amber">{won} {won === 1 ? 'win' : 'wins'}</span>
-            {played > 0 && <span className="text-fg-subtle"> · {rate}%</span>}
+            {played > 0 && <span className="text-fg-subtle"> ({rate}%)</span>}
           </span>
         </span>
       </header>
@@ -167,7 +167,7 @@ export default function RecordScreen({ profile, games, onBack, backLabel }) {
                       </span>
                       <span className="block text-sm text-fg-helper">
                         {r.together} {r.together === 1 ? 'game' : 'games'} together
-                        {r.tied > 0 && ` · ${r.tied} tied`}
+                        {r.tied > 0 && `, ${r.tied} tied`}
                       </span>
                     </span>
                     {r.you + r.them > 0 && (

@@ -28,7 +28,7 @@ export default function ClueLog({ game, players, limit = null }) {
                 {giver && <PlayerFace player={giver} />}
                 <Badge tone={TEAM_STYLE[clue.team].tone}>{TEAM_STYLE[clue.team].name}</Badge>
                 <span className="min-w-0 flex-1 truncate font-display text-lg font-bold text-fg-strong">
-                  {clue.word} · {clue.number}
+                  {clue.word}: {clue.number}
                 </span>
                 {giver && <span className="shrink-0 text-sm text-fg-helper">{giver.name}</span>}
               </div>

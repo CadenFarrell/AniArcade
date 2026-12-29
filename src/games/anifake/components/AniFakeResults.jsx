@@ -169,7 +169,7 @@ export default function AniFakeResults({
     <ResultsLayout
       game={descriptor}
       title="Reveal"
-      subtitle={[mode.label, matchTag].filter(Boolean).join(' · ')}
+      subtitle={[mode.label, matchTag].filter(Boolean).join(', ')}
       players={players}
       onBack={onBack}
       backLabel="← Back to setup"

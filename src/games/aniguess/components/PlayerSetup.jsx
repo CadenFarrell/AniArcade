@@ -125,12 +125,12 @@ export default function PlayerSetup({ onStartGame, onGoToList, players, onPlayer
   const canStart = players.length >= MIN_PLAYERS && (popular || (allHaveChars && (!sharedShowsOnly || hasSharedAnime)));
 
   const status = players.length < MIN_PLAYERS ? `Add at least ${MIN_PLAYERS} players to start.`
-    : popular ? `${players.length} players · drag to set the turn order`
+    : popular ? `${players.length} players. Drag to set the turn order.`
     : !allHaveChars ? (lackingHasList
       ? `None of ${lacking.name}’s shows are turned on. Check Choose shows.`
       : `${lacking.name} has no list. Tap their face to add one, or play “Any popular show”.`)
       : sharedShowsOnly && !hasSharedAnime ? 'No two players share a show.'
-        : `${players.length} players · drag to set the turn order`;
+        : `${players.length} players. Drag to set the turn order.`;
 
   const winsEntries = showWins ? Object.entries(getWins()).sort((a, b) => b[1] - a[1]) : [];
 

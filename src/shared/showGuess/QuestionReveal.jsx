@@ -190,10 +190,10 @@ export default function QuestionReveal({
                 {answer?.aloud
                   ? (answer.correct ? 'said it' : 'missed it')
                   : answer?.text?.trim() ? `“${answer.text}”` : 'passed'}
-                {answer?.season != null && ` · ${answer.wrongSeason ? 'not ' : ''}season ${seasonLabel(answer.season)}`}
+                {answer?.season != null && `, ${answer.wrongSeason ? 'not ' : ''}season ${seasonLabel(answer.season)}`}
                 {life && (
                   <span className="font-bold text-pop-red">
-                    {' · '}{life === 'out' ? <><Icon name="skull" /> out</> : 'lost a life'}
+                    {', '}{life === 'out' ? <><Icon name="skull" /> out</> : 'lost a life'}
                   </span>
                 )}
               </span>

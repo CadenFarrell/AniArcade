@@ -55,7 +55,7 @@ export default function AniFrameSetup({ onStart, preparing, progress, error, onB
       : !popular && !everyoneHasShows ? 'Everyone needs an anime list, or play “Any popular show”.'
         : index === undefined ? 'Loading the frames…'
           : inPlay === 0 ? 'No shows with frames in play.'
-            : `${players.length} player${players.length === 1 ? '' : 's'}${inPlay != null ? ` · ${inPlay} show${inPlay === 1 ? '' : 's'} in play` : ''}`;
+            : `${players.length} player${players.length === 1 ? '' : 's'}${inPlay != null ? `, ${inPlay} show${inPlay === 1 ? '' : 's'} in play` : ''}`;
 
   const left = (
     <>

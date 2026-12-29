@@ -158,7 +158,7 @@ export default function AnimeBrowser({
                       {char.name}
                     </p>
                     <p className="text-base text-fg-helper">
-                      {[char.gender, char.role].filter(Boolean).join(' · ')}
+                      {[char.gender, char.role].filter(Boolean).join(', ')}
                     </p>
                     {char.ability && (
                       <p className="truncate text-sm text-fg-subtle">{char.ability}</p>

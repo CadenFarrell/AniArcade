@@ -46,7 +46,7 @@ export default function OnlineLobby({ room }) {
     : active.length < MIN_PLAYERS ? `Waiting for players. This game needs ${MIN_PLAYERS}.`
       : !ready.ok ? ready.reason
         : !enoughChars ? `Not enough characters for the board. Found ${available} of ${CELLS}.`
-          : `Red ${teams.red.length} v Blue ${teams.blue.length} · ${available} characters to draw from`;
+          : `Red ${teams.red.length} v Blue ${teams.blue.length}, ${available} characters to draw from`;
 
   return (
     <SetupLayout

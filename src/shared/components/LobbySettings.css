@@ -46,8 +46,8 @@
   background: var(--color-surface);
   padding: 0.75rem 1rem;
 }
-/* One setting: its choices straight after its name, on any width of screen, and
-   the same line and gap before every one. The value used to sit at the card's
+/* One setting: its choices right under its name, on any width of screen, and the
+   same line and gap before every one. The value used to sit at the card's
    far edge, where it was hard to tell which name it went with (Caden,
    2026-12-27). */
 .setting {
@@ -77,40 +77,22 @@
   font-size: 0.875rem;
   color: var(--color-fg-helper);
 }
-/* Bare choices run on after the name; ones with a line of their own stack. */
+/* Under the name, in even columns; choices with a line of their own stack. They
+   once ran along one line with dots between, which was hard to read (Caden,
+   2026-12-29). Every choice keeps the tick's room, so the words line up. */
 .setting-options:not(.setting-rows) {
-  display: inline;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  column-gap: 0.5rem;
 }
-/* A line breaks between choices, never inside "30 seconds". */
-.setting-options:not(.setting-rows) li {
-  display: inline-block;
-}
-.setting-options:not(.setting-rows) li:not(:last-child)::after {
-  content: '·';
-  margin: 0 0.375rem;
-}
-.setting-options li[data-picked]::before {
-  margin-right: 0.25rem;
-}
-.setting-rows li {
+.setting-options li {
   position: relative;
   margin-top: 0.375rem;
   padding-left: 1.75rem;
 }
-.setting-rows li[data-picked]::before {
+.setting-options li[data-picked]::before {
   position: absolute;
   left: 0.25rem;
-}
-/* A name with its own blurb under it (AniQuiz's categories): the choice leads,
-   since there is no line's end to put it at. */
-.setting:has(> span > span) {
-  display: flex;
-  flex-direction: row-reverse;
-  justify-content: flex-end;
-  gap: 0.75rem;
-}
-.setting:has(> span > span) > .setting-options {
-  flex-shrink: 0;
 }
 .host-settings :has(> button, > .setting) {
   display: block;

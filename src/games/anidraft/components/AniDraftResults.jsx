@@ -116,7 +116,7 @@ function Recap({ game, players }) {
                       {wonWith.length ? wonWith.join(' / ') : 'No votes'}
                     </p>
                     {field.length > 0 && (
-                      <p className="break-words text-xs text-fg-helper">{field.join(' · ')}</p>
+                      <p className="break-words text-xs text-fg-helper">{field.join(', ')}</p>
                     )}
                   </div>
                   <span className="shrink-0 text-right text-sm font-bold text-fg-body">

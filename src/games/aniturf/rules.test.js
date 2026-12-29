@@ -306,11 +306,11 @@ describe('turfAwards', () => {
     ];
     const t = titles({ log, winBy: 'found', winner: 'red', loser: 'blue', marks: all.map((i) => (i < 6 ? 'blue' : null)) });
     expect(t['Finishing move']).toEqual(['r2', 'Found C20, the last character their team needed']);
-    expect(t['Best clue']).toEqual(['r1', '“Ninja · 2” found 3 characters']);
+    expect(t['Best clue']).toEqual(['r1', '“Ninja: 2” found 3 characters']);
     expect(t['Bonus round']).toEqual(['r2', 'Found C10 with the extra guess']);
     expect(t.Unstoppable).toEqual(['r2', 'Guessed 4 right in a row']);
     expect(t.Speedrun).toEqual(['r1', 'Won in 2 clues']);
-    expect(t.Overpromised).toEqual(['b1', '“Sword · 2” found nothing']);
+    expect(t.Overpromised).toEqual(['b1', '“Sword: 2” found nothing']);
     expect(t['Double agent']).toEqual(['b2', 'Found C3 for the other team']);
     expect(t['So close']).toEqual(['b1', 'Their team lost with one character left to find']);
   });
@@ -324,7 +324,7 @@ describe('turfAwards', () => {
     ];
     const t = titles({ log, winBy: 'found', winner: 'red', loser: 'blue' });
     expect(t['Wild goose chase']).toEqual(['b1', 'Their team guessed 2 characters who were on nobody’s team']);
-    expect(t['Finishing move']).toEqual(['r1', 'Their clue “Ninja · 1” found the last character']);
+    expect(t['Finishing move']).toEqual(['r1', 'Their clue “Ninja: 1” found the last character']);
     expect(t['Played it safe']).toBeUndefined();
   });
 

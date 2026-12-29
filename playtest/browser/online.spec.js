@@ -100,7 +100,7 @@ for (const { game, seed, chaos, chainTo } of cases) {
       if (chain) {
         const next = chain.game;
         // The night's table is up from the first game.
-        await expect(seats[0].page.getByRole('heading', { name: /Tonight · 1 game$/ })).toBeVisible({ timeout: 15_000 });
+        await expect(seats[0].page.getByRole('heading', { name: /Tonight: 1 game$/ })).toBeVisible({ timeout: 15_000 });
         await seats[0].page.getByRole('button', { name: `Play ${next.title} next` }).click();
         for (const s of seats) {
           // The lobby's banner, with every player in its roster: the host made
@@ -123,7 +123,7 @@ for (const { game, seed, chaos, chainTo } of cases) {
         expect(second.outcome, `${next.id} after the handoff — ${second.failure?.kind}: ${second.failure?.message}\n${second.lastScreen ?? ''}`).toBe('pass');
         for (const s of seats) {
           const tonight = s.page.getByRole('region', { name: 'Tonight' });
-          await expect(tonight.getByRole('heading', { name: /Tonight · 2 games/ }), `${s.name} sees the night's table`)
+          await expect(tonight.getByRole('heading', { name: /Tonight: 2 games/ }), `${s.name} sees the night's table`)
             .toBeVisible({ timeout: 15_000 });
           for (const p of profiles) await expect(tonight.getByText(p.name, { exact: true }).first()).toBeVisible();
           await expect(tonight.getByText(game.title, { exact: true })).toHaveCount(1);

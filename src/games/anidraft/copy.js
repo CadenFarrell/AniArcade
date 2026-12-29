@@ -74,5 +74,5 @@ export function setupStatus({ count, settings, poolSize, ownRoles = 0, online = 
   if (needsOwnRoles(settings, ownRoles)) {
     return { ready: false, status: `Write at least ${MIN_OWN_ROLES} roles, or use the built-in deck.` };
   }
-  return { ready: true, status: `${count} ${settings.mode === 'build' ? 'players' : 'teams'} · ${roundsWord(rounds)} · ${settings.dealFrom === 'random' ? 'random characters' : `${boardSize(count)} cards a board`}` };
+  return { ready: true, status: `${count} ${settings.mode === 'build' ? 'players' : 'teams'}, ${roundsWord(rounds)}, ${settings.dealFrom === 'random' ? 'random characters' : `${boardSize(count)} cards a board`}` };
 }

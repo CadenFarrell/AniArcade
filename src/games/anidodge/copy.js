@@ -24,7 +24,7 @@ export function setupStatus({ count, dealable = true, rooted = true, settings, p
   else if (!rooted) status = 'No show is on everyone’s list. Turn off “Shared shows only” in More settings.';
   else if (takesTurns(settings)) {
     const turns = judgeTurns(settings);
-    status = `${judgeName ? `${judgeName} judges first` : 'Random first judge'} · ${count * turns} rounds · everyone judges ${TIMES[turns]}`;
-  } else status = `${judgeName ? `${judgeName} judges` : 'Random judge'} · ${count - 1} dodgers · ${settings.lives} ${settings.lives === 1 ? 'life' : 'lives'} each`;
+    status = `${judgeName ? `${judgeName} judges first` : 'Random first judge'}, ${count * turns} rounds, everyone judges ${TIMES[turns]}`;
+  } else status = `${judgeName ? `${judgeName} judges` : 'Random judge'}, ${count - 1} dodgers, ${settings.lives} ${settings.lives === 1 ? 'life' : 'lives'} each`;
   return { status, ready: count >= min && !loading && dealable && rooted };
 }

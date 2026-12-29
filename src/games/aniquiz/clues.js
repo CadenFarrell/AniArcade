@@ -1904,13 +1904,13 @@ function compareDistractors(ctx, clue, rng) {
   }, rng).map((t) => byTitle.get(t));
 }
 
-// "Steins;Gate 2011 · Fullmetal Alchemist: Brotherhood 2009 · …", best first:
+// "Steins;Gate (2011), Fullmetal Alchemist: Brotherhood (2009), …", best first:
 // the reveal's proof, since "which came first" is only convincing with the
 // years beside the names.
 function compareDetail(field, shows) {
   const spec = COMPARE[field];
   const sorted = [...shows].sort((a, b) => (spec.want === 'max' ? 1 : -1) * (compareValue(b, field) - compareValue(a, field)));
-  return sorted.map((s) => `${s.title} ${spec.show(compareValue(s, field))}`).join(' · ');
+  return sorted.map((s) => `${s.title} (${spec.show(compareValue(s, field))})`).join(', ');
 }
 
 function noteShown(ctx, domain, names, fold) {

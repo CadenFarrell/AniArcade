@@ -29,7 +29,7 @@ export function setupStatus({ count, teams, settings, poolSize, online = false }
   const turns = turnsFor(settings.laps, teams);
   const need = turns + Math.max(0, settings.choices - 1);
   if (poolSize < need) return no(`These lists have ${poolSize} cards to act, and the game needs ${need}.`, 'short');
-  return { ready: true, problem: null, status: `${count} players · ${turns} turns · ${settings.actSeconds}s each` };
+  return { ready: true, problem: null, status: `${count} players, ${turns} turns, ${settings.actSeconds} seconds each` };
 }
 
 /** The heading for how a turn ended. */

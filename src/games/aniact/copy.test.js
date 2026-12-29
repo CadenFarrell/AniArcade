@@ -7,7 +7,7 @@ const at = (over = {}) => setupStatus({ count: 4, teams, settings: DEFAULT_PREFS
 
 describe('AniAct setupStatus', () => {
   it('opens Start for two full teams with enough cards', () => {
-    expect(at()).toMatchObject({ ready: true, status: '4 players · 4 turns · 90s each' });
+    expect(at()).toMatchObject({ ready: true, status: '4 players, 4 turns, 90 seconds each' });
   });
 
   it('says why it is shut', () => {

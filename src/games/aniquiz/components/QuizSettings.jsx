@@ -240,15 +240,15 @@ function TopicSwitches({ values, onChange, report, disabled }) {
                     <span className="block text-sm text-fg-subtle">
                       {t.blurb}
                       {typedOut && (
-                        <>{' · '}<span className="text-pop-amber">multiple choice only</span></>
+                        <> <span className="text-pop-amber">(multiple choice only)</span></>
                       )}
                       {!typedOut && count != null && (
                         <>
-                          {' · '}
+                          {' '}
                           <span className={thin ? 'text-pop-amber' : ''}>
                             {thin
-                              ? `only ${count} question${count === 1 ? '' : 's'}, too few to use`
-                              : `${count} questions`}
+                              ? `(only ${count} question${count === 1 ? '' : 's'}, too few to use)`
+                              : `(${count} questions)`}
                           </span>
                         </>
                       )}
@@ -297,7 +297,7 @@ function PoolLine({ report, pool, players, topicsOff }) {
         {needsLists(pool)
           ? <><span className="font-bold text-fg-strong">{report.shows}</span> of {report.requested} show{report.requested === 1 ? '' : 's'} have questions</>
           : <><span className="font-bold text-fg-strong">{report.shows}</span> shows</>}
-        {' · '}{report.characters} characters
+        {', '}{report.characters} characters
       </p>
       {!report.playable && (
         <Banner tone="warning" className="mt-3">

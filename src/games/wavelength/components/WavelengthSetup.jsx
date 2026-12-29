@@ -93,8 +93,8 @@ export default function WavelengthSetup({ onStart, onBack }) {
 
   const status = !enoughPlayers ? `Needs ${MIN_PLAYERS} players.`
     : !enoughCards ? `Not enough ${noun}. Found ${eligible}.`
-      : needsCards ? `${players.length} players · ${eligible} ${noun} to draw from`
-        : `${players.length} players · no list needed`;
+      : needsCards ? `${players.length} players, ${eligible} ${noun} to draw from`
+        : `${players.length} players, no list needed`;
 
   return (
     <>

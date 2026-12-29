@@ -32,6 +32,9 @@ fill, `border-ink` a faint light hairline, `text-ink`/`fill-ink`/`stroke-ink` ne
 - Panels are `rounded-pop`, small boxes `rounded-pop-sm`, chips `rounded-md`. A box whose picture
   reaches its corner needs `overflow-hidden`; one with a badge hanging outside it must not have it.
 
+**No dots between facts** ("4 players · 3 rounds"): Caden finds them hard to read (2026-12-29). Write it as
+words ("4 players, 3 rounds"), a colon or brackets, and give a long run of items a real list.
+
 **Neutral colour is a role, never an opacity:** never `white/N`, `black/N` or `text-white` —
 a literal stays white whatever the canvas. Text has FOUR levels, a ceiling: 4.5:1 on
 `surface-2` floors the ramp at 0.62 alpha (`fg-faint` folded into `fg-subtle` because both

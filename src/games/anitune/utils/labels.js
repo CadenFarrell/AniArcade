@@ -20,10 +20,10 @@ export function themeLabel(question) {
   return question?.sequence ? `${kind} ${question.sequence}` : kind;
 }
 
-// "Opening 2 · 2020", dropping either half when it is missing rather than
+// "Opening 2, 2020", dropping either half when it is missing rather than
 // leaving a stranded separator.
 export function themeAndYear(question) {
-  return [themeLabel(question), question?.year].filter(Boolean).join(' · ');
+  return [themeLabel(question), question?.year].filter(Boolean).join(', ');
 }
 
 /**

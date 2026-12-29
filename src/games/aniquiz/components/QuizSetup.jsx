@@ -45,7 +45,7 @@ export default function QuizSetup({ pack, onStart, error, onBack }) {
     : pack.status === 'loading' ? 'Loading the questions…'
       : pack.status !== 'ready' ? 'Couldn’t load the questions.'
         : !report?.playable ? 'Not enough clues to fill a game.'
-          : `${players.length} player${players.length === 1 ? '' : 's'} · ${report.shows} shows · ${report.characters} characters`;
+          : `${players.length} player${players.length === 1 ? '' : 's'}, ${report.shows} shows, ${report.characters} characters`;
 
   return (
     <>

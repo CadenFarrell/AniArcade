@@ -80,7 +80,7 @@ function Recap({ log, deal, players }) {
             {!board && <Avatar src={odd?.imageUrl} alt="" size="sm" />}
             <span className="min-w-0 flex-1">
               <span className="block text-sm text-fg-helper [overflow-wrap:anywhere]">
-                {board ? set.groups.map((g) => g.sentence).join(' · ') : set.sentence}
+                {board ? set.groups.map((g) => <span key={g.sentence} className="block">{g.sentence}</span>) : set.sentence}
               </span>
               <span className="block truncate font-display text-lg font-extrabold text-fg-strong">
                 {board ? `Board ${l.round + 1}` : (odd?.name ?? 'The odd one out')}

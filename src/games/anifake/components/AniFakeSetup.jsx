@@ -99,10 +99,10 @@ export default function AniFakeSetup({ onStart, error, onBack }) {
   // concrete number rather than a word.
   const status = !enoughPlayers ? `Needs ${MIN_PLAYERS} players.`
     : popular ? (popularCount === 0 ? 'No popular shows from those years.'
-      : `${players.length} players · ${popularCount == null ? 'any popular show' : `${popularCount} popular shows`}`)
+      : `${players.length} players, ${popularCount == null ? 'any popular show' : `${popularCount} popular shows`}`)
     : !enough ? `Not enough characters. Found ${eligible}.`
-      : `${players.length} players · ${eligible} character${eligible === 1 ? '' : 's'} to draw from${
-        famous > 0 ? ` · “${getFame(fame).label}” narrows it to ${famous}` : ''}`;
+      : `${players.length} players, ${eligible} character${eligible === 1 ? '' : 's'} to draw from${
+        famous > 0 ? `, “${getFame(fame).label}” narrows it to ${famous}` : ''}`;
 
   return (
     <>

@@ -472,7 +472,7 @@ export function turfAwards(game, players = []) {
   const byId = (id) => players.find((p) => p.id === id) ?? null;
   const log = game?.log ?? [];
   const nameAt = (i) => game?.board?.[i]?.name ?? 'a character';
-  const said = (c) => `“${c.word} · ${c.number}”`;
+  const said = (c) => `“${c.word}: ${c.number}”`;
   const giver = (team) => game?.clueGivers?.[team] ?? null;
   const out = [];
 

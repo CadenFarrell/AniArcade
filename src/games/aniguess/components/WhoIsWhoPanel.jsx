@@ -141,7 +141,7 @@ export default function WhoIsWhoPanel({ entries = [], gated = false, className =
 // Same compact shape OnlineAnswererView pins above the answer buttons: enough to
 // jog a memory without turning into a second full CharacterReveal.
 function CharacterCard({ name, character }) {
-  const details = [character.gender, character.role].filter(Boolean).join(' · ');
+  const details = [character.gender, character.role].filter(Boolean).join(', ');
 
   return (
     <Card padding="sm" className="flex items-center gap-4">

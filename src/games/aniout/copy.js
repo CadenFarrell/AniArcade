@@ -38,10 +38,10 @@ export function setupStatus({ count, trial, settings, packStatus, online = false
   else if (short) status = `Need ${matchLength(settings)}, and these lists have ${trial.found}.`;
   else if (trial?.deal?.customOnly) {
     const n = trial.deal.sets.length;
-    status = `${count} player${count === 1 ? '' : 's'} · ${n} of your board${n === 1 ? '' : 's'}`;
+    status = `${count} player${count === 1 ? '' : 's'}, ${n} of your board${n === 1 ? '' : 's'}`;
   }
-  else if (trial?.deal?.sharedFallback) status = `${count} players · ${matchShape(settings)} · not enough shared, so using everyone’s lists`;
-  else status = `${count} player${count === 1 ? '' : 's'} · ${matchShape(settings)}`;
+  else if (trial?.deal?.sharedFallback) status = `${count} players, ${matchShape(settings)}. Not enough shared, so using everyone’s lists`;
+  else status = `${count} player${count === 1 ? '' : 's'}, ${matchShape(settings)}`;
   const ready = count >= min && !loading && !short && !noBoards;
   return { status, ready, short };
 }

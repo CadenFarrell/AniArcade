@@ -124,7 +124,7 @@ export default function CharacterAssignment({ guesser, allPlayers, sharedShowsOn
             </h3>
             <p className="text-lg text-fg-body">from {selectedCharacter.series}</p>
             <p className="mt-1 text-base text-fg-subtle">
-              {[selectedCharacter.gender, selectedCharacter.role].filter(Boolean).join(' · ')}
+              {[selectedCharacter.gender, selectedCharacter.role].filter(Boolean).join(', ')}
             </p>
           </Card>
           {filteredAnimeList.length > 0 && (

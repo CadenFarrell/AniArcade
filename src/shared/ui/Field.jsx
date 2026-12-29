@@ -33,7 +33,7 @@ export function SettingValue({ children }) {
 // bold, the rest beside it, so a table on a call can say "try sixty" without
 // the host reading the list out (Caden, 2026-12-29). Still plain words, never
 // boxes. Choices with a line of their own (`blurb`) get a row each; bare ones
-// ("30 seconds") run along one line. LobbySettings.css draws both.
+// ("30 seconds") sit in even columns. LobbySettings.css draws both.
 export function SettingOptions({ options, value }) {
   const rows = options.some((o) => o.blurb);
   return (

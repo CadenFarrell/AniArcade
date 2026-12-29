@@ -65,7 +65,7 @@ export default function ListManager({ profile, onProfileUpdated, className = '' 
     <div className={`mx-auto min-h-dvh max-w-2xl px-5 pb-8 sm:px-6 ${className}`}>
       <h2 className="font-display text-3xl font-extrabold text-fg-strong">{profile.name}&apos;s Anime List</h2>
       <p className="mb-6 text-sm text-fg-subtle">
-        {profile.animeList.length} anime · {profile.animeList.reduce((n, a) => n + a.characters.length, 0)} characters
+        {profile.animeList.length} anime, {profile.animeList.reduce((n, a) => n + a.characters.length, 0)} characters
       </p>
 
       {/* Whole list from a tracker. The one thing to do here with no list. */}

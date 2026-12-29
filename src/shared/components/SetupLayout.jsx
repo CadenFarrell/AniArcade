@@ -72,7 +72,7 @@ export function GameBanner({ game, tagline, aside }) {
 }
 
 // The Start bar: pinned to the bottom of the viewport so Start is never below
-// the fold, with one line beside it saying where things stand — "3 players ·
+// the fold, with one line beside it saying where things stand — "3 players,
 // 120 shows in play" when ready, the reason when not. That line is the point:
 // a disabled button with its explanation two screens up is a dead end.
 //

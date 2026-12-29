@@ -80,7 +80,7 @@ export default function WavelengthResults({
                 <PlayerFace player={psychic ?? { id: l.psychicId, name: '?' }} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm text-fg-helper">
-                    {psychic?.name ?? 'Psychic'} · {l.left} → {l.right}
+                    {psychic?.name ?? 'Psychic'}: {l.left} → {l.right}
                   </span>
                   <span className="block truncate font-display text-lg font-extrabold text-fg-strong">
                     {l.clue || '—'}

@@ -123,7 +123,7 @@ export default function AnimeSearch({ profile, onAdded }) {
             const [group] = groupIntoFranchises([hit]);
             const state = classifyImportGroups(profile, [group]).byKey.get(group.key);
             const year = hit.startDate?.year ?? hit.seasonYear;
-            const meta = [FORMAT_LABEL[hit.format] ?? hit.format, year].filter(Boolean).join(' · ');
+            const meta = [FORMAT_LABEL[hit.format] ?? hit.format, year].filter(Boolean).join(', ');
             return (
               <li key={hit.id} className="flex items-center gap-3 px-3 py-2">
                 {hit.coverImageUrl ? (
