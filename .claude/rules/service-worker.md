@@ -29,6 +29,13 @@ content-hashed and a re-encoded sound must still ship.
   trusted by name. Install gathers every file before writing any, so a failed one leaves no
   partial cache to take the previous build's place in activate. `sw/serviceWorker.test.js` runs
   install against a fake CacheStorage.
+- **Chunks may come from the browser's own cache, `public/` files never** (2026-12-29). The hub has
+  just preloaded nearly every chunk, and `reload` on all of them sent 133 of 135 to a new visitor
+  twice. A chunk is taken from the HTTP cache only if its bytes match its hash, and fetched past it
+  if not: the browser may be holding Hosting's `index.html` under that name. `public/` names say
+  nothing about their content, so those stay `reload`. With that and smaller prints a first visit is
+  1.63 MB, from about 2.7. (Measure with Hosting's own headers: vite preview's `Vary: Origin`, or
+  Playwright's routing, stops the browser reusing its copy.)
 
 - **It never touches another origin** (Firebase, AniList, AnimeThemes, the MAL proxy,
   portraits), so online play stays live. "Play online" is disabled on the cover while

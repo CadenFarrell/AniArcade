@@ -47,7 +47,7 @@ self.addEventListener('install', (event) => {
     try {
       const held = await ourCaches();
       const files = await Promise.all(Object.entries(PRECACHE).map(async ([url, hash]) => {
-        return [url, (await unchanged(held, url, hash)) ?? (await download(url))];
+        return [url, (await unchanged(held, url, hash)) ?? (await download(url, hash))];
       }));
       const cache = await caches.open(CACHE);
       await Promise.all(files.map(([url, res]) => cache.put(url, res)));
@@ -92,7 +92,16 @@ async function sha256(res) {
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
-async function download(url) {
+async function download(url, hash) {
+  // A chunk may come from the browser's own cache: its name is its content, and
+  // the page has just fetched most of them itself (preloadGames). Going past
+  // the cache sent 133 of 135 chunks to every new visitor twice (measured
+  // 2026-12-29). Its bytes are still checked, because hosting answers a missing
+  // chunk with index.html and a 200, which the browser may be holding.
+  if (url.startsWith('/assets/')) {
+    const res = await fetch(new Request(url));
+    if (res.ok && (await sha256(res.clone())).startsWith(hash)) return res;
+  }
   // `reload` goes past the HTTP cache: Firebase Hosting serves public/ files
   // with an hour's max-age, and a sound edited under the same name would
   // otherwise be stored stale for this whole version.

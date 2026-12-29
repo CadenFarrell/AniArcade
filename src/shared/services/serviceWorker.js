@@ -3,7 +3,7 @@
 //
 // Production builds only: the dev server has no sw.js, and a worker caching
 // dev modules would serve stale code across every HMR edit. And never under
-// Data Saver — the worker stores ~4 MB up front (1.45 MB on the wire), every
+// Data Saver — the worker stores ~4 MB up front (about 1.3 MB on the wire), every
 // game and the fact pack, which is exactly the download lazyGame's preload already skips for
 // someone who asked their phone to save data. They play online-only, as before.
 //

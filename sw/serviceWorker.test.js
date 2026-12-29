@@ -73,7 +73,8 @@ class FakeRequest {
 }
 
 /** One worker: `server` is what the network holds, `stores` what the phone does. */
-function worker({ version, server, stores = {}, precache = manifest(server), offline = false }) {
+// `browser` is the HTTP cache: what a request that does not say `reload` finds.
+function worker({ version, server, stores = {}, browser = {}, precache = manifest(server), offline = false }) {
   const handlers = {};
   const requests = [];
   let skipped = false;
@@ -89,6 +90,7 @@ function worker({ version, server, stores = {}, precache = manifest(server), off
     requests.push(request);
     if (offline) throw new TypeError('Failed to fetch');
     const path = pathOf(request);
+    if (request.cache !== 'reload' && path in browser) return new Response(bytes(browser[path]));
     return path in server
       ? new Response(bytes(server[path]))
       : new Response('not found', { status: 404 });
@@ -130,14 +132,32 @@ describe('the service worker install', () => {
     '/sounds/tap.mp3': 'tap',
   };
 
-  it('downloads everything on a first visit, past the HTTP cache', async () => {
+  it('downloads everything on a first visit, public/ files past the HTTP cache', async () => {
     const sw = worker({ version: 'v1', server: v1 });
     await sw.install();
 
     expect(sw.downloaded()).toEqual(Object.keys(v1).sort());
-    expect(sw.requests.every((r) => r.cache === 'reload')).toBe(true);
+    // Chunks are named by their content, so the page's own copy will do.
+    for (const r of sw.requests) expect([r.url, r.cache]).toEqual([r.url, r.url.startsWith('/assets/') ? undefined : 'reload']);
     expect(sw.caches.contents('aniarcade-v1')).toEqual(v1);
     expect(sw.skipped()).toBe(true);
+  });
+
+  it('downloads a chunk again when the browser is holding something else under its name', async () => {
+    // index.html with a 200, which is how hosting answers a chunk that is gone.
+    const quiz = '/assets/AniQuizGame-b2.js';
+    const sw = worker({ version: 'v1', server: v1, browser: { [quiz]: '<html>one</html>' } });
+    await sw.install();
+
+    expect(sw.requests.filter((r) => r.url === quiz).map((r) => r.cache)).toEqual([undefined, 'reload']);
+    expect(sw.caches.contents('aniarcade-v1')).toEqual(v1);
+  });
+
+  it('never takes a public/ file from the HTTP cache', async () => {
+    const sw = worker({ version: 'v1', server: v1, browser: { '/sounds/tap.mp3': 'an old tap' } });
+    await sw.install();
+
+    expect(sw.caches.contents('aniarcade-v1')).toEqual(v1);
   });
 
   it('downloads only what a deploy changed, and copies the rest', async () => {

@@ -20,6 +20,9 @@
 // Processing, in a scratch Pillow script: trim ~1.5% of mount off each edge,
 // grayscale, a 1.2px blur to drop the scanned paper fibre (it was most of the
 // bytes and none of the picture), autocontrast, a light unsharp, then WebP.
+// 2026-12-29: each made 1000px wide and re-encoded (sharp, WebP quality
+// 40), 530 KB to 217 KB for the three. They are in every new phone's offline download,
+// and are only seen when there are no covers to hang.
 // The colour on screen is never in the file: PosterWall multiplies a print over
 // the brand gradient, for a player with no list to hang on the wall instead.
 //
