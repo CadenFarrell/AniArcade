@@ -534,6 +534,21 @@ export function useRoomCore({
     const createdSnap = await whenAuthed(() => get(ref(db, `rooms/${code}/createdAt`)));
     if (!createdSnap.exists()) throw new Error(`Room "${code}" not found.`);
 
+    // Codes are app-wide, so this may be another game's room. Joined from here it
+    // would seat this player at a table whose screens this game does not have:
+    // they sat on "Loading…" while that lobby counted them in (Caden, 2026-12-29).
+    // `gameId` lets RoomSetup open the right game. A room with no label is let
+    // through: its app is from before rooms had one.
+    const label = gameIdRef.current
+      ? (await bestEffort(get(ref(db, `rooms/${code}/game`))))?.val() ?? null
+      : null;
+    if (label && label !== gameIdRef.current) {
+      throw Object.assign(
+        new Error(`Room "${code}" is playing a different game. Open that game and type the code there.`),
+        { gameId: label },
+      );
+    }
+
     const playerId = localProfile.id;
 
     // Player ids are derived from the name, so two different people using the

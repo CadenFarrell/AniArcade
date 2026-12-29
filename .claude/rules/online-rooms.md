@@ -213,6 +213,9 @@ already wipe `state/`). A presence `onDisconnect` into a deleted room is refused
 the game, from the `game` label `createRoom` writes (its id is `useInvite().gameId`, so a hook mounted
 with no HubScreen labels nothing). It then takes the handoff path below with `create: false`, so a
 typed code beats a saved room. A room with no label (an app from before 2026-12-26) asks for the link.
+**A code typed inside a game is checked against the same label** (`joinRoom`, before it writes anything), and
+`RoomSetup` opens the right game: a device in another game's room sat on "Loading…" while that lobby
+counted it as a player (2026-12-29).
 
 **Invite links** (`inviteLink.js`): `/?game=<id>&join=<CODE>` — the game rides along so a link
 opens its game before anything is read from the database. `HubScreen` reads it once, strips it with `replaceState`, skips the

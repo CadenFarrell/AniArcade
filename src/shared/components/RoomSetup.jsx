@@ -64,6 +64,9 @@ export default function RoomSetup({ room, onBack, tone = 'purple', stat = () => 
     try {
       await room.joinRoom(code, profile);
     } catch (e) {
+      // Another game's room: go to that game with the code, as "Join a room" on
+      // the Friends page does. False when this app does not have the game.
+      if (e.gameId && invite?.follow?.({ gameId: e.gameId, code: code.trim().toUpperCase() })) return;
       setError(e.message);
     } finally {
       setBusy(false);

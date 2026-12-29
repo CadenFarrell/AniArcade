@@ -40,4 +40,22 @@ describe('finding a room by its code', () => {
     await B.act((r) => r.joinRoom(code, profile('Bo')));
     await until(() => A.r.players.length === 2, { what: 'Bo joined' });
   });
+
+  it("refuses another game's room and leaves no trace in it", async () => {
+    const A = await mk('host').mount();
+    let code;
+    await A.act(async (r) => { code = await r.createRoom(profile('Ada')); });
+    const B = device('look-tune', 'src/games/anitune/hooks/useAniTuneRoom.js', 'useAniTuneRoom', {
+      extraMocks: { 'src/shared/context/inviteContext.js': () => ({ InviteContext: null, useInvite: () => ({ gameId: 'anitune' }) }) },
+    });
+    all.push(B);
+    await B.mount();
+    let error = null;
+    await B.act(async (r) => { error = await r.joinRoom(code, profile('Bo')).then(() => null, (e) => e); });
+    expect(error?.gameId).toBe('aniout');
+    expect(B.r.roomCode).toBeNull();
+    // Not a member, so the same player can still join from the right game.
+    expect((await get(ref(B.db, `rooms/${code}/claims/bo`))).val()).toBeNull();
+    expect(A.r.players.map((p) => p.id)).toEqual(['ada']);
+  });
 });

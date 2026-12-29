@@ -64,6 +64,23 @@ describe('RoomSetup with an invite', () => {
     expect(room.joinRoom).not.toHaveBeenCalled();
   });
 
+  it("opens the right game when the code is another game's room", async () => {
+    seedProfiles([makeProfile('Caden')]);
+    const wrongGame = Object.assign(new Error('Room "ABCDE" is playing a different game.'), { gameId: 'aniout' });
+    const room = stubRoom({ joinRoom: vi.fn(async () => { throw wrongGame; }) });
+    const value = invite({ follow: vi.fn(() => true) });
+    mount(room, value);
+    await waitFor(() => expect(value.follow).toHaveBeenCalledWith({ gameId: 'aniout', code: 'ABCDE' }));
+    expect(screen.queryByText(/different game/)).toBeNull();
+  });
+
+  it('says so when this app does not have that game', async () => {
+    seedProfiles([makeProfile('Caden')]);
+    const wrongGame = Object.assign(new Error('Room "ABCDE" is playing a different game.'), { gameId: 'gone' });
+    mount(stubRoom({ joinRoom: vi.fn(async () => { throw wrongGame; }) }), invite({ follow: vi.fn(() => false) }));
+    expect(await screen.findByText(/different game/)).toBeTruthy();
+  });
+
   it('does nothing of the sort without an invite', async () => {
     seedProfiles([makeProfile('Caden')]);
     const room = stubRoom();
