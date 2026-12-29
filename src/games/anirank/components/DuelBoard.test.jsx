@@ -20,8 +20,9 @@ const open = (axis) => renderArcade(
   <TierMode players={[ana, ben]} sharedOnly axis={axis} format="duel" onBack={() => {}} />
 );
 const press = (user, name) => user.click(screen.getByRole('button', { name }));
+const ASKING = /^(Which do you like more\?|Still like this one more\?|Last time: which one wins\?)$/;
 const pickFirst = async (user) => {
-  while (screen.queryByText('Which do you like more?')) {
+  while (screen.queryByText(ASKING)) {
     const pair = screen.getAllByRole('button').filter((b) => /^(Test Show|Hero)/.test(b.textContent));
     pair.sort((a, b) => a.textContent.localeCompare(b.textContent));
     await user.click(pair[0]);
@@ -59,6 +60,29 @@ it('ranks shows from piles to scores, and carries on after leaving', async () =>
   expect(screen.getByText('These aren’t in order yet.')).toBeTruthy();
   await press(user, /^Put these in order \(about 1 pick\)/);
   expect(screen.getByText('Which do you like more?')).toBeTruthy();
+});
+
+it('makes a double-check look like one, and marks the card that is ahead', async () => {
+  const user = userEvent.setup();
+  open('best');
+  await press(user, /New list for Ana/);
+  await press(user, 'Create');
+  for (const pile of ['Love it', 'Love it', 'Not for me', 'Not for me']) await press(user, pile);
+  const pairOf = () => screen.getAllByRole('button').filter((b) => /^Test Show/.test(b.textContent));
+  expect(screen.getByText('Which do you like more?')).toBeTruthy();
+  expect(screen.queryByText('Double-check')).toBeNull();
+  const winner = pairOf()[0].textContent;
+  await user.click(pairOf()[0]);
+
+  expect(screen.getByText('Double-check')).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'Still like this one more?' })).toBeTruthy();
+  const ahead = pairOf().filter((b) => /Ahead right now$/.test(b.textContent));
+  expect(ahead.map((b) => b.textContent)).toEqual([`${winner}Ahead right now`]);
+
+  await user.click(pairOf().find((b) => !ahead.includes(b)));
+  expect(screen.getByRole('heading', { name: 'Last time: which one wins?' })).toBeTruthy();
+  await user.click(pairOf()[0]);
+  expect(screen.getByRole('heading', { name: 'Your ranking' })).toBeTruthy();
 });
 
 it('starts characters by choosing who is in it', async () => {

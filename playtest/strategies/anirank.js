@@ -121,7 +121,7 @@ function duelAction(snap, ctx) {
     if (rng.chance(0.04) && find(snap, /^undo$/i)) return click(find(snap, /^undo$/i), 'undo');
     return click(rng.pick(findAll(snap, /^(love it|like it|it’s okay|not for me)$/i)), 'sort into a pile');
   }
-  if (has(snap, /which do you like more/i)) {
+  if (has(snap, /which do you like more|still like this one more|last time: which one wins/i)) {
     if (rng.chance(0.08)) return click(find(snap, /^too close to call$/i), 'too close');
     if (rng.chance(0.03)) return click(find(snap, /^see my list so far$/i), 'look at the list');
     const pair = snap.controls.filter((c) => c.role === 'button' && !c.disabled && !DENY.test(c.name)

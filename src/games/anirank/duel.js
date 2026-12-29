@@ -101,7 +101,8 @@ function sides(a, b) {
  *   { step: 'choose' }                     whose names come up (characters)
  *   { step: 'pile', card, left }           which pile is this card?
  *   { step: 'pick', row, pair, left }      which of these two is better?
- *   { step: 'check', pair, again }         the same, about two neighbours at the top
+ *   { step: 'check', pair, again, ahead }  the same, about two neighbours at the top;
+ *                                         `ahead` is the one ranked higher now
  *   { step: 'result' }
  */
 export function nextStep(list, cards) {
@@ -113,7 +114,7 @@ export function nextStep(list, cards) {
     return { step: 'pick', row: pick.row, pair: sides(pick.card, pick.other), left: picksLeft(list, pick.row) };
   }
   const check = currentCheck(list);
-  if (check) return { step: 'check', pair: sides(check.upper, check.lower), again: check.again };
+  if (check) return { step: 'check', pair: sides(check.upper, check.lower), again: check.again, ahead: check.upper };
   return { step: 'result' };
 }
 

@@ -186,7 +186,9 @@ saved list, so a half-finished ranking resumes on the same question.
   nobody finishes 200 picks about shows they feel nothing for.
 - **A pile not fully in order has no places or scores, and its cards tie** (`rankOf`): a comparison
   must not claim an order nobody gave.
-- **The top `CHECK_TOP` of Love are asked about twice**, two disagreements to swap. `duel.test.js`
+- **The top `CHECK_TOP` of Love are asked about twice**, two disagreements to swap. The repeat wears a
+  "Double-check" badge, its own heading and "Ahead right now" on the higher card (`step.ahead`): with
+  only a line of small print, players took it for a bug (2026-12-28). `duel.test.js`
   measures that it brings the top five closer to the truth when one tap in twenty is wrong.
 - **It is always about favourites**, so "Which question?" is skipped: `best` for shows, `favchar`
   for characters. "Love it" is no answer to who wins a fight.
