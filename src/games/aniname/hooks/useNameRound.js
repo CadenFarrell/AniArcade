@@ -13,9 +13,12 @@ import * as rules from '../rules';
 // only one to agree with. The auction runs with no `now`, so the last drop-out
 // leaves the naming clock unstarted until the namer has the device and
 // presses "Start my clock" (rules.beginNaming).
-export function useNameRound(players, deal, pack) {
+export function useNameRound(players, deal, pack, { resumed = null, onProgress = null } = {}) {
   const ids = useMemo(() => players.map((p) => p.id), [players]);
-  const [game, setGame] = useState(() => rules.startGame(ids, deal));
+  const [game, setGame] = useState(() => resumed?.game ?? rules.startGame(ids, deal));
+
+  // LocalGame keeps the game as it goes, so a refresh can offer it back.
+  useEffect(() => { onProgress?.({ game }); }, [game, onProgress]);
   // The answer index is the table's lists plus the pack, built once a game.
   const index = useMemo(() => buildIndex(players, pack), [players, pack]);
 

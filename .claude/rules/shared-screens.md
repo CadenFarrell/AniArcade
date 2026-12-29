@@ -8,6 +8,8 @@ paths:
   - "src/shared/components/Results.jsx"
   - "src/shared/components/TablePortraits.jsx"
   - "src/shared/components/Handoff.jsx"
+  - "src/shared/components/ResumePrompt.jsx"
+  - "src/shared/hooks/useSavedGame.js"
   - "src/shared/components/PlayerRow.jsx"
   - "src/shared/components/RoundHeader.jsx"
   - "src/shared/components/ResultImpact.jsx"
@@ -156,3 +158,22 @@ Ask through `useConfirm()` (`{ ask, dialog }`, render `{dialog}` yourself):
   `Modal`, not in its panel (the Modal root scrolls); Escape answers only the topmost dialog.
 - Online, pass a `scope` (round + phase, or the seat) so a question the room has moved past is
   dropped rather than answered against the next round.
+
+## Resuming a one-device game
+
+A refresh or a closed tab never loses a one-device game: `LocalGame` keeps it under
+`<gameId>_session` (`shared/hooks/useSavedGame.js`, whose header has the contract) and
+`ResumePrompt` offers it back over setup. Players are saved as ids. A game whose `LocalGame` is
+one `game` object uses `useSavedRound`; one with a match round it (AniRank, AniFake, AniTurf) or
+its own resume rule (AniTune, AniFrame) uses `useSavedGame`; AniGuess has its own older save and
+only shares the prompt. The round hook takes `{ resumed, onProgress }`: it opens on the first and
+calls the second from an effect after every change.
+
+- **Never save who has the device in hand** (`holding`, `seen`, `readyFor`). Whoever refreshed is
+  not whoever had it, so leaving it out is what brings a card or a ballot back behind its pass
+  screen. How far the device has been passed is saved.
+- **Clear by the final results, not after**, or a resumed finish is counted twice in the history.
+- The Hub button's `confirm` is the hook's `leave`: it says "saved" only when the write stuck.
+- A `deadlineAt` moves by the time away. A `LocalClock` just starts its turn again.
+- `src/games/resume.test.jsx` closes and reopens every game, and a new game is a row in it;
+  `npm run playtest -- --game <id> --chaos` makes every bot leave and come back.

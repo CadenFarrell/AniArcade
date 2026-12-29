@@ -12,13 +12,13 @@ import * as rules from '../rules';
 // The truth is right here in `deal`. Online has to reconstruct it precisely
 // because no device there is allowed to hold it.
 export function useAniFakeRound(players, pool, {
-  mode = 'blind', laps = 1, wordLimit = 1, fame, allowRedeal = false, earlier = [],
+  mode = 'blind', laps = 1, wordLimit = 1, fame, allowRedeal = false, earlier = [], resumed = null,
 } = {}) {
   const playerIds = useMemo(() => players.map((p) => p.id), [players]);
 
   // Lazy initializer, so a re-render can never re-deal the round.
   const [initialState] = useState(() => (
-    rules.startRound(playerIds, { mode, laps, wordLimit, allowRedeal })
+    resumed?.state ?? rules.startRound(playerIds, { mode, laps, wordLimit, allowRedeal })
   ));
   const [state, setState] = useState(initialState);
 
@@ -29,6 +29,7 @@ export function useAniFakeRound(players, pool, {
   // already holds the whole deal, which is the simplification the note at the
   // top of this file is about.
   const [dealState, setDealState] = useState(() => {
+    if (resumed) return resumed.dealState;
     // `earlier`: this match's past secrets (rules.pastSecrets), dealt around.
     const first = rules.dealRoles(playerIds, pool, { mode, fame, deal: 1, exclude: earlier, recent: readRecentDeals('anifake') });
     // `discarded` rides along beside `dealt` and is deliberately not derived from
@@ -132,6 +133,8 @@ export function useAniFakeRound(players, pool, {
 
   return {
     state,
+    // For the save only (LocalRound's onProgress): the whole deal, every card in it.
+    dealState,
     // What each player was dealt, for the pass-the-device reveal. Keyed by id,
     // so the reveal screen walks the roster rather than the turn order.
     secrets: deal.secrets,

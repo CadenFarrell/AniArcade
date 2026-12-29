@@ -23,8 +23,8 @@ import { TEAM_STYLE } from '../../../shared/components/teams/teamStyle';
 // `revealed` names the handoff that has been answered ("clue:3"), so the next
 // one always starts closed: a key left open on one turn can never carry over
 // into the next.
-export default function LocalRound({ setup, players, onFinish }) {
-  const round = useAniTurfRound(setup);
+export default function LocalRound({ setup, players, resumed = null, onProgress = null, onFinish }) {
+  const round = useAniTurfRound(setup, { resumed, onProgress });
   const { game, key: secret, last } = round;
   const [revealed, setRevealed] = useState(null);
   const byId = new Map(players.map((p) => [p.id, p]));

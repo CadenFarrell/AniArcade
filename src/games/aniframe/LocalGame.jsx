@@ -4,14 +4,10 @@ import AniFrameRound from './components/AniFrameRound';
 import AniFrameResults from './components/AniFrameResults';
 import { dealFrames } from './services/dealFrames';
 import { resumeRound } from './rules';
-import { storage } from '../../shared/services/storage';
-import { useProfileStore } from '../../shared/context/profileContext';
-import { Button, HubButton, Icon, Modal } from '../../shared/ui';
+import { useSavedGame } from '../../shared/hooks/useSavedGame';
+import ResumePrompt from '../../shared/components/ResumePrompt';
+import { HubButton } from '../../shared/ui';
 import TablePortraits from '../../shared/components/TablePortraits';
-
-// Per-game, matching the `<game>_*` convention, so it cannot collide with
-// aniguess_session or anitune_session.
-const SESSION_KEY = 'aniframe_session';
 
 /**
  * What gets saved, and what deliberately does not.
@@ -20,16 +16,8 @@ const SESSION_KEY = 'aniframe_session';
  * dealt frames (each with its crop already drawn, so a resumed frame zooms on
  * the same spot) and the pool the typeahead suggests from. They are titles and
  * URLs, tens of KB.
- *
- * PLAYERS ARE SAVED AS IDS, not objects, and that is the whole reason this blob
- * is a sensible size. A seated player is a whole profile — every show, every
- * character, every cover URL — and aniguess_profiles already runs to several
- * hundred KB on this origin for exactly that reason. Storing them twice would
- * risk the quota to duplicate data that is already one lookup away, so resume
- * rehydrates from the profile store instead.
  */
 const packSession = (game, state) => ({
-  playerIds: game.players.map((p) => p.id),
   settings: {
     mode: game.mode, guessSeconds: game.guessSeconds,
     answerSeconds: game.answerSeconds, startingLives: game.startingLives,
@@ -56,39 +44,19 @@ export default function LocalGame({ onExit, onBack }) {
   // Null for a fresh deal, which is every other path into the round view.
   const [resumed, setResumed] = useState(null);
 
-  const { profiles } = useProfileStore();
-  // Read once, at mount. A session saved by THIS sitting must not re-offer
-  // itself mid-game, and the round view writes to the same key continuously.
-  const [saved, setSaved] = useState(() => storage.getItem(SESSION_KEY));
-  const [dismissed, setDismissed] = useState(false);
-  const showResume = Boolean(saved) && !dismissed && view === 'setup';
+  const { offer, take, save, clear, leave } = useSavedGame('aniframe');
 
-  const discardSession = useCallback(() => {
-    storage.removeItem(SESSION_KEY);
-    setSaved(null);
-    setDismissed(true);
-  }, []);
-
-  // Save after every state change. storage.setItem swallows a quota failure,
-  // and unlike a tier list that is not worth a banner here: the failure mode is
-  // "resume isn't offered", which is exactly how this screen behaved before it
-  // existed, and the round in front of you is unaffected either way.
+  // Save after every state change.
   const handleProgress = useCallback((roundState) => {
-    if (!game) return;
-    storage.setItem(SESSION_KEY, packSession(game, roundState));
-  }, [game]);
+    if (game) save(game.players, packSession(game, roundState));
+  }, [game, save]);
 
   const handleResume = () => {
-    setDismissed(true);
-    // Players come back from the profile store by id, so a profile deleted or
-    // renamed since the round was saved takes the session with it rather than
-    // resuming a game somebody is no longer in.
-    const players = (saved?.playerIds ?? []).map((id) => profiles[id]).filter(Boolean);
+    const found = take();
+    const { players, data: saved } = found ?? {};
     const round = saved?.round ?? [];
-    const state = players.length === (saved?.playerIds?.length ?? -1)
-      ? resumeRound(saved.state, players, round.length)
-      : null;
-    if (!state) { discardSession(); return; }
+    const state = found && resumeRound(saved.state, players, round.length);
+    if (!state) { clear(); return; }
 
     setGame({ ...saved.settings, players, round, questions: saved.questions ?? [] });
     setResumed(state);
@@ -101,7 +69,6 @@ export default function LocalGame({ onExit, onBack }) {
       // is the index rather than index + 1.
       playedCount: state.index,
     });
-    setSaved(null);
     setView('round');
   };
 
@@ -109,8 +76,7 @@ export default function LocalGame({ onExit, onBack }) {
     // A fresh deal supersedes whatever was saved — including the one being
     // replayed from, since "play again" comes back through here.
     setResumed(null);
-    storage.removeItem(SESSION_KEY);
-    setSaved(null);
+    clear();
     setPreparing(true);
     setError(null);
     setProgress({ done: 0, total: settings.roundSize });
@@ -169,13 +135,13 @@ export default function LocalGame({ onExit, onBack }) {
             // The round is over, so there is nothing to come back to. Clearing
             // here rather than on the results screen's buttons means every way
             // out of a finished round clears it, including the Hub.
-            storage.removeItem(SESSION_KEY);
+            clear();
             setResumed(null);
             setFinal(standings);
             setView('results');
           }}
           onBackToSetup={() => {
-            storage.removeItem(SESSION_KEY);
+            clear();
             setResumed(null);
             setGame(null);
             setView('setup');
@@ -226,40 +192,17 @@ export default function LocalGame({ onExit, onBack }) {
   return (
     <TablePortraits players={game?.players}>
       <>
-        <HubButton
-          onClick={onExit}
-          // No longer a warning, because it is no longer true: the round view
-          // saves after every state change, so leaving mid-round parks the game
-          // rather than discarding it.
-          confirm={
-            view === 'round'
-              ? 'Your game is saved. You can resume it next time.'
-              : null
-          }
-        />
+        <HubButton onClick={onExit} confirm={leave} />
 
-        {/* Escape discards, matching AniGuess's — but not a stray backdrop click,
-            which would throw away an unfinished round. */}
-        {showResume && (
-          <Modal onClose={discardSession} closeOnBackdrop={false} className="text-center">
-            <div className="mb-4 text-6xl text-fg-strong"><Icon name="play" /></div>
-            <h2 className="mb-3 font-display text-3xl font-extrabold text-fg-strong">Resume round?</h2>
-            <p className="mb-8 text-lg text-fg-body">
-              You left a round unfinished
-              {saved?.round?.length
-                ? ` on frame ${Math.min((saved.state?.index ?? 0) + 1, saved.round.length)} of ${saved.round.length}`
-                : ''}
-              . Your scores are kept, and that frame starts again.
-            </p>
-            <div className="flex flex-col gap-3">
-              <Button variant="success" size="lg" fullWidth onClick={handleResume}>
-                Resume round
-              </Button>
-              <Button variant="neutral" size="lg" fullWidth onClick={discardSession}>
-                Start fresh
-              </Button>
-            </div>
-          </Modal>
+        {offer && view === 'setup' && (
+          <ResumePrompt
+            players={offer.players}
+            detail={offer.data.round?.length
+              ? `Frame ${Math.min((offer.data.state?.index ?? 0) + 1, offer.data.round.length)} of ${offer.data.round.length}. Your scores are kept, and that frame starts again.`
+              : null}
+            onResume={handleResume}
+            onDiscard={clear}
+          />
         )}
 
         {body()}

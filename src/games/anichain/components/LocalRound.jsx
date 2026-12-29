@@ -41,8 +41,8 @@ import TableScores from './TableScores';
 // against the card's banned list as it is typed — so there is no "Banned
 // word" button to press. The screen never shows the card, only the sentence,
 // so nobody else has to look away; the guesses are still shouted and tapped.
-export default function LocalRound({ players, settings, teams, pack, onPlayAgain, onBack }) {
-  const round = useChainRound(players, settings, teams, pack);
+export default function LocalRound({ players, settings, teams, pack, resumed = null, onProgress = null, onPlayAgain, onBack }) {
+  const round = useChainRound(players, settings, teams, pack, { resumed, onProgress });
   const { game, card } = round;
   // Which deal the givers have looked at (the handoff is passed once per
   // card), and whether they are peeking again mid-turn.

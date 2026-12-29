@@ -62,10 +62,6 @@ export default makeStrategy({
       if (show) memory.assign[name] = snap.text.slice(from, from + rest.indexOf(show.toLowerCase())).trim();
     }
 
-    // A saved game from before a chaos exit: resume it, as a player would.
-    const resume = find(snap, /resume game/i);
-    if (resume) return click(resume, 'resume saved game');
-
     // Assignment: whose character is being picked.
     const away = snap.text.match(/Pick a character for\s*(.+?)(Pick at random|$)/i);
     // The name is a display-caps wordmark: map Chrome's "GAVIN" back to the

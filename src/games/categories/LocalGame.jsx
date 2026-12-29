@@ -2,6 +2,8 @@ import { useState } from 'react';
 import AniTagSetup from './components/AniTagSetup';
 import LocalSession from './components/LocalSession';
 import AniTagResults from './components/AniTagResults';
+import { useSavedRound } from '../../shared/hooks/useSavedGame';
+import ResumePrompt from '../../shared/components/ResumePrompt';
 import { HubButton } from '../../shared/ui';
 import TablePortraits from '../../shared/components/TablePortraits';
 
@@ -12,6 +14,7 @@ export default function LocalGame({ onExit, onBack }) {
   const [view, setView] = useState('setup'); // setup | playing | results
   // { players, rounds, proposalCap, categoryPool, categorySource, useCustom, opinionCategories, hints }
   const [game, setGame] = useState(null);
+  const { offer, clear, leave, onProgress, resume, quit } = useSavedRound('anitag', game, setGame);
   const [totals, setTotals] = useState({});
   // The session's round lines, for the final screen's awards.
   const [log, setLog] = useState([]);
@@ -20,18 +23,23 @@ export default function LocalGame({ onExit, onBack }) {
   const [sessionKey, setSessionKey] = useState(0);
 
   const start = (settings) => {
-    setGame(settings);
+    // Play again passes the finished `game` back in: not its resumed round.
+    setGame({ ...settings, resumed: null });
     setTotals({});
     setLog([]);
     setSessionKey((k) => k + 1);
     setView('playing');
   };
 
+  const toSetup = () => { quit(); setView('setup'); };
+
   const body = () => {
     if (view === 'playing' && game) {
       return (
         <LocalSession
           key={sessionKey}
+          resumed={game.resumed}
+          onProgress={onProgress}
           players={game.players}
           rounds={game.rounds}
           proposalCap={game.proposalCap}
@@ -40,8 +48,8 @@ export default function LocalGame({ onExit, onBack }) {
           useCustom={game.useCustom !== false}
           opinionCategories={game.opinionCategories === true}
           hints={game.hints !== false}
-          onFinish={(totalScores, lines = []) => { setTotals(totalScores); setLog(lines); setView('results'); }}
-          onQuit={() => { setGame(null); setView('setup'); }}
+          onFinish={(totalScores, lines = []) => { clear(); setTotals(totalScores); setLog(lines); setView('results'); }}
+          onQuit={toSetup}
         />
       );
     }
@@ -53,7 +61,7 @@ export default function LocalGame({ onExit, onBack }) {
           totalScores={totals}
           log={log}
           onPlayAgain={() => start(game)}
-          onBack={() => { setGame(null); setView('setup'); }}
+          onBack={toSetup}
         />
       );
     }
@@ -68,10 +76,14 @@ export default function LocalGame({ onExit, onBack }) {
   return (
     <TablePortraits players={game?.players}>
       <>
-        <HubButton
-          onClick={onExit}
-          confirm={view === 'playing' ? 'The session will be lost.' : null}
-        />
+        <HubButton onClick={onExit} confirm={leave} />
+        {offer && view === 'setup' && (
+          <ResumePrompt
+            players={offer.players}
+            onResume={() => { if (resume()) setView('playing'); }}
+            onDiscard={clear}
+          />
+        )}
         {body()}
       </>
     </TablePortraits>

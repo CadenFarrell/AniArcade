@@ -24,8 +24,8 @@ import WagerBanner from './WagerBanner';
 // handoff: the screen names whose clue it is and they answer in front of
 // everyone. Only the final, which everyone wagers on and answers privately,
 // still passes the device, one player at a time.
-export default function LocalRound({ players, deal, settings, pack, onPlayAgain, onBack }) {
-  const round = useQuizRound(players, deal, settings);
+export default function LocalRound({ players, deal, settings, pack, resumed = null, onProgress = null, onPlayAgain, onBack }) {
+  const round = useQuizRound(players, deal, settings, { resumed, onProgress });
   const { game } = round;
   const ids = players.map((p) => p.id);
   const [holding, setHolding] = useState(null);

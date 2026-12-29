@@ -90,7 +90,7 @@ shared with AniWave and AniFake).
 ## Local play
 
 `hooks/useGameFlow.js` owns all game state. `LocalGame.jsx` owns only `view`. The session
-auto-saves, and "Resume game" restores it. Only in-progress views are saved, never a menu or a
+auto-saves, and "Resume Game" restores it (its own save format; the other games share `useSavedGame`). Only in-progress views are saved, never a menu or a
 list editor, or Resume would land on a screen with no game behind it.
 
 Assignment is pass-and-play: the assignee looks away while the table picks

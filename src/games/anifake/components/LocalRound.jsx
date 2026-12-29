@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import SecretReveal from './SecretReveal';
 import ClueRound from './ClueRound';
 import VoteScreen from './VoteScreen';
@@ -19,14 +19,14 @@ import { Backdrop, Button, Card, Icon, Screen, Wordmark } from '../../../shared/
 // effects. What is genuinely device state is anything about the HAND-OFF, which
 // the round knows nothing about: the two indices (how far the device has been
 // passed) and `announcing` (whether the table has acknowledged a re-deal).
-export default function LocalRound({ players, pool, settings, earlier = [], onFinish, onQuit }) {
-  const round = useAniFakeRound(players, pool, { ...settings, fame: dealFame(settings), earlier });
-  const [revealIndex, setRevealIndex] = useState(0);
-  const [voterIndex, setVoterIndex] = useState(0);
+export default function LocalRound({ players, pool, settings, earlier = [], resumed = null, onProgress = null, onFinish, onQuit }) {
+  const round = useAniFakeRound(players, pool, { ...settings, fame: dealFame(settings), earlier, resumed });
+  const [revealIndex, setRevealIndex] = useState(resumed?.revealIndex ?? 0);
+  const [voterIndex, setVoterIndex] = useState(resumed?.voterIndex ?? 0);
   // Whether anyone on this pass through the roster asked for a fresh card. One
   // shared flag, never a name and never a count — see the note above
   // rules.respondToCheck for why this may not be recorded per player.
-  const [asked, setAsked] = useState(false);
+  const [asked, setAsked] = useState(resumed?.asked ?? false);
   // Whether the table still has to acknowledge a re-deal that just happened.
   //
   // A third piece of device state in a file whose header says the phase is
@@ -34,7 +34,15 @@ export default function LocalRound({ players, pool, settings, earlier = [], onFi
   // off. `revealIndex` is 0 and `dealNumber` is 2 both before the tap and after
   // it — the only thing that changed is that the table has seen the notice. That
   // is hand-off state, the same carve-out the two indices already get.
-  const [announcing, setAnnouncing] = useState(false);
+  const [announcing, setAnnouncing] = useState(resumed?.announcing ?? false);
+
+  // LocalGame keeps the round as it goes, so a refresh can offer it back. How far the
+  // device has been passed is part of it; whether a card or a ballot was showing is not,
+  // so both come back behind their pass screen.
+  const { state, dealState } = round;
+  useEffect(() => {
+    onProgress?.({ state, dealState, revealIndex, voterIndex, asked, announcing });
+  }, [state, dealState, revealIndex, voterIndex, asked, announcing, onProgress]);
 
   // What the caught fake's search box offers. Deliberately NOT `pool`, which
   // may have been narrowed by "shared characters only" — this is the union over

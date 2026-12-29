@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import AniRankSetup from './components/AniRankSetup';
 import AniRankRound from './components/AniRankRound';
 import AniRankResults from './components/AniRankResults';
@@ -10,6 +10,8 @@ import { loadPopularList, POPULAR_LOAD_FAILED } from './services/popularDeck';
 import { readRecentDeals, rememberDealt } from '../../shared/utils/recentDeals';
 import { getAxis, isOpinion } from './axes';
 import { applyRoundScores, roundLogEntry, subjectFor } from './rules';
+import { useSavedGame } from '../../shared/hooks/useSavedGame';
+import ResumePrompt from '../../shared/components/ResumePrompt';
 import { HubButton } from '../../shared/ui';
 import TablePortraits from '../../shared/components/TablePortraits';
 
@@ -33,6 +35,35 @@ export default function LocalGame({ onExit, onBack }) {
   const [totalScores, setTotalScores] = useState({});
   // One line per finished round (rules.roundLogEntry), for the final awards.
   const [log, setLog] = useState([]);
+  // A round read back from the save, for the round view to open on.
+  const [resumed, setResumed] = useState(null);
+
+  // The whole match is kept, on the results between two rounds as well as in one: that is
+  // where a table puts the device down. The final scores clear it (toFinal).
+  const { offer, take, save, clear, leave } = useSavedGame('anirank');
+  const keep = useCallback((now) => {
+    if (!game) return;
+    const { players, ...rest } = game;
+    save(players, { game: rest, roundIndex, totalScores, log, ...now });
+  }, [game, roundIndex, totalScores, log, save]);
+  const handleProgress = useCallback((round) => keep({ view: 'round', round }), [keep]);
+  useEffect(() => {
+    if (view === 'results' && finished) keep({ view: 'results', finished });
+  }, [view, finished, keep]);
+
+  const resume = () => {
+    const { players, data } = take() ?? {};
+    if (!data?.game || !(data.view === 'results' ? data.finished : data.round)) { clear(); return; }
+    setGame({ ...data.game, players });
+    setRoundIndex(data.roundIndex);
+    setTotalScores(data.totalScores);
+    setLog(data.log);
+    setFinished(data.finished ?? null);
+    setResumed(data.round ?? null);
+    setView(data.view);
+  };
+  const toFinal = () => { clear(); setView('final'); };
+  const toSetup = () => { clear(); setGame(null); setView('setup'); };
 
   // `axis` is a spec — a built-in's id, or the whole definition of a prompt the
   // player wrote, which no lookup could recover. getAxis resolves either.
@@ -42,7 +73,7 @@ export default function LocalGame({ onExit, onBack }) {
     // start() with the default, "New ten" always passes roundIndex + 1 — so
     // clearing here covers every path back to setup without a second reset to
     // keep in step with this one.
-    if (nextRound === 0) { setTotalScores({}); setLog([]); }
+    if (nextRound === 0) { setTotalScores({}); setLog([]); clear(); }
     const resolved = getAxis(axis);
 
     // The tier-list formats have no deck, no subject and no score — they take
@@ -82,6 +113,7 @@ export default function LocalGame({ onExit, onBack }) {
     setGame({ players, deck, pool, sharedOnly, showsOff, axis, scoring, blind, subjectId, rounds, pace });
     setRoundIndex(nextRound);
     setFinished(null);
+    setResumed(null);
     setView('round');
   }
 
@@ -107,7 +139,7 @@ export default function LocalGame({ onExit, onBack }) {
           sharedOnly={game.sharedOnly}
           axis={game.axis}
           format={game.format}
-          onBack={() => { setGame(null); setView('setup'); }}
+          onBack={toSetup}
         />
       );
     }
@@ -123,6 +155,8 @@ export default function LocalGame({ onExit, onBack }) {
           blind={game.blind}
           pace={game.pace}
           totalScores={totalScores}
+          resumed={resumed}
+          onProgress={handleProgress}
           onFinish={(result) => handleFinish({
             ...result,
             entry: roundLogEntry(
@@ -131,7 +165,7 @@ export default function LocalGame({ onExit, onBack }) {
               { opinion: isOpinion(getAxis(game.axis)), scoring: game.scoring !== false },
             ),
           })}
-          onQuit={() => { setGame(null); setView('setup'); }}
+          onQuit={toSetup}
         />
       );
     }
@@ -146,7 +180,7 @@ export default function LocalGame({ onExit, onBack }) {
           scoring={game.scoring !== false}
           lastRound={finished && { boards: finished.boards, deck: game.deck, axis: game.axis, subjectId: game.subjectId }}
           onPlayAgain={() => start(game, 0)}
-          onBack={() => { setGame(null); setView('setup'); }}
+          onBack={toSetup}
         />
       );
     }
@@ -170,14 +204,14 @@ export default function LocalGame({ onExit, onBack }) {
           // Re-draw from the same lists rather than reusing the deck — a second
           // round of the same ten cards is no longer blind — and pass the turn to
           // the next subject.
-          onPlayAgain={last ? () => setView('final') : () => start(game, roundIndex + 1)}
-          onEndMatch={last ? null : () => setView('final')}
+          onPlayAgain={last ? toFinal : () => start(game, roundIndex + 1)}
+          onEndMatch={last ? null : toFinal}
           matchTag={matchLabel(roundIndex + 1, game.rounds)}
           // "New ten" re-deals with the same axis and settings, so this is the
           // only route back to the options. Safe here and nowhere earlier: the
           // round is over and the deck already shown, so there is nothing left
           // to un-reveal.
-          onBack={() => { setGame(null); setView('setup'); }}
+          onBack={toSetup}
           playAgainLabel={last ? 'Final scores' : 'Next round'}
         />
       );
@@ -191,10 +225,8 @@ export default function LocalGame({ onExit, onBack }) {
   return (
     <TablePortraits players={game?.players}>
       <>
-        <HubButton
-          onClick={onExit}
-          confirm={view === 'round' ? 'The board will be lost.' : null}
-        />
+        <HubButton onClick={onExit} confirm={leave} />
+        {offer && view === 'setup' && <ResumePrompt players={offer.players} onResume={resume} onDiscard={clear} />}
         {body()}
       </>
     </TablePortraits>

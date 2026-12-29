@@ -29,7 +29,7 @@ import RoundEnd from './RoundEnd';
  */
 export default function LocalSession({
   players, rounds, proposalCap, categoryPool, categorySource, useCustom = true,
-  opinionCategories = false, hints = true, onFinish, onQuit,
+  opinionCategories = false, hints = true, resumed = null, onProgress = null, onFinish, onQuit,
 }) {
   // This device's written categories, read LIVE rather than handed down from
   // setup: each one is used once (see categories.js), so a snapshot taken at
@@ -39,7 +39,7 @@ export default function LocalSession({
   const customCategories = useMemo(() => (useCustom ? written : []), [useCustom, written]);
   const round = useCategoriesRound(players, {
     rounds, proposalCap, categoryPool, categorySource, customCategories,
-    opinionCategories, hints, onPlayed: markPlayed,
+    opinionCategories, hints, onPlayed: markPlayed, resumed, onProgress,
   });
   const pool = POOL_LABELS[categoryPool] ?? POOL_LABELS.characters;
   const noun = pool.noun;

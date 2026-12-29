@@ -60,3 +60,8 @@ The bots and tests press these: "Act out <name>", "Start acting", "They got it",
 "Skip turn", "Your guess" / "Guess", "Next turn", "See results". `TurnFrame.jsx` lists the headings.
 The teams' faces show only while an online table waits for a pick; everywhere else `TeamScores` is
 `compact` and a card is a row (`CardFace`), so every screen fits a 375x667 phone without scrolling. The accent is the decorative `--color-pop-pine`.
+
+## Resume (one device)
+
+The offer is saved beside the game, and the acting clock resumes where it was. The shared
+rules: `.claude/rules/shared-screens.md`.

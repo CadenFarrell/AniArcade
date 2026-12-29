@@ -465,8 +465,8 @@ the first number a long shared list that is mostly absent looks like the game ig
 starts when the clue is in front of its player — as it opens, or after the final's handoff
 (AniTune's `beginEntry` rule). Online runs AniWave's two clocks: the displayed one drains to the real
 deadline, and a second offset by `REVEAL_GRACE_MS` gates `expireClue`, so an answer sent in the
-last instant lands before the clue closes on it. Local play is not resumable; the Hub button
-says so rather than pretending.
+last instant lands before the clue closes on it. A refresh offers a
+one-device game back (`useSavedRound`).
 
 The local "Say it out loud" option (`localAnswers`, `rules.selfReport`) was removed with the
 turn change: with one answerer there is nothing to hide and nothing to pass round.

@@ -16,9 +16,10 @@ import Handoff from '../../../shared/components/Handoff';
 // returning to setup instead of the hub; leaving the game is now LocalGame's
 // one fixed Hub button, over every local view.
 export default function AniRankRound({
-  players, deck, axis: axisSpec, subjectId, scoring, blind, pace = 'card', totalScores, onFinish, onQuit,
+  players, deck, axis: axisSpec, subjectId, scoring, blind, pace = 'card', totalScores,
+  resumed = null, onProgress = null, onFinish, onQuit,
 }) {
-  const round = useAniRankRound(players, deck, { axis: axisSpec, subjectId, scoring, blind, pace });
+  const round = useAniRankRound(players, deck, { axis: axisSpec, subjectId, scoring, blind, pace, resumed, onProgress });
   const { finished, state, scores, axis, open, seatPace } = round;
   // Who has confirmed the device is in their hands. When a whole board is one
   // player's go (an open round, or a blind one at seat pace) the device passes

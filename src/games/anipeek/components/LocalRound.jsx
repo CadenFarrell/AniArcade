@@ -8,8 +8,8 @@ import AniPeekResults from './AniPeekResults';
 // nothing in AniPeek is private — every bid is said out loud, and the whole
 // table watches the tiles come off — so the device just goes to whoever the
 // heading names.
-export default function LocalRound({ players, deal, onPlayAgain, onBack }) {
-  const round = usePeekRound(players, deal);
+export default function LocalRound({ players, deal, resumed = null, onProgress = null, onPlayAgain, onBack }) {
+  const round = usePeekRound(players, deal, { resumed, onProgress });
   const suggestions = useMemo(() => suggestionsFor(players), [players]);
 
   if (round.game.phase === 'finished') {

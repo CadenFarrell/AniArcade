@@ -10,6 +10,7 @@ npm run playtest -- --layer online                 # devices in one room on the 
 npm run playtest -- --layer browser                # Playwright: phone (odd seeds) + desktop (even), axe, layout, drag, online
 npm run playtest:all                               # all three, then the report
 npm run playtest:changed                           # all three, only the games the diff since each layer's last green sweep reaches
+npm run playtest -- --game anitag --chaos          # local: every run leaves mid-game and comes back ("Resume Game?")
 npm run playtest -- --shards 1                     # local/online in one process (default: picked by free RAM)
 ```
 

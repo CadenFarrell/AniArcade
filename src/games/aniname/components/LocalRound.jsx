@@ -9,8 +9,8 @@ import AniNameResults from './AniNameResults';
 // clock" (rules.beginNaming), or the minute began in the last drop-out's hands.
 // The table rules on unknown names in person, so this device judges as anyone
 // but the namer (or the namer themself, at a table of one).
-export default function LocalRound({ players, deal, pack, onPlayAgain, onBack }) {
-  const round = useNameRound(players, deal, pack);
+export default function LocalRound({ players, deal, pack, resumed = null, onProgress = null, onPlayAgain, onBack }) {
+  const round = useNameRound(players, deal, pack, { resumed, onProgress });
   const { game } = round;
 
   if (game.phase === 'finished') {

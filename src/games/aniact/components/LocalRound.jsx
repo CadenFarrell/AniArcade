@@ -18,8 +18,8 @@ import TurnReveal from './TurnReveal';
 // time, may peek at the answer, and tap "They got it". They are the right ones
 // to hold it: they know the answer without spoiling it for anyone, and they are
 // the last people to be generous about it.
-export default function LocalRound({ players, teams, settings, onPlayAgain, onBack }) {
-  const round = useActRound(players, teams, settings);
+export default function LocalRound({ players, teams, settings, resumed = null, onProgress = null, onPlayAgain, onBack }) {
+  const round = useActRound(players, teams, settings, { resumed, onProgress });
   const { game, clock, choices, card } = round;
   // Which TURN's actor has the device in hand, not which player: with a small
   // team the same person can act again.

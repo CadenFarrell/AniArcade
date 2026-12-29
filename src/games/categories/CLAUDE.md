@@ -225,3 +225,8 @@ screen the instant they hand the go on. And `TurnScreen` is a header, **one** ca
 `judging` and `naming` are mutually exclusive by construction, so exactly one of them is being
 asked of you and it gets the only surface. `AniTagSettings` is shared by the setup screen and the
 lobby for the root `CLAUDE.md`'s own near-twin reason — it was the same hundred lines in both files.
+
+## Resume (one device)
+
+The clauses are saved beside the session, so a resumed table pick opens on "looking away" again. The shared
+rules: `.claude/rules/shared-screens.md`.

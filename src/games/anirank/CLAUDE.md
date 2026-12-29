@@ -244,3 +244,8 @@ knocked-back /45 tint over paper is mid-tone and takes `text-ink`.
 `buildDeck` reaches for cards dealt lately last, this match's earlier rounds included, then shuffles
 the ten again so a repeat is not always a blind round's last card. Tier lists take the whole pool and
 are not touched.
+
+## Resume (one device)
+
+AniRank's match is saved on the results between two rounds too, with the running totals and log. The shared
+rules: `.claude/rules/shared-screens.md`.

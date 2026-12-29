@@ -13,9 +13,9 @@ import {
 // `strokes` is `[{ i, c, w, pts }]` in drawing order (sketch.js), what the
 // canvas paints. Both reset when `turnKey` changes: a new turn is a blank page.
 
-/** One device: the drawing is just state. */
-export function useLocalSketch(turnKey) {
-  const [page, setPage] = useState({ turnKey, strokes: [] });
+/** One device: the drawing is just state. `first` is a resumed game's page. */
+export function useLocalSketch(turnKey, first = []) {
+  const [page, setPage] = useState({ turnKey, strokes: first });
   // A new turn is a new page — adjusted while rendering, not in an effect, so
   // the old drawing never paints for a frame under the next drawer's name.
   if (page.turnKey !== turnKey) setPage({ turnKey, strokes: [] });

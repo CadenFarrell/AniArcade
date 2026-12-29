@@ -17,7 +17,7 @@ const GAME_ID = 'anidodge';
 // from when they hold the device), and a run-out arrives here as a blank
 // answer. The prompts are dealt as the round opens, inside the same update,
 // so no render ever shows a round with nothing to answer.
-export function useDodgeRound(players, opening, pack, settings) {
+export function useDodgeRound(players, opening, pack, settings, { resumed = null, onProgress = null } = {}) {
   const index = useMemo(() => buildIndex(players, pack), [players, pack]);
   const off = useMemo(() => offKeys(pickedOff(index, players.length, settings), pack), [index, players, settings, pack]);
   // What this device dealt lately: a preference, read once a game.
@@ -26,7 +26,10 @@ export function useDodgeRound(players, opening, pack, settings) {
     (g) => ({ ...g, ...dealRound(g, index, { off, recent }).patch }),
     [index, off, recent],
   );
-  const [game, setGame] = useState(() => withDeal(opening));
+  const [game, setGame] = useState(() => resumed?.game ?? withDeal(opening));
+
+  // LocalGame keeps the game as it goes, so a refresh can offer it back.
+  useEffect(() => { onProgress?.({ game }); }, [game, onProgress]);
   // The answer and refusal checks read the latest state between renders.
   const gameRef = useRef(game);
   useEffect(() => { gameRef.current = game; }, [game]);
@@ -44,8 +47,8 @@ export function useDodgeRound(players, opening, pack, settings) {
   const rung = game.rung;
   const round = game.round;
   useEffect(() => {
-    if (rung && rung.of !== 'any') rememberDealt(GAME_ID, [rungId(rung)], { extend: round > 0 });
-  }, [rung, round]);
+    if (rung && rung.of !== 'any') rememberDealt(GAME_ID, [rungId(rung)], { extend: round > 0 || Boolean(resumed) });
+  }, [rung, round, resumed]);
 
   /**
    * Locks `id`'s answer; returns why it was refused (the judge only), or null.

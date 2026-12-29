@@ -19,9 +19,9 @@ import { isTeamGame, teamResult } from '../rules';
 // booleans would need clearing at four different points, and the failure mode is
 // the worst one this game has: a screen showing the target to the wrong person.
 export default function LocalSession({
-  players, rounds, mode, cardPool, sharedOnly, showsOff = [], onFinish, onQuit,
+  players, rounds, mode, cardPool, sharedOnly, showsOff = [], resumed = null, onProgress = null, onFinish, onQuit,
 }) {
-  const round = useWavelengthRound(players, { rounds, mode, cardPool, sharedOnly, showsOff });
+  const round = useWavelengthRound(players, { rounds, mode, cardPool, sharedOnly, showsOff, resumed, onProgress });
   const {
     state, spectrum, card, target, hand, searchCards, psychic, hotSeatId, pending,
     everyoneGuessed, excludeSpectrumId, roundNumber, totalRounds, isFinalRound, explain,

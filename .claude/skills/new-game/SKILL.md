@@ -50,6 +50,9 @@ Check `GAME_IDEAS.md` for an existing write-up of the idea.
 - `LocalGame.jsx` and `OnlineGame.jsx` are thin view-routers holding a `view` string and
   rendering dumb screens from `components/`. `OnlineGame.jsx` wraps every screen in
   `RoomShell`'s `shell()`, with `seats` (the ids dealt in) so a late joiner is told they sit out.
+- A refresh must not lose a one-device game: `LocalGame` uses `useSavedRound` + `ResumePrompt`, the
+  round hook takes `{ resumed, onProgress }`, and the game is a row in `src/games/resume.test.jsx`
+  ("Resuming a one-device game" in `.claude/rules/shared-screens.md`).
 - Screens are built from the shared pieces in `.claude/rules/shared-screens.md` — keep
   their headings and button words, which the playtest bots read.
 

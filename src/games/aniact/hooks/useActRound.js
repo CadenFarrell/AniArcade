@@ -12,10 +12,13 @@ import * as rules from '../rules';
 // own state, as `secrets/{actorId}` is online — and the game learns what was
 // acted only from publishReveal, on the way to the next turn. Every player is
 // here, so the active roster is the whole table; the clock is Date.now().
-export function useActRound(players, teams, settings) {
+export function useActRound(players, teams, settings, { resumed = null, onProgress = null } = {}) {
   const ids = useMemo(() => players.map((p) => p.id), [players]);
-  const [game, setGame] = useState(() => rules.startGame({ teams, ...settings, kinds: kindsOf(settings) }));
-  const [offer, setOffer] = useState(() => dealOffer(players, game));
+  const [game, setGame] = useState(() => resumed?.game ?? rules.startGame({ teams, ...settings, kinds: kindsOf(settings) }));
+  const [offer, setOffer] = useState(() => resumed?.offer ?? dealOffer(players, game));
+
+  // LocalGame keeps the game as it goes, so a refresh can offer it back.
+  useEffect(() => { onProgress?.({ game, offer }); }, [game, offer, onProgress]);
 
   // Rules run inside the updater so two quick taps both see current state.
   const apply = useCallback((fn) => setGame((g) => ({ ...g, ...(fn(g).patch || {}) })), []);

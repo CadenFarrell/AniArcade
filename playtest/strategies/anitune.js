@@ -52,9 +52,6 @@ export default makeStrategy({
   },
   act(snap, ctx) {
     const { rng, scenario } = ctx;
-    const resume = find(snap, /resume/i);
-    if (resume && has(snap, /saved game|resume/i)) return click(rng.chance(0.7) ? resume : find(snap, /start fresh|discard|new game/i) ?? resume, 'saved game');
-
     // Fetching (fake) themes at the real throttle.
     if (has(snap, /preparing/i)) return wait(2000, 'wait for questions');
     if (has(snap, /loading clip/i)) return wait(300, 'wait for the clip');

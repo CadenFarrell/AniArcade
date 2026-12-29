@@ -113,3 +113,9 @@ voiding the turn, and the end below two.
 The game's ink is the decorative `--color-pop-cyan` (index.css), chosen by CIELAB distance.
 **The drawing stays on white paper on the dark page** (`sketch.js`'s `PAPER`, `SketchCanvas`'s
 `bg-paper`): the pens are picked for it, and a drawing must look the same whatever the theme.
+
+## Resume (one device)
+
+The page is saved with the game, at the end of each stroke and never during one (a save writes the
+whole page, and the pen adds points many times a second). The drawing clock resumes where it was. The shared
+rules: `.claude/rules/shared-screens.md`.

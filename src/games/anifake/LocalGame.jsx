@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import AniFakeSetup from './components/AniFakeSetup';
 import LocalRound from './components/LocalRound';
 import AniFakeResults from './components/AniFakeResults';
@@ -8,6 +8,8 @@ import { loadPopularPool, POPULAR_LOAD_FAILED, POPULAR_TOO_FEW } from './service
 import { applyRoundScores, minPool, pastSecrets, roundLogEntry, seating } from './rules';
 import { isFinalRound, matchLabel } from '../../shared/utils/match';
 import { useRememberDealt } from '../../shared/hooks/useRememberDealt';
+import { useSavedGame } from '../../shared/hooks/useSavedGame';
+import ResumePrompt from '../../shared/components/ResumePrompt';
 import { HubButton } from '../../shared/ui';
 import TablePortraits from '../../shared/components/TablePortraits';
 
@@ -27,6 +29,44 @@ export default function LocalGame({ onExit, onBack }) {
   // Bumped per round so LocalRound remounts and re-deals rather than reusing a
   // hook whose lazy initializer has already run.
   const [roundKey, setRoundKey] = useState(0);
+
+  // A round read back from the save, for LocalRound to open on.
+  const [resumed, setResumed] = useState(null);
+
+  // The whole match is kept, on the results between two rounds as well as in one; the
+  // final scores clear it (toFinal). A pool drawn from the players' lists is worked out
+  // again rather than saved (it is most of what is on them); a popular one is a sample
+  // off the network, so it is kept.
+  const { offer, take, save, clear, leave } = useSavedGame('anifake');
+  const keep = useCallback((now) => {
+    if (!game) return;
+    const { players, pool, ...rest } = game;
+    save(players, {
+      game: { ...rest, pool: rest.settings.pool === 'popular' ? pool : null }, totalScores, matchRound, log, ...now,
+    });
+  }, [game, totalScores, matchRound, log, save]);
+  const handleProgress = useCallback((round) => keep({ view: 'round', round }), [keep]);
+  useEffect(() => {
+    if (view === 'results' && finished) keep({ view: 'results', finished });
+  }, [view, finished, keep]);
+
+  const resume = () => {
+    const { players, data } = take() ?? {};
+    if (!data?.game || !(data.view === 'results' ? data.finished : data.round)) { clear(); return; }
+    const { sharedOnly, settings } = data.game;
+    setGame({
+      ...data.game, players,
+      pool: data.game.pool ?? eligibleCharacters(players, { sharedOnly, showsOff: settings.showsOff }),
+    });
+    setTotalScores(data.totalScores);
+    setMatchRound(data.matchRound);
+    setLog(data.log);
+    setFinished(data.finished ?? null);
+    setResumed(data.round ?? null);
+    setView(data.view);
+  };
+  const toFinal = () => { clear(); setView('final'); };
+  const toSetup = () => { clear(); setGame(null); setView('setup'); };
 
   // True while the popular pool loads, so a second tap cannot deal twice.
   const loading = useRef(false);
@@ -82,6 +122,7 @@ export default function LocalGame({ onExit, onBack }) {
     });
     setMatchRound((n) => (fresh ? 1 : n + 1));
     setFinished(null);
+    setResumed(null);
     setRoundKey((k) => k + 1);
     setView('round');
   };
@@ -112,8 +153,10 @@ export default function LocalGame({ onExit, onBack }) {
           pool={game.pool}
           settings={game.settings}
           earlier={pastSecrets(log)}
+          resumed={resumed}
+          onProgress={handleProgress}
           onFinish={handleFinish}
-          onQuit={() => { setGame(null); setView('setup'); }}
+          onQuit={toSetup}
         />
       );
     }
@@ -126,7 +169,7 @@ export default function LocalGame({ onExit, onBack }) {
           log={log}
           rounds={game.settings.rounds}
           onPlayAgain={() => startMatch({ players: game.players, sharedOnly: game.sharedOnly, ...game.settings }, game.pool)}
-          onBack={() => { setGame(null); setView('setup'); }}
+          onBack={toSetup}
         />
       );
     }
@@ -148,19 +191,19 @@ export default function LocalGame({ onExit, onBack }) {
           // remounts LocalRound, whose lazy initializer picks a fresh secret.
           // The last round of a match goes on to the final scores; any other
           // re-deals the next one, totals kept.
-          onPlayAgain={last ? () => setView('final') : () => start({
+          onPlayAgain={last ? toFinal : () => start({
             players: game.players,
             sharedOnly: game.sharedOnly,
             ...game.settings,
           }, { spare: game.pool })}
           playAgainLabel={last ? 'Final scores' : 'Next round'}
-          onEndMatch={last ? null : () => setView('final')}
+          onEndMatch={last ? null : toFinal}
           matchTag={matchLabel(matchRound, game.settings.rounds)}
           // "Next round" re-deals with the same mode and settings, so this is
           // the only route back to the options. Safe here and nowhere earlier:
           // the reveal has happened, so there is no secret left to protect.
           // Starting from setup is a new match (startMatch clears the totals).
-          onBack={() => { setGame(null); setView('setup'); }}
+          onBack={toSetup}
         />
       );
     }
@@ -173,10 +216,8 @@ export default function LocalGame({ onExit, onBack }) {
   return (
     <TablePortraits players={game?.players}>
       <>
-        <HubButton
-          onClick={onExit}
-          confirm={view === 'round' ? 'The round will be lost.' : null}
-        />
+        <HubButton onClick={onExit} confirm={leave} />
+        {offer && view === 'setup' && <ResumePrompt players={offer.players} onResume={resume} onDiscard={clear} />}
         {body()}
       </>
     </TablePortraits>

@@ -47,6 +47,7 @@ if (flag('game')) env.PLAYTEST_GAME = flag('game');
 if (flag('seed')) env.PLAYTEST_SEED = flag('seed');
 if (flag('runs')) env.PLAYTEST_RUNS = flag('runs');
 if (flag('debug')) env.PLAYTEST_DEBUG = flag('debug') === 'true' ? '1' : flag('debug');
+if (flag('chaos')) env.PLAYTEST_CHAOS = '1';
 if (flag('shards')) env.PLAYTEST_SHARDS = flag('shards');
 
 const GB = 1024 ** 3;

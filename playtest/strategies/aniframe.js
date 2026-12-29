@@ -22,9 +22,6 @@ export default makeStrategy({
   },
   act(snap, ctx) {
     const { rng, scenario } = ctx;
-    const resume = find(snap, /^resume round$/i);
-    if (resume) return click(rng.chance(0.7) ? resume : find(snap, /^start fresh$/i) ?? resume, 'saved game');
-
     // Dealing, or a frame still covered (online, the room waits for every phone
     // before it uncovers the frame for all of them at once).
     // Not the reveal, whose Ready line (HostNext.jsx) says "Waiting for" too:

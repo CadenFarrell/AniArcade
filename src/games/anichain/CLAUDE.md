@@ -169,3 +169,9 @@ The game's ink is the decorative `--color-pop-violet` (index.css), wired into ev
 
 `drawCharacter` leans fresh inside its tier, so freshness never costs a character both sides know.
 The reveal's character and the skipped ones are remembered, on every phone.
+
+## Resume (one device)
+
+The card is saved beside the game and comes back behind the givers' pass screen; the word clock
+starts that word again. Resume waits for the fact pack, which the card's banned words come from. The shared
+rules: `.claude/rules/shared-screens.md`.

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { firstDeal, reshuffleDeal, roundDeal } from '../deal';
 import { useRememberDealt } from '../../../shared/hooks/useRememberDealt';
 import { readRecentDeals } from '../../../shared/utils/recentDeals';
@@ -9,8 +9,8 @@ import * as rules from '../rules';
 //
 // Everyone is on one device, so the "active" roster is the whole table, there
 // is no pick clock (`now` stays null), and the device deals every board.
-export function useDraftRound(players, settings) {
-  const [game, setGame] = useState(() => rules.startGame({
+export function useDraftRound(players, settings, { resumed = null, onProgress = null } = {}) {
+  const [game, setGame] = useState(() => resumed?.game ?? rules.startGame({
     ids: players.map((p) => p.id),
     mode: settings.mode,
     dealFrom: settings.dealFrom,
@@ -24,6 +24,9 @@ export function useDraftRound(players, settings) {
     customRoles: settings.customRoles,
     ...firstDeal(players, { ...settings, themePick: settings.theme, recent: readRecentDeals('anidraft') }),
   }));
+
+  // LocalGame keeps the game as it goes, so a refresh can offer it back.
+  useEffect(() => { onProgress?.({ game }); }, [game, onProgress]);
 
   // Rules run inside the updater so two quick taps both see current state. A
   // deal drawn in there may be drawn twice under StrictMode; only one lands.

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import * as rules from '../rules';
 import { getAxis, isOpinion } from '../axes';
 
@@ -11,13 +11,16 @@ import { getAxis, isOpinion } from '../axes';
 // head of rules.pendingPlacers, which in an open round means "first player who
 // has not locked in", so locking in passes the device on by itself.
 export function useAniRankRound(players, deck, options = {}) {
-  const { subjectId, scoring = true, blind = true, pace = 'card' } = options;
+  const { subjectId, scoring = true, blind = true, pace = 'card', resumed = null, onProgress = null } = options;
   // A spec, not an id: a built-in's id or a custom prompt's whole definition.
   const axis = getAxis(options.axis);
   const opinion = isOpinion(axis);
   const [state, setState] = useState(
-    () => rules.startRound(players, deck, opinion ? subjectId : null, { blind, pace })
+    () => resumed ?? rules.startRound(players, deck, opinion ? subjectId : null, { blind, pace })
   );
+
+  // LocalGame keeps the round as it goes, so a refresh can offer it back.
+  useEffect(() => { onProgress?.(state); }, [state, onProgress]);
 
   const playerIds = useMemo(() => players.map((p) => p.id), [players]);
   const pending = rules.pendingPlacers(state, playerIds);

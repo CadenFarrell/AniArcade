@@ -81,7 +81,7 @@ export function scenarioFor(game, strategy, seed, { layer = 'local' } = {}) {
   const names = [FIXTURE[0].name, ...rest.map((p) => p.name)];
 
   const kinds = strategy.chaos ?? ['hub', 'reload'];
-  const chaos = layer === 'local' && kinds.length && rng.chance(0.25)
+  const chaos = layer === 'local' && kinds.length && (rng.chance(0.25) || process.env.PLAYTEST_CHAOS)
     ? { kind: rng.pick(kinds), at: rng.int(2, 18) }
     : null;
 

@@ -5,6 +5,8 @@ import AniTurfResults from './components/AniTurfResults';
 import { drawBoard } from './utils/board';
 import { readRecentDeals, rememberDealt } from '../../shared/utils/recentDeals';
 import { CELLS, applyWin, pickStartTeam, rotateGivers } from './rules';
+import { useSavedGame } from '../../shared/hooks/useSavedGame';
+import ResumePrompt from '../../shared/components/ResumePrompt';
 import { HubButton } from '../../shared/ui';
 import TablePortraits from '../../shared/components/TablePortraits';
 
@@ -22,6 +24,26 @@ export default function LocalGame({ onExit, onBack }) {
   // Bumped per game so LocalRound remounts and deals a fresh key rather than
   // reusing a hook whose lazy initializer has already run.
   const [roundKey, setRoundKey] = useState(0);
+  // A round read back from the save, for LocalRound to open on.
+  const [resumed, setResumed] = useState(null);
+
+  // The running totals go with the game. Every AniTurf game is a finished one in the play
+  // history, so its own result clears the save (handleFinish).
+  const { offer, take, save, clear, leave } = useSavedGame('aniturf');
+  const handleProgress = useCallback((round) => {
+    const { players, ...rest } = table;
+    save(players, { table: rest, setup, totals, round });
+  }, [table, setup, totals, save]);
+
+  const resume = () => {
+    const { players, data } = take() ?? {};
+    if (!data?.table || !data.setup || !data.round) { clear(); return; }
+    setTable({ ...data.table, players });
+    setSetup(data.setup);
+    setTotals(data.totals);
+    setResumed(data.round);
+    setView('round');
+  };
 
   const start = (chosen) => {
     setError(null);
@@ -45,19 +67,30 @@ export default function LocalGame({ onExit, onBack }) {
       startTeam: pickStartTeam(),
     });
     setFinished(null);
+    setResumed(null);
     setRoundKey((k) => k + 1);
     setView('round');
   };
 
   const handleFinish = useCallback((game) => {
+    clear();
     setFinished(game);
     setTotals((t) => applyWin(t, game));
     setView('results');
-  }, []);
+  }, [clear]);
 
   const body = () => {
     if (view === 'round' && setup) {
-      return <LocalRound key={roundKey} setup={setup} players={table.players} onFinish={handleFinish} />;
+      return (
+        <LocalRound
+          key={roundKey}
+          setup={setup}
+          players={table.players}
+          resumed={resumed}
+          onProgress={handleProgress}
+          onFinish={handleFinish}
+        />
+      );
     }
     if (view === 'results' && finished) {
       return (
@@ -86,10 +119,8 @@ export default function LocalGame({ onExit, onBack }) {
   return (
     <TablePortraits players={view === 'setup' ? null : table?.players}>
       <>
-        <HubButton
-          onClick={onExit}
-          confirm={view === 'round' ? 'The game will be lost.' : null}
-        />
+        <HubButton onClick={onExit} confirm={leave} />
+        {offer && view === 'setup' && <ResumePrompt players={offer.players} onResume={resume} onDiscard={clear} />}
         {body()}
       </>
     </TablePortraits>

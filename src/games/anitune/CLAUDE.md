@@ -176,8 +176,7 @@ AniPeek: every phone must load the audio URL, and nothing in a song is private. 
 `releaseBuzz` hands back a buzz whose buzzer left. `smoke/anitune.smoke.test.js` covers the
 room.
 
-Words the playtest strategy (`playtest/strategies/anitune.js`) presses: "Resume", "Start
-fresh", "Play clip", "Buzz <name>", "<name> said it first", "Right", "Wrong", "Someone got
+Words the playtest strategy (`playtest/strategies/anitune.js`) presses: "Play clip", "Buzz <name>", "<name> said it first", "Right", "Wrong", "Someone got
 it", "Show the answer", "<name> got it", "Nobody got it", "Done", the "Which anime is this?"
 box and "Lock in". The bot also fakes AnimeThemes responses at the real throttle.
 

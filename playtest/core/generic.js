@@ -238,10 +238,15 @@ export function arcadeAction(snap, ctx) {
     return click(local, 'local play');
   }
 
-  // A saved game offered back (AniGuess's "Resume Game?", AniTune's resume)
-  // sits OVER the setup screen in a real browser and swallows its clicks —
-  // jsdom, with no layout, let them through. The strategy answers it first.
-  if (find(snap, /^\W*resume/i)) return null;
+  // A saved game offered back (ResumePrompt.jsx, every one-device game) sits
+  // OVER the setup screen in a real browser and swallows its clicks — jsdom,
+  // with no layout, let them through — so it is answered first. Mostly resumed:
+  // that is the half that can break. The driver sees setup gone and plays on.
+  const resume = find(snap, /^\W*resume game$/i);
+  if (resume) {
+    const fresh = find(snap, /^\W*start fresh$/i);
+    return fresh && !ctx.rng.chance(0.8) ? click(fresh, 'saved game: start fresh') : click(resume, 'saved game: resume');
+  }
 
   if (memory.phase === 'setup') {
     // Re-read off the screen rather than trusted from the count of picks: the

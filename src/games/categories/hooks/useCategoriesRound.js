@@ -42,6 +42,8 @@ export function useCategoriesRound(players, {
   // Called with the ids of the written categories this session put in play,
   // so the caller can retire them (useCustomCategories.markPlayed).
   onPlayed = null,
+  resumed = null,
+  onProgress = null,
 } = {}) {
   const playerIds = useMemo(() => players.map((p) => p.id), [players]);
   const tablePicks = categorySource === 'table';
@@ -64,7 +66,7 @@ export function useCategoriesRound(players, {
 
   // Lazy initializers, so a re-render can never re-deal the round. Both reach
   // Math.random in a random deal.
-  const [session, setSession] = useState(() => ({
+  const [session, setSession] = useState(() => resumed?.session ?? ({
     round: rules.startRound(playerIds, {
       round: 0, cap: proposalCap, source: categorySource, hints,
     }),
@@ -72,8 +74,11 @@ export function useCategoriesRound(players, {
     // One line per finished round (rules.roundLogLine), for the awards.
     log: [],
   }));
-  const [categories, setCategories] = useState(deal);
+  const [categories, setCategories] = useState(() => resumed?.categories ?? deal());
   const state = session.round;
+
+  // LocalGame keeps the session as it goes, so a refresh can offer it back.
+  useEffect(() => { onProgress?.({ session, categories }); }, [session, categories, onProgress]);
 
   // WHAT THIS SESSION HAS PUT IN PLAY, remembered as it happens: every clause
   // into recentDeals (so the next session's deal and picker reach for others
@@ -84,7 +89,7 @@ export function useCategoriesRound(players, {
   // recent-deals entry and the rest extend it, so one evening is one entry.
   const onPlayedRef = useRef(onPlayed);
   useEffect(() => { onPlayedRef.current = onPlayed; }, [onPlayed]);
-  const rememberedRef = useRef(false);
+  const rememberedRef = useRef(Boolean(resumed));
   useEffect(() => {
     const specs = Object.values(categories);
     if (!specs.length) return;

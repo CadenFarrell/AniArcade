@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import * as rules from '../rules';
 
 // Local persistence for one AniQuiz game: the rules decide, this only holds the
@@ -9,9 +9,12 @@ import * as rules from '../rules';
 // On one device the clock starts when the clue is in front of its player
 // (after the final's handoff, the moment it opens otherwise), which only the
 // screen knows; LocalRound runs it and submits a blank when it runs out.
-export function useQuizRound(players, deal, settings) {
+export function useQuizRound(players, deal, settings, { resumed = null, onProgress = null } = {}) {
   const ids = useMemo(() => players.map((p) => p.id), [players]);
-  const [game, setGame] = useState(() => rules.startGame(ids, deal, settings, null));
+  const [game, setGame] = useState(() => resumed?.game ?? rules.startGame(ids, deal, settings, null));
+
+  // LocalGame keeps the game as it goes, so a refresh can offer it back.
+  useEffect(() => { onProgress?.({ game }); }, [game, onProgress]);
 
   // Rules run inside the updater so two quick taps both see current state.
   const apply = useCallback((fn) => {

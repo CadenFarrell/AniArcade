@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { castIndex } from '../chainWords';
 import { dealCard, drawCharacter } from '../deal';
 import { useRememberDealt } from '../../../shared/hooks/useRememberDealt';
@@ -29,15 +29,19 @@ function drawGuessers(game) {
   return rules.guessersFor(game, game.givers[0]);
 }
 
-export function useChainRound(players, settings, teams, pack) {
+export function useChainRound(players, settings, teams, pack, { resumed = null, onProgress = null } = {}) {
   const index = useMemo(() => castIndex(players, pack), [players, pack]);
 
   // One state object, so a move and the card it calls for (a skip's redraw, a
   // new turn's deal, the reveal at its end) land in the same update.
   const [s, setS] = useState(() => {
+    if (resumed) return resumed;
     const game = rules.startGame({ ids: players.map((p) => p.id), ...settings, teams });
     return settle({ game, card: null, used: [], skipped: [] });
   });
+
+  // LocalGame keeps the game as it goes, so a refresh can offer it back.
+  useEffect(() => { onProgress?.(s); }, [s, onProgress]);
 
   // After every move: a turn waiting on a card gets one, and a turn just over
   // publishes the card it was played with.

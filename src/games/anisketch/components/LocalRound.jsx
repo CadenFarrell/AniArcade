@@ -19,13 +19,20 @@ import TurnReveal from './TurnReveal';
 // drawer taps whoever named it ("<name> got it"); the moment of the tap sets
 // the points. The only local state is `holding`: who has confirmed the device
 // is in their hands.
-export default function LocalRound({ players, settings, onPlayAgain, onBack }) {
-  const round = useSketchRound(players, settings);
-  const { game, ids, clock, choices, character } = round;
-  const sketch = useLocalSketch(`${game.turn}`);
+export default function LocalRound({ players, settings, resumed = null, onProgress = null, onPlayAgain, onBack }) {
+  const round = useSketchRound(players, settings, resumed);
+  const { game, ids, clock, choices, character, offer } = round;
+  const sketch = useLocalSketch(`${game.turn}`, resumed?.strokes);
   const [holding, setHolding] = useState(null);
   const nameOf = (id) => players.find((p) => p.id === id)?.name ?? 'Someone';
   const drawer = players.find((p) => p.id === game.drawer);
+
+  // LocalGame keeps the game as it goes, the drawing with it. Not mid-stroke: the
+  // pen adds a point many times a second, and each save writes the whole page.
+  const { strokes } = sketch;
+  useEffect(() => {
+    if (!strokes.some((s) => s.open)) onProgress?.({ game, offer, strokes });
+  }, [game, offer, strokes, onProgress]);
 
   useSoundCue('reveal', game.phase === 'revealed' ? `${game.turn}` : null);
 

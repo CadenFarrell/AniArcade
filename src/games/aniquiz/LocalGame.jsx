@@ -4,20 +4,20 @@ import LocalRound from './components/LocalRound';
 import { buildDeal } from './deal';
 import { readRecent, rememberDeal } from './recent';
 import { useFactPack } from '../../shared/hooks/useFactPack';
+import { useSavedRound } from '../../shared/hooks/useSavedGame';
+import ResumePrompt from '../../shared/components/ResumePrompt';
 import { HubButton } from '../../shared/ui';
 import TablePortraits from '../../shared/components/TablePortraits';
 
 // Single-device play: setup, then the round, whose own last screen is the
 // results. A thin router, like every other game's LocalGame.
 //
-// Not resumable, unlike AniTune's. A board is a long game, and a parked one is
-// worth having — but a resumed round would need the deal and every answer so
-// far written to localStorage on the same origin whose quota the profiles
-// already strain, and that is a decision to take on its own rather than as a
-// side effect of shipping the game. The Hub button says so instead.
+// A refresh offers the unfinished game back (useSavedRound): a board is a long game.
+// The deal and the answers so far are tens of KB; the players are saved as ids.
 export default function LocalGame({ onExit, onBack }) {
   const pack = useFactPack();
   const [game, setGame] = useState(null); // { players, settings, deal, n }
+  const { offer, clear, leave, onProgress, resume, quit } = useSavedRound('aniquiz', game, setGame);
   const [error, setError] = useState(null);
 
   const start = ({ players, settings }) => {
@@ -35,19 +35,19 @@ export default function LocalGame({ onExit, onBack }) {
   return (
     <TablePortraits players={game?.players}>
       <>
-        <HubButton
-          onClick={onExit}
-          confirm={game ? 'This game will be lost.' : null}
-        />
+        <HubButton onClick={onExit} confirm={leave} />
+        {offer && !game && <ResumePrompt players={offer.players} onResume={resume} onDiscard={clear} />}
         {game ? (
           <LocalRound
             key={game.n}
+            resumed={game.resumed}
+            onProgress={onProgress}
             players={game.players}
             deal={game.deal}
             settings={game.settings}
             pack={pack.pack}
             onPlayAgain={() => start(game)}
-            onBack={() => setGame(null)}
+            onBack={quit}
           />
         ) : (
           <QuizSetup pack={pack} onStart={start} error={error} onBack={onBack} />

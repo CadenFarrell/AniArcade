@@ -92,3 +92,9 @@ team's results and hears the other team's as `reveal`.
 Words the playtest strategy (`playtest/strategies/aniturf.js`) and `AniTurfGame.test.jsx` press:
 "I'm <name>. Show me", the "Clue" textbox, "Give the clue", "Pick …", "Guess …", "End turn",
 "See results", "Move <name> to Red/Blue", "Make <name> clue-giver".
+
+## Resume (one device)
+
+The key is saved with the game and comes back behind the clue-giver's pass screen. The totals across
+games go with it, but each game's own result clears the save. The shared
+rules: `.claude/rules/shared-screens.md`.

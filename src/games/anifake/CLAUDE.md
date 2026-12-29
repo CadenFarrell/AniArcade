@@ -169,3 +169,9 @@ overriding a setting someone just picked is what makes one feel broken.
 
 `pickSecret` leans away from recent secrets INSIDE the fame tier. Never add them to `exclude`: that
 re-derives the fame floor from what is left and deals nobodies. Remembered only from a reveal.
+
+## Resume (one device)
+
+The save holds the whole deal and how far the device has been passed. A pool drawn from the
+players' lists is worked out again on resume; a popular one is a sample off the network, so it is kept. The shared
+rules: `.claude/rules/shared-screens.md`.

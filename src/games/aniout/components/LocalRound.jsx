@@ -13,8 +13,8 @@ import AniOutResults from './AniOutResults';
 // player is not the one holding it, so a lock-in hands the device on with no
 // extra bookkeeping. A table of one never sees a handoff: there is nobody to
 // hide a pick from.
-export default function LocalRound({ players, deal, onPlayAgain, onBack }) {
-  const round = useOutRound(players, deal);
+export default function LocalRound({ players, deal, resumed = null, onProgress = null, onPlayAgain, onBack }) {
+  const round = useOutRound(players, deal, { resumed, onProgress });
   const { game, ids } = round;
   const [holding, setHolding] = useState(null);
 

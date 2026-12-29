@@ -155,3 +155,8 @@ The headings are:
 - "Named Them!" / "Fell Short" / "Round Void"
 
 The game's ink is the decorative `--color-pop-umber` (index.css), wired into every accent map.
+
+## Resume (one device)
+
+The naming clock resumes with the time it had at the last answer. The shared
+rules: `.claude/rules/shared-screens.md`.

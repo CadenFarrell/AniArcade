@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import * as rules from '../rules';
 
 // One device, one game: the local twin of useAniTurfRoom. The key lives here in
@@ -9,14 +9,19 @@ import * as rules from '../rules';
 // Every change goes through a functional setState, so two presses in one tick
 // (a double-tapped Guess) each see the other's result rather than one render's
 // stale game.
-export function useAniTurfRound({ board, teams, clueGivers, toFind, rivals, startTeam }) {
+export function useAniTurfRound({ board, teams, clueGivers, toFind, rivals, startTeam }, { resumed = null, onProgress = null } = {}) {
   const [state, setState] = useState(() => {
+    // No `last`: the guess before the refresh is not news.
+    if (resumed) return { ...resumed, last: null };
     let game = rules.startGame({ board, teams, clueGivers, startTeam, toFind, rivals });
     const key = rules.dealKey(game);
     // Both clue-givers "have" the key at once: it is on this device.
     for (const team of rules.TEAMS) game = { ...game, ...rules.confirmKey(game, team, game.keyNo).patch };
     return { game, key, last: null }; // last: the latest guess's outcome, for the impact frame
   });
+
+  // LocalGame keeps the game as it goes, so a refresh can offer it back.
+  useEffect(() => { onProgress?.(state); }, [state, onProgress]);
 
   const update = useCallback((fn) => setState((s) => {
     const patch = fn(s);

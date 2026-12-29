@@ -11,10 +11,10 @@ import * as rules from '../rules';
 // own state, as `secrets/{drawerId}` is online — and the game learns who was
 // drawn only from publishReveal, on the way to the next turn. Every player is
 // here, so the active roster is the whole table; the clock is Date.now().
-export function useSketchRound(players, settings) {
+export function useSketchRound(players, settings, resumed = null) {
   const ids = useMemo(() => players.map((p) => p.id), [players]);
-  const [game, setGame] = useState(() => rules.startGame({ ids, ...settings }));
-  const [offer, setOffer] = useState(() => dealOffer(players, game));
+  const [game, setGame] = useState(() => resumed?.game ?? rules.startGame({ ids, ...settings }));
+  const [offer, setOffer] = useState(() => resumed?.offer ?? dealOffer(players, game));
 
   // Rules run inside the updater so two quick taps both see current state.
   const apply = useCallback((fn) => setGame((g) => ({ ...g, ...(fn(g).patch || {}) })), []);
@@ -37,6 +37,8 @@ export function useSketchRound(players, settings) {
     game,
     ids,
     clock,
+    // For the save only (LocalRound's onProgress); the screens read the two below.
+    offer,
     choices: card.choices,
     character: card.pick,
     /** The drawer picks (in private); the clock waits for "Start drawing". */

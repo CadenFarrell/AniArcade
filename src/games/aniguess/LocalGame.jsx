@@ -12,7 +12,9 @@ import RoundEnd from './components/RoundEnd';
 import Leaderboard from './components/Leaderboard';
 import { useGameSession } from './hooks/useGameSession';
 import { useGameFlow, RESUMABLE_VIEWS } from './hooks/useGameFlow';
-import { Button, GhostButton, HubButton, Icon, Modal } from '../../shared/ui';
+import ResumePrompt from '../../shared/components/ResumePrompt';
+import { SAVED_LINE } from '../../shared/hooks/useSavedGame';
+import { Button, GhostButton, HubButton } from '../../shared/ui';
 import TablePortraits from '../../shared/components/TablePortraits';
 
 function App({ onExit, onBack }) {
@@ -33,7 +35,7 @@ function App({ onExit, onBack }) {
     assignmentIndex, assignments,
     lockedPositions, questionLogs, turnCounts,
     roundNumber, totalScores, roundHistory,
-    showResumePrompt, handleResumeSession, handleDiscardSession,
+    showResumePrompt, savedPlayers, handleResumeSession, handleDiscardSession,
     handleStartGame, handleCharacterAssigned, handleRevealDone,
     handleTurnComplete, handleCorrectGuess, handleWrongGuess, handleGiveUp,
     finishRound, handlePeek, handleNewRound, handleEndSession,
@@ -63,9 +65,7 @@ function App({ onExit, onBack }) {
 
   // Only guard the exit mid-game. Those are exactly the views useGameFlow
   // auto-saves, so the game really is waiting on the next visit.
-  const exitConfirm = RESUMABLE_VIEWS.includes(view)
-    ? 'Your game is saved. You can resume it next time.'
-    : null;
+  const exitConfirm = RESUMABLE_VIEWS.includes(view) ? SAVED_LINE : null;
 
   // Faces shared out once for the whole table (see TablePortraits), so the turn
   // strip, the pass-the-device panel and the results all match the setup slots.
@@ -74,24 +74,8 @@ function App({ onExit, onBack }) {
       <div>
         <HubButton onClick={onExit} confirm={exitConfirm} />
 
-        {/* Resume Prompt. Escape discards, as it always has — but not a stray
-            backdrop click, which would throw away an unfinished game. */}
         {showResumePrompt && (
-          <Modal onClose={handleDiscardSession} closeOnBackdrop={false} className="text-center">
-            <div className="mb-4 text-6xl text-fg-strong"><Icon name="play" /></div>
-            <h2 className="mb-3 font-display text-3xl font-extrabold text-fg-strong">Resume Game?</h2>
-            <p className="mb-8 text-lg text-fg-body">
-              You have an unfinished game. Pick up where you left off?
-            </p>
-            <div className="flex flex-col gap-3">
-              <Button variant="success" size="lg" fullWidth onClick={handleResumeSession}>
-                Resume Game
-              </Button>
-              <Button variant="neutral" size="lg" fullWidth onClick={handleDiscardSession}>
-                Start Fresh
-              </Button>
-            </div>
-          </Modal>
+          <ResumePrompt players={savedPlayers} onResume={handleResumeSession} onDiscard={handleDiscardSession} />
         )}
 
         {view === 'setup' && (

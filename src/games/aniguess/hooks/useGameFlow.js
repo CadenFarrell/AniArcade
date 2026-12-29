@@ -290,7 +290,9 @@ export function useGameFlow({ view, setView }) {
     assignmentIndex, assignments,
     currentPlayerIndex, lockedPositions, peekedPlayers, questionLogs, turnCounts,
     roundNumber, totalScores, roundHistory,
-    showResumePrompt, savedSession,
+    showResumePrompt,
+    // Whose game it was, for the prompt.
+    savedPlayers: savedSession?.gameSession.players ?? [],
     handleResumeSession, handleDiscardSession,
     handleStartGame, handleCharacterAssigned, handleRevealDone,
     handleTurnComplete, handleCorrectGuess, handleWrongGuess, handleGiveUp,

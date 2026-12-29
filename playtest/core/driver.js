@@ -19,7 +19,8 @@ import { withTimeout } from './table.js';
 import { arcadeAction, genericAction, settingsTweak, startButton, find } from './generic.js';
 
 export const reproCommand = (gameId, seed, layer = 'local') =>
-  `npm run playtest -- --layer ${layer} --game ${gameId} --seed ${seed}`;
+  `npm run playtest -- --layer ${layer} --game ${gameId} --seed ${seed}`
+  + (process.env.PLAYTEST_CHAOS ? ' --chaos' : '');
 
 // Who is seated on a setup screen. Every seat on a local setup screen is an
 // "Options for <name>" button (the face, whose options hold "Remove <name>"),
@@ -154,10 +155,7 @@ export async function playGame({
 
     let action = arcadeAction(snap, ctx);
     if (!action && ctx.memory.phase === 'setup') {
-      // A "Resume Game?" prompt over the setup screen is the game's question,
-      // not setup's: the strategy decides between resuming and starting fresh.
-      if (find(snap, /^resume/i)) action = (await strategy.act?.(snap, ctx)) ?? null;
-      action ??= (await strategy.setup?.(snap, ctx)) ?? null;
+      action = (await strategy.setup?.(snap, ctx)) ?? null;
       if (!action && scenario.uiSettings && ctx.seated >= scenario.names.length) action = settingsTweak(snap, ctx);
       if (!action) {
         const start = startButton(snap);

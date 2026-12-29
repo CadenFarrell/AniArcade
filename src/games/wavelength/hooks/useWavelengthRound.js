@@ -31,6 +31,7 @@ import { dealHand, searchableCards } from '../utils/cards';
 // cascading re-render the react-hooks/set-state-in-effect rule exists to catch.
 export function useWavelengthRound(players, {
   rounds = 8, mode = rules.DEFAULT_CLUE_MODE, cardPool = 'characters', sharedOnly = true, showsOff = [],
+  resumed = null, onProgress = null,
 } = {}) {
   const playerIds = useMemo(() => players.map((p) => p.id), [players]);
 
@@ -62,7 +63,7 @@ export function useWavelengthRound(players, {
 
   // Lazy initializers, so a re-render can never re-deal the round or re-draw the
   // secret. Both reach Math.random.
-  const [session, setSession] = useState(() => ({
+  const [session, setSession] = useState(() => resumed?.session ?? ({
     round: rules.startRound(playerIds, { round: 0, mode }),
     history: [],
     log: [],
@@ -70,8 +71,12 @@ export function useWavelengthRound(players, {
     // stopping a small shared pool dealing the same card twice in a session.
     playedCardIds: [],
   }));
-  const [secret, setSecret] = useState(dealSecret);
+  const [secret, setSecret] = useState(() => resumed?.secret ?? dealSecret());
   const state = session.round;
+
+  // LocalGame keeps the session as it goes, so a refresh can offer it back. The secret
+  // is in it, and stays out of what the screens are given.
+  useEffect(() => { onProgress?.({ session, secret }); }, [session, secret, onProgress]);
 
   // Read inside callbacks that must not close over a stale render's secret.
   const secretRef = useRef(secret);

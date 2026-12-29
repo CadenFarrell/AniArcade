@@ -192,3 +192,8 @@ dial, and `teamResult(log)` counts each round once. The pair wins at half the po
 (`TEAM_GOAL`), recorded as a win for both with no places, so a good game does not break a streak.
 Online the pair is stamped as `settings.teamIds`, never read off `room.players`, which keeps
 everyone who left the lobby; a three-player table that drops to two stays competitive.
+
+## Resume (one device)
+
+The secret (target and hand) is saved beside the session and still never reaches a guesser's screen. The shared
+rules: `.claude/rules/shared-screens.md`.

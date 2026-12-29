@@ -20,8 +20,8 @@ import RoleReveal from './RoleReveal';
 // the vote is secret: each voter in seat order gets a Handoff, then their whole
 // ballot, then hands on. The device remembers which voter has passed the
 // handoff, so a ballot is never shown to the wrong person after a re-render.
-export default function LocalRound({ players, settings, onPlayAgain, onBack }) {
-  const round = useDraftRound(players, settings);
+export default function LocalRound({ players, settings, resumed = null, onProgress = null, onPlayAgain, onBack }) {
+  const round = useDraftRound(players, settings, { resumed, onProgress });
   const { game } = round;
   const [holding, setHolding] = useState(null); // `${round}:${voterId}` once they have the phone
 

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import * as rules from '../rules';
 
 // Local persistence for one AniOut game: the rules decide, this only holds the
@@ -8,9 +8,12 @@ import * as rules from '../rules';
 //
 // Every player is here on one device, so the "active" roster is the whole table
 // and nothing ever needs settling.
-export function useOutRound(players, deal) {
+export function useOutRound(players, deal, { resumed = null, onProgress = null } = {}) {
   const ids = useMemo(() => players.map((p) => p.id), [players]);
-  const [game, setGame] = useState(() => rules.startGame(ids, deal));
+  const [game, setGame] = useState(() => resumed?.game ?? rules.startGame(ids, deal));
+
+  // LocalGame keeps the game as it goes, so a refresh can offer it back.
+  useEffect(() => { onProgress?.({ game }); }, [game, onProgress]);
 
   // Rules run inside the updater so two quick taps both see current state.
   const apply = useCallback((fn) => {
