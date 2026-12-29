@@ -336,34 +336,20 @@ function percentiles(keys, measure) {
  *
  * `showKeys` is the targeting decision, already made by the caller (see
  * utils/pool.js) — every subject a clue may be ABOUT. The whole pack is still
- * consulted for what a clue may ACCEPT and for distractors, because neither of
- * those is a statement about what the table has watched.
+ * consulted for what a clue may ACCEPT and, last of all, for wrong options.
+ *
+ * `lists` is every player's own show keys (utils/pool.js's listsOf), so wrong options
+ * can come from shows the table knows. Empty when nobody's list is in play.
  */
-export function buildContext(index, showKeys, { portraits = null, lines = FAMOUS_LINES } = {}) {
+export function buildContext(index, showKeys, { portraits = null, lines = FAMOUS_LINES, lists = [] } = {}) {
   const packShows = index?.shows ?? new Map();
   const packChars = index?.characters ?? new Map();
 
   // Through the aliases: a profile whose title is a later season's ("Re:Zero
   // Season 2") still lands on the franchise the pack keys on.
-  const inPlay = new Set();
-  for (const raw of showKeys ?? []) {
-    const key = resolveShowKey(index, raw);
-    if (packShows.has(key)) inPlay.add(key);
-  }
-  const shows = [...inPlay].map((key) => ({ key, ...packShows.get(key) }));
-
-  // A character is in play when any show they appear in is. Shared-list mode
-  // therefore needs no character list at all — which matters, because a
-  // profile's characters are a curated subset and nobody's list is the cast.
-  const characters = [];
-  for (const [key, entry] of packChars) {
-    if (isGenericName(entry.name ?? '')) continue;
-    // A lead's home is a show they lead; a supporting character's, any show
-    // they are in. Leads first, so the voice clue names the show they front.
-    const home = (entry.appearsIn ?? []).find((s) => inPlay.has(s))
-      ?? (entry.supportingIn ?? []).find((s) => inPlay.has(s));
-    if (home) characters.push({ key, home, ...entry });
-  }
+  const inPack = (keys) => new Set((keys ?? []).map((raw) => resolveShowKey(index, raw)).filter((key) => packShows.has(key)));
+  const inPlay = inPack(showKeys);
+  const { shows, characters } = scopeOf(packShows, packChars, inPlay);
 
   const showObscurity = percentiles(inPlay, (k) => packShows.get(k)?.popularityRank ?? null);
   // Favourites run the other way — more is better-known — so negate.
@@ -384,7 +370,7 @@ export function buildContext(index, showKeys, { portraits = null, lines = FAMOUS
   }
 
   return {
-    index, packShows, packChars, shows, characters, showObscurity, charObscurity,
+    index, packShows, packChars, inPlay, shows, characters, lists: lists.map(inPack), scopes: new Map(), showObscurity, charObscurity,
     lines: playLines,
     lineById: new Map(playLines.map((l) => [l.subject, l])),
     ...lookups(index),
@@ -392,11 +378,28 @@ export function buildContext(index, showKeys, { portraits = null, lines = FAMOUS
     // Character key → portrait URL, from the players' own lists (see
     // utils/portraits.js). Empty for a table with no lists.
     portraits: portraits instanceof Map ? portraits : new Map(),
-    // Every wrong option this deal has already shown, by domain, so the next
+    // How often this deal has shown each wrong option, by domain, so the next
     // clue's options prefer names the table has not just ruled out. A context
     // lives for one deal, so this is "earlier in this game" and nothing more.
     shownOptions: new Map(),
   };
+}
+
+// The shows in `keys` and everybody in them. A character is in when any show they
+// appear in is, so a shared-list table needs no character list at all — which
+// matters, because a profile's characters are a curated subset and nobody's list is
+// the cast.
+function scopeOf(packShows, packChars, keys) {
+  const characters = [];
+  for (const [key, entry] of packChars) {
+    if (isGenericName(entry.name ?? '')) continue;
+    // A lead's home is a show they lead; a supporting character's, any show
+    // they are in. Leads first, so the voice clue names the show they front.
+    const home = (entry.appearsIn ?? []).find((s) => keys.has(s))
+      ?? (entry.supportingIn ?? []).find((s) => keys.has(s));
+    if (home) characters.push({ key, home, ...entry });
+  }
+  return { keys, shows: [...keys].map((key) => ({ key, ...packShows.get(key) })), characters };
 }
 
 // The reverse clues ask "which shows fit this description", once per subject.
@@ -1282,7 +1285,11 @@ const CHARACTER_BUILDERS = {
     const mainHomes = known(c.appearsIn);
     const homes = mainHomes.length ? mainHomes : known(c.supportingIn);
     if (!homes.length) return null;
-    const lead = homes.includes(c.home) ? c.home : homes[0];
+    // Only when the show that puts them in play is one the question accepts. Somebody
+    // supporting in a show on the list and leading one that is not would be asked
+    // about the other, which nobody at the table has seen.
+    if (!homes.includes(c.home)) return null;
+    const lead = c.home;
     const rest = homes.filter((k) => k !== lead);
     return {
       id: `appearsIn:${c.key}`,
@@ -1744,13 +1751,13 @@ function sample(groups, want, skip, fold, rng) {
   return out;
 }
 
-// The shows in play's own values for a domain, grouped by show where one show
+// A set of shows' own values for a domain (`scope` is scopeOf's), grouped by show where one show
 // can hold many (its cast, its cast's voices); one flat group otherwise, since
 // a show has one studio, one magazine, a handful of staff.
-function localGroups(ctx, domain) {
+function localGroups(scope, domain) {
   const byHome = (pick) => {
     const groups = new Map();
-    for (const c of ctx.characters) {
+    for (const c of scope.characters) {
       if (!groups.has(c.home)) groups.set(c.home, []);
       groups.get(c.home).push(pick(c));
     }
@@ -1759,13 +1766,13 @@ function localGroups(ctx, domain) {
   if (domain === 'character') return byHome((c) => c.name);
   if (domain === 'voiceActor') return byHome((c) => c.voiceActorJp);
   const flat = [];
-  if (domain === 'show') flat.push(...ctx.shows.map((s) => s.title));
-  if (domain === 'studio') flat.push(...ctx.shows.map((s) => s.studio));
-  if (domain === 'staff') for (const s of ctx.shows) for (const f of STAFF_FIELDS) flat.push(s[f]);
-  if (domain === 'artist') for (const s of ctx.shows) for (const t of themesOf(s)) flat.push(...(t.artists ?? []));
-  if (domain === 'magazine') flat.push(...ctx.shows.map((s) => s.serializedIn));
-  if (domain === 'publisher') flat.push(...ctx.shows.filter((s) => s.source === 'MANGA').map((s) => s.originalPublisher));
-  if (domain === 'imprint') flat.push(...ctx.shows.filter((s) => s.source === 'LIGHT_NOVEL').map((s) => s.originalPublisher));
+  if (domain === 'show') flat.push(...scope.shows.map((s) => s.title));
+  if (domain === 'studio') flat.push(...scope.shows.map((s) => s.studio));
+  if (domain === 'staff') for (const s of scope.shows) for (const f of STAFF_FIELDS) flat.push(s[f]);
+  if (domain === 'artist') for (const s of scope.shows) for (const t of themesOf(s)) flat.push(...(t.artists ?? []));
+  if (domain === 'magazine') flat.push(...scope.shows.map((s) => s.serializedIn));
+  if (domain === 'publisher') flat.push(...scope.shows.filter((s) => s.source === 'MANGA').map((s) => s.originalPublisher));
+  if (domain === 'imprint') flat.push(...scope.shows.filter((s) => s.source === 'LIGHT_NOVEL').map((s) => s.originalPublisher));
   return [flat];
 }
 
@@ -1774,62 +1781,109 @@ function domainFor(ctx, domain) {
   return ctx.domains.get(domain);
 }
 
-// Distractors come from the shows in play first, then the pack: a wrong option
-// the table recognises is a real choice, while four strangers is a coin toss
-// between names. Anything the clue would ACCEPT is excluded, or a "wrong"
+// WRONG OPTIONS COME FROM SHOWS THE TABLE KNOWS, for as long as there are enough.
+// The order used to be the table's unshown names and then the pack's, repeats last,
+// and a 25-show list was spent about eight clues in: from there on the answer was
+// the one show on the board anybody had seen, and nobody needed to know anything
+// (game night, 2026-12-28). A name coming round again costs far less than that. So:
+//
+//   1. the shows in play that somebody who knows the ANSWER's show also has. With
+//      "Shows anyone has", the other three would otherwise all be a friend's;
+//   2. the shows in play;
+//   3. any other show on anybody's list;
+//   4. the pack, best-known first: only for a table whose lists cannot fill it.
+//
+// In each, the names this deal has shown least go first, so repeats are spread
+// evenly. Anything the clue would ACCEPT is excluded (`accept`), or a "wrong"
 // option could be marked right.
 //
-// Within that, a name already shown as a wrong option earlier in this game is
-// a last resort: on a small shared pool the same dozen titles were coming back
-// on clue after clue, and a player who has ruled a name out twice has learned
-// the options, not the answer. So the order is the table's unshown names, the
-// pack's unshown names, then repeats (the table's first). A small pool will
-// therefore reach into the pack before it repeats itself — deliberately.
+// `groupsOf(scope)` gives a scope's names as sample()'s groups; `pack` is the last
+// resort, as groups in the order to try them.
+function pickWrong(ctx, clue, { domain, accept, fold, groupsOf, pack }, rng) {
+  const counts = ctx.shownOptions.get(domain) ?? new Map();
+  const taken = new Set(accept);
+  const picked = [];
+  const from = (groups) => {
+    const open = groups.map((g) => g.filter((v) => typeof v === 'string' && v.trim() && fold(v) && !taken.has(fold(v))));
+    const levels = [...new Set(open.flat().map((v) => counts.get(fold(v)) ?? 0))].sort((a, b) => a - b);
+    for (const level of levels) {
+      if (picked.length >= CHOICES - 1) return;
+      const now = open.map((g) => g.filter((v) => (counts.get(fold(v)) ?? 0) === level && !taken.has(fold(v))));
+      picked.push(...sample(now, CHOICES - 1 - picked.length, [taken], fold, rng));
+    }
+  };
+  for (const scope of scopesFor(ctx, clue)) {
+    if (picked.length < CHOICES - 1) from(groupsOf(scope));
+  }
+  for (const groups of pack()) {
+    if (picked.length < CHOICES - 1) from(groups);
+  }
+  return picked;
+}
+
+// pickWrong's first three steps, as scopes. Kept for the deal: a table has few
+// different sets of owners, and each scope is a walk over the pack's characters.
+function scopesFor(ctx, clue) {
+  const scope = (name, keys) => {
+    if (!ctx.scopes.has(name)) ctx.scopes.set(name, scopeOf(ctx.packShows, ctx.packChars, keys()));
+    return ctx.scopes.get(name);
+  };
+  const table = { keys: ctx.inPlay, shows: ctx.shows, characters: ctx.characters };
+  if (!ctx.lists.length) return [table];
+  const owners = ctx.lists.flatMap((l, i) => (l.has(showOf(clue)) ? [i] : []));
+  const out = [];
+  if (owners.length && owners.length < ctx.lists.length) {
+    out.push(scope(`owners ${owners.join()}`, () => new Set([...ctx.inPlay].filter((k) => owners.some((i) => ctx.lists[i].has(k))))));
+  }
+  out.push(table, scope('listed', () => new Set(ctx.lists.flatMap((l) => [...l]).filter((k) => !ctx.inPlay.has(k)))));
+  return out;
+}
+
+// How far down the pack's popularity a stranger's name is still likely to be known.
+const KNOWN_SHOWS = 200;
+const KNOWN_CHARACTERS = 500;
+const bestKnown = (list, rank, n) => [...list].sort((a, b) => rank(a) - rank(b)).slice(0, n);
+const knownShows = (shows) => bestKnown(shows, (s) => s.popularityRank ?? Infinity, KNOWN_SHOWS);
+const knownCharacters = (chars) => bestKnown(chars, (c) => -(c.favourites ?? 0), KNOWN_CHARACTERS);
+
 function domainDistractors(ctx, clue, rng) {
   const fold = FOLDS[clue.kind] ?? foldName;
-  const seen = new Set(clue.accept);
-  seen.add(fold(clue.answer));
+  const accept = [...clue.accept, fold(clue.answer)];
   // The closed sets are small enough to use whole, and four seasons or a few
   // source kinds cannot be spread anyway.
   if (clue.domain === 'source' || clue.domain === 'season') {
-    return shuffle(domainFor(ctx, clue.domain).filter((v) => !seen.has(fold(v))), rng).slice(0, CHOICES - 1);
+    return shuffle(domainFor(ctx, clue.domain).filter((v) => !accept.includes(fold(v))), rng).slice(0, CHOICES - 1);
   }
-
-  const local = localGroups(ctx, clue.domain);
-  const pack = [domainFor(ctx, clue.domain)];
-  // A copy: the "unshown" passes add their picks to it, and the deal's own
-  // record is written by withChoices only once the clue is actually used.
-  const avoid = new Set(ctx.shownOptions.get(clue.domain) ?? []);
-  const picked = [];
-  const pass = (groups, skip) => picked.push(...sample(groups, CHOICES - 1 - picked.length, skip, fold, rng));
-  pass(local, [seen, avoid]);
-  pass(pack, [seen, avoid]);
-  pass(local, [seen]);
-  pass(pack, [seen]);
-  return picked;
+  return pickWrong(ctx, clue, {
+    domain: clue.domain,
+    accept,
+    fold,
+    groupsOf: (scope) => localGroups(scope, clue.domain),
+    pack: () => [
+      ...(clue.domain === 'show' ? [[knownShows(ctx.packShows.values()).map((s) => s.title)]] : []),
+      ...(clue.domain === 'character'
+        ? [[knownCharacters([...ctx.packChars.values()].filter((c) => !isGenericName(c.name ?? ''))).map((c) => c.name)]] : []),
+      [domainFor(ctx, clue.domain)],
+    ],
+  }, rng);
 }
 
 // A "which of these is an episode of X?" clue's wrong options: other shows'
 // titles, one group per show so one long-runner cannot supply all three, in
-// domainDistractors' order (the table's shows, then the pack's, unshown before
-// repeats). Never one of X's own sampled titles.
+// pickWrong's order. Never one of X's own sampled titles.
 function episodeDistractors(ctx, clue, rng) {
   const own = ctx.episodesByShow.get(clue.subject) ?? [];
-  const seen = new Set([...clue.accept, ...own.map((e) => foldLine(e.shown))]);
-  const groupsOf = (keys) => keys
+  const groups = (keys) => [...keys]
     .filter((k) => k !== clue.subject)
     .map((k) => (ctx.episodesByShow.get(k) ?? []).map((e) => e.shown))
     .filter((g) => g.length);
-  const local = groupsOf(ctx.shows.map((s) => s.key));
-  const pack = groupsOf([...ctx.episodesByShow.keys()]);
-  const avoid = new Set(ctx.shownOptions.get('episode') ?? []);
-  const picked = [];
-  const pass = (groups, skip) => picked.push(...sample(groups, CHOICES - 1 - picked.length, skip, foldLine, rng));
-  pass(local, [seen, avoid]);
-  pass(pack, [seen, avoid]);
-  pass(local, [seen]);
-  pass(pack, [seen]);
-  return picked;
+  return pickWrong(ctx, clue, {
+    domain: 'episode',
+    accept: [...clue.accept, ...own.map((e) => foldLine(e.shown))],
+    fold: foldLine,
+    groupsOf: (scope) => groups(scope.keys),
+    pack: () => [groups(ctx.episodesByShow.keys())],
+  }, rng);
 }
 
 // A colour clue's wrong options: the trait's other colours, less every one near
@@ -1843,55 +1897,44 @@ function colourDistractors(clue, rng) {
 
 // "Which of these has pink hair?": characters known to look otherwise — hair
 // on record and nowhere near the colour, or on record without glasses — one
-// group per show so one big cast cannot supply all three, in
-// domainDistractors' order (the table's shows, then the pack's, unshown names
-// before repeats).
+// group per show so one big cast cannot supply all three, in pickWrong's order.
 function lookDistractors(ctx, clue, rng) {
   const differs = (c) => (clue.look === 'glasses'
     ? Boolean(c.looks) && c.looks.glasses === false
     : clearlyNot(c.looks?.hair, clue.look));
-  const local = new Map();
-  for (const c of ctx.characters) {
-    if (!differs(c)) continue;
-    if (!local.has(c.home)) local.set(c.home, []);
-    local.get(c.home).push(c.name);
-  }
-  const pack = [[...ctx.packChars.values()].filter((c) => differs(c) && !isGenericName(c.name ?? '')).map((c) => c.name)];
-  const seen = new Set(clue.accept);
-  const avoid = new Set(ctx.shownOptions.get('character') ?? []);
-  const picked = [];
-  const pass = (groups, skip) => picked.push(...sample(groups, CHOICES - 1 - picked.length, skip, FOLDS.character, rng));
-  pass([...local.values()], [seen, avoid]);
-  pass(pack, [seen, avoid]);
-  pass([...local.values()], [seen]);
-  pass(pack, [seen]);
-  return picked;
+  return pickWrong(ctx, clue, {
+    domain: 'character',
+    accept: clue.accept,
+    fold: FOLDS.character,
+    groupsOf: (scope) => localGroups({ ...scope, characters: scope.characters.filter(differs) }, 'character'),
+    pack: () => {
+      const all = [...ctx.packChars.values()].filter((c) => differs(c) && !isGenericName(c.name ?? ''));
+      return [[knownCharacters(all).map((c) => c.name)], [all.map((c) => c.name)]];
+    },
+  }, rng);
 }
 
 // A comparison clue's wrong options: shows that clearly trail the answer
-// (`trails`), drawn in domainDistractors' order — the table's shows, then the
-// pack's, unshown names before repeats. Returned as show records, because the
+// (`trails`), in pickWrong's order. Returned as show records, because the
 // reveal prints each one's value beside it.
 function compareDistractors(ctx, clue, rng) {
   const answer = ctx.packShows.get(clue.subject);
   if (!answer) return [];
-  const fold = FOLDS.show;
-  const seen = new Set(clue.accept);
-  const avoid = new Set(ctx.shownOptions.get('show') ?? []);
   const byTitle = new Map();
-  const titles = (shows) => shows.filter((s) => trails(clue.compare, answer, s)).map((s) => {
+  const titles = (shows) => [shows.filter((s) => trails(clue.compare, answer, s)).map((s) => {
     byTitle.set(s.title, s);
     return s.title;
-  });
-  const local = [titles(ctx.shows)];
-  const pack = [titles([...ctx.packShows.values()])];
-  const picked = [];
-  const pass = (groups, skip) => picked.push(...sample(groups, CHOICES - 1 - picked.length, skip, fold, rng));
-  pass(local, [seen, avoid]);
-  pass(pack, [seen, avoid]);
-  pass(local, [seen]);
-  pass(pack, [seen]);
-  return picked.map((t) => byTitle.get(t));
+  })];
+  return pickWrong(ctx, clue, {
+    domain: 'show',
+    accept: clue.accept,
+    fold: FOLDS.show,
+    groupsOf: (scope) => titles(scope.shows),
+    pack: () => {
+      const all = [...ctx.packShows.values()];
+      return [titles(knownShows(all.filter((s) => trails(clue.compare, answer, s)))), titles(all)];
+    },
+  }, rng).map((t) => byTitle.get(t));
 }
 
 // "Steins;Gate 2011 · Fullmetal Alchemist: Brotherhood 2009 · …", best first:
@@ -1903,10 +1946,16 @@ function compareDetail(field, shows) {
   return sorted.map((s) => `${s.title} ${spec.show(compareValue(s, field))}`).join(' · ');
 }
 
+function noteShown(ctx, domain, names, fold) {
+  if (!ctx.shownOptions.has(domain)) ctx.shownOptions.set(domain, new Map());
+  const counts = ctx.shownOptions.get(domain);
+  for (const n of names) counts.set(fold(n), (counts.get(fold(n)) ?? 0) + 1);
+}
+
 /**
  * The clue with `options` attached, or null when four honest options cannot be
  * made. Records the wrong options on the context, so later clues in the same
- * deal prefer others (see domainDistractors).
+ * deal prefer others (see pickWrong).
  */
 export function withChoices(ctx, clue, rng = Math.random) {
   // A line's ending: the list's own three decoys, written to be wrong in the
@@ -1926,8 +1975,7 @@ export function withChoices(ctx, clue, rng = Math.random) {
   if (clue.field === 'episodeReal') {
     const wrong = episodeDistractors(ctx, clue, rng);
     if (wrong.length < CHOICES - 1) return null;
-    if (!ctx.shownOptions.has('episode')) ctx.shownOptions.set('episode', new Set());
-    for (const w of wrong) ctx.shownOptions.get('episode').add(foldLine(w));
+    noteShown(ctx, 'episode', wrong, foldLine);
     return { ...clue, options: shuffle([clue.answer, ...wrong], rng) };
   }
   if (clue.field === 'hairColour' || clue.field === 'eyeColour') {
@@ -1938,15 +1986,13 @@ export function withChoices(ctx, clue, rng = Math.random) {
   if (clue.field === 'lookWho') {
     const wrong = lookDistractors(ctx, clue, rng);
     if (wrong.length < CHOICES - 1) return null;
-    if (!ctx.shownOptions.has('character')) ctx.shownOptions.set('character', new Set());
-    for (const w of wrong) ctx.shownOptions.get('character').add(FOLDS.character(w));
+    noteShown(ctx, 'character', wrong, FOLDS.character);
     return { ...clue, options: shuffle([clue.answer, ...wrong], rng) };
   }
   if (clue.compare) {
     const rivals = compareDistractors(ctx, clue, rng);
     if (rivals.length < CHOICES - 1) return null;
-    if (!ctx.shownOptions.has('show')) ctx.shownOptions.set('show', new Set());
-    for (const r of rivals) ctx.shownOptions.get('show').add(FOLDS.show(r.title));
+    noteShown(ctx, 'show', rivals.map((r) => r.title), FOLDS.show);
     const answer = ctx.packShows.get(clue.subject);
     return {
       ...clue,
@@ -1956,12 +2002,7 @@ export function withChoices(ctx, clue, rng = Math.random) {
   }
   const wrong = clue.kind === 'number' ? numberDistractors(ctx, clue, rng) : domainDistractors(ctx, clue, rng);
   if (wrong.length < CHOICES - 1) return null;
-  if (clue.kind !== 'number' && ctx.shownOptions) {
-    const fold = FOLDS[clue.kind] ?? foldName;
-    if (!ctx.shownOptions.has(clue.domain)) ctx.shownOptions.set(clue.domain, new Set());
-    const shown = ctx.shownOptions.get(clue.domain);
-    for (const w of wrong) shown.add(fold(w));
-  }
+  if (clue.kind !== 'number') noteShown(ctx, clue.domain, wrong, FOLDS[clue.kind] ?? foldName);
   return { ...clue, options: shuffle([clue.answer, ...wrong], rng) };
 }
 
@@ -2194,9 +2235,9 @@ function withShortForms(index, clue) {
  */
 export function dealBoard(index, showKeys, {
   categories = 5, choices = true, dailyDouble = true, finalRound = true, topics = TOPICS, rng = Math.random,
-  recent = null, portraits = null, lines,
+  recent = null, portraits = null, lines, lists,
 } = {}) {
-  const ctx = buildContext(index, showKeys, { portraits, lines });
+  const ctx = buildContext(index, showKeys, { portraits, lines, lists });
   const finish = finisher(ctx, choices, rng);
   const st = spreadState(recent);
   const columns = [];
@@ -2269,9 +2310,9 @@ export function quizValue(difficulty) {
  * and a straight draw would be a voice-acting quiz.
  */
 export function dealQuiz(index, showKeys, {
-  count = 10, choices = true, topics = TOPICS, rng = Math.random, recent = null, portraits = null, lines,
+  count = 10, choices = true, topics = TOPICS, rng = Math.random, recent = null, portraits = null, lines, lists,
 } = {}) {
-  const ctx = buildContext(index, showKeys, { portraits, lines });
+  const ctx = buildContext(index, showKeys, { portraits, lines, lists });
   const finish = finisher(ctx, choices, rng);
   const st = spreadState(recent);
   const queues = shuffle(topics, rng)

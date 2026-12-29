@@ -3,6 +3,7 @@
  * Builds the fact pack — the answers a profile cannot derive.
  *
  * Regenerate with: npm run generate:facts  [-- --limit 1000]
+ * Only overrides.json changed: npm run generate:facts -- --overrides-only
  *
  * Writes public/facts/pack-v<N>.json and public/facts/index.json. Both are checked
  * in: public/ is copied verbatim into dist/, so `firebase deploy --only hosting`
@@ -60,7 +61,11 @@ const REJECTED = path.join(REVIEW_DIR, 'rejected.json');
 //
 // v7 adds character looks (`looks`: hair and eye colours, glasses) from
 // DeepGHS's character index, for AniQuiz's Looks topic and AniOut's hair check.
-const PACK_VERSION = 7;
+//
+// v8 corrects character looks through overrides.json. No new field: the number
+// moves because the FILE NAME must. Browsers keep a pack for good, so a fix under
+// the old name would never reach anyone who had already played.
+const PACK_VERSION = 8;
 const PACK_FILE = `pack-v${PACK_VERSION}.json`;
 // Top 1000 by popularity, which after franchise grouping is a few hundred fewer
 // subjects. 500 left most of what a player actually imports outside the pack,
@@ -156,7 +161,47 @@ function applyOverrides(pack, overrides) {
   return { applied, suppressed, net };
 }
 
+/**
+ * `--overrides-only`: applies overrides.json to the pack already in public/facts
+ * and writes the result as PACK_FILE, fetching nothing. For a hand correction: a
+ * full run without its cache takes hours, and may bring in unrelated upstream
+ * changes. Bump PACK_VERSION first (it refuses to write over the live pack). It can
+ * only apply what overrides.json says NOW: taking an override out does not bring
+ * back the generated value, which needs a full run.
+ */
+function reapplyOverrides() {
+  const manifest = readJson(path.join(OUT_DIR, 'index.json'), null);
+  if (!manifest?.current) throw new Error('public/facts/index.json names no pack');
+  if (manifest.current === PACK_FILE) throw new Error(`${PACK_FILE} is live already: bump PACK_VERSION first`);
+  const old = path.join(OUT_DIR, manifest.current);
+  const pack = JSON.parse(fs.readFileSync(old, 'utf8'));
+  pack.version = PACK_VERSION;
+  const overrides = readJson(OVERRIDES, {});
+  // A typo here would otherwise ship, since overrides skip the check generated rows get.
+  for (const [key, fields] of Object.entries(overrides.characters ?? {})) {
+    if (!pack.characters[key]) console.log(`  ⚠️  no character "${key}" in the pack`);
+    for (const [field, value] of Object.entries(fields)) {
+      const verdict = value === null ? { ok: true } : validateFact({ kind: 'character', key, field, value });
+      if (!verdict.ok) throw new Error(`overrides.json: ${key}.${field}: ${verdict.reason}`);
+    }
+  }
+  const { applied, suppressed, net } = applyOverrides(pack, overrides);
+  for (const section of ['shows', 'characters']) pack[section] = sortedObject(pack[section]);
+  fs.writeFileSync(path.join(OUT_DIR, PACK_FILE), `${JSON.stringify(pack, null, 2)}\n`, 'utf8');
+  fs.writeFileSync(path.join(OUT_DIR, 'index.json'), `${JSON.stringify({
+    ...manifest,
+    current: PACK_FILE,
+    generatedAt: new Date().toISOString().slice(0, 10),
+    shows: Object.keys(pack.shows).length,
+    characters: Object.keys(pack.characters).length,
+    facts: manifest.facts + net,
+  }, null, 2)}\n`, 'utf8');
+  fs.rmSync(old);
+  console.log(`✅  ${manifest.current} → ${PACK_FILE}: ${applied} set, ${suppressed} suppressed`);
+}
+
 async function main() {
+  if (process.argv.includes('--overrides-only')) { reapplyOverrides(); return; }
   const limit = argLimit();
   const explicitIds = argIds();
   console.log('🎌  AniArcade Fact Pack Generator (sources: AniList, AnimeThemes, Wikidata)\n');

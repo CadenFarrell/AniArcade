@@ -138,7 +138,7 @@ from WATCHING rather than from the end roll:
   of one year or a 1-point score gap is a coin toss. Their options ARE the question, so they are
   **`choiceOnly`**: `dealableTopics` leaves them out of a typed deal, `finisher` refuses one that
   arrives anyway, and the card says "multiple choice only" instead of a count. Their wrong
-  options come from `compareDistractors` (same table-first, unshown-first order), and `detail`
+  options come from `compareDistractors` (in `pickWrong`'s order), and `detail`
   carries every option's value for the reveal, best first.
 
 **Famous Lines** (`lines`, 2026-11-09) is the one topic not drawn from the pack. No source the
@@ -406,13 +406,16 @@ board, 22% of wrong options repeating within a board). Three causes, three fixes
   nearly every show, so a longer show memory would empty the top tier every time.
   `dedupeBySubject` keeps an unseen clue per subject when there is one, or the tiers would
   never see it. Only the dealer remembers (online, the host); nothing reaches room state.
-- **Wrong options**: the table's unshown names, then the pack's unshown, then repeats (the
-  table's first), with `ctx.shownOptions` as the deal's record. A small pool therefore reaches
-  into the pack before it repeats itself. Character and voice-actor options are sampled show
-  first (`localGroups`), for the big-cast reason.
+- **Wrong options come from shows the table knows** (`pickWrong`, one order for every kind): shows in
+  play that somebody who has the answer's show also has, then the shows in play, then any other show
+  on a list (`lists`, from `utils/pool.js`'s `listsOf`), then the pack, best-known first. In each, the
+  least-shown names go first (`ctx.shownOptions` counts). It used to reach into the pack BEFORE
+  repeating a name, so on a 25-show list a third of the clues that name a show or character offered
+  one known answer and three strangers (62% on 12 shows); now about 5%, Caden's choice
+  (2026-12-28). What is left is comparisons whose answer beats almost nothing on the list.
+  Character and voice-actor options are sampled show first (`localGroups`), for the big-cast reason.
 
-After: 1–2 cells per show a board, 1% of clues repeated from the last three games, 4% of
-wrong options repeated; a whole-pack board deals in ~70ms.
+After: 1–2 cells per show a board, 1% of clues repeated from the last three games; a whole-pack board deals in ~70ms.
 
 **Options are built only for clues actually dealt.** Building them for every candidate (~10k
 over the whole pack) took a deal twenty seconds; the reverse-clue lookups are bucketed once per

@@ -111,10 +111,13 @@ figures every run, because a quiet drop from a source that is not ours looks lik
   of a show the character is in; `meta.groups[].titles`, `meta.cast`), and no clash with
   AniList's gender; at least `MIN_POSTS` tagged pictures, and two matches that disagree are
   dropped. Only colour and glasses tags are ever read (the site is adult-heavy). 685/2948
-  characters at v7. **Every match was read by hand on 2026-12-02**: what DeepGHS gets wrong is
+  characters at v7. **The matches were read by hand on 2026-12-02 and mistakes still got through**
+  (Kanade Tachibana's blue hair, found in play; hair and eyes were read again on 2026-12-28, and the
+  doubtful ones checked against AniList portraits). What DeepGHS gets wrong is
   co-occurrence — an animal, mascot or object takes the hair of whoever it is drawn beside
   (Pochita "blonde", Celty "glasses"), Krillin and Gohan come out blonde from Super Saiyan art
-  — and those are `looks: null` in `overrides.json` (its `_why` lists them). Skipping
+  — and those are corrected, or `looks: null`, in `overrides.json` (its `_why` lists them). An override
+  replaces the whole `looks`, so it repeats the parts that were right. Skipping
   characters with no AniList gender would catch some, but also drops Inuyasha and Hange.
 
 The dub, variant and null-sequence rules came from a comparison against MyAnimeList's API
@@ -128,6 +131,9 @@ The dub, variant and null-sequence rules came from a comparison against MyAnimeL
   since most uncredited first openings are real). Override theme arrays are built by running
   `themesFromAnimeThemes` over the cached records minus the bad entries, so caps and order match.
   The manifest's `facts` count moves only when an override fills or suppresses something.
+- **Only an override changed? Bump `PACK_VERSION`, then `npm run generate:facts -- --overrides-only`.**
+  It rewrites the live pack under the new name (browsers keep the old file for good) and fetches
+  nothing. It cannot undo an override that was taken out: that needs a full run.
 - **The loader takes two fetches on purpose:** `index.json` is small and fetched `no-store`, the
   pack it names is immutable and cached hard, so a data fix is a new pack file plus one line of
   `index.json` — no rebuild. A bundled JSON `import()` would also be parsed by every player who

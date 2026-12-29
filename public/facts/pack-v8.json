@@ -1,5 +1,5 @@
 {
-  "version": 7,
+  "version": 8,
   "shows": {
     "5 centimeters per second": {
       "anilistId": 1689,
@@ -61220,6 +61220,7 @@
       ],
       "looks": {
         "hair": [
+          "black",
           "brown"
         ],
         "eyes": [
@@ -63932,16 +63933,7 @@
       "favourites": 3506,
       "appearsIn": [
         "goblin slayer"
-      ],
-      "looks": {
-        "hair": [
-          "blonde"
-        ],
-        "eyes": [
-          "blue"
-        ],
-        "glasses": false
-      }
+      ]
     },
     "gohan son": {
       "anilistId": 2093,
@@ -65852,10 +65844,8 @@
       ],
       "looks": {
         "hair": [
-          "black"
-        ],
-        "eyes": [
-          "purple"
+          "black",
+          "blue"
         ],
         "glasses": false
       }
@@ -67329,6 +67319,7 @@
           "black"
         ],
         "eyes": [
+          "black",
           "red"
         ],
         "glasses": false
@@ -68653,6 +68644,7 @@
           "grey"
         ],
         "eyes": [
+          "black",
           "red"
         ],
         "glasses": false
@@ -68837,7 +68829,7 @@
       ],
       "looks": {
         "hair": [
-          "blue"
+          "white"
         ],
         "eyes": [
           "yellow"
@@ -69826,10 +69818,7 @@
       "looks": {
         "hair": [
           "white",
-          "grey"
-        ],
-        "eyes": [
-          "red"
+          "black"
         ],
         "glasses": false
       }
@@ -71542,9 +71531,6 @@
         "hair": [
           "blonde"
         ],
-        "eyes": [
-          "red"
-        ],
         "glasses": false
       }
     },
@@ -72554,9 +72540,6 @@
       ],
       "looks": {
         "hair": [
-          "black"
-        ],
-        "eyes": [
           "black"
         ],
         "glasses": false
@@ -74523,10 +74506,12 @@
       ],
       "looks": {
         "hair": [
+          "brown",
           "black"
         ],
         "eyes": [
-          "red"
+          "red",
+          "brown"
         ],
         "glasses": false
       }
@@ -75240,9 +75225,6 @@
       ],
       "looks": {
         "hair": [
-          "black"
-        ],
-        "eyes": [
           "black"
         ],
         "glasses": false
@@ -76400,10 +76382,10 @@
       ],
       "looks": {
         "hair": [
-          "black"
+          "blonde"
         ],
         "eyes": [
-          "red"
+          "blue"
         ],
         "glasses": false
       }
@@ -76942,11 +76924,7 @@
       ],
       "looks": {
         "hair": [
-          "pink",
-          "blonde"
-        ],
-        "eyes": [
-          "blue"
+          "black"
         ],
         "glasses": false
       }
@@ -77760,10 +77738,7 @@
       ],
       "looks": {
         "hair": [
-          "red",
-          "pink"
-        ],
-        "eyes": [
+          "pink",
           "red"
         ],
         "glasses": false
@@ -83840,7 +83815,8 @@
           "blonde"
         ],
         "eyes": [
-          "red"
+          "red",
+          "blue"
         ],
         "glasses": false
       }
@@ -84736,6 +84712,7 @@
       ],
       "looks": {
         "hair": [
+          "white",
           "blue"
         ],
         "eyes": [
@@ -85756,13 +85733,12 @@
       ],
       "looks": {
         "hair": [
-          "pink",
           "brown"
         ],
         "eyes": [
           "brown"
         ],
-        "glasses": false
+        "glasses": true
       }
     },
     "special week": {
@@ -87954,10 +87930,7 @@
       ],
       "looks": {
         "hair": [
-          "black"
-        ],
-        "eyes": [
-          "red"
+          "blue"
         ],
         "glasses": false
       }
@@ -89226,10 +89199,7 @@
       ],
       "looks": {
         "hair": [
-          "blonde"
-        ],
-        "eyes": [
-          "red"
+          "black"
         ],
         "glasses": false
       }
@@ -90758,7 +90728,8 @@
       ],
       "looks": {
         "hair": [
-          "purple"
+          "purple",
+          "grey"
         ],
         "eyes": [
           "brown"

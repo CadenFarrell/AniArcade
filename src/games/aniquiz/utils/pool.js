@@ -61,3 +61,12 @@ export function showKeysFor(players, pool, index, showsOff = []) {
   if (!players?.length) return [];
   return eligibleItems(players, { axis: SHOWS, sharedOnly: pool !== 'anyList', showsOff }).map((c) => c.id);
 }
+
+/**
+ * Each player's own shows, one list of keys apiece, so a clue's wrong answers can be
+ * shows the table knows (clues.js). Empty for 'everything': there the pack IS the pool.
+ */
+export function listsOf(players, pool, index, showsOff = []) {
+  if (!needsLists(pool)) return [];
+  return (players ?? []).map((p) => showKeysFor([p], 'anyList', index, showsOff));
+}

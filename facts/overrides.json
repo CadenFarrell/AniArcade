@@ -1,6 +1,6 @@
 {
   "_readme": "Hand-maintained corrections, applied AFTER generation so a regeneration can never clobber one. Shape: { shows|characters: { <subjectKey>: { <field>: value } } }. A null value SUPPRESSES a fact the source is wrong about. Subject keys are the folded form - franchiseTitleKey for shows, characterNameKey for characters.",
-  "_why": "Each entry below came out of checking the pack's outside facts against MyAnimeList (2026-10-18). Corrections where the right answer is clear; suppressions where the series moved between web platforms and no single answer is right. The episode-title entries trim arc names and numbering that Crunchyroll prepends or appends (\"Icon - The Battle for Trost (7)\", \"Stage 01 - \", \"Future Arc 1 - \"), drop titles naming a lead by a nickname the cast list lacks (Menma, Zero) or the show by its own name (Kenshin's \"Meiji Swordsman Romantic Story\"), and suppress shows whose titles are only numbers (\"Page. 3\", \"LETTER 03\", \"Ninth Period\") or all the show's English title (Oreimo). Checked title by title 2026-12-01/02. The character looks suppressed (pack-v7, read by hand on 2026-12-02) are DeepGHS records that describe the art around a character rather than the character: animals, mascots and objects picking up the hair of whoever they are drawn beside (Pochita, Pikachu, Morgana, Monokuma, Kyubey, Senketsu, Celty), Krillin and Gohan tagged blonde from Super Saiyan art, Gilles de Rais from Ryuunosuke's, and colours a fan would argue with (Spike's dark green as black, Kusuriuri, The Summer Hikaru Died's leads).",
+  "_why": "Each entry below came out of checking the pack's outside facts against MyAnimeList (2026-10-18). Corrections where the right answer is clear; suppressions where the series moved between web platforms and no single answer is right. The episode-title entries trim arc names and numbering that Crunchyroll prepends or appends (\"Icon - The Battle for Trost (7)\", \"Stage 01 - \", \"Future Arc 1 - \"), drop titles naming a lead by a nickname the cast list lacks (Menma, Zero) or the show by its own name (Kenshin's \"Meiji Swordsman Romantic Story\"), and suppress shows whose titles are only numbers (\"Page. 3\", \"LETTER 03\", \"Ninth Period\") or all the show's English title (Oreimo). Checked title by title 2026-12-01/02. The character looks suppressed (pack-v7, read by hand on 2026-12-02) are DeepGHS records that describe the art around a character rather than the character: animals, mascots and objects picking up the hair of whoever they are drawn beside (Pochita, Pikachu, Morgana, Monokuma, Kyubey, Senketsu, Celty), Krillin and Gohan tagged blonde from Super Saiyan art, Gilles de Rais from Ryuunosuke's, and colours a fan would argue with (Spike's dark green as black, Kusuriuri, The Summer Hikaru Died's leads). Looks corrected on 2026-12-28 (pack-v8), the doubtful ones against their AniList portraits, after Kanade Tachibana came up as blue-haired: fan art gives a character the colours of whoever they are drawn beside (Miyuki Shirogane had Kaguya's black hair and red eyes, Wakana Gojou had Marin's), a disguise (Mukuro), or powered-up eyes (Kurapika, Kaneki). Eyes a fan would argue over are left out (Levi, Mikasa, Hinata, Natsu), and Goblin Slayer, whose face is hardly ever shown, has none.",
   "shows": {
     "watamote: no matter how i look at it, it's you guys' fault i'm not popular!": {
       "serializedIn": "Gangan Online",
@@ -415,10 +415,25 @@
     "celty sturluson": {
       "looks": null
     },
+    "conan edogawa": {
+      "looks": {
+        "hair": [
+          "black",
+          "brown"
+        ],
+        "eyes": [
+          "blue"
+        ],
+        "glasses": true
+      }
+    },
     "ekubo": {
       "looks": null
     },
     "gilles de rais": {
+      "looks": null
+    },
+    "goblin slayer": {
       "looks": null
     },
     "gohan son": {
@@ -427,8 +442,70 @@
     "hikaru indou": {
       "looks": null
     },
+    "hinata hyuuga": {
+      "looks": {
+        "hair": [
+          "black",
+          "blue"
+        ],
+        "glasses": false
+      }
+    },
+    "itachi uchiha": {
+      "looks": {
+        "hair": [
+          "black"
+        ],
+        "eyes": [
+          "black",
+          "red"
+        ],
+        "glasses": false
+      }
+    },
     "jiji": {
       "looks": null
+    },
+    "kakashi hatake": {
+      "looks": {
+        "hair": [
+          "white",
+          "grey"
+        ],
+        "eyes": [
+          "black",
+          "red"
+        ],
+        "glasses": false
+      }
+    },
+    "kanade tachibana": {
+      "looks": {
+        "hair": [
+          "white"
+        ],
+        "eyes": [
+          "yellow"
+        ],
+        "glasses": false
+      }
+    },
+    "ken kaneki": {
+      "looks": {
+        "hair": [
+          "white",
+          "black"
+        ],
+        "glasses": false
+      }
+    },
+    "kurapika": {
+      "looks": {
+        "hair": [
+          "blonde"
+        ],
+        "glasses": false
+      }
     },
     "kuririn": {
       "looks": null
@@ -439,11 +516,68 @@
     "kyuubey": {
       "looks": null
     },
+    "levi": {
+      "looks": {
+        "hair": [
+          "black"
+        ],
+        "glasses": false
+      }
+    },
+    "mayoi hachikuji": {
+      "looks": {
+        "hair": [
+          "brown",
+          "black"
+        ],
+        "eyes": [
+          "red",
+          "brown"
+        ],
+        "glasses": false
+      }
+    },
+    "mikasa ackerman": {
+      "looks": {
+        "hair": [
+          "black"
+        ],
+        "glasses": false
+      }
+    },
+    "miyuki shirogane": {
+      "looks": {
+        "hair": [
+          "blonde"
+        ],
+        "eyes": [
+          "blue"
+        ],
+        "glasses": false
+      }
+    },
     "monokuma": {
       "looks": null
     },
     "morgana": {
       "looks": null
+    },
+    "mukuro ikusaba": {
+      "looks": {
+        "hair": [
+          "black"
+        ],
+        "glasses": false
+      }
+    },
+    "natsu dragneel": {
+      "looks": {
+        "hair": [
+          "pink",
+          "red"
+        ],
+        "glasses": false
+      }
     },
     "pikachu": {
       "looks": null
@@ -460,11 +594,75 @@
     "senketsu": {
       "looks": null
     },
+    "seras victoria": {
+      "looks": {
+        "hair": [
+          "blonde"
+        ],
+        "eyes": [
+          "red",
+          "blue"
+        ],
+        "glasses": false
+      }
+    },
+    "shiro": {
+      "looks": {
+        "hair": [
+          "white",
+          "blue"
+        ],
+        "eyes": [
+          "yellow",
+          "red"
+        ],
+        "glasses": false
+      }
+    },
+    "souta takanashi": {
+      "looks": {
+        "hair": [
+          "brown"
+        ],
+        "eyes": [
+          "brown"
+        ],
+        "glasses": true
+      }
+    },
     "spike spiegel": {
       "looks": null
     },
+    "touka kirishima": {
+      "looks": {
+        "hair": [
+          "blue"
+        ],
+        "glasses": false
+      }
+    },
+    "wakana gojou": {
+      "looks": {
+        "hair": [
+          "black"
+        ],
+        "glasses": false
+      }
+    },
     "yoshiki tsujinaka": {
       "looks": null
+    },
+    "yuki nagato": {
+      "looks": {
+        "hair": [
+          "purple",
+          "grey"
+        ],
+        "eyes": [
+          "brown"
+        ],
+        "glasses": false
+      }
     }
   }
 }
