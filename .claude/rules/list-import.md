@@ -64,8 +64,10 @@ that has to be quick. Five pieces, each measured or tested:
   2026-10-26): spend it up front, four in flight, and wait only on a 429 until the
   `X-RateLimit-Reset` it names. **CORS hides `Retry-After` from the page** (`Number(null)` was
   0, so a 429 retried instantly) — every header goes through `headerNumber`.
-- **Batches of 27** (`BATCH_SIZE`): each alias costs 18 of the 500 complexity cap. A batch
-  AniList still refuses is halved, not fatal.
+- **Fifty shows a request** (`CHAR_BATCH_SIZE`), through one `Page(media(id_in:))`. **Never one
+  aliased `Media` a show:** AniList counts each against the 30 a minute (measured 2026-12-29), so
+  the old batches of 27 spent the minute on about 30 shows. A batch it finds too complex is
+  halved, not fatal.
 - **Paging stops at the cap** (`utils/castPaging.js`): page 1 of every season, then deeper pages
   only while one could still change the franchise's top 60 by favourites (the unseen-edge
   bound against the 60th's floor). One Piece read 12 pages to keep 60; it now reads 3.

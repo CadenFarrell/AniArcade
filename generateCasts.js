@@ -93,7 +93,7 @@ async function main() {
 
   const pages = new Map();
   const fetchPage = async (pageIds, page, { onBatch } = {}) => {
-    requests += Math.ceil(pageIds.length / 27);
+    requests += Math.ceil(pageIds.length / 50);
     const got = await fetchCharacterPagesLive(pageIds, page, { onBatch });
     for (const [id, result] of got) {
       if (!pages.has(id)) pages.set(id, []);

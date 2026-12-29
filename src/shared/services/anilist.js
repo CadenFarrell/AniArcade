@@ -48,37 +48,38 @@ query ($userName: String, $type: MediaType, $statusIn: [MediaListStatus]) {
 // the perPage we request, so the page size is fixed.
 const CHAR_PER_PAGE = 25;
 
-// How many shows to pack into a single aliased request. Measured 2026-10-26:
-// each alias costs 18 against AniList's complexity cap of 500 (30 aliases came
-// back "Max query complexity should be 500 but got 540"), so 27 is the most one
-// query can carry. It was 15 by guesswork, which cost nearly twice the
-// requests. fetchLiveChunk halves a batch AniList still refuses, so a change on
-// their end costs requests, not the import.
-const BATCH_SIZE = 27;
+// How many shows one character request asks for: AniList's cap on a Page. They
+// go through ONE Page(media(id_in)), never one aliased Media a show, because
+// AniList counts every aliased Media against its 30 requests a minute (measured
+// 2026-12-29: five aliases cost five, a Page of fifty costs one, for the same
+// data). At 27 aliases a batch, an import spent its whole minute on 30 shows.
+// fetchLiveChunk halves a batch AniList finds too complex, so a change on their
+// end costs requests, not the import.
+const CHAR_BATCH_SIZE = 50;
 
-// Builds one aliased GraphQL query fetching page `page` of characters for
-// several media ids at once (aliases m0..mN). ids are AniList integers, coerced
-// with Number() so they are safe to inline into the query string.
-export function buildBatchCharacterQuery(ids, page) {
-  const aliases = ids.map((id, i) => `m${i}: Media(id: ${Number(id)}, type: ANIME) {
-    genres
-    characters(sort: [ROLE, FAVOURITES_DESC], perPage: ${CHAR_PER_PAGE}, page: ${page}) {
-      pageInfo { hasNextPage }
-      edges {
-        role
-        node { id name { full native alternative } gender image { large } description(asHtml: false) favourites }
+const CHARACTERS_QUERY = `
+query ($ids: [Int], $page: Int) {
+  Page(perPage: ${CHAR_BATCH_SIZE}) {
+    media(id_in: $ids, type: ANIME) {
+      id
+      genres
+      characters(sort: [ROLE, FAVOURITES_DESC], perPage: ${CHAR_PER_PAGE}, page: $page) {
+        pageInfo { hasNextPage }
+        edges {
+          role
+          node { id name { full native alternative } gender image { large } description(asHtml: false) favourites }
+        }
       }
     }
-  }`);
-  return `query { ${aliases.join('\n')} }`;
-}
+  }
+}`;
 
 const isComplexityError = (err) => /complexity/i.test(err?.message ?? '');
 
 async function fetchLiveChunk(ids, page, signal) {
   let data;
   try {
-    data = await anilistRequest(buildBatchCharacterQuery(ids, page), {}, { signal });
+    data = await anilistRequest(CHARACTERS_QUERY, { ids: ids.map(Number), page }, { signal });
   } catch (err) {
     if (ids.length < 2 || !isComplexityError(err)) throw err;
     const half = Math.ceil(ids.length / 2);
@@ -88,8 +89,11 @@ async function fetchLiveChunk(ids, page, signal) {
     ]);
     return new Map([...a, ...b]);
   }
-  return new Map(ids.map((id, j) => {
-    const media = data?.[`m${j}`];
+  // By id, never by position: a Page answers in its own order, and leaves out a
+  // show AniList no longer has.
+  const byId = new Map((data?.Page?.media ?? []).map((media) => [media.id, media]));
+  return new Map(ids.map((id) => {
+    const media = byId.get(Number(id));
     return [id, {
       genres: media?.genres ?? [],
       edges: media?.characters?.edges ?? [],
@@ -99,15 +103,15 @@ async function fetchLiveChunk(ids, page, signal) {
 }
 
 /**
- * Page `page` of characters for many ids, straight from AniList: aliased
- * batches of `batchSize`, all requested at once — anilistClient.js decides how
- * many are actually in flight. onBatch(Map) fires as each batch lands. Returns
+ * Page `page` of characters for many ids, straight from AniList: batches of
+ * CHAR_BATCH_SIZE, all requested at once — anilistClient.js decides how many are
+ * actually in flight. onBatch(Map) fires as each batch lands. Returns
  * Map<id, { genres, edges, hasNextPage }>, raw and unfiltered.
  */
-export async function fetchCharacterPagesLive(ids, page, { signal, batchSize = BATCH_SIZE, onBatch } = {}) {
+export async function fetchCharacterPagesLive(ids, page, { signal, onBatch } = {}) {
   const out = new Map();
   const chunks = [];
-  for (let i = 0; i < ids.length; i += batchSize) chunks.push(ids.slice(i, i + batchSize));
+  for (let i = 0; i < ids.length; i += CHAR_BATCH_SIZE) chunks.push(ids.slice(i, i + CHAR_BATCH_SIZE));
   await Promise.all(chunks.map(async (chunk) => {
     const got = await fetchLiveChunk(chunk, page, signal);
     for (const [id, result] of got) out.set(id, result);
@@ -131,7 +135,7 @@ const pageCache = new Map();
 // pageResult>) after each resolution (every hit up front, then once per
 // network round-trip) so callers can advance a progress bar incrementally.
 // Returns Map<id, { genres, edges, hasNextPage }>.
-async function fetchCharacterPage(ids, page, { signal, batchSize, onBatch }) {
+async function fetchCharacterPage(ids, page, { signal, onBatch }) {
   const out = new Map();
   let misses = [];
   for (const id of ids) {
@@ -156,7 +160,6 @@ async function fetchCharacterPage(ids, page, { signal, batchSize, onBatch }) {
   const fetched = new Map();
   await fetchCharacterPagesLive(misses, page, {
     signal,
-    batchSize,
     onBatch: (got) => {
       for (const [id, result] of got) {
         pageCache.set(`${id}:${page}`, result);
@@ -218,7 +221,7 @@ export async function searchAnime(query, { signal } = {}) {
 
 // Fetches characters for many anime at once. Rather than one request per show
 // (the AniList API allows only 30 a minute), this fetches page 1 of every show
-// in a few aliased batch requests, then pages further only where a later page
+// in a few batch requests, then pages further only where a later page
 // could still change the cast an import keeps — utils/castPaging.js owns that
 // decision. Returns Map<id, { genres, edges }> — edges accumulated across
 // pages and still unfiltered (callers apply filterAndMapCharacterEdges).
@@ -232,7 +235,6 @@ export async function fetchManyAnimeCharacters(ids, {
   signal,
   minSupportingFavourites = 100,
   mainOnly = false,
-  batchSize = BATCH_SIZE,
   maxPages = 12,
   groups,
   max = Infinity,
@@ -248,7 +250,7 @@ export async function fetchManyAnimeCharacters(ids, {
 
   return pageCasts(
     groupList,
-    (pageIds, page, { onBatch }) => fetchCharacterPage(pageIds, page, { signal, batchSize, onBatch }),
+    (pageIds, page, { onBatch }) => fetchCharacterPage(pageIds, page, { signal, onBatch }),
     { minSupportingFavourites, mainOnly, max, maxPages, onProgress },
   );
 }

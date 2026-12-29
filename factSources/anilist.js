@@ -28,7 +28,7 @@ import { groupIntoFranchises } from '../src/shared/utils/franchise.js';
 
 // One media per request. The staff and characters connections are both nested,
 // and AniList's complexity cap is per query — this is why there is no analogue
-// of anilist.js's BATCH_SIZE = 15 aliasing here.
+// of anilist.js's CHAR_BATCH_SIZE batching here.
 const MEDIA_QUERY = `
 query ($id: Int) {
   Media(id: $id, type: ANIME) {
