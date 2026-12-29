@@ -125,13 +125,26 @@ and moves the room itself only when that gives up (the winner closed their tab i
 
 ## What a room downloads
 
-Measured 2026-12-22 on the emulator (`playtest/core/dataUse.js`), against the free plan's 10 GB a
-month. **The lobby is nearly all of it**: a table of four with 200-show lists (0.9 MB a profile)
-downloads ~51 MB before Start, a table of six with 50-show lists ~34 MB, and it grows in
-proportion to list size. Everyone's list sent once to everyone else would be ~11 MB of that 51.
-The rest is the join and republish transactions running on the whole players list, so each one
-sends every list again. "Next game" makes a new room, so it pays for a lobby again; a rematch in
-the same room does not.
+Measured on the emulator (`playtest/core/dataUse.js`), against the free plan's 10 GB a month.
+**The lobby is nearly all of it**: a table of four with 200-show lists (0.9 MB a profile) downloads
+~18 MB before Start, a table of six with 50-show lists ~10 MB, and it grows in proportion to list
+size. "Next game" makes a new room, so it pays for a lobby again; a rematch in the same room does not.
+
+It was ~51 and ~34 MB until 2026-12-28, when joining and republishing ran a transaction on the whole
+players list. **Write one seat, never the list** (`writeSeat` in `useRoomCore.js`, `utils/seats.js`):
+
+- The slot is chosen first and checked inside the transaction: empty for a newcomer, still theirs for
+  somebody seated. Anything else chooses again. `smoke/seats.smoke.test.js` joins three at once.
+- A Start that shrinks the list under a join leaves a gap, so the core closes gaps before
+  `normalizeState`. Slot numbers come from the RAW list only.
+- `joinRoom` holds one listener on `state` until the hook's own takes over, so the room downloads once.
+- 18 is near the floor. The database sends every write back to its writer, and a transaction's reply
+  carries the value once more; only the second could go, for ~3 MB and a harder race.
+
+**Any change in the room costs each device work in proportion to every list** (2026-12-28, four
+200-show lists, production build, Chrome slowed 4x): one Ready tap took 130 to 270 ms in a lobby and
+70 to 110 in a round. About 38 is the SDK rebuilding the lists in `snap.val()`; the rest is `useMemo`s
+keyed on `players` running again because every snapshot makes new objects.
 
 After Start a device downloads 12 to 530 KB a game (AniTurf and AniDodge most, AniDodge up to
 1.7 MB in one run), mostly `state/game`, which each move rewrites whole. Not yet checked against

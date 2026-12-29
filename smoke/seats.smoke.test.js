@@ -1,4 +1,5 @@
 import { describe, it, expect, afterAll } from 'vitest';
+import { act } from '@testing-library/react';
 import { get, ref, set } from 'firebase/database';
 import { device, profile, seatTable, until, syncErrors } from './harness';
 
@@ -28,10 +29,12 @@ describe.each(GAMES)('seats at %s', (path, file, hook, list) => {
     let code;
     await host.act(async (r) => { code = await r.createRoom(profile('Ann')); });
     // The host's own list changes in the middle of it, and neither is lost.
-    await Promise.all([
-      ...guests.map((d, i) => d.act((r) => r.joinRoom(code, profile(NAMES[i + 1])))),
-      host.act((r) => r.updateMyProfile({ ...profile('Ann'), portraitKey: 'fresh' })),
-    ]);
+    // One act around them all: a `d.act` each would overlap, and React then stops
+    // rendering every hook mounted afterwards.
+    await act(() => Promise.all([
+      ...guests.map((d, i) => d.r.joinRoom(code, profile(NAMES[i + 1]))),
+      host.r.updateMyProfile({ ...profile('Ann'), portraitKey: 'fresh' }),
+    ]));
     await until(() => devs.every((d) => ids(d).length === 4), { what: 'four on every roster' });
     expect([...ids(host)].sort()).toEqual(['ann', 'ben', 'cy', 'di']);
     devs.forEach((d) => expect(ids(d)).toEqual(ids(host)));
