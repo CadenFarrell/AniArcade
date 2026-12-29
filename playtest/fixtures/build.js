@@ -1,9 +1,10 @@
 // Builds playtest/fixtures/profiles.json: the profiles every playtest bot sits
 // down with. Run once, and again only when the seed or the pack changes:
 //
-//   npx vite-node playtest/fixtures/build.js
+//   npx -y vite-node@6 playtest/fixtures/build.js
 //
-// vite-node rather than plain node because packStats.js and its imports are
+// Fetched when it is needed, not a dependency: vitest stopped bringing it along in
+// version 4. vite-node rather than plain node because packStats.js and its imports are
 // app modules with Vite's extensionless imports — the exact reason the root
 // CLAUDE.md gives for facts.js carrying `.js` extensions. vite-node resolves
 // them the way the app does, so the stats here come from the same backfill a

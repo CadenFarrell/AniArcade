@@ -16,10 +16,10 @@ default `environment: 'node'`. A `.test.jsx` must open with a
 
 `src/shared/testing/arcade.jsx` mounts the same providers `main.jsx` does and seeds profiles in
 the stored shape; `hub/HubScreen.test.jsx` drives every registered game from its tile into local
-setup and back. Two traps it hit:
+setup and back. Two traps:
 
-- vitest 3 runs its own bundled Vite 7, so the `mode === 'test'` esbuild JSX line in
-  `vite.config.js` is what makes JSX compile at all.
+- `vi.mock` goes at a file's top level, never inside a `describe` or a test: vitest 5 throws on
+  it. A mock that differs per test is `vi.doMock` (`ModePicker.test.jsx`).
 - vitest loads `.env.local` (production Firebase), so a component test must
   `vi.mock('shared/services/firebase')` before anything mounts.
 

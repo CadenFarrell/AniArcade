@@ -7,8 +7,6 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   root: fileURLToPath(new URL('..', import.meta.url)),
-  // The same vitest-3-on-Vite-7 JSX gap vite.config.js explains.
-  esbuild: { jsx: 'automatic' },
   test: {
     environment: 'jsdom',
     include: ['smoke/*.smoke.test.js'],

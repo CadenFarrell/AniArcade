@@ -11,8 +11,6 @@ const layer = process.env.PLAYTEST_LAYER || 'local';
 
 export default defineConfig({
   root: `${import.meta.dirname}/..`,
-  // The same vitest-3-on-Vite-7 JSX gap vite.config.js explains.
-  esbuild: { jsx: 'automatic' },
   test: {
     environment: 'jsdom',
     include: [layer === 'online' ? 'playtest/online.playtest.test.jsx' : 'playtest/local.playtest.test.jsx'],

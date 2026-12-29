@@ -22,7 +22,7 @@ function buildId() {
   }
 }
 
-export default defineConfig(({ mode }) => ({
+export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
@@ -33,13 +33,6 @@ export default defineConfig(({ mode }) => ({
   // The playtest bots write reports and builds while a dev server may be up;
   // none of it is source, and a watched write would reload the open app.
   server: { watch: { ignored: ['**/playtest-report/**', '**/dist-playtest/**', '**/dist-playtest-emu/**', worktrees] } },
-  // Test-only, and needed only until vitest moves to Vite 8. vitest 3 runs on
-  // its OWN bundled Vite 7, which transforms with esbuild — while plugin-react
-  // v6 configures JSX through `oxc`, a Vite 8 option Vite 7 never reads. So the
-  // app builds with the automatic runtime and every `.test.jsx` compiled
-  // classic, failing on `React is not defined`. Gated on mode because Vite 8
-  // treats `esbuild` as deprecated and the real build must not see it.
-  ...(mode === 'test' && { esbuild: { jsx: 'automatic' } }),
   build: {
     // No polyfill for modulepreload (2026-12-27): it was 0.4 KB of every visit's
     // startup, for browsers before Safari 17, which only skip the early fetch without it.
@@ -66,4 +59,4 @@ export default defineConfig(({ mode }) => ({
     // because the workers fought for memory. CI's runners have 4 cores anyway.
     maxWorkers: 4,
   },
-}))
+})

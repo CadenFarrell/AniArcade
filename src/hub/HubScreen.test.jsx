@@ -370,7 +370,9 @@ describe.each(games.map((g) => [g.title, g]))('%s', (_title, game) => {
     await findTile(game);
     for (const g of games) expect(tileFor(g)).toBeTruthy();
     expect(errors).toEqual([]);
-  });
+    // Three menus drawn and searched by role: 2.7s on a quiet laptop, and past the
+    // default five beside the rest of the suite (2026-12-29).
+  }, 15_000);
 });
 
 // The rules sheet (shared/components/HowToSheet.jsx, hub/howToSeen.js) and the

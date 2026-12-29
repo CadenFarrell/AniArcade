@@ -78,7 +78,7 @@ fails a run. The bots' lists are short, so the lobby at real list sizes is
 `smoke/dataUse.smoke.test.js`, a notice on the smoke job.
 
 `playtest/fixtures/profiles.json` is cut from `seedProfiles.js` with pack stats filled in
-(`npx vite-node playtest/fixtures/build.js` regenerates it); AniTune runs against a canned
+(`npx -y vite-node@6 playtest/fixtures/build.js` regenerates it); AniTune runs against a canned
 AnimeThemes (`fakes/`). The browser layer builds to `dist-playtest*` and serves on
 4198/4199 (the next free pair when those are taken; `run.js` drops to `--workers 1` by
 itself under 4 GB free RAM, and `vite.config.js` and `smoke/vitest.config.js` cap Vitest at 4
