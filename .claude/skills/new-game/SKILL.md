@@ -10,7 +10,7 @@ skill is the ORDER and the checklist; the docs it names hold the rules. Read eac
 when you reach its step — do not work from memory of another game's file, which is how the
 first seven games drifted apart.
 
-The reference game is the most recent one in `src/hub/registry.js` (AniDraft as of writing):
+The reference game is the most recent one in `src/hub/registry.js` (AniAct as of writing):
 `git log --stat --grep='Add <Title>'` on it lists every file a new game touched, shared ones
 included. Copy its SHAPE, never its code.
 
@@ -95,7 +95,7 @@ game's `howTo.js`). `src/hub/howTo.test.js` fails a game without one or one prin
   { places, scores })` once — never a between-rounds screen (`.claude/rules/play-history.md`).
 - Online, the final results' `shell()` call passes `{ nextGame: true }`
   (`.claude/rules/online-rooms.md`, "Next game").
-- The final results carry `Awards`: a `<thing>Awards` function in `rules.js` (the reference game's is `draftAwards`), five good and five roasts,
+- The final results carry `Awards`: a `<thing>Awards` function in `rules.js` (the reference game's is `actAwards`), five good and five roasts,
   built on `shared/utils/awards.js` (`.claude/rules/shared-screens.md`, the awards section;
   `hub/awards.test.js` checks every game from its source). The same ten titles go on the
   descriptor as `awards: { good: [...], roasts: [...] }` (the trophy page's award collection);

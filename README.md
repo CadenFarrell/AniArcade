@@ -74,8 +74,11 @@ When pointing `.env.local` at the emulator, `VITE_FIREBASE_DATABASE_URL` must us
 | `npm run generate` | Regenerate `seedProfiles.js` from AniList |
 | `npm run generate:facts` | Regenerate the fact pack in `public/facts/` |
 | `npm run generate:casts` | Regenerate the cast pack in `public/casts/` (a few minutes) |
+| `npm run generate:stills` | Regenerate AniFrame's episode stills in `public/stills/` |
+| `npm run generate:popular` | Regenerate the art a visitor with no list sees, `src/hub/popularArt.js` |
 
-CI runs lint, tests and the build on every push and pull request.
+CI runs lint, tests, the build and the size budget on every push and pull request, except one that
+changes only Markdown.
 
 Deploying:
 
@@ -91,7 +94,7 @@ build that sends them, or every send is refused.
 ## Generated files
 
 Don't edit these by hand. Regenerate them with the commands above: `seedProfiles.js`,
-`public/facts/pack-*.json` and `public/casts/`. The hand-edited inputs beside them are
+`public/facts/pack-*.json`, `public/casts/`, `public/stills/` and `src/hub/popularArt.js`. The hand-edited inputs beside them are
 `animeCatalog.js` (the show list both generators read) and `facts/overrides.json`.
 
 ## Layout

@@ -15,8 +15,8 @@ AniTune's own `roundAwards`), `titleMatch.js`, `popularity.js`, the pool half of
 (`showPool.js`), the local hook (`useShowGuessRound.js`), the room (`useShowGuessRoom.js`,
 which `hooks/useAniTuneRoom.js` configures with this game's deal) and the round screens. What
 a screen calls the prompt ("song", "clip") is a `words` prop (`showGuess/words.js`), and a
-reveal's song lines are AniTune's `SongDetails`. Paths below that name `utils/titleMatch.js`,
-`utils/popularity.js` or `hooks/useAniTuneRound.js` mean those shared files. A change to the
+reveal's song lines are AniTune's `SongDetails`. Paths below that name `utils/titleMatch.js`
+or `utils/popularity.js` mean those shared files. A change to the
 round changes both games: run both games' tests, playtests and smoke tests.
 
 - **Race** (`RACE`): first right answer takes the song. A buzz pauses the clip and the buzz
@@ -159,7 +159,7 @@ A guess that fits two shows is a coin toss, not an answer.
 
 ## Local and online
 
-Local (`hooks/useAniTuneRound.js`) has two one-device styles per mode:
+Local (`showGuess/useShowGuessRound.js`) has two one-device styles per mode:
 
 - **Race**: `buzz` (a pad per player, number keys 1–9) or `shout` (`claimSpoken` /
   `awardSpoken`). A wrong shout ENDS the song, since the answer was on screen to check.
