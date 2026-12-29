@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { HostNote } from '../../../shared/components/LobbySettings';
 import MoreSettings from '../../../shared/components/MoreSettings';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
@@ -37,6 +38,12 @@ const SHAPE_HELP = {
  */
 export default function AniChainSettings({ values, onChange, onReset, players = [], host = false, local = false }) {
   const help = SHAPE_HELP[values.shape] ?? SHAPE_HELP.pair;
+  const { sharedOnly, pool } = values;
+  // Memoized: it folds every character at the table, and a lobby's card redraws
+  // on every tap anybody makes.
+  const onlyShows = useMemo(() => (sharedOnly && players.length > 1
+    ? showsWithCharacters(players, chainPool(players, pool, [], true).map((c) => c.entry.id))
+    : null), [players, sharedOnly, pool]);
   // The footer compares against what this screen can reach: in the lobby the
   // local options are not on the card, so a saved local clock or typed words
   // must not read as "changed".
@@ -116,9 +123,7 @@ export default function AniChainSettings({ values, onChange, onReset, players = 
             help: 'Only deal characters on every player’s list.',
             more: 'With this off, characters more of you know still come up more often.',
           }}
-          onlyShows={values.sharedOnly && players.length > 1
-            ? showsWithCharacters(players, chainPool(players, values.pool, [], true).map((c) => c.entry.id))
-            : null}
+          onlyShows={onlyShows}
         />
 
         <Field label="Characters" htmlFor="anichain-pool" className="mb-2">

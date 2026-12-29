@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useReadOnly } from '../../../shared/context/readOnlyContext';
 import { HostNote } from '../../../shared/components/LobbySettings';
 import MoreSettings from '../../../shared/components/MoreSettings';
@@ -36,6 +37,11 @@ import MatchLengthSetting from '../../../shared/components/MatchLengthSetting';
 export default function AniGuessSettings({ values, onChange, local, onReset, players = [] }) {
   const { rounds, sharedShowsOnly, twoStepRandom, timerEnabled, timerSeconds, talkMode, pointsPerPosition } = values;
   const popular = values.pool === 'popular';
+  // Memoized: it folds every character at the table, and a lobby's card redraws
+  // on every tap anybody makes.
+  const onlyShows = useMemo(() => (sharedShowsOnly && !popular && players.length > 1
+    ? showKeysOf(players.flatMap((p) => getAssignableAnimeList(p, players, true).map((a) => a.title)))
+    : null), [players, sharedShowsOnly, popular]);
   const readOnly = useReadOnly();
 
   // NumberInput hands over an already-parsed, already-clamped number, so this
@@ -135,9 +141,7 @@ export default function AniGuessSettings({ values, onChange, local, onReset, pla
               help: 'Only use shows that at least one other player has too.',
               more: 'With this off, you could get a character nobody else knows, so nobody could answer you.',
             }}
-            onlyShows={sharedShowsOnly && players.length > 1
-              ? showKeysOf(players.flatMap((p) => getAssignableAnimeList(p, players, true).map((a) => a.title)))
-              : null}
+            onlyShows={onlyShows}
           />
         )}
 

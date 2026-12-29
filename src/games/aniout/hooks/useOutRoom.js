@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { ref, runTransaction, set } from 'firebase/database';
 import { getFirebaseDb } from '../../../shared/services/firebase';
 import { useRoomCore } from '../../../shared/hooks/useRoomCore';
@@ -97,9 +97,13 @@ export function useOutRoom() {
   // The boards a deal would draw from right now: the host's own and every
   // seat's published list (boards.roomBoards). The lobby's trial deal and the
   // real one both read it, so they cannot disagree.
-  const published = state?.boards;
+  //
+  // Keyed on the text: state is a new object on every change in the room, and the
+  // lobby deals a whole trial game whenever this one is new.
+  const boardsText = JSON.stringify(state?.boards ?? {});
+  const published = useMemo(() => JSON.parse(boardsText), [boardsText]);
   const tableBoards = useCallback((own = []) => roomBoards(
-    own, myPlayerId, published ?? {}, rosterRef.current.activeIds,
+    own, myPlayerId, published, rosterRef.current.activeIds,
   ), [myPlayerId, published, rosterRef]);
 
   const startGame = useCallback(async (settings, pack, ownBoards = []) => {

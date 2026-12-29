@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useReadOnly } from '../../../shared/context/readOnlyContext';
 import { HostNote } from '../../../shared/components/LobbySettings';
 import MoreSettings from '../../../shared/components/MoreSettings';
@@ -35,6 +36,12 @@ export default function AniDraftSettings({ values, onChange, onReset, players = 
   // is not on the card, so a saved online clock must not read as "changed".
   // Likewise the one of Theme and Roles the chosen game has no use for.
   const build = values.mode === 'build';
+  const { sharedOnly, pool } = values;
+  // Memoized: it folds every character at the table, and a lobby's card redraws
+  // on every tap anybody makes.
+  const onlyShows = useMemo(() => (sharedOnly && players.length > 1
+    ? showsWithCharacters(players, draftPool(players, pool, [], true).map((c) => c.entry.id))
+    : null), [players, sharedOnly, pool]);
   const shown = {
     ...values,
     ...(online ? {} : { pickClock: DEFAULT_PREFS.pickClock }),
@@ -131,9 +138,7 @@ export default function AniDraftSettings({ values, onChange, onReset, players = 
             help: 'Only deal characters on every player’s list.',
             more: 'With this off, characters more of you know still come up more often.',
           }}
-          onlyShows={values.sharedOnly && players.length > 1
-            ? showsWithCharacters(players, draftPool(players, values.pool, [], true).map((c) => c.entry.id))
-            : null}
+          onlyShows={onlyShows}
         />
 
         <Field label="Characters" htmlFor="anidraft-pool" className="mb-2">

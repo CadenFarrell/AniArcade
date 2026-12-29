@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ListBadge, LobbyImport, PlayerRoster, RoomCode } from '../../../shared/components/Lobby';
 import { useGamePrefs } from '../../../shared/hooks/useGamePrefs';
 import { useRepublishProfile } from '../../../shared/hooks/useRepublishProfile';
@@ -68,15 +68,20 @@ export default function OnlineLobby({ room }) {
   useRepublishProfile(room, me);
 
   const charCount = (p) => p.animeList.reduce((s, a) => s + a.characters.length, 0);
-  // Counted over the lists the show pick leaves, which is what can be dealt.
-  const dealable = withoutShows(active, settings.showsOff);
-  const allHaveChars = dealable.every((p) => charCount(p) > 0);
-  // Same guard local setup applies: with "shared shows only" on and no
-  // overlapping titles there'd be nothing assignable once the game started.
-  const hasSharedAnime = dealable.length < 2 || dealable.some((p, i) =>
-    dealable.some((other, j) => i !== j &&
-      p.animeList.some((a) => other.animeList.some((o) => normalizeTitle(o.title) === normalizeTitle(a.title))))
-  );
+  // Memoized: a few thousand characters folded, and a lobby redraws on every tap
+  // anybody makes. `active` keeps its identity until the table changes (useRoomCore).
+  const { allHaveChars, hasSharedAnime } = useMemo(() => {
+    // Counted over the lists the show pick leaves, which is what can be dealt.
+    const dealable = withoutShows(active, settings.showsOff);
+    return {
+      allHaveChars: dealable.every((p) => p.animeList.some((a) => a.characters.length > 0)),
+      // Same guard local setup applies: with "shared shows only" on and no
+      // overlapping titles there'd be nothing assignable once the game started.
+      hasSharedAnime: dealable.length < 2 || dealable.some((p, i) =>
+        dealable.some((other, j) => i !== j &&
+          p.animeList.some((a) => other.animeList.some((o) => normalizeTitle(o.title) === normalizeTitle(a.title))))),
+    };
+  }, [active, settings.showsOff]);
   // "Any popular show" deals from the packs, so nobody needs a list.
   const popular = settings.pool === 'popular';
   const canStart = active.length >= 2 && (popular || (allHaveChars && (!sharedShowsOnly || hasSharedAnime)));

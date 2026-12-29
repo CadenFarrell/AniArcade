@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ListBadge, LobbyImport, PlayerRoster, RoomCode } from '../../../shared/components/Lobby';
 import LobbySettings from '../../../shared/components/LobbySettings';
 import { useLobbySettings } from '../../../shared/hooks/useLobbySettings';
@@ -31,6 +31,12 @@ export default function OnlineLobby({ room, pack }) {
   // Every gate counts the players actually here — a ghost left by a closed tab
   // would hold a seat on a team nobody can fill.
   const active = room.activePlayers ?? players;
+  // Memoized: a few thousand characters folded, and a lobby redraws on every tap
+  // anybody makes. `active` keeps its identity until the table changes (useRoomCore).
+  const poolSize = useMemo(
+    () => chainPool(active, settings.pool, settings.showsOff, settings.sharedOnly).length,
+    [active, settings.pool, settings.showsOff, settings.sharedOnly],
+  );
   useRepublishProfile(room, me);
 
   // The host's shape, published to the lobby so a guest's phone shows the
@@ -42,9 +48,6 @@ export default function OnlineLobby({ room, pack }) {
   }, [room.isHost, published, settings.shape, setLobbyShape]);
   const teamShape = isTeamShape(room.isHost ? settings.shape : published);
   const teams = splitTeams(active.map((p) => p.id), room.lobby.teams);
-  // Unmemoized: a few thousand characters folded once a render, and the
-  // compiler cannot keep a memo over `active` (it comes off the room object).
-  const poolSize = chainPool(active, settings.pool, settings.showsOff, settings.sharedOnly).length;
   const gate = setupStatus({ count: active.length, teams, settings, poolSize, packStatus: pack.status, online: true });
   const status = room.isHost ? gate.status : `Waiting for ${room.hostName || 'the host'} to start.`;
 

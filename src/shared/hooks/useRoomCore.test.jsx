@@ -37,7 +37,13 @@ vi.mock('firebase/database', () => ({
 const { useRoomCore } = await import('./useRoomCore');
 
 const VIEW = 'rooms/ABCDE/state/view';
-const snap = (value) => ({ val: () => value, exists: () => value != null });
+const snap = (value, key = null) => ({
+  key,
+  val: () => value,
+  exists: () => value != null,
+  child: (path) => snap(path.split('/').reduce((o, k) => o?.[k], value) ?? null),
+  forEach: (fn) => { for (const k of Object.keys(value ?? {})) fn(snap(value[k], k)); },
+});
 const OPTIONS = { storageKey: 'test_online_room', initialState: () => ({}), normalizeState: (v) => v };
 const mount = () => renderHook(() => useRoomCore(OPTIONS));
 
@@ -148,7 +154,6 @@ describe('taking a seat', () => {
   const STATE = 'rooms/ABCDE/state';
   const LIST = `${STATE}/players`;
   const [ann, ben, cy] = ['ann', 'ben', 'cy'].map((id) => ({ id, name: id, animeList: [] }));
-  const roomSnap = (value) => ({ ...snap(value), child: (k) => snap(value[k] ?? null) });
 
   // `seats` is the list on the server. `before` runs ahead of each transaction,
   // to slip somebody else in between the slot being chosen and written.
@@ -175,7 +180,7 @@ describe('taking a seat', () => {
     await act(() => vi.advanceTimersByTimeAsync(0));
     return { ...hook, joined, writes, seats };
   };
-  const arrive = (value) => act(async () => { fake.listeners.get(STATE)(roomSnap(value)); });
+  const arrive = (value) => act(async () => { fake.listeners.get(STATE)(snap(value)); });
 
   it('writes only the joiner’s own slot', async () => {
     const { joined, writes, seats } = await join([ann, ben]);
@@ -223,5 +228,46 @@ describe('taking a seat', () => {
     await signIn();
     await arrive({ view: 'lobby', players: [ann, null, cy], presence: {} });
     expect(result.current.state.players).toEqual([ann, cy]);
+  });
+});
+
+describe('the players list between changes', () => {
+  const STATE = 'rooms/ABCDE/state';
+  const LIST = `${STATE}/players`;
+  const [ann, ben] = ['ann', 'ben'].map((id) => ({ id, name: id }));
+  const room = (players, ready) => snap({ view: 'lobby', players, ready });
+  const open = async () => {
+    const hook = mount();
+    await signIn();
+    // As the SDK does for a listener already covered: its own first call.
+    await act(async () => {
+      fake.listeners.get(STATE)(room([ann], {}));
+      fake.listeners.get(LIST)(snap([ann]));
+    });
+    return hook;
+  };
+
+  it('is the same list after somebody taps Ready, and a new one after somebody joins', async () => {
+    const { result } = await open();
+    const before = result.current.state.players;
+    const here = result.current.activePlayers;
+    await act(async () => { fake.listeners.get(STATE)(room([{ ...ann }], { ann: 'x' })); });
+    expect(result.current.handoff.ready).toEqual({ ann: 'x' });
+    expect(result.current.state.players).toBe(before);
+    expect(result.current.activePlayers).toBe(here);
+    await act(async () => {
+      fake.listeners.get(LIST)(snap([ann, ben]));
+      fake.listeners.get(STATE)(room([ann, ben], {}));
+    });
+    expect(result.current.state.players).toEqual([ann, ben]);
+  });
+
+  it('is never left stale, even if the room’s own listener were told first', async () => {
+    const { result } = await open();
+    await act(async () => {
+      fake.listeners.get(STATE)(room([ann, ben], {}));
+      fake.listeners.get(LIST)(snap([ann, ben]));
+    });
+    expect(result.current.state.players).toEqual([ann, ben]);
   });
 });

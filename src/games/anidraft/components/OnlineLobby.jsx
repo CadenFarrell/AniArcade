@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ListBadge, LobbyImport, PlayerRoster, RoomCode } from '../../../shared/components/Lobby';
 import LobbySettings from '../../../shared/components/LobbySettings';
 import { useLobbySettings } from '../../../shared/hooks/useLobbySettings';
@@ -36,9 +36,12 @@ export default function OnlineLobby({ room }) {
   const active = room.activePlayers ?? players;
   useRepublishProfile(room, me);
 
-  // Unmemoized: a few thousand characters folded once a render, and the
-  // compiler cannot keep a memo over `active` (it comes off the room object).
-  const poolSize = draftPool(active, settings.pool, settings.showsOff, settings.sharedOnly).length;
+  // Memoized: a few thousand characters folded, and a lobby redraws on every tap
+  // anybody makes. `active` keeps its identity until the table changes (useRoomCore).
+  const poolSize = useMemo(
+    () => draftPool(active, settings.pool, settings.showsOff, settings.sharedOnly).length,
+    [active, settings.pool, settings.showsOff, settings.sharedOnly],
+  );
   const gate = setupStatus({ count: active.length, settings, poolSize, ownRoles: ownRoles.length, online: true });
   const fewOwn = needsOwnRoles(settings, ownRoles.length);
   const status = room.isHost ? gate.status : `Waiting for ${room.hostName || 'the host'} to start.`;

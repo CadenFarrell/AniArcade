@@ -17,7 +17,7 @@ import { normalizeNext, normalizeWishes } from '../utils/handoff';
 import { normalizeReady } from '../utils/ready';
 import { LOBBY_VIEWS, addNightLine, carriedNight, countedGameId, nightLatchStale, normalizeNight } from '../utils/night';
 import { resultId } from '../utils/results';
-import { seatFor, tidySeats } from '../utils/seats';
+import { createStateReader, readPath, seatFor } from '../utils/seats';
 
 // Friends and saved results use this connection rather than opening their own.
 provideFirebase({
@@ -95,24 +95,6 @@ async function sweepStaleRooms(db, serverNow) {
 // How long a device that lost a round's banking claim waits for the winner to
 // move the room on (see viewLeft).
 const BANK_PATIENCE_MS = 4000;
-
-function readPath(obj, path) {
-  return path.split('/').reduce((o, k) => (o == null ? o : o[k]), obj);
-}
-
-// `obj` with the value at `path` replaced, copying only what is on the way there.
-function withPath(obj, [key, ...rest], value) {
-  return { ...obj, [key]: rest.length ? withPath(obj[key], rest, value) : value };
-}
-
-// The state with any gap in its players list closed (utils/seats.js says where
-// one comes from), before a game's normalizeState or rules can meet it.
-function withTidySeats(val, playersPath) {
-  const raw = readPath(val, playersPath);
-  if (raw == null) return val;
-  const seats = tidySeats(raw);
-  return seats === raw ? val : withPath(val, playersPath.split('/'), seats);
-}
 
 // Each miss means somebody else took the slot first, so this many is a table of
 // people all joining in the same second and then some.
@@ -306,26 +288,30 @@ export function useRoomCore({
     if (!roomCode) return;
     const db = getFirebaseDb();
     const stateRef = ref(db, `rooms/${roomCode}/state`);
+    const reader = createStateReader(playersPath);
+    let latest = null;
+    let stopped = false;
+    const show = () => {
+      if (!latest.exists()) {
+        // The room was deleted (or a saved code went stale) — don't strand
+        // the player on a loading screen.
+        exitRoom();
+        setError('That room no longer exists. Create or join another one.');
+        return;
+      }
+      const { val, state: read } = reader.read(latest, normalizeRef.current);
+      setState(read);
+      namesRef.current = cleanNameStyle(val.names);
+      setNext(normalizeNext(val.next));
+      setNight(normalizeNight(val.night));
+      setGroupOffer(typeof val.groupOffer?.game === 'string' ? val.groupOffer : null);
+      setWishes(normalizeWishes(val.wishes));
+      setReady(normalizeReady(val.ready));
+      setLobbyJson(typeof val.lobbySettings === 'string' ? val.lobbySettings : null);
+    };
     const unsubscribe = onValue(
       stateRef,
-      (snap) => {
-        const val = snap.val();
-        if (!val) {
-          // The room was deleted (or a saved code went stale) — don't strand
-          // the player on a loading screen.
-          exitRoom();
-          setError('That room no longer exists. Create or join another one.');
-          return;
-        }
-        setState(normalizeRef.current(withTidySeats(val, playersPath)));
-        namesRef.current = cleanNameStyle(val.names);
-        setNext(normalizeNext(val.next));
-        setNight(normalizeNight(val.night));
-        setGroupOffer(typeof val.groupOffer?.game === 'string' ? val.groupOffer : null);
-        setWishes(normalizeWishes(val.wishes));
-        setReady(normalizeReady(val.ready));
-        setLobbyJson(typeof val.lobbySettings === 'string' ? val.lobbySettings : null);
-      },
+      (snap) => { latest = snap; show(); },
       () => {
         // Permission denied — usually a saved room this device's uid no longer
         // has membership in (browser storage cleared, different profile).
@@ -333,9 +319,23 @@ export function useRoomCore({
         setError('Lost access to that room. Rejoin with the room code.');
       }
     );
+    // Says when somebody's list really changed; until then the reader keeps the
+    // ones it has. Attached SECOND, so it is answered from the subscription
+    // above: first, it would download every list a second time.
+    //
+    // The SDK tells the deeper listener first, so the read above normally finds
+    // the lists already marked. The microtask is for the day it does not: a
+    // change nobody re-read would leave this device on an old list.
+    let primed = false;
+    const unsubscribeSeats = onValue(ref(db, `rooms/${roomCode}/state/${playersPath}`), () => {
+      // The first call is the list as it stands, which `show` reads for itself.
+      if (!primed) { primed = true; return; }
+      reader.seatsChanged();
+      queueMicrotask(() => { if (!stopped && latest && reader.isStale()) show(); });
+    }, () => { /* the subscription above reports a lost room */ });
     // This subscription has the room now, so the join's own can go.
     releaseHold();
-    return () => unsubscribe();
+    return () => { stopped = true; unsubscribeSeats(); unsubscribe(); };
   }, [roomCode, exitRoom, playersPath, releaseHold]);
 
   // --- Who is still here -----------------------------------------------------
@@ -372,6 +372,14 @@ export function useRoomCore({
     () => (alone ? holdRoster(roster, players, presence, myPlayerId) : roster),
     [alone, roster, players, presence, myPlayerId]
   );
+  // The same array until somebody comes, goes or changes their list. The roster
+  // is rebuilt whenever anything in the room moves (`presence` is a new object in
+  // every snapshot), and every lobby counts its whole pool from this.
+  const activeKey = JSON.stringify(gameRoster.activeIds);
+  const activePlayers = useMemo(() => {
+    const here = new Set(JSON.parse(activeKey));
+    return players.filter((p) => here.has(p.id));
+  }, [players, activeKey]);
   const gameRosterRef = useRef(gameRoster);
   useEffect(() => { gameRosterRef.current = gameRoster; }, [gameRoster]);
 
@@ -869,7 +877,7 @@ export function useRoomCore({
     // The roster minus anyone who left or timed out. Components should count
     // these, not `players`, for anything the room has to wait on.
     // While `alone`, all of these still hold the last player to leave.
-    activePlayers: gameRoster.active,
+    activePlayers,
     activeIds: gameRoster.activeIds,
     departedIds: gameRoster.departedIds,
     alone,

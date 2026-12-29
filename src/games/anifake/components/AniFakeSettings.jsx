@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { HostNote } from '../../../shared/components/LobbySettings';
 import MoreSettings from '../../../shared/components/MoreSettings';
 import ShowPicker from '../../../shared/components/ShowPicker';
@@ -49,6 +50,11 @@ export default function AniFakeSettings({ values, onChange, poolEntries, local, 
   // the fame level (services/popularDeal.js dealFame).
   const { blind, tooTight, famous } = fameReport(popular ? [] : poolEntries, fame);
   const fameLabel = getFame(fame).label;
+  // Memoized: it folds every character at the table, and a lobby's card redraws
+  // on every tap anybody makes.
+  const onlyShows = useMemo(() => (sharedOnly && !popular && players.length > 1
+    ? showsWithCharacters(players, eligibleCharacters(players, { sharedOnly: true }).map((c) => c.id))
+    : null), [players, sharedOnly, popular]);
 
   return (
     <Card title="Settings" action={<DetailToggle />} padding="lg" className="mb-6">
@@ -146,9 +152,7 @@ export default function AniFakeSettings({ values, onChange, poolEntries, local, 
                 help: SETTING_HELP.sharedOnly.short,
                 more: SETTING_HELP.sharedOnly.more,
               }}
-              onlyShows={sharedOnly && players.length > 1
-                ? showsWithCharacters(players, eligibleCharacters(players, { sharedOnly: true }).map((c) => c.id))
-                : null}
+              onlyShows={onlyShows}
             />
 
             {/* htmlFor/id: Field draws a <label> but only ties it to the control

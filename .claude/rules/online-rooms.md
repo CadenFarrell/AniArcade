@@ -141,10 +141,17 @@ players list. **Write one seat, never the list** (`writeSeat` in `useRoomCore.js
 - 18 is near the floor. The database sends every write back to its writer, and a transaction's reply
   carries the value once more; only the second could go, for ~3 MB and a harder race.
 
-**Any change in the room costs each device work in proportion to every list** (2026-12-28, four
-200-show lists, production build, Chrome slowed 4x): one Ready tap took 130 to 270 ms in a lobby and
-70 to 110 in a round. About 38 is the SDK rebuilding the lists in `snap.val()`; the rest is `useMemo`s
-keyed on `players` running again because every snapshot makes new objects.
+**Players keep their identity between changes** (`createStateReader` in `utils/seats.js`, 2026-12-28).
+Every change delivers the whole `state`, and rebuilding everyone's lists made one tap cost 70 to 470 ms
+(four 200-show lists, production build, Chrome slowed 4x). Now it is 8 to 30, in all 17 lobbies and the
+rounds measured. What keeps it so:
+
+- `state.players` and `activePlayers` are the same arrays until a list or the table really changes. A
+  second listener, on the players list alone, says when; it is attached after the room's own, which
+  answers it, so it downloads nothing.
+- A game's `normalizeState` works its players out from the raw players alone, never the rest of `state`.
+- Never edit a player in place, and `useMemo` anything counted over whole lists in a lobby or its
+  settings card, keyed on `active`/`players`. A new `{}` or `[]` per snapshot in the key undoes it.
 
 After Start a device downloads 12 to 530 KB a game (AniTurf and AniDodge most, AniDodge up to
 1.7 MB in one run), mostly `state/game`, which each move rewrites whole. Not yet checked against

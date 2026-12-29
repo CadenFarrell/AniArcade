@@ -38,3 +38,58 @@ export function seatFor(raw, id) {
   }
   return { slot: last + 1, seated: false };
 }
+
+export function readPath(obj, path) {
+  return path.split('/').reduce((o, k) => (o == null ? o : o[k]), obj);
+}
+
+// `obj` with the value at `path` replaced, copying only what is on the way there.
+function withPath(obj, [key, ...rest], value) {
+  return { ...obj, [key]: rest.length ? withPath(obj[key], rest, value) : value };
+}
+
+// A snapshot's value with `seats` standing in for the players list, which is
+// never read: reading it is most of the cost. A list that is not there stays so.
+function valueAround(snap, [key, ...rest], seats) {
+  const out = {};
+  snap.forEach((child) => {
+    if (child.key !== key) out[child.key] = child.val();
+    else out[key] = rest.length ? valueAround(child, rest, seats) : seats;
+  });
+  return out;
+}
+
+/**
+ * Reads a room's `state` snapshots, handing back the SAME players list until
+ * `seatsChanged()` says otherwise.
+ *
+ * Every change in a room, one Ready tap included, delivers the whole state, and
+ * `snap.val()` builds all of it anew: every player's anime list, and with them
+ * every useMemo keyed on `players`, on every device. With four 200-show lists
+ * that was 130 to 270 ms a tap in a lobby on a slow phone (measured 2026-12-28).
+ *
+ * The normalized list is kept as well as the raw one, because most games'
+ * normalizeState copies each player. So a game's normalizeState must work its
+ * players out from the raw players alone, never from the rest of the state.
+ */
+export function createStateReader(playersPath) {
+  const path = playersPath.split('/');
+  let raw = null; // null: read the list again
+  let normalized = null;
+  return {
+    seatsChanged() { raw = null; },
+    isStale: () => raw === null,
+    read(snap, normalize) {
+      const again = raw === null;
+      if (again) raw = tidySeats(snap.child(playersPath).val());
+      const val = valueAround(snap, path, raw);
+      const state = normalize(val);
+      const list = readPath(state, playersPath);
+      if (again || !list || !normalized) {
+        normalized = list ?? null;
+        return { val, state };
+      }
+      return { val, state: withPath(state, path, normalized) };
+    },
+  };
+}

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ListBadge, LobbyImport, PlayerRoster, RoomCode } from '../../../shared/components/Lobby';
 import LobbySettings from '../../../shared/components/LobbySettings';
 import { useLobbySettings } from '../../../shared/hooks/useLobbySettings';
@@ -31,10 +31,15 @@ export default function OnlineLobby({ room }) {
   const me = players.find((p) => p.id === room.myPlayerId) ?? null;
   // Every gate counts the players actually here.
   const active = room.activePlayers ?? players;
+  // Memoized: a few thousand characters folded, and a lobby redraws on every tap
+  // anybody makes. `active` keeps its identity until the table changes (useRoomCore).
+  const poolSize = useMemo(
+    () => actPool(active, { kinds: kindsOf(settings), showsOff: settings.showsOff }).length,
+    [active, settings],
+  );
   useRepublishProfile(room, me);
 
   const teams = splitTeams(active.map((p) => p.id), room.lobby.teams);
-  const poolSize = actPool(active, { kinds: kindsOf(settings), showsOff: settings.showsOff }).length;
   const gate = setupStatus({ count: active.length, teams, settings, poolSize, online: true });
   const status = room.isHost ? gate.status : `Waiting for ${room.hostName || 'the host'} to start.`;
 

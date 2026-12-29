@@ -39,6 +39,15 @@ describe.each(GAMES)('seats at %s', (path, file, hook, list) => {
     expect([...ids(host)].sort()).toEqual(['ann', 'ben', 'cy', 'di']);
     devs.forEach((d) => expect(ids(d)).toEqual(ids(host)));
     await until(() => devs.every((d) => list(d.r)[0].portraitKey === 'fresh'), { what: 'the host’s update' });
+
+    // Somebody else's tap (a suggested next game) leaves every list alone, down to the object, and the
+    // next real change to one still reaches everybody.
+    const kept = devs.map((d) => list(d.r));
+    await guests[0].act(() => set(ref(guests[0].db, `rooms/${code}/state/wishes/ben`), 'anirank'));
+    await until(() => devs.every((d) => d.r.handoff.wishes.ben === 'anirank'), { what: 'the tap' });
+    devs.forEach((d, i) => expect(list(d.r)).toBe(kept[i]));
+    await guests[1].act((r) => r.updateMyProfile({ ...profile('Cy'), portraitKey: 'newer' }));
+    await until(() => devs.every((d) => list(d.r).find((p) => p.id === 'cy').portraitKey === 'newer'), { what: 'the later update' });
     expect(syncErrors(devs)).toEqual([]);
   });
 
