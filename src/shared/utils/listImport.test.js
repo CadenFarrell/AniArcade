@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   COMPLETED, CURRENT, friendlyImportError, kitsuSlugFrom, listSourceOf, mapKitsuLibrary, mapMalProxy, parseMalExport,
+  sameListAccount, startListOver,
 } from './listImport';
 
 // Trimmed from a real MyAnimeList export: the same tags, CDATA and statuses.
@@ -159,5 +160,40 @@ describe('friendlyImportError', () => {
   it('passes messages that are already worded for a person through', () => {
     expect(friendlyImportError('AniList user "x" not found.')).toEqual({ message: 'AniList user "x" not found.', detail: null });
     expect(friendlyImportError('').message).toMatch(/try again/i);
+  });
+});
+
+describe('sameListAccount', () => {
+  it('matches the saved account whatever the case, and reads the older field', () => {
+    expect(sameListAccount({ anilistUsername: 'Cade' }, { site: 'anilist', username: ' cade ' })).toBe(true);
+    expect(sameListAccount({ anilistUsername: 'Cade' }, { site: 'anilist', username: 'mia' })).toBe(false);
+    expect(sameListAccount({ anilistUsername: 'Cade' }, { site: 'mal', username: 'Cade' })).toBe(false);
+  });
+
+  it('reads a pasted Kitsu link as its username', () => {
+    expect(sameListAccount(
+      { listSource: { site: 'kitsu', username: 'vik' } },
+      { site: 'kitsu', username: 'https://kitsu.app/users/vik' },
+    )).toBe(true);
+  });
+
+  it('never matches without a username: nothing says whose list a file is', () => {
+    expect(sameListAccount({ listSource: { site: 'file' } }, { site: 'file', username: '' })).toBe(false);
+    expect(sameListAccount({}, { site: 'anilist', username: '' })).toBe(false);
+  });
+});
+
+describe('startListOver', () => {
+  it('drops the list, its coverage and its account, and keeps the player', () => {
+    const profile = {
+      id: 'cade', name: 'Cade', portraitKey: 'vash', anilistImportSettings: { mainOnly: true },
+      animeList: [{ id: 'a' }], anilistImportedIds: [1], anilistUsername: 'cade',
+      listSource: { site: 'anilist', username: 'cade' },
+    };
+    const fresh = startListOver(profile);
+    // The keys, not only the values: RTDB rejects a field set to undefined.
+    expect(Object.keys(fresh).sort()).toEqual(['animeList', 'anilistImportSettings', 'id', 'name', 'portraitKey'].sort());
+    expect(fresh.animeList).toEqual([]);
+    expect(profile.animeList).toHaveLength(1);
   });
 });

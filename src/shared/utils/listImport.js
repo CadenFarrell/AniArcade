@@ -164,6 +164,35 @@ export function listSourceOf(profile) {
   return { site: 'anilist', username: profile?.anilistUsername ?? '' };
 }
 
+/**
+ * Whether `{ site, username }` is the account this profile's list already comes
+ * from. False whenever either side has no username: a file, or a profile that
+ * never saved an account, cannot show whose list it is, so the import screen asks.
+ */
+export function sameListAccount(profile, { site, username }) {
+  const saved = listSourceOf(profile);
+  const nameOf = (raw) => (site === 'kitsu' ? kitsuSlugFrom(raw) : String(raw ?? '').trim()).toLowerCase();
+  const asked = nameOf(username);
+  return site === saved.site && asked !== '' && asked === nameOf(saved.username);
+}
+
+/**
+ * The profile with an empty list, for an import that REPLACES what is there.
+ * Everything that is the player rather than the list stays (id, name, chosen
+ * character, import options). The coverage goes with the shows: left behind, it
+ * would call every show "already added" and the new list would come out empty.
+ *
+ * The fields are dropped, never set to undefined, because the profile is copied
+ * whole into an online room and RTDB rejects a write carrying undefined.
+ */
+export function startListOver(profile) {
+  const rest = { ...profile, animeList: [] };
+  delete rest.anilistImportedIds;
+  delete rest.listSource;
+  delete rest.anilistUsername;
+  return rest;
+}
+
 // ── what a failed import says ─────────────────────────────────────────────
 
 /**

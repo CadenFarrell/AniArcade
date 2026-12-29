@@ -16,7 +16,7 @@ vi.mock('../services/anilist', () => ({
 // pinned empty so the file-only MAL path is what runs once the proxy is set up.
 vi.stubEnv('VITE_MAL_PROXY_URL', '');
 
-const { fetchManyAnimeCharacters, fetchMediaByIds } = await import('../services/anilist');
+const { fetchManyAnimeCharacters, fetchMediaByIds, fetchUserAnimeList } = await import('../services/anilist');
 const { default: ListImport } = await import('./ListImport');
 const { ProfileContext } = await import('../context/profileContext');
 
@@ -156,6 +156,99 @@ describe('ListImport', () => {
       .toBe('https://myanimelist.net/panel.php?go=export');
   });
 
+  describe('an account that is not the one the list came from', () => {
+    const mixed = {
+      id: 'cade', name: 'Cade', portraitKey: 'vash',
+      anilistUsername: 'cade', listSource: { site: 'anilist', username: 'cade' },
+      anilistImportedIds: [1, 6], anilistImportSettings: { includeCurrent: true, mainOnly: false, minSupportingFavourites: 50 },
+      animeList: [{ id: 'anilist_anime_6', title: 'Trigun', characters: [] }],
+    };
+    const open = (profile = mixed) => {
+      stubKitsu();
+      fetchMediaByIds.mockResolvedValue({ byAnilistId: new Map([[1, BEBOP]]), byMalId: new Map() });
+      fetchUserAnimeList.mockResolvedValue([BEBOP]);
+      fetchManyAnimeCharacters.mockResolvedValue(new Map([[1, { genres: ['Sci-Fi'], edges: [SPIKE] }]]));
+      const onImported = vi.fn();
+      render(<ListImport profile={profile} onClose={() => {}} onImported={onImported} />);
+      return onImported;
+    };
+    const askKitsu = async (user) => {
+      await user.click(screen.getByRole('button', { name: 'Kitsu' }));
+      await user.type(screen.getByLabelText('Kitsu username or profile link'), 'vikhyat');
+      await user.click(screen.getByRole('button', { name: 'Get my list' }));
+    };
+    const titles = (p) => p.animeList.map((a) => a.title).sort();
+
+    it('asks before fetching anything, and Back changes nothing', async () => {
+      const user = userEvent.setup();
+      const onImported = open();
+      await askKitsu(user);
+      expect(screen.getByText('Cade already has 1 show')).toBeTruthy();
+      expect(fetch).not.toHaveBeenCalled();
+      await user.click(screen.getByRole('button', { name: 'Back' }));
+      expect(screen.getByLabelText('Kitsu username or profile link').value).toBe('vikhyat');
+      expect(onImported).not.toHaveBeenCalled();
+    });
+
+    it('replaces: only the new shows, the new account, the same player, and nothing before Done', async () => {
+      const user = userEvent.setup();
+      const onImported = open();
+      await askKitsu(user);
+      await user.click(screen.getByRole('button', { name: 'Replace this list' }));
+      // Bebop was covered by the old list, and has to come back all the same.
+      await user.click(await screen.findByRole('button', { name: 'Replace with 1 show' }));
+      const done = await screen.findByRole('button', { name: 'Done' });
+      expect(onImported).not.toHaveBeenCalled();
+      await user.click(done);
+
+      const saved = onImported.mock.calls[0][0];
+      expect(titles(saved)).toEqual(['Cowboy Bebop']);
+      expect(saved).toMatchObject({
+        id: 'cade', name: 'Cade', portraitKey: 'vash',
+        listSource: { site: 'kitsu', username: 'vikhyat' }, anilistImportedIds: [1],
+      });
+      expect('anilistUsername' in saved).toBe(false);
+    });
+
+    it('adds: both lists, still refreshing from the first account with its own options', async () => {
+      const user = userEvent.setup();
+      localStorage.removeItem('aniarcade_list_refreshed');
+      const onImported = open({ ...mixed, anilistImportedIds: [6] });
+      await askKitsu(user);
+      expect(screen.getByText(/Updates will still come from cade on AniList/)).toBeTruthy();
+      await user.click(screen.getByRole('button', { name: 'Add to this list' }));
+      await user.click(await screen.findByRole('button', { name: 'Add 1 show' }));
+      await user.click(await screen.findByRole('button', { name: 'Done' }));
+
+      const saved = onImported.mock.calls[0][0];
+      expect(titles(saved)).toEqual(['Cowboy Bebop', 'Trigun']);
+      expect(saved).toMatchObject({
+        listSource: mixed.listSource, anilistUsername: 'cade', anilistImportSettings: mixed.anilistImportSettings,
+      });
+      // The account it refreshes from was not read, so it is still due.
+      expect(localStorage.getItem('aniarcade_list_refreshed')).toBeNull();
+    });
+
+    it('never asks for the same account, which can still be replaced', async () => {
+      const user = userEvent.setup();
+      const onImported = open();
+      await user.click(screen.getByRole('button', { name: 'Update my list' }));
+      expect(await screen.findByText(/You’re up to date/)).toBeTruthy();
+      expect(screen.queryByText('Cade already has 1 show')).toBeNull();
+      cleanup();
+
+      const replaced = open();
+      await user.click(screen.getByRole('button', { name: 'Replace my list' }));
+      expect(screen.queryByRole('button', { name: 'Add to this list' })).toBeNull();
+      await user.click(screen.getByRole('button', { name: 'Replace this list' }));
+      await user.click(await screen.findByRole('button', { name: 'Replace with 1 show' }));
+      await user.click(await screen.findByRole('button', { name: 'Done' }));
+      expect(titles(replaced.mock.calls[0][0])).toEqual(['Cowboy Bebop']);
+      expect(replaced.mock.calls[0][0].listSource).toEqual(mixed.listSource);
+      expect(onImported).not.toHaveBeenCalled();
+    });
+  });
+
   describe('with no profile: making one from the import', () => {
     const stubFetch = () => {
       stubKitsu();
@@ -217,8 +310,11 @@ describe('ListImport', () => {
       );
 
       await importFromKitsu(user);
-      expect(screen.getByText(/Adds to Vikhyat, already saved on this device/)).toBeTruthy();
-      await finish(user);
+      expect(screen.getByText(/Vikhyat is already saved on this device/)).toBeTruthy();
+      await user.click(screen.getByRole('button', { name: 'Get my list' }));
+      await user.click(screen.getByRole('button', { name: 'Add to this list' }));
+      await user.click(await screen.findByRole('button', { name: /^Add \d+ shows?$/ }));
+      await user.click(await screen.findByRole('button', { name: 'Done' }));
 
       const merged = onImported.mock.calls[0][0];
       expect(merged).toMatchObject({ id: 'vikhyat', name: 'Vikhyat', portraitKey: 'spike spiegel' });

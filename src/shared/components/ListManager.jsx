@@ -25,8 +25,8 @@ export default function ListManager({ profile, onProfileUpdated, className = '' 
   // A show's contents are AniList's, not the player's: there is no way to type
   // a show or a character in by hand (see AnimeSearch for why), and none to
   // trim a cast either — the place to change a list is the tracker, then
-  // Update my list. What stays is deleting a whole show, because a refresh only ever
-  // ADDS: a show dropped on the tracker, a searched show added by mistake, or a
+  // Update my list. What stays is deleting a whole show, because an update only ever
+  // ADDS (ListImport's "Replace my list" starts the whole list over): a show dropped on the tracker, a searched show added by mistake, or a
   // hand-made entry from before all this would otherwise be there for good.
   // Hand-made entries saved before the change are still listed; nothing
   // migrates them.

@@ -103,6 +103,20 @@ minor character can never be filled and "any" would re-suggest the show forever.
 `preferred` falls through to `favourites` only when portrait and genres tie, so an older copy can
 still win across players.
 
+## Another account asks first; a list can be replaced
+
+Any username used to merge into the open profile, silently, and became the account it refreshed from
+(Caden's own list, 2026-12-29). Now `ListImport`'s `choose` step comes before the fetch whenever the
+profile has shows and `sameListAccount` says the account is not its own (a file, or a profile with no
+saved account, always asks). It compares with `base`, so "New profile" folding onto a saved name asks too.
+
+- **Replace** imports onto `startListOver(base)`: no shows, no coverage, no saved account; the name,
+  chosen character and import options stay. Nothing is saved until Done. "Replace my list" offers it for
+  the same account too, the repair for a list that is already mixed.
+- **Add** leaves the profile's own `listSource`, `anilistUsername` and import options alone, and does not
+  stamp the refresh, since that account was not read. With no saved username, the new one is saved.
+- Lobbies have no single-show editing on purpose (Caden): replace there, delete one show on the list page.
+
 ## The background refresh
 
 **Every saved profile with a refreshable account re-reads its list on its own**
@@ -139,7 +153,7 @@ ranked it unknown, the pack could not cover it, and nobody else could recognise 
 from `AnimeSearch.jsx` (AniList `searchAnime`, added through `importGroups.js`'s
 `buildImportedAnime`, the same cast fetch and filter as `ListImport`) or an import. A cast is not
 editable (the tracker is where a list changes, then Refresh). The one edit is **deleting a whole
-show**, because a refresh only ever adds. Hand-made entries already saved stay, and so does every
+show**, because an update only ever adds (starting the whole list over is "Replace my list", below). Hand-made entries already saved stay, and so does every
 reader of their shape (`CharacterReveal`'s hair and ability rows); don't add a hand-entry or
 cast-editing path back.
 

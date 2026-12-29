@@ -7,7 +7,9 @@ import { buildImportedAnime } from '../services/importGroups';
 import { fetchListEntries, LIST_SITES, malProxyEnabled, siteLabel } from '../services/listSources';
 import { requestPersistentStorage } from '../services/storage';
 import { groupIntoFranchises } from '../utils/franchise';
-import { friendlyImportError, kitsuSlugFrom, listSourceOf } from '../utils/listImport';
+import {
+  friendlyImportError, kitsuSlugFrom, listSourceOf, sameListAccount, startListOver,
+} from '../utils/listImport';
 import {
   applyImportedAnime,
   holdImportOpen,
@@ -45,7 +47,7 @@ const USERNAME_COPY = {
 // second "Sam". Nothing is created until Done: cancelling a first import leaves
 // no empty profile behind. The caller saves what onImported hands it.
 export default function ListImport({ profile, onClose, onImported }) {
-  const [step, setStep] = useState('username'); // username | loading-list | list | importing | done | error
+  const [step, setStep] = useState('username'); // username | choose | loading-list | list | importing | done | error
   const creating = !profile;
   // Soft, not useProfileStore: this dialog is also mounted alone in its tests,
   // and only the creating path needs the saved profiles.
@@ -77,6 +79,20 @@ export default function ListImport({ profile, onClose, onImported }) {
     () => profile ?? existing ?? { id: newId, name: newName, animeList: [] },
     [profile, existing, newId, newName]
   );
+  // An import merges, and it used to merge ANY account into the open profile
+  // without a word: typing a second username mixed two people's shows, saved the
+  // second account as the one to refresh from, and left deleting shows one by
+  // one as the way back. So an account that is not the profile's own asks first
+  // (the 'choose' step). Read off `base`, because a new profile whose name folds
+  // onto a saved one merges just the same.
+  const baseSource = listSourceOf(base);
+  const hasShows = base.animeList.length > 0;
+  const sameAccount = !usesFile && sameListAccount(base, { site, username });
+  const [replacing, setReplacing] = useState(false);
+  const target = useMemo(() => (replacing ? startListOver(base) : base), [replacing, base]);
+  // Adding somebody else's shows is a one-off: the profile goes on refreshing
+  // from its own account, with its own filters.
+  const keepsAccount = hasShows && !sameAccount && Boolean(baseSource.username);
   // Remembered from the last successful import, so a one-tap refresh applies the
   // same filters the existing list was built with rather than silently reverting
   // to the defaults and pulling in characters the user had filtered out.
@@ -106,8 +122,8 @@ export default function ListImport({ profile, onClose, onImported }) {
   // animeList) with a regex in the inner loop — fine once per fetch, wasteful
   // on every keystroke in the filter box.
   const { byKey: importStates, counts, suggested } = useMemo(
-    () => classifyImportGroups(base, animeOptions),
-    [base, animeOptions]
+    () => classifyImportGroups(target, animeOptions),
+    [target, animeOptions]
   );
   // A first-ever import has nothing to compare against, so the whole feature
   // stays invisible: no summary, no badges, no toggle, everything preselected —
@@ -124,9 +140,7 @@ export default function ListImport({ profile, onClose, onImported }) {
   // name is not a refresh, and should land on the checklist like any first
   // import. A file has no "same account" to compare, so it never refreshes.
   const canRefresh = !usesFile
-    && site === source.site
-    && Boolean(source.username)
-    && username.trim().toLowerCase() === source.username.toLowerCase();
+    && sameListAccount(profile, { site, username });
 
   const ready = (usesFile ? Boolean(file) : Boolean(username.trim())) && (!creating || Boolean(newName));
 
@@ -153,8 +167,17 @@ export default function ListImport({ profile, onClose, onImported }) {
 
   // `auto` is the one-tap refresh path: fetch the list and go straight into
   // importing whatever is new, without stopping at the checklist.
-  const fetchList = async ({ auto = false } = {}) => {
+  // `mode` is what the 'choose' step answered: 'add' or 'replace'.
+  const fetchList = async ({ auto = false, mode = null } = {}) => {
     if (!ready) return;
+    if (!mode && hasShows && !sameAccount) {
+      setStep('choose');
+      return;
+    }
+    // Handed on rather than read back from state, which this closure would
+    // still see as it was before the tap.
+    const replace = mode === 'replace';
+    setReplacing(replace);
     const controller = new AbortController();
     listFetchRef.current = controller;
     setStep('loading-list');
@@ -181,7 +204,7 @@ export default function ListImport({ profile, onClose, onImported }) {
       // three new ones fetches every cast the cast pack and this device's cache
       // do not already hold, against AniList's 30 requests a minute. Select All
       // is still one tap away.
-      const { suggested: toImport } = classifyImportGroups(base, groups);
+      const { suggested: toImport } = classifyImportGroups(replace ? startListOver(base) : base, groups);
       setAnimeOptions(groups);
       setSelected(toImport);
       // Default the toggle on only when there is something left to look at —
@@ -189,7 +212,7 @@ export default function ListImport({ profile, onClose, onImported }) {
       setHideImported(toImport.size > 0 && toImport.size < groups.length);
 
       if (auto && toImport.size > 0) {
-        runImport(groups.filter((g) => toImport.has(g.key)));
+        runImport(groups.filter((g) => toImport.has(g.key)), replace);
         return;
       }
       // Nothing new on the auto path lands here too: the checklist's up-to-date
@@ -241,9 +264,9 @@ export default function ListImport({ profile, onClose, onImported }) {
     [filteredOptions, hideImported, importStates]
   );
 
-  const startImport = () => runImport(animeOptions.filter((g) => selected.has(g.key)));
+  const startImport = () => runImport(animeOptions.filter((g) => selected.has(g.key)), replacing);
 
-  async function runImport(selectedGroups) {
+  async function runImport(selectedGroups, replace) {
     if (selectedGroups.length === 0) return;
 
     // The progress bar counts finished franchises (see buildImportedAnime) — the
@@ -285,7 +308,7 @@ export default function ListImport({ profile, onClose, onImported }) {
     // coverage it doesn't have.
     const {
       profile: merged, addedAnime, addedChars, updatedChars,
-    } = applyImportedAnime(base, importedAnimeList, memberIds, {
+    } = applyImportedAnime(replace ? startListOver(base) : base, importedAnimeList, memberIds, keepsAccount && !replace ? {} : {
       // Which site and account the list came from, so the next import opens on
       // it. A file records its site and no username: there is nothing to
       // refresh from. `anilistUsername` is still written for AniList, because
@@ -309,8 +332,9 @@ export default function ListImport({ profile, onClose, onImported }) {
     // only from a gesture. An import is the thing most worth keeping.
     requestPersistentStorage();
     // The list was just read, so the hub's background refresh need not read it
-    // again for another six hours.
-    stampRefresh(mergedProfile.id, Date.now());
+    // again for another six hours. Not when it was somebody else's list: the
+    // profile's own account has not been read.
+    if (replacing || !keepsAccount) stampRefresh(mergedProfile.id, Date.now());
     // As this device reads names, since a setup screen seats what it is handed.
     onImported(inNameStyle(mergedProfile, readNameStyle()), stats);
   };
@@ -448,7 +472,9 @@ export default function ListImport({ profile, onClose, onImported }) {
               />
               {existing && (
                 <p className="mt-1 text-sm text-fg-helper">
-                  Adds to {existing.name}, already saved on this device.
+                  {hasShows && !sameAccount
+                    ? `${existing.name} is already saved on this device. Next, choose whether to replace that list or add to it.`
+                    : `Adds to ${existing.name}, already saved on this device.`}
                 </p>
               )}
             </div>
@@ -522,6 +548,49 @@ export default function ListImport({ profile, onClose, onImported }) {
               Choose which shows to add
             </button>
           )}
+          {/* The way back from a list with the wrong shows in it. An update only
+              ever adds, so it can never take them out. */}
+          {canRefresh && hasShows && step !== 'loading-list' && (
+            <button
+              onClick={() => setStep('choose')}
+              className="focus-pop mt-3 w-full rounded-pop-sm text-sm text-fg-subtle hover:text-fg-strong"
+            >
+              Replace my list
+            </button>
+          )}
+        </div>
+      )}
+
+      {step === 'choose' && (
+        <div>
+          <p className="mb-2 font-display text-lg font-extrabold text-fg-strong">
+            {base.name} already has {base.animeList.length} show{base.animeList.length === 1 ? '' : 's'}
+          </p>
+          <p className="mb-5 text-sm text-fg-helper">
+            {sameAccount
+              ? 'You can start over if there are shows here that don’t belong.'
+              : 'Do you want to replace them, or keep them and add more?'}
+          </p>
+          <Button variant="primary" size="lg" fullWidth onClick={() => fetchList({ mode: 'replace' })}>
+            Replace this list
+          </Button>
+          <p className="mt-2 mb-5 text-sm text-fg-helper">
+            Starts over with only the shows from {usesFile ? 'this file' : accountName}. Shows
+            you added by search or from another account will go. Nothing changes until you press Done.
+          </p>
+          {!sameAccount && (
+            <>
+              <Button variant="secondary" size="lg" fullWidth onClick={() => fetchList({ mode: 'add' })}>
+                Add to this list
+              </Button>
+              <p className="mt-2 mb-5 text-sm text-fg-helper">
+                Keeps every show already here.
+                {keepsAccount
+                  && ` Updates will still come from ${baseSource.username} on ${siteLabel(baseSource.site)}.`}
+              </p>
+            </>
+          )}
+          <Button variant="neutral" fullWidth onClick={() => setStep('username')}>Back</Button>
         </div>
       )}
 
@@ -642,7 +711,7 @@ export default function ListImport({ profile, onClose, onImported }) {
             onClick={startImport}
             disabled={selected.size === 0}
           >
-            Add {selected.size} show{selected.size === 1 ? '' : 's'}
+            {replacing ? 'Replace with' : 'Add'} {selected.size} show{selected.size === 1 ? '' : 's'}
           </Button>
         </div>
       )}
@@ -665,7 +734,7 @@ export default function ListImport({ profile, onClose, onImported }) {
           <p className="mb-2 font-display text-lg font-extrabold text-fg-strong">Your list is ready</p>
           <p className="mb-2 text-fg-body">It works in every game.</p>
           <p className="mb-6 text-fg-body">
-            {stats?.addedAnime ?? 0} new shows, {stats?.addedChars ?? 0} new characters
+            {stats?.addedAnime ?? 0} {replacing ? '' : 'new '}shows, {stats?.addedChars ?? 0} {replacing ? '' : 'new '}characters
             {/* Repairs are reported separately from additions, because a
                 re-import of a list you already have adds nothing and can still
                 have done the thing you ran it for — without this line that run

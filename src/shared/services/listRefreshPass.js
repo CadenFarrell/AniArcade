@@ -7,7 +7,7 @@
 
 import { canRefreshList } from './listSources';
 import { fetchListUpdate } from './listRefresh';
-import { listSourceOf } from '../utils/listImport';
+import { listSourceOf, sameListAccount } from '../utils/listImport';
 import {
   applyImportedAnime,
   clearRefreshStamp,
@@ -17,12 +17,6 @@ import {
   stampRefresh,
 } from '../utils/listRefresh';
 import '../utils/dubNameTable'; // for the merge: both lists' names in English
-
-function sameSource(a, b) {
-  const x = listSourceOf(a);
-  const y = listSourceOf(b);
-  return x.site === y.site && x.username.toLowerCase() === y.username.toLowerCase();
-}
 
 /**
  * Refreshes each due profile, one at a time, and resolves to what each added
@@ -68,7 +62,7 @@ export async function runRefreshPass({ latest, getProfile, saveProfile, signal }
     // Merged into the profile as it is NOW. Deleted meanwhile, or pointed at
     // another account by a manual import: this result is for nobody.
     const current = getProfile(id);
-    if (!current || !sameSource(current, profile)) continue;
+    if (!current || !sameListAccount(current, listSourceOf(profile))) continue;
     const { profile: merged, addedAnime, addedChars } = applyImportedAnime(
       current, update.importedAnimeList, update.memberIds,
     );
