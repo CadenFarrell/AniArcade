@@ -10,7 +10,7 @@ import { HubButton } from '../../shared/ui';
 import OnlineLobby from './components/OnlineLobby';
 import DodgeRound from './components/DodgeRound';
 import DodgeResults from './components/DodgeResults';
-import { answererIds } from './rules';
+import { answererIds, seatIds as seatsOf } from './rules';
 import descriptor from './index';
 
 // The online view-router, the same shell as every other game's: RoomShell for
@@ -22,7 +22,7 @@ export default function OnlineGame({ onBack, onExit }) {
   // Seated players only: someone who joined the room but not this game has no
   // seat in it.
   const game = room.game;
-  const seatIds = useMemo(() => (game ? [game.judgeId, ...game.order] : []), [game]);
+  const seatIds = useMemo(() => (game ? seatsOf(game) : []), [game]);
   const table = useMemo(() => room.players.filter((p) => seatIds.includes(p.id)), [room.players, seatIds]);
 
   // A new prompt to answer, once a round; the judge's turn to pick or write.

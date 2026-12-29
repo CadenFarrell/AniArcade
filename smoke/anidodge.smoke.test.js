@@ -123,4 +123,48 @@ describe('AniDodge online', () => {
     expect(G.r.game.lives).toEqual({ gus: 3, ivy: 3 });
     expect(syncErrors([G, I])).toEqual([]);
   });
+
+  it('takes turns to judge: each phone deals in its turn, points add up, and everyone is ranked', async () => {
+    const devs = [mk('j'), mk('k'), mk('l')];
+    const [J] = devs;
+    await seatTable(devs, [lists('Jan'), lists('Kit'), lists('Lou')]);
+    await J.act((r) => r.startGame({ prompts: 'ladder', judging: 'turns', judgeTurns: 1, seconds: 60, showsOff: [] }, 'kit'));
+    const order = ['kit', 'lou', 'jan'];
+    for (let round = 0; round < 3; round++) {
+      await until(() => devs.every((d) => d.r.game?.round === round && d.r.game.phase === 'answer'), { what: `round ${round + 1} dealt` });
+      expect(J.r.game.judgeId).toBe(order[round]);
+      const [hit, miss] = fresh(J.r);
+      const judge = byId(devs, order[round]);
+      const [caught, safe] = devs.filter((d) => d !== judge);
+      await judge.act((r) => r.lock(null, hit));
+      await until(() => devs.every((d) => d.r.game.submitted[order[round]]), { what: 'judge in' });
+      expect(caught.r.game.answers[order[round]]).toBeUndefined();
+      await caught.act((r) => r.lock(null, hit));
+      await safe.act((r) => r.lock(null, miss));
+      await until(() => devs.every((d) => d.r.game.phase === 'outcome'), { what: `round ${round + 1} outcome` });
+      expect(J.r.game.result.lost).toEqual({ [caught.r.myPlayerId]: 'caught' });
+      await J.act((r) => r.next());
+    }
+    await until(() => devs.every((d) => d.r.view === 'results'), { what: 'results' });
+    // One to the judge and one to the dodger who got through, each round.
+    expect(Object.values(J.r.game.scores).reduce((a, b) => a + b, 0)).toBe(6);
+    expect(same(devs, (r) => r.game.scores)).toBe(true);
+    expect(syncErrors(devs)).toEqual([]);
+  });
+
+  it('skips the turn of a judge who closes their tab, and plays on', async () => {
+    const devs = [mk('m'), mk('n'), mk('o'), mk('p')];
+    const [M, N, O, P] = devs;
+    await seatTable(devs, [lists('Mia'), lists('Ned'), lists('Oz'), lists('Pam')]);
+    await M.act((r) => r.startGame({ prompts: 'ladder', judging: 'turns', judgeTurns: 1, seconds: 60, showsOff: [] }, 'ned'));
+    await until(() => devs.every((d) => d.r.game?.phase === 'answer'), { what: 'dealt' });
+    await N.crash();
+    await sleep(GRACE_WAIT);
+    const left = [M, O, P];
+    await until(() => left.every((d) => d.r.game.round === 1 && d.r.game.phase === 'answer'), { what: 'next judge dealt', timeout: 15_000 });
+    expect(M.r.game.judgeId).toBe('oz');
+    expect(M.r.game.scores).toEqual({ mia: 0, ned: 0, oz: 0, pam: 0 });
+    expect(M.r.view).toBe('round');
+    expect(syncErrors(left)).toEqual([]);
+  });
 });

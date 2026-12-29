@@ -50,8 +50,8 @@ const normalizeState = (val) => ({
  * device ever reveals anyone else's), and the round closes once all are in —
  * or PUBLISH_GRACE_MS after the deadline, counting a missing one blank.
  *
- * **The judge's device deals.** It is the one seat certain to be here all game
- * (the judge leaving ends it), so it deals the ladder's rungs (or the three
+ * **The judge's device deals.** It is the one seat certain to be here all round
+ * (the judge leaving ends the game, or taking turns that round), so it deals the ladder's rungs (or the three
  * options) and remembers them in its recentDeals. Every device grades its own
  * answer against its own index of the room's lists plus its pack; a forged
  * verdict is possible but shown on every phone at the reveal, the trust every
@@ -79,12 +79,14 @@ export function useDodgeRoom(pack = null) {
 
   // The seated table's lists plus this device's pack: what an answer is graded
   // against, and what the judge's device deals from.
-  const judgeId = game?.judgeId ?? null;
-  const order = game?.order;
-  const seated = useMemo(
-    () => (order ? (players ?? []).filter((p) => p.id === judgeId || order.includes(p.id)) : []),
-    [players, order, judgeId],
-  );
+  // Keyed on the seats as text: the game is a new object on every snapshot, and
+  // the judge changes every round when they take turns, neither of which may
+  // cost an index rebuilt from everybody's whole list.
+  const seatKey = game ? JSON.stringify(rules.seatIds(game)) : '[]';
+  const seated = useMemo(() => {
+    const ids = JSON.parse(seatKey);
+    return (players ?? []).filter((p) => ids.includes(p.id));
+  }, [players, seatKey]);
   const index = useMemo(() => buildIndex(seated, pack), [seated, pack]);
   const indexRef = useRef(index);
   const gameRef = useRef(game);
@@ -160,9 +162,12 @@ export function useDodgeRoom(pack = null) {
   const rungKey = rung ? rungId(rung) : '';
   const iDeal = Boolean(game && game.judgeId === me);
   const round = game?.round ?? 0;
+  // Added to this game's own deals once this device has dealt in it. Taking
+  // turns, a phone's first is whenever its turn comes, not round one.
+  const extend = game && rules.isTurns(game) ? game.judges.slice(0, round).includes(me) : round > 0;
   useEffect(() => {
-    if (iDeal && rungKey && !rungKey.startsWith('any')) rememberDealt(GAME_ID, [rungKey], { extend: round > 0 });
-  }, [iDeal, rungKey, round]);
+    if (iDeal && rungKey && !rungKey.startsWith('any')) rememberDealt(GAME_ID, [rungKey], { extend });
+  }, [iDeal, rungKey, round, extend]);
 
   // --- Answering ---
   /** Locks my answer; returns why it was refused (the judge only), or null. */
@@ -258,7 +263,7 @@ export function useDodgeRoom(pack = null) {
     takeIt: useCallback(() => applyGame((g) => rules.acceptWrong(g, me)), [applyGame, me]),
     // The host's to press (HostNext); a second press's transaction aborts.
     next: useCallback(() => (isHost
-      ? applyGame((g) => rules.nextRound(g))
-      : Promise.resolve()), [isHost, applyGame]),
+      ? applyGame((g) => rules.nextRound(g, activeIds()))
+      : Promise.resolve()), [isHost, applyGame, activeIds]),
   };
 }

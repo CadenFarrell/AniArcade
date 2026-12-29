@@ -3,6 +3,7 @@
 // fit, nothing, or a repeat) loses a life.
 //
 // What the bot has to get right that the generic fallback would not:
+//   - taking turns to judge is the same screens for a fixed number of rounds;
 //   - "judge picks" is a list of "Use “<prompt>”" buttons, and "judge writes"
 //     is the "Your prompt" box and "Use this prompt";
 //   - an answer is the "Your answer" box and "Lock in" (or "Pass"); the judge
@@ -24,6 +25,9 @@ export default makeStrategy({
   axes: {
     prompts: ['ladder', 'pick', 'write'],
     lives: [1, 2, 3],
+    // Judging that goes round the table: points, and nobody out.
+    judging: ['one', 'turns'],
+    judgeTurns: [1, 2],
     seconds: [15, 30, 60],
   },
   onBlocked: () => ({ expected: true }),

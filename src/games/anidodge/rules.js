@@ -30,6 +30,13 @@
 // call): nobody loses a life, and the prompts narrow on until one dodger
 // survives a round the others don't.
 //
+// **Taking turns to judge** (a setting; Caden, 2026-12-29). `judges` is the whole
+// judging order, one id a round, written at the start so everybody judges the
+// same number of times; `order` is then everybody, and `scores` replaces lives.
+// A dodger scores for a good answer the judge didn't give, the judge for each
+// dodger caught, and nobody is ever out. A game without `judges` is a one-judge
+// game, so a room or a save from before the setting reads as what it was.
+//
 // **Time.** Nothing here reads a clock; rules take `now` (server time online).
 // Locally there is no shared deadline at all — each player's clock starts when
 // they hold the device (LocalClock), and a run-out is a blank submitted by the
@@ -77,12 +84,17 @@ const roundReset = () => ({
  * A new game. `dodgerIds` in seat order; `id` stamps every secret answer
  * written in this game, so last game's round 1 never reads as this game's.
  */
-export function startGame({ id = null, judgeId, dodgerIds, lives = 3, mode = MODES.LADDER, answerMs = 30_000 }) {
+export function startGame({ id = null, judgeId, dodgerIds, judges = null, lives = 3, mode = MODES.LADDER, answerMs = 30_000 }) {
+  const turns = Boolean(judges?.length);
   return {
     id: id ?? `g${Math.random().toString(36).slice(2, 10)}`,
-    judgeId,
+    judgeId: turns ? judges[0] : judgeId,
     order: [...dodgerIds],
-    lives: Object.fromEntries(dodgerIds.map((d) => [d, lives])),
+    // Taking turns: who judges each round, and everybody's points. Then
+    // `dodgerIds` is the whole table and nobody has lives to lose.
+    judges: turns ? [...judges] : [],
+    scores: turns ? Object.fromEntries(dodgerIds.map((d) => [d, 0])) : {},
+    lives: turns ? {} : Object.fromEntries(dodgerIds.map((d) => [d, lives])),
     startLives: lives,
     mode: Object.values(MODES).includes(mode) ? mode : MODES.LADDER,
     answerMs,
@@ -97,8 +109,24 @@ export function startGame({ id = null, judgeId, dodgerIds, lives = 3, mode = MOD
 
 // ── Who is in ──────────────────────────────────────────────────────────────
 
-/** Dodgers with a life left (and, given `activeIds`, still here). */
+/** Whether the judging goes round the table (points), rather than one judge all game (lives). */
+export const isTurns = (game) => (game?.judges ?? []).length > 0;
+
+/** Everyone in the game. With one judge they come first; taking turns it is seat order, so nobody's place moves. */
+export const seatIds = (game) => (isTurns(game) ? [...game.order] : [game?.judgeId, ...(game?.order ?? [])].filter(Boolean));
+
+/** The next round somebody here is down to judge, or null: a turn whose judge is away is missed. */
+export function nextTurn(game, activeIds = null) {
+  const judges = game?.judges ?? [];
+  for (let r = game.round + 1; r < judges.length; r++) {
+    if (!activeIds || activeIds.includes(judges[r])) return r;
+  }
+  return null;
+}
+
+/** Who dodges this round: those with a life left, or taking turns everyone but the judge (and, given `activeIds`, still here). */
 export function aliveIds(game, activeIds = null) {
+  if (isTurns(game)) return game.order.filter((id) => id !== game.judgeId && (!activeIds || activeIds.includes(id)));
   return (game?.order ?? []).filter((id) => (game.lives?.[id] ?? 0) > 0 && (!activeIds || activeIds.includes(id)));
 }
 
@@ -267,8 +295,7 @@ export function closeAnswers(game, activeIds = null, { force = false } = {}) {
  * its owner — the judge, the dodgers still in and the ones already out.
  */
 export function judgesFor(game, targetId, activeIds = null) {
-  const seated = [game.judgeId, ...(game.order ?? [])].filter(Boolean);
-  return seated.filter((id) => id !== targetId && (!activeIds || activeIds.includes(id)));
+  return seatIds(game).filter((id) => id !== targetId && (!activeIds || activeIds.includes(id)));
 }
 
 /**
@@ -355,6 +382,9 @@ export function reviewDone(game, activeIds = null, { force = false } = {}) {
 
 // ── The outcome ────────────────────────────────────────────────────────────
 
+/** Who the judge caught, out of a round's `lost`. */
+export const caughtIn = (lost) => Object.keys(lost ?? {}).filter((id) => lost[id] === 'caught');
+
 /** Why a dodger loses a life this round, or null: the first of REASONS that applies. */
 export function lossFor(game, id, judgeValid) {
   const a = game.answers?.[id];
@@ -381,16 +411,26 @@ export function settleRound(game, activeIds = null, { force = false } = {}) {
     const why = lossFor(game, id, judgeValid);
     if (why) lost[id] = why;
   }
+  const turns = isTurns(game);
   // Everyone still here would go out together: the round doesn't count.
   const here = alive.filter((id) => lost[id] !== 'left');
-  const wipe = here.length > 0 && here.every((id) => lost[id] && (game.lives[id] ?? 0) <= 1);
+  const wipe = !turns && here.length > 0 && here.every((id) => lost[id] && (game.lives[id] ?? 0) <= 1);
 
   const lives = { ...game.lives };
   const outOn = { ...game.outOn };
-  for (const [id, why] of Object.entries(lost)) {
+  for (const [id, why] of turns ? [] : Object.entries(lost)) {
     if (wipe && why !== 'left') continue;
     lives[id] = why === 'left' ? 0 : Math.max(0, (lives[id] ?? 0) - 1);
     if (lives[id] === 0) outOn[id] = game.round;
+  }
+
+  // Taking turns: a point for each answer that got through, and one to the
+  // judge for each they caught. What the judge scores they still get if they
+  // left during the reveal: the answer was theirs.
+  const scores = { ...game.scores };
+  if (turns) {
+    for (const id of alive) if (!lost[id]) scores[id] = (scores[id] ?? 0) + 1;
+    scores[game.judgeId] = (scores[game.judgeId] ?? 0) + caughtIn(lost).length;
   }
 
   const spent = { ...game.spent };
@@ -402,6 +442,7 @@ export function settleRound(game, activeIds = null, { force = false } = {}) {
   const line = {
     round: game.round,
     prompt: game.rung,
+    judgeId: game.judgeId,
     judge: judge?.text ? { text: judge.text, label: judge.label, valid: judgeValid } : null,
     answers: Object.fromEntries(alive.map((id) => [id, {
       text: game.answers[id]?.text ?? '',
@@ -412,12 +453,15 @@ export function settleRound(game, activeIds = null, { force = false } = {}) {
     wipe,
   };
   const standing = game.order.filter((id) => lives[id] > 0);
-  const over = standing.length <= 1 || game.round + 1 >= MAX_ROUNDS;
+  // The runaway guard is for lives alone: a big table's turns can pass it, and
+  // cutting them short would leave somebody a turn down.
+  const over = turns ? nextTurn(game, activeIds) == null : standing.length <= 1 || game.round + 1 >= MAX_ROUNDS;
   return {
     patch: {
       phase: 'outcome',
       lives,
       outOn,
+      scores,
       spent,
       log: [...game.log, line],
       result: { lost: wipe ? {} : lost, wipe, judgeValid, over },
@@ -426,10 +470,19 @@ export function settleRound(game, activeIds = null, { force = false } = {}) {
 }
 
 /** On to the next round's prompt, or the results once the game is over. */
-export function nextRound(game) {
+export function nextRound(game, activeIds = null) {
   if (game.phase !== 'outcome') return { patch: {} };
   if (game.result?.over) return { patch: { phase: 'finished' } };
+  if (isTurns(game)) return toNextTurn(game, activeIds);
   return { patch: { ...roundReset(), round: game.round + 1, prevRung: game.rung } };
+}
+
+// The next judge's round. `round` is the place in `judges`, so a missed turn
+// is a number the table never plays rather than a shift in everybody else's.
+function toNextTurn(game, activeIds) {
+  const round = nextTurn(game, activeIds);
+  if (round == null) return { patch: { phase: 'finished' } };
+  return { patch: { ...roundReset(), round, judgeId: game.judges[round], prevRung: game.rung ?? game.prevRung } };
 }
 
 /** Ends the game where it stands (the judge left, or too few dodgers are here). */
@@ -444,13 +497,24 @@ export function endGame(game) {
  * saw); fewer than two dodgers here ends it too. Otherwise an answer phase
  * that was waiting only on someone gone closes, and a reveal waiting only on
  * someone gone settles.
+ *
+ * Taking turns, a judge who goes before the reveal costs only their round: it
+ * is skipped, with no points, and the next judge here takes over. Once their
+ * answer is showing the round can still be settled without them. A table of
+ * two has nobody to hide among, so that ends the game.
  */
 export function settleIfComplete(game, activeIds) {
   if (!game || game.phase === 'finished') return { patch: {} };
-  if (!activeIds.includes(game.judgeId) || aliveIds(game, activeIds).length < 2) {
+  const turns = isTurns(game);
+  const tooFew = turns
+    ? game.order.filter((id) => activeIds.includes(id)).length < MIN_PLAYERS
+    : !activeIds.includes(game.judgeId) || aliveIds(game, activeIds).length < 2;
+  if (tooFew) {
     if (game.phase === 'outcome' && game.result?.over) return { patch: {} };
     return endGame(game);
   }
+  if (turns && !activeIds.includes(game.judgeId) && !game.answers[game.judgeId]
+    && (game.phase === 'prompt' || game.phase === 'answer')) return toNextTurn(game, activeIds);
   if (game.phase === 'answer' && everyonePublished(game, activeIds)) return closeAnswers(game, activeIds);
   if (game.phase === 'review' && reviewDone(game, activeIds)) return settleRound(game, activeIds);
   return { patch: {} };
@@ -464,8 +528,17 @@ export function settleIfComplete(game, activeIds) {
  * — they referee, and history leaves them out (see the game's CLAUDE.md).
  * `{ ...player, lives, outOn, position, total }`, `total` the lives left, for
  * history's `fromRanked`.
+ *
+ * Taking turns, everybody by points (`total`), level where those are.
  */
 export function standings(players, game) {
+  if (isTurns(game)) {
+    const byPoints = players
+      .filter((p) => game.order.includes(p.id))
+      .map((p) => ({ ...p, total: game.scores?.[p.id] ?? 0 }))
+      .sort((a, b) => b.total - a.total);
+    return byPoints.map((p) => ({ ...p, position: byPoints.findIndex((q) => q.total === p.total) + 1 }));
+  }
   const dodgers = players.filter((p) => (game?.order ?? []).includes(p.id));
   const outOn = (id) => (game.lives?.[id] > 0 ? Infinity : game.outOn?.[id] ?? -1);
   const ranked = dodgers
@@ -491,8 +564,9 @@ const quote = (s) => `“${s}”`;
 const promptOf = (line, textOf) => textOf(line.prompt);
 
 /**
- * The final card's superlatives, from the log. Dodgers only: the judge
- * referees, and awards land in achievements, which history leaves them out of.
+ * The final card's superlatives, from the log. With one judge, dodgers only:
+ * the judge referees, and awards land in achievements, which history leaves
+ * them out of. Taking turns, everybody, without the ones about lives.
  *
  * Good: Untouchable (never lost a life, three rounds or more), Close shave
  * (the only one through a round that cost everyone else), Escape artist (got
@@ -511,7 +585,7 @@ export function dodgeAwards(log = [], players = [], game = null, { textOf = (r) 
   const out = [];
 
   // Untouchable: through the whole game without a scratch.
-  if (game && lines.length >= 3) {
+  if (game && !isTurns(game) && lines.length >= 3) {
     const clean = (game.order ?? []).filter((id) => (game.lives?.[id] ?? 0) === game.startLives);
     if (clean.length === 1) out.push(award('Untouchable', byId(clean[0]), `Never lost a life in ${times(lines.length, 'round')}`, { weight: 3 }));
   }
@@ -557,7 +631,7 @@ export function dodgeAwards(log = [], players = [], game = null, { textOf = (r) 
 
   // Great minds: caught on the very first prompt.
   const first = lines[0];
-  if (first && !first.wipe) {
+  if (first && first.round === 0 && !first.wipe) {
     const ids = lostIn(first, 'caught');
     if (ids.length === 1) {
       const a = first.answers[ids[0]];
@@ -658,6 +732,9 @@ export function normalizeGame(raw) {
   for (const [id, list] of Object.entries(raw.spent ?? {})) {
     spent[id] = listOf(list).map((s) => ({ text: str(s?.text), key: str(s?.key), label: str(s?.label) }));
   }
+  const order = listOf(raw.order).filter((id) => typeof id === 'string');
+  const turnsOf = listOf(raw.judges).filter((id) => typeof id === 'string');
+  const scores = turnsOf.length ? Object.fromEntries(order.map((id) => [id, numberOr(raw.scores?.[id], 0)])) : {};
   const phases = ['prompt', 'answer', 'review', 'outcome', 'finished'];
   let phase = phases.includes(raw.phase) ? raw.phase : 'prompt';
   const rung = normalizeRung(raw.rung);
@@ -666,7 +743,9 @@ export function normalizeGame(raw) {
   return {
     id: str(raw.id),
     judgeId: raw.judgeId ?? null,
-    order: listOf(raw.order).filter((id) => typeof id === 'string'),
+    order,
+    judges: turnsOf,
+    scores,
     lives,
     startLives: numberOr(raw.startLives, 3),
     mode: Object.values(MODES).includes(raw.mode) ? raw.mode : MODES.LADDER,
@@ -691,6 +770,8 @@ export function normalizeGame(raw) {
     log: listOf(raw.log).filter((l) => l && typeof l === 'object').map((l) => ({
       round: numberOr(l.round, 0),
       prompt: normalizeRung(l.prompt),
+      // Absent on a line from before judging could move.
+      judgeId: l.judgeId ?? raw.judgeId ?? null,
       judge: l.judge && typeof l.judge === 'object'
         ? { text: str(l.judge.text), label: str(l.judge.label), valid: Boolean(l.judge.valid) }
         : null,

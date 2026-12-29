@@ -30,6 +30,25 @@ Last dodger standing wins. The judge is a referee, not a contestant.
   picks the next rung from three (`PICKS`), or the judge writes it (every answer then goes to
   the table — the arcade has no index for free text, `of: 'any'`).
 
+## Taking turns to judge (Caden, 2026-12-29)
+
+A setting (`judging: 'turns'`), off by default: one judge never got to win. **Points, not lives**,
+because with two players left one would be judging and only one dodging.
+
+- `openGame` writes the whole order into `judges` (seat order from the first judge, `judgeTurns`
+  each), so turns are equal. `order` is then EVERYONE, `lives` is empty, and `isTurns(game)` is the one
+  test for the mode. A game without `judges` is a one-judge game.
+- `aliveIds` is everyone but this round's judge, which is what lets answering, voting and closing stay
+  shared. Go through it and `seatIds`, never `[judgeId, ...order]`: that seats the judge twice.
+- **1 to each dodger with a good answer that isn't the judge's, 1 to the judge per catch.** No wipe rule
+  and no `MAX_ROUNDS`, which would cut somebody's turn.
+- **Departures:** a judge gone before the reveal has their round skipped, unscored; one gone during it
+  is settled without them. `round` is the index into `judges`, so a missed turn moves nobody else's.
+  Fewer than three here ends the game.
+- **Everyone is recorded, by place only.** The record screen keeps one best score a game and this
+  game's is lives left, so points would read as beating it.
+- The index in `useDodgeRoom` is keyed on the seats, not the judge, or every round would rebuild it.
+
 ## The index, and why it is not AniName's
 
 `answers.js` builds its own index rather than importing AniName's: no game imports another's
@@ -68,8 +87,8 @@ in, or `ANSWER_GRACE_MS` after the deadline, each device publishes ITS OWN answe
 after the deadline any device force-closes: an unpublished seat is a blank. The view stays
 `round` across rounds, so every `once` key names the game id and round.
 
-**The judge's device deals** (`once('deal:…')`): the judge leaving ends the game anyway, so the
-dealer is never a seat whose absence the game survives. It also learns the rung first, which
+**The judge's device deals** (`once('deal:…')`): the judge leaving ends the game (or, taking turns, the
+round) anyway, so the dealer is never a seat whose absence the game survives. It also learns the rung first, which
 the judge sees regardless.
 
 **Departures** (`settleIfComplete`): the judge gone ends the game, the dodgers ranked by lives;

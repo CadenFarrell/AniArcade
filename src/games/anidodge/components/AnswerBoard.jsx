@@ -1,7 +1,7 @@
 import PlayerFace from '../../../shared/components/PlayerFace';
 import { Icon, Mark } from '../../../shared/ui';
 import { sameAnswer } from '../answers';
-import { REASONS, challengeable, judgesFor } from '../rules';
+import { REASONS, challengeable, isTurns, judgesFor } from '../rules';
 
 // The round's answers, side by side: the judge's first, then each dodger's,
 // with the arcade's verdict and — the point of the game — whether it is the
@@ -14,7 +14,7 @@ import { REASONS, challengeable, judgesFor } from '../rules';
 //                         and a row is never voted on by its owner);
 //   `onChallenge(id)`     "Challenge “x”" on a row the arcade marked wrong, and
 //   `onTakeIt(id)`        "Fair enough", for the rows `mayChallenge(id)` allows;
-//   `lost`                after the round: why each dodger lost a life.
+//   `lost`                after the round: why each dodger lost a life, or got no point.
 export default function AnswerBoard({
   game, players, youId = null, onRule = null, voterId = null, activeIds = null,
   onChallenge = null, onTakeIt = null, mayChallenge = () => false, lost = null,
@@ -57,7 +57,7 @@ export default function AnswerBoard({
                   {judges.filter((j) => a.votes?.[j] != null).length} of {judges.length} voted
                 </span>
               )}
-              {lost?.[id] && <span className="block text-sm font-bold text-pop-red">{REASONS[lost[id]]}, loses a life</span>}
+              {lost?.[id] && <span className="block text-sm font-bold text-pop-red">{REASONS[lost[id]]}, {isTurns(game) ? 'no point' : 'loses a life'}</span>}
             </span>
             {matches && (
               <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-ink bg-pop-mauve px-1.5 py-0.5 font-display text-xs font-bold text-paper">

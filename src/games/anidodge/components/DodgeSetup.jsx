@@ -12,7 +12,7 @@ import JudgeCard from './JudgeCard';
 import { buildIndex } from '../answers';
 import { canDeal, hasRoot } from '../prompts';
 import { RANDOM_JUDGE } from '../deal';
-import { DEFAULT_PREFS } from '../prefs';
+import { DEFAULT_PREFS, takesTurns } from '../prefs';
 import { MIN_PLAYERS } from '../rules';
 import { TAGLINE, setupStatus } from '../copy';
 import descriptor from '../index';
@@ -64,7 +64,7 @@ export default function DodgeSetup({ pack, onStart, onBack, error }) {
               onRemove={(id) => setPlayers((prev) => prev.filter((x) => x.id !== id))}
               onUpdate={(p) => setPlayers((prev) => prev.map((x) => (x.id === p.id ? p : x)))}
             />
-            {players.length > 0 && <JudgeCard players={players} value={judge} onChange={setJudge} />}
+            {players.length > 0 && <JudgeCard players={players} value={judge} turns={takesTurns(settings)} onChange={setJudge} />}
             {error && <Banner tone="danger" className="mb-4">{error}</Banner>}
           </>
         )}

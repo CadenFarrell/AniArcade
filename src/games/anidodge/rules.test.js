@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as rules from './rules';
-import { openGame, pickJudge, RANDOM_JUDGE } from './deal';
+import { judgeOrder, openGame, pickJudge, RANDOM_JUDGE } from './deal';
 
 const SHOWS = { of: 'shows', parts: [], text: null, ladder: 0, depth: 0 };
 const right = (text, key = text.toLowerCase()) => ({ text, verdict: 'right', key, label: text });
@@ -213,6 +213,134 @@ describe('standings, awards and the start', () => {
     expect(pickJudge(players, RANDOM_JUDGE, () => 0.99)).toBe('c');
     const g = openGame(players, { lives: 2, seconds: 20, prompts: 'pick' }, 'a', () => 0.5);
     expect(g).toMatchObject({ judgeId: 'a', order: ['j', 'b', 'c'], startLives: 2, mode: 'pick', answerMs: 20_000 });
+  });
+});
+
+describe('taking turns to judge', () => {
+  const SEATS = ['a', 'b', 'c', 'd'];
+  const turnsGame = ({ seats = SEATS, first = 'a', each = 2, mode } = {}) => rules.startGame({
+    id: 'g2', judgeId: first, dodgerIds: seats, judges: judgeOrder(seats, first, each), mode,
+  });
+  const byRound = (g) => ({ a: right(`A${g.round}x`), b: right(`B${g.round}x`), c: right(`C${g.round}x`), d: right(`D${g.round}x`) });
+
+  it('gives everyone the same number of turns, from the first judge round the seats', () => {
+    expect(judgeOrder(SEATS, 'c', 2)).toEqual(['c', 'd', 'a', 'b', 'c', 'd', 'a', 'b']);
+    const table = (n) => Array.from({ length: n }, (_, i) => ({ id: `p${i}` }));
+    for (const [n, rounds] of [[3, 6], [5, 10], [8, 16]]) {
+      const g = openGame(table(n), { judging: 'turns' }, 'p1');
+      expect(g.judges).toHaveLength(rounds);
+      expect(g.judgeId).toBe('p1');
+      expect(g.order).toHaveLength(n);
+    }
+    expect(openGame(table(3), { judging: 'turns', judgeTurns: 9 }, 'p1').judges).toHaveLength(6);
+    expect(openGame(table(3), { judging: 'one' }, 'p1').judges).toEqual([]);
+  });
+
+  it('scores a safe answer, and a catch for the judge, and nothing for a bad one', () => {
+    const g = playRound(turnsGame(), { a: right('Naruto'), b: right('Naruto'), c: right('Bleach'), d: wrong('Frieren') });
+    expect(g.scores).toEqual({ a: 1, b: 0, c: 1, d: 0 });
+    expect(g.result).toMatchObject({ lost: { b: 'caught', d: 'unfit' }, wipe: false, over: false });
+    expect(g.log[0].judgeId).toBe('a');
+    const all = playRound(turnsGame(), { a: right('Naruto'), b: right('Naruto'), c: right('Naruto'), d: right('Naruto') });
+    // Everybody caught still counts: nobody can be knocked out.
+    expect(all.scores).toEqual({ a: 3, b: 0, c: 0, d: 0 });
+  });
+
+  it('catches nobody when the judge passes or the table rejects their answer', () => {
+    const passed = playRound(turnsGame(), { a: { text: '' }, b: right('Naruto'), c: right('Naruto'), d: { text: '' } });
+    expect(passed.scores).toEqual({ a: 0, b: 1, c: 1, d: 0 });
+    const vetoed = playRound(turnsGame(), { a: pending('Nope'), b: pending('Nope'), c: right('Bleach'), d: right('Gintama') }, { rulings: { a: false, b: true } });
+    expect(vetoed.scores).toEqual({ a: 0, b: 1, c: 1, d: 1 });
+  });
+
+  it('plays every turn, with each player holding their old answers against them in either job', () => {
+    let g = turnsGame();
+    const judged = [];
+    for (let i = 0; i < 20 && g.phase !== 'finished'; i++) {
+      judged.push(g.judgeId);
+      g = playRound(g, byRound(g));
+      expect(rules.isRepeat(g, 'a', right('A0x'))).toBe(true);
+      g = apply(g, rules.nextRound(g));
+    }
+    expect(judged).toEqual(['a', 'b', 'c', 'd', 'a', 'b', 'c', 'd']);
+    // Three safe answers to each of the four, twice over.
+    expect(g.scores).toEqual({ a: 6, b: 6, c: 6, d: 6 });
+    const ranked = rules.standings(SEATS.map((id) => ({ id, name: id })), g);
+    expect(ranked.map((p) => p.position)).toEqual([1, 1, 1, 1]);
+  });
+
+  it('is not cut short by the runaway guard', () => {
+    const seats = Array.from({ length: 11 }, (_, i) => `p${i}`);
+    const g = { ...turnsGame({ seats, first: 'p0', each: 3 }), round: rules.MAX_ROUNDS, judgeId: 'p8' };
+    expect(playRound(g, { p8: right('Naruto') }).result.over).toBe(false);
+  });
+
+  it('shares a place on level points, and leaves the next place empty', () => {
+    const g = { ...turnsGame(), scores: { a: 2, b: 5, c: 5, d: 1 } };
+    const ranked = rules.standings(SEATS.map((id) => ({ id, name: id })), g);
+    expect(ranked.map((p) => [p.id, p.position, p.total])).toEqual([['b', 1, 5], ['c', 1, 5], ['a', 3, 2], ['d', 4, 1]]);
+  });
+
+  it('skips the round of a judge who leaves before the reveal, and scores nobody', () => {
+    const here = ['b', 'c', 'd'];
+    const fresh = turnsGame({ mode: rules.MODES.PICK });
+    const answering = apply(fresh, rules.setRung(fresh, 0, SHOWS));
+    for (const g of [fresh, apply(answering, rules.markSubmitted(answering, 'b'))]) {
+      const s = apply(g, rules.settleIfComplete(g, here));
+      expect(s).toMatchObject({ phase: 'prompt', round: 1, judgeId: 'b', submitted: {}, log: [], scores: { a: 0, b: 0, c: 0, d: 0 } });
+    }
+  });
+
+  it('still settles a round whose judge leaves during the reveal', () => {
+    let g = turnsGame();
+    g = apply(g, rules.setRung(g, 0, SHOWS));
+    for (const [id, a] of Object.entries({ a: right('Naruto'), b: right('Naruto'), c: right('Bleach'), d: pending('Gin') })) g = apply(g, rules.submit(g, id, a));
+    g = apply(g, rules.closeAnswers(g));
+    const here = ['b', 'c', 'd'];
+    expect(rules.settleIfComplete(g, here).patch).toEqual({});
+    for (const by of ['b', 'c']) g = apply(g, rules.rule(g, by, 'd', true, here, { vote: true }));
+    g = apply(g, rules.settleIfComplete(g, here));
+    expect(g).toMatchObject({ phase: 'outcome', scores: { a: 1, b: 0, c: 1, d: 1 } });
+  });
+
+  it('misses the turns of somebody away, and takes them back for the rest', () => {
+    let g = turnsGame();
+    g = playRound(g, byRound(g));
+    g = apply(g, rules.nextRound(g, ['a', 'c', 'd']));
+    expect(g).toMatchObject({ round: 2, judgeId: 'c' });
+    g = { ...playRound({ ...g, round: 4, judgeId: 'a' }, byRound(g)) };
+    expect(apply(g, rules.nextRound(g, SEATS))).toMatchObject({ round: 5, judgeId: 'b' });
+    // Nobody left who is down to judge: that was the last round.
+    const last = { ...g, round: 6, judgeId: 'c' };
+    expect(rules.nextTurn(last, ['a', 'b', 'c'])).toBeNull();
+    expect(apply(last, rules.nextRound(last, ['a', 'b', 'c'])).phase).toBe('finished');
+  });
+
+  it('ends on the scores so far once fewer than three are here', () => {
+    const g = { ...turnsGame(), scores: { a: 2, b: 0, c: 1, d: 0 } };
+    const s = apply(g, rules.settleIfComplete(g, ['a', 'c']));
+    expect(s).toMatchObject({ phase: 'finished', scores: { a: 2, b: 0, c: 1, d: 0 } });
+    expect(rules.settleIfComplete(g, ['a', 'b', 'c']).patch).toEqual({});
+  });
+
+  it('gives awards to everyone, and none about lives', () => {
+    let g = turnsGame();
+    g = playRound(g, { a: right('Naruto'), b: right('Naruto'), c: right('Naruto'), d: right('Bleach') });
+    expect(g.log[0].answers.d.lost).toBeNull();
+    for (let i = 0; i < 3; i++) { g = apply(g, rules.nextRound(g)); g = playRound(g, byRound(g)); }
+    const titles = rules.dodgeAwards(g.log, SEATS.map((id) => ({ id, name: id })), g).map((x) => x.title);
+    expect(titles).toContain('Close shave');
+    for (const t of ['Untouchable', 'Hanging by a thread', 'First to fall']) expect(titles).not.toContain(t);
+  });
+
+  it('survives the trip through RTDB, scores and turns included', () => {
+    const g = playRound(turnsGame(), byRound({ round: 0 }));
+    const stripped = JSON.parse(JSON.stringify(g, (_k, v) => (v === null || (typeof v === 'object' && !Object.keys(v).length) ? undefined : v)));
+    const back = rules.normalizeGame(stripped);
+    expect(back).toMatchObject({ judges: g.judges, scores: g.scores, judgeId: 'a', order: SEATS });
+    expect(back.log).toEqual(g.log);
+    // A room from before the setting is a one-judge game.
+    expect(rules.isTurns(rules.normalizeGame({ ...stripped, judges: undefined }))).toBe(false);
   });
 });
 

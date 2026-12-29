@@ -1,7 +1,7 @@
 // What each award takes, for the trophy page's collection; see aniguess/awardMeanings.js.
 export default {
   Untouchable: 'Be the only one to get through three rounds or more without losing a life',
-  'Close shave': 'Be the only dodger through a round that cost everyone else a life',
+  'Close shave': 'Be the only dodger through a round that caught out everyone else',
   'Escape artist': 'Slip past the judge the most in rounds where someone else was caught, two or more',
   'Benefit of the doubt': 'Have the table accept an answer the game couldn’t check',
   'Hanging by a thread': 'Win on your last life',

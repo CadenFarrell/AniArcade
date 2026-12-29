@@ -11,7 +11,7 @@ import JudgeCard from './JudgeCard';
 import { buildIndex } from '../answers';
 import { canDeal, hasRoot } from '../prompts';
 import { RANDOM_JUDGE } from '../deal';
-import { DEFAULT_PREFS } from '../prefs';
+import { DEFAULT_PREFS, takesTurns } from '../prefs';
 import { ONLINE_MIN_PLAYERS } from '../rules';
 import { TAGLINE, setupStatus } from '../copy';
 import descriptor from '../index';
@@ -62,7 +62,7 @@ export default function OnlineLobby({ room, pack }) {
             minPlayers={ONLINE_MIN_PLAYERS}
             badgeFor={(p) => <ListBadge count={(p.animeList || []).length} />}
           />
-          {room.isHost && active.length > 0 && <JudgeCard players={active} value={judge} onChange={setJudge} />}
+          {room.isHost && active.length > 0 && <JudgeCard players={active} value={judge} turns={takesTurns(settings)} onChange={setJudge} />}
           <LobbyImport />
         </>
       )}

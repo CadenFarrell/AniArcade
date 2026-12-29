@@ -10,7 +10,7 @@ import { StartBar } from '../../../shared/components/SetupLayout';
 import Lives from '../../../shared/showGuess/Lives';
 import { Backdrop, Banner, Button, Card, Screen, TimerBar } from '../../../shared/ui';
 import { promptText } from '../answers';
-import { REASONS, answererIds, challengeable, pendingIds } from '../rules';
+import { REASONS, answererIds, caughtIn, challengeable, isTurns, nextTurn, pendingIds, seatIds } from '../rules';
 import AnswerBoard from './AnswerBoard';
 import PromptPanel from './PromptPanel';
 
@@ -34,6 +34,9 @@ export default function DodgeRound({
   const judgeName = nameOf(game.judgeId);
   const { phase, result } = game;
   const due = answererIds(game, activeIds);
+  const turns = isTurns(game);
+  const nextAt = turns ? nextTurn(game, activeIds) : null;
+  const nextJudge = nextAt == null ? null : game.judges[nextAt];
   const seat = local && phase === 'answer' ? due.find((id) => !game.submitted[id]) ?? null : null;
   const iAnswer = !local && phase === 'answer' && due.includes(youId);
   const roundKey = `${game.id}:${game.round}`;
@@ -74,6 +77,7 @@ export default function DodgeRound({
           key={`${roundKey}:${seat}`}
           player={players.find((p) => p.id === seat)}
           isJudge={seat === game.judgeId}
+          turns={turns}
           ms={game.answerMs}
           onLock={(text) => onLock(seat, text)}
           onTimeOut={() => onTimeOut(seat)}
@@ -84,6 +88,7 @@ export default function DodgeRound({
         <OnlineAnswer
           key={roundKey}
           isJudge={youId === game.judgeId}
+          turns={turns}
           clock={clock}
           onLock={(text) => onLock(youId, text)}
         />
@@ -142,7 +147,7 @@ export default function DodgeRound({
           <p className="text-lg text-fg-body">{outcomeLine(game, who)}</p>
         </Card>
         <AnswerBoard game={game} players={players} youId={youId} lost={result?.lost} />
-        <StartBar width="md" ready status={result?.over ? 'That was the last round.' : 'Next: a narrower prompt.'}>
+        <StartBar width="md" ready status={result?.over ? 'That was the last round.' : nextJudge ? `Next: ${nextJudge === youId ? 'you judge' : `${nameOf(nextJudge)} judges`}.` : 'Next: a narrower prompt.'}>
           <HostNext readyKey={game.round} variant="primary" size="lg" onClick={onNext}>{result?.over ? 'See results' : 'Next round'}</HostNext>
         </StartBar>
       </>
@@ -151,12 +156,17 @@ export default function DodgeRound({
 
   // Online each dodger's phone lands its own ✓/✗; locally the table reads the
   // board, which names several people at once.
+  // Taking turns, the judge's lands too: catching somebody is their point.
   const mineLost = result?.lost?.[youId];
-  const impact = phase === 'outcome' && youId && youId !== game.judgeId && !result?.wipe && game.order.includes(youId)
+  const caughtSome = caughtIn(result?.lost).length > 0;
+  const turnImpact = !youId || !game.order.includes(youId) ? null
+    : youId === game.judgeId ? (caughtSome ? 'correct' : null)
+      : (mineLost ? 'wrong' : 'correct');
+  const impact = turns ? (phase === 'outcome' ? turnImpact : null) : phase === 'outcome' && youId && youId !== game.judgeId && !result?.wipe && game.order.includes(youId)
     && (result?.lost?.[youId] || (game.lives?.[youId] ?? 0) > 0)
     ? (mineLost ? 'wrong' : 'correct')
     : null;
-  const outIds = game.order.filter((id) => (game.lives?.[id] ?? 0) <= 0);
+  const outIds = turns ? [] : game.order.filter((id) => (game.lives?.[id] ?? 0) <= 0);
 
   return (
     <>
@@ -164,20 +174,28 @@ export default function DodgeRound({
       <ResultImpact result={impact} eventKey={impact ? roundKey : null} />
       <Screen width="md" className={phase === 'review' || phase === 'outcome' ? 'pb-36!' : ''}>
         <PlayerRow
-          players={[game.judgeId, ...game.order].map((id) => players.find((p) => p.id === id) ?? { id, name: nameOf(id) })}
+          players={seatIds(game).map((id) => players.find((p) => p.id === id) ?? { id, name: nameOf(id) })}
           activeId={seat}
           youId={youId}
           dimIds={[...departedIds, ...outIds]}
-          label="Lives"
+          label={turns ? 'Scores' : 'Lives'}
+          score={turns ? (p) => game.scores?.[p.id] ?? 0 : undefined}
           status={(p) => {
             if (departedIds.includes(p.id)) return <Tag>left</Tag>;
             if (p.id === game.judgeId) return <Tag>judge</Tag>;
             if (phase === 'answer' && game.submitted[p.id]) return <Tag>in</Tag>;
+            if (turns) return null;
             return <Lives count={game.lives?.[p.id] ?? 0} className="text-pop-red" />;
           }}
         />
-        <RoundHeader title={title} tag={`Round ${game.round + 1}`} hint={hint} />
+        <RoundHeader title={title} tag={turns ? `Round ${game.round + 1} of ${game.judges.length}` : `Round ${game.round + 1}`} hint={hint} />
         <Card padding="lg" className="mb-5 text-center">
+          {turns && (
+            <p className="mb-1 text-sm text-fg-helper">
+              {youId === game.judgeId ? 'You judge this round' : `${judgeName} judges this round`}
+              {nextJudge ? `, then ${nextJudge === youId ? 'you' : nameOf(nextJudge)}` : ''}.
+            </p>
+          )}
           <p className="font-display text-sm font-bold text-fg-helper">
             {youId && youId === game.judgeId ? 'Name one the others will say' : 'Name one, just not the judge’s'}
           </p>
@@ -194,6 +212,7 @@ export default function DodgeRound({
 function outcomeLine(game, who) {
   const { result } = game;
   if (!result) return '';
+  if (isTurns(game)) return pointsLine(game, who);
   if (result.wipe) return 'That would knock everyone out, so this round doesn’t count.';
   const lost = Object.entries(result.lost ?? {});
   const judgeLine = result.judgeValid ? '' : ' The judge’s answer didn’t count, so nobody was caught.';
@@ -206,6 +225,22 @@ function outcomeLine(game, who) {
   return `${lines.join('. ')}.${outs.length ? ` ${outs.join(' and ')} ${verb} out.` : ''}${judgeLine}`;
 }
 
+// Taking turns: who scored, and what for. The board under it says why each of
+// the others did not.
+function pointsLine(game, who) {
+  const { result } = game;
+  const caught = caughtIn(result.lost).length;
+  const safe = game.order.filter((id) => id !== game.judgeId && game.answers[id] && !result.lost?.[id])
+    .map(who).sort((a, b) => (b === 'You') - (a === 'You'));
+  const judge = who(game.judgeId);
+  const judgeLine = !result.judgeValid
+    ? 'The judge’s answer didn’t count, so nobody was caught.'
+    : caught ? `${judge} caught ${caught} and ${judge === 'You' ? 'score' : 'scores'} ${caught}.` : `${judge} caught nobody.`;
+  const safeLine = !safe.length ? 'No dodger scored.'
+    : `${safe.join(', ')} ${safe.length === 1 && safe[0] !== 'You' ? 'scores' : 'score'} 1${safe.length > 1 ? ' each' : ''}.`;
+  return `${judgeLine} ${safeLine}`;
+}
+
 // Whose answer was marked wrong and is still theirs to argue. Your own comes
 // first: it names the two buttons that are waiting on you.
 function waitingLine(waitingOn, youId, nameOf) {
@@ -216,7 +251,7 @@ function waitingLine(waitingOn, youId, nameOf) {
 
 // One local player's turn at the device: the handoff, then their answer
 // under their own clock. A refusal (the judge only) keeps the box open.
-function LocalAnswer({ player, isJudge, ms, onLock, onTimeOut }) {
+function LocalAnswer({ player, isJudge, turns, ms, onLock, onTimeOut }) {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState(null);
   if (!ready) {
@@ -234,19 +269,19 @@ function LocalAnswer({ player, isJudge, ms, onLock, onTimeOut }) {
   return (
     <Card padding="lg" className="mb-4">
       <LocalClock ms={ms} onExpire={onTimeOut} label="Time to answer" />
-      <AnswerHelp isJudge={isJudge} />
+      <AnswerHelp isJudge={isJudge} turns={turns} />
       {error && <Banner tone="warning" className="mb-3">{error}</Banner>}
       <TypedEntry onSubmit={(text) => setError(onLock(text))} placeholder="Type your answer…" />
     </Card>
   );
 }
 
-function OnlineAnswer({ isJudge, clock, onLock }) {
+function OnlineAnswer({ isJudge, turns, clock, onLock }) {
   const [error, setError] = useState(null);
   return (
     <Card padding="lg" className="mb-4">
       {clock && <TimerBar className="mb-4" secondsLeft={clock.secondsLeft} fraction={clock.fraction} label="Time to answer" />}
-      <AnswerHelp isJudge={isJudge} />
+      <AnswerHelp isJudge={isJudge} turns={turns} />
       {error && <Banner tone="warning" className="mb-3">{error}</Banner>}
       <TypedEntry
         disabled={Boolean(clock?.expired)}
@@ -257,12 +292,14 @@ function OnlineAnswer({ isJudge, clock, onLock }) {
   );
 }
 
-function AnswerHelp({ isJudge }) {
+function AnswerHelp({ isJudge, turns }) {
+  const judge = turns ? 'You score a point for each player who matches you.' : 'Anyone who matches you loses a life.';
+  const dodge = turns ? 'you don’t score' : 'you lose a life';
   return (
     <p className="mb-3 text-sm text-fg-helper">
       {isJudge
-        ? 'You’re the judge. Name what you think the others will say. Anyone who matches you loses a life.'
-        : 'Name anything that fits. If the judge says it too, or you pass, you lose a life.'}
+        ? `You’re the judge. Name what you think the others will say. ${judge}`
+        : `Name anything that fits. If the judge says it too, or you pass, ${dodge}.`}
     </p>
   );
 }

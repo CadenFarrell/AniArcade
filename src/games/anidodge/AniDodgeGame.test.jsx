@@ -85,7 +85,7 @@ async function step(user) {
   const box = q('combobox', /your answer/i) ?? q('textbox', /your answer/i);
   if (box) {
     const seat = screen.getByRole('heading', { name: /'s turn$/i }).textContent.match(/^(\w+)'s Turn/i)?.[1];
-    const round = screen.getByText(/^Round \d+$/).textContent.match(/\d+/)[0];
+    const round = screen.getByText(/^Round \d+( of \d+)?$/).textContent.match(/\d+/)[0];
     // Nonsense words, one a round: a real word can name a pack show, which a
     // judge may not lock if it does not fit, and a one-character word never
     // tells two answers apart, so "Zzyzx 1" and "Zzyzx 2" would be a repeat.
@@ -127,6 +127,50 @@ describe('AniDodge, played locally', { timeout: 60000 }, () => {
     expect(screen.getByRole('region', { name: /survivor: bo/i })).toBeTruthy();
     expect(errors).not.toHaveBeenCalled();
   }, 30000);
+
+  it('takes turns to judge: every player judges twice and every player is recorded once', async () => {
+    const user = userEvent.setup();
+    await start(user, { prompts: 'ladder', judging: 'turns', judgeTurns: 2, seconds: 60 });
+    expect(screen.getByText('Round 1 of 6')).toBeTruthy();
+    expect(screen.getByText('Caden judges this round, then Ayu.')).toBeTruthy();
+    const log = await playToEnd(user);
+    expect(log.filter((s) => s === 'next')).toHaveLength(6);
+    expect(log.filter((s) => s === 'begin')).toHaveLength(18);
+    // Caden and Ayu say the same thing every round, Bo never does. Each of
+    // the two catches the other twice and gets past Bo twice; Bo is never caught.
+    const shown = document.body.textContent;
+    expect(shown).toMatch(/4 points/);
+    const history = JSON.parse(localStorage.getItem('aniarcade_history'));
+    for (const n of NAMES) {
+      const lines = history[profileIdFromName(n)];
+      expect(lines, n).toHaveLength(1);
+      // Points never go into a record that keeps lives as this game's score.
+      expect(lines[0].score ?? null, n).toBeNull();
+    }
+    expect(errors).not.toHaveBeenCalled();
+  });
+
+  it('comes back halfway through a round of turns, on the handoff and never on an answer', async () => {
+    const user = userEvent.setup();
+    await start(user, { prompts: 'ladder', judging: 'turns', judgeTurns: 1, seconds: 60 });
+    // Round one played, and the first answer of round two locked in.
+    let nexts = 0;
+    while (nexts < 1) if (await step(user) === 'next') nexts++;
+    await step(user);
+    await step(user);
+    cleanup();
+    renderArcade(<AniDodgeGame onExit={() => {}} />);
+    await user.click(screen.getByRole('button', { name: /play on this device/i }));
+    await waitFor(() => expect(screen.getByRole('button', { name: /resume game/i }).disabled).toBe(false));
+    await user.click(screen.getByRole('button', { name: /resume game/i }));
+    expect(screen.getByText('Round 2 of 3')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /start my clock/i })).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/Zzyzx2|Qwvx2/);
+    const log = await playToEnd(user);
+    expect(log.filter((s) => s === 'next')).toHaveLength(2);
+    const history = JSON.parse(localStorage.getItem('aniarcade_history'));
+    for (const n of NAMES) expect(history[profileIdFromName(n)], n).toHaveLength(1);
+  });
 
   it('lets the judge pick each prompt', async () => {
     const user = userEvent.setup();

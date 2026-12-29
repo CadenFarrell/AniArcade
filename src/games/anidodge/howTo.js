@@ -14,14 +14,14 @@ export const HOW_TO = {
         'One player is the judge for the whole game.',
         'A prompt comes up, like “Comedy anime set at a school”.',
         `Everyone types one answer in secret, in ${DEFAULT_PREFS.seconds} seconds. Then all are shown.`,
-        'The next prompt is narrower, so it gets harder.',
+        'Each prompt is narrower than the last.',
       ],
     },
     {
       title: 'Losing a life',
       items: [
         `You start with ${DEFAULT_PREFS.lives} lives. You lose one if your answer matches the judge’s.`,
-        'You also lose one if it doesn’t fit, is blank, or repeats.',
+        'Also for one that doesn’t fit, is blank, or repeats.',
         'If a round would knock everyone out, it doesn’t count.',
         'The last dodger with a life wins.',
       ],
@@ -29,7 +29,7 @@ export const HOW_TO = {
     {
       title: 'Checking',
       items: [
-        'The game checks each answer. The table decides on any it doesn’t know.',
+        'The game checks answers. The table decides the rest.',
         'Marked wrong by mistake? Press Challenge.',
       ],
     },
@@ -38,6 +38,7 @@ export const HOW_TO = {
       items: [
         'Choose shows: turn off shows you don’t want.',
         'Prompts: the judge can also pick or write them.',
+        'Take turns judging: play for points, not lives.',
       ],
     },
   ],
