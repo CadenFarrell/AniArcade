@@ -12,6 +12,8 @@
 // A src containing "broken" fires `error` instead, for the unplayable path. One
 // containing "slow" knows its length but has downloaded nothing: its play()
 // waits until finishBuffering(element), as a real one on a bad connection does.
+// "stuck" is the same until the player asks again (its ?r= retry), and
+// freeze(element) stops a song that is already playing, with no event either way.
 
 const DURATION = 90;
 const state = new WeakMap();
@@ -30,6 +32,13 @@ export function finishBuffering(el) {
   waiting.forEach((go) => go());
 }
 
+/** Stops the song where it is, the way a download dying partway through does. */
+export function freeze(el) {
+  const s = st(el);
+  s.base = el.currentTime;
+  s.startedAt = null;
+}
+
 let installed = false;
 
 export function installMediaStubs() {
@@ -43,6 +52,7 @@ export function installMediaStubs() {
       const s = st(this);
       s.base = 0;
       s.startedAt = null;
+      s.waiting = [];
       const src = this.getAttribute('src') ?? this.src ?? '';
       // A microtask, not a timer: the fake clock must not have to move for a
       // clip to finish loading, or every clip would sit on "Loading…" until
@@ -50,7 +60,7 @@ export function installMediaStubs() {
       queueMicrotask(() => {
         if (!src) return;
         if (/broken/.test(src)) { this.dispatchEvent(new Event('error')); return; }
-        s.ready = /slow/.test(src) ? 1 : 4;
+        s.ready = /slow/.test(src) || (/stuck/.test(src) && !/[?&]r=/.test(src)) ? 1 : 4;
         this.dispatchEvent(new Event('loadedmetadata'));
         if (s.ready === 4) this.dispatchEvent(new Event('canplay'));
       });

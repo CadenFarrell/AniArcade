@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Button, Icon } from '../../../shared/ui';
 import ClipDeck from './ClipDeck';
 import { MAX_LOAD_ATTEMPTS } from './ClipPlayer';
+import { watchForStall } from './stallWatch';
 
 // The online clip player. Where ClipPlayer just plays a song on its one device,
 // this coordinates every device onto the SAME moment at the SAME instant, which
@@ -37,6 +38,10 @@ import { MAX_LOAD_ATTEMPTS } from './ClipPlayer';
 // where nothing else ends a song, nobody could get past it. Now it says ready on
 // failing, the rest of the room hears the song, and that player answers from
 // what the others are hearing.
+//
+// A PHONE THAT GOES QUIET LOADS THE SONG AGAIN (stallWatch.js) and joins where the
+// room is. What it cannot see is a phone that is playing and silent, so "Can't hear
+// it?" does the same by hand, from a tap, which also unlocks a blocked element.
 //
 // Like ClipPlayer, the music runs the whole window and on until the reveal;
 // `windowSeconds` only fills the bar and fires onWindowEnded. The CDN quirks
@@ -97,6 +102,8 @@ export default function SyncedClipPlayer({
   const loadRef = useRef(null);
   const primingRef = useRef(null);
   const wasPausedRef = useRef(false);
+  // Loads this clip again and goes straight back into the song (set per clip).
+  const rejoinRef = useRef(null);
 
   // Effects below are armed once per clip, so they'd capture stale callbacks.
   const readyRef = useRef(onReady); readyRef.current = onReady;
@@ -105,6 +112,10 @@ export default function SyncedClipPlayer({
   const unplayableRef = useRef(onUnplayable); unplayableRef.current = onUnplayable;
   const progressRef = useRef(onProgress); progressRef.current = onProgress;
   const playedRef = useRef(playedMs); playedRef.current = playedMs;
+  // Whether this phone should be making sound right now, for the stall watch.
+  const shouldSoundRef = useRef(null);
+  shouldSoundRef.current = () => (state === 'armed' || state === 'playing') && !paused && !revealed
+    && clipStartAt != null && Date.now() + serverOffset >= clipStartAt;
 
   // Tells the room, once per clip.
   function sayReady(load) {
@@ -154,8 +165,7 @@ export default function SyncedClipPlayer({
     reportedRef.current = -1;
     wasPausedRef.current = false;
     primingRef.current = null;
-    const load = { told: false, capTimer: null };
-    loadRef.current = load;
+    loadRef.current = { told: false, capTimer: null };
     setTold(false);
     setState('loading');
     setElapsed(0);
@@ -164,13 +174,54 @@ export default function SyncedClipPlayer({
     let cancelled = false;
     let tries = 1;
     let stallTimer = null;
+    // Never the same URL twice, or a retry could be served the response that failed.
+    let bust = 1;
+    let rejoining = false;
 
     // Failing is still "ready" — see the note at the top.
     const fail = () => {
+      clearInterval(tickRef.current);
+      audio.pause();
       setState('error');
       unplayableRef.current?.();
-      sayReady(load);
+      sayReady(loadRef.current);
     };
+
+    const loadAgain = () => {
+      bust += 1;
+      setAttempt(tries);
+      audio.src = `${src}${src.includes('?') ? '&' : '?'}r=${bust}`;
+      audio.load();
+      armStallTimer();
+    };
+
+    // A new load object, so a play() still hanging on the old download can neither
+    // hold this one up nor touch it when it finally settles.
+    const rejoin = () => {
+      const { told, capTimer } = loadRef.current;
+      clearTimeout(capTimer);
+      clearInterval(tickRef.current);
+      loadRef.current = { told, capTimer: null };
+      primingRef.current = null;
+      rejoining = true;
+      audio.pause();
+      audio.muted = false;
+      audio.volume = 1;
+      setState('loading');
+      loadAgain();
+    };
+    rejoinRef.current = () => {
+      tries = 1;
+      rejoin();
+      // Inside the tap, which is what unlocks the element; startPlayback plays it
+      // properly once the song is back.
+      audio.play()?.catch(() => {});
+    };
+    const stopWatching = watchForStall(audio, () => shouldSoundRef.current(), () => {
+      if (tries >= MAX_LOAD_ATTEMPTS) { fail(); return; }
+      tries += 1;
+      rejoin();
+    });
 
     const armStallTimer = () => {
       clearTimeout(stallTimer);
@@ -178,10 +229,7 @@ export default function SyncedClipPlayer({
         if (cancelled || audio.readyState > 0) return;
         if (tries < MAX_LOAD_ATTEMPTS) {
           tries += 1;
-          setAttempt(tries);
-          audio.src = `${src}${src.includes('?') ? '&' : '?'}r=${tries}`;
-          audio.load();
-          armStallTimer();
+          loadAgain();
         } else {
           fail();
         }
@@ -196,10 +244,16 @@ export default function SyncedClipPlayer({
       // Shared fraction, not Math.random(), so every device lands on the same spot.
       offsetRef.current = Math.min(latest, clipFraction * latest);
       audio.currentTime = offsetRef.current;
+      if (rejoining) {
+        rejoining = false;
+        sayReady(loadRef.current);
+        startPlayback();
+        return;
+      }
       // Already unlocked by an earlier song's tap: no gate, just buffer.
       if (shared?.primed) {
         setState('armed');
-        primeThenReady(load);
+        primeThenReady(loadRef.current);
       } else {
         setState('gate');
       }
@@ -226,8 +280,10 @@ export default function SyncedClipPlayer({
 
     return () => {
       cancelled = true;
+      clearTimeout(loadRef.current.capTimer);
       loadRef.current = null;
-      clearTimeout(load.capTimer);
+      rejoinRef.current = null;
+      stopWatching();
       clearTimeout(stallTimer);
       clearInterval(tickRef.current);
       clearTimeout(startTimerRef.current);
@@ -347,8 +403,15 @@ export default function SyncedClipPlayer({
     // different places.
     if (wasPausedRef.current && !revealed) joinRoom(audio);
     wasPausedRef.current = false;
-    audio.play().catch(() => {});
-  }, [paused, revealed, state]);
+    const load = loadRef.current;
+    audio.play().catch((err) => {
+      // Refused outright: offer the button. Any other rejection is this play() being
+      // overtaken by a pause or a new load, which is not a phone in trouble.
+      if (loadRef.current !== load || err?.name !== 'NotAllowedError') return;
+      shared?.markPrimed(false);
+      setState('blocked');
+    });
+  }, [paused, revealed, state, shared]);
 
   function replay() {
     const audio = audioRef.current;
@@ -369,9 +432,14 @@ export default function SyncedClipPlayer({
       )}
 
       {state === 'error' && (
-        <p className="py-2 text-lg">
-          <Icon name="warning" /> Your device couldn’t load the song. You can still guess.
-        </p>
+        <>
+          <p className="py-2 text-lg">
+            <Icon name="warning" /> Your device couldn’t load the song. You can still guess.
+          </p>
+          {clipStartAt != null && !revealed && (
+            <Button variant="secondary" size="sm" onClick={() => rejoinRef.current?.()}>Try the song again</Button>
+          )}
+        </>
       )}
 
       {state === 'gate' && (
@@ -393,7 +461,12 @@ export default function SyncedClipPlayer({
       )}
 
       {state === 'playing' && !revealed && (
-        <p className="py-2 font-display text-lg font-bold">Listen…</p>
+        <>
+          <p className="py-2 font-display text-lg font-bold">Listen…</p>
+          {!paused && (
+            <Button variant="secondary" size="sm" onClick={() => rejoinRef.current?.()}>Can’t hear it?</Button>
+          )}
+        </>
       )}
 
       {state === 'blocked' && (

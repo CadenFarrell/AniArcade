@@ -96,6 +96,8 @@ const DENY_START = [
   // The host's way past a phone that never tapped ready (AniTune's StartWithout):
   // every bot taps, so a press would only start a song early.
   'start without them',
+  // Loading a silent song again (AniTune's SyncedClipPlayer): never a step in a game.
+  'can’t hear it', 'try the song again',
   // Taking back a mis-tap (AniGuess's TalkTurn; its "Change to No" is refused by
   // 'change'): pressed at random it would rewind the game for ever.
   'undo',

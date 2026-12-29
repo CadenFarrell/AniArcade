@@ -148,6 +148,11 @@ A guess that fits two shows is a coin toss, not an answer.
   "Waiting for everyone…" forever; it answers from what the others hear.
   - **Ready means buffered**: a silent play fills the buffer first, for five seconds at most.
   - **A late phone joins where the room is** (`promptPlayedMs`), at its start and after a buzz.
+  - **A song that should be sounding and is not is loaded again** (`stallWatch.js`, both players:
+    `currentTime` still for five seconds, three loads at most), and online it rejoins where the room
+    is. The CDN can stop partway with no event at all, and the load timeout only covers the time
+    before the song's length is known: a friend sat in silence with the menu music still playing
+    (2026-12-28). "Can't hear it?" does the same by hand, for what a phone cannot see about itself.
   - **A player who never taps** holds the song until the host presses "Start without them", offered
     after ten seconds (`StartWithout.jsx`). Their tap still joins the song partway through. Not a
     timeout, because a song can cost a life.

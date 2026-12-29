@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, Icon } from '../../../shared/ui';
 import ClipDeck from './ClipDeck';
+import { watchForStall } from './stallWatch';
 
 // Plays a song from the dealt offset until the answer is out.
 //
@@ -75,6 +76,13 @@ export default function ClipPlayer({
   const progressRef = useRef(onProgress);
   progressRef.current = onProgress;
   const reportedRef = useRef(-1);
+  // A play() has been asked for and not refused, so the song should be sounding.
+  const wantRef = useRef(false);
+  // Counts the loads: a play() left hanging by a stalled download must not speak for
+  // the load that replaced it.
+  const loadRef = useRef(0);
+  const heldRef = useRef(false);
+  heldRef.current = paused || revealed;
 
   useEffect(() => {
     const ownElement = !shared?.element;
@@ -94,27 +102,47 @@ export default function ClipPlayer({
     let cancelled = false;
     let tries = 1;
     let stallTimer = null;
+    // Where a song that stalled mid-play picks up again.
+    let resumeAt = null;
+    loadRef.current += 1;
+    wantRef.current = false;
 
     // A 503 leaves the element silently stalled, so treat "no metadata yet" as
     // a failure and reload rather than waiting on an error that never comes.
+    const giveUp = () => {
+      wantRef.current = false;
+      clearInterval(tickRef.current);
+      audio.pause();
+      setState('error');
+      onPlaybackError?.(new Error('Clip stalled (CDN unavailable)'));
+      unplayableRef.current?.();
+    };
+    const loadAgain = () => {
+      tries += 1;
+      loadRef.current += 1;
+      wantRef.current = false;
+      clearInterval(tickRef.current);
+      setAttempt(tries);
+      // Cache-bust so the retry is not served the same failed response.
+      audio.src = `${src}${src.includes('?') ? '&' : '?'}r=${tries}`;
+      audio.load();
+      armStallTimer();
+    };
     const armStallTimer = () => {
       clearTimeout(stallTimer);
       stallTimer = setTimeout(() => {
         if (cancelled || audio.readyState > 0) return;
-        if (tries < MAX_LOAD_ATTEMPTS) {
-          tries += 1;
-          setAttempt(tries);
-          // Cache-bust so the retry is not served the same failed response.
-          audio.src = `${src}${src.includes('?') ? '&' : '?'}r=${tries}`;
-          audio.load();
-          armStallTimer();
-        } else {
-          setState('error');
-          onPlaybackError?.(new Error('Clip stalled (CDN unavailable)'));
-          unplayableRef.current?.();
-        }
+        if (tries < MAX_LOAD_ATTEMPTS) loadAgain();
+        else giveUp();
       }, STALL_TIMEOUT_MS);
     };
+    // The same stall once the song's length is known (stallWatch.js).
+    const stopWatching = watchForStall(audio, () => wantRef.current && !heldRef.current, () => {
+      if (tries >= MAX_LOAD_ATTEMPTS) { giveUp(); return; }
+      resumeAt = audio.currentTime;
+      setState('loading');
+      loadAgain();
+    });
 
     const onLoaded = () => {
       if (cancelled) return;
@@ -125,9 +153,11 @@ export default function ClipPlayer({
       const duration = Number.isFinite(audio.duration) ? audio.duration : 0;
       const latest = Math.max(0, duration - windowSeconds - 2);
       offsetRef.current = Math.min(latest, fraction * latest);
-      audio.currentTime = offsetRef.current;
+      const resuming = resumeAt != null;
+      audio.currentTime = Math.max(offsetRef.current, resumeAt ?? 0);
+      resumeAt = null;
       setState('ready');
-      if (autoPlay) startPlayback(audio);
+      if (autoPlay || resuming) startPlayback(audio);
     };
 
     const onError = () => {
@@ -141,6 +171,7 @@ export default function ClipPlayer({
     // The song itself ran out — the only place the music stops on its own now.
     const onEnded = () => {
       if (cancelled) return;
+      wantRef.current = false;
       clearInterval(tickRef.current);
       setState('done');
       if (!windowEndedRef.current) { windowEndedRef.current = true; endedRef.current?.(); }
@@ -154,6 +185,9 @@ export default function ClipPlayer({
 
     return () => {
       cancelled = true;
+      loadRef.current += 1;
+      wantRef.current = false;
+      stopWatching();
       clearTimeout(stallTimer);
       clearInterval(tickRef.current);
       audio.removeEventListener('loadedmetadata', onLoaded);
@@ -189,17 +223,23 @@ export default function ClipPlayer({
     if (!audio) return;
     clearInterval(tickRef.current);
     audio.volume = 1;
-    const startedAt = audio.currentTime;
-    setElapsed(0);
+    // The clip's own start, so a song that stalled keeps its place on the bar.
+    const startedAt = offsetRef.current;
+    const load = loadRef.current;
+    wantRef.current = true;
+    setElapsed(audio.currentTime - startedAt);
 
     // The guess window opens here rather than on mount: play() resolving is the
     // first moment anyone can actually hear anything, and a clock started while
     // the CDN was still stalling would be scoring the connection.
     audio.play().then(() => {
+      if (loadRef.current !== load) return;
       shared?.markPrimed(true);
       setState('playing');
       startedRef.current?.();
     }).catch((err) => {
+      if (loadRef.current !== load) return;
+      wantRef.current = false;
       // Autoplay without a gesture is refused by every browser; fall back to
       // showing the button rather than looking broken. Whatever we thought,
       // this element is not unlocked.
