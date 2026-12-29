@@ -45,16 +45,32 @@ import { isTheme } from './themes';
 import { cleanShowsOff } from '../../shared/utils/showFilter';
 
 export const MIN_PLAYERS = 3;
-// Eight teams of five is a 60-card board — already a long scroll on a phone —
+// Eight teams of five is a 48-card board — already a long scroll on a phone —
 // and an eight-way ballot per role.
 export const MAX_PLAYERS = 8;
 export const ROLES_PER_ROUND = 5;
 /**
- * How much bigger the board is than the picks it has to cover. At 1.0 the
- * last picker takes whatever is left; at 1.5 there is still a choice at the
- * end, and a card someone was saving can still be sniped.
+ * How long "Auto" plays, by how many are drafting: the first row whose `upTo`
+ * covers the table. A round is five picks each AND a vote, so three rounds is
+ * 45 picks for three players and was 120 for eight (Caden, 2026-12-29).
  */
-export const BOARD_FACTOR = 1.5;
+export const AUTO_ROUNDS = [
+  { upTo: 4, rounds: 3 },
+  { upTo: 6, rounds: 2 },
+  { upTo: MAX_PLAYERS, rounds: 1 },
+];
+
+/**
+ * The Rounds setting as a number for this table. Anything but a whole number
+ * of rounds is "Auto", and a plain number is taken too: that is what a game
+ * saved before Auto holds.
+ */
+export function roundsFor(setting, players) {
+  const chosen = Number(setting);
+  if (Number.isInteger(chosen) && chosen > 0) return chosen;
+  return (AUTO_ROUNDS.find((r) => players <= r.upTo) ?? AUTO_ROUNDS[AUTO_ROUNDS.length - 1]).rounds;
+}
+
 /**
  * The optional line a picker types with a pick ("why them?"), which the
  * voters see on the ballot. One phone line, not an essay: the ballot is a
@@ -69,9 +85,13 @@ export function cleanWhy(text) {
 }
 
 export const picksPerRound = (teams) => teams * ROLES_PER_ROUND;
-export const boardSize = (teams, dealFrom = 'board') => (dealFrom === 'random'
-  ? picksPerRound(teams)
-  : Math.ceil(BOARD_FACTOR * picksPerRound(teams)));
+/**
+ * The cards on a board: every pick, plus one spare a player. With none spare
+ * the last picker takes whatever is left; one each leaves them a choice, and a
+ * card someone was saving can still be sniped. It was half as many again,
+ * which a big table spent the game scrolling (Caden, 2026-12-29).
+ */
+export const boardSize = (teams, dealFrom = 'board') => picksPerRound(teams) + (dealFrom === 'random' ? 0 : teams);
 
 export const isBuild = (game) => game.mode === 'build';
 /** Votes on a ballot, and steps in the reveal: one a role, or one for the build. */

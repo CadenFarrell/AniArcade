@@ -11,7 +11,8 @@ import {
   CLOCK_OPTIONS, DEAL_OPTIONS, DEFAULT_PREFS, MODE_OPTIONS, POOL_OPTIONS, ROLE_DECK_OPTIONS, ROUNDS_OPTIONS, THEME_OPTIONS,
 } from '../prefs';
 import { draftPool } from '../deal';
-import { ROLES_PER_ROUND } from '../rules';
+import { MIN_PLAYERS, ROLES_PER_ROUND, roundsFor } from '../rules';
+import { autoRoundsLine, roundsWord } from '../copy';
 import { ROLE_DECK } from '../roles';
 
 const BUILT_IN_COUNT = ROLE_DECK.length;
@@ -68,14 +69,17 @@ export default function AniDraftSettings({ values, onChange, onReset, players = 
       </SettingHelp>
 
       <Field label="Rounds" htmlFor="anidraft-rounds" className="mb-2">
-        <Select id="anidraft-rounds" value={String(values.rounds)} onChange={(e) => onChange('rounds', Number(e.target.value))}>
-          {ROUNDS_OPTIONS.map((n) => <option key={n} value={String(n)}>{n} round{n === 1 ? '' : 's'}</option>)}
+        <Select id="anidraft-rounds" value={values.rounds} onChange={(e) => onChange('rounds', e.target.value)}>
+          {ROUNDS_OPTIONS.map((n) => <option key={n} value={n}>{n === 'auto' ? 'Auto' : roundsWord(Number(n))}</option>)}
         </Select>
       </Field>
       <SettingHelp
         className="mb-5"
-        more="The first pick moves to the next player each round."
+        more={`Auto is ${autoRoundsLine()}. The first pick moves to the next player each round.`}
       >
+        {/* The count for the table in front of you, so Auto is never a guess. */}
+        {values.rounds === 'auto' && players.length >= MIN_PLAYERS
+          ? `Auto: ${roundsWord(roundsFor('auto', players.length))} for ${players.length} players. ` : ''}
         {`A round is one draft of ${ROLES_PER_ROUND} ${build ? 'characters' : 'roles'} and one vote.`}
       </SettingHelp>
 

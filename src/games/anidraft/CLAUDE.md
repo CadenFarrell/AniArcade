@@ -10,7 +10,8 @@ build on (rules.js, online rooms, presence, settings, profiles, styling) is in t
 social media. Every player is a team. A round:
 
 1. **Deals** five roles from `roles.js`'s deck of 30 (Captain, Final Boss, Comic Relief…).
-2. **Lays one shared board** of `boardSize(n)` = ⌈1.5 × n × 5⌉ characters from the table's lists.
+2. **Lays one shared board** of `boardSize(n)` characters from the table's lists: every pick (n × 5)
+   plus one spare a player, so 30 for five.
 3. **Snake-drafts it.** Seats go forward then back, five laps, and the first seat moves one
    place each round. Each pick goes into one of the picker's open role slots.
 4. **Votes.** Everyone votes once per role for the best pick in it, never their own team.
@@ -27,11 +28,16 @@ It came from Caden's ideas list (`GAME_IDEAS.md`) and was settled in a question 
 - **Secret votes locally**, by passing the phone.
 
 Claude's defaults, which stood:
-- 3 rounds.
 - No pick clock locally, and an optional one online.
 - 3–8 players.
 - A character drafted once only.
 - 5 roles a round.
+
+**Made quicker for big tables** (Caden, 2026-12-29). The board was half as many cards again as the
+picks, and every table played 3 rounds: 75 picks for five, 120 for eight. Now the last picker has
+one spare a player to choose from, and Rounds defaults to **Auto** (`AUTO_ROUNDS`, `roundsFor` in
+`rules.js`: 3 for up to 4 players, 2 for up to 6, 1 above). The pref is text (`'auto'`, `'3'`) so the
+old saved number 3 drops out and returning players get Auto; the game node still stores a number.
 
 Keep the snake draft into roles, and the role-by-role vote, as the default game.
 

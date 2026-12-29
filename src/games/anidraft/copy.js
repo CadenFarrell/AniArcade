@@ -1,4 +1,4 @@
-import { MAX_PLAYERS, MIN_PLAYERS, ROLES_PER_ROUND, boardSize, isBuild, picksPerRound } from './rules';
+import { AUTO_ROUNDS, MAX_PLAYERS, MIN_PLAYERS, ROLES_PER_ROUND, boardSize, isBuild, picksPerRound, roundsFor } from './rules';
 
 export const TAGLINE = 'Draft a team from everyone’s lists, then vote on the best';
 
@@ -9,6 +9,13 @@ export const TAGLINE = 'Draft a team from everyone’s lists, then vote on the b
  * fill later boards, which is why this is not boards × rounds.
  */
 export const cardsNeeded = (players, rounds, dealFrom = 'board') => picksPerRound(players) * rounds + (boardSize(players, dealFrom) - picksPerRound(players));
+
+export const roundsWord = (n) => `${n} round${n === 1 ? '' : 's'}`;
+
+/** What "Auto" plays, row by row: "3 rounds for up to 4 players, 2 for up to 6, 1 for up to 8". */
+export const autoRoundsLine = () => AUTO_ROUNDS
+  .map((r, i) => (i ? `${r.rounds} for up to ${r.upTo}` : `${roundsWord(r.rounds)} for up to ${r.upTo} players`))
+  .join(', ');
 
 /** "Only mine" needs a round's worth of written roles: a round deals five different ones. */
 export const MIN_OWN_ROLES = ROLES_PER_ROUND;
@@ -61,10 +68,11 @@ export function setupStatus({ count, settings, poolSize, ownRoles = 0, online = 
     };
   }
   if (count > MAX_PLAYERS) return { ready: false, status: `AniDraft seats up to ${MAX_PLAYERS} players.` };
-  const need = cardsNeeded(count, settings.rounds, settings.dealFrom);
+  const rounds = roundsFor(settings.rounds, count);
+  const need = cardsNeeded(count, rounds, settings.dealFrom);
   if (poolSize < need) return { ready: false, status: `These lists have ${poolSize} characters, and the game needs ${need}.` };
   if (needsOwnRoles(settings, ownRoles)) {
     return { ready: false, status: `Write at least ${MIN_OWN_ROLES} roles, or use the built-in deck.` };
   }
-  return { ready: true, status: `${count} ${settings.mode === 'build' ? 'players' : 'teams'} · ${settings.rounds} round${settings.rounds === 1 ? '' : 's'} · ${settings.dealFrom === 'random' ? 'random characters' : `${boardSize(count)} cards a board`}` };
+  return { ready: true, status: `${count} ${settings.mode === 'build' ? 'players' : 'teams'} · ${roundsWord(rounds)} · ${settings.dealFrom === 'random' ? 'random characters' : `${boardSize(count)} cards a board`}` };
 }

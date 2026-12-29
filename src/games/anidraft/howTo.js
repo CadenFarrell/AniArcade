@@ -1,4 +1,3 @@
-import { DEFAULT_PREFS } from './prefs';
 import { MAX_PLAYERS, MIN_PLAYERS, ROLES_PER_ROUND } from './rules';
 
 // The game's rules sheet (shared/components/HowToSheet.jsx), built from the
@@ -21,12 +20,13 @@ export const HOW_TO = {
       items: [
         'Everyone votes for the best pick in each role. You can’t vote for yourself.',
         'The top pick scores 1 point. If it’s a tie, they all score.',
-        `Most points after ${DEFAULT_PREFS.rounds} rounds wins. Total votes break a tie.`,
+        'Most points after the last round wins. Total votes break a tie.',
       ],
     },
     {
       title: 'Settings',
       items: [
+        'Rounds: Auto plays fewer at bigger tables.',
         'Best build: take one thing from each character, then vote once on the whole build.',
         'Random characters: you’re dealt one at a time and choose where they go.',
         'Choose shows: turn off shows you don’t want.',

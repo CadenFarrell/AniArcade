@@ -29,7 +29,8 @@ export default makeStrategy({
     mode: ['roles', 'build'],
     dealFrom: ['board', 'random'],
     theme: ['shuffle', 'heist'],
-    rounds: [1, 3],
+    // Text, as prefs.js keeps it: a number is dropped for the default.
+    rounds: ['1', 'auto', '2'],
     // Locally the clock is not on the card at all; online a short one makes
     // the clock's auto-pick happen whenever a bot dawdles past it (it never
     // does at 30s, but the seed axis keeps the path in the matrix).

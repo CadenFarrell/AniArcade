@@ -13,7 +13,7 @@ import { useCustomRoles } from '../hooks/useCustomRoles';
 import { deckRoles } from '../roles';
 import { draftPool } from '../deal';
 import { DEFAULT_PREFS, cleanPrefs } from '../prefs';
-import { MAX_PLAYERS, MIN_PLAYERS } from '../rules';
+import { MAX_PLAYERS, MIN_PLAYERS, roundsFor } from '../rules';
 import { TAGLINE, cardsNeeded, needsOwnRoles, setupStatus } from '../copy';
 import descriptor from '../index';
 
@@ -37,7 +37,8 @@ export default function DraftSetup({ onStart, onBack }) {
   );
   const { status, ready } = setupStatus({ count: players.length, settings, poolSize, ownRoles: ownRoles.length });
   const fewOwn = needsOwnRoles(settings, ownRoles.length);
-  const short = players.length >= MIN_PLAYERS && poolSize < cardsNeeded(players.length, settings.rounds, settings.dealFrom);
+  const rounds = roundsFor(settings.rounds, players.length);
+  const short = players.length >= MIN_PLAYERS && poolSize < cardsNeeded(players.length, rounds, settings.dealFrom);
 
   const handleImported = (merged) => {
     saveProfile(merged);
@@ -64,8 +65,8 @@ export default function DraftSetup({ onStart, onBack }) {
             />
             {short && (
               <Banner tone="warning" className="mb-4">
-                These lists hold too few characters for this many rounds. Tap a player’s face to
-                add or update their list, play fewer rounds{settings.sharedOnly ? ', or turn off “Shared characters only” (More settings)' : settings.pool === 'main' ? ', or let anyone on the lists come up (More settings)' : ''}.
+                These lists hold too few characters for this game. Tap a player’s face to
+                add or update their list{rounds > 1 ? ', play fewer rounds' : ''}{settings.sharedOnly ? ', or turn off “Shared characters only” (More settings)' : settings.pool === 'main' ? ', or let anyone on the lists come up (More settings)' : ''}.
               </Banner>
             )}
           </>

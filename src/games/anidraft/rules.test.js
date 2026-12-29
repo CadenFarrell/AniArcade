@@ -35,8 +35,18 @@ describe('the snake', () => {
   });
 
   it('deals a board half as big again as the picks', () => {
-    expect(rules.boardSize(3)).toBe(23);
-    expect(rules.boardSize(8)).toBe(60);
+    expect(rules.boardSize(3)).toBe(18);
+    expect(rules.boardSize(4)).toBe(24);
+    expect(rules.boardSize(5)).toBe(30);
+    expect(rules.boardSize(8)).toBe(48);
+  });
+
+  it('plays fewer rounds at a bigger table on Auto, and exactly the number anybody chose', () => {
+    expect([3, 4, 5, 6, 7, 8].map((n) => rules.roundsFor('auto', n))).toEqual([3, 3, 2, 2, 1, 1]);
+    expect(rules.roundsFor('5', 8)).toBe(5);
+    // A game saved before Auto holds a plain number.
+    expect(rules.roundsFor(3, 8)).toBe(3);
+    expect(rules.roundsFor(undefined, 5)).toBe(2);
   });
 });
 

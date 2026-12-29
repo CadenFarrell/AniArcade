@@ -126,7 +126,7 @@ describe('AniDraft, one device', { timeout: 60000 }, () => {
   it('plays a one-round game from Start to the final scores', async () => {
     const user = userEvent.setup();
     const names = ['Ann', 'Ben', 'Cal'];
-    await start(user, names, { rounds: 1, pool: 'main', pickClock: 0 });
+    await start(user, names, { rounds: '1', pool: 'main', pickClock: 0 });
 
     // The roles can be reshuffled until the first pick, and not after.
     await user.click(screen.getByRole('button', { name: 'Shuffle roles' }));
@@ -146,7 +146,7 @@ describe('AniDraft, one device', { timeout: 60000 }, () => {
   it('plays three rounds, each with a fresh board', async () => {
     const user = userEvent.setup();
     const names = ['Ann', 'Ben', 'Cal'];
-    await start(user, names, { rounds: 3, pool: 'main', pickClock: 0 });
+    await start(user, names, { rounds: '3', pool: 'main', pickClock: 0 });
     const seen = new Set();
     for (let r = 0; r < 3; r++) {
       const board = screen.getAllByRole('button', { name: /^Take / }).map((b) => b.getAttribute('aria-label'));
@@ -170,7 +170,7 @@ describe('AniDraft, one device', { timeout: 60000 }, () => {
     const names = ['Ann', 'Ben', 'Cal'];
     const written = ['Karaoke Partner', 'Group Chat Admin', 'Night Owl', 'Plus One', 'Tour Guide', 'Snack Dealer'];
     seedProfiles(makeTable(names));
-    localStorage.setItem('aniarcade_game_prefs', JSON.stringify({ anidraft: { rounds: 1, pool: 'main', pickClock: 0, roleDeck: 'mine' } }));
+    localStorage.setItem('aniarcade_game_prefs', JSON.stringify({ anidraft: { rounds: '1', pool: 'main', pickClock: 0, roleDeck: 'mine' } }));
     localStorage.setItem('aniarcade_last_tables', JSON.stringify({ anidraft: names.map(profileIdFromName) }));
     renderArcade(<AniDraftGame onExit={() => {}} />);
     await user.click(screen.getByRole('button', { name: /play on this device/i }));
@@ -214,7 +214,7 @@ describe('AniDraft, one device', { timeout: 60000 }, () => {
     const user = userEvent.setup();
     const names = ['Ann', 'Ben', 'Cal'];
     const build = mode === 'build';
-    await start(user, names, { rounds: 1, mode, dealFrom, theme: 'fight' });
+    await start(user, names, { rounds: '1', mode, dealFrom, theme: 'fight' });
 
     if (build) {
       expect(screen.getByText('Who wins the fight?')).toBeTruthy();

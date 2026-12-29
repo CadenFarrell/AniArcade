@@ -107,7 +107,7 @@ export function useDraftRoom() {
         mode: settings.mode,
         dealFrom: settings.dealFrom,
         themePick: settings.theme,
-        rounds: settings.rounds,
+        rounds: rules.roundsFor(settings.rounds, here.length),
         pool: settings.pool,
         showsOff: settings.showsOff ?? [],
         sharedOnly: settings.sharedOnly,

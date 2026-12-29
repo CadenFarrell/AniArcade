@@ -15,7 +15,7 @@ export function useDraftRound(players, settings, { resumed = null, onProgress = 
     mode: settings.mode,
     dealFrom: settings.dealFrom,
     themePick: settings.theme,
-    rounds: settings.rounds,
+    rounds: rules.roundsFor(settings.rounds, players.length),
     pool: settings.pool,
     showsOff: settings.showsOff ?? [],
     sharedOnly: settings.sharedOnly,

@@ -13,9 +13,11 @@ import { cleanShowsOff } from '../../shared/utils/showFilter';
 //                    picker one character, who goes in a slot blind to the next.
 //   theme: 'shuffle' — a 'build' round's theme: a new one each round, or the
 //                    one named here. The host can still change it at the table.
-//   rounds: 3      — three drafts, with the first pick moving a seat each
-//                    round: enough for a comeback, short enough for one
-//                    sitting (a round is a draft AND a five-role vote).
+//   rounds: 'auto' — fewer drafts for a bigger table (rules.js's AUTO_ROUNDS),
+//                    so every table is one sitting. Kept as TEXT on purpose:
+//                    Start saves the whole card, so everyone who had played
+//                    held the old default, the number 3, and mergePrefs drops
+//                    it for being a number. roundsFor() makes it a count.
 //   pool: 'main'   — main characters: the ones a table has opinions about.
 //   pickClock: 0   — no pick clock. Online only (a table on one phone sets
 //                    its own pace); a host with a slow drafter turns it on.
@@ -26,7 +28,7 @@ export const DEFAULT_PREFS = {
   mode: 'roles',
   dealFrom: 'board',
   theme: 'shuffle',
-  rounds: 3,
+  rounds: 'auto',
   pool: 'main',
   pickClock: 0,
   roleDeck: 'both',
@@ -50,7 +52,7 @@ export const THEME_OPTIONS = [
   { value: 'shuffle', label: 'Shuffle each round' },
   ...THEMES.map((t) => ({ value: t.id, label: t.name })),
 ];
-export const ROUNDS_OPTIONS = [1, 3, 5];
+export const ROUNDS_OPTIONS = ['auto', '1', '2', '3', '5'];
 export const ROLE_DECK_OPTIONS = ROLE_DECKS;
 export const POOL_OPTIONS = [
   { value: 'main', label: 'Main characters', blurb: 'Only the leads of each show.' },

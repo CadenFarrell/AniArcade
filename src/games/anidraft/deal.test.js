@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { dealBoard, draftPool, firstDeal, reshuffleDeal, roundDeal } from './deal';
+import { cardsNeeded } from './copy';
 import { ROLE_DECK } from './roles';
 import * as rules from './rules';
 
@@ -72,6 +73,37 @@ describe('a game’s deals', () => {
     const next = roundDeal(players, game);
     expect(next.board.some((c) => game.used.includes(c.key))).toBe(false);
     expect(next.roles.some((r) => game.roles.includes(r))).toBe(false);
+  });
+});
+
+describe('a list with exactly enough characters', () => {
+  it('still fills every board of the game', () => {
+    const need = cardsNeeded(3, 3);
+    const keep = new Set(draftPool(players).slice(0, need).map((c) => c.entry.name));
+    const small = players.map((p) => ({
+      ...p, animeList: p.animeList.map((a) => ({ ...a, characters: a.characters.filter((c) => keep.has(c.name)) })),
+    }));
+    // Counted, not assumed: the pool folds names, so the ids kept are what is left.
+    expect(draftPool(small)).toHaveLength(need);
+    let game = rules.startGame({ ids: small.map((p) => p.id), rounds: 3, ...firstDeal(small) });
+    for (let round = 0; round < 3; round++) {
+      expect(game.phase).toBe('draft');
+      expect(game.board).toHaveLength(rules.boardSize(3));
+      while (game.phase === 'draft') {
+        const by = rules.currentPicker(game);
+        const taken = rules.takenBy(game);
+        const card = game.board.find((c) => !taken.has(c.key));
+        game = { ...game, ...rules.makePick(game, by, card.key, rules.openSlots(game, by)[0]).patch };
+      }
+      for (const id of game.order) {
+        const other = game.order.find((o) => o !== id);
+        game = { ...game, ...rules.castBallot(game, id, Array(rules.ROLES_PER_ROUND).fill(other)).patch };
+      }
+      game = { ...game, ...rules.closeVote(game).patch };
+      while (game.shown < rules.ROLES_PER_ROUND) game = { ...game, ...rules.revealNext(game, game.shown).patch };
+      game = { ...game, ...rules.nextRound(game, roundDeal(small, game)).patch };
+    }
+    expect(game.phase).toBe('finished');
   });
 });
 
