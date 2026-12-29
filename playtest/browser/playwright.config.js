@@ -64,16 +64,18 @@ export default defineConfig({
     { name: 'online', testMatch: /online\.spec\.js/, use: { viewport: { width: 414, height: 860 }, baseURL: EMU } },
     { name: 'offline', testMatch: /offline\.spec\.js/, use: { ...devices['Pixel 7'], baseURL: LOCAL, serviceWorkers: 'allow' } },
   ],
+  // --bypass-lock: since 8.4, Vite refuses a second build or preview of one project, and
+  // this is two of each on purpose, every one with its own folder and port.
   webServer: [
     {
-      command: `npx vite build --outDir dist-playtest --emptyOutDir && npx vite preview --outDir dist-playtest --port ${PORT} --strictPort --host 127.0.0.1`,
+      command: `npx vite build --bypass-lock --outDir dist-playtest --emptyOutDir && npx vite preview --bypass-lock --outDir dist-playtest --port ${PORT} --strictPort --host 127.0.0.1`,
       cwd: ROOT,
       url: LOCAL,
       timeout: 180_000,
       reuseExistingServer: false,
     },
     {
-      command: `npx vite build --outDir dist-playtest-emu --emptyOutDir && npx vite preview --outDir dist-playtest-emu --port ${EMU_PORT} --strictPort --host 127.0.0.1`,
+      command: `npx vite build --bypass-lock --outDir dist-playtest-emu --emptyOutDir && npx vite preview --bypass-lock --outDir dist-playtest-emu --port ${EMU_PORT} --strictPort --host 127.0.0.1`,
       cwd: ROOT,
       url: EMU,
       timeout: 180_000,

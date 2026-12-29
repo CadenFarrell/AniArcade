@@ -17,12 +17,12 @@ import { partGames } from './shard.js';
 const slices = (n) => Array.from({ length: n }, (_, i) => `${i + 1}/${n}`);
 export const PARTS = { local: [''], online: slices(3), browser: slices(5) };
 
-// Which layer a job of playtest.yml vouches for, by its name: "smoke", or
+// Which layer a job of playtest.yml vouches for, by its name: "smoke 1/2", or
 // "sweep / browser 2/3" (the calling job, then playtest-sweep.yml's own). Rename a job
 // there and it must change here, or every push plays everything. The "playtest browser
 // 2/3" of older runs is left out on purpose: those only ever vouched for their own diff.
 export function jobLayer(name) {
-  return /^(smoke)$/.exec(name)?.[1] ?? /^sweep \/ (local|online|browser)\b/.exec(name)?.[1] ?? null;
+  return /^(smoke)\b/.exec(name)?.[1] ?? /^sweep \/ (local|online|browser)\b/.exec(name)?.[1] ?? null;
 }
 
 // The newest commit `layer` was green on in full: every one of its jobs, so two green

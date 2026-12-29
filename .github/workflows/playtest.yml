@@ -13,7 +13,7 @@
 # /actions/runs, and each failing game/layer as an annotation on its check run.
 # The full report (screenshots included) is the run's `playtest-*` artifact.
 #
-# Job names are read by code: scripts/ci-wait.js asks for `smoke`, and
+# Job names are read by code: scripts/ci-wait.js asks for `smoke` (every slice of it), and
 # playtest/core/baseline.js finds a layer's last green commit by them.
 name: Playtest
 
@@ -43,12 +43,13 @@ jobs:
   # The online hooks against the emulator, with the test grace (smoke/vitest.config.js),
   # its files dealt to two machines with an emulator each. More machines, not more workers
   # on one: these tests time real rooms, and a crowded machine fails them for no reason.
-  # Both keep the one name, and everything that reads it wants every job of it green. Every push and night: cheap, and /ship waits on
+  # Whatever reads "smoke" takes both, and wants both green. The slice is in the name
+  # because GitHub adds one of its own, "smoke (1)", to a matrix job without it. Every push and night: cheap, and /ship waits on
   # it before deploying a change to rooms or database.rules.json, which is why it
   # is outside the sweep's queue below. It sits out only a commit it has already
   # passed on (a nightly after a quiet day).
   smoke:
-    name: smoke
+    name: smoke ${{ matrix.part }}/2
     strategy:
       fail-fast: false
       matrix:

@@ -14,8 +14,8 @@ const find = (runs, over = {}) => lastGreen({
 
 describe('jobLayer', () => {
   it('reads the layer from the job names playtest.yml produces, and no others', () => {
-    expect(['smoke', 'sweep / local', 'sweep / online 2/2', 'sweep / plan', 'sweep', 'playtest browser 1/3'].map(jobLayer))
-      .toEqual(['smoke', 'local', 'online', null, null, null]);
+    expect(['smoke', 'smoke 1/2', 'smoke (2)', 'sweep / local', 'sweep / online 2/2', 'sweep / plan', 'sweep', 'playtest browser 1/3'].map(jobLayer))
+      .toEqual(['smoke', 'smoke', 'smoke', 'local', 'online', null, null, null]);
   });
 });
 
@@ -28,8 +28,8 @@ describe('lastGreen', () => {
     ])).toBe('green');
   });
 
-  it('needs both of the smoke suite’s machines, which share one name', async () => {
-    const smoke = (...c) => c.map((x) => job('smoke', x));
+  it('needs both of the smoke suite’s machines', async () => {
+    const smoke = (...c) => c.map((x, i) => job(`smoke ${i + 1}/2`, x));
     expect(await find([
       { event: 'push', head_sha: 'half', jobs: smoke('success', 'failure') },
       { event: 'push', head_sha: 'green', jobs: smoke('success', 'success') },

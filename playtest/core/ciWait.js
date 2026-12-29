@@ -20,6 +20,9 @@ const pace = (workflow) => (workflow === 'CI' ? MINUTE / 2 : MINUTE);
 class GaveUp extends Error {}
 
 const ok = (c) => c === 'success' || c === 'skipped' || c === 'neutral';
+// A job dealt to several machines is every one of its slices: "smoke" is "smoke 1/2" and
+// "smoke 2/2". Asked for by the bare name, it is done when they all are.
+const sliceOf = (jobName) => (j) => j.name === jobName || j.name.startsWith(`${jobName} `);
 const settled = (x) => x.status === 'completed' && x.conclusion != null;
 
 export async function watchRun({ workflow, jobName = null, sha, api, fetch, sleep, log }) {
@@ -75,7 +78,7 @@ export async function watchRun({ workflow, jobName = null, sha, api, fetch, slee
       if (jobName) {
         // The jobs alone, once they are listed: requests are 60 an hour for the
         // whole address, and /ship runs three of these at a time.
-        jobs = (await jobsOf(run)).filter((j) => j.name === jobName);
+        jobs = (await jobsOf(run)).filter(sliceOf(jobName));
         if (jobs.length && jobs.every(settled)) break;
         if (!jobs.length) {
           // Listed after the run finished, or not at all.
