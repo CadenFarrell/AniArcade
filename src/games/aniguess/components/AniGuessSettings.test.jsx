@@ -34,41 +34,26 @@ describe('AniGuessSettings', () => {
   it('drops them online and tells the host their settings apply to everyone', () => {
     mount({ local: false });
     for (const label of LOCAL_ONLY) expect(screen.queryByRole('checkbox', { name: label })).toBeNull();
-    expect(screen.getByRole('checkbox', { name: /turn timer/i })).toBeTruthy();
+    expect(screen.getByLabelText('Turn timer')).toBeTruthy();
     expect(screen.getByText(/you're the host/i)).toBeTruthy();
   });
 
-  it('shows the seconds stepper only while the timer is on', () => {
-    mount({ local: true });
-    expect(screen.queryByRole('textbox', { name: /timer seconds/i })).toBeNull();
-    cleanup();
-    mount({ local: true, values: { ...DEFAULT_PREFS, timerEnabled: true } });
-    expect(screen.getByRole('textbox', { name: /timer seconds/i })).toBeTruthy();
+  it('sets the timer in one list, off or a length of time', async () => {
+    const user = userEvent.setup();
+    const onChange = mount({ local: true });
+    const timer = screen.getByLabelText('Turn timer');
+    expect(timer.selectedOptions[0].textContent).toBe('Off');
+    await user.selectOptions(timer, '90 seconds');
+    expect(onChange.mock.calls).toEqual([['timerSeconds', 90], ['timerEnabled', true]]);
   });
 
   it('reports each option as one key and value', async () => {
     const user = userEvent.setup();
     const onChange = mount({ local: false });
-    // Both live under the fold (shared/components/MoreSettings).
+    // It lives under the fold (shared/components/MoreSettings).
     await openMoreSettings(user);
     await user.click(screen.getByRole('checkbox', { name: /shared shows only/i }));
     expect(onChange).toHaveBeenLastCalledWith('sharedShowsOnly', !DEFAULT_PREFS.sharedShowsOnly);
-    await user.click(screen.getByRole('checkbox', { name: /every show the same chance/i }));
-    expect(onChange).toHaveBeenLastCalledWith('twoStepRandom', !DEFAULT_PREFS.twoStepRandom);
-  });
-
-  it('writes a points slot into a fresh array, leaving the others alone', async () => {
-    const user = userEvent.setup();
-    const before = [...DEFAULT_PREFS.pointsPerPosition];
-    const onChange = mount({ local: false });
-    await openMoreSettings(user);
-    await user.click(screen.getByRole('button', { name: /increase points for 2nd place/i }));
-    const [key, value] = onChange.mock.lastCall;
-    expect(key).toBe('pointsPerPosition');
-    expect(value).toEqual([before[0], before[1] + 1, before[2], before[3]]);
-    // The screens hold DEFAULT_PREFS' array in state after a reset; writing into
-    // it would change the defaults for the rest of the session.
-    expect(DEFAULT_PREFS.pointsPerPosition).toEqual(before);
   });
 
   it('offers "Any popular show", which swaps the list pickers for how well known and the years', async () => {

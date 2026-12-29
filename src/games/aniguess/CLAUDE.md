@@ -14,9 +14,9 @@ right guess locks you in, placed by how few turns it took. A wrong guess, a ques
 timer running out just passes the turn.
 
 **Places count turns, not solve order.** `correctGuess` places a solver after everyone locked
-with FEWER turns, so equal turns share a place. Points come from the table's
-`pointsPerPosition` (default `[3, 2, 1, 0]`; the last slot is everyone who did not place, not
-4th: `prefs.js`'s `POSITIONS`). A match is `DEFAULT_MATCH_ROUNDS` (2) rounds, because a round
+with FEWER turns, so equal turns share a place. Points are
+`pointsPerPosition`, `[3, 2, 1, 0]` (the last slot is everyone who did not place, not 4th): fixed
+in `prefs.js`'s `FIXED_SETTINGS` since 2026-12-29, but still sent with a game's settings. A match is `DEFAULT_MATCH_ROUNDS` (2) rounds, because a round
 runs ten to twenty minutes; 0 is endless.
 
 **Final chances (`LAST_STANDING_TURNS`, `turnsLeft`).** Once one player still here is unsolved
@@ -56,8 +56,9 @@ stats, and awards that need them skip those locks.
 - **`getAssignableAnimeList`**: the assignee's OWN shows. `sharedShowsOnly` narrows them to
   shows at least ONE OTHER player also has, not shows everyone has. One person who can answer
   questions about the show is all a round needs. The settings card says so.
-- **`pickRandomCharacter`**: every distinct character equally likely. With `twoStepRandom`
-  ("Anime-first randomizer"), it picks a show first, then a character in it. A re-roll never
+- **`pickRandomCharacter`**: `twoStepRandom` (always on since 2026-12-29, `FIXED_SETTINGS`) picks a
+  show first, from those with someone left to deal, then a character in it, so the biggest cast
+  is not dealt most. A re-roll never
   hands back what is on screen. A player is not dealt anyone they already were this match
   (`earlierCharacters`), unless that leaves nothing. `dedupeByName` collapses a character
   listed under several shows, so a spin-off does not give them an extra roll.
@@ -155,7 +156,7 @@ Words the playtest strategy (`playtest/strategies/aniguess.js`) presses: "Resume
 random", "Pick manually", "Re-roll", "Confirm", "Approve this pick", "You approved", "Ask a
 Question", "Submit Guess", the "Your question" / "Your guess" boxes with "Ask" / "Guess",
 "Back", "Yes", "No", "Got it", "Wrong", "Pass the device", "Not sure", "Forgot a character?", "Peek at my anime
-list", "New round", "End & see leaderboard", "Final results".
+list", "Next round", "End & see leaderboard", "Final results".
 
 ## Recent deals
 

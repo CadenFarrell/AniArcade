@@ -10,9 +10,9 @@ import { showsWithCharacters } from '../../../shared/utils/showFilter';
 import { eligibleCharacters, fameReport, hasAnyFameData } from '../utils/pool';
 import { FAME_LEVELS, getFame } from '../fame';
 import { SETTING_HELP } from '../help';
-import { DEFAULT_PREFS } from '../prefs';
+import { CHARACTER_POOLS, DEFAULT_PREFS } from '../prefs';
 import { CLUE_SECONDS_OPTIONS, DEFAULT_MATCH_ROUNDS, MAX_CLUE_ROUNDS } from '../rules';
-import { POOLS, isPopularPool } from '../../../shared/showGuess/popularPool';
+import { isPopularPool } from '../../../shared/showGuess/popularPool';
 import PopularDials from '../../../shared/showGuess/PopularDials';
 import MatchLengthSetting from '../../../shared/components/MatchLengthSetting';
 
@@ -60,18 +60,18 @@ export default function AniFakeSettings({ values, onChange, poolEntries, local, 
   return (
     <Card title="Settings" action={<DetailToggle />} padding="lg" className="mb-6">
       {/* Rounds of the MATCH (each a new secret and a new fake) — not to be
-          confused with clue rounds below, which are laps inside one. */}
-      <MatchLengthSetting id="anifake-rounds" value={rounds} defaultRounds={DEFAULT_MATCH_ROUNDS} onChange={onChange} />
+          confused with clues each below, which are laps inside one. */}
+      <MatchLengthSetting id="anifake-rounds" value={rounds} defaultRounds={DEFAULT_MATCH_ROUNDS} roundIs="A round is one secret character, one fake and one vote." onChange={onChange} />
 
       {/* Up front, as in AniGuess: whether anybody needs a list at all is the
           first thing a new table has to know. */}
       <Field label="Characters from" htmlFor="anifake-pool" className="mb-2">
-        <Select id="anifake-pool" value={values.pool} onChange={(e) => onChange('pool', e.target.value)} className="text-lg">
-          {POOLS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+        <Select id="anifake-pool" value={values.pool} blurbs={CHARACTER_POOLS} onChange={(e) => onChange('pool', e.target.value)} className="text-lg">
+          {CHARACTER_POOLS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
         </Select>
       </Field>
-      <SettingHelp className="mb-5">
-        {popular ? SETTING_HELP.pool.popular : SETTING_HELP.pool.lists}
+      <SettingHelp className="mb-5" forPick>
+        {CHARACTER_POOLS.find((p) => p.id === values.pool)?.blurb}
       </SettingHelp>
 
       <Field label="Clue clock" htmlFor="anifake-clue-seconds" className="mb-2">
@@ -106,13 +106,13 @@ export default function AniFakeSettings({ values, onChange, poolEntries, local, 
 
       {/* The match length, the clue clock and talk mode stay up front (Caden,
           2026-12-01: each card shows the two or three options people change,
-          so a setup screen is not seconds of scrolling). Clue rounds, the card
+          so a setup screen is not seconds of scrolling). Clues each, the card
           check, which shows and how well known fold. */}
       <MoreSettings>
-        <Field label="Clue rounds" htmlFor="anifake-laps" className="mb-2">
+        <Field label="Clues each" htmlFor="anifake-laps" className="mb-2">
           <NumberInput
             id="anifake-laps"
-            ariaLabel="Clue rounds"
+            ariaLabel="Clues each"
             min={1}
             max={MAX_CLUE_ROUNDS}
             value={laps}
@@ -159,7 +159,7 @@ export default function AniFakeSettings({ values, onChange, poolEntries, local, 
             {/* htmlFor/id: Field draws a <label> but only ties it to the control
                 when told which one, and an untied select reads as "combo box". */}
             <Field label="How well known" htmlFor="anifake-fame">
-              <Select id="anifake-fame" value={fame} onChange={(e) => onChange('fame', e.target.value)} className="text-lg">
+              <Select id="anifake-fame" value={fame} blurbs={FAME_LEVELS} onChange={(e) => onChange('fame', e.target.value)} className="text-lg">
                 {FAME_LEVELS.map((f) => (
                   <option key={f.id} value={f.id}>{f.label}</option>
                 ))}
@@ -168,7 +168,7 @@ export default function AniFakeSettings({ values, onChange, poolEntries, local, 
             {/* The short line is the level's own blurb rather than a fixed
                 sentence — it is the only place the difference between the levels is
                 stated, so it has to change with the Select above it. */}
-            <SettingHelp className="mb-2" more={SETTING_HELP.fame.more}>
+            <SettingHelp className="mb-2" forPick more={SETTING_HELP.fame.more}>
               {getFame(fame).blurb}
             </SettingHelp>
           </>

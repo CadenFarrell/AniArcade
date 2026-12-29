@@ -9,19 +9,18 @@ import ModeCard from './ModeCard';
 import { useCustomPrompts } from '../hooks/useCustomPrompts';
 import { eligibleItems, opinionPoolCounts, popularItems } from '../utils/deck';
 import { DEFAULT_PREFS, axisIdOf, resolveSavedAxis, setupFormat } from '../prefs';
-import { AXES, axisForPopular, getAxis, popularAllows } from '../axes';
+import { AXES, axisForPopular, getAxis, isCustom, popularAllows } from '../axes';
 import { usePopularShowList } from '../hooks/usePopularShowList';
-import { modeLines, modeSummary } from '../modeSummary';
 import { BOARD_SIZE } from '../rules';
 import LobbySettings, { HostNote } from '../../../shared/components/LobbySettings';
 import { useLobbySettings } from '../../../shared/hooks/useLobbySettings';
 import SetupLayout, { StartBar } from '../../../shared/components/SetupLayout';
 import descriptor from '../index';
-import { Banner, Button, Card, Field, SettingValue } from '../../../shared/ui';
+import { Banner, Button, Card } from '../../../shared/ui';
 
-// Everything a guest reads: the saved options, plus the mode in words. `lines` is
-// empty for a comparison, and from a host still on the build before it.
-const SHARED_PREFS = { ...DEFAULT_PREFS, summary: '', lines: [] };
+// Everything a guest reads: the saved options, plus the question itself when the
+// host wrote it, since it is on their phone alone and its id means nothing here.
+const SHARED_PREFS = { ...DEFAULT_PREFS, prompt: {} };
 
 // The online lobby. The room code, roster, list import and guest wait card are
 // shared/components/Lobby.jsx; what lives here is AniRank's own host-only
@@ -56,16 +55,11 @@ export default function OnlineLobby({ room }) {
     pool: ownPool, sharedOnly: ownSharedOnly, showsOff: ownShowsOff, scoring: ownScoring,
     blind: ownBlind, format: ownFormat, rounds: ownRounds, axisId: axisIdOf(ownAxis),
   };
-  // What this room will play: these on the host's phone, the host's on a
-  // guest's. The mode goes along in words, since a prompt the host wrote is
-  // on their phone alone and its id means nothing here.
-  const mode = {
-    axis: ownAxis, format: ownPool === 'popular' ? 'round' : ownFormat, online: true,
-    popular: ownPool === 'popular', rounds: ownRounds, scoring: ownScoring,
-  };
-  const shown = useLobbySettings(room, { ...remembered, summary: modeSummary(mode), lines: modeLines(mode) }, SHARED_PREFS);
+  // What this room will play: these on the host's phone, the host's on a guest's.
+  const shown = useLobbySettings(room, { ...remembered, prompt: isCustom(ownAxis) ? ownAxis : {} }, SHARED_PREFS);
   const { pool, sharedOnly, showsOff, scoring, blind, format, rounds } = shown;
-  const axis = room.isHost ? ownAxis : resolveSavedAxis(shown.axisId, []);
+  const hostPrompt = !room.isHost && isCustom(shown.prompt) ? shown.prompt : null;
+  const axis = room.isHost ? ownAxis : hostPrompt ?? resolveSavedAxis(shown.axisId, []);
 
   // Picking a mode resets how it is dealt to that mode's default — see the same
   // handler in AniRankSetup.
@@ -222,34 +216,25 @@ export default function OnlineLobby({ room }) {
       )}
       right={(
         <LobbySettings room={room}>
-          {/* A guest reads what was picked, not a page of what wasn't, in the
-              host's own words: a prompt the host wrote is on their phone alone. */}
-          {room.isHost ? (
-            <ModeCard
-              online
-              format={comparing ? format : 'round'}
-              onFormatChange={handleFormatChange}
-              tierFormat={savedTierFormat}
-              axis={axis}
-              onAxisChange={handleAxisChange}
-              pool={pool}
-              onPoolChange={handlePoolChange}
-              rounds={rounds}
-              scoring={scoring}
-              counts={active.length ? counts : undefined}
-              prompts={prompts}
-              onSavePrompt={savePrompt}
-              onDeletePrompt={deletePrompt}
-            />
-          ) : (
-            <Card title="What you’ll play" className="mb-6">
-              {shown.lines.length
-                ? shown.lines.map(([label, value]) => (
-                  <Field key={label} label={label}><SettingValue>{value}</SettingValue></Field>
-                ))
-                : <p className="text-lg text-fg-strong">{shown.summary}</p>}
-            </Card>
-          )}
+          {/* The same questions for everyone, so a guest can say which they would
+              rather (Caden, 2026-12-29). The counts are the host's alone: a guest's
+              phone cannot count a pool it has not loaded. */}
+          <ModeCard
+            online
+            format={comparing ? format : 'round'}
+            onFormatChange={handleFormatChange}
+            tierFormat={savedTierFormat}
+            axis={axis}
+            onAxisChange={handleAxisChange}
+            pool={pool}
+            onPoolChange={handlePoolChange}
+            rounds={rounds}
+            scoring={scoring}
+            counts={room.isHost && active.length ? counts : undefined}
+            prompts={room.isHost ? prompts : hostPrompt ? [hostPrompt] : []}
+            onSavePrompt={savePrompt}
+            onDeletePrompt={deletePrompt}
+          />
 
           {/* None of the round options mean anything to a comparison: there is
               no deal to make blind, no answer key to score against, and each

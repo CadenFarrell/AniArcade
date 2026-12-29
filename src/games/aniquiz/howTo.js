@@ -23,7 +23,7 @@ export const HOW_TO = {
       items: [
         `Pick a clue worth ${BOARD_VALUES[0]} to ${BOARD_VALUES[BOARD_VALUES.length - 1]}. Harder clues are worth more.`,
         `Daily Double: a hidden clue. Bet up to your score, or ${DD_FLOOR.toLocaleString('en-US')} if you have less.`,
-        'Final round: everyone bets on one last clue and answers in secret.',
+        'Final clue: everyone bets on one last clue and answers in secret.',
       ],
     },
     {

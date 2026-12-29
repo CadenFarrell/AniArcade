@@ -91,7 +91,7 @@ export default function LocalSession({
           onNext={round.nextRound}
           onFinish={() => onFinish(round.totalScores, round.log)}
           onBack={onQuit}
-          backLabel="← Quit session"
+          backLabel="← Quit game"
         />
       );
     }
@@ -167,7 +167,7 @@ export default function LocalSession({
   return (
     <>
       <Backdrop />
-      <Screen onBack={onQuit} backLabel="← Quit session">
+      <Screen onBack={onQuit} backLabel="← Quit game">
         {!round.seat && (
           <Banner tone="warning" className="mb-6">
             Nobody left to take a turn.

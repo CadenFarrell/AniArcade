@@ -26,7 +26,7 @@ import { playSound } from '../services/sound';
 // game outside the hub loses its exit.
 //
 // Labelled "Hub" with a house rather than "← Hub" on purpose — several screens
-// have their own in-flow "← Back" (AniRank's "← Quit round", AniFake's "← Leave
+// have their own in-flow "← Back" (AniRank's "← Leave the game", AniFake's "← Leave
 // the round", "← Back to setup" on the results screens), and two arrow-prefixed
 // controls stacked on top of each other read as the same button. That is the
 // division to keep: **Hub leaves the flow, "← Back" steps within it.** The

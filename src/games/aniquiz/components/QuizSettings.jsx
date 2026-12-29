@@ -1,9 +1,10 @@
 import { POOLS, needsLists, showKeysFor } from '../utils/pool';
 import {
-  ANSWER_SECONDS_RANGE, ANSWER_STYLES, CATEGORY_RANGE, FORMATS, QUIZ_RANGE,
+  ANSWER_SECONDS, ANSWER_STYLES, CATEGORY_RANGE, FORMATS, QUIZ_RANGE,
 } from '../prefs';
 import { BOARD, TYPED } from '../rules';
 import { ROWS, TOPICS } from '../clues';
+import ClockSetting from '../../../shared/components/ClockSetting';
 import MoreSettings from '../../../shared/components/MoreSettings';
 import ShowPicker from '../../../shared/components/ShowPicker';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
@@ -47,18 +48,19 @@ export default function QuizSettings({
           <Select
             id="aniquiz-answer-style"
             value={values.answerStyle}
+            blurbs={ANSWER_STYLES}
             disabled={disabled}
             onChange={(e) => onChange('answerStyle', e.target.value)}
           >
             {ANSWER_STYLES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
           </Select>
         </Field>
-        <SettingHelp className="mb-5">
+        <SettingHelp className="mb-5" forPick>
           {ANSWER_STYLES.find((s) => s.id === values.answerStyle)?.blurb}
         </SettingHelp>
 
         {board ? (
-          <Field label="Categories" htmlFor="aniquiz-categories">
+          <Field label="Categories" htmlFor="aniquiz-categories" className="mb-5">
             <NumberInput
               id="aniquiz-categories"
               ariaLabel="Categories"
@@ -70,7 +72,7 @@ export default function QuizSettings({
             />
           </Field>
         ) : (
-          <Field label="Questions" htmlFor="aniquiz-quiz-length">
+          <Field label="Questions" htmlFor="aniquiz-quiz-length" className="mb-5">
             <NumberInput
               id="aniquiz-quiz-length"
               ariaLabel="Questions"
@@ -83,72 +85,54 @@ export default function QuizSettings({
           </Field>
         )}
 
-        {/* The board's extras and the clock — set once at most tables. The
-            answer style and the length stay up front. */}
-        <MoreSettings about="the game">
-          {board && (
-            <>
-              <Checkbox
-                label="Daily Double"
-                checked={values.dailyDouble}
-                disabled={disabled}
-                onChange={(e) => onChange('dailyDouble', e.target.checked)}
-                className="mb-2"
-              />
-              <SettingHelp
-                indent
-                className="mb-4"
-                more="Never in the top row. A player on zero can still bet up to 1,000."
-              >
-                One hidden clue. Whoever finds it bets on it and answers alone.
-              </SettingHelp>
+        <ClockSetting
+          id="aniquiz-clock"
+          label="Time to answer"
+          values={values}
+          onKey="timed"
+          secondsKey="answerSeconds"
+          times={ANSWER_SECONDS}
+          onChange={onChange}
+          more="With no clock, the host can reveal early."
+        >
+          Out of time counts as a wrong answer.
+        </ClockSetting>
 
-              <Checkbox
-                label="Final round"
-                checked={values.finalRound}
-                disabled={disabled}
-                onChange={(e) => onChange('finalRound', e.target.checked)}
-                className="mb-2"
-              />
-              <SettingHelp
-                indent
-                className="mb-5"
-                more="You see the category, place a bet, then see the clue. Everyone answers in private. A wrong answer loses your bet."
-              >
-                After the board, everyone bets on one last hard clue.
-              </SettingHelp>
-            </>
-          )}
+        {/* The board's extras — set once at most tables. The answer style, the
+            length and the clock stay up front. */}
+        {board && (
+          <MoreSettings about="the game">
+            <Checkbox
+              label="Daily Double"
+              checked={values.dailyDouble}
+              disabled={disabled}
+              onChange={(e) => onChange('dailyDouble', e.target.checked)}
+              className="mb-2"
+            />
+            <SettingHelp
+              indent
+              className="mb-4"
+              more="Never in the top row. A player on zero can still bet up to 1,000."
+            >
+              One hidden clue. Whoever finds it bets on it and answers alone.
+            </SettingHelp>
 
-          <Checkbox
-            label="Timed answers"
-            checked={values.timed}
-            disabled={disabled}
-            onChange={(e) => onChange('timed', e.target.checked)}
-            className="mb-2"
-          />
-          <SettingHelp
-            indent
-            className="mb-3"
-            more="Running out of time costs the clue’s points. With no clock, the host can reveal early."
-          >
-            A countdown on every clue.
-          </SettingHelp>
-          {values.timed && (
-            <Field label="Seconds per clue" htmlFor="aniquiz-answer-seconds" className="ml-10">
-              <NumberInput
-                id="aniquiz-answer-seconds"
-                ariaLabel="Seconds per clue"
-                min={ANSWER_SECONDS_RANGE.min}
-                max={ANSWER_SECONDS_RANGE.max}
-                step={5}
-                value={values.answerSeconds}
-                disabled={disabled}
-                onChange={(answerSeconds) => onChange('answerSeconds', answerSeconds)}
-              />
-            </Field>
-          )}
-        </MoreSettings>
+            <Checkbox
+              label="Final clue"
+              checked={values.finalRound}
+              disabled={disabled}
+              onChange={(e) => onChange('finalRound', e.target.checked)}
+              className="mb-2"
+            />
+            <SettingHelp
+              indent
+              className="mb-5"
+              more="You see the category, place a bet, then see the clue. Everyone answers in private. A wrong answer loses your bet."
+            >
+              After the board, everyone bets on one last hard clue.
+            </SettingHelp>
+          </MoreSettings>
+        )}
       </Card>
 
       <Card title="What clues are about" padding="lg" className="mb-6">
@@ -156,13 +140,14 @@ export default function QuizSettings({
           <Select
             id="aniquiz-pool"
             value={values.pool}
+            blurbs={POOLS}
             disabled={disabled}
             onChange={(e) => onChange('pool', e.target.value)}
           >
             {POOLS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
           </Select>
         </Field>
-        <SettingHelp className="mb-4">{POOLS.find((p) => p.id === values.pool)?.blurb}</SettingHelp>
+        <SettingHelp className="mb-4" forPick>{POOLS.find((p) => p.id === values.pool)?.blurb}</SettingHelp>
 
         {!disabled && (
           <ShowPicker
@@ -273,23 +258,6 @@ function TopicSwitches({ values, onChange, report, disabled }) {
               />
             );
           })}
-        </div>
-
-        {/* Under the switches because it narrows one of them: Famous Lines'
-            count above moves with it. On by default (prefs.js says why). */}
-        <div className="mt-5">
-          <Checkbox
-            checked={values.unconfirmedLines !== false}
-            disabled={disabled || off.has('lines')}
-            onChange={(e) => onChange('unconfirmedLines', e.target.checked)}
-            label={<span className="font-bold text-fg-strong">Unconfirmed famous lines</span>}
-          />
-          <SettingHelp
-            className="mt-1"
-            more="About half the lines are confirmed word for word. The rest are how fans quote them. Turn this off to use only confirmed lines."
-          >
-            Lines whose exact wording no source has confirmed yet.
-          </SettingHelp>
         </div>
       </MoreSettings>
 

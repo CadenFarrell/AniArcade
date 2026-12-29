@@ -54,8 +54,6 @@ export const DEFAULT_PREFS = {
   popularity: DEFAULT_POPULARITY_ID,
   yearFrom: YEAR_MIN,
   yearTo: YEAR_MAX,
-  // Caps how many of one show's themes a round may draw (see pickRound).
-  maxPerAnime: 2,
   // The shows the table left out (ShowPicker, shared/utils/showFilter.js);
   // empty is every show. Only the host's deal reads it.
   showsOff: [],

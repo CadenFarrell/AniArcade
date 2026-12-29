@@ -103,7 +103,7 @@ export function StartBar({ status, ready = false, width = 'lg', field = null, ch
           {status}
         </p>
         {/* max-w-full lets the group wrap inside itself too: two buttons wider
-            than a phone together ("End & See Leaderboard" + "New Round") put
+            than a phone together ("End & See Leaderboard" + "Next round") put
             the second under the first rather than off the edge of the screen. */}
         {children && <div className="ml-auto flex max-w-full shrink-0 flex-wrap justify-end gap-2">{children}</div>}
       </div>

@@ -83,7 +83,7 @@ export default function RoundEnd({
           ) : (
             <>
               <Button variant="neutral" size="lg" onClick={onEndSession}>End game</Button>
-              <NextButton variant="primary" size="lg" onClick={onNewRound}>New Round</NextButton>
+              <NextButton variant="primary" size="lg" onClick={onNewRound}>Next round</NextButton>
             </>
           ))}
         </StartBar>

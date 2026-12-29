@@ -8,8 +8,7 @@ vi.mock('../services/firebase');
 import { renderArcade } from '../testing/arcade';
 import AniGuessSettings from '../../games/aniguess/components/AniGuessSettings';
 import { AXES } from '../../games/anirank/axes';
-import { DEFAULT_PREFS } from '../../games/aniguess/prefs';
-import { POOLS } from '../showGuess/popularPool';
+import { CHARACTER_POOLS, DEFAULT_PREFS, TIMER_SECONDS } from '../../games/aniguess/prefs';
 import LobbySettings from './LobbySettings';
 
 afterEach(cleanup);
@@ -29,11 +28,18 @@ const card = (onChange = vi.fn()) => (
 describe('the settings in a lobby', () => {
   it('shows a guest the host’s card in words, which they can open and not change', () => {
     const { container } = renderArcade(<LobbySettings room={room()}>{card()}</LobbySettings>);
-    expect(screen.getByRole('group', { name: 'Only Ana can change these' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: /^Only Ana can change these/ })).toBeTruthy();
     expect(container.querySelector('input, select, textarea')).toBeNull();
-    expect(screen.getByText('Turn timer').parentElement.textContent).toBe('Turn timerOff');
-    expect(screen.getByText('Rounds').parentElement.textContent).toBe('Rounds3');
-    expect(screen.getByText('Characters from').nextSibling.textContent).toBe(POOLS[0].label);
+    // Every choice, the host's one marked.
+    const choices = (name) => [...screen.getByText(name).nextSibling.children];
+    expect(choices('Turn timer').map((li) => li.textContent)).toEqual(
+      ['Off (picked)', ...TIMER_SECONDS.map((n) => `${n} seconds`)],
+    );
+    expect(screen.getByText('Rounds').parentElement.textContent).toBe('Rounds31 to 20, or Endless');
+    // With a line of its own where the name is not enough.
+    expect(choices('Characters from').map((li) => li.textContent)).toEqual(
+      CHARACTER_POOLS.map((p, i) => `${p.label}${i ? '' : ' (picked)'}${p.blurb}`),
+    );
     // The fold is not a form control, so it still opens.
     const fold = screen.getByText('More settings').closest('details');
     expect(fold.open).toBe(false);
@@ -41,9 +47,6 @@ describe('the settings in a lobby', () => {
     // fieldset, where a browser stops only the form controls.
     fireEvent.click(screen.getByText('More settings'));
     expect(fold.open).toBe(true);
-    // One place a line, never packed into one with commas.
-    expect([...container.querySelectorAll('li')].map((li) => li.textContent))
-      .toEqual(['1st place: 3', '2nd place: 2', '3rd place: 1', 'Everyone else: 0']);
     // Nothing that only the host can use.
     expect(screen.queryByText(/You're the host/)).toBeNull();
     expect(screen.queryByText(/Reset to defaults/)).toBeNull();
@@ -63,7 +66,11 @@ describe('the settings in a lobby', () => {
     );
     expect(container.querySelector('input, select, textarea')).toBeNull();
     // Nor a line about something only the host can do.
-    expect(container.textContent).not.toMatch(/Between \d+ and|categories you wrote|OffOff/);
+    expect(container.textContent).not.toMatch(/Between \d+ and|categories you wrote/);
+    // Every list of choices says which one the host picked, and only one.
+    for (const list of container.querySelectorAll('.setting-options')) {
+      expect(list.querySelectorAll('[data-picked]'), list.textContent).toHaveLength(1);
+    }
     // Mode buttons stay for LobbySettings.css to draw flat; each is one of a picked set.
     for (const b of container.querySelectorAll('button')) expect(b.matches(':disabled')).toBe(true);
   });
@@ -72,9 +79,26 @@ describe('the settings in a lobby', () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     renderArcade(<LobbySettings room={room({ isHost: true })}>{card(onChange)}</LobbySettings>);
-    await user.click(screen.getByRole('checkbox', { name: /Turn timer/ }));
+    await user.selectOptions(screen.getByLabelText('Turn timer'), '60 seconds');
     expect(onChange).toHaveBeenCalledWith('timerEnabled', true);
     expect(screen.getByText(/You're the host/)).toBeTruthy();
+  });
+
+  it('offers a guest every choice the host has, in every card', () => {
+    const players = [{ id: 'a', name: 'Ana', animeList: [] }, { id: 'b', name: 'Ben', animeList: [] }];
+    for (const [game, Card, prefs] of CARDS) {
+      const props = {
+        ...prefs, values: prefs, players, playerCount: 2, online: true, local: false, host: true, onChange: vi.fn(), onReset: vi.fn(),
+        poolEntries: [], customCategories: [], axis: AXES[0], noun: 'characters', remembered: prefs, eligible: 0,
+      };
+      const host = renderArcade(<Card {...props} />);
+      const lists = [...host.container.querySelectorAll('select')].map((s) => s.options.length);
+      host.unmount();
+      const guest = renderArcade(<LobbySettings room={room()}><Card {...props} /></LobbySettings>);
+      const read = [...guest.container.querySelectorAll('.setting-options')].map((l) => l.children.length);
+      for (const n of lists) expect(read, game).toContain(n);
+      guest.unmount();
+    }
   });
 
   it('says who is picking until the settings arrive', () => {

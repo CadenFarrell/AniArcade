@@ -161,7 +161,7 @@ export default function AniRankRound({
         )}
 
         <div className="text-center">
-          <GhostButton onClick={onQuit}>← Quit round</GhostButton>
+          <GhostButton onClick={onQuit}>← Leave the game</GhostButton>
         </div>
       </Screen>
     </>

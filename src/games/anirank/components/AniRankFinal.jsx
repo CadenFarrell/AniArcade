@@ -23,7 +23,7 @@ import descriptor from '../index';
  */
 export default function AniRankFinal({
   players, totalScores = {}, log = [], played = null, rounds = 0, scoring = true, departedIds = [],
-  onPlayAgain, againLabel = 'New match', onBack,
+  onPlayAgain, againLabel = 'New game', onBack,
   // The round just played, `{ boards, deck, axis, subjectId }`, so its boards can
   // still be looked at: moving on from its results used to be the last of them.
   lastRound = null,

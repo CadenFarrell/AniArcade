@@ -143,7 +143,7 @@ export default function LocalGame({ onExit, onBack }) {
   // rather than per screen is what gives the pass-and-play screens inside
   // LocalRound — SecretReveal, CardCheck, VoteScreen, StealScreen and the two
   // interstitials — a way out at all; they had none, and only ClueRound's
-  // "← Leave the round" (which drops back to setup, not home) ever did.
+  // "← Leave the game" (which drops back to setup, not home) ever did.
   const body = () => {
     if (view === 'round' && game) {
       return (

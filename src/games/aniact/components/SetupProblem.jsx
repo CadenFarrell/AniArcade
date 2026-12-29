@@ -5,7 +5,7 @@ export default function SetupProblem({ problem }) {
   if (problem !== 'short') return null;
   return (
     <Banner tone="warning" className="mb-4">
-      These lists have too few cards. Play fewer times round, tick more under “What to act out”, or have someone add or update their list.
+      These lists have too few cards. Act fewer times each, tick more under “What to act out”, or have someone add or update their list.
     </Banner>
   );
 }

@@ -10,16 +10,25 @@ import { MAX_MATCH_ROUNDS, isEndless } from '../utils/match';
  * component so the three games word it alike and store it alike — `rounds` of
  * 0 is endless, and unticking the box goes back to the game's default count.
  *
+ * `roundIs` says what one round of this game is ("One secret character each."):
+ * a bare count could as well have meant a trip round the table (Caden,
+ * 2026-12-29).
+ *
  * Reports through the settings card's `onChange(key, value)` like every other
  * control, since the lobby's settings object is what leaves the host's device.
  */
-export default function MatchLengthSetting({ id, value, defaultRounds, onChange, unit = 'round', className = 'mb-5' }) {
+export default function MatchLengthSetting({ id, value, defaultRounds, onChange, roundIs, className = 'mb-5' }) {
   const endless = isEndless(value);
   const readOnly = useReadOnly();
   return (
     <div className={className}>
       <Field label="Rounds" htmlFor={id} className="mb-2">
-        {readOnly ? <SettingValue>{endless ? 'Endless' : value}</SettingValue> : (
+        {readOnly ? (
+          <>
+            <SettingValue>{endless ? 'Endless' : value}</SettingValue>
+            <small className="setting-range">1 to {MAX_MATCH_ROUNDS}, or Endless</small>
+          </>
+        ) : (
         <div className="flex flex-wrap items-center gap-4">
           {!endless && (
             // w-40: NumberInput's field is w-0 flex-1 (it takes what the two
@@ -45,11 +54,11 @@ export default function MatchLengthSetting({ id, value, defaultRounds, onChange,
         )}
       </Field>
       <SettingHelp
-        more={`Endless keeps going until someone ends it. Then the scores so far decide.`}
+        more="Endless keeps going until someone ends it. Then the scores so far decide."
       >
-        {endless
-          ? `No set length: play ${unit}s until you choose to end.`
-          : `The game ends after the last ${unit}.`}
+        {roundIs} {endless
+          ? 'Play rounds until you choose to end the game.'
+          : 'The game ends after the last round.'}
       </SettingHelp>
     </div>
   );

@@ -1,23 +1,52 @@
 /* A guest reading the host's settings (LobbySettings.jsx). The form controls draw
    themselves as words there (Field.jsx, NumberInput.jsx); what is left is the
-   cards' own mode buttons. Only the picked one stays, flat, and a button that
-   does something goes. Unlayered, so it beats the buttons' own utilities. */
-.host-settings button:not([aria-pressed='true']) {
+   cards' own mode buttons. Every choice stays, as flat words with the picked one
+   ticked, and a button that does something goes. Nothing here may look like a
+   box to press. Unlayered, so it beats the buttons' own utilities. */
+.host-settings button:not([aria-pressed]) {
   display: none;
 }
 .host-settings button {
+  position: relative;
+  display: block;
+  width: 100%;
   border: 0;
-  background: var(--color-surface-2);
+  background: none;
   box-shadow: none;
-  color: var(--color-fg-strong);
+  padding: 0.25rem 0 0.25rem 1.75rem;
+  text-align: left;
+  color: var(--color-fg-body);
   opacity: 1;
   pointer-events: none;
 }
-.host-settings .card-pop button {
-  background: none;
-  padding: 0;
+.host-settings button[aria-pressed='true'] {
+  color: var(--color-fg-strong);
 }
-/* One setting: its value straight after its name, on any width of screen, and
+.host-settings button[aria-pressed='false'] .font-display {
+  font-weight: 500;
+  color: var(--color-fg-body);
+}
+.host-settings button[aria-pressed='false'].font-display {
+  font-weight: 500;
+}
+.host-settings button[aria-pressed='true']::before,
+.setting-options li[data-picked]::before {
+  content: '✓' / '';
+  font-weight: 900;
+  color: var(--color-fg-strong);
+}
+.host-settings button[aria-pressed='true']::before {
+  position: absolute;
+  left: 0.25rem;
+}
+/* Mode buttons that stand on the page rather than in a card (AniTune, AniFrame,
+   AniQuiz) need paper behind their words, over the art. */
+.host-settings > div:has(> button) {
+  border-radius: var(--radius-pop);
+  background: var(--color-surface);
+  padding: 0.75rem 1rem;
+}
+/* One setting: its choices straight after its name, on any width of screen, and
    the same line and gap before every one. The value used to sit at the card's
    far edge, where it was hard to tell which name it went with (Caden,
    2026-12-27). */
@@ -37,16 +66,51 @@
 .host-settings details > div > .setting:first-child {
   border-top: 0;
 }
-.setting > span:not(:has(span))::after {
+.setting-name:not(:has(span)) {
+  color: var(--color-fg-strong);
+}
+.setting-name:not(:has(span))::after {
   content: ': ';
 }
-/* A name with its own blurb under it (AniQuiz's categories): the value leads,
+.setting-range {
+  margin-left: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--color-fg-helper);
+}
+/* Bare choices run on after the name; ones with a line of their own stack. */
+.setting-options:not(.setting-rows) {
+  display: inline;
+}
+/* A line breaks between choices, never inside "30 seconds". */
+.setting-options:not(.setting-rows) li {
+  display: inline-block;
+}
+.setting-options:not(.setting-rows) li:not(:last-child)::after {
+  content: '·';
+  margin: 0 0.375rem;
+}
+.setting-options li[data-picked]::before {
+  margin-right: 0.25rem;
+}
+.setting-rows li {
+  position: relative;
+  margin-top: 0.375rem;
+  padding-left: 1.75rem;
+}
+.setting-rows li[data-picked]::before {
+  position: absolute;
+  left: 0.25rem;
+}
+/* A name with its own blurb under it (AniQuiz's categories): the choice leads,
    since there is no line's end to put it at. */
 .setting:has(> span > span) {
   display: flex;
   flex-direction: row-reverse;
   justify-content: flex-end;
   gap: 0.75rem;
+}
+.setting:has(> span > span) > .setting-options {
+  flex-shrink: 0;
 }
 .host-settings :has(> button, > .setting) {
   display: block;

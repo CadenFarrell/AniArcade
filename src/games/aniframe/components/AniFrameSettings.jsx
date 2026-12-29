@@ -48,7 +48,7 @@ export default function AniFrameSettings({ players, values, index, onChange, dis
         })}
       </div>
 
-      <Card title="The round" action={<DetailToggle />} padding="lg" className="mb-6">
+      <Card title="The game" action={<DetailToggle />} padding="lg" className="mb-6">
         <Field label="Frames" htmlFor="aniframe-round-size" className="mb-5">
           <NumberInput
             id="aniframe-round-size"
@@ -112,6 +112,7 @@ export default function AniFrameSettings({ players, values, index, onChange, dis
           <Select
             id="aniframe-season"
             value={values.seasonMode}
+            blurbs={SEASON_MODES}
             disabled={disabled}
             onChange={(e) => onChange('seasonMode', e.target.value)}
           >
@@ -120,13 +121,14 @@ export default function AniFrameSettings({ players, values, index, onChange, dis
         </Field>
         <SettingHelp
           className="mb-5"
+          forPick
           more="Long shows like One Piece have no clear seasons, so only the show counts for those."
         >
           {SEASON_MODES.find((o) => o.id === values.seasonMode)?.blurb}
         </SettingHelp>
 
         {local && (players?.length ?? 0) > 1 && (
-          <MoreSettings about="the round">
+          <MoreSettings about="the game">
             {values.mode === RACE ? (
               <>
                 <Field label="On one device" htmlFor="aniframe-local-race" className="mb-2">
@@ -165,13 +167,14 @@ export default function AniFrameSettings({ players, values, index, onChange, dis
           <Select
             id="aniframe-pool"
             value={values.pool}
+            blurbs={POOLS}
             disabled={disabled}
             onChange={(e) => onChange('pool', e.target.value)}
           >
             {POOLS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
           </Select>
         </Field>
-        <SettingHelp className="mb-4">{POOLS.find((p) => p.id === values.pool)?.blurb}</SettingHelp>
+        <SettingHelp className="mb-4" forPick>{POOLS.find((p) => p.id === values.pool)?.blurb}</SettingHelp>
 
         {/* The table's pick of shows only means something when the frames come
             from the table's lists. */}
@@ -198,13 +201,14 @@ export default function AniFrameSettings({ players, values, index, onChange, dis
             <Select
               id="aniframe-popularity"
               value={values.popularity}
+              blurbs={POPULARITY_LEVELS}
               disabled={disabled}
               onChange={(e) => onChange('popularity', e.target.value)}
             >
               {POPULARITY_LEVELS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
             </Select>
           </Field>
-          <SettingHelp className="mb-3">{level.blurb}</SettingHelp>
+          <SettingHelp className="mb-3" forPick>{level.blurb}</SettingHelp>
           <div className="mb-2 flex flex-col gap-4 sm:flex-row">
             <Field label="From year" htmlFor="aniframe-year-from" className="flex-1">
               <NumberInput

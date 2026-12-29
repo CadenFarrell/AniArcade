@@ -12,7 +12,7 @@ export const HOW_TO = {
       title: 'A round',
       items: [
         'Look at your card in private. Don’t know them? Ask for a new deal.',
-        `Take turns giving a one-word clue, ${DEFAULT_CLUE_ROUNDS} times round the table.`,
+        `Take turns giving a one-word clue, until everyone has given ${DEFAULT_CLUE_ROUNDS}.`,
         'Vote for the fake. Two tied votes in a row, and the fake escapes.',
       ],
     },

@@ -23,11 +23,11 @@ export default function DodgeSettings({ values, onChange, onReset, players = [],
   return (
     <Card title="Settings" action={<DetailToggle />} padding="lg" className="mb-6">
       <Field label="Prompts" htmlFor="anidodge-prompts" className="mb-2">
-        <Select id="anidodge-prompts" value={mode} onChange={(e) => onChange('prompts', e.target.value)}>
+        <Select id="anidodge-prompts" value={mode} blurbs={PROMPT_OPTIONS} onChange={(e) => onChange('prompts', e.target.value)}>
           {PROMPT_OPTIONS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
         </Select>
       </Field>
-      <SettingHelp className="mb-4" more="Each prompt is narrower than the last, so it gets harder.">
+      <SettingHelp className="mb-4" forPick more="Each prompt is narrower than the last, so it gets harder.">
         {chosen.blurb}
       </SettingHelp>
 

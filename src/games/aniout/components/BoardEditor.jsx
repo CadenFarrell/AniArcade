@@ -40,7 +40,7 @@ export default function BoardEditor({ boards, onSave, onDelete, fixedAuthor = nu
   return (
     <Card title="Your boards" padding="lg" className="mb-6">
       <p className="mb-3 text-sm text-fg-helper">
-        Make your own rounds. Turn them on under “Your own boards” in the settings. You sit out the ones you made.
+        Make your own rounds. Turn them on under “Boards made by players” in the settings. You sit out the ones you made.
       </p>
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" size="md" onClick={() => setDraft(blank('odd', fixedAuthor))}>

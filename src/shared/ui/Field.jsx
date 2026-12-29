@@ -29,10 +29,40 @@ export function SettingValue({ children }) {
   return <strong className="font-display text-lg text-fg-strong">{children}</strong>;
 }
 
-export function Select({ className = '', children, ...rest }) {
+// Every choice a setting has, for that same guest: the picked one ticked and
+// bold, the rest beside it, so a table on a call can say "try sixty" without
+// the host reading the list out (Caden, 2026-12-29). Still plain words, never
+// boxes. Choices with a line of their own (`blurb`) get a row each; bare ones
+// ("30 seconds") run along one line. LobbySettings.css draws both.
+export function SettingOptions({ options, value }) {
+  const rows = options.some((o) => o.blurb);
+  return (
+    <ul className={`setting-options ${rows ? 'setting-rows' : ''}`}>
+      {options.map((o) => {
+        const id = String(o.id ?? o.value);
+        const picked = id === String(value);
+        return (
+          <li key={id} data-picked={picked || undefined}>
+            {picked ? <SettingValue>{o.label}</SettingValue> : o.label}
+            {picked && <span className="sr-only"> (picked)</span>}
+            {o.blurb && <p className="text-sm text-fg-helper">{o.blurb}</p>}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+// `blurbs` is the option list the choices came from ([{ id or value, blurb }]):
+// a native <option> has no room for a line of its own, a guest's list does.
+export function Select({ className = '', blurbs, children, ...rest }) {
   if (useReadOnly()) {
-    const picked = Children.toArray(children).find((o) => String(o.props?.value) === String(rest.value));
-    return <SettingValue>{picked?.props.children ?? rest.value}</SettingValue>;
+    const options = Children.toArray(children).map((o) => ({
+      id: o.props.value,
+      label: o.props.children,
+      blurb: blurbs?.find((b) => String(b.id ?? b.value) === String(o.props.value))?.blurb,
+    }));
+    return <SettingOptions options={options} value={rest.value} />;
   }
   return (
     <select className={`${BASE} ${className}`} {...rest}>
@@ -60,7 +90,7 @@ export function Field({ label, htmlFor, className = '', children }) {
   if (useReadOnly()) {
     return (
       <div className="setting">
-        <span>{label}</span>
+        <span className="setting-name">{label}</span>
         {children}
       </div>
     );
@@ -73,14 +103,16 @@ export function Field({ label, htmlFor, className = '', children }) {
   );
 }
 
+const ON_OFF = [{ id: 'on', label: 'On' }, { id: 'off', label: 'Off' }];
+
 // The settings checkboxes were `w-5 h-5` native boxes, which render as tiny
 // pale-blue system controls that look nothing like the rest of the app.
 export function Checkbox({ label, className = '', ...rest }) {
   if (useReadOnly()) {
     return (
       <div className="setting">
-        <span>{label}</span>
-        <SettingValue>{rest.checked ? 'On' : 'Off'}</SettingValue>
+        <span className="setting-name">{label}</span>
+        <SettingOptions options={ON_OFF} value={rest.checked ? 'on' : 'off'} />
       </div>
     );
   }

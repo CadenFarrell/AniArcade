@@ -10,19 +10,10 @@ import { CAP_OPTIONS, DEFAULT_PREFS, POOL_OPTIONS, ROUNDS_OPTIONS, SHAPE_OPTIONS
 import { chainPool } from '../deal';
 import { MIN_PLAYERS } from '../rules';
 
-const SHAPE_HELP = {
-  pair: {
-    text: 'Two clue-givers, everyone else guesses. The pair changes each round.',
-    more: 'The guesser scores, and each giver scores half.',
-  },
-  rivals: {
-    text: 'One giver from each team, sharing one sentence. After your word, only your team may guess.',
-    more: 'Don’t say too much, or the other team guesses it next.',
-  },
-  teams: {
-    text: 'Teams take turns. Each team’s pair gives clues to their own team while the other team watches.',
-    more: 'You only have to work with your partner.',
-  },
+const SHAPE_MORE = {
+  pair: 'The guesser scores, and each giver scores half.',
+  rivals: 'Don’t say too much, or the other team guesses it next.',
+  teams: 'You only have to work with your partner.',
 };
 
 /**
@@ -37,7 +28,6 @@ const SHAPE_HELP = {
  * rules.startGame (the pool too: online the first giver's device deals).
  */
 export default function AniChainSettings({ values, onChange, onReset, players = [], host = false, local = false }) {
-  const help = SHAPE_HELP[values.shape] ?? SHAPE_HELP.pair;
   const { sharedOnly, pool } = values;
   // Memoized: it folds every character at the table, and a lobby's card redraws
   // on every tap anybody makes.
@@ -51,13 +41,15 @@ export default function AniChainSettings({ values, onChange, onReset, players = 
   return (
     <Card title="Settings" action={<DetailToggle />} padding="lg" className="mb-6">
       <Field label="Teams" htmlFor="anichain-shape" className="mb-2">
-        <Select id="anichain-shape" value={values.shape} onChange={(e) => onChange('shape', e.target.value)}>
+        <Select id="anichain-shape" value={values.shape} blurbs={SHAPE_OPTIONS} onChange={(e) => onChange('shape', e.target.value)}>
           {SHAPE_OPTIONS.map((o) => (
             <option key={o.value} value={o.value}>{o.label} ({MIN_PLAYERS[o.value]}+)</option>
           ))}
         </Select>
       </Field>
-      <SettingHelp className="mb-5" more={help.more}>{help.text}</SettingHelp>
+      <SettingHelp className="mb-5" forPick more={SHAPE_MORE[values.shape]}>
+        {SHAPE_OPTIONS.find((o) => o.value === values.shape)?.blurb}
+      </SettingHelp>
 
       {local && (
         <>
@@ -80,7 +72,7 @@ export default function AniChainSettings({ values, onChange, onReset, players = 
         </Select>
       </Field>
       <SettingHelp className="mb-4" more="In team pairs a round is both teams’ turns, so it takes twice as long.">
-        One character a round.
+        A round is one secret character to guess.
       </SettingHelp>
 
       {/* The table shape, typed or spoken words and the length stay up front
@@ -127,12 +119,12 @@ export default function AniChainSettings({ values, onChange, onReset, players = 
         />
 
         <Field label="Characters" htmlFor="anichain-pool" className="mb-2">
-          <Select id="anichain-pool" value={values.pool} onChange={(e) => onChange('pool', e.target.value)}>
+          <Select id="anichain-pool" value={values.pool} blurbs={POOL_OPTIONS} onChange={(e) => onChange('pool', e.target.value)}>
             {POOL_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </Select>
         </Field>
-        <SettingHelp more="Supporting characters are much harder to describe. The game first looks for someone a clue-giver and a guesser both know.">
-          Who the secret character can be.
+        <SettingHelp forPick more="The game first looks for someone a clue-giver and a guesser both know.">
+          {POOL_OPTIONS.find((o) => o.value === values.pool)?.blurb}
         </SettingHelp>
       </MoreSettings>
 

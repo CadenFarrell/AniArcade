@@ -26,10 +26,10 @@ export default function AniActSettings({ values, teams, onChange, onReset, playe
   const each = turnsFor(values.laps, teams) / 2;
   return (
     <Card title="Settings" action={<DetailToggle />} padding="lg" className="mb-6">
-      <Field label="Times round the table" htmlFor="aniact-laps" className="mb-2">
+      <Field label="Times everyone acts" htmlFor="aniact-laps" className="mb-2">
         <NumberInput
           id="aniact-laps"
-          ariaLabel="Times round the table"
+          ariaLabel="Times everyone acts"
           min={MIN_LAPS}
           max={MAX_LAPS}
           value={values.laps}

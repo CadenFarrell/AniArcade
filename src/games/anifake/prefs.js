@@ -9,6 +9,12 @@ import { YEAR_MIN, YEAR_MAX } from '../../shared/showGuess/showPool';
 //
 // `talkMode` is local-only today — the lobby does not render it, so it simply
 // never appears in the partial the lobby saves.
+// shared/showGuess/popularPool.js's two pools, said about the secret character.
+export const CHARACTER_POOLS = [
+  { id: 'lists', label: 'Our lists', blurb: 'The secret character comes from the table’s own lists.' },
+  { id: 'popular', label: 'Any popular show', blurb: 'Main characters from well-known shows. No list needed.' },
+];
+
 export const DEFAULT_PREFS = {
   mode: DEFAULT_MODE_ID,
   laps: DEFAULT_CLUE_ROUNDS,

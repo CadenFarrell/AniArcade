@@ -38,7 +38,8 @@ per-card `conflicts` (how many cards this one is inverted against, summing to tw
 **Setup is one card of plain questions, `ModeCard.jsx`, for local setup and the lobby alike**
 (settled with Caden 2026-12-26, after a playtest called the settings confusing): what are we doing,
 rank what, how is it judged, which question, whose shows, then the answer in a sentence
-(`modeSummary.js`, whose `modeLines` is what a guest's lobby shows, one fact a line). It replaced a Format card, a "Cards
+(`modeSummary.js`). A guest's lobby shows the same card to read, and a question the host wrote travels
+with the lobby's settings as `prompt`, since its id means nothing on another phone. It replaced a Format card, a "Cards
 from" select, two bare tabs and two folded boxes named Opinion and Facts. Each question shows only
 where it applies, and the modes are never behind a fold.
 

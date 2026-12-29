@@ -83,10 +83,10 @@ export default function ClueRound({
             noise. */}
         <RoundHeader
           title="Clues"
-          tag={talkMode ? `Clue ${Math.min(turn + 1, total)}/${total}` : laps > 1 ? `Round ${lap + 1}/${laps}` : null}
+          tag={talkMode ? `Turn ${Math.min(turn + 1, total)}/${total}` : laps > 1 ? `Clue ${lap + 1} of ${laps}` : null}
           hint={`One ${wordLimit === 1 ? 'word' : `to ${wordLimit} words`} about the secret character. Don’t make it too easy for the fake.`}
         >
-          {talkMode && laps > 1 && <Badge tone="neutral">Clue round {lap + 1} of {laps}</Badge>}
+          {talkMode && laps > 1 && <Badge tone="neutral">Clue {lap + 1} of {laps} each</Badge>}
         </RoundHeader>
 
         {/* Turn order is the game, so it is on screen as the row of faces with
@@ -174,7 +174,7 @@ export default function ClueRound({
         )}
 
         <div className="mt-6 text-center">
-          <GhostButton onClick={onQuit}>← Leave the round</GhostButton>
+          <GhostButton onClick={onQuit}>← Leave the game</GhostButton>
         </div>
       </Screen>
     </>

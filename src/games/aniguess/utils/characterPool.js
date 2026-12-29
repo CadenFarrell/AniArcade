@@ -96,14 +96,18 @@ export function earlierCharacters(roundHistory, playerId) {
 // others are left. Returns null if there's nothing to pick from.
 export function pickRandomCharacter(animeList, twoStepRandom = false, excluding = null, recent = null) {
   if (!animeList || animeList.length === 0) return null;
+  const avoid = new Set([].concat(excluding ?? []).filter(Boolean).map(characterKey));
   let pool;
   if (twoStepRandom) {
-    const anime = animeList[Math.floor(Math.random() * animeList.length)];
+    // From the shows with somebody left to deal: a show whose one character has
+    // already been out would otherwise deal them again.
+    const open = animeList.filter((a) => a.characters.some((c) => !avoid.has(characterKey(c))));
+    const shows = open.length ? open : animeList;
+    const anime = shows[Math.floor(Math.random() * shows.length)];
     pool = dedupeByName(anime.characters.map((c) => ({ ...c, series: anime.title })));
   } else {
     pool = dedupeByName(animeList.flatMap((a) => a.characters.map((c) => ({ ...c, series: a.title }))));
   }
-  const avoid = new Set([].concat(excluding ?? []).filter(Boolean).map(characterKey));
   if (avoid.size) {
     const remaining = pool.filter((c) => !avoid.has(characterKey(c)));
     if (remaining.length > 0) pool = remaining;

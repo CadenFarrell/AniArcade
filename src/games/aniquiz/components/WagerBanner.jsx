@@ -7,7 +7,7 @@ export default function WagerBanner({ finalRound = false, category = null }) {
     <div className="relative mb-6 overflow-hidden rounded-pop border border-ink bg-pop-amber px-5 py-6 text-center text-paper shadow-pop">
       <span aria-hidden="true" className="speed-lines absolute inset-0 opacity-30 [--lines:var(--color-paper)]" />
       <p className="relative font-display text-4xl font-bold leading-none sm:text-5xl">
-        {finalRound ? 'Final round' : 'Daily Double!'}
+        {finalRound ? 'Final clue' : 'Daily Double!'}
       </p>
       {category && (
         <p className="relative mt-2 text-base">

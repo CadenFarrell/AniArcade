@@ -90,6 +90,11 @@ describe('pickRandomCharacter', () => {
     expect(results.size).toBe(2);
   });
 
+  it('never repeats a one-character show under twoStepRandom while another has someone left', () => {
+    const lists = [{ title: 'Solo', characters: [{ name: 'Only' }] }, { title: 'Duo', characters: [{ name: 'A' }, { name: 'B' }] }];
+    for (let i = 0; i < 40; i++) expect(pickRandomCharacter(lists, true, [{ name: 'Only' }]).name).not.toBe('Only');
+  });
+
   it('reaches every show under twoStepRandom', () => {
     const results = drawSet([anime('A', ['A1']), anime('B', ['B1'])], true);
 

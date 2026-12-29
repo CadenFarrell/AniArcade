@@ -41,7 +41,8 @@ import { cleanShowsOff, countOn, tableShows } from '../utils/showFilter';
  * (AniRank's tier lists) draws `SharedSwitch` on its own.
  *
  * `disabled` (a lobby guest): the summary and the switch are shown, nothing
- * can be changed and the checklist does not open.
+ * can be changed and the checklist does not open. A guest reading the host's card
+ * can still open the names of what was left out, to ask for one back.
  *
  * Reports through the card's one `onChange(next)`, the whole new list.
  */
@@ -65,6 +66,8 @@ export default function ShowPicker({
   const on = countOn(rows, off);
   const total = rows.length;
   const noun = limited ? 'shared show' : 'show';
+
+  const leftOut = readOnly ? rows.filter((r) => off.includes(r.key)) : [];
 
   const summary = everyRow.length === 0
     ? 'Add a player with a list to choose from their shows.'
@@ -92,6 +95,14 @@ export default function ShowPicker({
           </Button>
         )}
       </div>
+      {leftOut.length > 0 && (
+        <details>
+          <summary className="focus-pop cursor-pointer text-sm font-bold text-fg-body hover:text-fg-strong">
+            Shows left out ({leftOut.length})
+          </summary>
+          <p className="mt-1 text-sm text-fg-helper">{leftOut.map((r) => r.title).join(', ')}</p>
+        </details>
+      )}
       {open && !disabled && (
         <ShowChecklist
           rows={rows}

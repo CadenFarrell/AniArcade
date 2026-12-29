@@ -20,12 +20,13 @@ export default function PopularDials({ idPrefix, values, onChange, blurbs = {} }
         <Select
           id={`${idPrefix}-popularity`}
           value={values.popularity}
+          blurbs={POPULARITY_LEVELS.map((p) => ({ id: p.id, blurb: blurbs[p.id] ?? p.blurb }))}
           onChange={(e) => onChange('popularity', e.target.value)}
         >
           {POPULARITY_LEVELS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
         </Select>
       </Field>
-      <SettingHelp className="mb-3">{blurbs[level.id] ?? level.blurb}</SettingHelp>
+      <SettingHelp className="mb-3" forPick>{blurbs[level.id] ?? level.blurb}</SettingHelp>
       <div className="mb-2 flex flex-col gap-4 sm:flex-row">
         <Field label="From year" htmlFor={`${idPrefix}-year-from`} className="flex-1">
           <NumberInput

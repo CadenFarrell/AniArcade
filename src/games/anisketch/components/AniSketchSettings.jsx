@@ -5,7 +5,7 @@ import SettingsFooter from '../../../shared/components/SettingsFooter';
 import ShowPicker from '../../../shared/components/ShowPicker';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
 import { useReadOnly } from '../../../shared/context/readOnlyContext';
-import { Card, Checkbox, Field, SettingValue } from '../../../shared/ui';
+import { Card, Checkbox, Field, SettingOptions } from '../../../shared/ui';
 import NumberInput from '../../../shared/ui/NumberInput';
 import { CHOICES_RANGE, DEFAULT_PREFS, DRAW_SECONDS } from '../prefs';
 import { DRAWER_PER_GUESSER, GUESS_MAX, GUESS_MIN } from '../rules';
@@ -20,10 +20,10 @@ export default function AniSketchSettings({ values, playerCount, onChange, onRes
   const readOnly = useReadOnly();
   return (
     <Card title="Settings" action={<DetailToggle />} padding="lg" className="mb-6">
-      <LapsSetting id="anisketch-laps" value={values.laps} playerCount={playerCount} role="the drawer" onChange={onChange} />
+      <LapsSetting id="anisketch-laps" label="Times everyone draws" value={values.laps} playerCount={playerCount} role="the drawer" onChange={onChange} />
 
       {readOnly ? (
-        <Field label="Drawing time"><SettingValue>{values.drawSeconds} seconds</SettingValue></Field>
+        <Field label="Drawing time"><SettingOptions options={DRAW_SECONDS.map((s) => ({ id: s, label: `${s} seconds` }))} value={values.drawSeconds} /></Field>
       ) : (
       <div className="mb-2">
         <span id="anisketch-time-label" className="mb-1.5 block font-display text-sm font-bold text-fg-strong">

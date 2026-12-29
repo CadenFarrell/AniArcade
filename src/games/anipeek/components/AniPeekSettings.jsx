@@ -33,19 +33,20 @@ export default function AniPeekSettings({ values, onChange, onReset, players = [
         />
       </Field>
       <SettingHelp className="mb-5" more="A different player bids first each round. Pick a multiple of the number of players so everyone goes first equally often.">
-        One portrait a round.
+        A round is one portrait to name.
       </SettingHelp>
 
       <Field label="Answers" htmlFor="anipeek-answer-style" className="mb-2">
         <Select
           id="anipeek-answer-style"
           value={values.answerStyle}
+          blurbs={ANSWER_STYLES}
           onChange={(e) => onChange('answerStyle', e.target.value)}
         >
           {ANSWER_STYLES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
         </Select>
       </Field>
-      <SettingHelp className="mb-5">
+      <SettingHelp className="mb-5" forPick>
         {ANSWER_STYLES.find((s) => s.id === values.answerStyle)?.blurb}
       </SettingHelp>
 

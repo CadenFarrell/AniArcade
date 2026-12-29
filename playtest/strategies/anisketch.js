@@ -40,7 +40,7 @@ export default makeStrategy({
   // A list short of characters for the drawings: once round the table, and
   // fewer to choose from.
   fixBlocked(snap) {
-    const laps = find(snap, /^times round the table$/i, { role: 'spinbutton' }) ?? find(snap, /^times round the table$/i);
+    const laps = find(snap, /^times everyone draws$/i, { role: 'spinbutton' }) ?? find(snap, /^times everyone draws$/i);
     if (laps && Number(laps.value) > 1) return { fill: laps.id, name: laps.name, text: '1', why: 'once round the table' };
     const choices = find(snap, /^characters to choose from$/i, { role: 'spinbutton' }) ?? find(snap, /^characters to choose from$/i);
     if (choices && Number(choices.value) > 2) return { fill: choices.id, name: choices.name, text: '2', why: 'fewer to choose from' };

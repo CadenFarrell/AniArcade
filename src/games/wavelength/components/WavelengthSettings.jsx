@@ -1,11 +1,11 @@
+import ClockSetting from '../../../shared/components/ClockSetting';
 import MoreSettings from '../../../shared/components/MoreSettings';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
 import ShowPicker from '../../../shared/components/ShowPicker';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
-import { Button, Card, Checkbox, Field } from '../../../shared/ui';
-import NumberInput from '../../../shared/ui/NumberInput';
+import { Button, Card, Field } from '../../../shared/ui';
 import { SETTING_HELP, sharedOnlyHelp } from '../help';
-import { DEFAULT_PREFS, MAX_GUESS_SECONDS, MIN_GUESS_SECONDS } from '../prefs';
+import { DEFAULT_PREFS, GUESS_SECONDS } from '../prefs';
 import LapsSetting from '../../../shared/components/LapsSetting';
 import { needsCardPool } from '../rules';
 import { showsWithCharacters } from '../../../shared/utils/showFilter';
@@ -40,7 +40,7 @@ function sharedCardShows(players, cardPool) {
 export default function WavelengthSettings({
   values, onChange, eligible, playerCount, online = false, onReset, players = [],
 }) {
-  const { laps, clueMode, cardPool, sharedOnly, timed, guessSeconds } = values;
+  const { laps, clueMode, cardPool, sharedOnly } = values;
   const needsCards = needsCardPool(clueMode);
   const noun = poolNoun(cardPool);
   const sharedHelp = sharedOnlyHelp({ noun });
@@ -48,7 +48,7 @@ export default function WavelengthSettings({
 
   return (
     <Card title="Settings" action={<DetailToggle />} padding="lg" className="mb-6">
-      <LapsSetting id="aniwave-laps" value={laps} playerCount={playerCount} role="the psychic" onChange={onChange} />
+      <LapsSetting id="aniwave-laps" label="Times everyone is the psychic" value={laps} playerCount={playerCount} role="the psychic" onChange={onChange} />
 
       {needsCards && (
         <>
@@ -104,31 +104,18 @@ export default function WavelengthSettings({
       )}
 
       {online && (
-        <>
-          <Checkbox
-            label="Time the guessing"
-            checked={timed}
-            onChange={(e) => onChange('timed', e.target.checked)}
-            className="mb-2"
-          />
-          <SettingHelp indent className="mb-5" more={SETTING_HELP.timed.more}>
+          <ClockSetting
+            id="aniwave-clock"
+            label="Time to guess"
+            values={values}
+            onKey="timed"
+            secondsKey="guessSeconds"
+            times={GUESS_SECONDS}
+            onChange={onChange}
+            more={SETTING_HELP.timed.more}
+          >
             {SETTING_HELP.timed.short}
-          </SettingHelp>
-
-          {timed && (
-            <Field label="Seconds to guess" htmlFor="aniwave-seconds">
-              <NumberInput
-                id="aniwave-seconds"
-                ariaLabel="Seconds to guess"
-                min={MIN_GUESS_SECONDS}
-                max={MAX_GUESS_SECONDS}
-                step={5}
-                value={guessSeconds}
-                onChange={(v) => onChange('guessSeconds', v)}
-              />
-            </Field>
-          )}
-        </>
+          </ClockSetting>
       )}
 
       <SettingsFooter values={values} defaults={defaults} onReset={onReset} />

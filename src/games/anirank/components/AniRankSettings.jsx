@@ -66,7 +66,7 @@ export default function AniRankSettings({
       {tiering && <SharedSwitch shared={shared} className="mb-1" />}
 
       {!tiering && (
-        <MatchLengthSetting id="anirank-rounds" value={rounds} defaultRounds={DEFAULT_MATCH_ROUNDS} onChange={onChange} />
+        <MatchLengthSetting id="anirank-rounds" value={rounds} defaultRounds={DEFAULT_MATCH_ROUNDS} roundIs="A round is ten cards for everyone to rank." onChange={onChange} />
       )}
 
       {!tiering && (
@@ -84,11 +84,11 @@ export default function AniRankSettings({
           {local && blind && playerCount > 1 && (
             <>
               <Field label="Passing the device" htmlFor="anirank-pace" className="mb-2 ml-10">
-                <Select id="anirank-pace" value={pace} onChange={(e) => onChange('pace', e.target.value)}>
+                <Select id="anirank-pace" value={pace} blurbs={PACES} onChange={(e) => onChange('pace', e.target.value)}>
                   {PACES.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
                 </Select>
               </Field>
-              <SettingHelp indent className="mb-4">{PACES.find((o) => o.id === pace)?.blurb}</SettingHelp>
+              <SettingHelp indent className="mb-4" forPick>{PACES.find((o) => o.id === pace)?.blurb}</SettingHelp>
             </>
           )}
 

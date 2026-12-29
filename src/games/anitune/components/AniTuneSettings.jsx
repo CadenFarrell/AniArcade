@@ -105,7 +105,7 @@ export default function AniTuneSettings({ players, values, onChange, disabled = 
         })}
       </div>
 
-      <Card title="The round" action={<DetailToggle />} padding="lg" className="mb-6">
+      <Card title="The game" action={<DetailToggle />} padding="lg" className="mb-6">
         <Field label="Songs" htmlFor="anitune-round-size" className="mb-5">
           <NumberInput
             id="anitune-round-size"
@@ -200,7 +200,7 @@ export default function AniTuneSettings({ players, values, onChange, disabled = 
             length, the clock and lives stay up front (Caden, 2026-12-01: each
             card shows the options people change, so setup is not seconds of
             scrolling). */}
-        <MoreSettings about="the round">
+        <MoreSettings about="the game">
           {/* Every mode, timed or not: the ladder follows the music. */}
           <Checkbox
             label="Hints"
@@ -252,6 +252,7 @@ export default function AniTuneSettings({ players, values, onChange, disabled = 
               <Select
                 id="anitune-sample-point"
                 value={values.samplePoint}
+                blurbs={SAMPLE_POINTS}
                 disabled={disabled}
                 onChange={(e) => onChange('samplePoint', e.target.value)}
               >
@@ -276,7 +277,7 @@ export default function AniTuneSettings({ players, values, onChange, disabled = 
           {/* Already a single line, but routed through SettingHelp so every note on
               the card carries one weight — the drift between three of them is half
               of what made these cards read as a wall. */}
-          <SettingHelp className="mt-2">
+          <SettingHelp className="mt-2" forPick>
             {SAMPLE_POINTS.find((s) => s.id === values.samplePoint)?.blurb}
           </SettingHelp>
         </MoreSettings>
@@ -290,13 +291,14 @@ export default function AniTuneSettings({ players, values, onChange, disabled = 
           <Select
             id="anitune-pool"
             value={values.pool}
+            blurbs={POOLS}
             disabled={disabled}
             onChange={(e) => onChange('pool', e.target.value)}
           >
             {POOLS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
           </Select>
         </Field>
-        <SettingHelp className="mb-4">{POOLS.find((p) => p.id === values.pool)?.blurb}</SettingHelp>
+        <SettingHelp className="mb-4" forPick>{POOLS.find((p) => p.id === values.pool)?.blurb}</SettingHelp>
 
         {/* The table's pick of shows, and "shared", only mean something when
             the songs come from the table's lists. */}
@@ -318,8 +320,8 @@ export default function AniTuneSettings({ players, values, onChange, disabled = 
           />
         )}
 
-        {/* What the songs are drawn from, beyond whose lists: kinds, fame,
-            years, and how many per show. */}
+        {/* What the songs are drawn from, beyond whose lists: kinds, fame
+            and years. */}
         <MoreSettings about="the songs">
           <div className="mb-5 flex flex-wrap gap-x-8 gap-y-3">
             <Checkbox
@@ -340,6 +342,7 @@ export default function AniTuneSettings({ players, values, onChange, disabled = 
             <Select
               id="anitune-popularity"
               value={values.popularity}
+              blurbs={POPULARITY_LEVELS}
               disabled={disabled}
               onChange={(e) => onChange('popularity', e.target.value)}
             >
@@ -348,7 +351,7 @@ export default function AniTuneSettings({ players, values, onChange, disabled = 
               ))}
             </Select>
           </Field>
-          <SettingHelp className="mb-3">{level.blurb}</SettingHelp>
+          <SettingHelp className="mb-3" forPick>{level.blurb}</SettingHelp>
           <div className="mb-2 flex flex-col gap-4 sm:flex-row">
             <Field label="From year" htmlFor="anitune-year-from" className="flex-1">
               <NumberInput
@@ -379,18 +382,6 @@ export default function AniTuneSettings({ players, values, onChange, disabled = 
                 afterYear.length < base.length ? `: ${base.length - afterYear.length} in all.` : '.'}`
               : 'Keep the full range to include every show, even ones with no known date.'}
           </SettingHelp>
-
-          <Field label="Max songs per show" htmlFor="anitune-max-per-anime">
-            <NumberInput
-              id="anitune-max-per-anime"
-              ariaLabel="Maximum songs from any one show"
-              min={1}
-              max={5}
-              value={values.maxPerAnime}
-              disabled={disabled}
-              onChange={(maxPerAnime) => onChange('maxPerAnime', maxPerAnime)}
-            />
-          </Field>
         </MoreSettings>
 
         {/* After the fold, never inside it: a warning about a folded-away

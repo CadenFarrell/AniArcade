@@ -13,9 +13,12 @@ import './LobbySettings.css';
  * One <fieldset disabled>, so every control in every game's card goes inert
  * without the card knowing: a new option cannot be left editable by mistake.
  * The controls draw as words in here (useReadOnly, in ui/Field.jsx), because a
- * greyed box still read as one you could edit (Caden's playtest, 2026-12-26);
- * LobbySettings.css flattens the cards' own mode buttons to the picked one. The fold cannot be a button inside it (disabled too), so
- * MoreSettings draws a native <details> instead.
+ * greyed box still read as one you could edit (Caden's playtest, 2026-12-26).
+ * Every choice is listed with the picked one ticked, so a guest can tell the
+ * host what they would like without having the options read out to them (Caden,
+ * 2026-12-29); LobbySettings.css flattens the cards' own mode buttons to match.
+ * The fold cannot be a button inside it (disabled too), so MoreSettings draws a
+ * native <details> instead.
  */
 export default function LobbySettings({ room, children }) {
   if (room.isHost) return children;
@@ -27,7 +30,7 @@ export default function LobbySettings({ room, children }) {
       <fieldset disabled className="host-settings min-w-0">
         <legend className="mb-3 rounded-md bg-canvas px-2 py-1 text-sm text-fg-body">
           <Icon name="lock" className="mr-2" />
-          Only {room.hostName || 'the host'} can change these
+          Only {room.hostName || 'the host'} can change these. Tell them what you’d like.
         </legend>
         {children}
       </fieldset>

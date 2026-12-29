@@ -18,15 +18,20 @@ import { useReadOnly } from '../context/readOnlyContext';
  * first as `children`, the second as `more`. A setting whose note was already one
  * line just omits `more` and renders unchanged apart from its weight.
  *
+ * `forPick` marks a line that describes only the choice picked right now. A guest
+ * has every choice listed with its own line (ui/Field.jsx's SettingOptions), so
+ * there it would say one of them twice.
+ *
  * That weight is the second half of the fix. Helper copy had drifted to three
  * different treatments across the games (`text-base text-fg-helper`, `text-sm
  * text-fg-helper`, `text-sm text-fg-subtle`), which is what made the volume read as
  * noise instead of hierarchy — there was no consistent signal for "this is the
  * secondary line". Everything routes through here now, at two weights only.
  */
-export default function SettingHelp({ indent = false, more, className = '', children }) {
+export default function SettingHelp({ indent = false, more, className = '', forPick = false, children: line }) {
   const { detail } = useHelpDetail();
   const readOnly = useReadOnly();
+  const children = forPick && readOnly ? null : line;
   // A note can be Detail-only (no children): a picker whose options carry their
   // own hints needs no line under them, only the argument. With Detail off it
   // takes no space at all, margin included, so the controls close up.

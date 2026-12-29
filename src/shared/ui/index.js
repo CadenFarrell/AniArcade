@@ -14,6 +14,6 @@ export { default as Modal } from './Modal';
 export { default as Screen } from './Screen';
 export { default as TimerBar } from './TimerBar';
 export { default as Wordmark } from './Wordmark';
-export { Checkbox, Field, Input, Label, Select, SettingValue, Textarea } from './Field';
+export { Checkbox, Field, Input, Label, Select, SettingOptions, SettingValue, Textarea } from './Field';
 export { default as SheetSection } from './SheetSection';
 export { useShowMore } from './ShowMore';

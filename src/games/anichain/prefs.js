@@ -38,9 +38,9 @@ export const DEFAULT_PREFS = {
 };
 
 export const SHAPE_OPTIONS = [
-  { value: 'pair', label: 'One pair, everyone guesses' },
-  { value: 'rivals', label: 'Rival givers, two teams' },
-  { value: 'teams', label: 'Team pairs, taking turns' },
+  { value: 'pair', label: 'One pair, everyone guesses', blurb: 'Two clue-givers, everyone else guesses. The pair changes each round.' },
+  { value: 'rivals', label: 'Rival givers, two teams', blurb: 'One giver from each team, sharing one sentence. After your word, only your team may guess.' },
+  { value: 'teams', label: 'Team pairs, taking turns', blurb: 'Teams take turns. Each team’s pair gives clues to their own team while the other team watches.' },
 ];
 export const CAP_OPTIONS = [6, 8, 10, 12];
 export const ROUNDS_OPTIONS = [4, 6, 8];
@@ -54,8 +54,8 @@ export const WORDS_OPTIONS = [
   { value: 'typed', label: 'Typed on the phone' },
 ];
 export const POOL_OPTIONS = [
-  { value: 'main', label: 'Main characters' },
-  { value: 'all', label: 'Anyone on the lists' },
+  { value: 'main', label: 'Main characters', blurb: 'Only the leads of each show.' },
+  { value: 'all', label: 'Anyone on the lists', blurb: 'Side characters too. They are much harder to describe.' },
 ];
 
 /** A saved blob's values back onto what the card offers (mergePrefs only checks types). */

@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useReadOnly } from '../../../shared/context/readOnlyContext';
+import ClockSetting from '../../../shared/components/ClockSetting';
 import { HostNote } from '../../../shared/components/LobbySettings';
 import MoreSettings from '../../../shared/components/MoreSettings';
 import ShowPicker from '../../../shared/components/ShowPicker';
@@ -7,11 +7,9 @@ import { showKeysOf } from '../../../shared/utils/showFilter';
 import { getAssignableAnimeList } from '../utils/characterPool';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
-import { Card, CardRow, Checkbox, Field, PlaceMark, Select, SettingValue } from '../../../shared/ui';
-import NumberInput from '../../../shared/ui/NumberInput';
-import { POOLS } from '../../../shared/showGuess/popularPool';
+import { Card, Checkbox, Field, Select } from '../../../shared/ui';
 import PopularDials from '../../../shared/showGuess/PopularDials';
-import { DEFAULT_PREFS, POSITIONS } from '../prefs';
+import { CHARACTER_POOLS, DEFAULT_PREFS, TIMER_SECONDS } from '../prefs';
 import { DEFAULT_MATCH_ROUNDS } from '../rules';
 import MatchLengthSetting from '../../../shared/components/MatchLengthSetting';
 
@@ -36,67 +34,40 @@ import MatchLengthSetting from '../../../shared/components/MatchLengthSetting';
  * the host's device, and a setter per prop is the drift put back one level down.
  */
 export default function AniGuessSettings({ values, onChange, local, onReset, players = [] }) {
-  const { rounds, sharedShowsOnly, twoStepRandom, timerEnabled, timerSeconds, talkMode, pointsPerPosition } = values;
+  const { rounds, sharedShowsOnly, talkMode } = values;
   const popular = values.pool === 'popular';
   // Memoized: it folds every character at the table, and a lobby's card redraws
   // on every tap anybody makes.
   const onlyShows = useMemo(() => (sharedShowsOnly && !popular && players.length > 1
     ? showKeysOf(players.flatMap((p) => getAssignableAnimeList(p, players, true).map((a) => a.title)))
     : null), [players, sharedShowsOnly, popular]);
-  const readOnly = useReadOnly();
-
-  // NumberInput hands over an already-parsed, already-clamped number, so this
-  // only writes the slot — copied, so the array in state is never mutated.
-  const updatePoints = (i, n) => {
-    const updated = [...pointsPerPosition];
-    updated[i] = n;
-    onChange('pointsPerPosition', updated);
-  };
 
   return (
     <Card title="Settings" action={<DetailToggle />} padding="lg" className="mb-6">
-      <MatchLengthSetting id="aniguess-rounds" value={rounds} defaultRounds={DEFAULT_MATCH_ROUNDS} onChange={onChange} />
+      <MatchLengthSetting id="aniguess-rounds" value={rounds} defaultRounds={DEFAULT_MATCH_ROUNDS} roundIs="In a round, everyone works out one secret character." onChange={onChange} />
 
       {/* Up front: whether anybody needs a list at all is the first thing a
           new table has to know. */}
       <Field label="Characters from" htmlFor="aniguess-pool" className="mb-2">
-        <Select id="aniguess-pool" value={values.pool} onChange={(e) => onChange('pool', e.target.value)}>
-          {POOLS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+        <Select id="aniguess-pool" value={values.pool} blurbs={CHARACTER_POOLS} onChange={(e) => onChange('pool', e.target.value)}>
+          {CHARACTER_POOLS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
         </Select>
       </Field>
-      <SettingHelp className="mb-4">
-        {popular
-          ? 'Main characters from well-known shows. No list needed.'
-          : 'You get a character from your own list.'}
+      <SettingHelp className="mb-4" forPick>
+        {CHARACTER_POOLS.find((p) => p.id === values.pool)?.blurb}
       </SettingHelp>
 
-      <Checkbox
+      <ClockSetting
+        id="aniguess-timer"
         label="Turn timer"
-        checked={timerEnabled}
-        onChange={(e) => onChange('timerEnabled', e.target.checked)}
-        className="mb-2"
-      />
-      <SettingHelp indent className="mb-4">
+        values={values}
+        onKey="timerEnabled"
+        secondsKey="timerSeconds"
+        times={TIMER_SECONDS}
+        onChange={onChange}
+      >
         Run out of time and you lose the turn.
-      </SettingHelp>
-
-      {timerEnabled && readOnly && <Field label="Seconds a turn"><SettingValue>{timerSeconds}</SettingValue></Field>}
-      {timerEnabled && !readOnly && (
-        <div className="mb-5 ml-10 flex items-center gap-3 text-lg text-fg-strong">
-          <span>Seconds:</span>
-          {/* Steps by 15 — 30 to 300 in ones is 270 presses. */}
-          <NumberInput
-            size="sm"
-            value={timerSeconds}
-            min={30}
-            max={300}
-            step={15}
-            ariaLabel="Timer seconds"
-            onChange={(n) => onChange('timerSeconds', n)}
-            className="w-44"
-          />
-        </div>
-      )}
+      </ClockSetting>
 
       {local && (
         <>
@@ -116,8 +87,7 @@ export default function AniGuessSettings({ values, onChange, local, onReset, pla
         </>
       )}
 
-      {/* Which shows, how characters are drawn and how places pay — set once
-          at most tables (Caden, 2026-12-01: each card shows the two or three
+      {/* Which shows — set once at most tables (Caden, 2026-12-01: each card shows the two or three
           options people change, so a setup screen is not seconds of
           scrolling). The length, the timer and talk mode stay up front. The
           setup screen's own banner, outside the card, says when the shared
@@ -145,54 +115,6 @@ export default function AniGuessSettings({ values, onChange, local, onReset, pla
             onlyShows={onlyShows}
           />
         )}
-
-        <Checkbox
-          label="Give every show the same chance"
-          checked={twoStepRandom}
-          onChange={(e) => onChange('twoStepRandom', e.target.checked)}
-          className="mb-2"
-        />
-        <SettingHelp
-          indent
-          className="mb-5"
-          more="With this off, shows with more characters come up more often."
-        >
-          Random picks choose a show first, then a character from it.
-        </SettingHelp>
-
-        {readOnly ? (
-          <Field label="Points">
-            {/* A line a place: in one row with commas the places and the numbers ran together. */}
-            <ul className="mt-1">
-              {POSITIONS.map(({ label }, i) => (
-                <li key={label}>{label}: <SettingValue>{pointsPerPosition[i]}</SettingValue></li>
-              ))}
-            </ul>
-          </Field>
-        ) : <p className="mb-1 text-base text-fg-strong">Points for each place:</p>}
-        {/* One per row rather than four across. Four steppers sharing a row left
-            the number narrower than either of its own buttons, and the online
-            lobby's max-w-md screen had no width for them at all. */}
-        {!readOnly && POSITIONS.map(({ place, label }, i) => (
-          <CardRow key={label}>
-            <span className="flex items-center gap-2 text-fg-strong">
-              {/* aria-hidden: the label beside it already says the place */}
-              <span aria-hidden="true" className="inline-flex w-7 justify-center">
-                {place && <PlaceMark place={place} />}
-              </span>
-              {label}
-            </span>
-            <NumberInput
-              size="sm"
-              value={pointsPerPosition[i]}
-              min={0}
-              max={99}
-              ariaLabel={`Points for ${label}`}
-              onChange={(n) => updatePoints(i, n)}
-              className="w-40 flex-shrink-0"
-            />
-          </CardRow>
-        ))}
       </MoreSettings>
 
       {!local && (

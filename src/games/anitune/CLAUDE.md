@@ -121,7 +121,7 @@ themes". The fact generator's `factSources/animethemes.js` made the same move.
   load is `packFailed`, never blamed on AnimeThemes.
 - **`pickAudioForTheme` ignores `spoiler`/`nsfw`**: they describe the VIDEO, and over 71 themes
   the filter removed 11% of songs and changed the chosen audio in zero cases.
-- **`pickRound`**: at most `maxPerAnime` songs per show (topped up past the cap rather than
+- **`pickRound`**: at most `maxPerAnime` (2, no longer a setting) songs per show (topped up past the cap rather than
   dealing a short round). It stamps each question's `clipFraction` (`random` skips the first
   fifth, which is often silence) and its `lookalikes`.
 

@@ -70,15 +70,27 @@ above its picker and is left as it is.
 
 **A guest reads the same card** (`LobbySettings.jsx`; Caden, 2026-12-26): one `<fieldset
 disabled>` around it, so a new option can never be left editable by mistake; and the
-controls draw as WORDS there ("Turn timer: Off", the value beside its name and one line between
-settings, `LobbySettings.css`), because a greyed box still read as one to edit:
-`Select`, `Checkbox`, `NumberInput` and `Field` do it themselves, so build an option from those.
-A card's own mode buttons need `aria-pressed`: `LobbySettings.css` keeps the picked one,
-flat, and hides every other button. `LobbySettings.test.jsx` checks every card. `useReadOnly()` is
+controls draw as WORDS there, because a greyed box still read as one to edit. **Every choice is
+listed, the host's one ticked** (Caden, 2026-12-29), so a guest on a call can say what they would
+rather without the host reading the options out: `Select`, `Checkbox`, `NumberInput` (value and
+range) and `Field` do it themselves, so build an option from those (`SettingOptions` for anything
+else). A choice whose name does not explain itself has a `blurb` in the game's `prefs.js`: pass the
+list as `<Select blurbs={OPTIONS}>` and mark the note under it `<SettingHelp forPick>`, which shows
+the host the picked line and leaves a guest, who has all of them, without it twice. A card's own mode
+buttons need `aria-pressed`: `LobbySettings.css` draws those flat and hides every other button. `LobbySettings.test.jsx` checks every card. `useReadOnly()` is
 true inside: the footer, the Detail switch and `HostNote` leave, and `MoreSettings` becomes a
 native `<details>`, since a button in there would be dead. A note counting something saved on this
 device (own roles, boards, categories) must check it, or a guest reads their own count as the
 host's. Editors everyone may use (AniOut's boards, AniTag's categories) stay outside it.
+
+**A clock that can be off is one `ClockSetting`** (`shared/components/ClockSetting.jsx`): "Off, 30
+seconds, 60 seconds…" over the two stored keys, never a tick box with a seconds box behind it, which
+hid what it could be set to. AniTune keeps its tick box: its seconds still count when untimed.
+
+**What a round is, said once each way** (Caden, 2026-12-29): a *game* is the whole thing, a *round* is
+one deal through to its scoring, a *turn* is one player's go. Never "round" for a trip round the table
+or for a whole game, nor "match"/"session" on screen. A length setting says what one is
+(`MatchLengthSetting`'s `roundIs`, `LapsSetting`'s `label`).
 
 ## Setting notes, folds and the detail toggle
 
@@ -94,7 +106,7 @@ settings"** (`MoreSettings.jsx`, inside their own card; Caden, 2026-12-01, after
 seconds of scrolling on a phone). Up front is the length, the game's mode or clock, and a
 one-device play style (talk mode, typed words); folded is everything else, **the Shows block
 included** (the picker and the game's shared switch) wherever it is not the card's subject —
-AniTune's "The song pool", AniQuiz's "What clues are about" and AniTurf keep it showing, and
+AniTune's "The song pool" and AniQuiz's "What clues are about" keep it showing, and
 AniRank's tier lists show their lone `SharedSwitch`. A one-line count that explains the pool
 (AniWave's "n cards to draw from") stays outside, so the number points at the fold. The host
 note goes after the fold. **A warning never goes inside a fold** — a banner about a hidden

@@ -4,7 +4,7 @@ import MoreSettings from '../../../shared/components/MoreSettings';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
 import ShowPicker from '../../../shared/components/ShowPicker';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
-import { Card, Checkbox, Field, SettingValue } from '../../../shared/ui';
+import { Card, Checkbox, Field, SettingOptions } from '../../../shared/ui';
 import NumberInput from '../../../shared/ui/NumberInput';
 import { BOARDS_RANGE, CARDS_RANGE, DEFAULT_PREFS, ROUNDS_RANGE } from '../prefs';
 import { GROUP_POINTS, REASON_POINTS } from '../rules';
@@ -18,8 +18,8 @@ const MODES = [
 
 // How a reason is given, with "Name the reason" on.
 const STYLES = [
-  { id: 'choose', label: 'Pick from a list' },
-  { id: 'type', label: 'Type it' },
+  { id: 'choose', label: 'Pick from a list', blurb: 'Choose why from four sentences.' },
+  { id: 'type', label: 'Type it', blurb: 'Type why, in your own words.' },
 ];
 
 // Where the boards come from (boards.js). The words are what the bot presses.
@@ -32,8 +32,8 @@ const SOURCES = [
 // A row of small pressed buttons: one choice, said by its words and aria-pressed,
 // never by colour alone (the pressed one is an ink fill).
 function Choice({ label, options, value, onPick }) {
-  // A guest's card has the pick as words, like every other setting.
-  if (useReadOnly()) return <SettingValue>{options.find((o) => o.id === value)?.label}</SettingValue>;
+  // A guest's card has the choices as words, like every other setting.
+  if (useReadOnly()) return <SettingOptions options={options} value={value} />;
   return (
     <div className="mb-2 flex flex-wrap gap-2" role="group" aria-label={label}>
       {options.map((o) => {
@@ -124,7 +124,7 @@ export default function AniOutSettings({
             />
           </Field>
           <SettingHelp className="mb-5" more="No character is the odd one out twice in a game.">
-            One set of characters a round.
+            A round is one set of characters with one odd one out.
           </SettingHelp>
         </>
       )}
@@ -147,9 +147,9 @@ export default function AniOutSettings({
 
       {values.reasons && (
         <div className="mb-4 mt-3 pl-8">
-          <Choice label="How you give the reason" options={STYLES} value={values.reasonStyle} onPick={(v) => onChange('reasonStyle', v)} />
-          <SettingHelp more="Typing is harder. The game looks for the key word, and the others can accept a near miss.">
-            {values.reasonStyle === 'type' ? 'Type why, in your own words.' : 'Choose why from four sentences.'}
+          <Field label={readOnly ? 'How you give the reason' : null}><Choice label="How you give the reason" options={STYLES} value={values.reasonStyle} onPick={(v) => onChange('reasonStyle', v)} /></Field>
+          <SettingHelp forPick more="Typing is harder. The game looks for the key word, and the others can accept a near miss.">
+            {STYLES.find((o) => o.id === values.reasonStyle)?.blurb}
           </SettingHelp>
         </div>
       )}
@@ -177,8 +177,8 @@ export default function AniOutSettings({
           </>
         )}
 
-        <Field label="Your own boards" className="mb-2">
-          <Choice label="Your own boards" options={SOURCES} value={values.customBoards} onPick={(v) => onChange('customBoards', v)} />
+        <Field label="Boards made by players" className="mb-2">
+          <Choice label="Boards made by players" options={SOURCES} value={values.customBoards} onPick={(v) => onChange('customBoards', v)} />
         </Field>
         <SettingHelp className="mb-5" more="Build boards under “Your boards” below. You sit out the ones you made.">
           {boardsLine(values.customBoards, readOnly ? null : boardCount, noun)}

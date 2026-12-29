@@ -1,11 +1,11 @@
-import { DEFAULT_PREFS } from './prefs';
+import { DEFAULT_PREFS, FIXED_SETTINGS } from './prefs';
 import { DEFAULT_MATCH_ROUNDS, LAST_STANDING_TURNS, MIN_PLAYERS } from './rules';
 
 // The game's rules sheet, opened from the top bar's "How to play" (see
 // shared/components/HowToSheet.jsx). Loaded on demand like the game itself, and
 // built from the same constants the rules use, so a retuned number cannot leave
 // the sheet describing the old game.
-const [first, second, third] = DEFAULT_PREFS.pointsPerPosition;
+const [first, second, third] = FIXED_SETTINGS.pointsPerPosition;
 
 export const HOW_TO = {
   goal: 'You are an anime character, but you don’t know which one. Work it out in the fewest turns.',
@@ -24,7 +24,7 @@ export const HOW_TO = {
     {
       title: 'Scoring',
       items: [
-        `Fewest turns wins the round: ${first}, ${second} and ${third} points for the top three.`,
+        `A round is one character each. Fewest turns wins it: ${first}, ${second} and ${third} points for the top three.`,
         `Most points after ${DEFAULT_MATCH_ROUNDS} rounds wins.`,
       ],
     },

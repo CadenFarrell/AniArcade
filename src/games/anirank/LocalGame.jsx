@@ -129,7 +129,7 @@ export default function LocalGame({ onExit, onBack }) {
   // Every local screen sits under one fixed "Hub" button rather than carrying
   // its own way out, so the exit never moves between views. This is also what
   // separates the two exits the round has: the Hub button leaves the game, while
-  // AniRankRound's own "← Quit round" drops back to setup — they used to be the
+  // AniRankRound's own "← Leave the game" drops back to setup — they used to be the
   // same `onQuit`, so the round's Hub button went to setup and never home.
   const body = () => {
     if (view === 'tiers' && game) {

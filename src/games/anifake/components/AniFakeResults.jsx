@@ -113,7 +113,7 @@ export default function AniFakeResults({
   departedIds = [],
   onPlayAgain,
   playAgainLabel = 'Next round',
-  // The match's way out early ("End match"), beside the next round; null on
+  // The match's way out early ("End game"), beside the next round; null on
   // the last round, whose own button already goes to the final scores, and
   // for an online guest, who moves nothing.
   onEndMatch = null,
@@ -176,7 +176,7 @@ export default function AniFakeResults({
       ceremony={scored && anyVotes ? { rows: firstRows + runoffRows, order: 'forward' } : null}
       bar={(
         <StartBar width="md" status={scored ? (wasCaught ? 'The fake was caught.' : 'The fake got away.') : 'This round doesn’t score.'} ready>
-          {onEndMatch && <Button variant="secondary" size="lg" onClick={onEndMatch}>End match</Button>}
+          {onEndMatch && <Button variant="secondary" size="lg" onClick={onEndMatch}>End game</Button>}
           {onPlayAgain && <NextButton variant="primary" size="lg" onClick={onPlayAgain}>{playAgainLabel}</NextButton>}
         </StartBar>
       )}

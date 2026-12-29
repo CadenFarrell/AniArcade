@@ -21,7 +21,7 @@ import descriptor from '../index';
  */
 export default function AniFakeFinal({
   players, totalScores = {}, log = [], played: playedProp = null, rounds = 0, departedIds = [], onPlayAgain,
-  againLabel = 'New match', onBack,
+  againLabel = 'New game', onBack,
 }) {
   const ranked = computeRankedPlayers(players, totalScores);
   const { winners, rest, stamp, kana } = splitPodium(ranked);

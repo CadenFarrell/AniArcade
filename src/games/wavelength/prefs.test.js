@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  DEFAULT_PREFS, MAX_GUESS_SECONDS, MIN_GUESS_SECONDS,
+  DEFAULT_PREFS, GUESS_SECONDS,
 } from './prefs';
 import { MAX_LAPS, MIN_LAPS, roundsFor } from '../../shared/utils/match';
 import { CLUE_MODES, needsCardPool } from './rules';
@@ -46,15 +46,13 @@ describe('DEFAULT_PREFS', () => {
   it('defaults inside the bounds its own fields enforce', () => {
     expect(DEFAULT_PREFS.laps).toBeGreaterThanOrEqual(MIN_LAPS);
     expect(DEFAULT_PREFS.laps).toBeLessThanOrEqual(MAX_LAPS);
-    expect(DEFAULT_PREFS.guessSeconds).toBeGreaterThanOrEqual(MIN_GUESS_SECONDS);
-    expect(DEFAULT_PREFS.guessSeconds).toBeLessThanOrEqual(MAX_GUESS_SECONDS);
+    expect(GUESS_SECONDS).toContain(DEFAULT_PREFS.guessSeconds);
   });
 
   it('plays every seat as the psychic equally often at any table size', () => {
     for (let n = 2; n <= 8; n++) expect(roundsFor(DEFAULT_PREFS.laps, n) % n).toBe(0);
     expect(MIN_LAPS).toBeGreaterThan(0);
     expect(MAX_LAPS).toBeGreaterThan(MIN_LAPS);
-    expect(MAX_GUESS_SECONDS).toBeGreaterThan(MIN_GUESS_SECONDS);
   });
 });
 

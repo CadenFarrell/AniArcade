@@ -22,20 +22,21 @@ export default function AniNameSettings({ values, onChange, onReset, players = [
     <Card title="Settings" action={<DetailToggle />} padding="lg" className="mb-6">
       <LapsSetting
         id="aniname-laps"
+        label="Times everyone bids first"
         value={values.laps}
         playerCount={playerCount}
-        role="the opener"
+        role="the first bidder"
         minRounds={MIN_GAME_ROUNDS}
         onChange={onChange}
       />
 
       <Field label="Categories" htmlFor="aniname-pick" className="mb-2">
-        <Select id="aniname-pick" value={values.pick} onChange={(e) => onChange('pick', e.target.value)}>
+        <Select id="aniname-pick" value={values.pick} blurbs={PICK_OPTIONS} onChange={(e) => onChange('pick', e.target.value)}>
           {PICK_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </Select>
       </Field>
-      <SettingHelp className="mb-4" more="The first bidder changes every round, so everyone gets to pick.">
-        How each round’s category is chosen.
+      <SettingHelp className="mb-4" forPick more="The first bidder changes every round, so everyone gets to pick.">
+        {PICK_OPTIONS.find((o) => o.value === values.pick)?.blurb}
       </SettingHelp>
 
       <Field label="Time to name" htmlFor="aniname-seconds" className="mb-2">

@@ -1,6 +1,6 @@
 // Settings + players + pack → the deal rules.js plays. One function so local
 // play and the online host deal identically; everything it calls is pure.
-import { dealBoard, dealQuiz, dealableTopics, enabledTopics, famousLinesFor } from './clues';
+import { dealBoard, dealQuiz, dealableTopics, enabledTopics } from './clues';
 import { BOARD, QUIZ, CHOICE, TYPED } from './rules';
 import { listsOf, showKeysFor } from './utils/pool';
 import { portraitsFrom } from './utils/portraits';
@@ -27,12 +27,9 @@ export function buildDeal(index, players, settings, { rng = Math.random, recent 
   const portraits = portraitsFrom(players);
   // What each player has seen, for wrong answers they would recognise.
   const lists = listsOf(players, settings.pool, index, settings.showsOff ?? []);
-  // A room's settings came through RTDB, and a pre-setting room has no key:
-  // anything but an explicit false keeps the default (on).
-  const lines = famousLinesFor(settings.unconfirmedLines !== false);
 
   if (settings.format === QUIZ) {
-    const res = dealQuiz(index, keys, { count: settings.quizLength, choices, topics, rng, recent, portraits, lines, lists });
+    const res = dealQuiz(index, keys, { count: settings.quizLength, choices, topics, rng, recent, portraits, lists });
     if (res.error) return { error: NOT_ENOUGH };
     return {
       deal: {
@@ -50,7 +47,6 @@ export function buildDeal(index, players, settings, { rng = Math.random, recent 
     rng,
     recent,
     portraits,
-    lines,
     lists,
   });
   if (res.error) return { error: NOT_ENOUGH };

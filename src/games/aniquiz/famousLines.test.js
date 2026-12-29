@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { indexPack, resolveShowKey, subjectKeyForCharacter, subjectKeyForShow } from '../../shared/utils/facts';
 import {
-  CHOICES, TOPICS, buildContext, candidatesFor, dealBoard, dealQuiz, famousLinesFor, foldAnswer, isCorrect, poolSummary,
+  CHOICES, TOPICS, buildContext, candidatesFor, dealBoard, dealQuiz, foldAnswer, isCorrect, poolSummary,
   withChoices,
 } from './clues';
 import {
@@ -103,56 +103,6 @@ describe('the list', () => {
     // Spirited Away's three-strong pack cast is the floor that makes a speaker
     // clue at all; nearly every line should make it into a deal.
     expect(made).toBeGreaterThan(FAMOUS_LINES.length * 2);
-  });
-});
-
-// The "Unconfirmed famous lines" setting (prefs' `unconfirmedLines`).
-describe('unconfirmed lines off', () => {
-  const sure = (src) => CONFIRMED_SOURCES.includes(src);
-
-  it('deals only confirmed wording from the real list, the same array every time', () => {
-    const off = famousLinesFor(false);
-    expect(famousLinesFor(false)).toBe(off);
-    expect(famousLinesFor(true)).toBe(FAMOUS_LINES);
-    expect(off.every((l) => sure(l.src))).toBe(true);
-    const expected = FAMOUS_LINES.filter((l) => sure(l.src) || (l.other && sure(l.other.src))).length;
-    expect(off).toHaveLength(expected);
-    // Swapped lines keep their subject, so recent.js knows them either way.
-    const ctxOn = buildContext(real, [...real.shows.keys()]);
-    const ctxOff = buildContext(real, [...real.shows.keys()], { lines: off });
-    const onSubjects = new Set(ctxOn.lines.map((l) => l.subject));
-    expect(ctxOff.lines.every((l) => onSubjects.has(l.subject))).toBe(true);
-  });
-
-  it('swaps in the confirmed other translation, with its own decoys, and drops the rest', () => {
-    const list = [
-      { ...LIST[0], src: 'subs', ver: 'sub' },
-      {
-        show: 'Quiet Days',
-        by: 'Aoi Mori',
-        line: 'Tomorrow, [believe it]!',
-        decoys: ['I promise', 'you will see', 'no matter what'],
-        fame: 1,
-        src: 'quotesites',
-        other: { line: 'Tomorrow, [for sure]!', ver: 'sub', src: 'subs', decoys: ['maybe', 'at dawn', 'again'] },
-      },
-      { ...LIST[3], src: 'unchecked' },
-    ];
-    const off = famousLinesFor(false, list);
-    expect(off.map((l) => l.line)).toEqual(['I will never sheathe [this sword]!', 'Tomorrow, [for sure]!']);
-    const ctx = buildContext(index, allKeys, { lines: off });
-    const clue = clueOf(ctx, 'lineFinish', 'Tomorrow');
-    expect(clue.answer).toBe('for sure');
-    // The unconfirmed wording is not accepted once it is not the one shown.
-    expect(isCorrect(clue, 'believe it')).toBe(false);
-    const dealt = withChoices(ctx, clue, seeded(1));
-    expect([...dealt.options].sort()).toEqual(['again', 'at dawn', 'for sure', 'maybe']);
-    // On, the line shows its own wording and accepts the other's ending.
-    const on = clueOf(buildContext(index, allKeys, { lines: list }), 'lineFinish', 'Tomorrow');
-    expect(on.answer).toBe('believe it');
-    expect(isCorrect(on, 'for sure')).toBe(true);
-    expect(on.alsoAccepted).toEqual(['for sure']);
-    expect(on.subject).toBe(clue.subject);
   });
 });
 

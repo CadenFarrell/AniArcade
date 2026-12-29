@@ -5,7 +5,7 @@ import { useRepublishProfile } from '../../../shared/hooks/useRepublishProfile';
 import { normalizeTitle } from '../../../shared/utils/ranking';
 import { withoutShows } from '../../../shared/utils/showFilter';
 import AniGuessSettings from './AniGuessSettings';
-import { DEFAULT_PREFS } from '../prefs';
+import { DEFAULT_PREFS, FIXED_SETTINGS } from '../prefs';
 import LobbySettings from '../../../shared/components/LobbySettings';
 import { useLobbySettings } from '../../../shared/hooks/useLobbySettings';
 import SetupLayout, { StartBar } from '../../../shared/components/SetupLayout';
@@ -29,8 +29,6 @@ export default function OnlineLobby({ room }) {
     timerEnabled: prefs.timerEnabled,
     timerSeconds: prefs.timerSeconds,
     sharedShowsOnly: prefs.sharedShowsOnly,
-    twoStepRandom: prefs.twoStepRandom,
-    pointsPerPosition: prefs.pointsPerPosition,
     showsOff: prefs.showsOff,
   }));
   // What this room will play: these on the host's phone, the host's on a guest's.
@@ -48,8 +46,6 @@ export default function OnlineLobby({ room }) {
       timerEnabled: DEFAULT_PREFS.timerEnabled,
       timerSeconds: DEFAULT_PREFS.timerSeconds,
       sharedShowsOnly: DEFAULT_PREFS.sharedShowsOnly,
-      twoStepRandom: DEFAULT_PREFS.twoStepRandom,
-      pointsPerPosition: [...DEFAULT_PREFS.pointsPerPosition],
       showsOff: [],
     });
     resetPrefs();
@@ -94,7 +90,7 @@ export default function OnlineLobby({ room }) {
       players: active,
       // Talk mode is local only (there is no hot seat online), so a remembered
       // one from local play must not leak in here.
-      settings: { ...settings, talkMode: false },
+      settings: { ...settings, ...FIXED_SETTINGS, talkMode: false },
     });
   };
 

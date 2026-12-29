@@ -27,7 +27,7 @@ import PlayerFace from '../../../shared/components/PlayerFace';
  * ITS OWN SCREEN, on the results frame every game ends on, rather than a card
  * inside the session's Screen: the splash goes to the round's top scorer (all
  * of them, on a tie; nobody, when nobody scored), and the way on is pinned to
- * the bottom of the viewport. `onBack` is local play's "Quit session", which the
+ * the bottom of the viewport. `onBack` is local play's "Quit game", which the
  * session screen this used to sit inside carried.
  */
 export default function RoundEnd({

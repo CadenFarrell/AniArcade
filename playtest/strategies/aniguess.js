@@ -31,7 +31,6 @@ export default makeStrategy({
   players: [2, 5],
   axes: {
     sharedShowsOnly: [true, false],
-    twoStepRandom: [true, false],
     talkMode: [false, true],
     timerEnabled: [false, true],
     timerSeconds: [30, 60],
@@ -137,7 +136,7 @@ export default makeStrategy({
     if (finalResults) return click(finalResults, 'final results');
 
     // Round over: play one or two, then end the session.
-    const newRound = find(snap, /new round/i);
+    const newRound = find(snap, /next round/i);
     const end = find(snap, /^end game$/i);
     if (newRound && end) {
       memory.rounds = (memory.rounds ?? 0) + 1;

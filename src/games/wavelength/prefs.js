@@ -42,5 +42,4 @@ export const DEFAULT_PREFS = {
 };
 
 
-export const MIN_GUESS_SECONDS = 15;
-export const MAX_GUESS_SECONDS = 180;
+export const GUESS_SECONDS = [15, 30, 45, 60, 90, 120, 180];

@@ -52,9 +52,17 @@ const SIZES = {
   sm: { button: 'w-11 text-xl', input: 'py-2.5 text-base' },
 };
 
-// A guest reading the host's settings gets the number and no stepper (Field.jsx).
+// A guest reading the host's settings gets the number and how far it goes, and
+// no stepper (Field.jsx).
 export default function NumberInput(props) {
-  return useReadOnly() ? <SettingValue>{props.value}</SettingValue> : <Stepper {...props} />;
+  if (!useReadOnly()) return <Stepper {...props} />;
+  const { value, min = 0, max } = props;
+  return (
+    <>
+      <SettingValue>{value}</SettingValue>
+      {Number.isFinite(max) && <small className="setting-range">{min} to {max}</small>}
+    </>
+  );
 }
 
 function Stepper({

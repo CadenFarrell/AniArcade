@@ -27,25 +27,27 @@ export const DEFAULT_PREFS = {
   yearFrom: YEAR_MIN,
   yearTo: YEAR_MAX,
   sharedShowsOnly: true,
-  twoStepRandom: false,
   talkMode: false,
   timerEnabled: false,
   timerSeconds: 60,
-  pointsPerPosition: [3, 2, 1, 0],
   // The shows the table left out (ShowPicker, shared/utils/showFilter.js);
   // empty is every show. In the session's settings, because online the
   // character is picked on the other players' devices.
   showsOff: [],
 };
 
-// What each slot of `pointsPerPosition` is worth naming on screen, in the same
-// order as the array — they index each other, so they live together for the
-// same reason DEFAULT_PREFS does: PlayerSetup and OnlineLobby both spelled the
-// labels out inline, and a fifth position added to one would have missed the
-// other. The last slot is everybody who did not place, not a fourth place.
-export const POSITIONS = [
-  { place: 1, label: '1st place' },
-  { place: 2, label: '2nd place' },
-  { place: 3, label: '3rd place' },
-  { place: null, label: 'Everyone else' },
+// Two settings nobody changed, fixed since 2026-12-29 (Caden). They still travel
+// in a game's settings, so a room or a saved game from a build that had them
+// scores and deals by the same rules.
+// - twoStepRandom: a show is drawn first, then someone from it, so the show with
+//   the biggest cast is not dealt most.
+// - pointsPerPosition: 1st, 2nd, 3rd, then everybody who did not place.
+export const FIXED_SETTINGS = { twoStepRandom: true, pointsPerPosition: [3, 2, 1, 0] };
+
+export const TIMER_SECONDS = [30, 60, 90, 120, 180, 300];
+
+// shared/showGuess/popularPool.js's two pools, said about characters.
+export const CHARACTER_POOLS = [
+  { id: 'lists', label: 'Our lists', blurb: 'You get a character from your own list.' },
+  { id: 'popular', label: 'Any popular show', blurb: 'Main characters from well-known shows. No list needed.' },
 ];

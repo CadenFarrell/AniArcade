@@ -199,7 +199,7 @@ export default function RevealScreen({
 
       {onQuit && (
         <div className="mt-6 text-center">
-          <GhostButton onClick={onQuit}>← Leave the round</GhostButton>
+          <GhostButton onClick={onQuit}>← Leave the game</GhostButton>
         </div>
       )}
     </Screen>

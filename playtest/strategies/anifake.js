@@ -6,7 +6,7 @@
 //   - every clue must be NEW (a repeated clue is refused, and a bot that kept
 //     offering "spirit" would sit on a disabled Say it button forever);
 //   - a match is `rounds` rounds and ends on "Final Scores"; an endless one
-//     (rounds 0) never ends on its own, so the bot ends it with "End match"
+//     (rounds 0) never ends on its own, so the bot ends it with "End game"
 //     after one or two reveals;
 //   - the steal is a search-then-pick, and the bot sometimes knows the answer:
 //     it saw the crew's cards on the way round, as the table did.
@@ -63,8 +63,8 @@ export default makeStrategy({
       if (memory.lastReveal !== snap.signature) { memory.lastReveal = snap.signature; memory.reveals = (memory.reveals ?? 0) + 1; }
       const final = find(snap, /^final scores$/i);
       if (final) return click(final, 'final scores');
-      const end = find(snap, /^end match$/i);
-      if (end && memory.reveals >= memory.target && !/round \d+ of/i.test(snap.text)) return click(end, 'end the endless match');
+      const end = find(snap, /^end game$/i);
+      if (end && memory.reveals >= memory.target && !/round \d+ of/i.test(snap.text)) return click(end, 'end the endless game');
       const again = find(snap, /^next round$/i);
       if (again) return click(again, 'next round');
     }

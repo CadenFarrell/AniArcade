@@ -213,16 +213,11 @@ Wiki". It confirmed 33 lines, gives the episode page for most (which an OpenSubt
 check needs), and caught a speaker: "You can't change the world without getting your hands
 dirty" is Diethard's, not Lelouch's.
 
-**Sub and dub both count, and a table can leave unconfirmed lines out** (the user's calls,
-2026-12-09). A line can carry `ver` ('sub'/'dub', when the source says: SubArchivist is always
+**Sub and dub both count** (the user's call, 2026-12-09). A line can carry `ver` ('sub'/'dub', when the source says: SubArchivist is always
 the sub, an "English Dub Transcript" page the dub) and an `other` — the other translation's
 wording, `{ line, ver, src, decoys? }`, only when a source confirms it. The clue shows `line`
-(the better-known wording) and accepts `other`'s ending like an `alt`. Prefs'
-`unconfirmedLines` (default on; "Unconfirmed famous lines", folded under Categories) decides
-whether `quotesites`/`unchecked` lines are dealt: off, `famousLinesFor` keeps confirmed lines,
-deals a line whose `other` is confirmed in that wording (keeping the line's subject, so
-`recent.js` still knows it), and drops the rest. It reaches `buildDeal` and `usePoolReport`,
-never room state. After this pass: 250 lines over 126 of 200 shows with the setting off.
+(the better-known wording) and accepts `other`'s ending like an `alt`. Every line is dealt, confirmed or not: a setting to
+leave `quotesites`/`unchecked` ones out was removed as one nobody would miss (Caden, 2026-12-29).
 
 **OpenSubtitles' first run** (2026-12-09, the user's own account, 12 downloads): the 12 pinned
 films. 6 lines confirmed word for word; Grave of the Fireflies' "September 21st" became the
@@ -326,8 +321,7 @@ Then the unconfirmed lines were settled (same day, the user's call on Claude's r
 26 dropped, kept only where the wording is a set phrase no paraphrase can drift from — romaji
 catchphrases and chants ("Za Warudo", "Aschente", "Tutturu", "Tensa Zangetsu", "Ki ni
 narimasu", "kamimashita", "Onii-sama", "Anone"), "I am the bone of my sword" and Pokémon's
-two dub catchphrases. 380 lines over 178 shows; `unconfirmedLines` now governs only those 11
-(and the lines whose `other` is confirmed). **No per-show cap**: Naruto's 16 lines beside 79
+two dub catchphrases. 380 lines over 178 shows, only those 11 unconfirmed. **No per-show cap**: Naruto's 16 lines beside 79
 one-line shows looked like crowding, but the deal picks a show before a clue (`drawByShow`,
 below), so a big show only adds variety across games — a cap would only lose lines.
 

@@ -31,9 +31,9 @@ export const DEFAULT_PREFS = {
 export const MIN_GAME_ROUNDS = 4;
 export const SECONDS_OPTIONS = [30, 45, 60, 90];
 export const PICK_OPTIONS = [
-  { value: 'three', label: 'First bidder picks 1 of 3' },
-  { value: 'any', label: 'First bidder picks any' },
-  { value: 'random', label: 'Random' },
+  { value: 'three', label: 'First bidder picks 1 of 3', blurb: 'The game offers three, and whoever bids first picks one.' },
+  { value: 'any', label: 'First bidder picks any', blurb: 'Whoever bids first picks from every category.' },
+  { value: 'random', label: 'Random', blurb: 'The game picks. Nobody chooses.' },
 ];
 /** Categories offered to the opener each round. */
 export const OFFERS = 3;

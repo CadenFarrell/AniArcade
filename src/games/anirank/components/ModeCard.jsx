@@ -5,6 +5,7 @@ import { modeSummary } from '../modeSummary';
 import { BOARD_SIZE } from '../rules';
 import FormatOption from './FormatOption';
 import PromptEditor from './PromptEditor';
+import { useReadOnly } from '../../../shared/context/readOnlyContext';
 import { Badge, Button, Card, Icon } from '../../../shared/ui';
 
 /**
@@ -48,6 +49,8 @@ export default function ModeCard({
 }) {
   // null = closed, {} = writing a new one, a stored prompt = editing that one.
   const [editing, setEditing] = useState(null);
+  // A guest reads every question and its answers; writing a prompt is the host's.
+  const readOnly = useReadOnly();
   const selected = getAxis(axis);
   const { items } = selected;
   const characters = items === 'characters';
@@ -93,7 +96,7 @@ export default function ModeCard({
         <FormatOption
           active={round}
           onClick={() => onFormatChange('round')}
-          title="Round of ten"
+          title="Rank ten cards"
           hint="Everyone ranks the same ten cards."
         />
         {online ? (
@@ -150,7 +153,7 @@ export default function ModeCard({
               {mine.map((prompt) => (
                 <div key={prompt.id} className="flex items-center gap-2">
                   <div className="min-w-0 flex-1">{modeButton(prompt)}</div>
-                  <button
+                  {!readOnly && <button
                     type="button"
                     aria-label={`Edit ${getAxis(prompt).label}`}
                     onClick={() => setEditing(prompt)}
@@ -158,13 +161,14 @@ export default function ModeCard({
                       text-lg hover:bg-wash"
                   >
                     <Icon name="pencil" />
-                  </button>
+                  </button>}
                 </div>
               ))}
               {modes.map((a) => <div key={a.id}>{modeButton(a.id)}</div>)}
               {/* Seeded with the pool on screen, so a prompt written under
                   Characters is not saved as a shows one and lost from view. */}
-              {taste && (
+              {taste && readOnly && <p className="text-sm text-fg-helper">The host can also write their own question.</p>}
+              {taste && !readOnly && (
                 <Button variant="neutral" size="md" fullWidth onClick={() => setEditing({ items })}>
                   {mine.length > 0 ? 'New prompt' : 'Write your own prompt'}
                 </Button>

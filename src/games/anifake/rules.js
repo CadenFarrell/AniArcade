@@ -45,7 +45,7 @@ export const MAX_CLUE_LEN = 24;
 export const MAX_STEAL_LEN = 64;
 
 // How many times round the table before the vote opens — `laps` on the round,
-// "Clue rounds" on screen. These live here rather than in the settings screens
+// "Clues each" on screen. These live here rather than in the settings screens
 // because AniFakeSetup and OnlineLobby are copy-paste twins, and a default that
 // existed twice would drift the moment one of them was tuned.
 //

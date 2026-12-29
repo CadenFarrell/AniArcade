@@ -10,7 +10,7 @@ import PortraitPicker from '../../../shared/components/PortraitPicker';
 import ProfilePicker from '../../../shared/components/ProfilePicker';
 import SetupLayout, { StartBar } from '../../../shared/components/SetupLayout';
 import AniGuessSettings from './AniGuessSettings';
-import { DEFAULT_PREFS } from '../prefs';
+import { DEFAULT_PREFS, FIXED_SETTINGS } from '../prefs';
 import { MIN_PLAYERS } from '../rules';
 import { soloGamesLine } from '../../../shared/utils/soloGames';
 import descriptor from '../index';
@@ -90,9 +90,7 @@ export default function PlayerSetup({ onStartGame, onGoToList, players, onPlayer
   const { sharedShowsOnly } = settings;
 
   const applyDefaults = () => {
-    // Copied, not shared — the card writes a fresh array today, but handing
-    // module state straight into a setter is a trap waiting for the next edit.
-    setSettings({ ...DEFAULT_PREFS, pointsPerPosition: [...DEFAULT_PREFS.pointsPerPosition] });
+    setSettings({ ...DEFAULT_PREFS });
     resetPrefs();
   };
 
@@ -205,7 +203,7 @@ export default function PlayerSetup({ onStartGame, onGoToList, players, onPlayer
               size="lg"
               onClick={() => {
                 savePrefs(settings);
-                onStartGame({ players, settings });
+                onStartGame({ players, settings: { ...settings, ...FIXED_SETTINGS } });
               }}
               disabled={!canStart}
             >

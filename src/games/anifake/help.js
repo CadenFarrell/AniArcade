@@ -14,11 +14,6 @@ import { MAX_DEALS } from './rules';
 // level, so the screens pass it in. Everything else is fixed text.
 export const SETTING_HELP = {
   // One line per pool, since the choice changes who needs a list.
-  pool: {
-    lists: 'The secret character comes from the table’s own lists.',
-    popular: 'Main characters from popular shows. No list needed.',
-  },
-
   laps: {
     short: 'How many clues each player gives before the vote.',
     more: `More clues make the fake easier to find.`,

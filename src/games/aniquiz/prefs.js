@@ -44,13 +44,6 @@ export const DEFAULT_PREFS = {
   // empty is every show. Stored OFF for topicsOff's reason. Only the host's
   // deal reads it.
   showsOff: [],
-  // Famous Lines whose wording no outside source has confirmed yet
-  // (famousLines.js's `src`). On by default, the user's call (2026-12-09):
-  // about half the lines, and every line of nearly a hundred shows, are not
-  // confirmed yet, and the topic needs coverage while the checking catches
-  // up. Off deals only sourced wording (clues.js's famousLinesFor). Only the
-  // host's deal reads it.
-  unconfirmedLines: true,
 };
 
 export const FORMATS = [
@@ -75,4 +68,4 @@ export const ANSWER_STYLES = [
 
 export const CATEGORY_RANGE = { min: 2, max: 6 };
 export const QUIZ_RANGE = { min: 5, max: 30 };
-export const ANSWER_SECONDS_RANGE = { min: 10, max: 120 };
+export const ANSWER_SECONDS = [10, 20, 30, 45, 60, 90, 120];

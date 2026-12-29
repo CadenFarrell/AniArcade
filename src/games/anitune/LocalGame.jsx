@@ -92,7 +92,6 @@ export default function LocalGame({ onExit, onBack }) {
         yearFrom: settings.yearFrom,
         yearTo: settings.yearTo,
         samplePoint: settings.samplePoint,
-        maxPerAnime: settings.maxPerAnime,
         roundSize: settings.roundSize,
         showsOff: settings.showsOff,
         onProgress: setProgress,

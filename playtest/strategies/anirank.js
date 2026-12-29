@@ -199,8 +199,8 @@ export default makeStrategy({
         if (m.lastResults !== snap.signature) { m.lastResults = snap.signature; m.results = (m.results ?? 0) + 1; }
         const final = find(snap, /^final scores$/i);
         if (final) return click(final, 'final scores');
-        const end = find(snap, /^end match$/i);
-        if (end && m.results >= 1 + (ctx.scenario.seed % 2) && !/round \d+ of/i.test(snap.text)) return click(end, 'end the endless match');
+        const end = find(snap, /^end game$/i);
+        if (end && m.results >= 1 + (ctx.scenario.seed % 2) && !/round \d+ of/i.test(snap.text)) return click(end, 'end the endless game');
         const next = find(snap, /^next round$/i);
         if (next) return click(next, 'next round');
       }

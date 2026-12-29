@@ -39,12 +39,12 @@ export const DEFAULT_PREFS = {
 };
 
 export const MODE_OPTIONS = [
-  { value: 'roles', label: 'Draft a team' },
-  { value: 'build', label: 'Best build' },
+  { value: 'roles', label: 'Draft a team', blurb: 'Fill roles like Captain or Final Boss, then vote on each role.' },
+  { value: 'build', label: 'Best build', blurb: 'Take one thing from each character, like their strength or their brains. Then vote once on the best build.' },
 ];
 export const DEAL_OPTIONS = [
-  { value: 'board', label: 'A shared board' },
-  { value: 'random', label: 'Random, one at a time' },
+  { value: 'board', label: 'A shared board', blurb: 'Everyone takes turns picking from the same characters.' },
+  { value: 'random', label: 'Random, one at a time', blurb: 'You’re dealt one character at a time and choose where they go.' },
 ];
 export const THEME_OPTIONS = [
   { value: 'shuffle', label: 'Shuffle each round' },
@@ -53,8 +53,8 @@ export const THEME_OPTIONS = [
 export const ROUNDS_OPTIONS = [1, 3, 5];
 export const ROLE_DECK_OPTIONS = ROLE_DECKS;
 export const POOL_OPTIONS = [
-  { value: 'main', label: 'Main characters' },
-  { value: 'all', label: 'Anyone on the lists' },
+  { value: 'main', label: 'Main characters', blurb: 'Only the leads of each show.' },
+  { value: 'all', label: 'Anyone on the lists', blurb: 'Side characters too, so some will be harder to know.' },
 ];
 export const CLOCK_OPTIONS = [
   { value: 0, label: 'No clock' },

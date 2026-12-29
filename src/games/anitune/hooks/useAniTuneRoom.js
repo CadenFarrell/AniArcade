@@ -25,7 +25,6 @@ async function dealSongs(players, settings, onProgress) {
     yearFrom: settings.yearFrom,
     yearTo: settings.yearTo,
     samplePoint: settings.samplePoint,
-    maxPerAnime: settings.maxPerAnime,
     roundSize: settings.roundSize,
     showsOff: settings.showsOff,
     onProgress,

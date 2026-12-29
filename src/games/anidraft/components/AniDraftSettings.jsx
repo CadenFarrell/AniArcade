@@ -50,25 +50,21 @@ export default function AniDraftSettings({ values, onChange, onReset, players = 
   return (
     <Card title="Settings" action={<DetailToggle />} padding="lg" className="mb-6">
       <Field label="Game" htmlFor="anidraft-mode" className="mb-2">
-        <Select id="anidraft-mode" value={values.mode} onChange={(e) => onChange('mode', e.target.value)}>
+        <Select id="anidraft-mode" value={values.mode} blurbs={MODE_OPTIONS} onChange={(e) => onChange('mode', e.target.value)}>
           {MODE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </Select>
       </Field>
-      <SettingHelp className="mb-5">
-        {build
-          ? 'Take one thing from each character, like their strength or their brains. Then vote once on the best build.'
-          : 'Fill roles like Captain or Final Boss, then vote on each role.'}
+      <SettingHelp className="mb-5" forPick>
+        {MODE_OPTIONS.find((o) => o.value === values.mode)?.blurb}
       </SettingHelp>
 
       <Field label="Characters come from" htmlFor="anidraft-deal" className="mb-2">
-        <Select id="anidraft-deal" value={values.dealFrom} onChange={(e) => onChange('dealFrom', e.target.value)}>
+        <Select id="anidraft-deal" value={values.dealFrom} blurbs={DEAL_OPTIONS} onChange={(e) => onChange('dealFrom', e.target.value)}>
           {DEAL_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </Select>
       </Field>
-      <SettingHelp className="mb-5">
-        {values.dealFrom === 'random'
-          ? 'You’re dealt one character at a time and choose where they go.'
-          : 'Everyone takes turns picking from the same characters.'}
+      <SettingHelp className="mb-5" forPick>
+        {DEAL_OPTIONS.find((o) => o.value === values.dealFrom)?.blurb}
       </SettingHelp>
 
       <Field label="Rounds" htmlFor="anidraft-rounds" className="mb-2">
@@ -97,15 +93,16 @@ export default function AniDraftSettings({ values, onChange, onReset, players = 
       ) : (
         <>
           <Field label="Roles" htmlFor="anidraft-roles" className="mb-2">
-            <Select id="anidraft-roles" value={values.roleDeck} onChange={(e) => onChange('roleDeck', e.target.value)}>
-              {ROLE_DECK_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            <Select id="anidraft-roles" value={values.roleDeck} blurbs={guestDecks} onChange={(e) => onChange('roleDeck', e.target.value)}>
+              {(readOnly ? guestDecks : ROLE_DECK_OPTIONS).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </Select>
           </Field>
           <SettingHelp
             className="mb-5"
+            forPick
             more={`Write roles in “Your own roles” below. “Only mine” needs at least ${ROLES_PER_ROUND}. With fewer than ${ROLES_PER_ROUND} a round, some repeat.`}
           >
-            {readOnly ? guestRolesNote(values.roleDeck) : rolesNote(values.roleDeck, ownRoles)}
+            {rolesNote(values.roleDeck, ownRoles)}
           </SettingHelp>
         </>
       )}
@@ -142,12 +139,12 @@ export default function AniDraftSettings({ values, onChange, onReset, players = 
         />
 
         <Field label="Characters" htmlFor="anidraft-pool" className="mb-2">
-          <Select id="anidraft-pool" value={values.pool} onChange={(e) => onChange('pool', e.target.value)}>
+          <Select id="anidraft-pool" value={values.pool} blurbs={POOL_OPTIONS} onChange={(e) => onChange('pool', e.target.value)}>
             {POOL_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </Select>
         </Field>
-        <SettingHelp more="Characters that more of you have on your lists come up more often.">
-          Who can turn up.
+        <SettingHelp forPick more="Characters that more of you have on your lists come up more often.">
+          {POOL_OPTIONS.find((o) => o.value === values.pool)?.blurb}
         </SettingHelp>
       </MoreSettings>
 
@@ -160,13 +157,15 @@ export default function AniDraftSettings({ values, onChange, onReset, players = 
   );
 }
 
+// The decks as a guest reads them: "mine" would be theirs, not the host's.
+const guestDecks = [
+  { value: 'builtin', label: 'Built-in deck', blurb: `${BUILT_IN_COUNT} built-in roles.` },
+  { value: 'both', label: 'Built-in + the host’s', blurb: `${BUILT_IN_COUNT} built-in roles, plus any the host wrote.` },
+  { value: 'mine', label: 'Only the host’s', blurb: 'Only roles the host wrote.' },
+];
+
 // What the chosen deck deals, counted, so "Built-in + mine" with nothing
 // written does not read as though something of yours is in it.
-function guestRolesNote(deck) {
-  if (deck === 'mine') return 'Only roles the host wrote.';
-  return `${BUILT_IN_COUNT} built-in roles${deck === 'builtin' ? '' : ', plus any the host wrote'}.`;
-}
-
 function rolesNote(deck, own) {
   const yours = `${own} of your own`;
   if (deck === 'builtin') return `${BUILT_IN_COUNT} built-in roles${own ? `, and your ${own} won’t be used` : ''}.`;
