@@ -116,7 +116,7 @@ export function minPool(mode) {
  */
 export function dealRoles(playerIds, pool, {
   mode = 'blind', round = 1, deal = 1, fame = DEFAULT_FAME_ID,
-  exclude = [], pinFake = null, discarded = [], rng = Math.random,
+  exclude = [], recent = null, pinFake = null, discarded = [], rng = Math.random,
 } = {}) {
   const ids = playerIds ?? [];
   const entries = pool ?? [];
@@ -136,7 +136,7 @@ export function dealRoles(playerIds, pool, {
   // online it rides a ref across a phase, and locally the roster is a prop, so
   // neither guarantees the pinned player is still being dealt to.
   const fakeId = pinFake && ids.includes(pinFake) ? pinFake : drawn;
-  const secret = pickSecret(entries, { fame, exclude, rng });
+  const secret = pickSecret(entries, { fame, exclude, recent, rng });
   const decoy = mode === 'decoy' ? pickDecoy(entries, secret, { fame, exclude, rng }) : null;
   // Blind mode only. In decoy mode the fake holds a character of their own and
   // is never told anything is wrong, so a hint would be both redundant and a

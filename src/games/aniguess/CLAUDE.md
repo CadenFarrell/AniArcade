@@ -156,3 +156,8 @@ random", "Pick manually", "Re-roll", "Confirm", "Approve this pick", "You approv
 Question", "Submit Guess", the "Your question" / "Your guess" boxes with "Ask" / "Guess",
 "Back", "Yes", "No", "Got it", "Wrong", "Pass the device", "Not sure", "Forgot a character?", "Peek at my anime
 list", "New round", "End & see leaderboard", "Final results".
+
+## Recent deals
+
+A random pick leans away from who the last few games revealed (`pickRandomCharacter`'s `recent`);
+a character picked by hand never does. Online every phone remembers, since any of them may roll next.

@@ -6,6 +6,8 @@ import { useDeadline } from '../../../shared/hooks/useDeadline';
 import { splitTeams } from '../../../shared/utils/teams';
 import { castIndex, isRightGuess, validWord } from '../chainWords';
 import { dealCard, drawCharacter } from '../deal';
+import { useRememberDealt } from '../../../shared/hooks/useRememberDealt';
+import { readRecentDeals } from '../../../shared/utils/recentDeals';
 import * as rules from '../rules';
 
 // Per-game, so a saved AniChain room cannot clobber another game's.
@@ -114,6 +116,8 @@ export function useChainRoom(pack = null) {
   }, [roomCode, me]);
 
   const turn = game ? rules.turnNo(game) : null;
+  // On every phone: the reveal is public, and any of them may deal next.
+  useRememberDealt('anichain', game ? rules.revealedKeys(game) : null, { extend: turn > 0 });
   const amGiver = Boolean(game?.givers?.includes(me));
   const raw = secret.value;
   const sameTurn = Boolean(raw && game && raw.forGame === gameNo && raw.forTurn === turn);
@@ -237,7 +241,7 @@ export function useChainRoom(pack = null) {
         const guessers = game.shape === 'rivals'
           ? game.order.filter((id) => !game.givers.includes(id))
           : rules.guessersFor(game, game.givers[0]);
-        const character = drawCharacter(seated, { givers: game.givers, guessers, used, pool: game.pool, showsOff: game.showsOff, sharedOnly: game.sharedOnly });
+        const character = drawCharacter(seated, { givers: game.givers, guessers, used, pool: game.pool, showsOff: game.showsOff, sharedOnly: game.sharedOnly, recent: readRecentDeals('anichain') });
         if (!character) return applyGame((g) => rules.endGame(g));
         const dealt = dealCard(indexRef.current, character);
         const node = { forGame: gameNo, forTurn: turn, deal: game.deal, character, banned: dealt.banned, skipped };

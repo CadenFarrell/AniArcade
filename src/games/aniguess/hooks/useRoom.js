@@ -4,6 +4,8 @@ import { getFirebaseDb } from '../../../shared/services/firebase';
 import { useRoomCore } from '../../../shared/hooks/useRoomCore';
 import { isLocked, lockPick, newPick, readBoard, roundStamp } from '../../../shared/utils/pickBoard';
 import { notReady } from '../../../shared/utils/ready';
+import { useRememberDealt } from '../../../shared/hooks/useRememberDealt';
+import { characterNameKey } from '../../../shared/utils/character';
 import * as rules from '../rules';
 
 // Which room this device is in, so a refresh / accidental tab close drops the
@@ -105,6 +107,11 @@ export function useRoom() {
   const assigneeId = state?.view === 'assignment'
     ? state?.gameSession?.players?.[state?.assignmentIndex]?.id ?? null
     : null;
+  // As useGameFlow does, on every phone: any of them may roll the next game's.
+  useRememberDealt('aniguess', state?.view === 'roundEnd'
+    ? state.lockedPositions.filter((l) => l.character?.name).map((l) => characterNameKey(l.character.name))
+    : null, { extend: (state?.roundNumber ?? 1) > 1 });
+
   const [pickNode, setPickNode] = useState(null);
   useEffect(() => {
     if (!roomCode || !assigneeId || assigneeId === myPlayerId) return undefined;

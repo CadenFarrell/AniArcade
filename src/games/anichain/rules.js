@@ -426,6 +426,11 @@ export function publishReveal(game, forTurn, { character, skipped = [] }) {
   return { patch: { reveal, log } };
 }
 
+/** Who this turn's reveal has shown the table, skipped ones too; null before it. */
+export const revealedKeys = (game) => (game.reveal
+  ? [game.reveal.character, ...(game.reveal.skipped ?? [])].filter(Boolean).map((c) => c.key)
+  : null);
+
 /** From a turn's reveal to the next turn (the other team, in `teams`), the next round, or the end. */
 export function nextTurn(game, activeIds = null) {
   if (game.phase !== 'over') return { patch: {} };

@@ -4,6 +4,7 @@
 //
 // Pure, with an injectable rng, so a seed is a replay.
 import { dealableOwners, hasPortrait } from '../../shared/utils/characterPool';
+import { HIDDEN_FRESH_MIN, preferFresh } from '../../shared/utils/recentDeals';
 import { withoutShows } from '../../shared/utils/showFilter';
 import { bannedWords } from './chainWords';
 
@@ -47,8 +48,11 @@ function weightedPick(list, rng) {
  *   3. anyone's.
  * The first tier with anything in it is drawn from; the later ones are only
  * there so a table whose lists never meet still gets a game.
+ *
+ * `recent` (keys) is who the last few games revealed, dealt around INSIDE the
+ * tier, so freshness never costs the table a character both sides know.
  */
-export function drawCharacter(players, { givers = [], guessers = [], used = [], pool = 'main', showsOff = [], sharedOnly = false } = {}, rng = Math.random) {
+export function drawCharacter(players, { givers = [], guessers = [], used = [], pool = 'main', showsOff = [], sharedOnly = false, recent = null } = {}, rng = Math.random) {
   const spent = new Set(used);
   const left = chainPool(players, pool, showsOff, sharedOnly).filter((c) => !spent.has(c.entry.id));
   const holds = (c, ids) => ids.some((id) => c.owners.has(id));
@@ -59,7 +63,7 @@ export function drawCharacter(players, { givers = [], guessers = [], used = [], 
   ];
   const tier = tiers.find((t) => t.length);
   if (!tier) return null;
-  const { entry } = weightedPick(tier, rng);
+  const { entry } = weightedPick(preferFresh(tier, (c) => c.entry.id, recent, HIDDEN_FRESH_MIN), rng);
   return { key: entry.id, name: entry.name, series: entry.series, imageUrl: entry.imageUrl ?? '' };
 }
 

@@ -180,3 +180,9 @@ Words the playtest strategy (`playtest/strategies/anitune.js`) presses: "Resume"
 fresh", "Play clip", "Buzz <name>", "<name> said it first", "Right", "Wrong", "Someone got
 it", "Show the answer", "<name> got it", "Nobody got it", "Done", the "Which anime is this?"
 box and "Lock in". The bot also fakes AnimeThemes responses at the real throttle.
+
+## Recent deals
+
+`pickRound` deals songs this device has not played in its last three games first (question ids, so
+another song from the same show counts as fresh). `prepareQuestions` reads and writes the memory for
+both layers.

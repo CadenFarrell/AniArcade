@@ -354,3 +354,24 @@ describe('the popular pool', () => {
     expect(fromShow(deck, 'A')).toBe(1);
   });
 });
+
+describe('buildDeck and the last few deals', () => {
+  const table = [player('a', [...TEN, anime('Haikyu!!', 2014), anime('Trigun', 1998), anime('Mushishi', 2005)])];
+  const ids = eligibleItems(table, { axis: YEAR }).map((c) => c.id);
+
+  it('deals every card not dealt lately before repeating one, and mixes the ten', () => {
+    const recent = new Set(ids.slice(0, 8));
+    const lastCard = new Set();
+    for (let s = 1; s <= 30; s++) {
+      const { deck } = buildDeck(table, { axis: YEAR, recent, rng: seeded(s) });
+      expect(deck).toHaveLength(10);
+      expect(deck.filter((c) => !recent.has(c.id))).toHaveLength(5);
+      lastCard.add(recent.has(deck[9].id));
+    }
+    expect(lastCard.size).toBe(2);
+  });
+
+  it('still deals a pool it has only just dealt', () => {
+    expect(buildDeck(table, { axis: YEAR, recent: new Set(ids) }).enough).toBe(true);
+  });
+});

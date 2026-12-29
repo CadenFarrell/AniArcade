@@ -164,3 +164,8 @@ is worth importing for — and `famousCount` reports what the level actually lea
 level can be perfectly valid and still narrow a small shared list to two characters. Warn,
 never gate: a small famous set is a real answer to what the user asked for, and silently
 overriding a setting someone just picked is what makes one feel broken.
+
+## Recent deals
+
+`pickSecret` leans away from recent secrets INSIDE the fame tier. Never add them to `exclude`: that
+re-derives the fame floor from what is left and deals nobodies. Remembered only from a reveal.

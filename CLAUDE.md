@@ -242,7 +242,9 @@ the settings, setup and lobby files).
 `shared/utils/recentDeals.js` remembers what each game dealt lately on the dealing device
 (never room state). It is a **preference, never a filter** (`preferFresh`, or a rank penalty),
 because a small shared list is exactly where a filter would leave nothing to deal. Repeats
-WITHIN a match are each game's own state. The file's header has the rest.
+WITHIN a match are each game's own state. A HIDDEN character is remembered only once revealed
+(`shared/hooks/useRememberDealt.js`), and drawn from at least `HIDDEN_FRESH_MIN` fresh ones or from
+everybody, so what was dealt lately never gives an answer away. The file's header has the rest.
 
 ### Profiles and identity
 

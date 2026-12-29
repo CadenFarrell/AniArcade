@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { getAssignableAnimeList, pickRandomCharacter } from '../utils/characterPool';
+import { readRecentDeals } from '../../../shared/utils/recentDeals';
 import AnimeBrowser from './AnimeBrowser';
 import { usePopularCast } from '../hooks/usePopularCast';
 import { Avatar, Button, Card, Icon, Screen, Wordmark } from '../../../shared/ui';
@@ -22,7 +23,7 @@ export default function CharacterAssignment({ guesser, allPlayers, sharedShowsOn
   const emptyHelp = popular ? NO_POPULAR_HELP : NO_SHARED_HELP;
 
   const pickRandom = () => {
-    const character = pickRandomCharacter(filteredAnimeList, twoStepRandom, earlier);
+    const character = pickRandomCharacter(filteredAnimeList, twoStepRandom, earlier, readRecentDeals('aniguess'));
     if (!character) { setStep('noSharedShows'); return; }
     setSelectedCharacter(character);
     setStep('confirm');
@@ -35,7 +36,7 @@ export default function CharacterAssignment({ guesser, allPlayers, sharedShowsOn
 
   // Swaps in another random character without leaving the confirm screen.
   const reroll = () => {
-    const next = pickRandomCharacter(filteredAnimeList, twoStepRandom, [...earlier, selectedCharacter]);
+    const next = pickRandomCharacter(filteredAnimeList, twoStepRandom, [...earlier, selectedCharacter], readRecentDeals('aniguess'));
     if (next) setSelectedCharacter(next);
   };
 

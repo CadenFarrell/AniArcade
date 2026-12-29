@@ -1,5 +1,7 @@
 import { useCallback, useState } from 'react';
 import { firstDeal, reshuffleDeal, roundDeal } from '../deal';
+import { useRememberDealt } from '../../../shared/hooks/useRememberDealt';
+import { readRecentDeals } from '../../../shared/utils/recentDeals';
 import * as rules from '../rules';
 
 // Local persistence for one AniDraft game: the rules decide, this only holds
@@ -20,7 +22,7 @@ export function useDraftRound(players, settings) {
     pickClock: 0,
     roleDeck: settings.roleDeck,
     customRoles: settings.customRoles,
-    ...firstDeal(players, { ...settings, themePick: settings.theme }),
+    ...firstDeal(players, { ...settings, themePick: settings.theme, recent: readRecentDeals('anidraft') }),
   }));
 
   // Rules run inside the updater so two quick taps both see current state. A
@@ -31,6 +33,8 @@ export function useDraftRound(players, settings) {
       return patch && Object.keys(patch).length ? { ...g, ...patch } : g;
     });
   }, []);
+
+  useRememberDealt('anidraft', game.board.map((c) => c.key), { extend: game.round > 0 });
 
   return {
     game,
@@ -50,6 +54,6 @@ export function useDraftRound(players, settings) {
     }), [apply]),
     revealNext: useCallback(() => apply((g) => rules.revealNext(g, g.shown)), [apply]),
     // `players` is fixed for a game: LocalGame remounts the round on a replay.
-    next: useCallback(() => apply((g) => rules.nextRound(g, roundDeal(players, g))), [apply, players]),
+    next: useCallback(() => apply((g) => rules.nextRound(g, roundDeal(players, g, Math.random, readRecentDeals('anidraft')))), [apply, players]),
   };
 }

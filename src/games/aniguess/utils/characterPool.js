@@ -1,6 +1,7 @@
 import { normalizeTitle } from '../../../shared/utils/ranking';
 import { characterNameKey } from '../../../shared/utils/character';
 import { isDealable } from '../../../shared/utils/characterPool';
+import { HIDDEN_FRESH_MIN, preferFresh } from '../../../shared/utils/recentDeals';
 import { cleanShowsOff, showKey } from '../../../shared/utils/showFilter';
 
 // Pure helpers for building the pool of characters that can be assigned to a
@@ -90,8 +91,10 @@ export function earlierCharacters(roundHistory, playerId) {
 // equally likely. `excluding` (a character, or a list of them) is left out so a
 // re-roll never hands back what's already on screen, and a player is not dealt
 // a character they already were earlier in the match — unless that leaves
-// nothing. Returns null if there's nothing to pick from.
-export function pickRandomCharacter(animeList, twoStepRandom = false, excluding = null) {
+// nothing. `recent` (name keys, shared/utils/recentDeals.js) is what this device
+// saw revealed in its last few games: dealt around too, but only while enough
+// others are left. Returns null if there's nothing to pick from.
+export function pickRandomCharacter(animeList, twoStepRandom = false, excluding = null, recent = null) {
   if (!animeList || animeList.length === 0) return null;
   let pool;
   if (twoStepRandom) {
@@ -105,5 +108,6 @@ export function pickRandomCharacter(animeList, twoStepRandom = false, excluding 
     const remaining = pool.filter((c) => !avoid.has(characterKey(c)));
     if (remaining.length > 0) pool = remaining;
   }
+  pool = preferFresh(pool, characterKey, recent, HIDDEN_FRESH_MIN);
   return pool[Math.floor(Math.random() * pool.length)];
 }

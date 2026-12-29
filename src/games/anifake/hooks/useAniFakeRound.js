@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { readRecentDeals } from '../../../shared/utils/recentDeals';
 import * as rules from '../rules';
 
 // Local (single-device) persistence for one AniFake round. Mirrors
@@ -29,7 +30,7 @@ export function useAniFakeRound(players, pool, {
   // top of this file is about.
   const [dealState, setDealState] = useState(() => {
     // `earlier`: this match's past secrets (rules.pastSecrets), dealt around.
-    const first = rules.dealRoles(playerIds, pool, { mode, fame, deal: 1, exclude: earlier });
+    const first = rules.dealRoles(playerIds, pool, { mode, fame, deal: 1, exclude: earlier, recent: readRecentDeals('anifake') });
     // `discarded` rides along beside `dealt` and is deliberately not derived from
     // it: `dealt` is folded ids for exclusion and includes the decoy, while this
     // is display names of superseded SECRETS only, and it goes on screen.
@@ -66,6 +67,7 @@ export function useAniFakeRound(players, pool, {
       fame,
       deal: next,
       exclude: [...dealState.dealt, ...earlier],
+      recent: readRecentDeals('anifake'),
       pinFake: dealState.deal.fakeId,
       discarded,
     });

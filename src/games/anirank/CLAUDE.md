@@ -238,3 +238,9 @@ shows you say yes to. Every other ordered list in the app has no good/bad axis, 
 S/A/B/C/D — a six-rung ladder made the middle row skip solid amber and come out olive — and
 each rung carries its own text colour, because a solid ink rung takes `text-paper` while a
 knocked-back /45 tint over paper is mid-tone and takes `text-ink`.
+
+## Recent deals
+
+`buildDeck` reaches for cards dealt lately last, this match's earlier rounds included, then shuffles
+the ten again so a repeat is not always a blind round's last card. Tier lists take the whole pool and
+are not touched.

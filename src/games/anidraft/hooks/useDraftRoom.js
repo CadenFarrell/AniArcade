@@ -4,6 +4,8 @@ import { getFirebaseDb } from '../../../shared/services/firebase';
 import { useRoomCore } from '../../../shared/hooks/useRoomCore';
 import { useDeadline } from '../../../shared/hooks/useDeadline';
 import { firstDeal, reshuffleDeal, roundDeal } from '../deal';
+import { useRememberDealt } from '../../../shared/hooks/useRememberDealt';
+import { readRecentDeals } from '../../../shared/utils/recentDeals';
 import * as rules from '../rules';
 
 // Per-game, so a saved AniDraft room cannot clobber another game's.
@@ -59,6 +61,9 @@ export function useDraftRoom() {
   const now = useCallback(() => Date.now() + serverOffsetRef.current, [serverOffsetRef]);
   const me = myPlayerId;
 
+  // The board, remembered on the host's phone alone: it is the one that deals.
+  useRememberDealt('anidraft', isHost && game ? game.board.map((c) => c.key) : null, { extend: game?.round > 0 });
+
   // Every seated player's profile, departed ones included — their lists are
   // still the table's pool. Read through a ref by the next-round transaction,
   // which is created once per press and must not close over a stale render.
@@ -109,7 +114,7 @@ export function useDraftRoom() {
         pickClock: settings.pickClock,
         roleDeck: settings.roleDeck,
         customRoles: settings.customRoles,
-        ...firstDeal(here, { ...settings, themePick: settings.theme }),
+        ...firstDeal(here, { ...settings, themePick: settings.theme, recent: readRecentDeals('anidraft') }),
         now: now(),
       }),
       view: 'round',
@@ -139,7 +144,7 @@ export function useDraftRoom() {
     ? applyGame((g) => rules.revealNext(g, from))
     : Promise.resolve()), [isHost, applyGame]);
   const next = useCallback(() => (isHost
-    ? applyGame((g) => rules.nextRound(g, { ...roundDeal(seatedRef.current, g), now: now() }))
+    ? applyGame((g) => rules.nextRound(g, { ...roundDeal(seatedRef.current, g, Math.random, readRecentDeals('anidraft')), now: now() }))
     : Promise.resolve()), [isHost, applyGame, now]);
 
   // --- the clock -------------------------------------------------------------

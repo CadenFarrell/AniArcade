@@ -189,3 +189,8 @@ In", "Votes Are In" and "Final Scores".
 
 The game's ink is the decorative `--color-pop-magenta` (index.css), wired into every accent
 map. It was picked as the ink furthest, in CIELAB, from all twelve before it.
+
+## Recent deals
+
+A card on a recent board weighs a quarter (`RECENT_WEIGHT`), not last: three games of boards is over
+a hundred characters, and holding them all back would fill the next board with nobodies.

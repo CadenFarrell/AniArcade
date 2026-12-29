@@ -1,6 +1,8 @@
 import { useCallback, useMemo, useState } from 'react';
 import { castIndex } from '../chainWords';
 import { dealCard, drawCharacter } from '../deal';
+import { useRememberDealt } from '../../../shared/hooks/useRememberDealt';
+import { readRecentDeals } from '../../../shared/utils/recentDeals';
 import * as rules from '../rules';
 
 // Local persistence for one AniChain game: the rules decide, this only holds
@@ -47,6 +49,7 @@ export function useChainRound(players, settings, teams, pack) {
       else skipped = [];
       const character = drawCharacter(players, {
         givers: game.givers, guessers: drawGuessers(game), used, pool: settings.pool, showsOff: settings.showsOff, sharedOnly: settings.sharedOnly,
+        recent: readRecentDeals('anichain'),
       });
       if (!character) {
         // The lists are spent: end the game rather than deal a blank.
@@ -71,6 +74,8 @@ export function useChainRound(players, settings, teams, pack) {
   // settle reads only `players`, `settings` and `index`, fixed for a game.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useRememberDealt('anichain', rules.revealedKeys(s.game), { extend: rules.turnNo(s.game) > 0 });
 
   return {
     game: s.game,

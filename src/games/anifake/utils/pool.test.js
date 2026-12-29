@@ -392,3 +392,22 @@ describe('fameReport', () => {
     expect(fameReport(big, 'known').tooTight).toBe(false);
   });
 });
+
+describe('pickSecret and the last few games', () => {
+  const pool = [
+    ...Array.from({ length: 20 }, (_, i) => ({ ...char(`Star ${i}`), id: `star${i}`, favourites: 9000 + i })),
+    ...Array.from({ length: 20 }, (_, i) => ({ ...char(`Nobody ${i}`), id: `nobody${i}`, favourites: 1 })),
+  ];
+  const draws = (recent) => new Set(Array.from({ length: 200 }, (_, i) => pickSecret(pool, { fame: 'known', recent, rng: () => i / 200 }).id));
+  const everyone = draws(null);
+
+  it('leans away from recent secrets without reaching past the fame level', () => {
+    const recent = new Set([...everyone].slice(0, everyone.size - MIN_FAME_POOL));
+    const now = draws(recent);
+    expect([...now].every((id) => everyone.has(id) && !recent.has(id))).toBe(true);
+  });
+
+  it('uses the whole level again once too few of it are fresh', () => {
+    expect(draws(new Set([...everyone].slice(1)))).toEqual(everyone);
+  });
+});

@@ -185,3 +185,22 @@ describe('filterAnimeList', () => {
     expect(filterAnimeList(list, 'zzzz')).toEqual([]);
   });
 });
+
+describe('a random pick and the last few games', () => {
+  const names = Array.from({ length: 12 }, (_, i) => `Person ${'abcdefghijkl'[i]}`);
+  const recentOf = (list) => new Set(list.map((n) => n.toLowerCase()));
+
+  it('leans away from characters revealed lately', () => {
+    const recent = recentOf(names.slice(0, 4));
+    for (let i = 0; i < 200; i++) {
+      expect(names.slice(4)).toContain(pickRandomCharacter([anime('Show', names)], false, null, recent).name);
+    }
+  });
+
+  it('draws from everyone once too few are left, so the answer is never given away', () => {
+    const recent = recentOf(names.slice(0, 11));
+    const seen = new Set();
+    for (let i = 0; i < 400; i++) seen.add(pickRandomCharacter([anime('Show', names)], false, null, recent).name);
+    expect(seen.size).toBeGreaterThan(8);
+  });
+});

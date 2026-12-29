@@ -14,6 +14,7 @@ import {
 import { DEFAULT_POPULARITY_ID } from '../../../shared/showGuess/popularity';
 import { popularShows, popularSuggestions } from '../../../shared/showGuess/popularPool';
 import { loadStillsIndex } from '../../../shared/services/stillsPack';
+import { readRecentDeals, rememberDealt } from '../../../shared/utils/recentDeals';
 import { shuffle } from '../../../shared/utils/random';
 
 // How many shows a popular-pool deal sends to AnimeThemes: a fresh sample each
@@ -352,13 +353,16 @@ export async function prepareQuestions(players, {
   // fits a show left out of the sample is still not an answer.
   const suggestions = index ? popularSuggestions(players, index) : [];
 
+  const round = pickRound(questions, {
+    count: roundSize, maxPerAnime, samplePoint, recent: readRecentDeals('anitune'),
+    lookalikePool: index ? [...questions, ...suggestions.map((t) => ({ ...t, slug: `pack:${t.animeTitle}` }))] : questions,
+  });
+  rememberDealt('anitune', round.map((q) => q.id));
+
   return {
     questions,
     suggestions,
-    round: pickRound(questions, {
-      count: roundSize, maxPerAnime, samplePoint,
-      lookalikePool: index ? [...questions, ...suggestions.map((t) => ({ ...t, slug: `pack:${t.animeTitle}` }))] : questions,
-    }),
+    round,
     eligible: entries.map((e) => e.anime),
     unresolved,
     themeless,

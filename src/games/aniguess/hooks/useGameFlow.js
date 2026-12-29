@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useGameSession } from './useGameSession';
 import { useWins } from '../../../shared/hooks/useWins';
+import { useRememberDealt } from '../../../shared/hooks/useRememberDealt';
+import { characterNameKey } from '../../../shared/utils/character';
 import * as rules from '../rules';
 
 // Views that describe a game actually in progress. The list-editing and
@@ -237,6 +239,12 @@ export function useGameFlow({ view, setView }) {
     setRoundHistory((prev) => [...prev, locked]);
     setView('roundEnd');
   }, [setView]);
+
+  // Who everybody was, once the round is over and nothing is hidden: the next
+  // game's random picks lean away from them.
+  useRememberDealt('aniguess', view === 'roundEnd'
+    ? lockedPositions.filter((l) => l.character).map((l) => characterNameKey(l.character.name))
+    : null, { extend: roundNumber > 1 });
 
   const handlePeek = useCallback(() => {
     const player = gameSession.players[currentPlayerIndex];

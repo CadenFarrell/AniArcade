@@ -23,6 +23,12 @@
 
 export const RECENT_DEALS_KEY = 'aniarcade_recent_deals';
 export const RECENT_GAMES = 3;
+/**
+ * How many fresh characters a HIDDEN one is drawn from at least. Fewer, and "not
+ * one we have had lately" would nearly name the answer, so the whole pool is
+ * drawn from instead.
+ */
+export const HIDDEN_FRESH_MIN = 8;
 // A deal of a few hundred categories should not grow storage without bound.
 const MAX_IDS_PER_GAME = 200;
 
@@ -86,6 +92,12 @@ function readMap() {
 /** What `gameId` dealt lately on this device. */
 export function readRecentDeals(gameId, games = RECENT_GAMES) {
   return recentFrom(readMap(), gameId, games);
+}
+
+/** True when everything in `ids` is already in `gameId`'s newest entry. */
+export function sameDeal(gameId, ids) {
+  const newest = readRecentDeals(gameId, 1);
+  return ids.every((id) => newest.has(id));
 }
 
 /** Remember a game's deal as `gameId`'s newest (or, with `extend`, add to it). */

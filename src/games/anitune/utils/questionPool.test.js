@@ -383,3 +383,20 @@ describe('lookalikeIndex', () => {
     expect(dn.lookalikes).toEqual(['Death Parade']);
   });
 });
+
+describe('pickRound and the last few games', () => {
+  const songs = Array.from({ length: 12 }, (_, i) => ({ id: `s${i}:OP1`, slug: `s${i}`, animeTitle: `Show ${i}` }));
+
+  it('deals songs not played lately first, and the rest only to fill the round', () => {
+    const recent = new Set(songs.slice(0, 7).map((q) => q.id));
+    const fresh = pickRound(songs, { count: 5, recent, rng: seeded(4) });
+    expect(fresh.some((q) => recent.has(q.id))).toBe(false);
+    const short = pickRound(songs, { count: 8, recent, rng: seeded(4) });
+    expect(short).toHaveLength(8);
+    expect(short.filter((q) => !recent.has(q.id))).toHaveLength(5);
+  });
+
+  it('still deals a list it has only just played', () => {
+    expect(pickRound(songs, { count: 10, recent: new Set(songs.map((q) => q.id)), rng: seeded(2) })).toHaveLength(10);
+  });
+});

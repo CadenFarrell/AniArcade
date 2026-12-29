@@ -157,9 +157,13 @@ export function opinionPoolCounts(players, { sharedOnly = true, showsOff = [] } 
  * axis whose field no profile has been re-imported for, this is the ordinary
  * failure rather than an edge case, and AniTune's "No playable songs found" is
  * the precedent for explaining it rather than disabling a button.
+ *
+ * `recent` (card ids) is what this device dealt lately, this match's earlier
+ * rounds included: those cards are reached for last, then the ten are shuffled
+ * again, or a repeat would always be a blind round's last card.
  */
 export function buildDeck(players, {
-  axis, size = BOARD_SIZE, sharedOnly = true, showsOff = [], items = null, perShow = null, rng = Math.random,
+  axis, size = BOARD_SIZE, sharedOnly = true, showsOff = [], items = null, perShow = null, recent = null, rng = Math.random,
 } = {}) {
   // `items`: cards already worked out from somewhere other than the table's
   // lists — the popular pool (popularItems) — dealt exactly as a list's are.
@@ -167,8 +171,11 @@ export function buildDeck(players, {
   if (candidates.length < size) {
     return { deck: [], candidates: candidates.length, enough: false };
   }
-  const shuffled = shuffle(candidates, rng);
-  const deck = perShow ? shuffle(capPerShow(shuffled, perShow, size), rng) : shuffled.slice(0, size);
+  const mixed = shuffle(candidates, rng);
+  const lean = Boolean(recent?.size);
+  const shuffled = lean ? [...mixed.filter((c) => !recent.has(c.id)), ...mixed.filter((c) => recent.has(c.id))] : mixed;
+  const drawn = perShow ? capPerShow(shuffled, perShow, size) : shuffled.slice(0, size);
+  const deck = perShow || lean ? shuffle(drawn, rng) : drawn;
   return { deck, candidates: candidates.length, enough: true };
 }
 

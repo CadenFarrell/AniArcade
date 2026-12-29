@@ -7,6 +7,7 @@ import { isFinalRound, matchLabel } from '../../shared/utils/match';
 import TierMode from './TierMode';
 import { POPULAR_PER_SHOW, buildDeck, popularItems } from './utils/deck';
 import { loadPopularList, POPULAR_LOAD_FAILED } from './services/popularDeck';
+import { readRecentDeals, rememberDealt } from '../../shared/utils/recentDeals';
 import { getAxis, isOpinion } from './axes';
 import { applyRoundScores, roundLogEntry, subjectFor } from './rules';
 import { HubButton } from '../../shared/ui';
@@ -63,7 +64,7 @@ export default function LocalGame({ onExit, onBack }) {
       items = popularItems(list, resolved);
     }
     const { deck, candidates, enough } = buildDeck(players, {
-      axis: resolved, sharedOnly, showsOff, items, perShow: items ? POPULAR_PER_SHOW : null,
+      axis: resolved, sharedOnly, showsOff, items, perShow: items ? POPULAR_PER_SHOW : null, recent: readRecentDeals('anirank'),
     });
     if (!enough) {
       // The setup screen already gates on this, so reaching here means the
@@ -72,6 +73,7 @@ export default function LocalGame({ onExit, onBack }) {
       setError(`Only ${candidates} ${noun} to draw from, and this mode needs 10.`);
       return;
     }
+    rememberDealt('anirank', deck.map((c) => c.id), { extend: nextRound > 0 });
     const subjectId = isOpinion(resolved)
       ? subjectFor(players.map((p) => p.id), nextRound)
       : null;

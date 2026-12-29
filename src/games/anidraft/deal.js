@@ -34,15 +34,18 @@ export function draftPool(players, pool = 'main', showsOff = [], sharedOnly = fa
 // portraits, and a grey silhouette there is a card nobody can read at a glance.
 const weight = (c) => c.owners.size * (isMain(c.entry) ? 2 : 1) * (hasPortrait(c.entry.imageUrl) ? 1 : 0.25);
 
+// See dealBoard's `recent`.
+const RECENT_WEIGHT = 0.25;
+
 // `n` picks without replacement, each weighted.
-function drawWeighted(list, n, rng) {
+function drawWeighted(list, n, rng, weigh = weight) {
   const left = [...list];
   const out = [];
   while (out.length < n && left.length) {
-    const total = left.reduce((s, c) => s + weight(c), 0);
+    const total = left.reduce((s, c) => s + weigh(c), 0);
     let r = rng() * total;
     let at = left.length - 1;
-    for (let i = 0; i < left.length; i++) if ((r -= weight(left[i])) < 0) { at = i; break; }
+    for (let i = 0; i < left.length; i++) if ((r -= weigh(left[i])) < 0) { at = i; break; }
     out.push(left[at]);
     left.splice(at, 1);
   }
@@ -61,14 +64,19 @@ const toCard = ({ entry }) => ({ key: entry.id, name: entry.name, series: entry.
  * excluded) — a card left on last round's board is new to nobody, but a game
  * that ends early for want of a few cards is worse. A drafted character is
  * never dealt again, so no character plays for two teams in one game.
+ *
+ * `recent` (keys) is who the last few games' boards held. They weigh a quarter
+ * rather than waiting for last: three games of boards is over a hundred
+ * characters, and holding every one back would fill the next with nobodies.
  */
-export function dealBoard(players, { size, pool = 'main', showsOff = [], sharedOnly = false, used = [], drafted = [] } = {}, rng = Math.random) {
+export function dealBoard(players, { size, pool = 'main', showsOff = [], sharedOnly = false, used = [], drafted = [], recent = null } = {}, rng = Math.random) {
+  const weigh = (c) => weight(c) * (recent?.has(c.entry.id) ? RECENT_WEIGHT : 1);
   const seen = new Set(used);
   const gone = new Set(drafted);
   const all = draftPool(players, pool, showsOff, sharedOnly).filter((c) => !gone.has(c.entry.id));
   const fresh = all.filter((c) => !seen.has(c.entry.id));
-  const cards = drawWeighted(fresh, size, rng);
-  if (cards.length < size) cards.push(...drawWeighted(all.filter((c) => seen.has(c.entry.id)), size - cards.length, rng));
+  const cards = drawWeighted(fresh, size, rng, weigh);
+  if (cards.length < size) cards.push(...drawWeighted(all.filter((c) => seen.has(c.entry.id)), size - cards.length, rng, weigh));
   return cards.map(toCard);
 }
 
@@ -79,9 +87,9 @@ export function dealBoard(players, { size, pool = 'main', showsOff = [], sharedO
  * "roles" are the parts of its theme, and `themePick` is the setting.
  */
 export function firstDeal(players, {
-  mode = 'roles', dealFrom = 'board', themePick = 'shuffle', pool = 'main', showsOff = [], sharedOnly = false, roleDeck = 'builtin', customRoles = {} } = {}, rng = Math.random) {
+  mode = 'roles', dealFrom = 'board', themePick = 'shuffle', pool = 'main', showsOff = [], sharedOnly = false, roleDeck = 'builtin', customRoles = {}, recent = null } = {}, rng = Math.random) {
   return {
-    board: dealBoard(players, { size: boardSize(players.length, dealFrom), pool, showsOff, sharedOnly }, rng),
+    board: dealBoard(players, { size: boardSize(players.length, dealFrom), pool, showsOff, sharedOnly, recent }, rng),
     ...(mode === 'build'
       ? dealTheme(themePick, [], rng)
       : { roles: dealRoles(ROLES_PER_ROUND, rng, [], deckIds(roleDeck, customRoles)) }),
@@ -106,10 +114,10 @@ export const reshuffleDeal = (game, pick = null, rng = Math.random) => (game.mod
  * deck allows — none of this round's roles. `players` are the SEATED players'
  * profiles, departed ones included: their lists stay part of the table's pool.
  */
-export function roundDeal(players, game, rng = Math.random) {
+export function roundDeal(players, game, rng = Math.random, recent = null) {
   return {
     board: dealBoard(players, {
-      size: boardSize(game.order.length, game.dealFrom), pool: game.pool, showsOff: game.showsOff, sharedOnly: game.sharedOnly, used: game.used, drafted: draftedKeys(game),
+      size: boardSize(game.order.length, game.dealFrom), pool: game.pool, showsOff: game.showsOff, sharedOnly: game.sharedOnly, used: game.used, drafted: draftedKeys(game), recent,
     }, rng),
     ...(game.mode === 'build'
       ? dealTheme(game.themePick, themesHad(game), rng)

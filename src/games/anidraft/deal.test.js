@@ -93,3 +93,16 @@ describe('the role deck', () => {
     expect(deal.roles.every((r) => builtIn.has(r))).toBe(true);
   });
 });
+
+describe('a board and the last few games', () => {
+  it('holds fewer of the characters dealt lately, and still fills', () => {
+    const recent = new Set(draftPool(players).map((c) => c.entry.id).slice(0, 31));
+    const share = (r) => {
+      let n = 0;
+      for (let i = 0; i < 200; i++) n += dealBoard(players, { size: 12, recent: r }).filter((c) => recent.has(c.key)).length;
+      return n / 200;
+    };
+    expect(share(recent)).toBeLessThan(share(null) - 1);
+    expect(dealBoard(players, { size: 40, recent })).toHaveLength(40);
+  });
+});

@@ -164,3 +164,8 @@ a made-up name, so every turn runs its window: that path most needs exercising, 
 the strategy's `cap` axis stays short.
 
 The game's ink is the decorative `--color-pop-violet` (index.css), wired into every accent map.
+
+## Recent deals
+
+`drawCharacter` leans fresh inside its tier, so freshness never costs a character both sides know.
+The reveal's character and the skipped ones are remembered, on every phone.

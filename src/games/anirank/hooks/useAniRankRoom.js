@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { ref, set, runTransaction } from 'firebase/database';
 import { getFirebaseDb } from '../../../shared/services/firebase';
 import { useRoomCore } from '../../../shared/hooks/useRoomCore';
+import { readRecentDeals, rememberDealt } from '../../../shared/utils/recentDeals';
 import { POPULAR_PER_SHOW, buildDeck, popularItems } from '../utils/deck';
 import { loadPopularList, POPULAR_LOAD_FAILED } from '../services/popularDeck';
 import { getAxis, isOpinion } from '../axes';
@@ -164,6 +165,7 @@ export function useAniRankRoom() {
       showsOff: settings.showsOff ?? [],
       items,
       perShow: items ? POPULAR_PER_SHOW : null,
+      recent: readRecentDeals('anirank'),
     });
     if (!enough) {
       const noun = axis.items === 'characters' ? 'characters' : 'shows';
@@ -172,6 +174,8 @@ export function useAniRankRoom() {
       );
       return;
     }
+
+    rememberDealt('anirank', deck.map((c) => c.id), { extend: next });
 
     const roundIndex = state?.roundIndex ?? 0;
     const subjectId = isOpinion(axis)

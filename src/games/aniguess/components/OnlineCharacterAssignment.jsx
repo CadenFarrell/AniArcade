@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { getAssignableAnimeList, pickRandomCharacter } from '../utils/characterPool';
+import { readRecentDeals } from '../../../shared/utils/recentDeals';
 import AnimeBrowser from './AnimeBrowser';
 import { usePopularCast } from '../hooks/usePopularCast';
 import PickBoard from '../../../shared/components/PickBoard';
@@ -31,7 +32,7 @@ export default function OnlineCharacterAssignment({
   const mine = pickBoard.some((p) => p.by === myPlayerId);
 
   const proposeRandom = () => {
-    const character = pickRandomCharacter(filteredAnimeList, twoStepRandom, earlier);
+    const character = pickRandomCharacter(filteredAnimeList, twoStepRandom, earlier, readRecentDeals('aniguess'));
     if (character) onPropose(character);
     setBrowseMode(false);
   };

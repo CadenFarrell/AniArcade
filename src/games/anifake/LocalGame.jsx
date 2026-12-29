@@ -7,6 +7,7 @@ import { eligibleCharacters } from './utils/pool';
 import { loadPopularPool, POPULAR_LOAD_FAILED, POPULAR_TOO_FEW } from './services/popularDeal';
 import { applyRoundScores, minPool, pastSecrets, roundLogEntry, seating } from './rules';
 import { isFinalRound, matchLabel } from '../../shared/utils/match';
+import { useRememberDealt } from '../../shared/hooks/useRememberDealt';
 import { HubButton } from '../../shared/ui';
 import TablePortraits from '../../shared/components/TablePortraits';
 
@@ -92,6 +93,9 @@ export default function LocalGame({ onExit, onBack }) {
     setLog((l) => [...l, roundLogEntry(result.state, { fakeId: result.fakeId, secret: result.secret })]);
     setView('results');
   }, []);
+
+  // The secret, once the reveal has shown it: later games lean away from it.
+  useRememberDealt('anifake', finished?.secret ? [finished.secret.key] : null, { extend: matchRound > 1 });
 
   // Every local screen sits under one fixed "Hub" button rather than carrying
   // its own way out, so the exit never moves between views. Rendering it here

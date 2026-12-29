@@ -41,3 +41,19 @@ describe('drawCharacter', () => {
     expect(card.banned.map((b) => b.word)).toContain('naruto');
   });
 });
+
+describe('drawCharacter and the last few games', () => {
+  const both = Array.from({ length: 10 }, (_, i) => `Shared ${i}`);
+  const table = [
+    { id: 'a', animeList: [show('Both', both), show('Only A', ['Lone One'])] },
+    { id: 'b', animeList: [show('Both', both)] },
+  ];
+  const keys = chainPool(table).filter((c) => c.owners.size === 2).map((c) => c.entry.id);
+  const draws = (recent) => new Set(Array.from({ length: 100 }, (_, i) => (
+    drawCharacter(table, { givers: ['a'], guessers: ['b'], recent }, () => i / 100).key)));
+
+  it('leans fresh, but never past what both sides know', () => {
+    expect([...draws(new Set(keys.slice(0, 2)))].sort()).toEqual(keys.slice(2).sort());
+    expect([...draws(new Set(keys))].sort()).toEqual([...keys].sort());
+  });
+});

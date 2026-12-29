@@ -18,6 +18,7 @@
 // ties by that value. Nothing here ranks anything, so serving both would mean
 // parameterizing three things to gain one caller.
 import { dealableOwners } from '../../../shared/utils/characterPool';
+import { HIDDEN_FRESH_MIN, preferFresh } from '../../../shared/utils/recentDeals';
 import { withoutShows } from '../../../shared/utils/showFilter';
 import { DEFAULT_FAME_ID, getFame } from '../fame';
 
@@ -216,8 +217,12 @@ function bestOf(entries, floor) {
  * the table is already holding. Same shape as aniguess's pickRandomCharacter:
  * a preference with a fallback, so excluding the only entry deals it anyway
  * rather than returning null and stranding the round on "Waiting for the deal…".
+ *
+ * `recent` is what earlier games on this device revealed. It narrows INSIDE the
+ * tier and is never added to `exclude`: excluding re-derives the fame floor from
+ * what is left, so a few games in, "well known" would be dealing nobodies.
  */
-export function pickSecret(pool, { fame = DEFAULT_FAME_ID, exclude = [], rng = Math.random } = {}) {
+export function pickSecret(pool, { fame = DEFAULT_FAME_ID, exclude = [], recent = null, rng = Math.random } = {}) {
   const entries = pool ?? [];
   if (!entries.length) return null;
   const kept = exclude?.length ? entries.filter((e) => !exclude.includes(e?.id)) : entries;
@@ -226,7 +231,7 @@ export function pickSecret(pool, { fame = DEFAULT_FAME_ID, exclude = [], rng = M
   // re-derive a floor from what is actually drawable, not leave the famous set
   // empty and silently drop back to the role ladder.
   const floor = fameFloor(candidates, getFame(fame).quantile);
-  const tier = bestOf(candidates, floor);
+  const tier = preferFresh(bestOf(candidates, floor), (e) => e?.id, recent, HIDDEN_FRESH_MIN);
   return tier[Math.floor(rng() * tier.length)];
 }
 

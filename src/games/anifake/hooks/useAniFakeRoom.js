@@ -6,6 +6,8 @@ import { eligibleCharacters } from '../utils/pool';
 import { isPopularPool } from '../../../shared/showGuess/popularPool';
 import { dealFame, loadPopularPool, POPULAR_LOAD_FAILED, POPULAR_TOO_FEW } from '../services/popularDeal';
 import { getMode } from '../modes';
+import { readRecentDeals } from '../../../shared/utils/recentDeals';
+import { useRememberDealt } from '../../../shared/hooks/useRememberDealt';
 import * as rules from '../rules';
 
 const ROOM_KEY = 'anifake_online_room';
@@ -312,7 +314,7 @@ export function useAniFakeRoom() {
     // log) are dealt around. A new match starts with none.
     const earlier = next ? rules.pastSecrets(Object.values(state?.matchLog ?? {})) : [];
     const { secrets, dealt, fakeId, secretName } = rules.dealRoles(ids, pool, {
-      mode: settings.mode, fame: dealFame(settings), round: nextRound, deal: 1, exclude: earlier,
+      mode: settings.mode, fame: dealFame(settings), round: nextRound, deal: 1, exclude: earlier, recent: readRecentDeals('anifake'),
     });
     dealtRef.current = settings.allowRedeal ? dealt : [];
     popularPoolRef.current = settings.allowRedeal ? popularPool : null;
@@ -413,6 +415,7 @@ export function useAniFakeRoom() {
       round: roundNumber,
       deal: nextDeal,
       exclude: [...dealtRef.current, ...rules.pastSecrets(Object.values(state?.matchLog ?? {}))],
+      recent: readRecentDeals('anifake'),
       pinFake: fakeRef.current,
       // Everything dealt SO FAR — this deal's own secret is appended below, not
       // here, or the new cards would name the character they are carrying.
@@ -531,6 +534,10 @@ export function useAniFakeRoom() {
     ).catch(() => {});
     return true;
   }, [roomCode, state, playerIds, roundNumber, patchState, viewLeft]);
+
+  // The match log holds only secrets already revealed, so every phone may keep
+  // them: whichever is host next game leans away from them.
+  useRememberDealt('anifake', rules.pastSecrets(Object.values(state?.matchLog ?? {})), { extend: (state?.matchRound ?? 0) > 1 });
 
   // --- departure reconciliation ----------------------------------------------
   //

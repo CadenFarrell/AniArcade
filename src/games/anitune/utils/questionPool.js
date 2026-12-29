@@ -140,6 +140,9 @@ export function buildQuestionPool(resolvedAnime, {
  * Builds the round list. Caps how many questions come from any one anime so a
  * 25-theme show like Naruto cannot swallow the round.
  *
+ * `recent` (question ids) is what this device played in its last few games: those
+ * songs are dealt last, so they come back only when the lists run short.
+ *
  * Every question is stamped with its own `clipFraction`. That used to be done by
  * the online host alone, while local play let ClipPlayer roll its own offset on
  * every mount — so a local replay could land somewhere else, and the sample-point
@@ -153,12 +156,19 @@ export function pickRound(questions, {
   // The shows a partial guess must not also fit: the questions themselves,
   // unless the deal drew them from a larger pool (the popular pool's sample).
   lookalikePool = questions,
+  recent = null,
   rng = Math.random,
 } = {}) {
   const perAnime = new Map();
   const picked = [];
+  const freshFirst = () => {
+    const mixed = shuffle(questions, rng);
+    return recent?.size
+      ? [...mixed.filter((q) => !recent.has(q.id)), ...mixed.filter((q) => recent.has(q.id))]
+      : mixed;
+  };
 
-  for (const question of shuffle(questions, rng)) {
+  for (const question of freshFirst()) {
     const used = perAnime.get(question.slug) || 0;
     if (used >= maxPerAnime) continue;
     perAnime.set(question.slug, used + 1);
@@ -170,7 +180,7 @@ export function pickRound(questions, {
   // rather than returning a stunted round.
   if (picked.length < count) {
     const chosen = new Set(picked.map((q) => q.id));
-    for (const question of shuffle(questions, rng)) {
+    for (const question of freshFirst()) {
       if (chosen.has(question.id)) continue;
       picked.push(question);
       chosen.add(question.id);
