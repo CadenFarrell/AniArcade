@@ -140,6 +140,15 @@ describe('the last one left', () => {
     expect(result.current.departedIds).toEqual(['cy']);
   });
 
+  // Back from a closed tab, a device reads the room before its own "online" has
+  // landed in it. Believing that, it skipped its own turn.
+  it('never counts this device as gone on the word of a record from before it came back', async () => {
+    const { result } = await show({ presence: { ann: { online: false, at: 1 }, ben: on, cy: on } });
+    expect(result.current.departedIds).toEqual([]);
+    expect(result.current.activeIds).toEqual(['ann', 'ben', 'cy']);
+    expect(result.current.playerStatuses.ann).toBe('active');
+  });
+
   it('never applies in a lobby, whose Start needs the real count', async () => {
     for (const view of ['lobby', 'setup']) {
       const { result, unmount } = await show({ view });

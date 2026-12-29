@@ -348,7 +348,15 @@ export function useRoomCore({
     roomCode && myPlayerId ? `rooms/${roomCode}/state/presence/${myPlayerId}` : null
   );
 
-  const presence = state?.presence ?? null;
+  // This device is here, whatever the room says. Someone back from a closed tab
+  // reads the room before their own "online" lands in it, still marked gone, and
+  // with one other player there `alone` is already false: their own phone skipped
+  // their own turn (2026-12-29). Only a deliberate Leave is believed.
+  const rawPresence = state?.presence ?? null;
+  const presence = useMemo(() => {
+    const mine = rawPresence?.[myPlayerId];
+    return mine && !mine.online && !mine.left ? { ...rawPresence, [myPlayerId]: { online: true } } : rawPresence;
+  }, [rawPresence, myPlayerId]);
   const players = readPath(state, playersPath) ?? EMPTY_PLAYERS;
 
   const [now, setNow] = useState(() => Date.now());
