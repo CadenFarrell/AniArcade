@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useGameSession } from './useGameSession';
-import { useWins } from '../../../shared/hooks/useWins';
 import { useRememberDealt } from '../../../shared/hooks/useRememberDealt';
 import { characterNameKey } from '../../../shared/utils/character';
 import * as rules from '../rules';
@@ -46,7 +45,6 @@ export function useGameFlow({ view, setView }) {
   const [showResumePrompt, setShowResumePrompt] = useState(false);
   const [savedSession, setSavedSession] = useState(null);
   const { saveSession, loadSession, clearSession } = useGameSession();
-  const { recordWin } = useWins();
 
   // Check for saved session on load — intentionally mount-only, not
   // reactive to loadSession/clearSession (which never change anyway).
@@ -266,10 +264,8 @@ export function useGameFlow({ view, setView }) {
 
   const handleEndSession = useCallback(() => {
     clearSession();
-    const { winners } = rules.computeSessionEnd(totalScores, gameSession.players);
-    winners.forEach((name) => recordWin(name));
     setView('leaderboard');
-  }, [clearSession, totalScores, gameSession, recordWin, setView]);
+  }, [clearSession, setView]);
 
   // Current state helpers
   const currentGuesser = gameSession?.players[currentPlayerIndex];

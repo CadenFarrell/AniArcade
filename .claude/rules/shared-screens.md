@@ -33,7 +33,7 @@ Build a new screen from these pieces, never from another game's file — every h
 playtest bots and tests find things by; keep them when touching any of them.
 
 **Every setup screen and lobby is `SetupLayout.jsx`:** a `GameBanner` in the game's colour
-(`aside` carries the lobby's `RoomCode` or AniGuess's leaderboard button), players left and
+(`aside` carries the lobby's `RoomCode`), players left and
 settings right (stacked on a phone), and a `StartBar` pinned to the viewport bottom with one
 status line — what is ready, or the first thing that is not. A screen supplies `left`,
 `right` and `start`; its warnings stay in its own `left`. `Lobby.jsx` draws what every lobby

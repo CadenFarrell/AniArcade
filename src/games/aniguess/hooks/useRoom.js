@@ -375,14 +375,10 @@ export function useRoom() {
   }, [state, patchState, isHost, rosterRef]);
 
   // Host-only: ending the session is irreversible for everyone in the room.
-  // (Note this banks the win in *this* device's localStorage, so it's the host's
-  // stats that record it — already true before, when it was whoever clicked.)
-  const handleEndSession = useCallback((recordWin) => {
+  const handleEndSession = useCallback(() => {
     if (!isHost) return Promise.resolve();
-    const { winners } = rules.computeSessionEnd(state.totalScores, state.gameSession.players);
-    winners.forEach((name) => recordWin(name));
     return patchState({ view: 'leaderboard' });
-  }, [state, patchState, isHost]);
+  }, [patchState, isHost]);
 
   // The guesser's device only ever writes raw text here — it never reads its
   // own assignment. Any other device resolves it (see resolvePendingAction).

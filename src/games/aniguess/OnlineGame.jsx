@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
 import { useRoom } from './hooks/useRoom';
-import { useWins } from '../../shared/hooks/useWins';
 import { earlierCharacters } from './utils/characterPool';
 import { castmates, isCorrectGuess } from './utils/guessMatch';
 import { buildWhoIsWho } from './utils/whoIsWho';
@@ -27,7 +26,6 @@ import ResultImpact from '../../shared/components/ResultImpact';
 
 export default function OnlineGame({ onBack, onExit }) {
   const room = useRoom();
-  const { recordWin } = useWins();
   const [revealCharacter, setRevealCharacter] = useState(null);
   const [whoIsWho, setWhoIsWho] = useState([]);
   const [resolving, setResolving] = useState(false);
@@ -381,7 +379,7 @@ export default function OnlineGame({ onBack, onExit }) {
         isHost={room.isHost}
         hostName={room.hostName}
         onNewRound={room.handleNewRound}
-        onEndSession={() => room.handleEndSession(recordWin)}
+        onEndSession={room.handleEndSession}
       />
     );
   }

@@ -331,16 +331,6 @@ export function newRound(state, skipIds = []) {
   };
 }
 
-// Determines who (if anyone) should be credited a win at session end.
-export function computeSessionEnd(totalScores, players) {
-  const scores = Object.values(totalScores);
-  const maxScore = scores.length ? Math.max(...scores) : 0;
-  const winners = maxScore > 0
-    ? players.filter((p) => (totalScores[p.id] || 0) === maxScore).map((p) => p.name)
-    : [];
-  return { maxScore, winners };
-}
-
 /**
  * The final leaderboard's superlatives, from every round's locks: five good,
  * five roasts, each a clear leader or nothing (a tie drops it rather than

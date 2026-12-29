@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useProfileStore } from '../../../shared/context/profileContext';
-import { useWins } from '../../../shared/hooks/useWins';
 import { useGamePrefs } from '../../../shared/hooks/useGamePrefs';
 import { normalizeTitle } from '../../../shared/utils/ranking';
 import { withoutShows } from '../../../shared/utils/showFilter';
@@ -14,8 +13,7 @@ import { DEFAULT_PREFS, FIXED_SETTINGS } from '../prefs';
 import { MIN_PLAYERS } from '../rules';
 import { soloGamesLine } from '../../../shared/utils/soloGames';
 import descriptor from '../index';
-import { Badge, Banner, Button, CardRow, Icon, Modal } from '../../../shared/ui';
-import { useConfirm } from '../../../shared/hooks/useConfirm';
+import { Badge, Banner, Button, Icon } from '../../../shared/ui';
 import {
   DndContext,
   closestCenter,
@@ -74,12 +72,9 @@ function SortableSlot({ player, isYou, onRemove, onGoToList, onChooseFace }) {
 
 export default function PlayerSetup({ onStartGame, onGoToList, players, onPlayersChange, onBack }) {
   const { activeId, saveProfile } = useProfileStore();
-  const { getWins, resetWins } = useWins();
   const [showPicker, setShowPicker] = useState(false);
   // Whose character is being chosen — any seat, as on every other setup screen.
   const [choosing, setChoosing] = useState(null);
-  const [showWins, setShowWins] = useState(false);
-  const { ask, dialog } = useConfirm();
   // Seeded from whatever this device last started a game with, not from the
   // literal defaults — see shared/hooks/useGamePrefs.js.
   const { prefs, savePrefs, resetPrefs } = useGamePrefs('aniguess', DEFAULT_PREFS);
@@ -132,30 +127,12 @@ export default function PlayerSetup({ onStartGame, onGoToList, players, onPlayer
       : sharedShowsOnly && !hasSharedAnime ? 'No two players share a show.'
         : `${players.length} players. Drag to set the turn order.`;
 
-  const winsEntries = showWins ? Object.entries(getWins()).sort((a, b) => b[1] - a[1]) : [];
-
-  const handleResetWins = () => ask({
-    title: 'Reset all-time wins?',
-    message: 'Every player’s count goes back to zero. This cannot be undone.',
-    confirmLabel: 'Reset wins',
-    cancelLabel: 'Keep',
-    onConfirm: () => {
-      resetWins();
-      setShowWins(false);
-    },
-  });
-
   return (
     <>
       <SetupLayout
         game={descriptor}
         tagline="The anime character guessing game"
         onBack={onBack}
-        aside={(
-          <Button variant="secondary" size="sm" onClick={() => setShowWins(true)}>
-            All-Time Leaderboard
-          </Button>
-        )}
         left={(
           <>
             {/* A picker, not a name box: everyone on this couch is already saved
@@ -233,36 +210,6 @@ export default function PlayerSetup({ onStartGame, onGoToList, players, onPlayer
           onClose={() => setShowPicker(false)}
         />
       )}
-
-      {showWins && (
-        <Modal onClose={() => setShowWins(false)} width="sm">
-          <h2 className="mb-6 font-display text-3xl font-extrabold text-fg-strong">
-            All-Time Wins
-          </h2>
-          {winsEntries.length === 0
-            ? <p className="py-4 text-center text-fg-subtle">No games played yet!</p>
-            : winsEntries.map(([name, count], i) => (
-              <CardRow key={name}>
-                <span className="text-lg text-fg-strong">{i === 0 && <><Icon name="crown" label="Most wins" className="text-pop-amber" />{' '}</>}{name}</span>
-                <span className="font-display text-xl font-extrabold text-pop-amber">
-                  {count} W
-                </span>
-              </CardRow>
-            ))
-          }
-          <div className="mt-6 flex gap-3">
-            <Button variant="neutral" fullWidth onClick={() => setShowWins(false)}>
-              Close
-            </Button>
-            {winsEntries.length > 0 && (
-              <Button variant="danger" fullWidth onClick={handleResetWins}>
-                Reset
-              </Button>
-            )}
-          </div>
-        </Modal>
-      )}
-      {dialog}
     </>
   );
 }
