@@ -1379,6 +1379,9 @@ function preparedLines(list, index) {
   if (byIndex.has(index)) return byIndex.get(index);
   const shows = index.shows ?? new Map();
   const resolve = (title) => resolveShowKey(index, subjectKeyForShow(String(title ?? '')));
+  // The file names people AniList's way; the pack may read them another
+  // (packInNameStyle in shared/utils/dubNames.js).
+  const said = (name) => (name && index.renamed?.get(subjectKeyForCharacter(name))) || (name ?? null);
   const out = [];
   for (const raw of list) {
     const m = BLANK.exec(raw?.line ?? '');
@@ -1398,9 +1401,11 @@ function preparedLines(list, index) {
       subject: `line:${id}`,
       key,
       also: (raw.also ?? []).map(resolve).filter((k) => k !== key && shows.has(k)),
-      by: raw.by ?? null,
-      pack: raw.pack ?? null,
-      aka: Array.isArray(raw.aka) ? raw.aka : [],
+      by: said(raw.by),
+      pack: said(raw.pack),
+      // The file's own spelling is still a right answer when the table reads
+      // another ("Luffy Monkey" for Monkey D. Luffy).
+      aka: [...(Array.isArray(raw.aka) ? raw.aka : []), ...[raw.by, raw.pack].filter((n) => n && n !== said(n))],
       full,
       stem: raw.line.replace(BLANK, '___'),
       ending,

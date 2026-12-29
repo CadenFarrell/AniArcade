@@ -34,3 +34,16 @@ export function characterNameKey(name) {
     .toLowerCase()
     .replace(/\s+/g, ' ');
 }
+
+/**
+ * Whether a typed name finds this one, both folded (characterNameKey): any part
+ * of it, or its words in any order, because "Light Yagami" is "Yagami Light" on
+ * a device reading names the Japanese way (dubNames.js).
+ */
+export function nameFinds(name, typed) {
+  if (name.includes(typed)) return true;
+  const want = typed.split(' ').filter(Boolean);
+  if (want.length < 2) return false;
+  const have = name.split(' ');
+  return want.every((w) => have.some((h) => h.startsWith(w)));
+}

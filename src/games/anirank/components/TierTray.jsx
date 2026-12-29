@@ -4,6 +4,7 @@ import { useStripSize } from '../hooks/useStripSize';
 import { STRIP_WRAPS } from '../utils/boardFit';
 import { TRAY, zoneId } from '../utils/tierDrop';
 import { Badge, Button, Input } from '../../../shared/ui';
+import { nameFinds } from '../../../shared/utils/character';
 import { TrayTile } from './TierTile';
 
 // The unplaced cards, always on screen with the board: a card has to be
@@ -31,7 +32,7 @@ export default function TierTray({ cards, held, heldPlaced, draggingId, onTile, 
     const starts = (c) => c.title.toLowerCase().startsWith(q);
     // A title that starts with it first, because Enter takes the first card.
     return cards
-      .filter((c) => `${c.title} ${c.subtitle}`.toLowerCase().includes(q))
+      .filter((c) => nameFinds(`${c.title} ${c.subtitle}`.toLowerCase(), q))
       .sort((a, b) => starts(b) - starts(a));
   }, [cards, query]);
   const shown = matches.slice(0, TRAY_CAP);

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { characterNameKey } from '../utils/character';
+import { characterNameKey, nameFinds } from '../utils/character';
 import { pictureableCharacters, withPortraitKey } from '../utils/portrait';
 import { Icon, Input, Label, Modal } from '../ui';
 import Portrait from './Portrait';
@@ -38,7 +38,7 @@ export default function PortraitPicker({ profile, onSave, onClose }) {
   // The current choice leads the unsearched grid, so it is on screen even when
   // it is the two-hundredth best-known character on the list.
   const matches = folded
-    ? all.filter((c) => c.key.includes(folded) || characterNameKey(c.show).includes(folded))
+    ? all.filter((c) => nameFinds(c.key, folded) || characterNameKey(c.show).includes(folded))
     : [...all.filter((c) => c.key === current), ...all.filter((c) => c.key !== current)];
   const visible = matches.slice(0, shown);
 

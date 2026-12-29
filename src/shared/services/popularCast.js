@@ -11,7 +11,7 @@ import { loadPackPages } from './castPack';
 import { castFromPages } from '../utils/popularCast';
 import { inNameStyle } from '../utils/dubNames';
 import '../utils/dubNameTable';
-import { readNameStyle } from './nameStyle';
+import { currentNameStyle, loadNames } from './nameStyle';
 import { shuffle } from '../utils/random';
 
 export const POPULAR_CAST_SHOWS = 16;
@@ -20,8 +20,14 @@ export const POPULAR_CAST_SHOWS = 16;
 export async function loadPopularCast(shows, { count = POPULAR_CAST_SHOWS, rng = Math.random } = {}) {
   const sample = shuffle((shows ?? []).filter((s) => s?.anilistId), rng).slice(0, count);
   if (!sample.length) return [];
-  const pages = await loadPackPages(sample.map((s) => s.anilistId));
-  // The pack holds AniList's own names, so a dub's are put in here (dubNames.js),
-  // as this device reads them.
-  return inNameStyle({ animeList: castFromPages(sample, pages) }, readNameStyle()).animeList;
+  const style = currentNameStyle();
+  // The pack holds AniList's own names, so they are put into the ones this device
+  // or its room reads here (dubNames.js). Without the list for that, no cast: the
+  // same people would come up under two names.
+  const [pages, named] = await Promise.all([
+    loadPackPages(sample.map((s) => s.anilistId)),
+    loadNames(style).then(() => true, () => false),
+  ]);
+  if (!named) return [];
+  return inNameStyle({ animeList: castFromPages(sample, pages) }, style).animeList;
 }

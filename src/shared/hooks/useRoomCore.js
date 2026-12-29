@@ -7,7 +7,7 @@ import { whenAuthed } from '../services/whenAuthed';
 import { storage } from '../services/storage';
 import { provideFirebase } from '../services/connection';
 import { setMyRoom } from '../services/friends';
-import { readNameStyle } from '../services/nameStyle';
+import { loadNames, readNameStyle, setRoomNameStyle } from '../services/nameStyle';
 import { cleanNameStyle, inNameStyle } from '../utils/dubNames';
 import '../utils/dubNameTable';
 import { usePresence } from './usePresence';
@@ -35,6 +35,12 @@ function generateRoomCode() {
   for (let i = 0; i < 5; i++) code += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
   return code;
 }
+
+// What a room's name style needs, or no seat at all: a list put in with the
+// wrong names would hold characters the rest of the table has under others.
+const namesFor = (style) => loadNames(style).catch(() => {
+  throw new Error('Couldn’t reach the room. Check your connection.');
+});
 
 // How long a room may sit before anyone may delete it. Mirrors the 86400000 in
 // database.rules.json — the rules are what enforce it; this only aims the query.
@@ -178,7 +184,7 @@ export function useRoomCore({
   // The host's pick of the next game, read off the raw snapshot (see
   // shared/utils/handoff.js), or null.
   const [next, setNext] = useState(null);
-  // Which names this room reads for the characters a dub renamed: the host's
+  // How this room reads characters' names (utils/dubNames.js): the host's
   // choice, stamped at `state/names` when the room is made. Every list is put
   // into it on the way in, because games tell characters apart by name, and a
   // table with Ash on one list and Satoshi on another would hold him twice.
@@ -231,6 +237,7 @@ export function useRoomCore({
     setWishes(NO_WISHES);
     setReady(NO_READY);
     setLobbyJson(null);
+    setRoomNameStyle(null);
     onExitRef.current?.();
   }, [forgetSavedRoom]);
 
@@ -245,7 +252,7 @@ export function useRoomCore({
   }, []);
   useEffect(() => {
     mountedRef.current = true;
-    return () => { mountedRef.current = false; releaseHold(); };
+    return () => { mountedRef.current = false; releaseHold(); setRoomNameStyle(null); };
   }, [releaseHold]);
 
   // Sign in, then restore a saved room if there is one.
@@ -302,6 +309,7 @@ export function useRoomCore({
       const { val, state: read } = reader.read(latest, normalizeRef.current);
       setState(read);
       namesRef.current = cleanNameStyle(val.names);
+      setRoomNameStyle(namesRef.current);
       setNext(normalizeNext(val.next));
       setNight(normalizeNight(val.night));
       setGroupOffer(typeof val.groupOffer?.game === 'string' ? val.groupOffer : null);
@@ -467,6 +475,9 @@ export function useRoomCore({
     // without this the writes below would build a `.../memberUids/null` path.
     const myUid = uid ?? await ensureSignedIn();
     if (myUid !== uid) setUid(myUid);
+    // Before anything is written, so a failed download leaves no half-made room.
+    const names = readNameStyle();
+    await namesFor(names);
 
     const db = getFirebaseDb();
     let code = null;
@@ -501,7 +512,6 @@ export function useRoomCore({
     // batch fails. Write memberUids first and await it so the dependent
     // writes see it as already-committed.
     const playerId = localProfile.id;
-    const names = readNameStyle();
     await update(ref(db), { [`rooms/${code}/memberUids/${myUid}`]: playerId });
     await update(ref(db), {
       [`rooms/${code}/claims/${playerId}`]: myUid,
@@ -588,6 +598,7 @@ export function useRoomCore({
       // In the room's names. A room that cannot say reads as English, like one
       // from before the setting.
       const names = (await hold.first).child('names').val();
+      await namesFor(names);
       // Rejoining refreshes the stored profile, picking up any characters
       // imported since.
       await writeSeat(db, `rooms/${code}/state/${playersPath}`, inNameStyle(localProfile, names));
@@ -636,12 +647,12 @@ export function useRoomCore({
   // puts back a player the roster lost: AniGuess's Start replaces its list with
   // whoever it dealt in, which drops somebody who joined that instant.
   const updateMyProfile = useCallback((profile, { seat = false } = {}) => (
-    guard(writeSeat(
+    guard(namesFor(namesRef.current).then(() => writeSeat(
       getFirebaseDb(),
       `rooms/${roomCode}/state/${playersPath}`,
       inNameStyle(profile, namesRef.current),
       { append: seat },
-    ))
+    )))
   ), [roomCode, guard, playersPath]);
 
   const patchState = useCallback((patch) => {

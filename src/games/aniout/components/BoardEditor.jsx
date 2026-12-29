@@ -7,6 +7,7 @@ import Combobox from '../../../shared/ui/Combobox';
 import {
   BOARD_GROUP_COUNT, MAX_SENTENCE_LEN, ODD_SIZE, normalizeBoard, parseAnswers,
 } from '../boards';
+import { nameFinds } from '../../../shared/utils/character';
 import { abbreviationRank } from '../../../shared/utils/showAbbreviations';
 import { fold } from '../connections';
 import { GROUP_SIZE } from '../groups';
@@ -299,7 +300,7 @@ function CharacterSearch({ pool, taken, onPick, label }) {
       if (taken.has(c.key)) continue;
       const name = fold(c.name);
       if (name.startsWith(q)) starts.push(c);
-      else if (name.includes(q) || fold(c.series).includes(q) || abbreviationRank(c.series, query)) contains.push(c);
+      else if (nameFinds(name, q) || fold(c.series).includes(q) || abbreviationRank(c.series, query)) contains.push(c);
       if (starts.length >= 8) break;
     }
     return [...starts, ...contains].slice(0, 8);

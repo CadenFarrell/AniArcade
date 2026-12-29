@@ -1,24 +1,27 @@
 // Both names of every character the dub of these three series renamed, packed as
 // `<AniList id> <English>|<Japanese>`. Checked by hand against AniList, whose own
 // name is the Japanese one. What it is for, and why it is its own file: dubNames.js.
-import { addDubNames } from './dubNames.js';
+//
+// The Japanese column is given-name-first where familyFirst.js turns it round, and
+// family-first already where that list cannot tell (an all-katakana name).
+import { addDubNames, addFixedNames } from './dubNames.js';
 
 const ROWS = [
   // Pokémon
   '2473 Ash Ketchum|Satoshi;3936 James|Kojirou;3935 Jessie|Musashi;3854 Brock|Takeshi',
-  '2909 Misty|Kasumi;3937 Meowth|Nyarth;53521 Togepi|Togepy;17783 Professor Oak|Yukinari Ookido',
+  '2909 Misty|Kasumi;3937 Meowth|Nyarth;53521 Togepi|Togepy;17783 Professor Oak|Ookido Yukinari',
   '144635 Wobbuffet|Sonans;19852 Tracey Sketchit|Kenji;183414 Weezing|Matadogas;136296 Psyduck|Koduck',
-  '180037 Charizard|Lizardon;17112 Sabrina|Natsume;181415 Squirtle|Zenigame;4848 Gary Oak|Shigeru Ookido',
+  '180037 Charizard|Lizardon;17112 Sabrina|Natsume;181415 Squirtle|Zenigame;4848 Gary Oak|Ookido Shigeru',
   '177037 Snorlax|Kabigon;177038 Bulbasaur|Fushigidane;7558 Nurse Joy|Joy;142475 Dragonite|Kairyu',
   '149754 Jigglypuff|Purin;26545 Officer Jenny|Junsa;29184 Delia Ketchum|Hanako;9881 Giovanni|Sakaki',
-  '7042 Lance|Wataru;190816 Chikorita|Chicorita;18908 Jasmine|Mikan;7036 Blue Oak|Green Okido',
+  '7042 Lance|Wataru;190816 Chikorita|Chicorita;18908 Jasmine|Mikan;7036 Blue Oak|Okido Green',
   '25680 Gengar|Gangar;87633 Clemont|Citron;87634 Bonnie|Eureka;146598 Korrina|Corni',
   '212867 Alain|Alan;6841 May|Haruka;6842 Max|Masato;135979 Eevee|Eievui',
-  '27162 Steven Stone|Daigo Tsuwabuki;141916 Mudkip|Mizugorou;216225 Greninja|Gekkouga;3966 Dawn|Hikari',
+  '27162 Steven Stone|Tsuwabuki Daigo;141916 Mudkip|Mizugorou;216225 Greninja|Gekkouga;3966 Dawn|Hikari',
   '133224 Piplup|Pocchama;17947 Cynthia|Shirona;12906 Paul|Shinji;169027 Chimchar|Hikozaru',
   '126016 Lana|Suiren;126014 Mallow|Mao;126017 Kiawe|Kaki;126019 Sophocles|Maamane',
   '131545 Gladion|Glazio;174858 Mimikyu|Mimikkyu;130120 Professor Kukui|Kukui Hakase;146667 Goh|Gou',
-  '167619 Marnie|Mary;159784 Bea|Saitou;184614 Raihan|Kibana;148260 Chloe Cerise|Koharu Sakuragi',
+  '167619 Marnie|Mary;159784 Bea|Saitou;184614 Raihan|Kibana;148260 Chloe Cerise|Sakuragi Koharu',
   '159780 Leon|Dande;159783 Allister|Onion;155650 Scorbunny|Hibanny;190467 Piers|Nezu',
   '35525 Cilan|Dent;177020 Axew|Kibago;177025 Pansage|Yanappu;49741 Elesa|Kamitsure',
   '176871 Oshawott|Mijumaru;56383 Skyla|Fuuro;37492 Bianca|Bel',
@@ -44,4 +47,64 @@ const ROWS = [
   '3563 Marcus Damon|Masaru Daimon;3565 Yoshi Fujieda|Yoshino Fujieda;3564 Thomas Norstein|Touma Norstein;3566 Keenan Crier|Ikuto Noguchi',
 ];
 
+// Names AniList has in an order nobody says (addFixedNames). Found with
+// `npm run generate:names -- --review <file>` on 2026-12-29 and read by hand.
+const FIXED = [
+  // One Piece, whose English release keeps the family name first
+  '40 Monkey D. Luffy;62 Roronoa Zoro;61 Nico Robin;13767 Trafalgar Law;309 Tony Tony Chopper',
+  '2072 Portgas D. Ace;16342 Boa Hancock;2754 Donquixote Doflamingo;2751 Edward Newgate',
+  '120536 Donquixote Rosinante;124077 Charlotte Katakuri;726 Nefertari Vivi;7453 Bartholomew Kuma',
+  '17142 Silvers Rayleigh;4883 Gol D. Roger;149797 Kouzuki Oden;3331 Marshall D. Teach;14989 Eustass Kid',
+  '127891 Vinsmoke Reiju;5677 Rob Lucci;146411 Rocks D. Xebec;22646 Emporio Ivankov;134006 Charlotte Pudding',
+  '17178 Shimotsuki Ryuuma;54495 Charlotte Linlin;17191 Montblanc Norland;21809 Fisher Tiger',
+  '126184 Kouzuki Momonosuke;354398 Manmayer Gunko;20292 Capone Bege;127845 Kouzuki Toki;20330 Jaguar D. Saul',
+  '139957 Shimotsuki Yasuie;7454 Gecko Moria;21613 Nico Olvia;32554 Curly Dadan;20289 X Drake',
+  '9656 Victoria Cindry;20946 Boa Sandersonia;127894 Vinsmoke Sora;136036 Charlotte Smoothie',
+  '181768 Charlotte Galette',
+  // Iruma-kun, the same
+  '135020 Azazel Ameri;135019 Valac Clara;135022 Asmodeus Alice;135021 Naberius Kalego;147760 Crocell Keroli',
+  '148542 Shax Lead;151769 Balam Shichirou;151768 Amy Kiriwo;165664 Barbatos Bachiko;135024 Sabnock Sabro',
+  '148552 Andro M. Jazz;155648 Purson Soi;148546 Ix Elizabetta;148548 Agares Picero;155689 Asmodeus Amuryllis',
+  '154372 Balse Robin;151767 Ronove Romiere;150799 Stolas Suzie;148545 Garp Goemon',
+  // Said family-first in English too
+  '307 Might Guy;246 Son Goku;2093 Son Gohan;2104 Son Gohan;2551 Son Goten;35484 Biscuit Oliva',
+  '80249 Retsu Kaiou;3082 Apachai Hopachai;2780 Yang Wen-li;207272 Lu Shaotang;40856 Huang Pao-Lin',
+  '43815 Son Hak;90229 Lee Geun-Tae;124329 Kan Tae-Jun;152731 Son Mun-Deok;64573 Li Xin;65445 Qiang Lei',
+  '65443 Wang Qi;64109 Ying Zheng;66701 Yang Duanhe;76788 Li Mu;66705 Lü Buwei;70195 Meng Wu',
+  // Korean names, in the spelling Solo Leveling's English release uses and AniList's for the rest
+  '129928 Sung Jinwoo;138789 Cha Hae-In;136074 Lee Joohee;138791 Sung Jinah;138792 Go Gunhee;136076 Yoo Jinho',
+  '136077 Baek Yoonho;136819 Woo Jinchul;138794 Choi Jong-In;138790 Sung Il-Hwan;184538 Park Heejin',
+  '138793 Han Song-Yi;136073 Song Chi-Yul;181155 Kang Taeshik;148789 Min Byung-Gu;326616 Lee Bora',
+  '124136 Jin Mori;143291 Han Daewi;153293 Yu Mira;161450 Park Ilpyo;161457 Park Mu-Jin;181867 Jin Tae-Jin',
+  '161453 Ma Mi-Sun;177044 Baek Seung-Chul;140382 Lee Eun-Tae;140381 Hong Jae-Yeol;140380 Park Hyung-Suk',
+  '176781 Park Jong-Geon;140386 Lee Jin-Sung;174119 Seong Yo-Han;140384 Park Ha-Neul;140383 Choi Soo-Jung',
+  '176777 Jin Ho-Bin;207491 Kang Da-Gyeom;174120 Park Bum-Jae;193930 Seong Tae-Hoon;193869 Yu Ho-Bin',
+  '193929 Choi Bo-Mi;193867 U Ji-Hyeok;194328 Kim Mun-Seong;181138 Sin Yeong-U;141875 Seo Ju-Heon',
+  '187178 Yu Jae-Ha;214287 Kwon Tae-Jun;49077 Han Sin-U;84781 Khun Aguero Agnis;135474 Khun Ran',
+  '135469 Ha Jin-Seong;135475 Yeon Ehwa;135472 Ja Wangnan',
+  // Chinese names
+  '218266 Cheng Xiaoshi;218267 Lu Guang;218265 Qiao Ling;313877 Li Tianxi;313878 Li Tianchen;317321 Liu Xiao',
+  '149594 Hua Cheng;149589 Xie Lian;175354 Shi Qingxuan;166979 Mu Qing;166980 Feng Xin;176990 Ling Wen',
+  '204394 Ming Yi;220394 Pei Ming;127465 Wei Wuxian;127466 Lan Wangji;130267 Jiang Wanyin;142934 Wen Ning',
+  '142847 Lan Sizhui;142850 Nie Huaisang;130266 Jiang Yanli;142852 Jin Ling;142849 Lan Xichen;143064 Wen Qing',
+  '142848 Lan Jingyi;124093 Ye Xiu;124364 Su Mucheng;130027 Tang Rou;130028 Huang Shaotian;130025 Chen Guo',
+  '132351 Mo Fan;126183 Feng Baobao;173574 Zhang Chulan;184553 Liu Zhigang',
+  // Run together in the native spelling, and given-name-first all the same
+  '124138 Endorsi Jahad;84777 Yuri Ha Jahad;124137 Urek Mazino;135470 Anaak Jahad;141286 Yu Han Sung',
+  '161451 Je-Gal Taek',
+  // Family-first in Japanese, though its spelling has a dot or is all katakana
+  '88573 Subaru Natsuki|Natsuki Subaru;627 Haruko Haruhara|Haruhara Haruko',
+  '632 Mamimi Samejima|Samejima Mamimi;630 Naota Nandaba|Nandaba Naota;631 Eri Ninamori|Ninamori Eri',
+  '88241 Kofuku Ebisu|Ebisu Kofuku;142551 Haruhime Sanjouno|Sanjouno Haruhime',
+  '142923 Mikoto Yamato|Yamato Mikoto;3497 Noriko Takaya|Takaya Noriko;3884 Kazumi Amano|Amano Kazumi',
+  '3885 Kouichirou Oota|Oota Kouichirou;155191 Alice Kisaragi|Kisaragi Alice;198884 Mimi Kagari|Kagari Mimi',
+  '198883 Sheena Totsuki|Totsuki Sheena;215101 Shia Kinou|Kinou Shia;89307 Kyouma Mabuchi|Mabuchi Kyouma',
+  '183792 Mikoto Kibitsu|Kibitsu Mikoto;6796 Hideo Kuze|Kuze Hideo;76076 Kamito Kazehaya|Kazehaya Kamito',
+  '300736 Karla Amatsu|Amatsu Karla;19242 Kazuya Aoi|Aoi Kazuya;341270 Dennosuke Uchimura|Uchimura Dennosuke',
+  '134910 Homura Kougetsu|Kougetsu Homura;152426 Mei Shijima|Shijima Mei;142129 Naomi Katagaki|Katagaki Naomi',
+  '88076 Kiriha Kurano|Kurano Kiriha;16971 Michiru Tsuki|Tsuki Michiru;88749 Eriri Sawamura|Sawamura Eriri',
+  '40851 Kotetsu Kaburagi|Kaburagi Kotetsu',
+];
+
 addDubNames(ROWS);
+addFixedNames(FIXED);

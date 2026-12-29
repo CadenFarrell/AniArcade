@@ -95,12 +95,12 @@ export default function ListManager({ profile, onProfileUpdated, className = '' 
       {/* The device's, not this list's: everyone playing on it reads one name. */}
       <Field label="Character names" htmlFor="name-style" className="mb-2">
         <Select id="name-style" value={nameStyle} onChange={(e) => setNameStyle(e.target.value)}>
-          <option value="english">English dub (Ash, Misty)</option>
-          <option value="japanese">Japanese (Satoshi, Kasumi)</option>
+          <option value="english">English way (Ash Ketchum, Light Yagami)</option>
+          <option value="japanese">Japanese way (Satoshi, Yagami Light)</option>
         </Select>
       </Field>
       <SettingHelp className="mb-6">
-        For Pokémon, Yu-Gi-Oh! and Digimon. Online, everyone sees the names the host picked.
+        Changes names, and which part comes first. Online, everyone sees the names the host picked.
       </SettingHelp>
 
       {/* Anime List */}

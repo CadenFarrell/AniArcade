@@ -106,18 +106,33 @@ Firefox asks the player, and only from a gesture.
 
 ## English or Japanese names
 
-Pokémon, Yu-Gi-Oh! and Digimon characters were renamed for the English dub, and AniList's own name
-is the Japanese one. `shared/utils/dubNames.js` has the checked table (AniList id → both names;
-never keyed by name, since other shows have a Kasumi too). The device picks a style on the My List
-screen (`services/nameStyle.js`, `aniarcade_name_style`, English by default).
+One setting on the My List screen (`services/nameStyle.js`, `aniarcade_name_style`, English by default)
+covers what a character is called and which half of the name comes first (Caden, 2026-12-29). All of it goes
+by AniList id, never by name, since other shows have a Kasumi too. `shared/utils/dubNames.js` applies it:
 
-- **`ProfileProvider` applies the style as it hands profiles out**, by id, so what is stored may
+| | English way | Japanese way | from |
+| --- | --- | --- | --- |
+| renamed by a dub | Ash Ketchum | Satoshi | `addDubNames` rows in `dubNameTable.js`, by hand |
+| AniList's order is one nobody uses | Monkey D. Luffy | Monkey D. Luffy | `addFixedNames` rows, same file |
+| everyone else | Light Yagami | Yagami Light | `familyFirst.js`, generated |
+| Western names | Edward Elric | Edward Elric | not in the list |
+
+- **`npm run generate:names`** writes `familyFirst.js` from the native spelling: run together is family-first,
+  split by a dot is a foreign name (`nameOrder.js`). A character newer than the last run reads given-name-first
+  everywhere. `--review <file>` lists everyone, for finding new `addFixedNames` rows.
+- **By id, not a field saved on the character:** older lists would lack it, and one room would hold Yagami
+  Light and Light Yagami as two people. A turned name carries `familyFirst` only so it can be turned back.
+- **`ProfileProvider` applies the style as it hands profiles out**, so what is stored may
   be in either and switching never needs a re-import. `mergeAnimeIntoProfile` matches by name, so
   it turns both sides English first, or a re-import would add Satoshi beside Ash.
-- **The table (`dubNameTable.js`) is not in the hub's startup bundle**: the provider downloads it
-  once mounted. Code that merges, matches or enters a room imports it directly.
+- **Neither table is in the hub's startup bundle**: the provider downloads `dubNameTable.js` once mounted,
+  and `familyFirst.js` only for the Japanese way. Code that merges, matches or enters a room imports the first
+  directly, and awaits `loadNames(style)` for the second.
 - **A room has one style, the host's** (`state/names`, stamped by `createRoom`). `joinRoom` and
-  `updateMyProfile` put each list into it, or one table would hold Ash and Satoshi.
-  `smoke/names.smoke.test.js`.
-- **A typed answer may be either name.** `nameMatch.js` retries with `otherName` only when the
-  typed one belonged to nobody.
+  `updateMyProfile` put each list into it, or one table would hold Ash and Satoshi; if the names cannot be
+  downloaded the join fails. `smoke/names.smoke.test.js`. `currentNameStyle()` is the room's or the device's.
+- **The fact pack is keyed by AniList's names**, so `useFactPack` and `usePackBackfill` hand it out through
+  `packInNameStyle`. Never look a list's character up in the raw pack.
+- **A typed answer may be either name, in either order.** `nameMatch.js` retries with `otherName` only when the
+  typed one belonged to nobody; search boxes use `nameFinds` (`character.js`), not `includes`.
+- Voice actors, staff and singers stay given-name-first.

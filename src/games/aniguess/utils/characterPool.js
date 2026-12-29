@@ -1,5 +1,5 @@
 import { normalizeTitle } from '../../../shared/utils/ranking';
-import { characterNameKey } from '../../../shared/utils/character';
+import { characterNameKey, nameFinds } from '../../../shared/utils/character';
 import { isDealable } from '../../../shared/utils/characterPool';
 import { HIDDEN_FRESH_MIN, preferFresh } from '../../../shared/utils/recentDeals';
 import { cleanShowsOff, showKey } from '../../../shared/utils/showFilter';
@@ -55,7 +55,7 @@ export function filterAnimeList(animeList, query) {
   return (animeList || []).flatMap((anime) => {
     if (characterNameKey(anime.title).includes(q)) return [anime];
     if (anime.alt && characterNameKey(anime.alt).includes(q)) return [anime];
-    const characters = (anime.characters ?? []).filter((c) => characterNameKey(c.name).includes(q));
+    const characters = (anime.characters ?? []).filter((c) => nameFinds(characterNameKey(c.name), q));
     return characters.length > 0 ? [{ ...anime, characters }] : [];
   });
 }

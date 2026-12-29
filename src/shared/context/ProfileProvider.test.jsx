@@ -24,14 +24,15 @@ it('hands a saved list out in the names this device reads, and remembers the swi
     ann: {
       id: 'ann',
       name: 'Ann',
-      animeList: [{ id: 'anilist_anime_527', title: 'Pokémon', characters: [{ id: 'anilist_2473', name: 'Satoshi' }, { id: 'anilist_3891', name: 'Pikachu' }] }],
+      animeList: [{ id: 'anilist_anime_527', title: 'Pokémon', characters: [{ id: 'anilist_2473', name: 'Satoshi' }, { id: 'anilist_80', name: 'Light Yagami' }] }],
     },
   }));
   const view = render(<ProfileProvider><Names /></ProfileProvider>);
-  await waitFor(() => expect(screen.getByText('Ash Ketchum, Pikachu')).toBeTruthy());
+  await waitFor(() => expect(screen.getByText('Ash Ketchum, Light Yagami')).toBeTruthy());
   await userEvent.click(screen.getByRole('button', { name: 'switch' }));
-  expect(screen.getByText('Satoshi, Pikachu')).toBeTruthy();
+  // The family-first list downloads on the switch.
+  await waitFor(() => expect(screen.getByText('Satoshi, Yagami Light')).toBeTruthy());
   view.unmount();
   render(<ProfileProvider><Names /></ProfileProvider>);
-  await waitFor(() => expect(screen.getByText('Satoshi, Pikachu')).toBeTruthy());
+  await waitFor(() => expect(screen.getByText('Satoshi, Yagami Light')).toBeTruthy());
 });

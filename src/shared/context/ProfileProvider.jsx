@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Banner } from '../ui';
 import { useProfile } from '../hooks/useProfile';
-import { readNameStyle, writeNameStyle } from '../services/nameStyle';
+import { loadNames, readNameStyle, writeNameStyle } from '../services/nameStyle';
 import { NAME_STYLES, cleanNameStyle, inNameStyle } from '../utils/dubNames';
 import { resolveActiveProfileId } from '../utils/profileStats';
 import { ProfileContext } from './profileContext';
@@ -42,10 +42,19 @@ export default function ProfileProvider({ children }) {
     }).catch(() => {});
     return () => { gone = true; };
   }, []);
+  // The Japanese way's list of family-first names, the same story: only a device
+  // reading names that way downloads it, and names turn round when it lands.
+  const [turnedHere, setTurnedHere] = useState(false);
+  useEffect(() => {
+    if (nameStyle !== 'japanese') return undefined;
+    let gone = false;
+    loadNames(nameStyle).then(() => { if (!gone) setTurnedHere(true); }, () => {});
+    return () => { gone = true; };
+  }, [nameStyle]);
   const profiles = useMemo(
     () => Object.fromEntries(Object.entries(saved).map(([id, p]) => [id, inNameStyle(p, nameStyle)])),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the table arriving changes what inNameStyle answers
-    [saved, nameStyle, tableHere],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the tables arriving change what inNameStyle answers
+    [saved, nameStyle, tableHere, turnedHere],
   );
   const setNameStyle = useCallback((style) => {
     writeNameStyle(style);

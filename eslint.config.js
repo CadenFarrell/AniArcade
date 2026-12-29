@@ -8,7 +8,7 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 export default defineConfig([
   globalIgnores(['dist', 'dist-playtest', 'dist-playtest-emu', 'playtest-report', 'seedProfiles.js', '**/.wrangler', '.claude/worktrees']),
   {
-    files: ['generateProfiles.js', 'generateFacts.js', 'generateCasts.js', 'generateStills.js', 'animeCatalog.js', 'factSources/*.js', 'scripts/*.js'],
+    files: ['generateProfiles.js', 'generateFacts.js', 'generateCasts.js', 'generateStills.js', 'generateNames.js', 'animeCatalog.js', 'factSources/*.js', 'scripts/*.js'],
     languageOptions: { globals: globals.node },
   },
   {

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import DuelArt from './DuelArt';
 import { Button, Card, GhostButton, Input } from '../../../shared/ui';
+import { nameFinds } from '../../../shared/utils/character';
 
 // The builder's tray cap, for its reason: a character list runs to thousands,
 // so past this the screen says how many are hidden and search finds them.
@@ -16,7 +17,7 @@ export default function DuelChoose({ title, hint, cards, initial = [], min, onDo
   const [query, setQuery] = useState('');
 
   const q = query.trim().toLowerCase();
-  const found = q ? cards.filter((c) => `${c.title} ${c.subtitle}`.toLowerCase().includes(q)) : cards;
+  const found = q ? cards.filter((c) => nameFinds(`${c.title} ${c.subtitle}`.toLowerCase(), q)) : cards;
   const shown = found.slice(0, SHOWN);
 
   const toggle = (id) => setPicked((prev) => {

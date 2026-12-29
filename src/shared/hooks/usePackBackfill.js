@@ -1,6 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { loadFactPack } from '../services/factPack';
+import { loadNames, readNameStyle } from '../services/nameStyle';
 import { useProfileStore } from '../context/profileContext';
+import { packInNameStyle } from '../utils/dubNames';
+import '../utils/dubNameTable';
 import { backfillProfileFromPack } from '../utils/packStats';
 
 // Profile ids already repaired this session. Module-level, so the pass runs
@@ -42,7 +45,10 @@ export function usePackBackfill(onRepaired) {
 
   useEffect(() => {
     let live = true;
-    loadFactPack().then((pack) => {
+    // In the names the provider hands profiles out in, since a character is
+    // looked up by name.
+    const style = readNameStyle();
+    Promise.all([loadFactPack(), loadNames(style)]).then(([raw]) => packInNameStyle(raw, style), () => null).then((pack) => {
       // Resolves null on a failed load (see loadFactPack), and a failed load
       // costs nothing here: the profile just keeps the gaps it already had.
       if (!live || !pack) return;

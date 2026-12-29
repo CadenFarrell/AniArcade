@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { indexPack, resolveShowKey, subjectKeyForCharacter, subjectKeyForShow } from '../../shared/utils/facts';
+import { packInNameStyle } from '../../shared/utils/dubNames';
+import '../../shared/utils/dubNameTable';
+import '../../shared/utils/familyFirst';
 import {
   CHOICES, TOPICS, buildContext, candidatesFor, dealBoard, dealQuiz, foldAnswer, isCorrect, poolSummary,
   withChoices,
@@ -89,8 +92,24 @@ describe('the list', () => {
     expect(new Set(ctx.lines.map((l) => l.subject)).size).toBe(FAMOUS_LINES.length);
   });
 
-  it('makes every multiple-choice clue with exactly one right option', () => {
-    const ctx = buildContext(real, [...real.shows.keys()]);
+  // The speakers are written AniList's way here, and the pack is read in the
+  // table's names: a speaker who did not follow would stand beside themselves.
+  it.each(['english', 'japanese'])('names every speaker the %s way, as the options do', (style) => {
+    const pack = packInNameStyle(real, style);
+    const cast = new Set([...pack.characters.values()].map((c) => c.name));
+    const { lines } = buildContext(pack, [...pack.shows.keys()]);
+    for (const l of lines) {
+      const was = FAMOUS_LINES.find((r) => r.by && [l.by, ...l.aka].includes(r.by) && l.full === r.line.replace(/[[\]]/g, ''));
+      if (was && real.characters.has(subjectKeyForCharacter(was.by))) expect(cast.has(l.by), l.by).toBe(true);
+    }
+    const speakers = lines.map((l) => l.by);
+    expect(speakers).toContain('Monkey D. Luffy');
+    expect(speakers).not.toContain('Luffy Monkey');
+  });
+
+  it.each(['english', 'japanese'])('makes every multiple-choice clue with exactly one right option (%s)', (style) => {
+    const pack = packInNameStyle(real, style);
+    const ctx = buildContext(pack, [...pack.shows.keys()]);
     const rng = seeded(2);
     let made = 0;
     for (const clue of candidatesFor(ctx, LINES)) {

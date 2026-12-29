@@ -1,7 +1,7 @@
 // Romanized titles and names are full of ō / ū / ā, and nobody types those —
 // fold them so "Jujutsu" finds "Jūjutsu". Series titles want the same treatment
 // as character names, so this is characterNameKey under a local alias.
-import { characterNameKey as normalize, isGenericName } from './character';
+import { characterNameKey as normalize, isGenericName, nameFinds } from './character';
 import { abbreviationRank } from './showAbbreviations';
 
 // Ranking for every character typeahead in the arcade — AniGuess's two guess
@@ -22,7 +22,7 @@ function score(name, seriesList, q) {
   if (name === q) return 0;
   if (name.startsWith(q)) return 1;
   if (startsWithWord(name, q)) return 2;
-  if (name.includes(q)) return 3;
+  if (nameFinds(name, q)) return 3;
   if (seriesList.some((s) => s.startsWith(q) || startsWithWord(s, q))) return 4;
   if (seriesList.some((s) => s.includes(q))) return 5;
   return null;
