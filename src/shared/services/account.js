@@ -269,10 +269,20 @@ export async function signOutHere({ anyway = false } = {}) {
     }
   }
   const { sdk, auth } = await parts();
+  const before = storage.getItem(ACCOUNT_KEY);
   stopFriends();
   // First, so nothing below looks like a change to save.
   storage.removeItem(ACCOUNT_KEY);
-  await sdk.signOut(auth);
+  try {
+    await sdk.signOut(auth);
+  } catch (e) {
+    // Since Firebase 13.5 this is refused while the browser's storage is busy, where
+    // it used to look done. Still signed in, so this device keeps its account and data.
+    storage.setItem(ACCOUNT_KEY, before);
+    keepFriends();
+    publish();
+    return say(e, 'You’re still signed in. Close the arcade’s other tabs and try again.');
+  }
   forgetConnection();
   for (const part of Object.keys(PARTS)) writePart(storage, part, {});
   [LAST_TABLES_KEY, REFRESHED_KEY].forEach((key) => storage.removeItem(key));

@@ -92,6 +92,20 @@ describe('accounts', () => {
     expect(times(eli)).toEqual([1, 2]);
   });
 
+  it('stays signed in, with nothing lost, when Firebase refuses to sign out', async () => {
+    const ivy = await friendDevice('acc-ivy', seed([1]));
+    await saved(ivy, 'ivy');
+    // `signOut` is the auth object's own method underneath. Refused once, as busy storage does.
+    const real = ivy.auth.signOut;
+    ivy.auth.signOut = () => Promise.reject(Object.assign(new Error('busy'), { code: 'auth/internal-error' }));
+    await expect(ivy.account.signOutHere()).rejects.toThrow('still signed in');
+    ivy.auth.signOut = real;
+    expect(ivy.account.accountState().account?.uid).toBe(ivy.uid);
+    expect(times(ivy)).toEqual([1]);
+    expect(await ivy.account.signOutHere()).toBe(true);
+    expect(ivy.storage.keys()).toEqual([]);
+  });
+
   it('lets nobody else in, and refuses a save out of order, out of shape or from no account', async () => {
     const [fay, eve] = [await friendDevice('acc-fay', seed([1])), await friendDevice('acc-eve')];
     await saved(fay, 'fay');
