@@ -77,9 +77,12 @@ export default function AniDraftSettings({ values, onChange, onReset, players = 
         className="mb-5"
         more={`Auto is ${autoRoundsLine()}. The first pick moves to the next player each round.`}
       >
-        {/* The count for the table in front of you, so Auto is never a guess. */}
+        {/* The count for the table in front of you, so Auto is never a guess;
+            before the table fills, or for a guest reading past another pick,
+            what it does. */}
         {values.rounds === 'auto' && players.length >= MIN_PLAYERS
-          ? `Auto: ${roundsWord(roundsFor('auto', players.length))} for ${players.length} players. ` : ''}
+          ? `Auto: ${roundsWord(roundsFor('auto', players.length))} for ${players.length} players. `
+          : 'Auto picks the number of rounds for your group size. '}
         {`A round is one draft of ${ROLES_PER_ROUND} ${build ? 'characters' : 'roles'} and one vote.`}
       </SettingHelp>
 
