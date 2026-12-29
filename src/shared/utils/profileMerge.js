@@ -354,43 +354,25 @@ export function mergeImportedAnilistIds(existing, memberIds) {
 export function dedupeProfileAnimeList(animeList) {
   const shows = [];
   const byTitleKey = new Map();
-  // Character key → the positions in `shows` of every show they are in so far.
+  // Character key → every show they are in so far.
   const showsWith = new Map();
-  const place = new Map();
-  const file = (entry, char) => {
-    addOrBackfillCharacter(entry, char);
-    const name = characterNameKey(char.name);
-    if (!showsWith.has(name)) showsWith.set(name, new Set());
-    showsWith.get(name).add(place.get(entry));
-  };
-  // The first show isSameShowByCast says yes to, asked only of shows that share
-  // enough names to have a chance.
-  const sameCast = (characters = []) => {
-    const shared = new Map();
-    for (const name of new Set(characters.map((c) => characterNameKey(c.name)))) {
-      for (const at of showsWith.get(name) ?? []) shared.set(at, (shared.get(at) ?? 0) + 1);
-    }
-    return [...shared].filter(([, n]) => n >= SHARED_CAST_MIN).map(([at]) => at).sort((a, b) => a - b)
-      .map((at) => shows[at]).find((s) => isSameShowByCast(s.characters, characters));
+  // The first show with the same cast, asked only of those that share a name.
+  const sameCast = (cast) => {
+    const near = new Set(cast.flatMap((c) => showsWith.get(characterNameKey(c.name)) ?? []));
+    return shows.find((s) => near.has(s) && isSameShowByCast(s.characters, cast));
   };
 
   for (const anime of animeList ?? []) {
     const key = franchiseTitleKey(anime.title);
-    const target = byTitleKey.get(key)
-      ?? sameCast(anime.characters);
+    const cast = anime.characters ?? [];
+    let target = byTitleKey.get(key) ?? sameCast(cast);
 
     if (!target) {
-      const entry = { ...anime, characters: [] };
-      place.set(entry, shows.length);
-      shows.push(entry);
-      for (const char of anime.characters ?? []) file(entry, char);
-      byTitleKey.set(key, entry);
-      continue;
-    }
-
-    // A later season can come first in the stored list, so the surviving entry
-    // takes the best title it has seen rather than whichever it saw first.
-    if (isBetterTitle(anime, target)) {
+      target = { ...anime, characters: [] };
+      shows.push(target);
+    } else if (isBetterTitle(anime, target)) {
+      // A later season can come first in the stored list, so the surviving entry
+      // takes the best title it has seen rather than whichever it saw first.
       target.id = anime.id;
       target.title = anime.title;
     }
@@ -398,7 +380,11 @@ export function dedupeProfileAnimeList(animeList) {
     // same character at different import vintages, and the merged entry should
     // end up with whatever either of them knew. Still pure and offline, so this
     // stays safe to run on every profile read.
-    for (const char of anime.characters ?? []) file(target, char);
+    for (const char of cast) {
+      addOrBackfillCharacter(target, char);
+      const name = characterNameKey(char.name);
+      showsWith.set(name, [...(showsWith.get(name) ?? []), target]);
+    }
     // Point this title at the merged show too, so a third copy hits the fast path.
     byTitleKey.set(key, target);
   }

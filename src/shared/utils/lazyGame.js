@@ -66,24 +66,17 @@ export function preloadGames(games, { idle = globalThis.requestIdleCallback, als
     ...also.map((preload) => () => { preload?.()?.catch(() => {}); }),
   ];
   let stopped = false;
-  let cancel = () => {};
-  const next = (first) => {
-    if (stopped || !jobs.length) return;
+  const next = (wait) => {
     const run = () => {
-      if (stopped) return;
+      if (stopped || !jobs.length) return;
       jobs.shift()();
-      next(false);
+      next(150);
     };
-    if (typeof idle === 'function') {
-      const handle = idle(run, { timeout: 3000 });
-      cancel = () => globalThis.cancelIdleCallback?.(handle);
-    } else {
-      // Safari has no requestIdleCallback; a short delay still lets the menu
-      // paint before the downloads compete with it, and spaces them out.
-      const timer = setTimeout(run, first ? 1000 : 150);
-      cancel = () => clearTimeout(timer);
-    }
+    if (typeof idle === 'function') idle(run, { timeout: 3000 });
+    // Safari has no requestIdleCallback; a short delay still lets the menu paint
+    // before the downloads compete with it, and spaces them out.
+    else setTimeout(run, wait);
   };
-  next(true);
-  return () => { stopped = true; cancel(); };
+  next(1000);
+  return () => { stopped = true; };
 }
