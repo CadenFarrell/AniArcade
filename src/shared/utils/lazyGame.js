@@ -38,7 +38,10 @@ export function lazyGame(load) {
 }
 
 /**
- * Starts downloading every game once the browser has nothing better to do.
+ * Starts downloading every game once the browser has nothing better to do, ONE PER
+ * IDLE MOMENT, in menu order. All at once, seventeen games' code arrived together
+ * and ran back to back, just as somebody was reaching for their first tile. A tap
+ * never waits its turn: it calls the game's own preload.
  *
  * Skipped under Data Saver: someone who asked their phone to save data should
  * not pay for six games they did not open. They get the on-tap load instead,
@@ -51,23 +54,36 @@ export function lazyGame(load) {
  */
 export function preloadGames(games, { idle = globalThis.requestIdleCallback, also = [] } = {}) {
   if (globalThis.navigator?.connection?.saveData) return () => {};
-  const run = () => {
-    for (const game of games) {
+  const jobs = [
+    ...games.map((game) => () => {
       // A failed preload is not an error anyone needs to see: the tap retries,
       // and the loading screen says so if it fails again.
       if (game.available) game.Component?.preload?.()?.catch(() => {});
       // The rules sheet too, so "How to play" opens with no wait, and offline
       // it is in the cache with the game (the service worker keeps /assets/).
       game.howTo?.()?.catch(() => {});
+    }),
+    ...also.map((preload) => () => { preload?.()?.catch(() => {}); }),
+  ];
+  let stopped = false;
+  let cancel = () => {};
+  const next = (first) => {
+    if (stopped || !jobs.length) return;
+    const run = () => {
+      if (stopped) return;
+      jobs.shift()();
+      next(false);
+    };
+    if (typeof idle === 'function') {
+      const handle = idle(run, { timeout: 3000 });
+      cancel = () => globalThis.cancelIdleCallback?.(handle);
+    } else {
+      // Safari has no requestIdleCallback; a short delay still lets the menu
+      // paint before the downloads compete with it, and spaces them out.
+      const timer = setTimeout(run, first ? 1000 : 150);
+      cancel = () => clearTimeout(timer);
     }
-    for (const preload of also) preload?.()?.catch(() => {});
   };
-  if (typeof idle === 'function') {
-    const handle = idle(run, { timeout: 3000 });
-    return () => globalThis.cancelIdleCallback?.(handle);
-  }
-  // Safari has no requestIdleCallback; a short delay still lets the menu paint
-  // before six downloads compete with it.
-  const timer = setTimeout(run, 1000);
-  return () => clearTimeout(timer);
+  next(true);
+  return () => { stopped = true; cancel(); };
 }

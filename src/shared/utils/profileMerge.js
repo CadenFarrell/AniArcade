@@ -347,19 +347,43 @@ export function mergeImportedAnilistIds(existing, memberIds) {
 // works for a show whose cast was never filled in), then on shared cast — which
 // is what catches a seeded "Demon Slayer" sitting next to an imported "Demon
 // Slayer: Kimetsu no Yaiba", where neither the id nor the title lines up.
+//
+// The cast match goes through an index of who is in what. Comparing each show with
+// every other froze the page for half a second on a 400-show list, before the menu
+// had even been drawn (measured 2026-12-28), and it grew with the square of the list.
 export function dedupeProfileAnimeList(animeList) {
   const shows = [];
   const byTitleKey = new Map();
+  // Character key → the positions in `shows` of every show they are in so far.
+  const showsWith = new Map();
+  const place = new Map();
+  const file = (entry, char) => {
+    addOrBackfillCharacter(entry, char);
+    const name = characterNameKey(char.name);
+    if (!showsWith.has(name)) showsWith.set(name, new Set());
+    showsWith.get(name).add(place.get(entry));
+  };
+  // The first show isSameShowByCast says yes to, asked only of shows that share
+  // enough names to have a chance.
+  const sameCast = (characters = []) => {
+    const shared = new Map();
+    for (const name of new Set(characters.map((c) => characterNameKey(c.name)))) {
+      for (const at of showsWith.get(name) ?? []) shared.set(at, (shared.get(at) ?? 0) + 1);
+    }
+    return [...shared].filter(([, n]) => n >= SHARED_CAST_MIN).map(([at]) => at).sort((a, b) => a - b)
+      .map((at) => shows[at]).find((s) => isSameShowByCast(s.characters, characters));
+  };
 
   for (const anime of animeList ?? []) {
     const key = franchiseTitleKey(anime.title);
     const target = byTitleKey.get(key)
-      ?? shows.find((s) => isSameShowByCast(s.characters, anime.characters));
+      ?? sameCast(anime.characters);
 
     if (!target) {
       const entry = { ...anime, characters: [] };
-      for (const char of anime.characters ?? []) addOrBackfillCharacter(entry, char);
+      place.set(entry, shows.length);
       shows.push(entry);
+      for (const char of anime.characters ?? []) file(entry, char);
       byTitleKey.set(key, entry);
       continue;
     }
@@ -374,7 +398,7 @@ export function dedupeProfileAnimeList(animeList) {
     // same character at different import vintages, and the merged entry should
     // end up with whatever either of them knew. Still pure and offline, so this
     // stays safe to run on every profile read.
-    for (const char of anime.characters ?? []) addOrBackfillCharacter(target, char);
+    for (const char of anime.characters ?? []) file(target, char);
     // Point this title at the merged show too, so a third copy hits the fast path.
     byTitleKey.set(key, target);
   }

@@ -662,3 +662,43 @@ describe('mergeImportedAnilistIds', () => {
     expect(mergeImportedAnilistIds(once, [5, 3])).toEqual(once);
   });
 });
+
+describe('dedupeProfileAnimeList on a long list', () => {
+  // The plain version it replaced: every show's cast against every other's.
+  const nameKey = (c) => c.name.toLowerCase();
+  const plain = (list) => {
+    const shows = [];
+    const byTitle = new Map();
+    for (const a of list) {
+      const same = (s) => {
+        const names = new Set(a.characters.map(nameKey));
+        const shared = s.characters.filter((c) => names.has(nameKey(c))).length;
+        return shared >= 2 && shared >= Math.min(s.characters.length, a.characters.length) * 0.5;
+      };
+      let into = byTitle.get(a.title) ?? shows.find(same);
+      if (!into) { into = { id: a.id, title: a.title, characters: [] }; shows.push(into); }
+      else if (a.title.length < into.title.length) { into.id = a.id; into.title = a.title; }
+      for (const c of a.characters) if (!into.characters.some((x) => nameKey(x) === nameKey(c))) into.characters.push(c);
+      byTitle.set(a.title, into);
+    }
+    return shows.map((s) => [s.id, s.title, s.characters.map((c) => c.name)]);
+  };
+
+  it('merges exactly what comparing every pair would', () => {
+    let n = 7;
+    const next = (max) => { n = (n * 48271) % 2147483647; return n % max; };
+    let merged = 0;
+    for (let round = 0; round < 60; round++) {
+      // Few names among many shows, so casts overlap in every way there is.
+      const list = Array.from({ length: 40 }, (_, i) => ({
+        id: i,
+        title: `${'abcdefghij'[next(10)]}${'klmnopqrst'[next(10)]} ${'x'.repeat(1 + next(5))}`,
+        characters: Array.from({ length: next(6) }, () => ({ name: `Person ${String.fromCharCode(65 + next(10))}${'aeiou'[next(5)]}` })),
+      }));
+      const got = dedupeProfileAnimeList(list).map((s) => [s.id, s.title, s.characters.map((c) => c.name)]);
+      expect(got).toEqual(plain(list));
+      merged += list.length - got.length;
+    }
+    expect(merged).toBeGreaterThan(200);
+  });
+});

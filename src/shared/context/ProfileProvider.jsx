@@ -52,7 +52,8 @@ export default function ProfileProvider({ children }) {
     setStyle(cleanNameStyle(style));
   }, []);
   const [activeId, setActiveId] = useState(() =>
-    resolveActiveProfileId(getAllProfiles(), getActiveProfileId())
+    // `saved`, not a second getAllProfiles(): a long list is hundreds of KB to parse.
+    resolveActiveProfileId(saved, getActiveProfileId())
   );
 
   // Set when a write to localStorage did not stick. Held here rather than in

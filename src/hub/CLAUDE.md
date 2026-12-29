@@ -296,7 +296,7 @@ start belongs in `onDemand.js` too.
 
 **The tap is not slower, because the hub preloads.** `preloadGames` runs once the menu is up
 and the browser is idle (`requestIdleCallback`, or a one-second timer on Safari, which has
-none), and `preload()` is memoized, so a tap racing the preload shares its request. It skips
+none), one game per idle moment in menu order, and `preload()` is memoized, so a tap racing the preload shares its request. It skips
 **Data Saver** users, who pay the on-tap load instead — someone who asked their phone to save
 data should not download six games they never open.
 

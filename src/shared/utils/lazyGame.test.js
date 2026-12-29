@@ -41,6 +41,21 @@ describe('preloadGames', () => {
     expect(games.map((g) => g.Component.preload.mock.calls.length)).toEqual([1, 0, 1]);
   });
 
+  it('takes one game per idle moment, in menu order, and stops when cancelled', () => {
+    const games = [game(), game(), game()];
+    const waiting = [];
+    const stop = preloadGames(games, { idle: (run) => waiting.push(run) });
+    const loaded = () => games.map((g) => g.Component.preload.mock.calls.length);
+    expect(loaded()).toEqual([0, 0, 0]);
+    waiting.shift()();
+    expect(loaded()).toEqual([1, 0, 0]);
+    waiting.shift()();
+    expect(loaded()).toEqual([1, 1, 0]);
+    stop();
+    waiting.shift()();
+    expect(loaded()).toEqual([1, 1, 0]);
+  });
+
   it('downloads nothing under Data Saver', () => {
     vi.stubGlobal('navigator', { connection: { saveData: true } });
     const games = [game()];
