@@ -17,7 +17,8 @@ import {
 } from '../utils/listRefresh';
 import { profileIdFromName } from '../utils/profileStats';
 import { classifyImportGroups } from '../utils/profileMerge';
-import { Badge, Button, Card, Checkbox, Icon, Input, Label, Modal, NumberInput } from '../ui';
+import { Badge, Button, Card, Checkbox, Icon, Input, Label, Modal } from '../ui';
+import NumberInput from '../ui/NumberInput';
 
 const MAL_EXPORT_URL = 'https://myanimelist.net/panel.php?go=export';
 

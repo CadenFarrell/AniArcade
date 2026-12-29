@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { StartBar } from '../../../shared/components/SetupLayout';
-import { Button, Input, NumberInput } from '../../../shared/ui';
+import { Button, Input } from '../../../shared/ui';
+import NumberInput from '../../../shared/ui/NumberInput';
 import { validClue } from '../rules';
 
 // The clue-giver's one move: a word and how many characters it points to. The

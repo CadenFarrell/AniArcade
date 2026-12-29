@@ -1,5 +1,6 @@
 import SettingHelp from '../components/SettingHelp';
-import { Field, NumberInput, Select } from '../ui';
+import { Field, Select } from '../ui';
+import NumberInput from '../ui/NumberInput';
 import { POPULARITY_LEVELS, getPopularityLevel } from './popularity';
 import { YEAR_MIN, YEAR_MAX, yearRangeIsOpen } from './showPool';
 

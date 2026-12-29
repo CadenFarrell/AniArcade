@@ -1,4 +1,5 @@
-import { Field, NumberInput } from '../ui';
+import { Field } from '../ui';
+import NumberInput from '../ui/NumberInput';
 import SettingHelp from './SettingHelp';
 import { MAX_LAPS, MIN_LAPS, roundsFor } from '../utils/match';
 

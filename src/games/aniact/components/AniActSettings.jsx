@@ -4,7 +4,8 @@ import SettingsFooter from '../../../shared/components/SettingsFooter';
 import ShowPicker from '../../../shared/components/ShowPicker';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
 import { MAX_LAPS, MIN_LAPS } from '../../../shared/utils/match';
-import { Card, Checkbox, Field, NumberInput, Select } from '../../../shared/ui';
+import { Card, Checkbox, Field, Select } from '../../../shared/ui';
+import NumberInput from '../../../shared/ui/NumberInput';
 import { ACT_SECONDS, CHOICES_RANGE, DEFAULT_PREFS } from '../prefs';
 import { turnsFor } from '../rules';
 

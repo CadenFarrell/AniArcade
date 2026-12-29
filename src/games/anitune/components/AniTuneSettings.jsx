@@ -14,15 +14,8 @@ import ShowPicker from '../../../shared/components/ShowPicker';
 import { showKeysOf } from '../../../shared/utils/showFilter';
 import { POOLS, popularShows } from '../../../shared/showGuess/popularPool';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
-import {
-  Banner,
-  Card,
-  Checkbox,
-  Field,
-  Icon,
-  NumberInput,
-  Select,
-} from '../../../shared/ui';
+import { Banner, Card, Checkbox, Field, Icon, Select } from '../../../shared/ui';
+import NumberInput from '../../../shared/ui/NumberInput';
 
 // The mode picker and both settings cards, rendered identically by the local
 // setup screen and the online lobby.

@@ -5,7 +5,8 @@ import SettingsFooter from '../../../shared/components/SettingsFooter';
 import ShowPicker from '../../../shared/components/ShowPicker';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
 import { useReadOnly } from '../../../shared/context/readOnlyContext';
-import { Card, Checkbox, Field, NumberInput, SettingValue } from '../../../shared/ui';
+import { Card, Checkbox, Field, SettingValue } from '../../../shared/ui';
+import NumberInput from '../../../shared/ui/NumberInput';
 import { CHOICES_RANGE, DEFAULT_PREFS, DRAW_SECONDS } from '../prefs';
 import { DRAWER_PER_GUESSER, GUESS_MAX, GUESS_MIN } from '../rules';
 

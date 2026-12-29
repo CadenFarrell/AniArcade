@@ -5,7 +5,8 @@ import ShowPicker from '../../../shared/components/ShowPicker';
 import { showsWithCharacters } from '../../../shared/utils/showFilter';
 import { boardPool } from '../utils/board';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
-import { Card, Field, NumberInput } from '../../../shared/ui';
+import { Card, Field } from '../../../shared/ui';
+import NumberInput from '../../../shared/ui/NumberInput';
 import { DEFAULT_PREFS } from '../prefs';
 import { HEAD_START, MAX_FIND, MAX_RIVALS, MIN_FIND } from '../rules';
 

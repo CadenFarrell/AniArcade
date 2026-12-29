@@ -5,7 +5,8 @@ import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHel
 import ShowPicker from '../../../shared/components/ShowPicker';
 import { showsWithCharacters } from '../../../shared/utils/showFilter';
 import { portraitPool } from '../utils/pool';
-import { Card, Checkbox, Field, NumberInput, Select } from '../../../shared/ui';
+import { Card, Checkbox, Field, Select } from '../../../shared/ui';
+import NumberInput from '../../../shared/ui/NumberInput';
 import { ANSWER_STYLES, DEFAULT_PREFS, ROUNDS_RANGE } from '../prefs';
 import { HINT_COST } from '../rules';
 

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { MAX_BID, MIN_BID, OPENING_BID, pointsFor } from '../rules';
 import { StartBar } from '../../../shared/components/SetupLayout';
-import { Button, NumberInput } from '../../../shared/ui';
+import { Button } from '../../../shared/ui';
+import NumberInput from '../../../shared/ui/NumberInput';
 
 // Where a value sits before the bidder touches it: one under the bid to beat,
 // or the middle of the range for an opener. Never a number they cannot bid.

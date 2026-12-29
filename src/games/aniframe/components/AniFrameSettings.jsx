@@ -8,7 +8,8 @@ import MoreSettings from '../../../shared/components/MoreSettings';
 import ShowPicker from '../../../shared/components/ShowPicker';
 import { showKeysOf } from '../../../shared/utils/showFilter';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
-import { Banner, Card, Field, Icon, NumberInput, Select } from '../../../shared/ui';
+import { Banner, Card, Field, Icon, Select } from '../../../shared/ui';
+import NumberInput from '../../../shared/ui/NumberInput';
 
 // AniFrame's one settings card, rendered by the local setup screen and the
 // online lobby alike (.claude/rules/settings-cards.md): the mode, the round, and

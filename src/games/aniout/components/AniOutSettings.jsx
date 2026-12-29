@@ -4,7 +4,8 @@ import MoreSettings from '../../../shared/components/MoreSettings';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
 import ShowPicker from '../../../shared/components/ShowPicker';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
-import { Card, Checkbox, Field, NumberInput, SettingValue } from '../../../shared/ui';
+import { Card, Checkbox, Field, SettingValue } from '../../../shared/ui';
+import NumberInput from '../../../shared/ui/NumberInput';
 import { BOARDS_RANGE, CARDS_RANGE, DEFAULT_PREFS, ROUNDS_RANGE } from '../prefs';
 import { GROUP_POINTS, REASON_POINTS } from '../rules';
 

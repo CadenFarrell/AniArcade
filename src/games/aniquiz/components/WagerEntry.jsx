@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Button, NumberInput } from '../../../shared/ui';
+import { Button } from '../../../shared/ui';
+import NumberInput from '../../../shared/ui/NumberInput';
 
 // One wager. The limit is shown, not just enforced, because "how much can I
 // bet" is the whole decision and a player should not discover it by having

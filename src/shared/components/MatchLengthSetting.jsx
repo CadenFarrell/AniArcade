@@ -1,5 +1,6 @@
 import { useReadOnly } from '../context/readOnlyContext';
-import { Checkbox, Field, NumberInput, SettingValue } from '../ui';
+import { Checkbox, Field, SettingValue } from '../ui';
+import NumberInput from '../ui/NumberInput';
 import SettingHelp from './SettingHelp';
 import { MAX_MATCH_ROUNDS, isEndless } from '../utils/match';
 

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { MAX_BID, MIN_BID, madePoints, missPoints } from '../rules';
-import { Button, Card, NumberInput } from '../../../shared/ui';
+import { Button, Card } from '../../../shared/ui';
+import NumberInput from '../../../shared/ui/NumberInput';
 
 // One player's turn in the auction: raise, or drop out. The opener cannot drop
 // out before anyone has bid — somebody has to set the first number — so their

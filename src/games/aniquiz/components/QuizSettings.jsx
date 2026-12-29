@@ -7,17 +7,8 @@ import { ROWS, TOPICS } from '../clues';
 import MoreSettings from '../../../shared/components/MoreSettings';
 import ShowPicker from '../../../shared/components/ShowPicker';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
-import {
-  Banner,
-  Button,
-  Card,
-  Checkbox,
-  Field,
-  GhostButton,
-  Icon,
-  NumberInput,
-  Select,
-} from '../../../shared/ui';
+import { Banner, Button, Card, Checkbox, Field, GhostButton, Icon, Select } from '../../../shared/ui';
+import NumberInput from '../../../shared/ui/NumberInput';
 
 // The format picker and both settings cards, rendered identically by QuizSetup
 // and the online lobby — AniTuneSettings' arrangement, for its reason: two

@@ -299,7 +299,8 @@ Tailwind v4 with all design tokens in the `@theme` block of `src/index.css` — 
 means editing values there, not sweeping components. Each accent has a fixed semantic job
 (pink = primary/guessing/brand, purple = secondary/whose-turn, lime = yes/correct/ready,
 red = no/wrong/destructive, amber = warnings/scores/timer, blue = asking); don't pick them by
-vibe at the call site. UI primitives are imported from the `src/shared/ui` barrel. The full
+vibe at the call site. UI primitives are imported from the `src/shared/ui` barrel (`Combobox`
+and `NumberInput` from their own files: the hub never draws one, and the barrel is its startup bundle). The full
 design system and its "nevers" are in `.claude/rules/styling.md`, which loads with any
 `.jsx`/`.css` file (textures, type, art, the shell and sound: `.claude/rules/styling-assets.md`);
 the edit hook flags the nevers as they are written.

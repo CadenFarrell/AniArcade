@@ -2,7 +2,8 @@ import { useReadOnly } from '../../../shared/context/readOnlyContext';
 import SettingsFooter from '../../../shared/components/SettingsFooter';
 import MoreSettings from '../../../shared/components/MoreSettings';
 import SettingHelp, { DetailToggle } from '../../../shared/components/SettingHelp';
-import { Card, Checkbox, Field, NumberInput } from '../../../shared/ui';
+import { Card, Checkbox, Field } from '../../../shared/ui';
+import NumberInput from '../../../shared/ui/NumberInput';
 import OptionRow from './OptionRow';
 import { SETTING_HELP, capHelp, customCount, poolCount } from '../help';
 import {
