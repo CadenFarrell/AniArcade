@@ -278,6 +278,7 @@ export default function OnlineGame({ onBack, onExit }) {
               window is opened by the hook when clipStartAt lands, not here. */}
           {!revealed && game.deadlineAt != null && (
             <TimerBar
+              exact
               className="mt-4"
               secondsLeft={room.clock.secondsLeft}
               fraction={room.clock.fraction}

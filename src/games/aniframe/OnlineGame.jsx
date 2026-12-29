@@ -86,7 +86,7 @@ export default function OnlineGame({ onBack, onExit }) {
   }, [g, room.allReady]);
 
   // The shared start, ticking: the frame stays covered until it passes.
-  const startClock = useDeadline(g?.clipStartAt ?? null, { offsetMs: room.serverOffset });
+  const startClock = useDeadline(g?.clipStartAt ?? null, { offsetMs: room.serverOffset, tickMs: 100 });
   const uncovered = g?.clipStartAt != null && startClock.expired;
 
   // Warm the next frame while this one is played.
@@ -234,6 +234,7 @@ export default function OnlineGame({ onBack, onExit }) {
                 the countdown, so the bar read 12s on a 10-second window. */}
             {!revealed && uncovered && g.deadlineAt != null && (
               <TimerBar
+                exact
                 className="mt-4"
                 secondsLeft={room.clock.secondsLeft}
                 fraction={room.clock.fraction}

@@ -24,7 +24,7 @@ export function useShowGuessRound(players, mode, roundLength, settings = {}, ini
     setState((s) => ({ ...s, ...(fn(s).patch || {}) }));
   }, []);
 
-  const clock = useDeadline(state.deadlineAt, { windowMs: state.windowMs });
+  const clock = useDeadline(state.deadlineAt, { windowMs: state.windowMs, tickMs: 100 }); // as in useShowGuessRoom
 
   // The current question, needed to grade the blank answers an expiry records.
   // Held in a ref because the expiry effect must not re-run just because the

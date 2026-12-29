@@ -189,6 +189,7 @@ export default function AniTuneRound({
             are deliberately different lengths. */}
         {!revealed && state.deadlineAt != null && (
           <TimerBar
+            exact
             className="mt-4"
             secondsLeft={clock.secondsLeft}
             fraction={clock.fraction}

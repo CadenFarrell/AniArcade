@@ -74,7 +74,7 @@ export default function AniFrameRound({
   const [aloudStart, setAloudStart] = useState({ index: -1, at: null });
   const [checkingFor, setCheckingFor] = useState(-1);
   const aloudAt = aloudStart.index === state.index ? aloudStart.at : null;
-  const aloudClock = useDeadline(aloud && aloudAt != null ? aloudAt + windowMs : null, { windowMs });
+  const aloudClock = useDeadline(aloud && aloudAt != null ? aloudAt + windowMs : null, { windowMs, tickMs: 100 });
 
   // "Now" as the round's own ticking clock reads it (useDeadline re-reads the
   // time every 100ms while a deadline runs), never Date.now() in render.
@@ -175,6 +175,7 @@ export default function AniFrameRound({
         >
           {!revealed && state.deadlineAt != null && (
             <TimerBar
+              exact
               className="mt-4"
               secondsLeft={clock.secondsLeft}
               fraction={clock.fraction}

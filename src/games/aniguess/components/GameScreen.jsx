@@ -259,6 +259,7 @@ export default function GameScreen({
             not hidden, while the table answers — the turn has not ended. */}
         {timerEnabled && (
           <TimerBar
+            exact
             secondsLeft={timeLeft}
             fraction={timerSeconds ? 1 - timeLeft / timerSeconds : 1}
             paused={!timerActive && timeLeft > 0}

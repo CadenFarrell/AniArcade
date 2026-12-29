@@ -8,7 +8,7 @@ import { remainingMs, isExpired, elapsedFraction } from '../utils/deadline';
 // Generalised from useRoomCore's grace countdown, whose two properties are the
 // reason this exists rather than a bare setInterval in each screen:
 //
-//   1. The interval only runs while there is a live deadline. An idle round
+//   1. The clock only runs while there is a live deadline. An idle round
 //      shouldn't re-render every tick for the whole game.
 //   2. A hidden tab has its timers throttled hard — Chrome drops to roughly one
 //      wake-up a minute after a few minutes backgrounded — so a player coming
@@ -20,10 +20,15 @@ import { remainingMs, isExpired, elapsedFraction } from '../utils/deadline';
 // Online passes it so every device agrees on the same instant; local play passes
 // nothing, because there is only one clock to agree with.
 //
-// `tickMs` defaults to 100 rather than 1000: this drives a progress bar, and a
-// bar that steps once a second reads as broken next to audio that is plainly
-// still playing. The interval is cheap and only exists while a window is open.
-export function useDeadline(deadlineAt, { offsetMs = 0, windowMs = null, tickMs = 100 } = {}) {
+// It wakes as each whole second passes and at the deadline itself, never on a
+// fixed beat. A room hook calls this at the top of the whole round, so a wake is
+// a redraw of everything on screen: at ten a second (every clock's rate until
+// 2026-12-29) a countdown alone took 12 to 20% of a slowed phone's time, and
+// AniDodge runs three. TimerBar glides between the seconds by itself.
+//
+// `tickMs` is for a screen that reads `fraction` or `remainingMs` as they move,
+// which is AniFrame's zoom; its TimerBar then takes `exact`.
+export function useDeadline(deadlineAt, { offsetMs = 0, windowMs = null, tickMs = null } = {}) {
   const [now, setNow] = useState(() => Date.now());
 
   const active = deadlineAt != null && Number.isFinite(deadlineAt);
@@ -33,18 +38,24 @@ export function useDeadline(deadlineAt, { offsetMs = 0, windowMs = null, tickMs 
     // Stop ticking once it has passed: the values below are all clamped, so
     // further reads cannot change anything a caller renders.
     if (!active || expired) return undefined;
-    const tick = () => setNow(Date.now());
+    let timer;
+    const tick = () => {
+      clearTimeout(timer);
+      const at = Date.now();
+      setNow(at);
+      const left = remainingMs(deadlineAt, at + offsetMs);
+      if (left > 0) timer = setTimeout(tick, tickMs ?? (left % 1000 || 1000));
+    };
     // Read once on the way in. The stored `now` is from whenever this component
     // last rendered, which for a deadline arriving over the network can be
     // meaningfully stale — and stale here means the bar starts full.
     tick();
-    const id = setInterval(tick, tickMs);
     document.addEventListener('visibilitychange', tick);
     return () => {
-      clearInterval(id);
+      clearTimeout(timer);
       document.removeEventListener('visibilitychange', tick);
     };
-  }, [active, expired, tickMs, deadlineAt]);
+  }, [active, expired, tickMs, deadlineAt, offsetMs]);
 
   const corrected = now + offsetMs;
   const left = remainingMs(deadlineAt, corrected);

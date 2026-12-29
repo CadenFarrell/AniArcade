@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react';
 import Icon from './Icon';
 import { useCountdownCue } from '../hooks/useSoundCue';
 // A draining countdown bar with the seconds beside it.
@@ -28,10 +29,13 @@ function toneFor(secondsLeft) {
   return { bar: 'bg-pop-red hatch [--hatch:rgb(250_248_243/0.35)]', text: 'text-pop-red' };
 }
 
+const slid = (pct) => `translateX(${pct - 100}%)`;
+
 export default function TimerBar({
   secondsLeft = 0,
   fraction = 0,
   paused = false,
+  exact = false,
   label = 'Time left',
   className = '',
 }) {
@@ -44,6 +48,28 @@ export default function TimerBar({
   // `fraction` is elapsed; the bar shows what is left.
   const pct = Math.min(100, Math.max(0, (1 - fraction) * 100));
 
+  // The clock wakes once a second (useDeadline), so between wakes the bar glides
+  // to where the next one will find it, and is empty as the time runs out. An
+  // animation from the real width each time, not a CSS transition: that would
+  // also glide the refill when a new clock starts. `exact` is for a caller that
+  // redraws the bar itself. Reduced motion gets the steps.
+  //
+  // The full-length fill SLIDES out of its box and never changes width: a moving
+  // width is laid out and painted on every frame, which cost a slowed phone more
+  // (48% of its time) than the ten redraws a second this replaced. A transform
+  // is the graphics layer's job. Not a scale, which would squash the hatch.
+  const bar = useRef(null);
+  const glide = !exact && !paused && secondsLeft > 0;
+  useLayoutEffect(() => {
+    if (!glide || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const next = (pct * (secondsLeft - 1)) / secondsLeft;
+    const run = bar.current?.animate?.(
+      [{ transform: slid(pct) }, { transform: slid(next) }],
+      { duration: 1000, fill: 'forwards' },
+    );
+    return () => run?.cancel();
+  }, [glide, pct, secondsLeft]);
+
   return (
     <div className={`flex items-center gap-3 ${className}`}>
       <div
@@ -54,9 +80,7 @@ export default function TimerBar({
         aria-valuemin={0}
         aria-valuetext={paused ? 'Paused' : `${secondsLeft} seconds left`}
       >
-        {/* No transition on width: this is redrawn every 100ms, and a CSS
-            transition of comparable length turns a smooth drain into a lag. */}
-        <div className={`h-full ${tone.bar}`} style={{ width: `${pct}%` }} />
+        <div ref={bar} className={`h-full ${tone.bar}`} style={{ transform: slid(pct) }} />
       </div>
       <span
         className={`w-14 text-right font-display text-xl font-extrabold tabular-nums ${tone.text}`}

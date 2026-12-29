@@ -379,6 +379,7 @@ export function useShowGuessRoom({ storageKey, deal, orphanMessage }) {
   const clock = useDeadline(game?.deadlineAt ?? null, {
     offsetMs: core.serverOffset,
     windowMs: game?.windowMs ?? null,
+    tickMs: 100, // AniFrame's zoom reads it as it moves
   });
   // The one that closes the question: a second later, for answers on their way.
   const closing = useDeadline(
