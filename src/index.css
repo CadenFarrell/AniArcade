@@ -242,6 +242,18 @@
   input, select, textarea {
     font-family: inherit;
   }
+
+  /* The hand on anything that can be pressed. Tailwind v4 dropped it from
+     buttons, so the whole arcade showed a plain arrow. Here in base so a call
+     site's own cursor (grab, ns-resize, crosshair, not-allowed) still wins, and
+     off anything disabled, which has nothing to press. A clickable element that is
+     none of these (a combobox option, the dial's SVG) still says cursor-pointer. */
+  :is(button, select, [role="button"]):not(:disabled, [aria-disabled="true"]),
+  summary,
+  input:is([type="checkbox"], [type="radio"], [type="range"], [type="file"]):not(:disabled),
+  label:has(input:is([type="checkbox"], [type="radio"]):not(:disabled)) {
+    cursor: pointer;
+  }
 }
 
 /* ---------------------------------------------------------------------------

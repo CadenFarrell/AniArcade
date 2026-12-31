@@ -35,7 +35,7 @@ export default function MoreSettings({ children, about = '', className = '' }) {
   if (readOnly) {
     return (
       <details className={`mt-2 border-t-2 border-line pt-3 ${className}`}>
-        <summary className="focus-pop -mx-1 cursor-pointer px-1 py-1 font-display text-sm font-bold text-fg-body hover:text-fg-strong">
+        <summary className="focus-pop -mx-1 px-1 py-1 font-display text-sm font-bold text-fg-body hover:text-fg-strong">
           More settings
           {about && <span className="sr-only"> for {about}</span>}
         </summary>

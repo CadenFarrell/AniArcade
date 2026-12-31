@@ -671,7 +671,7 @@ export default function ListImport({ profile, onClose, onImported }) {
               return (
                 <label
                   key={group.key}
-                  className={`flex cursor-pointer items-center gap-3 rounded-pop-sm border-2
+                  className={`flex items-center gap-3 rounded-pop-sm border-2
                     border-line bg-surface-2 p-3 ${state === 'known' ? 'opacity-50' : ''}`}
                 >
                   <input

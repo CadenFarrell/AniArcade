@@ -117,7 +117,7 @@ export function Checkbox({ label, className = '', ...rest }) {
     );
   }
   return (
-    <label className={`flex items-center gap-3 cursor-pointer ${className}`}>
+    <label className={`flex items-center gap-3 ${className}`}>
       <input
         type="checkbox"
         className="peer sr-only"

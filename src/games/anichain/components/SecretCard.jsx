@@ -46,7 +46,7 @@ export default function SecretCard({ card, compact = false, children }) {
             if (compact && from === 'cast') {
               return (
                 <details key={from} className="mb-1">
-                  <summary className="cursor-pointer text-sm font-bold text-fg-strong">{title} ({list.length})</summary>
+                  <summary className="text-sm font-bold text-fg-strong">{title} ({list.length})</summary>
                   {body}
                 </details>
               );

@@ -97,7 +97,7 @@ export default function ShowPicker({
       </div>
       {leftOut.length > 0 && (
         <details>
-          <summary className="focus-pop cursor-pointer text-sm font-bold text-fg-body hover:text-fg-strong">
+          <summary className="focus-pop text-sm font-bold text-fg-body hover:text-fg-strong">
             Shows left out ({leftOut.length})
           </summary>
           <p className="mt-1 text-sm text-fg-helper">{leftOut.map((r) => r.title).join(', ')}</p>
@@ -215,7 +215,7 @@ function ShowChecklist({ rows, off, limited, shared, onChange, onClose }) {
         {visible.map((row) => (
           <li key={row.key}>
             <label
-              className="flex cursor-pointer items-center gap-3 rounded-pop-sm border-2 border-line bg-surface-2 p-2"
+              className="flex items-center gap-3 rounded-pop-sm border-2 border-line bg-surface-2 p-2"
             >
               <input
                 type="checkbox"

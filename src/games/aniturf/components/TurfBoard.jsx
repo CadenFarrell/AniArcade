@@ -114,7 +114,7 @@ function Cell({ ch, mark, onPress, selected, keyed, owner, rival, keyTeam }) {
   const open = mark == null;
   const frame = `relative flex w-full flex-col overflow-hidden border-2 border-ink bg-surface text-left
     ${selected ? 'ring-3 ring-focus ring-offset-2 ring-offset-canvas' : ''}
-    ${onPress ? 'btn-pop focus-pop cursor-pointer shadow-pop-sm' : ''}`;
+    ${onPress ? 'btn-pop focus-pop shadow-pop-sm' : ''}`;
 
   const body = (
     <>

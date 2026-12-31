@@ -294,7 +294,7 @@ function TierRow({
                 type="button"
                 onClick={onZone}
                 aria-label={`Place in ${row.label}`}
-                className={`focus-pop cursor-pointer border-pop-amber ${letter}`}
+                className={`focus-pop border-pop-amber ${letter}`}
               >
                 {label}
               </button>
