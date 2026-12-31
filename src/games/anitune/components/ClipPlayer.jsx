@@ -95,6 +95,7 @@ export default function ClipPlayer({
     audioRef.current = audio;
     windowEndedRef.current = false;
     reportedRef.current = -1;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- follows the <audio> just given a new src
     setState('loading');
     setElapsed(0);
     setAttempt(1);

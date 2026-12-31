@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { ref, set, runTransaction } from 'firebase/database';
 import { getFirebaseDb } from '../services/firebase';
 import { useRoomCore } from '../hooks/useRoomCore';
@@ -238,8 +238,7 @@ export function useShowGuessRoom({ storageKey, deal, orphanMessage }) {
   // Server-corrected "now". Every rule that touches time is handed this rather
   // than reading a clock itself, so two devices a few hundred ms apart still
   // agree on how fast an answer was.
-  const nowRef = useRef(() => 0);
-  nowRef.current = () => Date.now() + serverOffsetRef.current;
+  const serverNow = useCallback(() => Date.now() + serverOffsetRef.current, [serverOffsetRef]);
 
   // Who the room is still waiting on: present, and in Lives mode not knocked
   // out. Every gate below goes through this — an eliminated player will never
@@ -262,12 +261,12 @@ export function useShowGuessRoom({ storageKey, deal, orphanMessage }) {
   // the transaction: that callback runs again whenever somebody else's write got
   // there first, and a time read there charged the player for the retry.
   const buzz = useCallback(() => {
-    const at = nowRef.current();
+    const at = serverNow();
     return applyGame((game) => rules.buzz(game, myPlayerId, at));
-  }, [applyGame, myPlayerId]);
+  }, [applyGame, myPlayerId, serverNow]);
 
   const resolveBuzz = useCallback((question, guess, season) => {
-    const at = nowRef.current();
+    const at = serverNow();
     return applyGame((game) => {
       // Only the buzzer resolves, and only while still buzzed — guards a stale tap.
       if (game.phase !== 'buzzed' || game.buzzedBy !== myPlayerId) return { patch: {} };
@@ -275,7 +274,7 @@ export function useShowGuessRoom({ storageKey, deal, orphanMessage }) {
       // locked out, not wait on players who have gone.
       return rules.resolveBuzz(game, question, guess, rosterRef.current.active, at, season);
     });
-  }, [applyGame, myPlayerId, rosterRef]);
+  }, [applyGame, myPlayerId, rosterRef, serverNow]);
 
   const giveUp = useCallback(
     () => applyGame((game) => rules.giveUp(game, liveIds(game))),
@@ -285,10 +284,10 @@ export function useShowGuessRoom({ storageKey, deal, orphanMessage }) {
   // --- Simultaneous ---
 
   const submitAnswer = useCallback((question, text, season) => {
-    const at = nowRef.current();
+    const at = serverNow();
     return applyGame((game) =>
       rules.submitOnlineAnswer(game, question, myPlayerId, text, liveIds(game), at, season));
-  }, [applyGame, myPlayerId, liveIds]);
+  }, [applyGame, myPlayerId, liveIds, serverNow]);
 
   // The manual escape hatch, used when someone has wandered off. Charges nobody
   // a life: it is reconciling a departure, and leaving the room should not also
@@ -305,8 +304,8 @@ export function useShowGuessRoom({ storageKey, deal, orphanMessage }) {
   const expireQuestion = useCallback((question, deadlineAt) => applyGame((game) => (
     game.deadlineAt !== deadlineAt
       ? { patch: {} }
-      : rules.expireQuestion(game, question, liveIds(game), nowRef.current())
-  )), [applyGame, liveIds]);
+      : rules.expireQuestion(game, question, liveIds(game), serverNow())
+  )), [applyGame, liveIds, serverNow]);
 
   // --- Advancement ---
 
@@ -437,7 +436,7 @@ export function useShowGuessRoom({ storageKey, deal, orphanMessage }) {
       // clip stays paused for everyone else until the question is handed back.
       if (g.phase === 'buzzed' && g.buzzedBy && !activeIds.includes(g.buzzedBy)) {
         once(`release:${g.index}:${g.buzzedBy}`, () =>
-          applyGame((cur) => rules.releaseBuzz(cur, g.buzzedBy, nowRef.current())));
+          applyGame((cur) => rules.releaseBuzz(cur, g.buzzedBy, serverNow())));
       }
 
       // Everyone still in has locked in, but a departed or eliminated player's
@@ -463,7 +462,7 @@ export function useShowGuessRoom({ storageKey, deal, orphanMessage }) {
     }
   }, [
     roomCode, state, myPlayerId, roster, isHost, isPreparing,
-    once, applyGame, revealNow, giveUp, openWindow, patchState, bestEffort, endMatch, setSyncError, orphanMessage,
+    once, applyGame, serverNow, revealNow, giveUp, openWindow, patchState, bestEffort, endMatch, setSyncError, orphanMessage,
   ]);
 
   // --- The clock running out -------------------------------------------------

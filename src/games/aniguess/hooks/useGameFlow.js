@@ -53,6 +53,7 @@ export function useGameFlow({ view, setView }) {
     if (!existing) return;
     if (Array.isArray(existing.assignments) && existing.gameSession?.players?.length
         && RESUMABLE_VIEWS.includes(existing.view)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one read of storage, on mount
       setSavedSession(existing);
       setShowResumePrompt(true);
     } else {

@@ -81,6 +81,7 @@ export default function ProfileProvider({ children }) {
   const profilesRef = useRef(saved);
 
   const commitProfiles = useCallback((next) => {
+    // eslint-disable-next-line react-hooks/immutability -- a ref, and load-bearing: see above
     profilesRef.current = next;
     setProfiles(next);
   }, []);

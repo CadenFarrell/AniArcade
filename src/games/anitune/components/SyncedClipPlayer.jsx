@@ -166,6 +166,7 @@ export default function SyncedClipPlayer({
     wasPausedRef.current = false;
     primingRef.current = null;
     loadRef.current = { told: false, capTimer: null };
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- follows the <audio> just given a new src
     setTold(false);
     setState('loading');
     setElapsed(0);
@@ -378,6 +379,7 @@ export default function SyncedClipPlayer({
     const delay = clipStartAt - (Date.now() + serverOffset);
     if (delay <= 0) { startPlayback(); return; }
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the countdown's first number, before the interval's first tick
     setCountdown(Math.ceil(delay / 1000));
     const tick = setInterval(() => {
       const left = clipStartAt - (Date.now() + serverOffset);

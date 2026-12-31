@@ -47,6 +47,7 @@ export default function OnlineGame({ onBack, onExit }) {
   // How much of the window this phone has heard, for the hints.
   const [heard, setHeard] = useState(0);
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- a new question starts the clip's flags over
     setClipStarted(false);
     setClipDone(false);
     setClipFailed(false);

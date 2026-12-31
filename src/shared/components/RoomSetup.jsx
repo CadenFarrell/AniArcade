@@ -86,6 +86,7 @@ export default function RoomSetup({ room, onBack, tone = 'purple', stat = () => 
   useEffect(() => {
     if (!inviteCode || !profile || !room.uid || room.roomCode) return;
     invite.consume();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- an invite joins by itself, once
     joinCode(inviteCode);
     // joinCode is a fresh closure each render; the guards above are what keep
     // this to one attempt.

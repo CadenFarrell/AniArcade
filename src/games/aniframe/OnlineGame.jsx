@@ -181,7 +181,7 @@ export default function OnlineGame({ onBack, onExit }) {
       .map((p) => p.name);
     const hiddenNote = g.clipStartAt != null
       ? `Get ready… ${Math.max(1, startClock.secondsLeft)}`
-      : readyForRef.current === g.index && waitingOn.length
+      : g.ready?.[room.myPlayerId] && waitingOn.length
         ? `Waiting for ${waitingOn.join(', ')}`
         : 'Loading the frame…';
     const ranked = [...room.players].sort((a, b) => (g.scores[b.id] || 0) - (g.scores[a.id] || 0));

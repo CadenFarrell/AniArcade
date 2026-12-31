@@ -34,6 +34,7 @@ export default function OnlineGame({ onBack, onExit }) {
   // permitted to read it (enforced server-side by database.rules.json).
   useEffect(() => {
     if (room.view !== 'reveal' || room.isMyAssignmentTurn || !room.assignmentPlayer) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- a hidden character must not outlive its reveal
       setRevealCharacter(null);
       return;
     }
@@ -56,6 +57,7 @@ export default function OnlineGame({ onBack, onExit }) {
   // hence the player count rather than the array as a dep.
   useEffect(() => {
     if (room.view !== 'game' || !room.gameSession) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- last round's characters must not outlive it
       setWhoIsWho([]);
       return;
     }
