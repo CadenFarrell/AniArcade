@@ -169,7 +169,7 @@ export default function ProfilePicker({
           aria-label={adding
             ? `Add ${row.name} to this game`
             : `Make ${row.name} your main profile`}
-          className="focus-pop min-w-0 flex-1 rounded-pop-sm text-left disabled:cursor-default disabled:opacity-40"
+          className="focus-pop min-w-0 flex-1 rounded-pop-sm text-left disabled:opacity-40"
         >
           <span className="block truncate font-display font-extrabold text-fg-strong">
             <span aria-hidden="true">{row.isActive && !adding ? '▸ ' : ''}</span>{row.name}

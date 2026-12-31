@@ -65,7 +65,7 @@ export default function Board({ deal, game, canPick, onPick }) {
             aria-label={`${col.title} for ${value}`}
             style={at(c, row + 1)}
             className={`${land ? 'reveal-row' : ''} btn-pop focus-pop min-h-14 rounded-pop-sm! border-ink bg-surface text-base text-pop-amber
-              tabular-nums enabled:hover:bg-surface-2 disabled:cursor-default disabled:shadow-none sm:min-h-16
+              tabular-nums enabled:hover:bg-surface-2 disabled:shadow-none sm:min-h-16
               sm:text-2xl`}
           >
             {value}

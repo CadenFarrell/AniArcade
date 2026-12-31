@@ -248,10 +248,9 @@
      site's own cursor (grab, ns-resize, crosshair, not-allowed) still wins, and
      off anything disabled, which has nothing to press. A clickable element that is
      none of these (a combobox option, the dial's SVG) still says cursor-pointer. */
-  :is(button, select, [role="button"]):not(:disabled, [aria-disabled="true"]),
+  :is(button, select, input:is([type="checkbox"], [type="range"])):enabled,
   summary,
-  input:is([type="checkbox"], [type="radio"], [type="range"], [type="file"]):not(:disabled),
-  label:has(input:is([type="checkbox"], [type="radio"]):not(:disabled)) {
+  label:has([type="checkbox"]:enabled) {
     cursor: pointer;
   }
 }
