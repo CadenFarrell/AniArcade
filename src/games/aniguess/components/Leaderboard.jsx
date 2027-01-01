@@ -5,7 +5,9 @@ import { StartBar } from '../../../shared/components/SetupLayout';
 import { Button } from '../../../shared/ui';
 import { computeRankedPlayers } from '../../../shared/utils/ranking';
 import { splitPodium, ptsLabel } from '../../../shared/utils/podium';
+import { isOneRound } from '../../../shared/utils/match';
 import descriptor from '../index';
+import RoundStandings from './RoundStandings';
 import { useRecordResult } from '../../../shared/hooks/useRecordResult';
 import { fromRanked } from '../../../shared/utils/history';
 
@@ -20,6 +22,8 @@ export default function Leaderboard({
   players, totalScores, roundNumber, departedIds = [], onPlayAgain, onEditLists,
   // Every finished round's locks (the match's story), for the awards.
   roundHistory = [],
+  // The match length. One round has no screen of its own, so its story is here.
+  rounds: matchRounds = 0,
 }) {
   const ranked = useMemo(
     () => computeRankedPlayers(players, totalScores),
@@ -62,6 +66,9 @@ export default function Leaderboard({
           <span className="font-display text-xs font-bold text-pop-amber">Tied</span>
         )}
       />
+      {isOneRound(matchRounds) && roundHistory[0]?.length > 0 && (
+        <RoundStandings title="Who everyone was" locks={roundHistory[0]} />
+      )}
       <Awards awards={matchAwards(roundHistory, players)} />
     </ResultsLayout>
   );

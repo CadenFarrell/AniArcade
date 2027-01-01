@@ -131,6 +131,10 @@ refund two thirds of the penalty — and `lastPlayed` is one overwritten slot ho
 table just watched, which is what the turn screen says out loud now that there is no `turnEnd`
 screen to say it. Both are the "rebuild from NAMED fields" trap, one level apart.
 
+**A game of one round has no round screen** (`isOneRound`; Caden, 2027-01-01): the final scores carry
+its card (`EveryonesRound`). Online the host writes the scores and `view: 'results'` together, with no
+claim, since one round's totals come out the same however often they are written.
+
 **Who opens still rotates between rounds** (`startRound` passes the round number as
 `nextSeatId`'s `startAt`), and so does who looks away first (`pickingFor` passes it too).
 Passing 0 reproduces plain roster order exactly.

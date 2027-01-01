@@ -26,10 +26,10 @@ export default function TalkTurn({ guesserName, onAnswer, onJudgeGuess, trail = 
         {!lastTurn && (
           <>
             <Group label="They asked a question">
-              <Button variant="success" size="xl" sound="yes" className="flex-1" onClick={() => onAnswer('Yes')}>
+              <Button variant="success" size="xl" sound="correct" className="flex-1" onClick={() => onAnswer('Yes')}>
                 <Icon name="check" /> Yes
               </Button>
-              <Button variant="danger" size="xl" sound="no" className="flex-1" onClick={() => onAnswer('No')}>
+              <Button variant="danger" size="xl" sound="wrong" className="flex-1" onClick={() => onAnswer('No')}>
                 <Icon name="cross" /> No
               </Button>
             </Group>

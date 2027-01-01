@@ -4,6 +4,7 @@ import { Button } from '../../../shared/ui';
 import { computeRankedPlayers } from '../../../shared/utils/ranking';
 import { splitPodium, ptsLabel } from '../../../shared/utils/podium';
 import descriptor from '../index';
+import EveryonesRound from './EveryonesRound';
 import { useRecordResult } from '../../../shared/hooks/useRecordResult';
 import { fromRanked } from '../../../shared/utils/history';
 import { tagAwards } from '../rules';
@@ -16,7 +17,10 @@ import { tagAwards } from '../rules';
 // their profiles when they have one — the same faces the setup slots wore —
 // and a player with none gets the bare panel and their initial.
 export default function AniTagResults({
-  players, totalScores, log = [], onPlayAgain, onBack,
+  players, totalScores, log = [],
+  // A one-round game's rows (rules.explainRound): it had no round screen to show them on.
+  explain = null,
+  onPlayAgain, onBack,
   playAgainLabel = 'Play again', backLabel = 'Change settings',
 }) {
   const ranked = computeRankedPlayers(players, totalScores);
@@ -46,6 +50,7 @@ export default function AniTagResults({
       )}
     >
       <Standings build ranked={rest} />
+      {explain?.length > 0 && <EveryonesRound explain={explain} players={players} />}
       <Awards awards={tagAwards(log, players)} />
     </ResultsLayout>
   );

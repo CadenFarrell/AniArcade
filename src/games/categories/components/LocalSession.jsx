@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Backdrop, Banner, Screen } from '../../../shared/ui';
+import { isOneRound } from '../../../shared/utils/match';
 import { readRecentDeals } from '../../../shared/utils/recentDeals';
 import { useCategoriesRound } from '../hooks/useCategoriesRound';
 import { getCategory, suggestionsFor } from '../categories';
@@ -57,7 +58,17 @@ export default function LocalSession({
   const [held, setHeld] = useState(hold);
   if (held.round !== round.roundNumber) setHeld(hold());
 
+  // A game of one round goes straight to the final scores, which carry its story.
+  const over = isOneRound(rounds) && round.phase === 'roundEnd';
+  const finish = () => onFinish(round.totalScores, round.log, over ? round.explain : null);
+  useEffect(() => {
+    if (over) finish();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, as the round ends
+  }, [over]);
+
   const body = () => {
+    if (over) return null;
+
     // Only a table pick reaches this phase; a random deal opens straight onto
     // a go. Who is being picked for is rules.pickingFor's answer, derived from
     // the picks so far rather than from a stored index.
@@ -89,7 +100,7 @@ export default function LocalSession({
           isFinalRound={round.isFinalRound}
           canAdvance
           onNext={round.nextRound}
-          onFinish={() => onFinish(round.totalScores, round.log)}
+          onFinish={finish}
           onBack={onQuit}
           backLabel="← Quit game"
         />

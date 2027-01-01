@@ -7,10 +7,10 @@ export default {
   // The games' sounds. Louder than the clicks on purpose: they are events in
   // the game, not acknowledgements of a press, and have to read as such from
   // across a table. All played through playCue, from state, not from a press.
-  correct: 0.6, // your answer was right
-  wrong: 0.55, // ...and wrong
-  yes: 0.5, // a yes/no verdict landing (AniGuess's answers, AniTag's rulings)
-  no: 0.5,
+  // Right and wrong, and so yes and no (AniGuess's answers, AniTag's rulings). Those had files of
+  // their own until 2027-01-01, and "no" was a thud too low and short for a phone's speaker.
+  correct: 0.6,
+  wrong: 0.55,
   turn: 0.6, // online: it has just become YOUR go
   buzz: 0.6, // AniTune's race: somebody buzzed in
   tick: 0.35, // each of a countdown's last five seconds, and nothing else

@@ -34,9 +34,10 @@ export default function SpokenRace({
           {question?.animeTitle}
         </p>
         {detail && <p className="mt-1 text-sm text-fg-helper">{detail}</p>}
+        {/* Silent: the reveal comes up on the press and sounds the result itself. */}
         <div className="mt-5 grid grid-cols-2 gap-3">
-          <Button variant="danger" size="lg" sound="no" onClick={() => onAward(false)}>Wrong</Button>
-          <Button variant="success" size="lg" sound="yes" onClick={() => onAward(true, { bonus: seasonMode === 'bonus' })}>
+          <Button variant="danger" size="lg" sound={null} onClick={() => onAward(false)}>Wrong</Button>
+          <Button variant="success" size="lg" sound={null} onClick={() => onAward(true, { bonus: seasonMode === 'bonus' })}>
             {seasonMode === 'off' ? 'Right' : 'Show and season'}
           </Button>
         </div>
@@ -44,7 +45,7 @@ export default function SpokenRace({
           <Button
             variant="secondary"
             size="lg"
-            sound={seasonMode === 'bonus' ? 'yes' : 'no'}
+            sound={null}
             fullWidth
             className="mt-3"
             onClick={() => onAward(seasonMode === 'bonus')}

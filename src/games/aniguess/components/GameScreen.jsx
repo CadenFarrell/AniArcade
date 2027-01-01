@@ -398,10 +398,10 @@ export default function GameScreen({
                   Everyone else: is it true?
                 </p>
                 <div className="flex gap-4">
-                  <Button variant="success" size="xl" sound="yes" className="flex-1" onClick={() => answerQuestion('Yes')}>
+                  <Button variant="success" size="xl" sound="correct" className="flex-1" onClick={() => answerQuestion('Yes')}>
                     <Icon name="check" /> Yes
                   </Button>
-                  <Button variant="danger" size="xl" sound="no" className="flex-1" onClick={() => answerQuestion('No')}>
+                  <Button variant="danger" size="xl" sound="wrong" className="flex-1" onClick={() => answerQuestion('No')}>
                     <Icon name="cross" /> No
                   </Button>
                 </div>

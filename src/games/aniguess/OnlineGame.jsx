@@ -20,6 +20,8 @@ import Leaderboard from './components/Leaderboard';
 import WaitingScreen from '../../shared/components/WaitingScreen';
 import RoomShell from '../../shared/components/RoomShell';
 import { useSoundCue } from '../../shared/hooks/useSoundCue';
+import { useHeldCue } from '../../shared/hooks/useStepCues';
+import { answerLeft, answerSounds } from '../../shared/services/moments';
 import { HubButton } from '../../shared/ui';
 import ResultImpact from '../../shared/components/ResultImpact';
 
@@ -147,24 +149,27 @@ export default function OnlineGame({ onBack, onExit }) {
   //    the impact frame (lastOutcome carries whose action it was; `at` makes
   //    each one new);
   //  - my turn coming round — keyed on my own turn count, which moves on once
-  //    per turn I take, so each new go pings once;
+  //    per turn I take, so each new go pings once. It waits for the sound of
+  //    an answer I just gave: with two players that answer IS what made it my
+  //    turn, and the bright chime on top of a No sounded like a Yes;
   //  - a correct guess: CorrectGuessScreen's impact frame on the guesser's
   //    phone, the reveal sting on everyone else's, since the whole table is
   //    looking at that screen.
   const outcome = room.lastOutcome;
   const mine = outcome && outcome.playerId === room.myPlayerId;
   useSoundCue(
-    mine && outcome.kind === 'question' ? (outcome.answer === 'Yes' ? 'yes' : 'no') : null,
+    mine && outcome.kind === 'question' ? (outcome.answer === 'Yes' ? 'correct' : 'wrong') : null,
     mine ? outcome.at : null,
   );
   const missImpact = (
     <ResultImpact result={mine && outcome.kind === 'guess' ? 'wrong' : null} eventKey={mine ? outcome.at : null} />
   );
-  useSoundCue(
+  useHeldCue(
     'turn',
     room.view === 'game' && room.isMyTurn
       ? `${room.roundNumber}:${room.turnCounts?.[room.myPlayerId] ?? 0}`
       : null,
+    answerLeft,
   );
   useSoundCue(
     room.lastLocked?.playerId === room.myPlayerId ? null : 'reveal',
@@ -204,6 +209,7 @@ export default function OnlineGame({ onBack, onExit }) {
 
 
   const handleAnswerQuestion = async (answer) => {
+    answerSounds();
     setResolving(true);
     try {
       const claimed = await room.resolvePendingAction();
@@ -393,6 +399,7 @@ export default function OnlineGame({ onBack, onExit }) {
         totalScores={room.totalScores}
         roundNumber={room.roundNumber}
         roundHistory={room.roundHistory}
+        rounds={room.gameSession.settings?.rounds ?? 0}
         departedIds={room.departedIds}
         // The host takes the table back to the lobby for a rematch; a guest
         // waits for them (the bar says so) rather than holding a button that

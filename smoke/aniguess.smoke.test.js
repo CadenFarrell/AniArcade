@@ -232,6 +232,41 @@ describe('AniGuess online', () => {
     expect(syncErrors(devs)).toEqual([]);
   });
 
+  it('a one-round match goes from its last lock straight to the final results', async () => {
+    const devs = [mk('o1'), mk('o2')];
+    const P = [profile('Uma'), profile('Vic')];
+    await seatTable(devs, P);
+    const [A, B] = devs;
+    await A.act((r) => r.handleStartGame({ players: r.activePlayers, settings: { ...SETTINGS, rounds: 1 } }));
+    await assignEveryone(devs, P);
+    await until(() => devs.every((d) => d.r.view === 'game'), { what: 'game view' });
+    const g = devs.find((d) => d.r.isMyTurn);
+    const other = devs.find((d) => d !== g);
+    const character = await other.r.readAssignment(g.r.myPlayerId);
+    await other.act((r) => r.handleCorrectGuess({ id: 'g1', type: 'guess', text: character.name, correct: true }, character));
+    await until(() => devs.every((d) => d.r.view === 'correctGuess'), { what: 'solve screen' });
+    await other.act((r) => r.setView('game'));
+    await until(() => devs.every((d) => d.r.view === 'game' && d.r.turnsLeft != null), { what: 'final chances' });
+    const theirs = await g.r.readAssignment(other.r.myPlayerId);
+    await g.act((r) => r.handleGiveUp(theirs));
+    await until(() => devs.every((d) => d.r.view === 'correctGuess' && d.r.lastLocked?.unsolved), { what: 'out screen' });
+
+    // Both press Continue at once: one banking, and nobody sees the results without it.
+    const early = [];
+    const watch = setInterval(() => devs.forEach((d) => {
+      if (d.r.view === 'roundEnd' || (d.r.view === 'leaderboard' && !d.r.roundHistory.length)) early.push(d.r.view);
+    }), 5);
+    await Promise.all([A, B].map((d) => d.act((r) => r.finishRound(r.lockedPositions))));
+    await until(() => devs.every((d) => d.r.view === 'leaderboard'), { what: 'final results' });
+    clearInterval(watch);
+    expect(early).toEqual([]);
+    for (const d of devs) {
+      expect(d.r.totalScores[g.r.myPlayerId]).toBe(3);
+      expect(d.r.roundHistory[0]).toHaveLength(2);
+    }
+    expect(syncErrors(devs)).toEqual([]);
+  });
+
   it('gives back the seat of somebody Start dealt without', async () => {
     const devs = [mk('g1'), mk('g2'), mk('g3')];
     const [A, , C] = devs;

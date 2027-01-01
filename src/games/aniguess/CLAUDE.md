@@ -17,7 +17,9 @@ timer running out just passes the turn.
 with FEWER turns, so equal turns share a place. Points are
 `pointsPerPosition`, `[3, 2, 1, 0]` (the last slot is everyone who did not place, not 4th): fixed
 in `prefs.js`'s `FIXED_SETTINGS` since 2026-12-29, but still sent with a game's settings. A match is `DEFAULT_MATCH_ROUNDS` (2) rounds, because a round
-runs ten to twenty minutes; 0 is endless.
+runs ten to twenty minutes; 0 is endless. **A match of one round has no round screen**
+(`rules.roundEndView`; Caden, 2027-01-01): it repeated the final results, which now carry the round's
+list themselves (`RoundStandings`). Anything keyed on `roundEnd` must ask `roundEndView` instead.
 
 **Final chances (`LAST_STANDING_TURNS`, `turnsLeft`).** Once one player still here is unsolved
 and somebody has solved, the last player gets as many turns as the slowest solver took plus 3,
@@ -151,7 +153,9 @@ pattern is explained in `.claude/rules/online-rooms.md`.
   `smoke/aniguess.smoke.test.js` covers it.
 
 Sounds are per phone: each phone sounds only for its own result, so a room of phones does not
-chime at once for one player's answer.
+chime at once for one player's answer. Yes sounds `correct` and No `wrong`, and "your turn" waits for
+the answer you just gave (`answerLeft` in `services/moments.js`): with two players answering makes it
+your turn, and the bright chime on top of a No sounded like a right answer (Caden, 2027-01-01).
 
 Words the playtest strategy (`playtest/strategies/aniguess.js`) presses: "Resume game", "Pick
 random", "Pick manually", "Re-roll", "Confirm", "Approve this pick", "Use this character", "You approved", "Ask a

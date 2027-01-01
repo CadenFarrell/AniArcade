@@ -10,7 +10,10 @@ import RoundEnd from './components/RoundEnd';
 import AniTagResults from './components/AniTagResults';
 import WaitingScreen from '../../shared/components/WaitingScreen';
 import RoomShell from '../../shared/components/RoomShell';
+import { isOneRound } from '../../shared/utils/match';
 import { useSoundCue } from '../../shared/hooks/useSoundCue';
+import { useHeldCue } from '../../shared/hooks/useStepCues';
+import { answerLeft, answerSounds } from '../../shared/services/moments';
 import { useConfirm } from '../../shared/hooks/useConfirm';
 import { HubButton, Screen } from '../../shared/ui';
 import { POOL_LABELS } from './prefs';
@@ -43,13 +46,15 @@ export default function OnlineGame({ onBack, onExit }) {
   const lastSound = !lastMine ? null
     : last.kind === 'hint' ? 'reveal'
     : last.kind === 'declaration' ? 'wrong'
-      : verdictsOf(last).some((v) => v.verdict) ? 'yes' : 'no';
+      : verdictsOf(last).some((v) => v.verdict) ? 'correct' : 'wrong';
   useSoundCue(lastSound, lastMine ? `${room.roundNumber}:${settled}` : null);
-  useSoundCue(
+  useHeldCue(
     'turn',
     playing && room.game.phase !== 'turnEnd' && room.game.phase !== 'roundEnd' && room.iAmSeat
       ? `${room.roundNumber}:${turns}`
       : null,
+    // Ruling on the player before me is what brings the seat round to me.
+    answerLeft,
   );
 
   // The host's "End <name>'s round?", drawn in the shell. Scoped to the seat:
@@ -128,6 +133,8 @@ export default function OnlineGame({ onBack, onExit }) {
     }
 
     if (game.phase === 'roundEnd') {
+      // One round goes straight to the final scores (the host's banking effect).
+      if (isOneRound(room.settings?.rounds)) return shell(<WaitingScreen title="Adding up the scores…" />);
       return shell(
         <RoundEnd
           explain={room.explain}
@@ -221,7 +228,7 @@ export default function OnlineGame({ onBack, onExit }) {
           onDeclare={room.declare}
           // The judge id is this device's by construction, so it is thrown
           // away here — room.rule reads myPlayerId itself.
-          onRule={(_judgeId, verdict) => room.rule(verdict)}
+          onRule={(_judgeId, verdict) => { answerSounds(); room.rule(verdict); }}
           onPass={room.pass}
           onAskHint={room.canAskHint ? room.askHint : null}
           onCancelHint={room.cancelHint}
@@ -255,6 +262,7 @@ export default function OnlineGame({ onBack, onExit }) {
         players={room.players}
         totalScores={room.totalScores}
         log={room.roundLog}
+        explain={isOneRound(room.settings?.rounds) ? room.explain : null}
         onPlayAgain={room.isHost ? room.returnToLobby : null}
         playAgainLabel="Back to lobby"
         onBack={handleExitToHub}

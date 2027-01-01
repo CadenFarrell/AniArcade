@@ -8,6 +8,7 @@ import { readRecentDeals, rememberDealt } from '../../../shared/utils/recentDeal
 import {
   agreedPick, isLocked, lockPick, newPick, readBoard, roundStamp,
 } from '../../../shared/utils/pickBoard';
+import { isOneRound } from '../../../shared/utils/match';
 import * as rules from '../rules';
 
 const ROOM_KEY = 'anitag_online_room';
@@ -594,7 +595,21 @@ export function useCategoriesRoom() {
   // an applyRoundScores that is deliberately not idempotent.
   useEffect(() => {
     if (!isHost || !roomCode || !game) return;
-    if (game.phase !== 'roundEnd') return;
+    if (game.phase !== 'roundEnd' || state?.view !== 'round') return;
+    // The whole game was this round: the scores and the final screen in ONE
+    // write, so no device records the results without the points. It needs no
+    // claim, because the totals start from nothing and come out the same however
+    // often they are written. A claim would be worse: a host who made it and then
+    // left would leave the room waiting for a write nobody else may do.
+    if (isOneRound(settings?.rounds)) {
+      once(`finish:${game.round}`, () => patchState({
+        totalScores: rules.applyRoundScores({}, rules.finalScores(game, playerIds)),
+        [`roundLog/${game.round}`]: rules.roundLogLine(game, playerIds),
+        bankedRound: game.round,
+        view: 'results',
+      }));
+      return;
+    }
     if (state?.bankedRound === game.round) return;
     once(`bank:${game.round}`, async () => {
       const db = getFirebaseDb();
@@ -614,7 +629,7 @@ export function useCategoriesRoom() {
         [`roundLog/${game.round}`]: rules.roundLogLine(game, playerIds),
       });
     });
-  }, [isHost, roomCode, game, state, playerIds, patchState, once]);
+  }, [isHost, roomCode, game, state, settings?.rounds, playerIds, patchState, once]);
 
   // --- departure reconciliation ----------------------------------------------
   //

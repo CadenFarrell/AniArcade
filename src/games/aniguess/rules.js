@@ -7,6 +7,7 @@
 // in whatever slice of the state bundle they need and apply the returned
 // patch/values however their persistence layer works.
 
+import { isOneRound } from '../../shared/utils/match';
 import { award, clearBest, clearLeader, sumBy, tally, times } from '../../shared/utils/awards';
 
 // One guesser and one asker at the least — a table of one has nobody to answer.
@@ -16,6 +17,10 @@ export const MIN_PLAYERS = 2;
 // 0 is the old endless loop). Two, because a round runs ten to twenty minutes
 // and one round is too few to call a winner over.
 export const DEFAULT_MATCH_ROUNDS = 2;
+
+// Where a finished round goes: its own screen, or straight to the final results
+// when it was the whole match (shared/utils/match.js's isOneRound).
+export const roundEndView = (settings) => (isOneRound(settings?.rounds) ? 'leaderboard' : 'roundEnd');
 
 // Final chances. Once everyone else has solved, the last player used to take
 // turn after turn alone while the table, already done, only answered — the

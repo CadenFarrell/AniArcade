@@ -236,12 +236,14 @@ export function useGameFlow({ view, setView }) {
     setLastTap(null);
     setTotalScores((prev) => rules.applyRoundScores(prev, locked));
     setRoundHistory((prev) => [...prev, locked]);
-    setView('roundEnd');
-  }, [setView]);
+    const next = rules.roundEndView(gameSession?.settings);
+    if (next === 'leaderboard') clearSession();
+    setView(next);
+  }, [gameSession, clearSession, setView]);
 
   // Who everybody was, once the round is over and nothing is hidden: the next
   // game's random picks lean away from them.
-  useRememberDealt('aniguess', view === 'roundEnd'
+  useRememberDealt('aniguess', view === rules.roundEndView(gameSession?.settings)
     ? lockedPositions.filter((l) => l.character).map((l) => characterNameKey(l.character.name))
     : null, { extend: roundNumber > 1 });
 

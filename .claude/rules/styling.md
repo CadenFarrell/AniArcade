@@ -83,7 +83,7 @@ retracting URL bar, so the screen jumps on first scroll). Modals blur what is be
 take a deeper shadow.
 
 **Sounds come in two kinds.** A moment that IS a press plays through the button
-(`sound="yes"`, or `sound={null}` plus `playSound` in the handler when the result is only known
+(`sound="correct"`, or `sound={null}` plus `playSound` in the handler when the result is only known
 there). A moment that ARRIVES — a network verdict, a reveal, a turn, a clock — goes through
 `useSoundCue(name, key)`, once per new key, so re-renders and StrictMode never replay it.
 Online each phone sounds its OWN result (`correct`/`wrong`; anyone else's is `reveal`) and

@@ -206,6 +206,7 @@ function App({ onExit, onBack }) {
             totalScores={totalScores}
             roundNumber={roundNumber}
             roundHistory={roundHistory}
+            rounds={gameSession.settings.rounds ?? 0}
             onPlayAgain={() => {
               clearSession();
               setGameSession(null);

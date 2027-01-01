@@ -83,7 +83,7 @@ first heading with the game's name a line above it — the playtest strategies t
 screen by that heading — then a `Splash`, `Standings` with a face on every row, the game's
 recap, and the replay in the same `StartBar`. The splash is the winner on a final screen
 (`podium.js`'s `splitPodium`: a tie shares it, a table of one is "Finished", not "Winner"),
-the round's best between rounds (AniGuess's `RoundEnd`, AniTag's round screen), the fake on
+the round's best between rounds (AniGuess's `RoundEnd`, AniTag's round screen; neither in a one-round game), the fake on
 AniFake's reveal, the best board on AniRank's. `ResultsLayout` takes the table in SEAT order
 and shares portraits with `portraitsFor`, so a winner wears their setup slot's face
 (`Portrait.jsx` draws both). The stamp's `stamp-in` is from-state, so reduced motion leaves it

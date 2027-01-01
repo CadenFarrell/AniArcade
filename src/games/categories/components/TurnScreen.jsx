@@ -243,10 +243,10 @@ export default function TurnScreen({
                       </p>
                     )}
                     <div className="flex gap-3">
-                      <Button variant="success" size="lg" sound="yes" fullWidth onClick={() => onRule(ruler.id, true)}>
+                      <Button variant="success" size="lg" sound="correct" fullWidth onClick={() => onRule(ruler.id, true)}>
                         <Icon name="check" /> {judgingGuess ? 'Yes, same category' : 'Yes'}
                       </Button>
-                      <Button variant="danger" size="lg" sound="no" fullWidth onClick={() => onRule(ruler.id, false)}>
+                      <Button variant="danger" size="lg" sound="wrong" fullWidth onClick={() => onRule(ruler.id, false)}>
                         <Icon name="cross" /> {judgingGuess ? 'No, not it' : 'No'}
                       </Button>
                     </div>

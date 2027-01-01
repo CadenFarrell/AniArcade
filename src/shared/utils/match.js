@@ -19,6 +19,11 @@ export const isEndless = (rounds) => !(Number(rounds) > 0);
 // The round just played was the match's last.
 export const isFinalRound = (round, rounds) => !isEndless(rounds) && round >= Number(rounds);
 
+// A match of exactly one round. Its round screen and its final results would be
+// the same scores twice (Caden, 2027-01-01), so AniGuess and AniTag go straight
+// to the results, which then carry the round's own story.
+export const isOneRound = (rounds) => Number(rounds) === 1;
+
 // The tab a round's header carries: "Round 2 of 3", "Final round", or just
 // "Round 4" in an endless session.
 export function matchLabel(round, rounds) {

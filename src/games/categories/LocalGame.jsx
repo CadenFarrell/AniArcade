@@ -20,6 +20,8 @@ export default function LocalGame({ onExit, onBack }) {
   const [totals, setTotals] = useState({});
   // The session's round lines, for the final screen's awards.
   const [log, setLog] = useState([]);
+  // A one-round session's round, which the final screen shows.
+  const [explain, setExplain] = useState(null);
   // Bumped per session so LocalSession remounts and re-deals rather than reusing
   // a hook whose lazy initializers have already run.
   const [sessionKey, setSessionKey] = useState(0);
@@ -51,7 +53,9 @@ export default function LocalGame({ onExit, onBack }) {
           useCustom={game.useCustom !== false}
           opinionCategories={game.opinionCategories === true}
           hints={game.hints !== false}
-          onFinish={(totalScores, lines = []) => { clear(); setTotals(totalScores); setLog(lines); setView('results'); }}
+          onFinish={(totalScores, lines = [], rows = null) => {
+            clear(); setTotals(totalScores); setLog(lines); setExplain(rows); setView('results');
+          }}
           onQuit={toSetup}
         />
       );
@@ -63,6 +67,7 @@ export default function LocalGame({ onExit, onBack }) {
           players={game.players}
           totalScores={totals}
           log={log}
+          explain={explain}
           onPlayAgain={() => start(game)}
           onBack={toSetup}
         />

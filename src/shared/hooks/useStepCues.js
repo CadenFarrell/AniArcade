@@ -44,3 +44,26 @@ export function useStepCues(steps, key, { skip = false } = {}) {
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 }
+
+// useSoundCue (once per new non-null key, the same promise) for a sound that may have to wait for
+// another one. `hold()` is asked as the key changes, for how many ms to wait (moments.js's
+// answerLeft), and a held sound is dropped if the screen closes first. Unlike useStepCues it still
+// plays in a background tab, where "your turn" matters most.
+//
+// Here and not in useSoundCue.js because the hub loads that file before its menu paints
+// (ui/TimerBar.jsx), on a startup budget with nothing to spare, and only games hold a sound.
+export function useHeldCue(name, key, hold) {
+  const last = useRef(undefined);
+  const waiting = useRef(null);
+  const holdRef = useRef(hold);
+  useEffect(() => { holdRef.current = hold; });
+  useEffect(() => () => clearTimeout(waiting.current), []);
+  useEffect(() => {
+    if (key == null || key === false || last.current === key) return;
+    last.current = key;
+    clearTimeout(waiting.current);
+    const ms = holdRef.current();
+    if (ms > 0) waiting.current = setTimeout(() => playCue(name), ms);
+    else playCue(name);
+  }, [name, key]);
+}

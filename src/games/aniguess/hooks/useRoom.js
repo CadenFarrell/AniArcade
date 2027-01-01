@@ -108,7 +108,7 @@ export function useRoom() {
     ? state?.gameSession?.players?.[state?.assignmentIndex]?.id ?? null
     : null;
   // As useGameFlow does, on every phone: any of them may roll the next game's.
-  useRememberDealt('aniguess', state?.view === 'roundEnd'
+  useRememberDealt('aniguess', state && state.view === rules.roundEndView(state.gameSession?.settings)
     ? state.lockedPositions.filter((l) => l.character?.name).map((l) => characterNameKey(l.character.name))
     : null, { extend: (state?.roundNumber ?? 1) > 1 });
 
@@ -357,7 +357,7 @@ export function useRoom() {
       // everyone on the round-end screen of a session that was already over.
       const db = getFirebaseDb();
       await runTransaction(ref(db, `rooms/${roomCode}/state/view`), (cur) =>
-        (cur === 'leaderboard' ? undefined : 'roundEnd')
+        (cur === 'leaderboard' ? undefined : rules.roundEndView(state.gameSession?.settings))
       );
     })());
   }, [state, patchState, roomCode, guard, claimRoundBanking, viewLeft]);

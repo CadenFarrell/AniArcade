@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import ResultsLayout, { Splash, Standings } from '../../../shared/components/Results';
 import NextButton from '../../../shared/components/NextButton';
+import RoundStandings from './RoundStandings';
 import { StartBar } from '../../../shared/components/SetupLayout';
 import { Button } from '../../../shared/ui';
 import { KANA } from '../../../shared/ui/kanaText';
@@ -12,7 +13,8 @@ import { ptsLabel } from '../../../shared/utils/podium';
 // The stop between rounds, on the same frame as the final leaderboard: the
 // splash goes to this round's best — fewest turns to solve, everyone tied for it —
 // not to the overall leader — the total is the second list, and the leader
-// there is often somebody else.
+// there is often somebody else. A one-round match never comes here (rules.js's
+// roundEndView): its totals are the round's.
 export default function RoundEnd({
   players, lockedPositions, roundNumber, totalScores, departedIds = [],
   // Local pass-and-play has one device and one set of controls, so it has no
@@ -32,23 +34,8 @@ export default function RoundEnd({
     [players, totalScores]
   );
 
-  // Don't mutate the prop — .sort() is in-place, and lockedPositions comes
-  // straight from game state. Shaped as standings rows (id/position/total) so
-  // the round reads in the same list as the totals below it.
-  const thisRound = useMemo(
-    () => [...lockedPositions]
-      // Unsolved locks hold no place, so they sort after every solve.
-      .sort((a, b) => (a.position ?? 99) - (b.position ?? 99))
-      .map((lp) => ({ ...lp, id: lp.playerId, total: lp.points })),
-    [lockedPositions]
-  );
-  const firsts = thisRound.filter((lp) => lp.position === 1);
-  const leaders = firsts.map((lp) => players.find((p) => p.id === lp.id) ?? { id: lp.id, name: lp.name });
-  const isTied = (lp) => !lp.unsolved && thisRound.filter((o) => !o.unsolved && o.turnsUsed === lp.turnsUsed).length > 1;
-  // Who each player turned out to be — the round's other story.
-  const characterOf = (lp) => lp.character?.name
-    ?? assignments.find((a) => a.playerId === lp.playerId)?.character?.name
-    ?? null;
+  const firsts = lockedPositions.filter((lp) => lp.position === 1);
+  const leaders = firsts.map((lp) => players.find((p) => p.id === lp.playerId) ?? { id: lp.playerId, name: lp.name });
   const turns = (n) => `${n} turn${n === 1 ? '' : 's'}`;
 
   return (
@@ -89,20 +76,7 @@ export default function RoundEnd({
         </StartBar>
       )}
     >
-      <Standings
-        title="This Round"
-        ranked={thisRound}
-        score={(lp) => ptsLabel(`+${lp.points}`)}
-        scoreClass="text-pop-lime"
-        extra={(lp) => (
-          <span className="min-w-0 shrink text-right text-sm text-fg-subtle">
-            {characterOf(lp) && <span className="block truncate text-fg-helper">as {characterOf(lp)}</span>}
-            {isTied(lp) && <span className="mr-2 font-display font-bold text-pop-amber">Tied</span>}
-            {lp.unsolved && <span className="mr-2 font-display font-bold text-pop-red">Out</span>}
-            {turns(lp.turnsUsed)}
-          </span>
-        )}
-      />
+      <RoundStandings locks={lockedPositions} assignments={assignments} />
       <Standings
         title="Total Scores"
         ranked={ranked}

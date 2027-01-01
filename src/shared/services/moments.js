@@ -26,3 +26,15 @@ export function jingleStarts() {
   return () => { jingleOver = 0; };
 }
 export const jingleLeft = () => Math.max(0, jingleOver - Date.now());
+
+// "YOUR TURN" WAITS FOR THE ANSWER YOU JUST GAVE (Caden, 2027-01-01). Pressing Yes or No sounds it,
+// and with two players it also makes it your turn: the chime landed on top and a No came out bright.
+const ANSWER_MS = 533; // wrong.mp3, the longer of the two
+const ANSWER_GAP_MS = 500;
+let answerOver = 0;
+
+/** This device just pressed Yes or No. */
+export function answerSounds() {
+  answerOver = Date.now() + ANSWER_MS + ANSWER_GAP_MS;
+}
+export const answerLeft = () => Math.max(0, answerOver - Date.now());

@@ -87,7 +87,7 @@ export default function OnlineAnswererView({
               <Button
                 variant="success"
                 size="xl"
-                sound="yes"
+                sound="correct"
                 className="flex-1"
                 onClick={() => onAnswer('Yes')}
                 disabled={resolving}
@@ -97,7 +97,7 @@ export default function OnlineAnswererView({
               <Button
                 variant="danger"
                 size="xl"
-                sound="no"
+                sound="wrong"
                 className="flex-1"
                 onClick={() => onAnswer('No')}
                 disabled={resolving}

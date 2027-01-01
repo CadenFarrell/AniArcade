@@ -169,4 +169,31 @@ describe('AniTag online', () => {
     expect(A.r.game.results[seat2.r.myPlayerId]?.solved).toBe(true);
     expect(syncErrors(devs)).toEqual([]);
   });
+
+  it('a one-round game goes straight to the final scores, even when its host leaves at the end', async () => {
+    const devs = [mk('o1'), mk('o2'), mk('o3')];
+    const [A] = devs;
+    await seatTable(devs, [profile('Hal'), profile('Isa'), profile('Jed')]);
+    await A.act((r) => r.startGame({ ...BASE, rounds: 1, categorySource: 'random' }));
+    await until(() => devs.every((d) => d.r.view === 'round' && d.r.dealReady), { what: 'dealt' });
+
+    // Everyone gives up in turn; the host walks out on the last answer.
+    for (let i = 0; i < 3; i += 1) {
+      await until(() => devs.filter((d) => d.r.iAmSeat && d.r.phase === 'naming').length === 1, { what: `seat ${i}` });
+      await devs.find((d) => d.r.iAmSeat).act((r) => r.pass());
+      await until(() => devs.every((d) => d.r.phase === 'turnEnd' && d.r.game.results?.[d.r.seatId]?.category), { what: `answer ${i}` });
+      if (i < 2) await A.act((r) => r.nextTurn());
+    }
+    await A.crash();
+    const rest = devs.slice(1);
+    await until(() => rest.some((d) => d.r.isHost), { what: 'a new host', timeout: GRACE_WAIT + 15_000 });
+    await rest.find((d) => d.r.isHost).act((r) => r.nextTurn());
+    await until(() => rest.every((d) => d.r.view === 'results'), { what: 'final scores' });
+    for (const d of rest) {
+      expect(Object.keys(d.r.totalScores)).toHaveLength(3);
+      expect(d.r.roundLog).toHaveLength(1);
+      expect(d.r.explain.every((row) => row.category)).toBe(true);
+    }
+    expect(syncErrors(rest)).toEqual([]);
+  });
 });
