@@ -71,6 +71,10 @@ export const ART = {
 //   logo-maskable-512                      190, 66, 1335    no outline: each phone cuts
 //                                          its own shape, and the head stays in the safe zone
 // apple-touch-icon's corners are filled with the line pink, as iOS rounds it again itself.
+//
+// Kachi (components/Kachi.jsx) is the same character in the pack's other expressions: each
+// public/kachi/*.webp is "pl4 <name>.png" cut at 345, 215, 1060 over #ffe1ec, 256px, WebP 82:
+//   wink ← concept   grin ← normal   happy ← happy   worry ← worry   surprise ← surprise
 export const LOGO = {
   src: '/icons/logo-512.png',
   title: 'Visual novel Character Sprite',

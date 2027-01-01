@@ -1,0 +1,543 @@
+[
+ {
+  "character": "Sasha Blouse",
+  "page": "attackontitan: Sasha Blouse",
+  "trait": "hair",
+  "pack": [
+   "brown"
+  ],
+  "wiki": [
+   "blonde"
+  ]
+ },
+ {
+  "character": "Sasha Blouse",
+  "page": "attackontitan: Sasha Blouse",
+  "trait": "eyes",
+  "pack": [
+   "brown"
+  ],
+  "wiki": [
+   "yellow"
+  ]
+ },
+ {
+  "character": "Jean Kirstein",
+  "page": "attackontitan: Jean Kirstein",
+  "trait": "hair",
+  "pack": [
+   "brown"
+  ],
+  "wiki": [
+   "grey"
+  ]
+ },
+ {
+  "character": "Suguru Getou",
+  "page": "jujutsu-kaisen: Suguru Geto",
+  "trait": "eyes",
+  "pack": [
+   "black"
+  ],
+  "wiki": [
+   "purple",
+   "brown"
+  ]
+ },
+ {
+  "character": "Touka Kirishima",
+  "page": "tokyoghoul: Touka Kirishima",
+  "trait": "eyes",
+  "pack": [
+   "red"
+  ],
+  "wiki": [
+   "blue"
+  ]
+ },
+ {
+  "character": "Itachi Uchiha",
+  "page": "naruto: Itachi Uchiha",
+  "trait": "eyes",
+  "pack": [
+   "red"
+  ],
+  "wiki": [
+   "black",
+   "grey"
+  ]
+ },
+ {
+  "character": "Eugeo",
+  "page": "swordartonline: Eugeo",
+  "trait": "hair",
+  "pack": [
+   "blonde"
+  ],
+  "wiki": [
+   "brown",
+   "green"
+  ]
+ },
+ {
+  "character": "Kobeni Higashiyama",
+  "page": "chainsaw-man: Kobeni Higashiyama",
+  "trait": "hair",
+  "pack": [
+   "black"
+  ],
+  "wiki": [
+   "brown",
+   "red"
+  ]
+ },
+ {
+  "character": "Kobeni Higashiyama",
+  "page": "chainsaw-man: Kobeni Higashiyama",
+  "trait": "eyes",
+  "pack": [
+   "black"
+  ],
+  "wiki": [
+   "brown"
+  ]
+ },
+ {
+  "character": "Echidna",
+  "page": "rezero: Echidna",
+  "trait": "eyes",
+  "pack": [
+   "purple"
+  ],
+  "wiki": [
+   "black"
+  ]
+ },
+ {
+  "character": "Suzuha Amane",
+  "page": "steins-gate: Suzuha Amane",
+  "trait": "hair",
+  "pack": [
+   "brown"
+  ],
+  "wiki": [
+   "blonde"
+  ]
+ },
+ {
+  "character": "Miyuki Shirogane",
+  "page": "kaguyasama-wa-kokurasetai: Miyuki Shirogane",
+  "trait": "hair",
+  "pack": [
+   "black"
+  ],
+  "wiki": [
+   "blonde"
+  ]
+ },
+ {
+  "character": "Luna",
+  "page": "konosuba: Luna",
+  "trait": "eyes",
+  "pack": [
+   "blue"
+  ],
+  "wiki": [
+   "yellow"
+  ]
+ },
+ {
+  "character": "Himmel",
+  "page": "frieren: Himmel",
+  "trait": "hair",
+  "pack": [
+   "white"
+  ],
+  "wiki": [
+   "blue"
+  ]
+ },
+ {
+  "character": "Himmel",
+  "page": "frieren: Himmel",
+  "trait": "eyes",
+  "pack": [
+   "green"
+  ],
+  "wiki": [
+   "blue"
+  ]
+ },
+ {
+  "character": "Foo Fighters",
+  "page": "jojo: Foo Fighters",
+  "trait": "eyes",
+  "pack": [
+   "green"
+  ],
+  "wiki": [
+   "brown",
+   "black",
+   "yellow",
+   "blue"
+  ]
+ },
+ {
+  "character": "Rimuru Tempest",
+  "page": "tensura: Rimuru Tempest",
+  "trait": "hair",
+  "pack": [
+   "blue"
+  ],
+  "wiki": [
+   "grey",
+   "white"
+  ]
+ },
+ {
+  "character": "Wakana Gojou",
+  "page": "sono-bisque-doll-wa-koi-wo-suru: Wakana Gojo",
+  "trait": "hair",
+  "pack": [
+   "blonde"
+  ],
+  "wiki": [
+   "black"
+  ]
+ },
+ {
+  "character": "Wakana Gojou",
+  "page": "sono-bisque-doll-wa-koi-wo-suru: Wakana Gojo",
+  "trait": "eyes",
+  "pack": [
+   "red"
+  ],
+  "wiki": [
+   "grey"
+  ]
+ },
+ {
+  "character": "Sajuna Inui",
+  "page": "sono-bisque-doll-wa-koi-wo-suru: Sajuna Inui",
+  "trait": "eyes",
+  "pack": [
+   "pink",
+   "purple"
+  ],
+  "wiki": [
+   "brown"
+  ]
+ },
+ {
+  "character": "Mako Mankanshoku",
+  "page": "kill-la-kill: Mako Mankanshoku",
+  "trait": "eyes",
+  "pack": [
+   "brown"
+  ],
+  "wiki": [
+   "yellow"
+  ]
+ },
+ {
+  "character": "David Martinez",
+  "page": "cyberpunk: David Martinez",
+  "trait": "hair",
+  "pack": [
+   "white"
+  ],
+  "wiki": [
+   "brown"
+  ]
+ },
+ {
+  "character": "Natsu Dragneel",
+  "page": "fairytail: Natsu Dragneel",
+  "trait": "eyes",
+  "pack": [
+   "red"
+  ],
+  "wiki": [
+   "black"
+  ]
+ },
+ {
+  "character": "Kayneth Archibald El-Melloi",
+  "page": "typemoon: Kayneth El-Melloi Archibald",
+  "trait": "eyes",
+  "pack": [
+   "blue"
+  ],
+  "wiki": [
+   "green"
+  ]
+ },
+ {
+  "character": "Karen Araragi",
+  "page": "bakemonogatari: Karen Araragi",
+  "trait": "eyes",
+  "pack": [
+   "black"
+  ],
+  "wiki": [
+   "grey"
+  ]
+ },
+ {
+  "character": "Tsukihi Araragi",
+  "page": "bakemonogatari: Tsukihi Araragi",
+  "trait": "eyes",
+  "pack": [
+   "black"
+  ],
+  "wiki": [
+   "grey"
+  ]
+ },
+ {
+  "character": "San",
+  "page": "ghibli: San",
+  "trait": "eyes",
+  "pack": [
+   "brown"
+  ],
+  "wiki": [
+   "blue"
+  ]
+ },
+ {
+  "character": "Nagisa Furukawa",
+  "page": "clannad: Nagisa Furukawa",
+  "trait": "eyes",
+  "pack": [
+   "brown"
+  ],
+  "wiki": [
+   "yellow"
+  ]
+ },
+ {
+  "character": "Kamui",
+  "page": "gintama: Kamui",
+  "trait": "hair",
+  "pack": [
+   "red",
+   "orange"
+  ],
+  "wiki": [
+   "blue"
+  ]
+ },
+ {
+  "character": "Nazuna Nanakusa",
+  "page": "call-of-the-night: Nazuna Nanakusa",
+  "trait": "hair",
+  "pack": [
+   "grey"
+  ],
+  "wiki": [
+   "purple"
+  ]
+ },
+ {
+  "character": "Mashiro Shiina",
+  "page": "sakurasou: Mashiro Shiina",
+  "trait": "eyes",
+  "pack": [
+   "red"
+  ],
+  "wiki": [
+   "yellow"
+  ]
+ },
+ {
+  "character": "Touko Fukawa",
+  "page": "danganronpa: Toko Fukawa",
+  "trait": "eyes",
+  "pack": [
+   "red"
+  ],
+  "wiki": [
+   "grey"
+  ]
+ },
+ {
+  "character": "Mikan Tsumiki",
+  "page": "danganronpa: Mikan Tsumiki",
+  "trait": "eyes",
+  "pack": [
+   "purple"
+  ],
+  "wiki": [
+   "grey"
+  ]
+ },
+ {
+  "character": "Haruko Haruhara",
+  "page": "flcl: Haruko Haruhara",
+  "trait": "eyes",
+  "pack": [
+   "yellow"
+  ],
+  "wiki": [
+   "red"
+  ]
+ },
+ {
+  "character": "Nikaido",
+  "page": "dorohedoro: Nikaido",
+  "trait": "eyes",
+  "pack": [
+   "red"
+  ],
+  "wiki": [
+   "blue"
+  ]
+ },
+ {
+  "character": "Kiki",
+  "page": "ghibli: Kiki",
+  "trait": "eyes",
+  "pack": [
+   "brown"
+  ],
+  "wiki": [
+   "blue",
+   "black"
+  ]
+ },
+ {
+  "character": "Jiji",
+  "page": "ghibli: Jiji",
+  "trait": "eyes",
+  "pack": [
+   "brown"
+  ],
+  "wiki": [
+   "black"
+  ]
+ },
+ {
+  "character": "Makoto Tachibana",
+  "page": "free-anime: Makoto Tachibana",
+  "trait": "hair",
+  "pack": [
+   "brown"
+  ],
+  "wiki": [
+   "green"
+  ]
+ },
+ {
+  "character": "Isuzu Sento",
+  "page": "amaburi: Isuzu Sento",
+  "trait": "eyes",
+  "pack": [
+   "brown"
+  ],
+  "wiki": [
+   "black",
+   "yellow"
+  ]
+ },
+ {
+  "character": "Kumiko Oumae",
+  "page": "hibike-euphonium: Kumiko Oumae",
+  "trait": "eyes",
+  "pack": [
+   "brown"
+  ],
+  "wiki": [
+   "yellow"
+  ]
+ },
+ {
+  "character": "Miuna Shiodome",
+  "page": "nagiasu: Miuna Shiodome",
+  "trait": "eyes",
+  "pack": [
+   "blue"
+  ],
+  "wiki": [
+   "grey"
+  ]
+ },
+ {
+  "character": "Lemon Yakishio",
+  "page": "makeine: Lemon Yakishio",
+  "trait": "hair",
+  "pack": [
+   "brown",
+   "black"
+  ],
+  "wiki": [
+   "purple"
+  ]
+ },
+ {
+  "character": "Yuuri Wakasa",
+  "page": "gakkou-gurashi: Yuuri Wakasa",
+  "trait": "eyes",
+  "pack": [
+   "yellow"
+  ],
+  "wiki": [
+   "green"
+  ]
+ },
+ {
+  "character": "Umi Sonoda",
+  "page": "love-live: Umi Sonoda",
+  "trait": "eyes",
+  "pack": [
+   "yellow"
+  ],
+  "wiki": [
+   "brown"
+  ]
+ },
+ {
+  "character": "Shiki Ryougi",
+  "page": "typemoon: Shiki Ryougi",
+  "trait": "eyes",
+  "pack": [
+   "blue"
+  ],
+  "wiki": [
+   "black"
+  ]
+ },
+ {
+  "character": "Slaine Troyard",
+  "page": "aldnoahzero: Slaine Troyard",
+  "trait": "hair",
+  "pack": [
+   "blonde"
+  ],
+  "wiki": [
+   "white"
+  ]
+ },
+ {
+  "character": "Sae Nakata",
+  "page": "amagami: Sae Nakata",
+  "trait": "eyes",
+  "pack": [
+   "brown"
+  ],
+  "wiki": [
+   "green"
+  ]
+ },
+ {
+  "character": "Ai Haibara",
+  "page": "detectiveconan: Ai Haibara",
+  "trait": "hair",
+  "pack": [
+   "brown"
+  ],
+  "wiki": [
+   "blue"
+  ]
+ }
+]

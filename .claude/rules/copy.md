@@ -46,6 +46,10 @@ say it across a table, rewrite it. Clear beats short: add words when a line coul
   a list padded to three, a trailing "-ing" clause, "serves as" or "features", drama ("Sudden
   death", "the fake walks"), and a closing line that only repeats the point.
 
+**Kachi talks in the first person** (the logo's girl, `shared/components/Kachi.jsx`): a cocky arcade regular.
+The instruction comes first and is as plain as any other line; after it, one short cocky sentence at
+most, or none. She teases about beating you, never about your list, a loss or an error.
+
 **Online, read each line as the player it is about.** Most round screens are shared with local play, so
 "You" dropped into a sentence written for a name breaks it ("You is out", "Waiting for You"), and
 a watcher or a guest gets told to do what only someone else can. `onlineWording.test.jsx` renders these.

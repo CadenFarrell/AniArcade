@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from 'react';
+import Kachi from '../shared/components/Kachi';
 import Portrait from '../shared/components/Portrait';
 import { readAchievements } from '../shared/hooks/useAchievements';
 import { readHistory } from '../shared/hooks/useRecordResult';
@@ -63,7 +64,7 @@ export default function RecordScreen({ profile, games, onBack, backLabel }) {
   const rate = played ? Math.round((won / played) * 100) : 0;
   const noGames = (
     <Card>
-      <p className="text-sm text-fg-body">No games yet. Finish one and it shows up here.</p>
+      <Kachi face="wink">No games yet. Finish one and it shows up here.</Kachi>
     </Card>
   );
 

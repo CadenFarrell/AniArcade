@@ -62,16 +62,16 @@ const table = (animeList) => [{ id: 'p1', animeList }];
 // toRestAnime block pins.
 const gqlTheme = (slug, type, sequence) => ({
   type, sequence, slug: `${type}${sequence}`,
-  song: { title: { romaji: `${slug} ${type}${sequence}` }, performances: [{ artist: { name: { main: 'Band' } } }] },
-  animethemeentries: [
+  song: { title: { romaji: `${slug} ${type}${sequence}` }, staff: [{ role: 'Performance', artist: { name: { main: 'Band' } } }] },
+  entries: [
     { version: 2, videos: { nodes: [{ audio: { link: `https://a.animethemes.moe/${slug}-${type}${sequence}v2.ogg` } }] } },
     { version: 1, videos: { nodes: [{ audio: { link: `https://a.animethemes.moe/${slug}-${type}${sequence}.ogg` } }] } },
   ],
 });
 const gqlAnime = (slug, anilistId) => ({
   slug, title: { romaji: slug.toUpperCase() }, format: 'TV', year: 2010,
-  resources: { nodes: anilistId == null ? [] : [{ site: 'ANILIST', externalId: anilistId }] },
-  animethemes: [gqlTheme(slug, 'OP', 1), gqlTheme(slug, 'ED', 1)],
+  resourcesV2: anilistId == null ? [] : [{ site: 'MAL', externalId: anilistId + 1 }, { site: 'ANILIST', externalId: anilistId }],
+  themes: [gqlTheme(slug, 'OP', 1), gqlTheme(slug, 'ED', 1)],
 });
 
 // The API as a function of the posted query. `missing` ids have no AniList
@@ -88,15 +88,15 @@ function fakeApi({ missing = new Set(), searchable = new Set(), latencyMs = 0 } 
     startedAt.push(Date.now());
     let data;
     if (op === 'ByAniList') {
-      data = { findAnimeByExternalSite: variables.ids.filter((id) => !missing.has(id)).map((id) => gqlAnime(`show_${id}`, id)) };
+      data = { filterAnimeByExternalSite: variables.ids.filter((id) => !missing.has(id)).map((id) => gqlAnime(`show_${id}`, id)) };
     } else if (op === 'Slugs') {
       data = Object.fromEntries(Object.entries(variables).map(([alias, slug]) => {
-        const { resources: _omit, ...anime } = gqlAnime(slug, null);
+        const { resourcesV2: _omit, ...anime } = gqlAnime(slug, null);
         return [alias, anime];
       }));
     } else if (op === 'Search') {
       const q = variables.q;
-      data = { search: { anime: searchable.has(q) ? [{ slug: q.toLowerCase().replace(/\W+/g, '_'), title: { romaji: q }, format: 'TV', year: 2001 }] : [] } };
+      data = { search: { anime: { data: searchable.has(q) ? [{ slug: q.toLowerCase().replace(/\W+/g, '_'), title: { romaji: q }, format: 'TV', year: 2001 }] : [] } } };
     } else {
       return new Response(JSON.stringify({ errors: [{ message: 'unknown query' }] }), { status: 200 });
     }
@@ -172,7 +172,7 @@ describe('prepareQuestions', () => {
     const { query, variables } = api.calls[0];
     expect(variables).toEqual({ ids: [1] });
     expect(query).toContain('audio { link }');
-    expect(query).toContain('resources(site: ANILIST)');
+    expect(query).toContain('resourcesV2 { site externalId }');
     // The video's size, resolution, tags and paths are most of a full record's
     // bytes and none of what a clip needs.
     expect(query).not.toMatch(/resolution|size|basename/);
@@ -287,15 +287,26 @@ describe('toRestAnime', () => {
     const mapped = toRestAnime(gqlAnime('bebop', 1));
     expect(mapped).toMatchObject({
       slug: 'bebop', name: 'BEBOP', media_format: 'TV', year: 2010,
-      resources: [{ site: 'AniList', external_id: 1 }],
+      resources: [{ site: 'MAL', external_id: 2 }, { site: 'AniList', external_id: 1 }],
     });
     expect(slimThemes(mapped.animethemes)).toEqual(slimThemes(rawAnime('bebop', 1).animethemes));
+  });
+
+  it('names who performs a song, once each, and never who wrote it', () => {
+    const credit = (role, main) => ({ role, artist: { name: { main } } });
+    const mapped = toRestAnime({
+      slug: 'x', title: { romaji: 'X' },
+      themes: [{ type: 'ED', slug: 'ED1', song: { title: { romaji: 'Redo' }, staff: [
+        credit('Performance', 'Konomi Suzuki'), credit('Performance', 'Konomi Suzuki'), credit('Lyrics', 'Genki Mizuno'), credit('Composition', 'Makoto Miyazaki'),
+      ] }, entries: [] }],
+    });
+    expect(mapped.animethemes[0].song.artists).toEqual([{ name: 'Konomi Suzuki' }]);
   });
 
   it('survives a theme with no song, no performers or no videos', () => {
     const mapped = toRestAnime({
       slug: 'x', title: { romaji: 'X' },
-      animethemes: [{ type: 'OP', slug: 'OP1', song: null, animethemeentries: [{ version: 1, videos: { nodes: [] } }] }],
+      themes: [{ type: 'OP', slug: 'OP1', song: null, entries: [{ version: 1, videos: { nodes: [] } }] }],
     });
     expect(mapped.animethemes[0].song).toBeNull();
     expect(slimThemes(mapped.animethemes)).toEqual([]);

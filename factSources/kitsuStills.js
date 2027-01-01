@@ -91,5 +91,7 @@ export async function kitsuEpisodes(ids, { cache, log }) {
     } catch (err) { log(`  kitsu episodes SKIPPED for ${id}: ${err.message}`); }
     if (++done % 200 === 0) log(`  kitsu: ${done}/${kitsuIds.size} seasons`);
   });
+  // On a refresh, a show that failed keeps the frames it had.
+  for (const id of missing) { const old = !out.has(id) && cache.last(file(id)); if (old) out.set(id, old); }
   return out;
 }

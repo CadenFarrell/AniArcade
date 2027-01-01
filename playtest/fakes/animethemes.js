@@ -4,12 +4,12 @@
 // Answers the three queries animethemesClient.js posts (told apart by their
 // operation names), in the GraphQL shapes the real API sends:
 //
-//   query Search { search(search: $q) }  → { search: { anime: [{ slug, title: { romaji }, format, year }] } }
-//   query ByAniList { findAnimeByExternalSite } → []  (fixture ids are not
+//   query Search { search(search: $q) }  → { search: { anime: { data: [{ slug, title: { romaji }, format, year }] } } }
+//   query ByAniList { filterAnimeByExternalSite } → []  (fixture ids are not
 //                                          AniList's, so the AniList batch always
 //                                          misses and the title search does the
 //                                          work — the hand-entered path)
-//   query Slugs { s0: anime(slug: $s0) … } → { s0: { slug, title, animethemes: [...] }, … }
+//   query Slugs { s0: anime(slug: $s0) … } → { s0: { slug, title, themes: [...] }, … }
 //
 // Shared by both layers: the jsdom runner's fetch stub calls
 // `respondAnimeThemes(url, init)`, and Playwright's page.route calls
@@ -40,9 +40,9 @@ function theme(slug, type, sequence, i) {
     sequence,
     song: {
       title: { romaji: `${type === 'OP' ? 'Opening' : 'Ending'} ${sequence} of ${slug}` },
-      performances: i % 3 ? [{ artist: { name: { main: `Band ${hash(slug) % 97}` } } }] : [],
+      staff: i % 3 ? [{ role: 'Performance', artist: { name: { main: `Band ${hash(slug) % 97}` } } }] : [],
     },
-    animethemeentries: [{
+    entries: [{
       version: 1,
       videos: { nodes: [{ audio: { link: `https://${AUDIO_HOST}/${slug}-${type}${sequence}.ogg` } }] },
     }],
@@ -55,7 +55,7 @@ function animeRecord(slug) {
     theme(slug, 'OP', 1, h), theme(slug, 'ED', 1, h + 1),
     ...(h % 2 ? [theme(slug, 'OP', 2, h + 2)] : []),
   ];
-  return { slug, title: { romaji: nameFor.get(slug) ?? slug }, format: 'TV', year: 2000 + (h % 24), animethemes: themes };
+  return { slug, title: { romaji: nameFor.get(slug) ?? slug }, format: 'TV', year: 2000 + (h % 24), themes };
 }
 
 /**
@@ -68,21 +68,21 @@ export function animethemesGraphql(body) {
   const op = /query\s+(\w+)/.exec(query)?.[1];
   if (op === 'Search') {
     const q = variables.q ?? '';
-    if (hash(q) % 11 === 0) return { search: { anime: [] } };
+    if (hash(q) % 11 === 0) return { search: { anime: { data: [] } } };
     const slug = slugify(q);
     nameFor.set(slug, q);
     return {
       search: {
-        anime: [
+        anime: { data: [
           // A decoy ranked first, the way the real API puts a spin-off ahead of
           // the series — scoreCandidate is meant to see past it.
           { slug: `${slug}_movie`, title: { romaji: `${q} Movie` }, format: 'MOVIE', year: 2010 },
           { slug, title: { romaji: q }, format: 'TV', year: 2000 + (hash(q) % 24) },
-        ],
+        ] },
       },
     };
   }
-  if (op === 'ByAniList') return { findAnimeByExternalSite: [] };
+  if (op === 'ByAniList') return { filterAnimeByExternalSite: [] };
   if (op === 'Slugs') {
     return Object.fromEntries(Object.entries(variables).map(([alias, slug]) => [alias, animeRecord(slug)]));
   }

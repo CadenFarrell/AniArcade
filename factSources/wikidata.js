@@ -144,6 +144,7 @@ export async function collectOrigins(groups, { cache, log }) {
       }
       log(`    ${Math.min(i + BATCH, missing.length)}/${missing.length}`);
     } catch (err) {
+      for (const id of batch) { const old = cache.last(CACHE(id)); if (old) works.set(id, old); }
       log(`    batch at ${i} SKIPPED: ${err.message}`);
     }
   }

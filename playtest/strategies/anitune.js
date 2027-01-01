@@ -39,7 +39,7 @@ export default makeStrategy({
     const themes = {};
     for (const p of profiles) {
       for (const a of p.animeList) {
-        const raw = animethemesGraphql({ query: 'query Search', variables: { q: a.title } })?.search?.anime?.[1];
+        const raw = animethemesGraphql({ query: 'query Search', variables: { q: a.title } })?.search?.anime?.data?.[1];
         const hit = toRestAnime(raw);
         if (!hit) { map[`title:${norm(a.title)}`] = null; continue; }
         map[`title:${norm(a.title)}`] = { slug: hit.slug, name: hit.name, mediaFormat: hit.media_format, year: hit.year, matchType: 'exact', confidence: 1 };

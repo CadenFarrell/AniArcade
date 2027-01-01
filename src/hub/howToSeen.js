@@ -25,6 +25,11 @@ export function readHowToSeen(gameId) {
   return readList().includes(gameId);
 }
 
+/** Whether any game's sheet has been shown here: Kachi's line is on the very first only. */
+export function readAnyHowToSeen() {
+  return readList().length > 0;
+}
+
 export function markHowToSeen(gameId) {
   if (typeof gameId !== 'string' || !gameId) return;
   const list = readList();

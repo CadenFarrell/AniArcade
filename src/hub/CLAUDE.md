@@ -193,8 +193,9 @@ fallback denies both ways in.
 
 **One line on the menu points at it, once** (`recordTip.js`, 2026-12-27): "Your wins and achievements
 are saved here", after the main profile's first finished game, until it is pressed, dismissed or any
-record is opened. The trophy has no word beside it. A tour of the arcade was turned down with Caden:
-players skip long directions, and a new one has no friends or achievements to be shown yet. So teach
+record is opened. The trophy has no word beside it. A tour that opens by itself was turned down with Caden:
+players skip long directions, and a new one has no friends or achievements to be shown yet. (The one there is
+has to be asked for: "Kachi, the guide".) So teach
 a feature with one line where it first matters. Friends are taught in the "Add friends" card
 (`AddFriends.jsx`), groups by "Save this group?".
 
@@ -218,11 +219,23 @@ wide button under the hero for a day; Caden moved it here on 2026-12-26. The bot
 ## The first-visit welcome
 
 `WelcomeModal.jsx` opens over the board when this device has **no profiles at all**: "Add my
-list" (the import that makes the profile, `ListImport` with no profile) and "Not
+list" (the import that makes the profile, `ListImport` with no profile), "Show me around" and "Not
 now". Never over an invite — it already knows what the player came for — and once
 answered, never again (`welcomeSeen.js`, localStorage, not in `PRESERVED_KEYS`); the one-line hint and the bar's Set profile stay for later visits. The
 playtest fixtures seed profiles, so the bots never meet it, and `generic.js` denies its
 buttons anyway.
+
+## Kachi, the guide
+
+The girl on the logo, named and given a manner on 2026-12-31 (Caden): an arcade regular, sure she'd beat you.
+`shared/components/Kachi.jsx` is her face beside a line; how she talks is in `.claude/rules/copy.md`.
+She is on the welcome, the first rules sheet a device ever shows (`readAnyHowToSeen`), the record tip,
+the empty friends list and record, an unlock on final results, and (face only, no words) the error screens.
+**Keep her rare**: not on every results screen, and not on `GroupBoard`, where an empty month is normal.
+
+**Her tour (`KachiTour.jsx`) never opens by itself**: "Show me around" on the welcome, which comes back
+when it ends, or "Tour" in the footer. Four short cards, no Friends one in a build without online.
+It is a dialog, not arrows at the buttons, which move with the width and may not be there yet.
 
 ## How to play, and feedback
 
@@ -242,7 +255,7 @@ feedback box opens from the menu's footer ("Feedback", beside Credits) and from 
 unless passed `{ showHowTo: true }`; the bots close a sheet by "Got it"
 (`playtest/core/generic.js`'s `closeRulesSheet`) and never open one.
 
-**The footer says what the arcade is, and links Feedback, Privacy and Credits.** Its sentence
+**The footer says what the arcade is, and links Tour, Feedback, Privacy and Credits.** Its sentence
 is the disclaimer ("A fan project, not affiliated with any studio or list site"), on the page
 because one behind a link is seen by nobody; the full sentence opens `CreditsModal`.
 `PrivacyModal.jsx` is the privacy note (on demand since 2026-12-06 with the other footer

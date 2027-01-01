@@ -98,6 +98,27 @@ describe('hub', () => {
     expect(localStorage.getItem('aniguess_profiles')).toBeNull();
   });
 
+  it('shows a new player around only when asked, then goes back to the welcome', async () => {
+    const user = userEvent.setup();
+    renderArcade(<HubScreen />);
+    expect(await screen.findByText('Kachi')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Show me around' }));
+    expect(await screen.findByRole('dialog', { name: 'Pick a game' })).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Skip' }));
+    expect(screen.getByRole('heading', { name: 'Welcome to AniArcade' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Add my list' })).toBeTruthy();
+  });
+
+  it('opens the tour again from the footer', async () => {
+    seedProfiles([makeProfile('Caden')]);
+    const user = userEvent.setup();
+    renderArcade(<HubScreen />);
+    await user.click(screen.getByRole('button', { name: 'Tour' }));
+    expect(await screen.findByRole('dialog', { name: 'Pick a game' })).toBeTruthy();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
   it('does not welcome a returning player', () => {
     seedProfiles([makeProfile('Caden')]);
     renderArcade(<HubScreen />);
@@ -302,6 +323,8 @@ describe('how to play and feedback', () => {
     await user.click(tileFor(game));
     expect(await screen.findByText(HOW_TO.goal)).toBeTruthy();
     expect(sheetHeading()).toBeTruthy();
+    // Kachi has a word about the first sheet of all, and no other.
+    expect(screen.getByText(/you might even beat me/)).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Got it' }));
     expect(sheetHeading()).toBeNull();
     expect(JSON.parse(localStorage.getItem('aniarcade_howto_seen'))).toEqual([game.id]);
@@ -315,6 +338,7 @@ describe('how to play and feedback', () => {
     await user.click(await findHub());
     await user.click(await findTile(games[1]));
     expect(await screen.findByRole('heading', { name: 'How to play' })).toBeTruthy();
+    expect(screen.queryByText(/you might even beat me/)).toBeNull();
     expect(errors).toEqual([]);
   });
 

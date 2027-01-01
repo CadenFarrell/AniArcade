@@ -119,6 +119,10 @@ figures every run, because a quiet drop from a source that is not ours looks lik
   — and those are corrected, or `looks: null`, in `overrides.json` (its `_why` lists them). An override
   replaces the whole `looks`, so it repeats the parts that were right. Skipping
   characters with no AniList gender would catch some, but also drops Inuyasha and Hange.
+- **Looks are checked against the show's own Fandom wiki** (`factSources/fandomLooks.js`, 2026-12-31):
+  where the wiki states colours and none is the pack's or near it (`checkLooks`), that trait is
+  dropped. The wiki never supplies a colour, and saying nothing changes nothing. What went is in
+  `facts/looks-dropped.json`, to read after a run; overrides still win.
 
 The dub, variant and null-sequence rules came from a comparison against MyAnimeList's API
 (2026-10-18, comparison only — nothing from MAL ships).
@@ -131,9 +135,11 @@ The dub, variant and null-sequence rules came from a comparison against MyAnimeL
   since most uncredited first openings are real). Override theme arrays are built by running
   `themesFromAnimeThemes` over the cached records minus the bad entries, so caps and order match.
   The manifest's `facts` count moves only when an override fills or suppresses something.
-- **Only an override changed? Bump `PACK_VERSION`, then `npm run generate:facts -- --overrides-only`.**
-  It rewrites the live pack under the new name (browsers keep the old file for good) and fetches
-  nothing. It cannot undo an override that was taken out: that needs a full run.
+- **Only an override changed? `npm run generate:facts -- --overrides-only`.** It rewrites the live
+  pack under the next number and fetches nothing. Every run takes the next number itself, because
+  `firebase.json` has browsers keep a pack, a cast folder and a stills folder for a year (Hosting's
+  own hour until 2026-12-31): the name must move with the content. The `index.json` manifests and
+  `/assets/` stay on the hour, since Hosting answers a missing file with `index.html`. It cannot undo an override that was taken out: that needs a full run.
 - **The loader takes two fetches on purpose:** `index.json` is small and fetched `no-store`, the
   pack it names is immutable and cached hard, so a data fix is a new pack file plus one line of
   `index.json` — no rebuild. A bundled JSON `import()` would also be parsed by every player who
@@ -145,7 +151,14 @@ The dub, variant and null-sequence rules came from a comparison against MyAnimeL
   AniList answers a request with **no `Referer`** with a 403 saying the API is "temporarily
   disabled due to severe stability issues": a bot filter, not an outage. `REFERER` in
   `anilistClient.js` fixes it (a no-op in the browser, which sends its own).
-- A cold-cache run takes hours (staff paging on films); a warm one is quick and fully offline.
+- A cold-cache run takes hours (staff paging on films); a warm one is quick and fully offline,
+  **and reprints old numbers**: the caches never expire. `npm run refresh` is how data gets newer
+  (`scripts/refresh-data.js`, logic in `shared/utils/factRefresh.js`): `--refresh` lays today's
+  scores, popularity and favourites over the cached answers, fifty shows a request, and asks every
+  source again about shows unfinished (or under 60 days finished) when they were cached. A failed
+  request keeps the old answer, never drops the show. Then casts, stills, popular art and names. It
+  prints what changed, stops if any count falls by over 5%, and never commits or deploys.
+  `FACTS_CACHE_DIR` points a worktree at the main checkout's cache.
 - **Wikidata** (`query.wikidata.org/sparql`, generator only): needs an identifying
   `User-Agent`, kills queries past 60s (hence 40 ids a batch — the season → series path is the
   expensive part), and is POSTed to because the query outgrows a URL.

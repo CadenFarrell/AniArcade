@@ -9,6 +9,7 @@ import {
 } from '../context/tablePortraitsContext';
 import { Backdrop, Card, Icon, Kana, PlaceMark, Screen } from '../ui';
 import { useFreshUnlocks, useRecordAwards } from '../hooks/useAchievements';
+import Kachi from './Kachi';
 import Portrait from './Portrait';
 import { useSoundCue } from '../hooks/useSoundCue';
 import { useStagger } from '../hooks/useStagger';
@@ -397,6 +398,11 @@ function UnlockedCard({ className }) {
             </li>
           ))}
         </ul>
+        {/* Her only line on a results screen, because an unlock is rare: one after
+            every game would be read twice and then never again. */}
+        <Kachi face="happy" className="mt-3">
+          Nice! I already have {fresh.length === 1 ? 'that one' : 'those'}, of course.
+        </Kachi>
       </Card>
     </div>
   );

@@ -88,8 +88,8 @@
 //            in the line by itself; this is for the tells it cannot see.
 //   src      where the line's wording was confirmed, one of LINE_SOURCES.
 //            `node scripts/check-lines.js` checks every line against the
-//            outside sources and is what sets the first four
-//            (CONFIRMED_SOURCES):
+//            outside sources and is what sets the confirmed
+//            ones (CONFIRMED_SOURCES):
 //              subs        word for word in SubArchivist's subtitles
 //              wikiquote   word for word on the show's Wikiquote page
 //              fandom      word for word as a QUOTE on the show's Fandom
@@ -98,16 +98,16 @@
 //              opensubs    word for word in an OpenSubtitles file
 //              scripts     word for word in a Springfield! Springfield!
 //                          episode or film script (from subtitles)
+//              jpsubs      said in the episode's Japanese subtitles, for a line
+//                          kept in Japanese or half translated (check-lines.js
+//                          pins the file and the Japanese)
 //              quotesites  in the list before the looser bar (2026-11-10),
 //                          when two quote sites had to agree; no machine
 //                          source has it (a dub line, mostly)
 //              unchecked   added under the looser bar, and no source has it
 //                          yet: the first lines to revisit
-//            A new line is run through the checker before it goes in. The
-//            last two are dealt only while the table's "Unconfirmed lines"
-//            setting is on (the default, the user's call 2026-12-09:
-//            coverage while the checking catches up, and a table that wants
-//            only sourced wording can have it).
+//            A new line is run through the checker before it goes in. Since
+//            2026-12-31 no line is in the last two: keep it that way.
 //   ver      'sub' or 'dub': which English translation `line` is, when the
 //            source says (SubArchivist is Crunchyroll's subtitles, so `subs`
 //            is always 'sub'). Absent when unknown — Wikiquote and Fandom
@@ -119,10 +119,9 @@
 //            iconic only in the sub, some only in the dub, so both count.
 //            `line` stays the better-known one and is what the clue shows;
 //            `other`'s ending is accepted and named on the reveal like an
-//            `alt`. With unconfirmed lines off, a line whose own wording is
-//            unconfirmed is dealt in its `other` wording instead.
-export const LINE_SOURCES = ['subs', 'wikiquote', 'fandom', 'opensubs', 'scripts', 'quotesites', 'unchecked'];
-export const CONFIRMED_SOURCES = ['subs', 'wikiquote', 'fandom', 'opensubs', 'scripts'];
+//            `alt`.
+export const LINE_SOURCES = ['subs', 'wikiquote', 'fandom', 'opensubs', 'scripts', 'jpsubs', 'quotesites', 'unchecked'];
+export const CONFIRMED_SOURCES = ['subs', 'wikiquote', 'fandom', 'opensubs', 'scripts', 'jpsubs'];
 export const LINE_VERSIONS = ['sub', 'dub'];
 
 export const FAMOUS_LINES = [
@@ -138,14 +137,15 @@ export const FAMOUS_LINES = [
     src: 'wikiquote',
   },
   {
+    // Fans know it as "I’m gonna be Hokage someday. Believe it!"; no subtitle or script has that wording.
     show: 'Naruto',
     by: 'Naruto Uzumaki',
     aka: ['Naruto'],
-    line: 'I’m gonna be Hokage someday. [Believe it]!',
+    line: 'I’ll become Hokage someday, [believe it]!',
     decoys: ['Just you watch', 'Mark my words', 'You’ll see'],
     fame: 1,
-    src: 'quotesites',
-    other: { line: 'I’ll become Hokage someday, [believe it]!', ver: 'sub', src: 'subs' },
+    src: 'subs',
+    ver: 'sub',
   },
   {
     show: 'Naruto',
@@ -316,14 +316,15 @@ export const FAMOUS_LINES = [
     other: { line: 'You want my treasure? You can have it! I left everything I gathered together [in one place]. Now you just have to find it!', ver: 'dub', src: 'opensubs', decoys: ['at the bottom of the sea', 'at the end of the world', 'on the Red Line'] },
   },
   {
+    // Fans know it as "This arm? I bet it on a new era."; no subtitle or script has that wording.
     show: 'ONE PIECE',
     by: 'Shanks',
-    line: 'This arm? I bet it on [a new era].',
+    line: 'I bet it... on [a new era].',
     alt: ['the new era', 'the new age', 'the next generation'],
     decoys: ['my crew', 'the One Piece', 'a game of dice'],
     fame: 2,
-    src: 'unchecked',
-    other: { line: 'I bet it... on [a new era].', ver: 'sub', src: 'subs' },
+    src: 'subs',
+    ver: 'sub',
   },
   {
     show: 'ONE PIECE',
@@ -384,19 +385,16 @@ export const FAMOUS_LINES = [
 
   // ── Attack on Titan ──
   {
+    // Fans know it as "If you win, you live. If you lose, you die. If you don’t fight, you can’t win!"; no subtitle or script has that wording.
     show: 'Attack on Titan',
     by: 'Eren Yeager',
     aka: ['Eren', 'Eren Jaeger'],
-    line: 'If you win, you live. If you lose, you die. If you don’t fight, [you can’t win]!',
-    decoys: ['you’re already dead', 'you never lose', 'you can’t live'],
+    line: 'If we win, we live. If we lose, we die. We have to [fight to win].',
+    alt: ['you can’t win'],
+    decoys: ['run to live', 'keep moving forward', 'trust each other'],
     fame: 1,
-    src: 'quotesites',
-    other: {
-      line: 'If we win, we live. If we lose, we die. We have to [fight to win].',
-      ver: 'sub',
-      src: 'subs',
-      decoys: ['run to live', 'keep moving forward', 'trust each other'],
-    },
+    src: 'subs',
+    ver: 'sub',
   },
   {
     // The transcript's wording (SubArchivist, episode 19, the same speech, 2026-12-10); was "The
@@ -423,12 +421,14 @@ export const FAMOUS_LINES = [
   },
   {
     // The dub's narration stays the line; the other translation is the episode-1 script's.
+    // Fans know it as "On that day, humanity received a grim reminder. We lived in fear of the Titans and were disgraced to live in these cages we called walls."; no subtitle or script has that wording.
     show: 'Attack on Titan',
-    line: 'On that day, humanity received a grim reminder. We lived in fear of the Titans and were disgraced to live [in these cages we called walls].',
-    decoys: ['as cattle waiting for slaughter', 'without ever seeing the sea', 'in the shadow of our own fear'],
+    line: 'Humanity was suddenly reminded that day of the terror of being at their mercy, of the humiliation of being [trapped inside a cage].',
+    alt: ['in these cages we called walls'],
+    decoys: ['hunted like animals', 'cast out of their homes', 'forgotten by the King'],
     fame: 1,
-    src: 'quotesites',
-    other: { ver: 'sub', line: 'Humanity was suddenly reminded that day of the terror of being at their mercy of the humiliation of being [trapped inside a cage].', src: 'scripts', decoys: ['hunted like animals', 'cast out of their homes', 'forgotten by the King'] },
+    src: 'scripts',
+    ver: 'sub',
   },
   {
     show: 'Attack on Titan',
@@ -439,39 +439,43 @@ export const FAMOUS_LINES = [
     ver: 'sub',
   },
   {
+    // The English dub's captions (OpenSubtitles, season 2 episode 6, 2026-12-09).
+    // Fans know it as "My Titan is the Armored Titan, and his is the Colossal Titan."; no subtitle or script has that wording.
     show: 'Attack on Titan',
     by: 'Reiner Braun',
     aka: ['Reiner'],
-    line: 'My Titan is the [Armored] Titan, and his is the Colossal Titan.',
+    line: 'I’m the [Armored] Titan. He’s the Colossal.',
     decoys: ['Female', 'Beast', 'Cart'],
     fame: 1,
-    src: 'quotesites',
-    // The English dub's captions (OpenSubtitles, season 2 episode 6, 2026-12-09).
-    other: { line: 'I’m the [Armored] Titan. He’s the Colossal.', ver: 'dub', src: 'opensubs' },
+    src: 'opensubs',
+    ver: 'dub',
   },
   {
+    // The English dub's captions (OpenSubtitles, season 3 episode 16, 2026-12-09).
+    // Fans know it as "Give up on your dreams and die."; no subtitle or script has that wording.
     show: 'Attack on Titan',
     by: 'Levi',
     aka: ['Levi Ackerman'],
-    line: 'Give up on your dreams and [die].',
-    decoys: ['live', 'rest', 'run'],
+    line: 'Give up on your dream and [charge to your death].',
+    alt: ['die'],
+    decoys: ['live to fight another day', 'lead them home', 'stay behind'],
     fame: 1,
-    src: 'quotesites',
-    // The English dub's captions (OpenSubtitles, season 3 episode 16, 2026-12-09).
-    other: { line: 'Give up on your dream and [charge to your death].', ver: 'dub', src: 'opensubs', decoys: ['live to fight another day', 'lead them home', 'stay behind'] },
+    src: 'opensubs',
+    ver: 'dub',
   },
 
   // ── Demon Slayer ──
   {
+    // Fans know it as "Please tell me how I can turn Nezuko back into a human!"; no subtitle or script has that wording.
     show: 'Demon Slayer: Kimetsu no Yaiba',
     by: 'Tanjirou Kamado',
     aka: ['Tanjiro Kamado', 'Tanjiro'],
-    line: 'Please tell me how I can turn Nezuko [back into a human]!',
+    line: 'How do I turn someone who’s become a demon [back into a human]? Please tell me!',
     decoys: ['into a Demon Slayer', 'safely home', 'away from the sun'],
     fame: 1,
-    src: 'quotesites',
-    other: { line: 'How do I turn someone who’s become a demon [back into a human]? Please tell me!', ver: 'sub', src: 'subs' },
     noShow: true,
+    src: 'subs',
+    ver: 'sub',
   },
   {
     show: 'Demon Slayer: Kimetsu no Yaiba',
@@ -1025,7 +1029,7 @@ export const FAMOUS_LINES = [
     line: 'On my oath to the covenant: [Aschente]!',
     decoys: ['Disboard', 'Checkmate', 'Ixseed'],
     fame: 1,
-    src: 'unchecked',
+    src: 'jpsubs',
   },
 
   // ── Code Geass ──
@@ -1148,14 +1152,15 @@ export const FAMOUS_LINES = [
 
   // ── JoJo's Bizarre Adventure ──
   {
-    show: 'JoJo\'s Bizarre Adventure (TV)',
+    // Fans know it as "Your first wasn’t JoJo! It was me, Dio!"; no subtitle or script has that wording.
+    show: "JoJo's Bizarre Adventure (TV)",
     by: 'Dio Brando',
     aka: ['Dio'],
-    line: 'Your first wasn’t JoJo! It was me, [Dio]!',
+    line: 'You thought your first kiss would be JoJo but it was I, [Dio].',
     decoys: ['Jotaro', 'Joseph', 'Kira'],
     fame: 1,
-    src: 'quotesites',
-    other: { line: 'You thought your first kiss would be JoJo but it was I, [Dio].', ver: 'dub', src: 'opensubs' },
+    src: 'opensubs',
+    ver: 'dub',
   },
   {
     // The transcript's wording (Springfield! Springfield!, episode 5, 2026-12-10); was "Can you
@@ -1194,7 +1199,7 @@ export const FAMOUS_LINES = [
     line: 'Za Warudo! [Toki yo tomare]!',
     decoys: ['Muda muda muda', 'Wryyyy', 'Ora ora ora'],
     fame: 1,
-    src: 'quotesites',
+    src: 'jpsubs',
   },
 
   // ── Cowboy Bebop ──
@@ -1341,7 +1346,7 @@ export const FAMOUS_LINES = [
     line: 'Bankai: [Tensa Zangetsu]!',
     decoys: ['Senbonzakura Kageyoshi', 'Daiguren Hyorinmaru', 'Hihio Zabimaru'],
     fame: 1,
-    src: 'quotesites',
+    src: 'jpsubs',
   },
   {
     show: 'Bleach',
@@ -1570,7 +1575,7 @@ export const FAMOUS_LINES = [
     line: 'Watashi, [ki ni narimasu]!',
     decoys: ['ki ni shimasen', 'wakarimasen', 'ganbarimasu'],
     fame: 2,
-    src: 'quotesites',
+    src: 'jpsubs',
   },
 
   // ── My Teen Romantic Comedy SNAFU ──
@@ -1622,7 +1627,7 @@ export const FAMOUS_LINES = [
     line: 'Shitsurei, [kamimashita].',
     decoys: ['wasuremashita', 'makemashita', 'mayoimashita'],
     fame: 2,
-    src: 'quotesites',
+    src: 'jpsubs',
   },
 
   // ── Puella Magi Madoka Magica ──
@@ -1662,7 +1667,7 @@ export const FAMOUS_LINES = [
     line: 'I am the bone of [my sword].',
     decoys: ['my blade', 'the earth', 'my soul'],
     fame: 1,
-    src: 'quotesites',
+    src: 'jpsubs',
   },
   {
     show: 'Fate/stay night',
@@ -1696,7 +1701,7 @@ export const FAMOUS_LINES = [
     line: '[Tutturu]~! Mayushii desu!',
     decoys: ['Okarin', 'Nyan nyan', 'El Psy'],
     fame: 1,
-    src: 'unchecked',
+    src: 'jpsubs',
   },
   {
     show: 'Steins;Gate',
@@ -1734,10 +1739,10 @@ export const FAMOUS_LINES = [
   // ── Pokémon ──
   {
     show: 'Pokémon',
-    line: 'Prepare for trouble! And make it [double]!',
+    line: 'Prepare for trouble! Make it [double]!',
     decoys: ['triple', 'quick', 'worse'],
     fame: 1,
-    src: 'quotesites',
+    src: 'fandom',
   },
   {
     show: 'Pokémon',
@@ -1747,7 +1752,7 @@ export const FAMOUS_LINES = [
     line: 'Pikachu, [I choose you]!',
     decoys: ['come back', 'let’s go home', 'use Thunderbolt'],
     fame: 1,
-    src: 'quotesites',
+    src: 'fandom',
     noShow: true,
   },
   {
@@ -1990,14 +1995,15 @@ export const FAMOUS_LINES = [
     noShow: true,
   },
   {
+    // Fans know it as "They say the speed at which cherry blossom petals fall is five centimeters per second."; no subtitle or script has that wording.
     show: '5 Centimeters per Second',
     by: 'Akari Shinohara',
     aka: ['Akari'],
-    line: 'They say the speed at which cherry blossom petals fall is [five centimeters per second].',
+    line: 'The speed at which cherry blossoms fall. It’s [five centimeters per second].',
     decoys: ['ten meters per minute', 'one inch per second', 'the speed of a heartbeat'],
     fame: 1,
-    src: 'quotesites',
-    other: { line: 'The speed at which cherry blossoms fall. It’s [five centimeters per second].', ver: 'sub', src: 'opensubs' },
+    src: 'opensubs',
+    ver: 'sub',
   },
   {
     show: 'The Girl Who Leapt Through Time',
@@ -3206,7 +3212,7 @@ export const FAMOUS_LINES = [
     line: 'As expected of [Onii-sama].',
     decoys: ['Senpai', 'Sensei', 'Ojou-sama'],
     fame: 1,
-    src: 'unchecked',
+    src: 'jpsubs',
   },
 
   // ── Durarara!! ──
@@ -3384,13 +3390,14 @@ export const FAMOUS_LINES = [
 
   // ── Fruits Basket (2019) ──
   {
+    // Fans know it as "What comes of snow when it melts? Spring comes."; no subtitle or script has that wording.
     show: 'Fruits Basket (2019)',
-    line: 'What comes of snow when it melts? [Spring comes].',
+    line: 'What do you think comes of snow when it melts? Let’s see... [Spring comes]!',
     alt: ['It becomes spring'],
     decoys: ['It becomes water', 'It becomes a river', 'It becomes the sea'],
     fame: 1,
-    src: 'unchecked',
-    other: { line: 'What do you think comes of snow when it melts? Let’s see... [Spring comes]!', ver: 'sub', src: 'subs' },
+    src: 'subs',
+    ver: 'sub',
   },
 
   // ── Elfen Lied ──
@@ -3468,7 +3475,7 @@ export const FAMOUS_LINES = [
     line: '[Anone], anone!',
     decoys: ['Ano', 'Nee', 'Hai'],
     fame: 1,
-    src: 'unchecked',
+    src: 'jpsubs',
   },
   {
     show: 'Cells at Work!',

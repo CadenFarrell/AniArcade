@@ -15,7 +15,7 @@
 // Explicit .js extensions throughout, for facts.js's reason: generateFacts.js
 // imports this under plain Node.
 import { THEME_TYPES } from './facts.js';
-import { EYE_COLOURS, HAIR_COLOURS, MAX_COLOURS } from './looks.js';
+import { colourKey, EYE_COLOURS, HAIR_COLOURS, LOOK_TRAITS, MAX_COLOURS, nearColours } from './looks.js';
 
 // Per franchise, across its seasons. One Piece alone has 26 openings, and a pack
 // carrying every one of them would spend a few hundred KB on songs nobody at the
@@ -354,4 +354,97 @@ export function looksFor(index, { name, gender, titles }) {
   if (!found.length) return null;
   const first = JSON.stringify(found[0]);
   return found.every((l) => JSON.stringify(l) === first) ? found[0] : null;
+}
+
+// ── Looks, checked against each show's Fandom wiki ─────────────────────────
+//
+// DeepGHS's colours are counted from fan art, and fan art lends a character the
+// colours of whoever they are drawn beside (Miyuki Shirogane had Kaguya's black
+// hair). A show's own wiki states them in the character's infobox. The wiki
+// never SUPPLIES a colour here: where the two clearly disagree the trait is
+// dropped, since a colour nobody asks about is better than a wrong one (Caden's
+// call, 2026-12-31).
+
+// Shades a wiki names that looks.js has no reason to accept typed.
+const WIKI_SHADES = {
+  raven: ['black'], navy: ['blue'], indigo: ['blue', 'purple'], azure: ['blue'], magenta: ['pink', 'purple'],
+  maroon: ['red', 'brown'], burgundy: ['red'], beige: ['blonde', 'brown'], tan: ['brown'], platinum: ['white', 'blonde'],
+  olive: ['green'], emerald: ['green'], ruby: ['red'], sapphire: ['blue'], mint: ['green', 'aqua'], silver: ['grey', 'white'],
+  copper: ['orange', 'brown'], peach: ['orange', 'pink'], salmon: ['pink', 'orange'],
+};
+const INFOBOX_TRAIT = { hair: /^hair[ _-]*(?:colou?rs?)?[ _-]*(?:\(?anime\)?|\d)?$/i, eyes: /^eyes?[ _-]*(?:colou?rs?)?[ _-]*(?:\(?anime\)?|\d)?$/i };
+
+/** The colours a wiki's own words name for one trait: "Dark Brown (dyed blonde)" is brown, black and blonde. */
+export function coloursFromText(trait, text) {
+  const words = String(text ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().split(/[^a-z]+/).filter(Boolean);
+  const out = new Set();
+  for (const w of words) {
+    for (const c of WIKI_SHADES[w] ?? [colourKey(trait, w)]) if (LOOK_TRAITS[trait].includes(c)) out.add(c);
+  }
+  // A dark shade is drawn as near black as anything called black.
+  if (out.size && words.includes('dark')) out.add('black');
+  return [...out];
+}
+
+/** The hair and eye colours a character page's infobox states, as `{ hair, eyes }`, [] where it states none. */
+export function looksFromInfobox(wikitext) {
+  const out = { hair: [], eyes: [] };
+  const clean = String(wikitext ?? '')
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<ref[^>]*\/>/gi, ' ').replace(/<ref[\s\S]*?<\/ref>/gi, ' ')
+    .replace(/\{\{\s*(?:q?ref|cite|r)\b[^{}]*\}\}/gi, ' ')
+    .replace(/\[\[(?:File|Image):[^\]]*\]\]/gi, ' ')
+    .replace(/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/g, '$1');
+  for (const m of clean.matchAll(/^[ \t]*\|[ \t]*([A-Za-z][A-Za-z0-9 _()-]*?)[ \t]*=([\s\S]*?)(?=\n[ \t]*\||\n[ \t]*\}\}|\n\n|$(?![\s\S]))/gm)) {
+    for (const trait of Object.keys(out)) {
+      if (INFOBOX_TRAIT[trait].test(m[1])) out[trait] = [...new Set([...out[trait], ...coloursFromText(trait, m[2])])];
+    }
+  }
+  return out;
+}
+
+/**
+ * The same from a page that has no colours in its infobox: the words within six of
+ * "hair" or "eyes" in its Appearance section. Loose on purpose, since every colour
+ * found can only stop a trait being dropped, never add one.
+ */
+export function looksFromProse(wikitext) {
+  const section = /^(={2,4})[^=\n]*(?:appearance|physical|description)[^=\n]*\1[^\n]*\n([\s\S]*?)(?=^={2,3}[^=]|$(?![\s\S]))/im.exec(String(wikitext ?? ''))?.[2] ?? '';
+  const text = section.replace(/<ref[^>]*\/>/gi, ' ').replace(/<ref[\s\S]*?<\/ref>/gi, ' ').replace(/\{\{[^{}]*\}\}/g, ' ')
+    .replace(/\[\[(?:File|Image):[^\n]*/gi, ' ').replace(/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/g, '$1');
+  const out = { hair: new Set(), eyes: new Set() };
+  for (const sentence of text.split(/[.;\n]/)) {
+    const words = sentence.toLowerCase().split(/[^\p{L}]+/u).filter(Boolean);
+    words.forEach((w, i) => {
+      const trait = /^(hair|haired)$/.test(w) ? 'hair' : /^(eyes?|eyed|irises)$/.test(w) ? 'eyes' : null;
+      if (trait) for (const c of coloursFromText(trait, words.slice(Math.max(0, i - 6), i + 7).join(' '))) out[trait].add(c);
+    });
+  }
+  return { hair: [...out.hair], eyes: [...out.eyes] };
+}
+
+/** What a page states, infobox first, its Appearance section for a trait the infobox lacks. */
+export function looksFromPage(wikitext) {
+  const box = looksFromInfobox(wikitext);
+  const prose = looksFromProse(wikitext);
+  return { hair: box.hair.length ? box.hair : prose.hair, eyes: box.eyes.length ? box.eyes : prose.eyes };
+}
+
+/**
+ * A pack `looks` value against what the wiki states. Returns `{ looks, dropped }`:
+ * a trait goes when the wiki names colours and none is the pack's or near it.
+ * A wiki that states nothing changes nothing. `looks` is null once no colour is left.
+ */
+export function checkLooks(looks, wiki) {
+  const kept = { ...looks };
+  const dropped = [];
+  for (const trait of Object.keys(LOOK_TRAITS)) {
+    const stated = wiki?.[trait] ?? [];
+    if (!looks?.[trait] || !stated.length) continue;
+    const near = nearColours(looks[trait]);
+    if (stated.some((c) => near.has(c))) continue;
+    delete kept[trait];
+    dropped.push({ trait, pack: looks[trait], wiki: stated });
+  }
+  return { looks: kept.hair || kept.eyes ? kept : null, dropped };
 }

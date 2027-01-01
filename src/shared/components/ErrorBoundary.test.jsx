@@ -5,7 +5,7 @@
 // says so, with Reload and Close, never the root boundary's reset and never a
 // full screen dropped under the hub's board.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import ErrorBoundary from './ErrorBoundary';
 
@@ -38,5 +38,17 @@ describe('ErrorBoundary as a dialog', () => {
     expect(screen.queryByRole('button', { name: /Reset/ })).toBeNull();
     await userEvent.setup().click(screen.getByRole('button', { name: 'Close' }));
     expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  // The dropped connection that lost the chunk can lose Kachi's picture too.
+  it('puts the icon back when Kachi’s picture will not load', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(<ErrorBoundary dialog subject="the credits" onBack={() => {}}><NeverArrived /></ErrorBoundary>);
+    const face = document.querySelector('img');
+    expect(face.getAttribute('src')).toBe('/kachi/worry.webp');
+    expect(document.querySelector('.bg-pop-amber')).toBeNull();
+    fireEvent.error(face);
+    expect(document.querySelector('img')).toBeNull();
+    expect(document.querySelector('.bg-pop-amber svg')).toBeTruthy();
   });
 });

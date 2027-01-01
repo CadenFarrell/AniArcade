@@ -29,13 +29,6 @@
   },
   {
     "kind": "character",
-    "key": "narrator",
-    "field": "gender",
-    "value": null,
-    "reason": "null value for \"gender\""
-  },
-  {
-    "kind": "character",
     "key": "puck",
     "field": "gender",
     "value": null,
@@ -44,6 +37,13 @@
   {
     "kind": "character",
     "key": "meili portroute",
+    "field": "gender",
+    "value": null,
+    "reason": "null value for \"gender\""
+  },
+  {
+    "kind": "character",
+    "key": "narrator",
     "field": "gender",
     "value": null,
     "reason": "null value for \"gender\""
@@ -127,6 +127,20 @@
   },
   {
     "kind": "character",
+    "key": "iggy",
+    "field": "voiceActorJp",
+    "value": null,
+    "reason": "null value for \"voiceActorJp\""
+  },
+  {
+    "kind": "character",
+    "key": "okuyasu nijimura",
+    "field": "gender",
+    "value": null,
+    "reason": "null value for \"gender\""
+  },
+  {
+    "kind": "character",
     "key": "kaonashi",
     "field": "gender",
     "value": null,
@@ -134,7 +148,7 @@
   },
   {
     "kind": "character",
-    "key": "okuyasu nijimura",
+    "key": "daikenja",
     "field": "gender",
     "value": null,
     "reason": "null value for \"gender\""
@@ -156,13 +170,6 @@
   {
     "kind": "character",
     "key": "electra ovilo",
-    "field": "gender",
-    "value": null,
-    "reason": "null value for \"gender\""
-  },
-  {
-    "kind": "character",
-    "key": "daikenja",
     "field": "gender",
     "value": null,
     "reason": "null value for \"gender\""
@@ -274,14 +281,14 @@
   },
   {
     "kind": "character",
-    "key": "shinobu oshino",
+    "key": "rouran",
     "field": "voiceActorJp",
     "value": null,
     "reason": "null value for \"voiceActorJp\""
   },
   {
     "kind": "character",
-    "key": "rouran",
+    "key": "shinobu oshino",
     "field": "voiceActorJp",
     "value": null,
     "reason": "null value for \"voiceActorJp\""
@@ -428,7 +435,14 @@
   },
   {
     "kind": "character",
-    "key": "judar",
+    "key": "tio klarus",
+    "field": "gender",
+    "value": null,
+    "reason": "null value for \"gender\""
+  },
+  {
+    "kind": "character",
+    "key": "kaori shirasaki",
     "field": "gender",
     "value": null,
     "reason": "null value for \"gender\""
@@ -450,20 +464,6 @@
   {
     "kind": "character",
     "key": "drakon",
-    "field": "gender",
-    "value": null,
-    "reason": "null value for \"gender\""
-  },
-  {
-    "kind": "character",
-    "key": "tio klarus",
-    "field": "gender",
-    "value": null,
-    "reason": "null value for \"gender\""
-  },
-  {
-    "kind": "character",
-    "key": "kaori shirasaki",
     "field": "gender",
     "value": null,
     "reason": "null value for \"gender\""
@@ -561,20 +561,6 @@
   },
   {
     "kind": "character",
-    "key": "miyo sasaki",
-    "field": "gender",
-    "value": null,
-    "reason": "null value for \"gender\""
-  },
-  {
-    "kind": "character",
-    "key": "kento hinode",
-    "field": "gender",
-    "value": null,
-    "reason": "null value for \"gender\""
-  },
-  {
-    "kind": "character",
     "key": "ebisu",
     "field": "gender",
     "value": null,
@@ -583,6 +569,20 @@
   {
     "kind": "character",
     "key": "risu",
+    "field": "gender",
+    "value": null,
+    "reason": "null value for \"gender\""
+  },
+  {
+    "kind": "character",
+    "key": "miyo sasaki",
+    "field": "gender",
+    "value": null,
+    "reason": "null value for \"gender\""
+  },
+  {
+    "kind": "character",
+    "key": "kento hinode",
     "field": "gender",
     "value": null,
     "reason": "null value for \"gender\""
@@ -652,6 +652,13 @@
   },
   {
     "kind": "character",
+    "key": "root",
+    "field": "gender",
+    "value": null,
+    "reason": "null value for \"gender\""
+  },
+  {
+    "kind": "character",
     "key": "misaki kirihara",
     "field": "gender",
     "value": null,
@@ -681,13 +688,6 @@
   {
     "kind": "character",
     "key": "miyabi aizawa",
-    "field": "gender",
-    "value": null,
-    "reason": "null value for \"gender\""
-  },
-  {
-    "kind": "character",
-    "key": "root",
     "field": "gender",
     "value": null,
     "reason": "null value for \"gender\""
@@ -764,14 +764,14 @@
   },
   {
     "kind": "character",
-    "key": "saki yumihara",
+    "key": "zest",
     "field": "gender",
     "value": null,
     "reason": "null value for \"gender\""
   },
   {
     "kind": "character",
-    "key": "zest",
+    "key": "saki yumihara",
     "field": "gender",
     "value": null,
     "reason": "null value for \"gender\""
@@ -785,13 +785,6 @@
   },
   {
     "kind": "character",
-    "key": "ryuuji ayukawa",
-    "field": "gender",
-    "value": null,
-    "reason": "null value for \"gender\""
-  },
-  {
-    "kind": "character",
     "key": "lexia von alceria",
     "field": "gender",
     "value": null,
@@ -799,7 +792,14 @@
   },
   {
     "kind": "character",
-    "key": "hitomi mishima",
+    "key": "ryuuji ayukawa",
+    "field": "gender",
+    "value": null,
+    "reason": "null value for \"gender\""
+  },
+  {
+    "kind": "character",
+    "key": "takopi",
     "field": "gender",
     "value": null,
     "reason": "null value for \"gender\""
@@ -841,14 +841,14 @@
   },
   {
     "kind": "character",
-    "key": "ariel",
+    "key": "hitomi mishima",
     "field": "gender",
     "value": null,
     "reason": "null value for \"gender\""
   },
   {
     "kind": "character",
-    "key": "takopi",
+    "key": "ariel",
     "field": "gender",
     "value": null,
     "reason": "null value for \"gender\""
@@ -1002,6 +1002,13 @@
   },
   {
     "kind": "character",
+    "key": "klein moretti",
+    "field": "voiceActorJp",
+    "value": null,
+    "reason": "null value for \"voiceActorJp\""
+  },
+  {
+    "kind": "character",
     "key": "asuka kudou",
     "field": "gender",
     "value": null,
@@ -1020,13 +1027,6 @@
     "field": "gender",
     "value": null,
     "reason": "null value for \"gender\""
-  },
-  {
-    "kind": "character",
-    "key": "klein moretti",
-    "field": "voiceActorJp",
-    "value": null,
-    "reason": "null value for \"voiceActorJp\""
   },
   {
     "kind": "character",
@@ -1065,13 +1065,6 @@
   },
   {
     "kind": "character",
-    "key": "hitoha hongou",
-    "field": "gender",
-    "value": null,
-    "reason": "null value for \"gender\""
-  },
-  {
-    "kind": "character",
     "key": "maou",
     "field": "gender",
     "value": null,
@@ -1086,14 +1079,21 @@
   },
   {
     "kind": "character",
-    "key": "seiji amasawa",
+    "key": "riri",
     "field": "gender",
     "value": null,
     "reason": "null value for \"gender\""
   },
   {
     "kind": "character",
-    "key": "riri",
+    "key": "hitoha hongou",
+    "field": "gender",
+    "value": null,
+    "reason": "null value for \"gender\""
+  },
+  {
+    "kind": "character",
+    "key": "seiji amasawa",
     "field": "gender",
     "value": null,
     "reason": "null value for \"gender\""
@@ -1149,27 +1149,6 @@
   },
   {
     "kind": "character",
-    "key": "sakie satou",
-    "field": "gender",
-    "value": null,
-    "reason": "null value for \"gender\""
-  },
-  {
-    "kind": "character",
-    "key": "kyouko machi",
-    "field": "gender",
-    "value": null,
-    "reason": "null value for \"gender\""
-  },
-  {
-    "kind": "character",
-    "key": "yuki kusakabe",
-    "field": "gender",
-    "value": null,
-    "reason": "null value for \"gender\""
-  },
-  {
-    "kind": "character",
     "key": "taka kamitani",
     "field": "gender",
     "value": null,
@@ -1191,21 +1170,28 @@
   },
   {
     "kind": "character",
-    "key": "kon",
+    "key": "myura",
     "field": "gender",
     "value": null,
     "reason": "null value for \"gender\""
   },
   {
     "kind": "character",
-    "key": "kyouko kurahashi",
+    "key": "sakie satou",
     "field": "gender",
     "value": null,
     "reason": "null value for \"gender\""
   },
   {
     "kind": "character",
-    "key": "tenma momoe",
+    "key": "kyouko machi",
+    "field": "gender",
+    "value": null,
+    "reason": "null value for \"gender\""
+  },
+  {
+    "kind": "character",
+    "key": "yuki kusakabe",
     "field": "gender",
     "value": null,
     "reason": "null value for \"gender\""
@@ -1226,7 +1212,21 @@
   },
   {
     "kind": "character",
-    "key": "myura",
+    "key": "kon",
+    "field": "gender",
+    "value": null,
+    "reason": "null value for \"gender\""
+  },
+  {
+    "kind": "character",
+    "key": "kyouko kurahashi",
+    "field": "gender",
+    "value": null,
+    "reason": "null value for \"gender\""
+  },
+  {
+    "kind": "character",
+    "key": "tenma momoe",
     "field": "gender",
     "value": null,
     "reason": "null value for \"gender\""
@@ -1289,6 +1289,20 @@
   },
   {
     "kind": "character",
+    "key": "mei kinosaki",
+    "field": "gender",
+    "value": null,
+    "reason": "null value for \"gender\""
+  },
+  {
+    "kind": "character",
+    "key": "al",
+    "field": "gender",
+    "value": null,
+    "reason": "null value for \"gender\""
+  },
+  {
+    "kind": "character",
     "key": "takane enomoto",
     "field": "gender",
     "value": null,
@@ -1304,6 +1318,13 @@
   {
     "kind": "character",
     "key": "golem",
+    "field": "gender",
+    "value": null,
+    "reason": "null value for \"gender\""
+  },
+  {
+    "kind": "character",
+    "key": "hikari tsutsui",
     "field": "gender",
     "value": null,
     "reason": "null value for \"gender\""
@@ -1366,14 +1387,7 @@
   },
   {
     "kind": "character",
-    "key": "al",
-    "field": "gender",
-    "value": null,
-    "reason": "null value for \"gender\""
-  },
-  {
-    "kind": "character",
-    "key": "hikari tsutsui",
+    "key": "alka",
     "field": "gender",
     "value": null,
     "reason": "null value for \"gender\""
@@ -1408,13 +1422,6 @@
   },
   {
     "kind": "character",
-    "key": "alka",
-    "field": "gender",
-    "value": null,
-    "reason": "null value for \"gender\""
-  },
-  {
-    "kind": "character",
     "key": "kino",
     "field": "gender",
     "value": null,
@@ -1423,6 +1430,20 @@
   {
     "kind": "character",
     "key": "hermes",
+    "field": "gender",
+    "value": null,
+    "reason": "null value for \"gender\""
+  },
+  {
+    "kind": "character",
+    "key": "qt",
+    "field": "gender",
+    "value": null,
+    "reason": "null value for \"gender\""
+  },
+  {
+    "kind": "character",
+    "key": "ikaros",
     "field": "gender",
     "value": null,
     "reason": "null value for \"gender\""
@@ -1450,49 +1471,7 @@
   },
   {
     "kind": "character",
-    "key": "qt",
-    "field": "gender",
-    "value": null,
-    "reason": "null value for \"gender\""
-  },
-  {
-    "kind": "character",
-    "key": "ikaros",
-    "field": "gender",
-    "value": null,
-    "reason": "null value for \"gender\""
-  },
-  {
-    "kind": "character",
     "key": "guri",
-    "field": "gender",
-    "value": null,
-    "reason": "null value for \"gender\""
-  },
-  {
-    "kind": "character",
-    "key": "mei kinosaki",
-    "field": "gender",
-    "value": null,
-    "reason": "null value for \"gender\""
-  },
-  {
-    "kind": "character",
-    "key": "amira",
-    "field": "gender",
-    "value": null,
-    "reason": "null value for \"gender\""
-  },
-  {
-    "kind": "character",
-    "key": "rita",
-    "field": "gender",
-    "value": null,
-    "reason": "null value for \"gender\""
-  },
-  {
-    "kind": "character",
-    "key": "kaisar lidfard",
     "field": "gender",
     "value": null,
     "reason": "null value for \"gender\""
@@ -1514,6 +1493,27 @@
   {
     "kind": "character",
     "key": "chikage izumi",
+    "field": "gender",
+    "value": null,
+    "reason": "null value for \"gender\""
+  },
+  {
+    "kind": "character",
+    "key": "amira",
+    "field": "gender",
+    "value": null,
+    "reason": "null value for \"gender\""
+  },
+  {
+    "kind": "character",
+    "key": "rita",
+    "field": "gender",
+    "value": null,
+    "reason": "null value for \"gender\""
+  },
+  {
+    "kind": "character",
+    "key": "kaisar lidfard",
     "field": "gender",
     "value": null,
     "reason": "null value for \"gender\""
@@ -1562,14 +1562,14 @@
   },
   {
     "kind": "character",
-    "key": "yahiko myojin",
+    "key": "lehm brick",
     "field": "gender",
     "value": null,
     "reason": "null value for \"gender\""
   },
   {
     "kind": "character",
-    "key": "lehm brick",
+    "key": "yahiko myojin",
     "field": "gender",
     "value": null,
     "reason": "null value for \"gender\""
@@ -1604,6 +1604,20 @@
   },
   {
     "kind": "character",
+    "key": "afro samurai",
+    "field": "voiceActorJp",
+    "value": null,
+    "reason": "null value for \"voiceActorJp\""
+  },
+  {
+    "kind": "character",
+    "key": "lorraine vivie",
+    "field": "gender",
+    "value": null,
+    "reason": "null value for \"gender\""
+  },
+  {
+    "kind": "character",
     "key": "juugo",
     "field": "gender",
     "value": null,
@@ -1625,10 +1639,17 @@
   },
   {
     "kind": "character",
-    "key": "afro samurai",
-    "field": "voiceActorJp",
+    "key": "keigo oonishi",
+    "field": "gender",
     "value": null,
-    "reason": "null value for \"voiceActorJp\""
+    "reason": "null value for \"gender\""
+  },
+  {
+    "kind": "character",
+    "key": "shinji",
+    "field": "gender",
+    "value": null,
+    "reason": "null value for \"gender\""
   },
   {
     "kind": "character",
@@ -1681,42 +1702,7 @@
   },
   {
     "kind": "character",
-    "key": "keigo oonishi",
-    "field": "gender",
-    "value": null,
-    "reason": "null value for \"gender\""
-  },
-  {
-    "kind": "character",
-    "key": "shinji",
-    "field": "gender",
-    "value": null,
-    "reason": "null value for \"gender\""
-  },
-  {
-    "kind": "character",
-    "key": "shinichi kanou",
-    "field": "gender",
-    "value": null,
-    "reason": "null value for \"gender\""
-  },
-  {
-    "kind": "character",
-    "key": "lorraine vivie",
-    "field": "gender",
-    "value": null,
-    "reason": "null value for \"gender\""
-  },
-  {
-    "kind": "character",
     "key": "hildegard von mariendorf",
-    "field": "gender",
-    "value": null,
-    "reason": "null value for \"gender\""
-  },
-  {
-    "kind": "character",
-    "key": "honoka takamiya",
     "field": "gender",
     "value": null,
     "reason": "null value for \"gender\""
@@ -1730,14 +1716,14 @@
   },
   {
     "kind": "character",
-    "key": "kaoru tsunashi",
+    "key": "shinichi kanou",
     "field": "gender",
     "value": null,
     "reason": "null value for \"gender\""
   },
   {
     "kind": "character",
-    "key": "takumi kijima",
+    "key": "honoka takamiya",
     "field": "gender",
     "value": null,
     "reason": "null value for \"gender\""
@@ -1766,6 +1752,20 @@
   {
     "kind": "character",
     "key": "wilma etre von asgahan",
+    "field": "gender",
+    "value": null,
+    "reason": "null value for \"gender\""
+  },
+  {
+    "kind": "character",
+    "key": "kaoru tsunashi",
+    "field": "gender",
+    "value": null,
+    "reason": "null value for \"gender\""
+  },
+  {
+    "kind": "character",
+    "key": "takumi kijima",
     "field": "gender",
     "value": null,
     "reason": "null value for \"gender\""
@@ -1807,20 +1807,6 @@
   },
   {
     "kind": "character",
-    "key": "morgana",
-    "field": "gender",
-    "value": null,
-    "reason": "null value for \"gender\""
-  },
-  {
-    "kind": "character",
-    "key": "chocolove mcdonell",
-    "field": "gender",
-    "value": null,
-    "reason": "null value for \"gender\""
-  },
-  {
-    "kind": "character",
     "key": "aku",
     "field": "gender",
     "value": null,
@@ -1828,7 +1814,7 @@
   },
   {
     "kind": "character",
-    "key": "kamito kazehaya",
+    "key": "morgana",
     "field": "gender",
     "value": null,
     "reason": "null value for \"gender\""
@@ -1877,10 +1863,17 @@
   },
   {
     "kind": "character",
-    "key": "shigeru",
-    "field": "voiceActorJp",
+    "key": "chocolove mcdonell",
+    "field": "gender",
     "value": null,
-    "reason": "null value for \"voiceActorJp\""
+    "reason": "null value for \"gender\""
+  },
+  {
+    "kind": "character",
+    "key": "kamito kazehaya",
+    "field": "gender",
+    "value": null,
+    "reason": "null value for \"gender\""
   },
   {
     "kind": "character",

@@ -4,7 +4,7 @@ import { playersShort, playersWords } from './playerCounts';
 // A plain import, on purpose. Loaded on demand it saved 0.75 KB of the entry,
 // but Rolldown then split shared/ui into a second chunk the page preloads:
 // about 1 KB more to start with (measured 2026-11-16).
-import { markHowToSeen, readHowToSeen } from './howToSeen';
+import { markHowToSeen, readAnyHowToSeen, readHowToSeen } from './howToSeen';
 import GameLoading from './GameLoading';
 import { readFriendInvite, readInvite, stripInvite } from '../shared/utils/inviteLink';
 import PanelWipe from './PanelWipe';
@@ -12,6 +12,7 @@ import RecordButton from './RecordButton';
 import FriendsButton from './FriendsButton';
 import TitleScreen from './TitleScreen';
 import { readWelcomeSeen } from './welcomeSeen';
+import { KachiFace } from '../shared/components/Kachi';
 import { markRecordTipSeen, readRecordTip } from './recordTip';
 import { boardColumns } from './boardLayout';
 import { pinnedFirst, readPinnedGames, togglePinned, writePinnedGames } from './pinnedGames';
@@ -41,7 +42,7 @@ import { prefersStill } from '../shared/utils/motion';
 import { preloadGames } from '../shared/utils/lazyGame';
 import {
   CreditsModal, FeedbackModal, HUB_VIEWS, HowToSheet, ListManager, PrivacyModal, ProfilePicker, RecordScreen, FriendsScreen,
-  GameInvite, WelcomeModal,
+  GameInvite, KachiTour, WelcomeModal,
 } from './onDemand';
 import { nextGameChoices } from '../shared/utils/handoff';
 import { Backdrop, Badge, Banner, Button, GhostButton, HubButton, Icon, Kana, Screen } from '../shared/ui';
@@ -430,6 +431,9 @@ export default function HubScreen() {
   // for), and once answered, never again.
   const [welcomeDone, setWelcomeDone] = useState(() => readWelcomeSeen() || invite != null || friendInvite != null);
   const showWelcome = !welcomeDone && Object.keys(profiles).length === 0;
+  // Kachi's tour, only when asked for. Opened from the welcome it stands in its
+  // place, and the welcome is there again when it ends.
+  const [touring, setTouring] = useState(false);
 
   // The one line that points at the trophy, after a first finished game
   // (recordTip.js). Read again on the way back to the menu, which is when there
@@ -798,7 +802,7 @@ export default function HubScreen() {
             <Banner onDismiss={endRecordTip} className="mx-auto mb-5 max-w-2xl text-left">
               <div className="flex flex-wrap items-center gap-3">
                 <span className="flex min-w-0 flex-1 basis-56 items-center gap-2">
-                  <Icon name="trophy" className="shrink-0 text-xl text-pop-amber" />
+                  <KachiFace face="happy" className="h-11 w-11" />
                   Your wins and achievements are saved here.
                 </span>
                 <Button variant="secondary" size="sm" onClick={() => openRecord(activeProfile.id, 'hub')}>
@@ -853,10 +857,13 @@ export default function HubScreen() {
                 It replaced a one-line summary of the credits, which the
                 Credits link beside it already leads to. */}
             <span>A fan project, not affiliated with any studio or list site.</span>
-            {/* One group, so the three wrap together: on a phone the sentence
+            {/* One group, so the links wrap together: on a phone the sentence
                 took the first line with one link, and left the other two alone
                 on the second. */}
             <span className="flex items-center gap-x-2">
+              <button type="button" onClick={() => setTouring(true)} className={FOOTER_LINK}>
+                Tour
+              </button>
               <button type="button" onClick={() => setFeedback({ gameId: '' })} className={FOOTER_LINK}>
                 Feedback
               </button>
@@ -889,9 +896,14 @@ export default function HubScreen() {
             <PrivacyModal onClose={() => setShowPrivacy(false)} />
           </OnDemandDialog>
         )}
-        {showWelcome && !showPicker && (
+        {touring && (
+          <OnDemandDialog subject="the tour" onClose={() => setTouring(false)}>
+            <KachiTour onClose={() => setTouring(false)} />
+          </OnDemandDialog>
+        )}
+        {showWelcome && !showPicker && !touring && (
           <OnDemandDialog subject="the welcome" onClose={() => setWelcomeDone(true)}>
-            <WelcomeModal onClose={() => setWelcomeDone(true)} />
+            <WelcomeModal onClose={() => setWelcomeDone(true)} onTour={() => setTouring(true)} />
           </OnDemandDialog>
         )}
       </TopBar>
@@ -915,6 +927,7 @@ export default function HubScreen() {
         <OnDemandDialog subject="the rules" onClose={closeSheet}>
           <HowToSheet
             game={sheetGame}
+            first={!readAnyHowToSeen()}
             onClose={closeSheet}
             onFeedback={() => { closeSheet(); setFeedback({ gameId: sheetGame.id }); }}
           />

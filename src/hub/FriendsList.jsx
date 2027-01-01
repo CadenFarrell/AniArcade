@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import FriendRequest from '../shared/components/FriendRequest';
+import Kachi from '../shared/components/Kachi';
 import { useConfirm } from '../shared/hooks/useConfirm';
 import { useFriends } from '../shared/hooks/useFriends';
 import { useOnline } from '../shared/hooks/useOnline';
@@ -45,9 +46,9 @@ export default function FriendsList({ myName, games, invited = null, onRoom }) {
         )}
         {phase === 'loading' && <p className="text-sm text-fg-body">Loading your friends…</p>}
         {(phase === 'off' || phase === 'ready') && !rows.length && (
-          <p className="text-fg-body">
+          <Kachi face="grin">
             Nobody here yet. Play online together and add them from the lobby, or swap codes below.
-          </p>
+          </Kachi>
         )}
         {rows.length > 0 && (
           <ul>
