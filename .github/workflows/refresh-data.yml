@@ -113,8 +113,10 @@ jobs:
           OUT: ${{ runner.temp }}/out
         run: |
           if [ ! -s "$OUT/data.patch" ]; then echo 'Nothing changed.'; exit 0; fi
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # As whoever made the latest commit on main (Caden), not github-actions[bot]: this commit is
+          # cherry-picked onto main, and GitHub lists every author there as a contributor.
+          git config user.name "$(git log -1 --format=%an)"
+          git config user.email "$(git log -1 --format=%ae)"
           git switch -c data-refresh
           git apply --index --binary "$OUT/data.patch"
           git commit -q -m "Refresh the show and character data ($(date +%Y-%m))"
