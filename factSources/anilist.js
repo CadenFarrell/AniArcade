@@ -25,6 +25,7 @@ import {
 } from '../src/shared/utils/facts.js';
 import { toListEntry, summarizeGroupStats } from '../src/shared/utils/anilistFormat.js';
 import { groupIntoFranchises } from '../src/shared/utils/franchise.js';
+import { needsRefetch, overlayStats } from '../src/shared/utils/factRefresh.js';
 
 // One media per request. The staff and characters connections are both nested,
 // and AniList's complexity cap is per query — this is why there is no analogue
@@ -226,7 +227,8 @@ async function allStaffEdges(media, have, { cache, log }) {
         // Keep what is already in hand. A failed page costs this show a credit,
         // never the show.
         log(`      staff page ${page} failed: ${err.message}`);
-        break;
+        data = cache.last(file);
+        if (!data) break;
       }
       cache.write(file, data);
     }
@@ -247,14 +249,73 @@ export async function popularIds(limit, { cache, log }) {
     // forces a fresh ranking instead of re-serving the old one forever.
     const file = `anilist-popular-v4-p${page}.json`;
     const cached = cache.read(file);
-    const data = cached ?? await anilistRequest(POPULAR_QUERY, { page, perPage: PER_PAGE });
-    if (!cached) cache.write(file, data);
+    let data = cached;
+    if (!data) {
+      try {
+        data = await anilistRequest(POPULAR_QUERY, { page, perPage: PER_PAGE });
+        cache.write(file, data);
+      } catch (err) {
+        // On a refresh, yesterday's order beats no run at all.
+        data = cache.last(file);
+        if (!data) throw err;
+        log(`  popularity page ${page} kept as it was: ${err.message}`);
+      }
+    }
     const media = data?.Page?.media ?? [];
     ids.push(...media.map((m) => m.id));
     log(`  popularity page ${page} → ${ids.length} ids`);
     if (!data?.Page?.pageInfo?.hasNextPage || media.length === 0) break;
   }
   return ids.slice(0, limit);
+}
+
+/** Asks for the popularity order again: call before popularIds. */
+export function refreshPopular(limit, { cache }) {
+  cache.markStale(Array.from({ length: Math.ceil(limit / 50) + 1 }, (_, i) => `anilist-popular-v4-p${i + 1}.json`));
+}
+
+// Today's numbers, fifty shows a request: AniList counts a Page as one request however many
+// media it holds. The cast is the same first 25 MEDIA_QUERY takes, for their favourites.
+const STATS_QUERY = `
+query ($ids: [Int]) {
+  Page(perPage: 50) {
+    media(id_in: $ids, type: ANIME) {
+      id status endDate { year month day } popularity averageScore favourites
+      characters(sort: [ROLE, FAVOURITES_DESC], perPage: 25) { edges { node { id favourites } } }
+    }
+  }
+}`;
+
+/**
+ * `--refresh`: brings the cached answers up to date before anything reads them. Every cached
+ * show gets today's numbers; one that was unfinished when it was fetched is marked stale, so
+ * every source asks about it again. A batch that fails leaves its shows as they were.
+ * Returns the stale ids.
+ */
+export async function refreshCached(ids, { cache, log }) {
+  const cached = ids.filter((id) => cache.last(MEDIA_CACHE(id))?.Media);
+  const stale = [];
+  let updated = 0;
+  for (let i = 0; i < cached.length; i += 50) {
+    const batch = cached.slice(i, i + 50);
+    try {
+      const data = await anilistRequest(STATS_QUERY, { ids: batch });
+      for (const fresh of data?.Page?.media ?? []) {
+        const file = MEDIA_CACHE(fresh.id);
+        const old = cache.last(file);
+        if (!old?.Media) continue;
+        // Kept from the full fetch: writing the numbers in moves the file's own time.
+        const fetchedAt = old.fetchedAt ?? cache.writtenAt(file);
+        cache.write(file, { ...old, Media: overlayStats(old.Media, fresh), fetchedAt });
+        updated++;
+        if (needsRefetch(fresh, fetchedAt)) stale.push(fresh.id);
+      }
+    } catch (err) {
+      log(`  numbers batch at ${i} kept as it was: ${err.message}`);
+    }
+  }
+  log(`  numbers: ${updated}/${cached.length} cached shows updated, ${stale.length} to fetch again, ${ids.length - cached.length} new`);
+  return stale;
 }
 
 async function fetchMedia(anilistIds, { cache, log }) {
@@ -268,10 +329,12 @@ async function fetchMedia(anilistIds, { cache, log }) {
       try {
         data = await anilistRequest(MEDIA_QUERY, { id });
       } catch (err) {
-        log(`  [${done}/${anilistIds.length}] ${id} — SKIPPED: ${err.message}`);
+        const old = cache.last(file);
+        log(`  [${done}/${anilistIds.length}] ${id} — ${old ? 'KEPT AS IT WAS' : 'SKIPPED'}: ${err.message}`);
+        if (old?.Media) out.push(old.Media);
         continue;
       }
-      cache.write(file, data);
+      cache.write(file, { ...data, fetchedAt: Date.now() });
       log(`  [${done}/${anilistIds.length}] fetched ${id}`);
     }
     if (data?.Media) out.push(data.Media);
@@ -330,6 +393,7 @@ async function sourceYearRows(groups, byId, { cache, log }) {
         works.set(id, work);
       }
     } catch (err) {
+      for (const id of batch) { const old = cache.last(SOURCE_CACHE(id)); if (old) works.set(id, old); }
       log(`  source works batch at ${i} SKIPPED: ${err.message}`);
     }
   }
@@ -380,6 +444,7 @@ async function episodeRows(groups, { cache, log }) {
         lists.set(id, list);
       }
     } catch (err) {
+      for (const id of batch) { const old = cache.last(EPISODES_CACHE(id)); if (old) lists.set(id, old); }
       log(`  episode titles batch at ${i} SKIPPED: ${err.message}`);
     }
   }

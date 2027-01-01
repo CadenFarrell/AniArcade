@@ -24,7 +24,10 @@ time propping a phone up.
 
 ## The moves deck (`moves.js`)
 
-Handwritten, since no data source has moves. The rules for an entry are in the file's header: a body
+Handwritten, since no data source has moves, and every one checked against its show's Fandom wiki
+(2026-12-31, Caden's rule: fix or drop what the wiki cannot confirm). `moveSources.js` names the page
+for each, `moves.test.js` fails a move without one, and `node scripts/check-moves.js` reads them
+again (`--find <wiki> "phrase"` looks for a new one). A dropped id is never reused. The rules for an entry are in the file's header: a body
 can act it, it is on screen in the anime, a doubtful name is left out, and no two moves share an
 answer (`moves.test.js`). A move belongs to a show by the START of a list title, in whole words
 (`isShow`), so "Naruto" covers "Naruto: Shippuden" and "Demon Slayer" covers its arcs. It is not

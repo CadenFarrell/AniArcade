@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  MAX_ENDINGS, MAX_OPENINGS, MIN_POSTS, deepghsIndex, looksFor, looksFromTags, looksNameKey, originFromWikidata,
+  MAX_ENDINGS, MAX_OPENINGS, MIN_POSTS, checkLooks, coloursFromText, deepghsIndex, looksFromInfobox, looksFromPage, looksFor, looksFromTags, looksNameKey, originFromWikidata,
   seriesMatches, songKey, themesFromAnimeThemes,
 } from './outsideFacts';
 import { validateFact } from './facts';
@@ -192,5 +192,44 @@ describe('DeepGHS looks', () => {
     expect(looksFor(index, { name: 'Broly', gender: 'Male', titles: ['Dragon Ball'] })).toBeNull();
     // Too few tagged pictures to trust.
     expect(looksFor(index, { name: 'Obscure Girl', gender: 'Female', titles: ['Black Clover'] })).toBeNull();
+  });
+});
+
+describe('looks against a wiki', () => {
+  it("reads a wiki's own colour words", () => {
+    expect(coloursFromText('hair', 'Raven')).toEqual(['black']);
+    expect(coloursFromText('hair', 'Dark Brown (dyed blonde)').sort()).toEqual(['black', 'blonde', 'brown']);
+    expect(coloursFromText('eyes', 'Unknown')).toEqual([]);
+  });
+
+  it('reads the infobox, past links, references and files', () => {
+    const page = `{{Character
+| name = [[Himmel]]
+| hair color = [[Hair|Blue]]<ref>Chapter 1: red</ref>
+| eye_colour = Light Blue
+| affiliation = Green Party
+}}`;
+    expect(looksFromInfobox(page)).toEqual({ hair: ['blue'], eyes: ['blue'] });
+  });
+
+  it('falls back to the Appearance section for what the infobox leaves out', () => {
+    const page = '{{Character\n| hair = Pink\n}}\n==Appearance==\nShe is short with long black hair. Her eyes are green.\n==Plot==\nHe has red eyes.';
+    expect(looksFromPage(page)).toEqual({ hair: ['pink'], eyes: ['green'] });
+  });
+
+  it('drops only the trait the wiki clearly disagrees with, and keeps glasses', () => {
+    expect(checkLooks({ hair: ['white'], eyes: ['blue'], glasses: true }, { hair: ['blue'], eyes: ['blue'] })).toEqual({
+      looks: { eyes: ['blue'], glasses: true }, dropped: [{ trait: 'hair', pack: ['white'], wiki: ['blue'] }],
+    });
+  });
+
+  it('keeps a near colour, and everything a wiki says nothing about', () => {
+    const looks = { hair: ['grey'], eyes: ['red'], glasses: false };
+    expect(checkLooks(looks, { hair: ['white'], eyes: [] })).toEqual({ looks, dropped: [] });
+    expect(checkLooks(looks, undefined)).toEqual({ looks, dropped: [] });
+  });
+
+  it('has no looks left once every colour is dropped', () => {
+    expect(checkLooks({ hair: ['white'], glasses: false }, { hair: ['blue'] }).looks).toBeNull();
   });
 });

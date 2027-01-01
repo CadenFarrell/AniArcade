@@ -14,7 +14,7 @@
 // The names that break the rule (One Piece's) are in dubNameTable.js by hand.
 //
 // Every answer is kept in .anilist-cache/names/, so a run that dies picks up where
-// it stopped. Delete that folder for a fresh one.
+// it stopped. `--refresh` (npm run refresh) asks for them all again.
 //
 // Airing shows are included, unlike generateCasts.js: a name does not change as
 // a cast grows. A character nobody had heard of on the day this ran simply reads
@@ -38,6 +38,9 @@ const flag = (name) => {
 const LIMIT = Number(flag('--limit') ?? 2000);
 if (!Number.isInteger(LIMIT) || LIMIT < 1) throw new Error('--limit takes a whole number');
 const REVIEW = flag('--review');
+// `--refresh` asks again for any answer over a day old, so a run that dies still picks up.
+const REFRESH = process.argv.includes('--refresh');
+const DAY = 86_400_000;
 
 // Anybody an import can bring in at its default settings, and a margin: every
 // lead, and supporting characters at half the default favourites threshold.
@@ -48,8 +51,13 @@ const BATCH = 50;
 async function ask(query, variables = {}) {
   const key = crypto.createHash('sha1').update(JSON.stringify([query, variables])).digest('hex');
   const file = path.join(CACHE, `${key}.json`);
-  if (fs.existsSync(file)) return JSON.parse(fs.readFileSync(file, 'utf8'));
-  const data = await anilistRequest(query, variables);
+  const cached = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
+  if (cached && !(REFRESH && Date.now() - fs.statSync(file).mtimeMs > DAY)) return cached;
+  let data;
+  try { data = await anilistRequest(query, variables); } catch (err) {
+    if (!cached) throw err;
+    return cached;
+  }
   fs.mkdirSync(CACHE, { recursive: true });
   fs.writeFileSync(file, JSON.stringify(data));
   return data;

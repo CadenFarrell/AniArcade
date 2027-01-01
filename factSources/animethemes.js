@@ -81,26 +81,28 @@ async function postQuery(query, variables, log) {
 // shape the cache has always held (`name`, a string song title, `artists`).
 const slim = (anime) => ({
   name: anime?.title?.romaji ?? null,
-  animethemes: (anime?.animethemes ?? []).map((t) => ({
+  animethemes: (anime?.themes ?? []).map((t) => ({
     type: t?.type ?? null,
     sequence: t?.sequence ?? null,
     group: t?.group?.name ?? null,
     song: t?.song
       ? {
         title: t.song.title?.romaji ?? null,
-        artists: (t.song.performances ?? []).map((p) => ({ name: p?.artist?.name?.main ?? null })),
+        // Credits name writers too, and a group once per member singing: performers only, once each.
+        artists: [...new Set((t.song.staff ?? []).filter((s) => s?.role === 'Performance').map((s) => s.artist?.name?.main).filter(Boolean))]
+          .map((name) => ({ name })),
       }
       : null,
   })),
 });
 
 const BY_ANILIST = `query ByAniList($ids: [Int!]!) {
-  findAnimeByExternalSite(site: ANILIST, id: $ids) {
+  filterAnimeByExternalSite(site: ANILIST, id: $ids) {
     title { romaji }
-    resources(site: ANILIST) { nodes { site externalId } }
-    animethemes {
+    resourcesV2 { site externalId }
+    themes {
       type sequence group { name }
-      song { title { romaji } performances { artist { name { main } } } }
+      song { title { romaji } staff { role artist { name { main } } } }
     }
   }
 }`;
@@ -109,10 +111,10 @@ async function fetchBatch(ids, log) {
   const byId = new Map(ids.map((id) => [id, []]));
   // GraphQL does not page this list, so one request answers the whole batch.
   const data = await postQuery(BY_ANILIST, { ids }, log);
-  for (const anime of data?.findAnimeByExternalSite ?? []) {
+  for (const anime of data?.filterAnimeByExternalSite ?? []) {
     // A record can carry several AniList resources (a split cour); it belongs
     // to every requested id among them.
-    for (const r of anime?.resources?.nodes ?? []) {
+    for (const r of anime?.resourcesV2 ?? []) {
       if (r?.site !== 'ANILIST') continue;
       const id = Number(r.externalId);
       if (byId.has(id)) byId.get(id).push(slim(anime));
@@ -144,6 +146,7 @@ export async function collectThemes(groups, { cache, log }) {
       }
       log(`    ${Math.min(i + BATCH, missing.length)}/${missing.length}`);
     } catch (err) {
+      for (const id of batch) { const old = cache.last(CACHE(id)); if (old) records.set(id, old); }
       log(`    batch at ${i} SKIPPED: ${err.message}`);
     }
   }

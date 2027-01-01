@@ -4,6 +4,7 @@
  *
  * Regenerate with: npm run generate:facts  [-- --limit 1000]
  * Only overrides.json changed: npm run generate:facts -- --overrides-only
+ * Today's numbers and unfinished shows asked for again: -- --refresh (npm run refresh does it)
  *
  * Writes public/facts/pack-v<N>.json and public/facts/index.json. Both are checked
  * in: public/ is copied verbatim into dist/, so `firebase deploy --only hosting`
@@ -20,23 +21,32 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { validateFact, META_FIELDS, SECTION_FOR } from './src/shared/utils/facts.js';
+import { nextPackVersion } from './src/shared/utils/factRefresh.js';
 import { ANIME_CATALOG } from './animeCatalog.js';
-import { collect, popularIds } from './factSources/anilist.js';
+import { collect, popularIds, refreshCached, refreshPopular } from './factSources/anilist.js';
+import { addPendingShows, openCache } from './factSources/cache.js';
 import { collectThemes } from './factSources/animethemes.js';
 import { collectOrigins } from './factSources/wikidata.js';
 import { collectLooks } from './factSources/deepghs.js';
+import { dropWrongLooks } from './factSources/fandomLooks.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // Deliberately NOT .anilist-cache/. That directory holds anime-<id>-p<n>.json
 // from generateProfiles.js's very different query, and somebody clearing it to
 // force a profile refetch should not silently reset an hour of fact fetching.
-const CACHE_DIR = path.join(__dirname, '.facts-cache');
+// FACTS_CACHE_DIR lets a worktree use the main checkout's cache (gitignored, so not copied).
+const CACHE_DIR = process.env.FACTS_CACHE_DIR || path.join(__dirname, '.facts-cache');
 const OUT_DIR = path.join(__dirname, 'public', 'facts');
 const REVIEW_DIR = path.join(__dirname, 'facts');
 const OVERRIDES = path.join(REVIEW_DIR, 'overrides.json');
 const REJECTED = path.join(REVIEW_DIR, 'rejected.json');
+// Colours a show's wiki disagreed with. Read it after a run: a wiki can be the wrong one.
+const LOOKS_DROPPED = path.join(REVIEW_DIR, 'looks-dropped.json');
 
+// The next number after the live pack's, every run: the FILE NAME has to move with
+// the content, since browsers keep a pack for a year (firebase.json).
+//
 // v2 added popularityRank; v3 pages past the first 20 staff entries, filling
 // composer and series-composition credits v2 never reached. A new file rather
 // than a rewrite, because the pack file is the half that is cached hard — see
@@ -63,9 +73,11 @@ const REJECTED = path.join(REVIEW_DIR, 'rejected.json');
 // DeepGHS's character index, for AniQuiz's Looks topic and AniOut's hair check.
 //
 // v8 corrects character looks through overrides.json. No new field: the number
-// moves because the FILE NAME must. Browsers keep a pack for good, so a fix under
-// the old name would never reach anyone who had already played.
-const PACK_VERSION = 8;
+// moved because the file name had to.
+//
+// v9 is the first with looks checked against each show's own wiki, and the first the
+// refresh command numbers by itself.
+const PACK_VERSION = nextPackVersion(readJson(path.join(OUT_DIR, 'index.json'), null)?.current);
 const PACK_FILE = `pack-v${PACK_VERSION}.json`;
 // Top 1000 by popularity, which after franchise grouping is a few hundred fewer
 // subjects. 500 left most of what a player actually imports outside the pack,
@@ -75,18 +87,7 @@ const DEFAULT_LIMIT = 1000;
 
 const log = (msg) => console.log(msg);
 
-const cache = {
-  read(file) {
-    try {
-      const p = path.join(CACHE_DIR, file);
-      return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null;
-    } catch { return null; }
-  },
-  write(file, data) {
-    fs.mkdirSync(CACHE_DIR, { recursive: true });
-    fs.writeFileSync(path.join(CACHE_DIR, file), JSON.stringify(data));
-  },
-};
+const cache = openCache(CACHE_DIR);
 
 function readJson(file, fallback) {
   try {
@@ -165,14 +166,13 @@ function applyOverrides(pack, overrides) {
  * `--overrides-only`: applies overrides.json to the pack already in public/facts
  * and writes the result as PACK_FILE, fetching nothing. For a hand correction: a
  * full run without its cache takes hours, and may bring in unrelated upstream
- * changes. Bump PACK_VERSION first (it refuses to write over the live pack). It can
- * only apply what overrides.json says NOW: taking an override out does not bring
+ * changes. It can only
+ * apply what overrides.json says NOW: taking an override out does not bring
  * back the generated value, which needs a full run.
  */
 function reapplyOverrides() {
   const manifest = readJson(path.join(OUT_DIR, 'index.json'), null);
   if (!manifest?.current) throw new Error('public/facts/index.json names no pack');
-  if (manifest.current === PACK_FILE) throw new Error(`${PACK_FILE} is live already: bump PACK_VERSION first`);
   const old = path.join(OUT_DIR, manifest.current);
   const pack = JSON.parse(fs.readFileSync(old, 'utf8'));
   pack.version = PACK_VERSION;
@@ -204,6 +204,7 @@ async function main() {
   if (process.argv.includes('--overrides-only')) { reapplyOverrides(); return; }
   const limit = argLimit();
   const explicitIds = argIds();
+  const refresh = process.argv.includes('--refresh') && !explicitIds;
   console.log('🎌  AniArcade Fact Pack Generator (sources: AniList, AnimeThemes, Wikidata)\n');
 
   let subjects;
@@ -219,12 +220,20 @@ async function main() {
     // catalog guarantees the shows they actually watch are present regardless of
     // where they fall on that curve.
     console.log(`Resolving subjects (top ${limit} by popularity + ${Object.keys(ANIME_CATALOG).length} catalog shows)…`);
+    if (refresh) refreshPopular(limit, { cache });
     const popular = await popularIds(limit, { cache, log });
     popular.forEach((id, i) => { if (!ranks.has(id)) ranks.set(id, i + 1); });
     const catalog = Object.values(ANIME_CATALOG).map((c) => c.anilistId);
     subjects = [...new Set([...popular, ...catalog])];
   }
   console.log(`  ${subjects.length} unique subjects\n`);
+
+  if (refresh) {
+    console.log('Refreshing…');
+    const stale = await refreshCached(subjects, { cache, log });
+    cache.markStale(stale);
+    addPendingShows(cache, stale);
+  }
 
   console.log('Fetching…');
   const { rows, meta } = await collect(subjects, { cache, log, ranks });
@@ -240,7 +249,8 @@ async function main() {
   rows.push(...await collectOrigins(meta.groups, { cache, log }));
   console.log('Character looks (DeepGHS)…');
   const genders = new Map(rows.filter((r) => r.kind === 'character' && r.field === 'gender').map((r) => [r.key, r.value]));
-  rows.push(...await collectLooks(meta.cast, meta.groups, genders, { cache, log }));
+  const looks = await collectLooks(meta.cast, meta.groups, genders, { cache, log });
+  rows.push(...await dropWrongLooks(looks, meta.cast, { cache, log, report: LOOKS_DROPPED }));
 
   // Validation is not a formality — it is the only thing standing between a
   // source adapter's bad day and a clue read aloud to a table. Rejects are
@@ -312,6 +322,13 @@ async function main() {
     facts: accepted + net,
   };
   fs.writeFileSync(path.join(OUT_DIR, 'index.json'), `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
+  // The manifest is the only thing that names a pack, and it now names this one. An --ids
+  // pack holds only those shows, so it never takes the real one's place on disk.
+  if (!explicitIds) {
+    for (const old of fs.readdirSync(OUT_DIR)) {
+      if (old !== PACK_FILE && /^pack-v\d+\.json$/.test(old)) fs.rmSync(path.join(OUT_DIR, old));
+    }
+  }
   fs.writeFileSync(REJECTED, `${JSON.stringify(rejected, null, 2)}\n`, 'utf8');
 
   console.log(`\n✅  ${showCount} shows · ${charCount} characters · ${manifest.facts} facts`);

@@ -39,11 +39,12 @@ import { episodesBefore, seasonNumbers } from './src/shared/utils/seasonNumber.j
 import { STILLS_SEASONS } from './stillsSeasons.js';
 import { ANIME_CATALOG } from './animeCatalog.js';
 import { popularIds } from './factSources/anilist.js';
+import { clearPendingShows, openCache, pendingShows } from './factSources/cache.js';
 import { kitsuEpisodes } from './factSources/kitsuStills.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(ROOT, 'public', 'stills');
-const CACHE_DIR = path.join(ROOT, '.facts-cache');
+const CACHE_DIR = process.env.FACTS_CACHE_DIR || path.join(ROOT, '.facts-cache');
 
 const limitFlag = process.argv.indexOf('--limit');
 const LIMIT = limitFlag >= 0 ? Number(process.argv[limitFlag + 1]) : 1000;
@@ -51,18 +52,10 @@ if (!Number.isInteger(LIMIT) || LIMIT < 1) throw new Error('--limit takes a whol
 
 const log = (msg) => console.log(msg);
 
-const cache = {
-  read(file) {
-    try {
-      const p = path.join(CACHE_DIR, file);
-      return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null;
-    } catch { return null; }
-  },
-  write(file, data) {
-    fs.mkdirSync(CACHE_DIR, { recursive: true });
-    fs.writeFileSync(path.join(CACHE_DIR, file), JSON.stringify(data));
-  },
-};
+const cache = openCache(CACHE_DIR);
+// `--refresh`, after generateFacts.js's: ask again about the shows it found unfinished.
+const REFRESH = process.argv.includes('--refresh');
+if (REFRESH) cache.markStale(pendingShows(cache));
 
 // Fifty media a request, like the fact generator's EPISODES_QUERY: the episode
 // list is a plain field, not a connection, so a full page stays inside
@@ -97,6 +90,7 @@ async function stillsMedia(ids) {
         out.set(id, media);
       }
     } catch (err) {
+      for (const id of batch) { const old = cache.last(STILLS_CACHE(id)); if (old) out.set(id, old); }
       log(`  stills batch at ${i} SKIPPED: ${err.message}`);
     }
     log(`  stills: ${Math.min(i + 50, missing.length)}/${missing.length} fetched`);
@@ -340,6 +334,7 @@ async function main() {
   const kb = (n) => `${Math.round(n / 1024)} KB`;
   // Coverage printed every run: the frames come from a source this repo does
   // not control, and a quiet drop looks exactly like a working run.
+  if (REFRESH) clearPendingShows(cache);
   log(`\nWrote public/stills/${version}/: ${files} of ${groups.length} franchises have frames`
     + ` (${Math.round((100 * files) / Math.max(1, groups.length))}%), ${withLater} with later seasons`);
   log(`  index ${kb(indexBody.length)} (${kb(zlib.gzipSync(indexBody).length)} gzipped);`

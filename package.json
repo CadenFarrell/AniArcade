@@ -19,6 +19,7 @@
     "generate:casts": "node generateCasts.js",
     "generate:stills": "node generateStills.js",
     "generate:names": "node generateNames.js",
+    "refresh": "node scripts/refresh-data.js",
     "generate:popular": "node generatePopular.js",
     "playtest": "node playtest/run.js",
     "playtest:online": "node playtest/run.js --layer online",

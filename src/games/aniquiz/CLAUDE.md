@@ -321,7 +321,11 @@ Then the unconfirmed lines were settled (same day, the user's call on Claude's r
 26 dropped, kept only where the wording is a set phrase no paraphrase can drift from — romaji
 catchphrases and chants ("Za Warudo", "Aschente", "Tutturu", "Tensa Zangetsu", "Ki ni
 narimasu", "kamimashita", "Onii-sama", "Anone"), "I am the bone of my sword" and Pokémon's
-two dub catchphrases. 380 lines over 178 shows, only those 11 unconfirmed. **No per-show cap**: Naruto's 16 lines beside 79
+two dub catchphrases. 380 lines over 178 shows, only those 11 unconfirmed.
+**Since 2026-12-31 none is** (Caden asked for sourced data and no line lost): ten took the wording a
+source has, the familiar ending still accepted as an `alt`, and the last eleven were found in Japanese
+subtitles (`jpsubs`: a line kept in Japanese is never in an English transcript) or a wiki page the cue
+reader skips. `PINS` in `check-lines.js` names the file and the words for each. **No per-show cap**: Naruto's 16 lines beside 79
 one-line shows looked like crowding, but the deal picks a show before a clue (`drawByShow`,
 below), so a big show only adds variety across games — a cap would only lose lines.
 

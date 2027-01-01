@@ -1,6 +1,9 @@
 // The moves deck: famous attacks, poses and gestures somebody can act out in a
 // living room. No data source the arcade reads has these (not AniList, not the
 // fact pack), so this file IS the data, hand-edited like aniquiz/famousLines.js.
+// Every move is checked against its show's Fandom wiki, and moveSources.js names
+// the page: a move with no page describing it does not go in (Caden's call,
+// 2026-12-31). `node scripts/check-moves.js` checks them all.
 //
 // The rules every entry follows:
 //
@@ -17,8 +20,9 @@
 // "Demon Slayer" is "Demon Slayer: Kimetsu no Yaiba" and every arc of it
 // (isShow below). A move is dealt only at a table with its show on a list.
 //
-// Ids are what a room and this device's recent deals store, so never reuse one.
-import { words } from '../../shared/utils/nameMatch';
+// Ids are what a room and this device's recent deals store, so never reuse one
+// (dropped, with no page to back them: naruto-run, akira-slide).
+import { words } from '../../shared/utils/nameMatch.js';
 
 const m = (id, name, by, shows, accept = []) => ({ id, name, by, shows: [shows].flat(), accept });
 
@@ -29,7 +33,6 @@ export const MOVES = [
   m('shadow-clone', 'Shadow Clone Jutsu', 'Naruto', 'Naruto', ['shadow clone', 'shadow clones', 'kage bunshin', 'kage bunshin no jutsu']),
   m('fireball-jutsu', 'Fireball Jutsu', 'Sasuke', 'Naruto', ['fireball', 'fire style fireball jutsu', 'fire style', 'katon', 'katon gokakyu no jutsu']),
   m('summoning-jutsu', 'Summoning Jutsu', 'Jiraiya', 'Naruto', ['summoning', 'kuchiyose', 'kuchiyose no jutsu']),
-  m('naruto-run', 'The Naruto Run', 'Naruto', 'Naruto', ['naruto running', 'ninja run']),
   m('byakugan', 'Byakugan', 'Neji and Hinata', 'Naruto', ['white eye']),
   m('sharingan', 'Sharingan', 'Sasuke and Kakashi', 'Naruto', ['copy wheel eye']),
   m('rasenshuriken', 'Rasenshuriken', 'Naruto', 'Naruto', ['wind style rasenshuriken', 'rasen shuriken']),
@@ -37,7 +40,7 @@ export const MOVES = [
   m('drunken-fist', 'Drunken Fist', 'Rock Lee', 'Naruto', ['drunk rock lee', 'drunken boxing']),
   m('shadow-possession', 'Shadow Possession Jutsu', 'Shikamaru', 'Naruto', ['shadow possession', 'shadow paralysis', 'kagemane', 'kagemane no jutsu']),
   m('forehead-poke', 'Itachi’s Forehead Poke', 'Itachi', 'Naruto', ['forehead poke', 'itachi poke', 'poking sasuke’s forehead']),
-  m('sand-coffin', 'Sand Coffin', 'Gaara', 'Naruto', ['sand burial', 'sabaku kyu']),
+  m('sand-coffin', 'Sand Coffin', 'Gaara', 'Naruto', ['sabaku kyu']),
   m('sixty-four-palms', 'Eight Trigrams Sixty-Four Palms', 'Neji', 'Naruto', ['64 palms', 'sixty four palms', 'eight trigrams 64 palms', '8 trigrams 64 palms']),
   m('shinra-tensei', 'Shinra Tensei', 'Pain', 'Naruto', ['almighty push']),
   m('eight-gates', 'Eight Gates', 'Might Guy', 'Naruto', ['eight inner gates', '8 gates', 'opening the gates']),
@@ -184,7 +187,7 @@ export const MOVES = [
   m('moon-tiara', 'Moon Tiara Action', 'Sailor Moon', ['Sailor Moon', 'Pretty Guardian Sailor Moon', 'Pretty Soldier Sailor Moon'], ['moon tiara magic', 'moon tiara', 'moon tiara boomerang']),
   m('punish-you', 'In the Name of the Moon, I’ll Punish You', 'Sailor Moon', ['Sailor Moon', 'Pretty Guardian Sailor Moon', 'Pretty Soldier Sailor Moon'], ['in the name of the moon', 'i’ll punish you', 'ill punish you', 'sailor moon pose']),
   m('poke-ball', 'Throwing a Poké Ball', 'Ash', ['Pokemon', 'Pokémon'], ['poke ball', 'pokeball', 'throwing a pokeball', 'catching a pokemon', 'pokemon go', 'i choose you', 'pikachu i choose you']),
-  m('thunderbolt', 'Thunderbolt', 'Pikachu', ['Pokemon', 'Pokémon'], ['pikachu thunderbolt', 'thunder shock', 'thundershock', '10 man volt', '100000 volts']),
+  m('thunderbolt', 'Thunderbolt', 'Pikachu', ['Pokemon', 'Pokémon'], ['pikachu thunderbolt', '10 man volt', '100000 volts']),
   m('blasting-off', 'Team Rocket Blasting Off Again', 'Team Rocket', ['Pokemon', 'Pokémon'], ['blasting off', 'blasting off again', 'team rocket blasting off', 'team rocket’s blasting off again', 'looks like team rocket’s blasting off again']),
   m('digivolve', 'Digivolving', 'The Digimon', 'Digimon', ['digivolve', 'digivolution', 'evolution']),
   m('draw-card', 'Drawing a Card', 'Yugi', ['Yu-Gi-Oh', 'Yu☆Gi☆Oh'], ['draw', 'draw a card', 'my turn draw', 'heart of the cards', 'i draw', 'its time to duel', 'it’s time to duel']),
@@ -197,7 +200,7 @@ export const MOVES = [
   m('gendo-pose', 'The Gendo Pose', 'Gendo', ['Neon Genesis Evangelion', 'Evangelion'], ['gendo', 'gendo sitting', 'gendo hands']),
   m('at-field', 'A.T. Field', 'The Evas', ['Neon Genesis Evangelion', 'Evangelion'], ['at field', 'absolute terror field']),
   m('congratulations', 'Congratulations!', 'Everyone around Shinji', ['Neon Genesis Evangelion', 'Evangelion'], ['omedetou', 'congratulations scene', 'clapping for shinji']),
-  m('giga-drill', 'Giga Drill Breaker', 'Simon', ['Gurren Lagann', 'Tengen Toppa Gurren Lagann'], ['giga drill break', 'giga drill']),
+  m('giga-drill', 'Giga Drill Break', 'Simon', ['Gurren Lagann', 'Tengen Toppa Gurren Lagann'], ['giga drill breaker', 'giga drill']),
   m('kamina-point', 'Pointing to the Heavens', 'Kamina', ['Gurren Lagann', 'Tengen Toppa Gurren Lagann'], ['kamina pose', 'kamina pointing', 'pointing at the sky', 'pierce the heavens']),
   m('salt-splash', 'Salt Splash', 'Reigen', 'Mob Psycho 100', ['reigen salt', 'throwing salt', 'salt']),
   m('mad-scientist', 'Hououin Kyouma’s Phone Call', 'Okabe', 'Steins;Gate', ['el psy kongroo', 'el psy congroo', 'el psy kongoroo', 'talking on the phone', 'okabe phone', 'okabe on the phone', 'hououin kyouma', 'mad scientist']),
@@ -220,7 +223,7 @@ export const MOVES = [
   m('wind-scar', 'Wind Scar', 'Inuyasha', ['InuYasha', 'Yashahime'], ['kaze no kizu']),
   m('wind-tunnel', 'Wind Tunnel', 'Miroku', ['InuYasha', 'Yashahime'], ['kazaana', 'miroku’s hand']),
   m('sit-boy', 'Sit, Boy!', 'Kagome', 'InuYasha', ['sit boy', 'sit', 'osuwari']),
-  m('soul-resonance', 'Soul Resonance', 'Maka and Soul', 'Soul Eater', ['witch hunter', 'soul eater resonance']),
+  m('soul-resonance', 'Soul Resonance', 'Maka and Soul', 'Soul Eater', ['soul eater resonance']),
 
   // Comedy, dances and everyday
   m('chika-dance', 'The Chika Dance', 'Chika', ['Kaguya-sama', 'Kaguya sama'], ['chika dance', 'chika’s dance', 'chikatto chika chika']),
@@ -235,8 +238,7 @@ export const MOVES = [
   m('yes-my-lord', 'Yes, My Lord', 'Sebastian', 'Black Butler', ['sebastian bow', 'sebastian bowing', 'simply one hell of a butler', 'one hell of a butler']),
   m('soma-headband', 'Soma Tying His Headband', 'Soma', 'Food Wars', ['soma headband', 'tying a headband', 'headband', 'tying his headband']),
   m('atatata', 'Hundred Crack Fist', 'Kenshiro', 'Fist of the North Star', ['atatata', 'atatatata', 'hokuto hyakuretsu ken', 'hundred rending fists', 'you are already dead', 'youre already dead', 'omae wa mou shindeiru', 'hundred crack fist of the north star']),
-  m('akira-slide', 'The Akira Bike Slide', 'Kaneda', 'Akira', ['akira slide', 'bike slide', 'motorcycle slide', 'kaneda slide']),
-  m('monogatari-tilt', 'The Head Tilt', 'Senjougahara', ['Bakemonogatari', 'Monogatari', 'Nisemonogatari'], ['head tilt', 'shaft head tilt', 'shaft tilt']),
+  m('monogatari-tilt', 'The Head Tilt', 'Everyone', ['Bakemonogatari', 'Monogatari', 'Nisemonogatari'], ['head tilt', 'shaft head tilt', 'shaft tilt']),
   m('hanako-knock', 'Knocking Three Times for Hanako', 'Yashiro', 'Toilet-bound Hanako-kun', ['knocking three times', 'summoning hanako', 'knocking on the toilet door', 'hanako are you there']),
   m('finger-crack', 'Kaneki Cracking His Finger', 'Kaneki', 'Tokyo Ghoul', ['kaneki finger crack', 'cracking finger', 'finger crack', 'cracking fingers', 'cracking a finger', 'kaneki cracking fingers', '1000 minus 7']),
   m('no-face', 'No-Face Offering Gold', 'No-Face', 'Spirited Away', ['no face', 'no face gold', 'no face giving gold', 'offering gold']),

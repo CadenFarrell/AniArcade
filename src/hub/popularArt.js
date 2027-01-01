@@ -234,8 +234,8 @@ export const POPULAR = { animeList: [
     "imageUrl": "https://s4.anilist.co/file/anilistcdn/character/large/b88572-IzTwXEHSobRs.jpg"
    },
    {
-    "name": "Rem",
-    "imageUrl": "https://s4.anilist.co/file/anilistcdn/character/large/b88575-Ayu8UPDA8NS6.png"
+    "name": "Subaru Natsuki",
+    "imageUrl": "https://s4.anilist.co/file/anilistcdn/character/large/b88573-F8yMTK9GhnTA.png"
    }
   ]
  },
