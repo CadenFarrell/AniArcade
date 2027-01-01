@@ -1,5 +1,5 @@
 {
-  "version": 9,
+  "version": 10,
   "shows": {
     "5 centimeters per second": {
       "anilistId": 1689,
@@ -29,8 +29,8 @@
       "tags": [
         "Coming of Age",
         "Heterosexual",
-        "Denpa",
         "Travel",
+        "Denpa",
         "Trains",
         "Male Protagonist"
       ],
@@ -165,8 +165,8 @@
         "Sci-Fi"
       ],
       "tags": [
-        "War",
         "Class Struggle",
+        "War",
         "Military",
         "Dystopian",
         "Survival",
@@ -268,8 +268,8 @@
         "Psychological"
       ],
       "tags": [
-        "Mafia",
         "Revenge",
+        "Mafia",
         "Crime",
         "Male Protagonist",
         "Gangs",
@@ -475,8 +475,8 @@
         "Male Protagonist",
         "Heterosexual",
         "School",
-        "Shounen",
-        "Inseki"
+        "Inseki",
+        "Shounen"
       ],
       "originalYear": 2020,
       "themes": [
@@ -1085,7 +1085,7 @@
         "Female Protagonist",
         "Henshin",
         "Kemonomimi",
-        "Family Life"
+        "Urban Fantasy"
       ],
       "themes": [
         {
@@ -1234,8 +1234,8 @@
         "Virtual World",
         "Video Games",
         "Henshin",
-        "Love Triangle",
         "Heterosexual",
+        "Love Triangle",
         "Male Protagonist"
       ],
       "originalYear": 2009,
@@ -1362,8 +1362,8 @@
       "tags": [
         "Revenge",
         "Swordplay",
-        "Gore",
         "Samurai",
+        "Gore",
         "Male Protagonist",
         "Anti-Hero"
       ],
@@ -1409,8 +1409,8 @@
         "Slice of Life"
       ],
       "tags": [
-        "Seinen",
         "Female Protagonist",
+        "Seinen",
         "Coming of Age",
         "Restaurant",
         "Heterosexual",
@@ -1560,8 +1560,8 @@
         "Slapstick",
         "Female Protagonist",
         "School",
-        "Primarily Female Cast",
         "Love Triangle",
+        "Primarily Female Cast",
         "Heterosexual"
       ],
       "originalYear": 2012,
@@ -1646,8 +1646,8 @@
         "Super Power",
         "Crime",
         "Fugitive",
-        "Police",
-        "Urban Fantasy"
+        "Urban Fantasy",
+        "Police"
       ],
       "originalYear": 2012,
       "themes": [
@@ -1708,8 +1708,8 @@
         "Assassins",
         "Politics",
         "Shounen",
-        "Gore",
         "Crime",
+        "Gore",
         "Henshin"
       ],
       "originalYear": 2010,
@@ -1769,8 +1769,8 @@
         "Magic",
         "School",
         "Teacher",
-        "Male Protagonist",
         "Primarily Female Cast",
+        "Male Protagonist",
         "Tsundere"
       ],
       "originalYear": 2014,
@@ -1869,8 +1869,8 @@
       ],
       "tags": [
         "Anti-Hero",
-        "Urban",
         "Crime",
+        "Urban",
         "Cyberpunk",
         "Fugitive",
         "Dystopian"
@@ -2050,8 +2050,8 @@
       "tags": [
         "War",
         "Military",
-        "Post-Apocalyptic",
         "Space Opera",
+        "Post-Apocalyptic",
         "Real Robot",
         "Male Protagonist"
       ],
@@ -2247,8 +2247,8 @@
       "tags": [
         "Magic",
         "Isekai",
-        "Male Protagonist",
         "Kemonomimi",
+        "Male Protagonist",
         "Family Life",
         "Superhero"
       ],
@@ -2395,9 +2395,9 @@
         "Fantasy"
       ],
       "tags": [
-        "Ensemble Cast",
-        "Work",
         "Fairy",
+        "Work",
+        "Ensemble Cast",
         "Magic",
         "Male Protagonist",
         "Economics"
@@ -2497,7 +2497,7 @@
         "Male Protagonist",
         "Heterosexual",
         "Marriage",
-        "Female Protagonist"
+        "Anti-Hero"
       ],
       "originalYear": 2017,
       "episodeTitles": [
@@ -2586,7 +2586,7 @@
         "Otaku Culture",
         "Primarily Female Cast",
         "Virtual World",
-        "Male Protagonist",
+        "Heterosexual",
         "School Club"
       ],
       "originalYear": 2013,
@@ -2723,7 +2723,7 @@
           "type": "OP",
           "song": "My Soul, Your Beats!",
           "artists": [
-            "Lia"
+            "lia"
           ]
         },
         {
@@ -2775,8 +2775,8 @@
         "Death Game",
         "Anti-Hero",
         "Foreign",
-        "Female Protagonist",
         "Assassins",
+        "Female Protagonist",
         "Suicide"
       ],
       "episodeTitles": [
@@ -3370,7 +3370,7 @@
         "Male Protagonist",
         "Martial Arts",
         "Nudity",
-        "Primarily Female Cast"
+        "Acting"
       ],
       "originalYear": 2014,
       "themes": [
@@ -3528,8 +3528,8 @@
       "tags": [
         "Medieval",
         "Class Struggle",
-        "Female Protagonist",
         "Work",
+        "Female Protagonist",
         "Isekai",
         "Age Regression"
       ],
@@ -3703,8 +3703,8 @@
       "tags": [
         "Assassins",
         "School",
-        "Teacher",
         "Primarily Teen Cast",
+        "Teacher",
         "Shounen",
         "Ensemble Cast"
       ],
@@ -3827,7 +3827,7 @@
         "Primarily Female Cast",
         "Male Protagonist",
         "Swordplay",
-        "Steampunk"
+        "Bullying"
       ],
       "originalYear": 2016,
       "episodeTitles": [
@@ -3910,9 +3910,9 @@
         "Space",
         "Survival",
         "Ensemble Cast",
-        "Coming of Age",
         "Found Family",
-        "Primarily Teen Cast"
+        "Primarily Teen Cast",
+        "Coming of Age"
       ],
       "originalYear": 2016,
       "episodeTitles": [
@@ -4011,8 +4011,8 @@
         "Kaiju",
         "Revenge",
         "Military",
-        "Male Protagonist",
         "Primarily Teen Cast",
+        "Male Protagonist",
         "Post-Apocalyptic"
       ],
       "originalYear": 2009,
@@ -4388,8 +4388,8 @@
       ],
       "tags": [
         "Youkai",
-        "Ensemble Cast",
         "Urban Fantasy",
+        "Ensemble Cast",
         "Surreal Comedy",
         "Male Protagonist",
         "Philosophy"
@@ -4630,8 +4630,8 @@
         "Thriller"
       ],
       "tags": [
-        "Gangs",
         "Mafia",
+        "Gangs",
         "Crime",
         "Drugs",
         "Male Protagonist",
@@ -4706,8 +4706,8 @@
         "Heterosexual",
         "Medicine",
         "Exiled",
-        "Medieval",
-        "Cohabitation"
+        "Cohabitation",
+        "Medieval"
       ],
       "originalYear": 2017,
       "episodeTitles": [
@@ -4891,8 +4891,8 @@
       ],
       "tags": [
         "Female Harem",
-        "Primarily Female Cast",
         "Kemonomimi",
+        "Primarily Female Cast",
         "Monster Girl",
         "Heterosexual",
         "Found Family"
@@ -4954,8 +4954,8 @@
       ],
       "tags": [
         "Anthropomorphism",
-        "Coming of Age",
         "Animals",
+        "Coming of Age",
         "Primarily Teen Cast",
         "Full CGI",
         "Cannibalism"
@@ -5029,8 +5029,8 @@
       "tags": [
         "Band",
         "Coming of Age",
-        "Urban",
         "Rock Music",
+        "Urban",
         "Male Protagonist",
         "Heterosexual"
       ],
@@ -5124,8 +5124,8 @@
         "Demons",
         "Delinquents",
         "Male Protagonist",
-        "School",
         "Shounen",
+        "School",
         "Primarily Male Cast"
       ],
       "originalYear": 2009,
@@ -5388,8 +5388,8 @@
         "Supernatural"
       ],
       "tags": [
-        "Super Power",
         "Urban Fantasy",
+        "Super Power",
         "Demons",
         "School",
         "Primarily Teen Cast",
@@ -5450,8 +5450,8 @@
         "Male Protagonist",
         "Super Power",
         "Guns",
-        "Military",
         "Kaiju",
+        "Military",
         "Pandemic"
       ],
       "originalYear": 2011,
@@ -5521,7 +5521,7 @@
         "Revenge",
         "Demons",
         "Detective",
-        "Historical"
+        "Anti-Hero"
       ],
       "originalYear": 2006,
       "episodeTitles": [
@@ -5742,9 +5742,9 @@
         "Ensemble Cast",
         "Crime",
         "Guns",
+        "Primarily Adult Cast",
         "Seinen",
-        "Pirates",
-        "Primarily Adult Cast"
+        "Travel"
       ],
       "originalYear": 2002,
       "themes": [
@@ -5804,8 +5804,8 @@
         "Magic",
         "Male Protagonist",
         "Creature Taming",
-        "Memory Manipulation",
-        "Female Harem"
+        "Found Family",
+        "Gods"
       ],
       "originalYear": 2016,
       "themes": [
@@ -6092,8 +6092,8 @@
       ],
       "tags": [
         "Swordplay",
-        "Shounen",
         "Super Power",
+        "Shounen",
         "Ghost",
         "Male Protagonist",
         "Exorcism"
@@ -6206,8 +6206,8 @@
         "Slice of Life"
       ],
       "tags": [
-        "Cute Girls Doing Cute Things",
         "Work",
+        "Cute Girls Doing Cute Things",
         "Primarily Female Cast",
         "Female Protagonist",
         "Restaurant",
@@ -6409,8 +6409,8 @@
       "tags": [
         "Demons",
         "Vampire",
-        "Ghost",
         "Delinquents",
+        "Ghost",
         "Male Protagonist",
         "Urban"
       ],
@@ -6454,7 +6454,7 @@
       "originalCreator": "CLAMP",
       "composer": "Naoki Satou",
       "format": "TV",
-      "source": "MANGA",
+      "source": "ORIGINAL",
       "season": "SUMMER",
       "seasonYear": 2011,
       "episodes": 12,
@@ -6468,12 +6468,11 @@
       "tags": [
         "Female Protagonist",
         "Swordplay",
-        "Gore",
         "Body Horror",
+        "Gore",
         "Shrine Maiden",
         "Rural"
       ],
-      "originalYear": 2011,
       "themes": [
         {
           "type": "OP",
@@ -6524,8 +6523,8 @@
       "tags": [
         "Yuri",
         "Female Protagonist",
-        "Primarily Female Cast",
         "LGBTQ+ Themes",
+        "Primarily Female Cast",
         "Coming of Age",
         "School"
       ],
@@ -6592,8 +6591,8 @@
         "Heterosexual",
         "Primarily Teen Cast",
         "School Club",
-        "Coming of Age",
         "Athletics",
+        "Coming of Age",
         "Male Protagonist"
       ],
       "originalYear": 2021,
@@ -6668,7 +6667,7 @@
         "Super Power",
         "Shounen",
         "Youkai",
-        "Male Protagonist",
+        "Exorcism",
         "Twins"
       ],
       "originalYear": 2009,
@@ -6775,11 +6774,11 @@
       ],
       "tags": [
         "Football",
+        "Athletics",
         "Male Protagonist",
         "Shounen",
-        "Athletics",
-        "Primarily Male Cast",
-        "Battle Royale"
+        "Battle Royale",
+        "Primarily Male Cast"
       ],
       "originalYear": 2018,
       "episodeTitles": [
@@ -7052,8 +7051,8 @@
         "Heterosexual",
         "School",
         "Boarding School",
-        "Parody",
         "Male Protagonist",
+        "Parody",
         "Foreign"
       ],
       "originalYear": 2015,
@@ -7105,7 +7104,7 @@
         "Primarily Female Cast",
         "Primarily Teen Cast",
         "Rock Music",
-        "Cute Girls Doing Cute Things"
+        "Coming of Age"
       ],
       "originalYear": 2018,
       "themes": [
@@ -7174,9 +7173,9 @@
         "Video Games",
         "Virtual World",
         "Female Protagonist",
-        "Cute Girls Doing Cute Things",
         "Isekai",
-        "Magic"
+        "Cute Girls Doing Cute Things",
+        "Primarily Female Cast"
       ],
       "originalYear": 2016,
       "episodeTitles": [
@@ -7367,8 +7366,8 @@
         "Survival",
         "Death Game",
         "Video Games",
-        "Female Protagonist",
-        "Heterosexual"
+        "Wilderness",
+        "Coastal"
       ],
       "originalYear": 2009,
       "episodeTitles": [
@@ -7562,8 +7561,8 @@
         "Super Power",
         "Crime",
         "Detective",
-        "Mafia",
         "Urban Fantasy",
+        "Mafia",
         "Male Protagonist"
       ],
       "originalYear": 2012,
@@ -7678,8 +7677,8 @@
         "Slice of Life"
       ],
       "tags": [
-        "Iyashikei",
         "Found Family",
+        "Iyashikei",
         "Family Life",
         "Adoption",
         "Parenthood",
@@ -7761,9 +7760,9 @@
         "Fantasy"
       ],
       "tags": [
+        "Urban Fantasy",
         "Witch",
         "Magic",
-        "Urban Fantasy",
         "Dragons",
         "Female Protagonist",
         "Shounen"
@@ -8157,8 +8156,8 @@
         "Sci-Fi"
       ],
       "tags": [
-        "Female Protagonist",
         "Band",
+        "Female Protagonist",
         "Cyberpunk",
         "Artificial Intelligence",
         "Urban",
@@ -8357,8 +8356,8 @@
       "tags": [
         "Educational",
         "Work",
-        "Medicine",
         "Anthropomorphism",
+        "Medicine",
         "Episodic",
         "Female Protagonist"
       ],
@@ -8555,11 +8554,11 @@
       ],
       "tags": [
         "Super Power",
-        "Female Harem",
         "Primarily Female Cast",
         "Slavery",
-        "Nudity",
-        "Monster Boy"
+        "Female Harem",
+        "Monster Boy",
+        "Heterosexual"
       ],
       "originalYear": 2019,
       "themes": [
@@ -8608,8 +8607,8 @@
         "Supernatural"
       ],
       "tags": [
-        "Demons",
         "Monster Boy",
+        "Demons",
         "Urban Fantasy",
         "Male Protagonist",
         "Gore",
@@ -8678,8 +8677,8 @@
       "tags": [
         "Surreal Comedy",
         "Drugs",
-        "Female Protagonist",
         "Nekomimi",
+        "Female Protagonist",
         "Kemonomimi",
         "Primarily Female Cast"
       ],
@@ -8741,8 +8740,8 @@
       ],
       "tags": [
         "Super Power",
-        "Urban Fantasy",
         "Urban",
+        "Urban Fantasy",
         "Primarily Teen Cast",
         "School Club",
         "Male Protagonist"
@@ -8786,7 +8785,7 @@
           "type": "OP",
           "song": "Bravely You",
           "artists": [
-            "Lia"
+            "lia"
           ]
         },
         {
@@ -8942,7 +8941,7 @@
         "Male Protagonist",
         "Monster Girl",
         "Kemonomimi",
-        "Demons"
+        "Exiled"
       ],
       "originalYear": 2016,
       "episodeTitles": [
@@ -9117,7 +9116,7 @@
         "Robots",
         "Seinen",
         "Interspecies",
-        "Urban"
+        "Heterosexual"
       ],
       "originalYear": 2000,
       "episodeTitles": [
@@ -9210,12 +9209,12 @@
         "Romance"
       ],
       "tags": [
-        "Yuri",
         "Inseki",
+        "Yuri",
         "Cohabitation",
-        "Female Protagonist",
         "LGBTQ+ Themes",
-        "Primarily Female Cast"
+        "Female Protagonist",
+        "Psychosexual"
       ],
       "originalYear": 2012,
       "episodeTitles": [
@@ -9332,14 +9331,14 @@
           "type": "OP",
           "song": "Toki wo Kizamu Uta",
           "artists": [
-            "Lia"
+            "lia"
           ]
         },
         {
           "type": "ED",
           "song": "TORCH",
           "artists": [
-            "Lia"
+            "lia"
           ]
         }
       ]
@@ -9384,7 +9383,7 @@
         "Male Protagonist",
         "Ensemble Cast",
         "Survival",
-        "Female Harem"
+        "Blackmail"
       ],
       "originalYear": 2015,
       "episodeTitles": [
@@ -9588,9 +9587,9 @@
       ],
       "tags": [
         "Monster Boy",
+        "Medieval",
         "Tomboy",
         "Female Protagonist",
-        "Medieval",
         "Magic",
         "Orphan"
       ],
@@ -9667,8 +9666,8 @@
       "tags": [
         "Anti-Hero",
         "Politics",
-        "Female Protagonist",
         "Middle East",
+        "Female Protagonist",
         "Military",
         "Super Power"
       ],
@@ -9722,8 +9721,8 @@
         "Thriller"
       ],
       "tags": [
-        "Anti-Hero",
         "War",
+        "Anti-Hero",
         "Military",
         "Class Struggle",
         "Politics",
@@ -9836,9 +9835,9 @@
         "Anti-Hero",
         "Male Protagonist",
         "Isekai",
-        "Primarily Female Cast",
         "Kuudere",
-        "War"
+        "War",
+        "Primarily Female Cast"
       ],
       "originalYear": 2017,
       "episodeTitles": [
@@ -9980,9 +9979,9 @@
         "Space",
         "Crime",
         "Episodic",
-        "Ensemble Cast",
         "Primarily Adult Cast",
-        "Philosophy"
+        "Ensemble Cast",
+        "Anti-Hero"
       ],
       "episodeTitles": [
         {
@@ -10069,9 +10068,9 @@
       "tags": [
         "Cyberpunk",
         "Crime",
-        "Dystopian",
         "Cyborg",
-        "Urban",
+        "Dystopian",
+        "Class Struggle",
         "Male Protagonist"
       ],
       "themes": [
@@ -10905,11 +10904,11 @@
       ],
       "tags": [
         "Super Power",
+        "Crime",
         "Anti-Hero",
         "Noir",
-        "Crime",
         "Urban",
-        "Assassins"
+        "Conspiracy"
       ],
       "themes": [
         {
@@ -11373,7 +11372,7 @@
         "Crime",
         "Male Protagonist",
         "Necromancy",
-        "Magic"
+        "Reverse Isekai"
       ],
       "originalYear": 2017,
       "episodeTitles": [
@@ -11612,7 +11611,6 @@
         "VAP",
         "Viz Media",
         "Nippon Television Network",
-        "Konami",
         "Ashi Productions",
         "Shueisha",
         "Selecta Visión"
@@ -11637,9 +11635,9 @@
         "Crime",
         "Detective",
         "Anti-Hero",
-        "Male Protagonist",
         "Fugitive",
-        "Police"
+        "Male Protagonist",
+        "Noir"
       ],
       "originalYear": 2003,
       "episodeTitles": [
@@ -11828,8 +11826,8 @@
       "tags": [
         "Dystopian",
         "Post-Apocalyptic",
-        "Kaiju",
         "Cyborg",
+        "Kaiju",
         "Female Protagonist",
         "Male Protagonist"
       ],
@@ -11918,9 +11916,9 @@
         "Dungeon",
         "Food",
         "Magic",
+        "Medieval",
         "Primarily Adult Cast",
-        "Ensemble Cast",
-        "Elf"
+        "Ensemble Cast"
       ],
       "originalYear": 2014,
       "themes": [
@@ -12076,8 +12074,8 @@
         "Isekai",
         "Male Protagonist",
         "Magic",
-        "Demons",
         "Anti-Hero",
+        "Demons",
         "Parody"
       ],
       "originalYear": 2017,
@@ -12165,8 +12163,8 @@
       ],
       "tags": [
         "Demons",
-        "Shounen",
         "Vampire",
+        "Shounen",
         "Swordplay",
         "Male Protagonist",
         "Travel"
@@ -12270,7 +12268,7 @@
         "TMS Entertainment"
       ],
       "director": "Kenji Kodama",
-      "originalCreator": "Gosho Aoyama",
+      "originalCreator": "Goushou Aoyama",
       "composer": "Katsuo Oono",
       "format": "TV",
       "source": "MANGA",
@@ -12387,8 +12385,8 @@
       ],
       "tags": [
         "Demons",
-        "Body Horror",
         "Psychosexual",
+        "Body Horror",
         "Gore",
         "Urban Fantasy",
         "Shapeshifting"
@@ -12691,8 +12689,8 @@
         "Male Protagonist",
         "Slapstick",
         "Bullying",
-        "School",
         "Heterosexual",
+        "School",
         "Tsundere"
       ],
       "originalYear": 2017,
@@ -12864,10 +12862,10 @@
       "tags": [
         "Demons",
         "Revenge",
-        "Disability",
         "Curses",
+        "Disability",
         "Swordplay",
-        "Samurai"
+        "Estranged Family"
       ],
       "originalYear": 1967,
       "themes": [
@@ -12965,8 +12963,8 @@
       ],
       "tags": [
         "Post-Apocalyptic",
-        "Survival",
         "Lost Civilization",
+        "Survival",
         "Educational",
         "Male Protagonist",
         "Shounen"
@@ -13088,7 +13086,7 @@
         "Super Power",
         "Travel",
         "Male Protagonist",
-        "Cultivation"
+        "Orphan"
       ],
       "originalYear": 1984,
       "episodeTitles": [
@@ -13191,8 +13189,8 @@
       ],
       "tags": [
         "Isekai",
-        "Historical",
         "War",
+        "Historical",
         "Male Protagonist",
         "Samurai",
         "Anachronism"
@@ -13486,8 +13484,8 @@
       ],
       "tags": [
         "Amnesia",
-        "Primarily Adult Cast",
         "Urban",
+        "Primarily Adult Cast",
         "Terrorism",
         "Male Protagonist"
       ],
@@ -13574,8 +13572,8 @@
       ],
       "tags": [
         "Space",
-        "Magic",
         "Robots",
+        "Magic",
         "Ensemble Cast",
         "Shounen",
         "Artificial Intelligence"
@@ -13651,9 +13649,9 @@
       ],
       "tags": [
         "Gore",
-        "Super Power",
-        "Fugitive",
         "Monster Girl",
+        "Fugitive",
+        "Super Power",
         "Amnesia",
         "Urban Fantasy"
       ],
@@ -13711,8 +13709,8 @@
         "Demons",
         "Urban Fantasy",
         "Love Triangle",
-        "Guns",
         "Heterosexual",
+        "Guns",
         "Henshin"
       ],
       "episodeTitles": [
@@ -13899,9 +13897,9 @@
         "Age Regression",
         "Crime",
         "Urban Fantasy",
-        "Male Protagonist",
+        "Detective",
         "Primarily Child Cast",
-        "Detective"
+        "Male Protagonist"
       ],
       "originalYear": 2012,
       "episodeTitles": [
@@ -14175,8 +14173,8 @@
         "Coming of Age",
         "Found Family",
         "Politics",
-        "Super Robot",
-        "Philosophy"
+        "Philosophy",
+        "Super Robot"
       ],
       "episodeTitles": [
         {
@@ -14378,10 +14376,10 @@
       "tags": [
         "Magic",
         "Shounen",
-        "Fairy Tale",
         "Found Family",
         "Ensemble Cast",
-        "Male Protagonist"
+        "Male Protagonist",
+        "Female Protagonist"
       ],
       "originalYear": 2006,
       "episodeTitles": [
@@ -14486,7 +14484,7 @@
         "Male Protagonist",
         "Found Family",
         "Iyashikei",
-        "Female Harem"
+        "Primarily Female Cast"
       ],
       "originalYear": 2017,
       "themes": [
@@ -14614,7 +14612,7 @@
         "Kaiju",
         "Gods",
         "Historical",
-        "Nudity"
+        "Spearplay"
       ],
       "episodeTitles": [
         {
@@ -14824,8 +14822,8 @@
       "tags": [
         "Urban",
         "Mythology",
-        "Magic",
         "Foreign",
+        "Magic",
         "Urban Fantasy",
         "Conspiracy"
       ],
@@ -14929,8 +14927,8 @@
         "Urban Fantasy",
         "Super Power",
         "Shounen",
-        "Demons",
-        "Urban"
+        "Urban",
+        "Demons"
       ],
       "originalYear": 2015,
       "episodeTitles": [
@@ -15046,9 +15044,9 @@
         "Coming of Age",
         "Surreal Comedy",
         "Male Protagonist",
-        "Female Protagonist",
         "Meta",
-        "Philosophy"
+        "Philosophy",
+        "Primarily Teen Cast"
       ],
       "themes": [
         {
@@ -15096,8 +15094,8 @@
         "Food",
         "Male Protagonist",
         "Primarily Teen Cast",
-        "School",
         "Shounen",
+        "School",
         "Nudity"
       ],
       "originalYear": 2012,
@@ -15207,8 +15205,8 @@
         "Primarily Male Cast",
         "School Club",
         "Male Protagonist",
-        "Coming of Age",
-        "Cute Boys Doing Cute Things"
+        "Cute Boys Doing Cute Things",
+        "Coming of Age"
       ],
       "episodeTitles": [
         {
@@ -15314,8 +15312,8 @@
         "Magic",
         "Elf",
         "Female Protagonist",
-        "Philosophy",
-        "Medieval"
+        "Medieval",
+        "Philosophy"
       ],
       "originalYear": 2020,
       "episodeTitles": [
@@ -15586,8 +15584,8 @@
         "Supernatural"
       ],
       "tags": [
-        "Family Life",
         "Mythology",
+        "Family Life",
         "Shoujo",
         "Female Protagonist",
         "Male Harem",
@@ -15652,8 +15650,8 @@
       ],
       "tags": [
         "Found Family",
-        "Female Protagonist",
         "Urban Fantasy",
+        "Female Protagonist",
         "Family Life",
         "Shoujo",
         "Mythology"
@@ -16153,8 +16151,8 @@
         "Angels",
         "Female Protagonist",
         "Urban Fantasy",
-        "Demons",
         "Primarily Female Cast",
+        "Demons",
         "Cute Girls Doing Cute Things"
       ],
       "originalYear": 2013,
@@ -16259,10 +16257,10 @@
       ],
       "tags": [
         "Super Power",
-        "Urban Fantasy",
-        "Survival",
         "Dystopian",
+        "Survival",
         "Shounen",
+        "Urban Fantasy",
         "Revenge"
       ],
       "originalYear": 2022,
@@ -16345,9 +16343,9 @@
         "Love Triangle",
         "Heterosexual",
         "Video Games",
-        "School",
+        "Urban",
         "Ensemble Cast",
-        "Urban"
+        "School"
       ],
       "originalYear": 2015,
       "episodeTitles": [
@@ -16709,8 +16707,8 @@
         "Primarily Child Cast",
         "School",
         "Curses",
-        "Male Protagonist",
-        "Youkai"
+        "Youkai",
+        "Episodic"
       ],
       "episodeTitles": [
         {
@@ -16911,8 +16909,8 @@
         "Polyamorous",
         "Female Harem",
         "Heterosexual",
-        "Male Protagonist",
         "Love Triangle",
+        "Male Protagonist",
         "Slapstick"
       ],
       "originalYear": 2020,
@@ -16967,8 +16965,8 @@
         "Tanks",
         "Primarily Female Cast",
         "Female Protagonist",
-        "Military",
         "School Club",
+        "Military",
         "Cute Girls Doing Cute Things"
       ],
       "themes": [
@@ -17176,8 +17174,8 @@
       "tags": [
         "Shapeshifting",
         "Primarily Teen Cast",
-        "Urban Fantasy",
         "Death Game",
+        "Urban Fantasy",
         "Gore",
         "Body Horror"
       ],
@@ -17436,8 +17434,8 @@
         "Kaiju",
         "CGI",
         "Super Power",
-        "Female Protagonist",
-        "Dystopian"
+        "Dystopian",
+        "Male Protagonist"
       ],
       "episodeTitles": [
         {
@@ -17774,8 +17772,8 @@
         "Detective",
         "Crime",
         "Foreign",
-        "Historical",
         "Female Protagonist",
+        "Historical",
         "Heterosexual"
       ],
       "originalYear": 2003,
@@ -18110,10 +18108,10 @@
       "tags": [
         "Teacher",
         "School",
-        "Work",
         "Delinquents",
+        "Work",
         "Male Protagonist",
-        "Coming of Age"
+        "Educational"
       ],
       "originalYear": 1997,
       "episodeTitles": [
@@ -18213,10 +18211,10 @@
       "tags": [
         "Super Power",
         "Terrorism",
-        "Dystopian",
         "Pandemic",
-        "Post-Apocalyptic",
-        "Anti-Hero"
+        "Dystopian",
+        "Real Robot",
+        "Post-Apocalyptic"
       ],
       "episodeTitles": [
         {
@@ -18333,7 +18331,7 @@
         "Found Family",
         "Male Protagonist",
         "Dystopian",
-        "Philosophy"
+        "Travel"
       ],
       "episodeTitles": [
         {
@@ -18429,9 +18427,9 @@
       ],
       "tags": [
         "Female Protagonist",
+        "Psychosexual",
         "Primarily Female Cast",
         "Yuri",
-        "Psychosexual",
         "Anti-Hero",
         "Nudity"
       ],
@@ -18487,8 +18485,8 @@
         "Slice of Life"
       ],
       "tags": [
-        "School",
         "School Club",
+        "School",
         "Male Protagonist",
         "Female Harem",
         "Primarily Female Cast",
@@ -18577,8 +18575,8 @@
       "tags": [
         "Angels",
         "Rehabilitation",
-        "Philosophy",
         "Found Family",
+        "Philosophy",
         "Female Protagonist",
         "Amnesia"
       ],
@@ -18628,8 +18626,8 @@
         "School Club",
         "Male Protagonist",
         "Primarily Male Cast",
-        "Shounen",
-        "Ensemble Cast"
+        "Ensemble Cast",
+        "Shounen"
       ],
       "originalYear": 2012,
       "themes": [
@@ -18817,8 +18815,8 @@
         "Female Protagonist",
         "Coming of Age",
         "Heterosexual",
-        "Rural",
-        "Family Life"
+        "Inn",
+        "Rural"
       ],
       "episodeTitles": [
         {
@@ -19159,10 +19157,10 @@
       ],
       "tags": [
         "Full CGI",
-        "Philosophy",
-        "Age Regression",
-        "Coming of Age",
         "Heterosexual",
+        "Age Regression",
+        "Philosophy",
+        "Coming of Age",
         "Male Protagonist"
       ],
       "themes": [
@@ -19213,9 +19211,9 @@
       "tags": [
         "Vampire",
         "Primarily Adult Cast",
-        "Super Power",
         "Noir",
-        "Gore",
+        "Female Protagonist",
+        "Super Power",
         "Military"
       ],
       "originalYear": 1997,
@@ -19305,8 +19303,8 @@
         "Vampire",
         "Gore",
         "Seinen",
-        "War",
         "Urban Fantasy",
+        "War",
         "Foreign"
       ],
       "originalYear": 1997,
@@ -19447,8 +19445,8 @@
       "tags": [
         "Female Harem",
         "Heterosexual",
-        "School",
         "Male Protagonist",
+        "School",
         "Parody",
         "School Club"
       ],
@@ -19509,9 +19507,9 @@
       ],
       "tags": [
         "Surreal Comedy",
+        "Found Family",
         "Gods",
         "Crossdressing",
-        "Found Family",
         "Heterosexual",
         "Female Harem"
       ],
@@ -19662,8 +19660,8 @@
         "Nudity",
         "Female Harem",
         "Urban Fantasy",
-        "Male Protagonist",
         "Primarily Female Cast",
+        "Male Protagonist",
         "Heterosexual"
       ],
       "originalYear": 2008,
@@ -19746,8 +19744,8 @@
         "Survival",
         "Pandemic",
         "Gore",
-        "Urban Fantasy",
-        "Primarily Teen Cast"
+        "Primarily Teen Cast",
+        "Urban Fantasy"
       ],
       "originalYear": 2006,
       "themes": [
@@ -19809,8 +19807,8 @@
       "tags": [
         "Isekai",
         "Politics",
-        "Ensemble Cast",
         "Anachronism",
+        "Ensemble Cast",
         "Espionage",
         "Economics"
       ],
@@ -19945,8 +19943,8 @@
       "tags": [
         "Otaku Culture",
         "Chibi",
-        "Cute Girls Doing Cute Things",
         "Female Protagonist",
+        "Cute Girls Doing Cute Things",
         "Family Life",
         "Primarily Female Cast"
       ],
@@ -20108,9 +20106,9 @@
         "Gyaru",
         "Heterosexual",
         "Male Protagonist",
-        "Rural",
+        "Snowscape",
         "Kuudere",
-        "Snowscape"
+        "Rural"
       ],
       "originalYear": 2019,
       "episodeTitles": [
@@ -20202,10 +20200,10 @@
       "tags": [
         "School",
         "Female Protagonist",
+        "Heterosexual",
         "Family Life",
         "Male Protagonist",
-        "Heterosexual",
-        "Ensemble Cast"
+        "Primarily Teen Cast"
       ],
       "originalYear": 2011,
       "episodeTitles": [
@@ -20575,9 +20573,9 @@
       "tags": [
         "Magic",
         "Female Protagonist",
+        "Elderly Protagonist",
         "Steampunk",
         "Witch",
-        "Elderly Protagonist",
         "Found Family"
       ]
     },
@@ -20704,10 +20702,10 @@
       "tags": [
         "Shounen",
         "Ensemble Cast",
-        "Super Power",
         "Cultivation",
-        "Urban Fantasy",
-        "Male Protagonist"
+        "Male Protagonist",
+        "Super Power",
+        "Urban Fantasy"
       ],
       "originalYear": 1998,
       "themes": [
@@ -21018,8 +21016,8 @@
         "Male Protagonist",
         "Isekai",
         "Magic",
-        "School",
         "Animals",
+        "School",
         "Female Harem"
       ],
       "originalYear": 2018,
@@ -21109,8 +21107,8 @@
       ],
       "tags": [
         "Heterosexual",
-        "School",
         "Male Protagonist",
+        "School",
         "Primarily Teen Cast",
         "Female Protagonist",
         "Primarily Female Cast"
@@ -21231,9 +21229,9 @@
       "tags": [
         "Coming of Age",
         "Male Protagonist",
+        "Heterosexual",
         "Philosophy",
         "Female Protagonist",
-        "Heterosexual",
         "Primarily Teen Cast"
       ],
       "themes": [
@@ -21288,10 +21286,10 @@
       "tags": [
         "Magic",
         "Male Protagonist",
-        "Slapstick",
-        "Creature Taming",
         "Femboy",
-        "Demons"
+        "Demons",
+        "Medieval",
+        "Creature Taming"
       ],
       "originalYear": 2020,
       "episodeTitles": [
@@ -21461,8 +21459,8 @@
         "Male Protagonist",
         "Super Power",
         "Anti-Hero",
-        "Demons",
-        "Primarily Adult Cast"
+        "Primarily Adult Cast",
+        "Demons"
       ],
       "originalYear": 2017,
       "themes": [
@@ -21528,7 +21526,7 @@
         "Shounen",
         "Body Horror",
         "Magic",
-        "Male Protagonist"
+        "Primarily Teen Cast"
       ],
       "originalYear": 2016,
       "episodeTitles": [
@@ -21633,8 +21631,8 @@
       ],
       "tags": [
         "Primarily Female Cast",
-        "Female Protagonist",
         "Found Family",
+        "Female Protagonist",
         "Family Life",
         "Witch",
         "Cute Girls Doing Cute Things"
@@ -21726,8 +21724,8 @@
         "Virtual World",
         "Crime",
         "Police",
-        "Augmented Reality",
-        "Memory Manipulation"
+        "Memory Manipulation",
+        "Augmented Reality"
       ],
       "episodeTitles": [
         {
@@ -21820,7 +21818,7 @@
         "Female Harem",
         "Magic",
         "Medieval",
-        "Anachronism"
+        "Heterosexual"
       ],
       "originalYear": 2015,
       "episodeTitles": [
@@ -21912,8 +21910,8 @@
         "Urban Fantasy",
         "Heterosexual",
         "Ghost",
-        "Female Protagonist",
         "Youkai",
+        "Female Protagonist",
         "Detective"
       ],
       "episodeTitles": [
@@ -22238,8 +22236,8 @@
         "Monster Girl",
         "School",
         "Teacher",
-        "Primarily Female Cast",
         "Dullahan",
+        "Primarily Female Cast",
         "Cute Girls Doing Cute Things"
       ],
       "originalYear": 2014,
@@ -22466,8 +22464,8 @@
       ],
       "tags": [
         "Youkai",
-        "Demons",
         "Historical",
+        "Demons",
         "Female Protagonist",
         "Love Triangle",
         "Rural"
@@ -22633,7 +22631,7 @@
         "Ensemble Cast",
         "School Club",
         "Photography",
-        "Drawing"
+        "Rehabilitation"
       ],
       "themes": [
         {
@@ -22774,7 +22772,7 @@
         "Female Harem",
         "Henshin",
         "Male Protagonist",
-        "Chuunibyou"
+        "Monster Boy"
       ],
       "originalYear": 2009,
       "episodeTitles": [
@@ -23144,8 +23142,8 @@
       "tags": [
         "Guns",
         "Military",
-        "Female Protagonist",
         "Anti-Hero",
+        "Female Protagonist",
         "Seinen",
         "Foreign"
       ],
@@ -23207,8 +23205,8 @@
       ],
       "tags": [
         "Disability",
-        "Male Protagonist",
         "Female Protagonist",
+        "Male Protagonist",
         "Tsundere",
         "Heterosexual",
         "Primarily Adult Cast"
@@ -23624,7 +23622,7 @@
         "Post-Apocalyptic",
         "Trains",
         "Pandemic",
-        "Guns"
+        "Travel"
       ],
       "themes": [
         {
@@ -23687,8 +23685,8 @@
         "Heterosexual",
         "Tsundere",
         "Primarily Teen Cast",
-        "School Club",
-        "Surreal Comedy"
+        "Surreal Comedy",
+        "School Club"
       ],
       "originalYear": 2015,
       "episodeTitles": [
@@ -23891,7 +23889,7 @@
         "Shapeshifting",
         "Male Protagonist",
         "Super Power",
-        "Henshin"
+        "Urban Fantasy"
       ],
       "originalYear": 2020,
       "episodeTitles": [
@@ -24049,8 +24047,8 @@
         "Family Life",
         "Work",
         "Drawing",
-        "Coming of Age",
         "Parenthood",
+        "Coming of Age",
         "Meta"
       ],
       "originalYear": 2015,
@@ -24575,8 +24573,8 @@
         "Primarily Child Cast",
         "Youkai",
         "Male Protagonist",
-        "Shounen",
-        "Urban Fantasy"
+        "Urban Fantasy",
+        "Shounen"
       ],
       "originalYear": 2016,
       "episodeTitles": [
@@ -24668,8 +24666,8 @@
       "tags": [
         "Coming of Age",
         "Band",
-        "Josei",
         "Jazz Music",
+        "Josei",
         "Male Protagonist",
         "Heterosexual"
       ],
@@ -24768,9 +24766,9 @@
         "Henshin",
         "Female Protagonist",
         "Revenge",
-        "Nudity",
+        "Class Struggle",
         "Surreal Comedy",
-        "Class Struggle"
+        "Nudity"
       ],
       "episodeTitles": [
         {
@@ -24962,7 +24960,7 @@
         "Episodic",
         "Travel",
         "Foreign",
-        "Iyashikei",
+        "Denpa",
         "Meta"
       ],
       "originalYear": 2000,
@@ -25219,8 +25217,8 @@
         "Coming of Age",
         "School Club",
         "Urban Fantasy",
-        "Love Triangle",
-        "Chuunibyou"
+        "Heterosexual",
+        "Love Triangle"
       ],
       "originalYear": 2010,
       "episodeTitles": [
@@ -25313,9 +25311,9 @@
         "School",
         "Kuudere",
         "Disability",
-        "Female Protagonist",
         "Episodic",
-        "Slapstick"
+        "Female Protagonist",
+        "Primarily Teen Cast"
       ],
       "originalYear": 2016,
       "themes": [
@@ -25471,8 +25469,8 @@
         "Isekai",
         "Satire",
         "Parody",
-        "Primarily Female Cast",
         "Ensemble Cast",
+        "Primarily Female Cast",
         "Male Protagonist"
       ],
       "originalYear": 2013,
@@ -25594,8 +25592,8 @@
         "Slice of Life"
       ],
       "tags": [
-        "School",
         "Heterosexual",
+        "School",
         "Primarily Teen Cast",
         "Male Protagonist",
         "Iyashikei",
@@ -25655,7 +25653,7 @@
         "Shounen",
         "Primarily Male Cast",
         "School Club",
-        "Tomboy"
+        "Ensemble Cast"
       ],
       "seriesComposition": "Noboru Takagi",
       "originalYear": 2008,
@@ -25878,8 +25876,8 @@
       "tags": [
         "Coming of Age",
         "CGI",
-        "Full CGI",
         "Philosophy",
+        "Full CGI",
         "Anthropomorphism",
         "Agender"
       ],
@@ -25990,11 +25988,11 @@
       ],
       "tags": [
         "Space Opera",
-        "Politics",
         "War",
+        "Politics",
         "Military",
-        "Space",
-        "Ensemble Cast"
+        "Ensemble Cast",
+        "Space"
       ],
       "themes": [
         {
@@ -26132,6 +26130,8 @@
       "composer": "Tenmon",
       "format": "ONA",
       "source": "ORIGINAL",
+      "season": "SPRING",
+      "seasonYear": 2021,
       "episodes": 11,
       "duration": 24,
       "genres": [
@@ -26217,8 +26217,8 @@
         "Magic",
         "Witch",
         "Female Protagonist",
-        "School",
         "Primarily Female Cast",
+        "School",
         "Primarily Teen Cast"
       ]
     },
@@ -26316,8 +26316,8 @@
       "tags": [
         "Virtual World",
         "Politics",
-        "Isekai",
         "Video Games",
+        "Isekai",
         "Male Protagonist",
         "Magic"
       ],
@@ -26452,8 +26452,8 @@
       ],
       "tags": [
         "Female Harem",
-        "Magic",
         "Medieval",
+        "Magic",
         "War",
         "CGI",
         "Dragons"
@@ -26534,6 +26534,8 @@
       "originalCreator": "Ai Qianshui de Wuzei",
       "format": "ONA",
       "source": "OTHER",
+      "season": "SUMMER",
+      "seasonYear": 2025,
       "episodes": 13,
       "duration": 35,
       "genres": [
@@ -26546,8 +26548,8 @@
       ],
       "tags": [
         "Conspiracy",
-        "Magic",
         "Male Protagonist",
+        "Magic",
         "Religion",
         "Gore",
         "Primarily Adult Cast"
@@ -26723,9 +26725,9 @@
       "tags": [
         "Love Triangle",
         "Coming of Age",
+        "School",
         "Heterosexual",
         "Tsundere",
-        "School",
         "Arranged Marriage"
       ],
       "originalYear": 2014,
@@ -26872,7 +26874,7 @@
         "Female Harem",
         "Surreal Comedy",
         "Cohabitation",
-        "Male Protagonist"
+        "Polyamorous"
       ],
       "originalYear": 2012,
       "episodeTitles": [
@@ -26969,8 +26971,8 @@
         "Coming of Age",
         "Primarily Teen Cast",
         "School",
-        "School Club",
-        "Heterosexual"
+        "Heterosexual",
+        "School Club"
       ],
       "originalYear": 2011,
       "episodeTitles": [
@@ -27083,8 +27085,8 @@
         "Shoujo",
         "School",
         "Primarily Teen Cast",
-        "Slapstick",
-        "Heterosexual"
+        "Heterosexual",
+        "Slapstick"
       ],
       "originalYear": 2001,
       "episodeTitles": [
@@ -27189,7 +27191,7 @@
         "Primarily Female Cast",
         "Otaku Culture",
         "Parody",
-        "School"
+        "Primarily Teen Cast"
       ],
       "originalYear": 2003,
       "episodeTitles": [
@@ -27287,8 +27289,8 @@
         "Female Protagonist",
         "Primarily Female Cast",
         "Guns",
-        "Urban",
         "Found Family",
+        "Urban",
         "Work"
       ],
       "episodeTitles": [
@@ -27369,8 +27371,8 @@
         "Sci-Fi"
       ],
       "tags": [
-        "Survival",
         "Outdoor Activities",
+        "Survival",
         "Primarily Child Cast",
         "Environmental",
         "Travel",
@@ -27488,7 +27490,7 @@
         "Male Protagonist",
         "Politics",
         "Desert",
-        "Dungeon"
+        "Travel"
       ],
       "originalYear": 2009,
       "episodeTitles": [
@@ -27754,8 +27756,8 @@
       "tags": [
         "Unrequited Love",
         "Primarily Teen Cast",
-        "Heterosexual",
         "School",
+        "Heterosexual",
         "Male Protagonist",
         "Love Triangle"
       ],
@@ -27946,8 +27948,8 @@
       "tags": [
         "Parenthood",
         "Family Life",
+        "Medieval",
         "Coming of Age",
-        "Female Protagonist",
         "Adoption",
         "Orphan"
       ],
@@ -27987,10 +27989,10 @@
       "tags": [
         "Coming of Age",
         "Rehabilitation",
-        "Shogi",
         "Found Family",
-        "Seinen",
-        "Board Game"
+        "Shogi",
+        "Estranged Family",
+        "Seinen"
       ],
       "originalYear": 2007,
       "episodeTitles": [
@@ -28175,8 +28177,8 @@
         "Revenge",
         "Tsundere",
         "School",
-        "Primarily Female Cast",
-        "Ojou-sama"
+        "Ojou-sama",
+        "Primarily Female Cast"
       ],
       "originalYear": 2012,
       "episodeTitles": [
@@ -28273,8 +28275,8 @@
         "Magic",
         "Male Protagonist",
         "Shounen",
-        "Parody",
         "School",
+        "Parody",
         "Fitness"
       ],
       "originalYear": 2020,
@@ -28500,8 +28502,8 @@
       "tags": [
         "Boxing",
         "Martial Arts",
-        "Male Protagonist",
         "Athletics",
+        "Male Protagonist",
         "Primarily Male Cast",
         "Revenge"
       ],
@@ -28640,7 +28642,7 @@
           "type": "ED",
           "song": "days",
           "artists": [
-            "Lia"
+            "lia"
           ]
         },
         {
@@ -28688,8 +28690,8 @@
       ],
       "tags": [
         "Ghost",
-        "Primarily Teen Cast",
         "Female Protagonist",
+        "Primarily Teen Cast",
         "Primarily Female Cast",
         "Urban Fantasy",
         "Body Horror"
@@ -28778,11 +28780,11 @@
       ],
       "tags": [
         "Found Family",
+        "Reverse Isekai",
         "Anthropomorphism",
         "Dragons",
         "Monster Girl",
-        "Family Life",
-        "Cute Girls Doing Cute Things"
+        "Family Life"
       ],
       "originalYear": 2013,
       "episodeTitles": [
@@ -29073,8 +29075,8 @@
         "Youkai",
         "Demons",
         "Ghost",
-        "Historical",
         "Detective",
+        "Historical",
         "Exorcism"
       ],
       "episodeTitles": [
@@ -29166,7 +29168,7 @@
         "Detective",
         "Philosophy",
         "Ensemble Cast",
-        "Primarily Adult Cast"
+        "Urban"
       ],
       "originalYear": 1994,
       "themes": [
@@ -29441,8 +29443,8 @@
         "Thriller"
       ],
       "tags": [
-        "Anti-Hero",
         "Class Struggle",
+        "Anti-Hero",
         "Crime",
         "Foreign",
         "Detective",
@@ -29631,8 +29633,8 @@
       ],
       "tags": [
         "Isekai",
-        "Male Protagonist",
         "Magic",
+        "Male Protagonist",
         "Rehabilitation",
         "Coming of Age",
         "Travel"
@@ -29751,8 +29753,8 @@
         "Animals",
         "Slapstick",
         "School Club",
-        "Female Protagonist",
-        "Meta"
+        "Meta",
+        "Female Protagonist"
       ],
       "originalYear": 2019,
       "episodeTitles": [
@@ -29943,7 +29945,7 @@
         "Nudity",
         "Female Harem",
         "Male Protagonist",
-        "Slapstick"
+        "Primarily Teen Cast"
       ],
       "originalYear": 2015,
       "episodeTitles": [
@@ -30036,8 +30038,8 @@
       "tags": [
         "Marriage",
         "Arranged Marriage",
-        "Female Protagonist",
         "Bullying",
+        "Female Protagonist",
         "Historical",
         "Heterosexual"
       ],
@@ -30218,8 +30220,8 @@
         "Super Power",
         "Parody",
         "Anti-Hero",
-        "Male Protagonist",
-        "Surreal Comedy"
+        "Surreal Comedy",
+        "Male Protagonist"
       ],
       "originalYear": 2016,
       "themes": [
@@ -30429,8 +30431,8 @@
         "Romance"
       ],
       "tags": [
-        "Female Protagonist",
         "Kuudere",
+        "Female Protagonist",
         "Video Games",
         "Heterosexual",
         "Shoujo",
@@ -30702,11 +30704,11 @@
         "Supernatural"
       ],
       "tags": [
-        "Family Life",
         "Primarily Child Cast",
+        "Family Life",
+        "Wilderness",
         "Rural",
         "Youkai",
-        "Wilderness",
         "Female Protagonist"
       ]
     },
@@ -30745,7 +30747,7 @@
         "Female Protagonist",
         "Villainess",
         "Ensemble Cast",
-        "Slapstick"
+        "Medieval"
       ],
       "originalYear": 2015,
       "episodeTitles": [
@@ -30909,8 +30911,8 @@
         "Isekai",
         "Medieval",
         "Heterosexual",
-        "Assassins",
-        "Elf"
+        "Elf",
+        "Assassins"
       ],
       "originalYear": 2017,
       "themes": [
@@ -30979,8 +30981,8 @@
         "Romance"
       ],
       "tags": [
-        "Inseki",
         "Heterosexual",
+        "Inseki",
         "Female Protagonist",
         "Male Protagonist",
         "School",
@@ -31038,8 +31040,8 @@
         "School Club",
         "School",
         "Primarily Teen Cast",
-        "Male Protagonist",
         "Philosophy",
+        "Male Protagonist",
         "Anti-Hero"
       ],
       "originalYear": 2011,
@@ -31262,8 +31264,8 @@
         "Shoujo",
         "Primarily Adult Cast",
         "Coming of Age",
-        "Band",
-        "Rock Music"
+        "Rock Music",
+        "Band"
       ],
       "originalYear": 2000,
       "themes": [
@@ -31326,8 +31328,8 @@
         "Drama"
       ],
       "tags": [
-        "Slapstick",
         "Delinquents",
+        "Slapstick",
         "Prison",
         "Crime",
         "Episodic",
@@ -31620,8 +31622,8 @@
       "tags": [
         "Environmental",
         "Post-Apocalyptic",
-        "Lost Civilization",
         "Female Protagonist",
+        "Lost Civilization",
         "Philosophy",
         "War"
       ],
@@ -31668,7 +31670,7 @@
         "Super Robot",
         "Coming of Age",
         "Dystopian",
-        "Denpa",
+        "Angels",
         "Post-Apocalyptic"
       ],
       "themes": [
@@ -31724,8 +31726,8 @@
         "Work",
         "Software Development",
         "Primarily Female Cast",
-        "Video Games",
-        "Office Lady"
+        "Office Lady",
+        "Video Games"
       ],
       "originalYear": 2013,
       "episodeTitles": [
@@ -31826,8 +31828,8 @@
         "Surreal Comedy",
         "Episodic",
         "Slapstick",
-        "School",
         "Female Protagonist",
+        "School",
         "Ensemble Cast"
       ],
       "originalYear": 2006,
@@ -31896,8 +31898,8 @@
       "tags": [
         "Artificial Intelligence",
         "Robots",
-        "Post-Apocalyptic",
         "Lost Civilization",
+        "Post-Apocalyptic",
         "Female Protagonist",
         "Philosophy"
       ],
@@ -32220,8 +32222,8 @@
         "Isekai",
         "Suicide",
         "Satire",
-        "Male Protagonist",
         "Travel",
+        "Male Protagonist",
         "Seinen"
       ],
       "originalYear": 2019,
@@ -32398,7 +32400,7 @@
         "Vampire",
         "Shounen",
         "School",
-        "Ensemble Cast"
+        "Werewolf"
       ],
       "originalYear": 2007,
       "episodeTitles": [
@@ -32479,8 +32481,8 @@
       ],
       "tags": [
         "Cute Girls Doing Cute Things",
-        "Iyashikei",
         "Rural",
+        "Iyashikei",
         "Female Protagonist",
         "Primarily Female Cast",
         "Primarily Child Cast"
@@ -32582,10 +32584,10 @@
       "tags": [
         "Gods",
         "Youkai",
-        "Female Protagonist",
         "Urban Fantasy",
-        "Shounen",
-        "Mythology"
+        "Female Protagonist",
+        "Mythology",
+        "Shounen"
       ],
       "originalYear": 2010,
       "episodeTitles": [
@@ -32842,9 +32844,9 @@
         "Crime",
         "Anthropomorphism",
         "Urban",
+        "Satire",
         "Animals",
-        "Ensemble Cast",
-        "Primarily Adult Cast"
+        "Ensemble Cast"
       ],
       "episodeTitles": [
         {
@@ -32945,8 +32947,8 @@
       "tags": [
         "Pirates",
         "Travel",
-        "Shounen",
         "Ensemble Cast",
+        "Shounen",
         "Super Power",
         "Found Family"
       ],
@@ -33226,7 +33228,8 @@
       "episodes": 25,
       "duration": 25,
       "genres": [
-        "Drama"
+        "Drama",
+        "Psychological"
       ],
       "tags": [
         "Astronomy",
@@ -33564,8 +33567,8 @@
         "Love Triangle",
         "School",
         "Male Protagonist",
-        "Acting",
         "Heterosexual",
+        "Acting",
         "School Club"
       ],
       "originalYear": 2019,
@@ -33746,8 +33749,8 @@
       "tags": [
         "Heterosexual",
         "Gyaru",
-        "Love Triangle",
         "Primarily Teen Cast",
+        "Love Triangle",
         "Male Protagonist",
         "School"
       ],
@@ -34019,11 +34022,11 @@
         "Fantasy"
       ],
       "tags": [
+        "Isekai",
         "Otaku Culture",
         "Politics",
-        "Isekai",
-        "Maids",
         "Male Protagonist",
+        "Maids",
         "Teacher"
       ],
       "originalYear": 2011,
@@ -34172,7 +34175,7 @@
         "Skeleton",
         "Ensemble Cast",
         "Virtual World",
-        "Male Protagonist"
+        "Kingdom Management"
       ],
       "originalYear": 2012,
       "episodeTitles": [
@@ -34293,8 +34296,8 @@
         "Parody",
         "Female Protagonist",
         "Satire",
-        "Episodic",
         "Angels",
+        "Episodic",
         "Anti-Hero"
       ],
       "themes": [
@@ -34344,8 +34347,8 @@
       ],
       "tags": [
         "Female Protagonist",
-        "Primarily Adult Cast",
         "Philosophy",
+        "Primarily Adult Cast",
         "Denpa",
         "Mythology",
         "Software Development"
@@ -34398,8 +34401,8 @@
         "Fantasy"
       ],
       "tags": [
-        "Isekai",
         "Medicine",
+        "Isekai",
         "Male Protagonist",
         "Educational",
         "Iyashikei",
@@ -34460,8 +34463,8 @@
       ],
       "tags": [
         "Denpa",
-        "Philosophy",
         "Crime",
+        "Philosophy",
         "Detective",
         "Urban Fantasy",
         "Ensemble Cast"
@@ -34603,11 +34606,11 @@
       ],
       "tags": [
         "Lost Civilization",
-        "Post-Apocalyptic",
         "Dystopian",
+        "Post-Apocalyptic",
         "Exiled",
-        "Female Protagonist",
-        "Heterosexual"
+        "Heterosexual",
+        "Female Protagonist"
       ],
       "themes": [
         {
@@ -34650,7 +34653,7 @@
         "Coming of Age",
         "Ensemble Cast",
         "Meta",
-        "Male Protagonist"
+        "Denpa"
       ],
       "themes": [
         {
@@ -35108,7 +35111,7 @@
         "Slavery",
         "Bullying",
         "Tsundere",
-        "Blackmail"
+        "Male Protagonist"
       ],
       "originalYear": 2019,
       "themes": [
@@ -35394,8 +35397,8 @@
         "Primarily Child Cast",
         "Kids",
         "Environmental",
-        "Urban Fantasy",
-        "Anthropomorphism"
+        "Anthropomorphism",
+        "Urban Fantasy"
       ]
     },
     "porco rosso": {
@@ -35430,11 +35433,11 @@
       ],
       "tags": [
         "Aviation",
-        "Foreign",
         "Anthropomorphism",
+        "Foreign",
         "Historical",
-        "Primarily Adult Cast",
-        "Coastal"
+        "Coastal",
+        "Travel"
       ],
       "originalYear": 1989,
       "serializedIn": "Model Graphix"
@@ -35474,9 +35477,9 @@
         "Primarily Female Cast",
         "Food",
         "Cute Girls Doing Cute Things",
-        "Magic",
+        "Elf",
         "Ensemble Cast",
-        "Elf"
+        "Magic"
       ],
       "episodeTitles": [
         {
@@ -35569,8 +35572,8 @@
         "Fantasy"
       ],
       "tags": [
-        "Mythology",
         "Animals",
+        "Mythology",
         "Philosophy",
         "War",
         "Gods",
@@ -35707,8 +35710,8 @@
       "tags": [
         "Isekai",
         "Gods",
-        "Super Power",
         "Male Protagonist",
+        "Super Power",
         "Mythology",
         "Demons"
       ],
@@ -35798,8 +35801,8 @@
         "Robots",
         "Super Robot",
         "Male Protagonist",
-        "Super Power",
-        "Primarily Adult Cast"
+        "Primarily Adult Cast",
+        "Super Power"
       ],
       "themes": [
         {
@@ -36071,8 +36074,8 @@
         "Female Protagonist",
         "Witch",
         "Primarily Female Cast",
-        "Urban Fantasy",
-        "Primarily Teen Cast"
+        "Primarily Teen Cast",
+        "Urban Fantasy"
       ],
       "episodeTitles": [
         {
@@ -36170,10 +36173,10 @@
       "tags": [
         "Magic",
         "Primarily Adult Cast",
-        "Demons",
         "Angels",
+        "Demons",
         "Gods",
-        "Travel"
+        "Medieval"
       ],
       "episodeTitles": [
         {
@@ -36262,8 +36265,8 @@
         "Dragons",
         "Revenge",
         "Shounen",
-        "Magic",
         "Male Protagonist",
+        "Magic",
         "Swordplay"
       ],
       "originalYear": 2017,
@@ -36385,8 +36388,8 @@
       ],
       "tags": [
         "Disability",
-        "Coming of Age",
         "Fairy Tale",
+        "Coming of Age",
         "Male Protagonist",
         "Language Barrier",
         "Ensemble Cast"
@@ -36672,11 +36675,11 @@
       ],
       "tags": [
         "Time Loop",
-        "Seinen",
         "Male Protagonist",
-        "Isekai",
+        "Disability",
+        "Seinen",
         "Witch",
-        "Curses"
+        "Isekai"
       ],
       "originalYear": 2014,
       "episodeTitles": [
@@ -36798,7 +36801,7 @@
         "Video Games",
         "School",
         "Male Protagonist",
-        "Shoujo"
+        "Female Protagonist"
       ],
       "originalYear": 2011,
       "themes": [
@@ -36852,8 +36855,8 @@
       "tags": [
         "Mafia",
         "Shounen",
-        "Super Power",
         "Male Protagonist",
+        "Super Power",
         "Primarily Male Cast",
         "Primarily Teen Cast"
       ],
@@ -36955,8 +36958,8 @@
         "War",
         "Heterosexual",
         "Medieval",
-        "Primarily Adult Cast",
-        "Revenge",
+        "Vikings",
+        "Twins",
         "Ships"
       ],
       "originalYear": 2013,
@@ -37064,7 +37067,7 @@
         "Survival",
         "Primarily Adult Cast",
         "Super Power",
-        "Battle Royale"
+        "Dissociative Identities"
       ],
       "originalYear": 2017,
       "themes": [
@@ -37201,8 +37204,8 @@
         "Cars",
         "Primarily Adult Cast",
         "Male Protagonist",
-        "Space",
         "Cyberpunk",
+        "Space",
         "Aliens"
       ],
       "themes": [
@@ -37246,7 +37249,7 @@
         "Orphan",
         "Isekai",
         "Female Protagonist",
-        "Found Family"
+        "Medieval"
       ],
       "originalYear": 2016,
       "themes": [
@@ -37453,8 +37456,8 @@
       ],
       "tags": [
         "Fake Relationship",
-        "Male Protagonist",
         "Unrequited Love",
+        "Male Protagonist",
         "Heterosexual",
         "Slapstick",
         "Primarily Female Cast"
@@ -37553,8 +37556,8 @@
         "Work",
         "Isekai",
         "Ensemble Cast",
-        "Episodic",
-        "Monster Girl"
+        "Monster Girl",
+        "Episodic"
       ],
       "originalYear": 2015,
       "episodeTitles": [
@@ -37737,8 +37740,8 @@
       ],
       "tags": [
         "Female Protagonist",
-        "Coming of Age",
         "Surfing",
+        "Coming of Age",
         "Coastal",
         "Heterosexual",
         "Urban"
@@ -37781,7 +37784,7 @@
         "Magic",
         "Heterosexual",
         "Ensemble Cast",
-        "Demons"
+        "Detective"
       ],
       "originalYear": 2011,
       "themes": [
@@ -37900,9 +37903,9 @@
         "School",
         "Monster Girl",
         "Male Protagonist",
-        "Female Harem",
         "Vampire",
-        "Henshin"
+        "Female Harem",
+        "Love Triangle"
       ],
       "originalYear": 2004,
       "themes": [
@@ -37956,8 +37959,8 @@
         "Primarily Male Cast",
         "Male Protagonist",
         "Ensemble Cast",
-        "School Club",
-        "Primarily Adult Cast"
+        "Primarily Adult Cast",
+        "School Club"
       ],
       "episodeTitles": [
         {
@@ -38171,7 +38174,7 @@
         "Male Protagonist",
         "Medicine",
         "Archery",
-        "Fugitive"
+        "Travel"
       ],
       "originalYear": 2018,
       "episodeTitles": [
@@ -38260,8 +38263,8 @@
       ],
       "tags": [
         "Otaku Culture",
-        "Female Harem",
         "Heterosexual",
+        "Female Harem",
         "Software Development",
         "Male Protagonist",
         "Meta"
@@ -38464,8 +38467,8 @@
         "Romance"
       ],
       "tags": [
-        "Magic",
         "Shoujo",
+        "Magic",
         "Female Protagonist",
         "Henshin",
         "Primarily Female Cast",
@@ -38592,7 +38595,7 @@
         "Samurai",
         "Rural",
         "Assassins",
-        "Historical"
+        "Hip-hop Music"
       ],
       "episodeTitles": [
         {
@@ -38782,8 +38785,8 @@
       "tags": [
         "Boys' Love",
         "LGBTQ+ Themes",
-        "Male Protagonist",
         "Primarily Teen Cast",
+        "Male Protagonist",
         "School",
         "Cute Boys Doing Cute Things"
       ],
@@ -38876,8 +38879,8 @@
         "Bullying",
         "School",
         "Shoujo",
-        "Female Protagonist",
         "Heterosexual",
+        "Female Protagonist",
         "Rehabilitation"
       ],
       "originalYear": 2008,
@@ -38965,8 +38968,8 @@
         "Satire",
         "Episodic",
         "Surreal Comedy",
-        "Teacher",
         "Suicide",
+        "Teacher",
         "Parody"
       ],
       "originalYear": 2005,
@@ -39086,11 +39089,11 @@
       ],
       "tags": [
         "Female Harem",
-        "School",
         "Male Protagonist",
+        "School",
         "Heterosexual",
-        "Primarily Teen Cast",
-        "Bullying"
+        "Cheating",
+        "Primarily Teen Cast"
       ],
       "episodeTitles": [
         {
@@ -39541,9 +39544,9 @@
       ],
       "tags": [
         "School",
-        "Primarily Female Cast",
         "Heterosexual",
         "School Club",
+        "Primarily Female Cast",
         "Parody",
         "Ensemble Cast"
       ],
@@ -40027,11 +40030,11 @@
       ],
       "tags": [
         "Ghost",
-        "Shounen",
         "Super Power",
+        "Shounen",
         "Mythology",
-        "Urban Fantasy",
-        "Primarily Teen Cast"
+        "Primarily Teen Cast",
+        "Urban Fantasy"
       ],
       "originalYear": 2008,
       "themes": [
@@ -40216,9 +40219,9 @@
         "Survival",
         "Rural",
         "Ensemble Cast",
+        "Denpa",
         "Philosophy",
-        "Gore",
-        "Denpa"
+        "Gore"
       ],
       "episodeTitles": [
         {
@@ -40400,8 +40403,8 @@
         "Ecchi"
       ],
       "tags": [
-        "Satire",
         "Politics",
+        "Satire",
         "Dystopian",
         "Terrorism",
         "Parody",
@@ -40452,10 +40455,10 @@
       ],
       "tags": [
         "Work",
-        "Primarily Adult Cast",
         "Drawing",
-        "Female Protagonist",
+        "Primarily Adult Cast",
         "Ensemble Cast",
+        "Female Protagonist",
         "Meta"
       ],
       "episodeTitles": [
@@ -40919,8 +40922,8 @@
         "Female Protagonist",
         "Primarily Teen Cast",
         "Coming of Age",
-        "Urban",
-        "Heterosexual"
+        "Heterosexual",
+        "Urban"
       ],
       "originalYear": 2018,
       "episodeTitles": [
@@ -41005,8 +41008,8 @@
       ],
       "tags": [
         "Ojou-sama",
-        "Female Protagonist",
         "Prison",
+        "Female Protagonist",
         "Episodic",
         "Parody",
         "Kuudere"
@@ -41100,8 +41103,8 @@
         "Slice of Life"
       ],
       "tags": [
-        "Heterosexual",
         "Seinen",
+        "Heterosexual",
         "Primarily Adult Cast",
         "Work",
         "Konbini",
@@ -41379,10 +41382,10 @@
       "tags": [
         "Nudity",
         "Henshin",
-        "Female Harem",
         "Primarily Teen Cast",
-        "Magic",
-        "Gods"
+        "Female Harem",
+        "Gods",
+        "School"
       ],
       "originalYear": 2010,
       "themes": [
@@ -41634,8 +41637,8 @@
         "Denpa",
         "Coming of Age",
         "Super Power",
-        "Survival",
-        "Primarily Teen Cast"
+        "Primarily Teen Cast",
+        "Survival"
       ],
       "episodeTitles": [
         {
@@ -42080,9 +42083,9 @@
         "Mythology",
         "Economics",
         "Travel",
-        "Work",
         "Kemonomimi",
-        "Rural"
+        "Rural",
+        "Work"
       ],
       "originalYear": 2006,
       "episodeTitles": [
@@ -42186,7 +42189,7 @@
         "Coming of Age",
         "Curses",
         "Magic",
-        "Mythology"
+        "Work"
       ],
       "themes": [
         {
@@ -42227,8 +42230,8 @@
         "Supernatural"
       ],
       "tags": [
-        "Family Life",
         "Espionage",
+        "Family Life",
         "Found Family",
         "Fake Relationship",
         "Parenthood",
@@ -42433,11 +42436,11 @@
       ],
       "tags": [
         "Coming of Age",
-        "School Club",
         "Tennis",
+        "School Club",
         "Primarily Male Cast",
         "Family Life",
-        "School"
+        "Male Protagonist"
       ],
       "themes": [
         {
@@ -42495,8 +42498,8 @@
         "Male Protagonist",
         "Urban",
         "Primarily Adult Cast",
-        "Chuunibyou",
-        "Dissociative Identities"
+        "Cosmic Horror",
+        "Chuunibyou"
       ],
       "episodeTitles": [
         {
@@ -42598,11 +42601,11 @@
       ],
       "tags": [
         "Artificial Intelligence",
-        "Seinen",
         "Dissociative Identities",
         "Urban",
         "Philosophy",
-        "Male Protagonist"
+        "Male Protagonist",
+        "Femboy"
       ],
       "episodeTitles": [
         {
@@ -42802,8 +42805,8 @@
         "Urban Fantasy",
         "Primarily Teen Cast",
         "Super Power",
-        "Rural",
         "Coastal",
+        "Rural",
         "Ensemble Cast"
       ],
       "originalYear": 2017,
@@ -42875,8 +42878,8 @@
         "Sci-Fi"
       ],
       "tags": [
-        "Family Life",
         "Virtual World",
+        "Family Life",
         "Ensemble Cast",
         "Rural",
         "Male Protagonist",
@@ -43012,7 +43015,7 @@
         "Travel",
         "Coming of Age",
         "Magic",
-        "Orphan"
+        "Natural Disaster"
       ],
       "themes": [
         {
@@ -43271,8 +43274,8 @@
       "tags": [
         "Virtual World",
         "Video Games",
-        "Swordplay",
         "Survival",
+        "Swordplay",
         "Female Protagonist",
         "Primarily Teen Cast"
       ],
@@ -43285,8 +43288,7 @@
             "LiSA"
           ]
         }
-      ],
-      "originalPublisher": "Dengeki Bunko"
+      ]
     },
     "tada never falls in love": {
       "anilistId": 100179,
@@ -43449,8 +43451,8 @@
       "tags": [
         "Henshin",
         "Urban Fantasy",
-        "Male Protagonist",
         "Classical Music",
+        "Male Protagonist",
         "Foreign",
         "Post-Apocalyptic"
       ],
@@ -43627,10 +43629,10 @@
       "tags": [
         "Cute Girls Doing Cute Things",
         "Female Protagonist",
-        "Food",
         "Episodic",
-        "Family Life",
-        "Primarily Female Cast"
+        "Food",
+        "Surreal Comedy",
+        "Coming of Age"
       ],
       "themes": [
         {
@@ -43740,8 +43742,8 @@
         "Slice of Life"
       ],
       "tags": [
-        "Primarily Child Cast",
         "Heterosexual",
+        "Primarily Child Cast",
         "School",
         "Slapstick",
         "Ensemble Cast",
@@ -43998,7 +44000,7 @@
         "Philosophy",
         "Noir",
         "Class Struggle",
-        "Primarily Adult Cast"
+        "Urban"
       ],
       "themes": [
         {
@@ -44054,7 +44056,7 @@
         "Found Family",
         "Super Power",
         "Shapeshifting",
-        "Clone"
+        "Economics"
       ],
       "originalYear": 2014,
       "episodeTitles": [
@@ -44175,8 +44177,8 @@
         "Female Harem",
         "Ensemble Cast",
         "Surreal Comedy",
-        "Male Protagonist",
-        "Heterosexual"
+        "Heterosexual",
+        "Male Protagonist"
       ],
       "originalYear": 2019,
       "episodeTitles": [
@@ -44277,9 +44279,9 @@
         "Magic",
         "Male Protagonist",
         "Isekai",
-        "Martial Arts",
         "Politics",
-        "Female Harem"
+        "Female Harem",
+        "Medieval"
       ],
       "originalYear": 2014,
       "episodeTitles": [
@@ -44369,8 +44371,8 @@
         "Magic",
         "Female Protagonist",
         "Fairy",
-        "Mythology",
         "Monster Boy",
+        "Mythology",
         "Found Family"
       ],
       "originalYear": 2013,
@@ -44571,7 +44573,7 @@
         "Coming of Age",
         "Musical Theater",
         "Female Protagonist",
-        "Love Triangle"
+        "Primarily Teen Cast"
       ],
       "themes": [
         {
@@ -44618,9 +44620,9 @@
         "Medicine",
         "Female Protagonist",
         "Ancient China",
-        "Drugs",
         "Historical",
-        "Detective"
+        "Detective",
+        "Drugs"
       ],
       "originalYear": 2014,
       "episodeTitles": [
@@ -44741,8 +44743,8 @@
       "tags": [
         "Male Protagonist",
         "Gods",
-        "Female Harem",
         "Isekai",
+        "Female Harem",
         "Magic",
         "Swordplay"
       ],
@@ -44945,8 +44947,8 @@
         "Isekai",
         "Male Protagonist",
         "Medieval",
-        "Cultivation",
-        "CGI"
+        "CGI",
+        "Cultivation"
       ],
       "episodeTitles": [
         {
@@ -45030,8 +45032,8 @@
       ],
       "tags": [
         "Coming of Age",
-        "Male Protagonist",
         "Urban Fantasy",
+        "Male Protagonist",
         "Martial Arts",
         "Found Family",
         "Isekai"
@@ -45259,8 +45261,8 @@
         "Male Protagonist",
         "Foreign",
         "Steampunk",
-        "Primarily Adult Cast",
-        "Anti-Hero"
+        "Anti-Hero",
+        "Primarily Adult Cast"
       ],
       "originalYear": 2015,
       "episodeTitles": [
@@ -45359,8 +45361,8 @@
         "Anthropomorphism",
         "Animals",
         "Fairy Tale",
-        "Female Protagonist",
         "Nekomimi",
+        "Female Protagonist",
         "Primarily Animal Cast"
       ],
       "originalYear": 2002
@@ -45381,6 +45383,8 @@
       "originalCreator": "Xuan Ku",
       "format": "ONA",
       "source": "OTHER",
+      "season": "WINTER",
+      "seasonYear": 2020,
       "episodes": 15,
       "duration": 18,
       "genres": [
@@ -45392,8 +45396,8 @@
       "tags": [
         "Super Power",
         "Male Protagonist",
-        "School",
         "Urban Fantasy",
+        "School",
         "Magic",
         "Parody"
       ],
@@ -45484,8 +45488,8 @@
       ],
       "tags": [
         "Coming of Age",
-        "Heterosexual",
         "Primarily Teen Cast",
+        "Heterosexual",
         "School",
         "Male Protagonist",
         "Female Protagonist"
@@ -45657,10 +45661,10 @@
       "tags": [
         "Detective",
         "Heterosexual",
-        "Male Protagonist",
         "Achronological Order",
+        "Male Protagonist",
         "Crime",
-        "Female Protagonist"
+        "Terrorism"
       ],
       "originalYear": 2019,
       "episodeTitles": [
@@ -45747,7 +45751,7 @@
         "Demons",
         "Work",
         "Male Protagonist",
-        "Isekai",
+        "Restaurant",
         "Urban"
       ],
       "originalYear": 2011,
@@ -46179,8 +46183,8 @@
         "Isekai",
         "Chuunibyou",
         "Male Protagonist",
-        "Parody",
         "Anti-Hero",
+        "Parody",
         "Magic"
       ],
       "originalYear": 2018,
@@ -46323,9 +46327,9 @@
         "Isekai",
         "Magic",
         "Tsundere",
-        "Swordplay",
         "Heterosexual",
-        "Female Harem"
+        "Swordplay",
+        "Male Protagonist"
       ],
       "originalYear": 2004,
       "episodeTitles": [
@@ -46426,12 +46430,12 @@
         "Psychological"
       ],
       "tags": [
-        "Demons",
         "Coming of Age",
+        "Demons",
         "Religion",
         "Mythology",
         "Adoption",
-        "Magic"
+        "Gods"
       ],
       "originalYear": 2016,
       "themes": [
@@ -46769,8 +46773,8 @@
         "Urban",
         "Female Protagonist",
         "Urban Fantasy",
-        "Super Power",
-        "Dissociative Identities"
+        "Dissociative Identities",
+        "Philosophy"
       ],
       "themes": [
         {
@@ -46860,7 +46864,7 @@
         "Male Protagonist",
         "Military",
         "Economics",
-        "Heterosexual"
+        "Royal Affairs"
       ],
       "originalYear": 2018,
       "episodeTitles": [
@@ -47164,8 +47168,8 @@
         "Slapstick",
         "Female Protagonist",
         "Demons",
-        "Primarily Female Cast",
         "Urban Fantasy",
+        "Primarily Female Cast",
         "Henshin"
       ],
       "originalYear": 2017,
@@ -47271,8 +47275,8 @@
       "tags": [
         "Magic",
         "Female Harem",
-        "Male Protagonist",
         "Heterosexual",
+        "Male Protagonist",
         "School"
       ],
       "originalYear": 2018,
@@ -47456,8 +47460,8 @@
       "tags": [
         "Female Harem",
         "Male Protagonist",
-        "Magic",
         "Heterosexual",
+        "Magic",
         "Dungeon",
         "Guns"
       ],
@@ -47808,10 +47812,10 @@
       ],
       "tags": [
         "Cohabitation",
-        "Male Protagonist",
         "Heterosexual",
-        "Episodic",
+        "Male Protagonist",
         "Tomboy",
+        "Episodic",
         "Ensemble Cast"
       ],
       "originalYear": 2010,
@@ -47888,6 +47892,8 @@
       "originalCreator": "Hudie Lan",
       "format": "ONA",
       "source": "OTHER",
+      "season": "SPRING",
+      "seasonYear": 2017,
       "episodes": 12,
       "duration": 24,
       "genres": [
@@ -48333,8 +48339,8 @@
         "Fantasy"
       ],
       "tags": [
-        "Demons",
         "Magic",
+        "Demons",
         "Male Protagonist",
         "School",
         "Super Power",
@@ -48541,8 +48547,8 @@
       ],
       "tags": [
         "Kuudere",
-        "School",
         "Heterosexual",
+        "School",
         "Coming of Age",
         "Found Family",
         "Ensemble Cast"
@@ -48622,8 +48628,8 @@
         "Primarily Child Cast",
         "Orphan",
         "Found Family",
-        "Coming of Age",
         "Female Protagonist",
+        "Coming of Age",
         "Ensemble Cast"
       ],
       "originalYear": 2016,
@@ -48690,8 +48696,8 @@
         "Female Harem",
         "Heterosexual",
         "Primarily Teen Cast",
-        "Male Protagonist",
-        "Primarily Female Cast"
+        "Primarily Female Cast",
+        "Male Protagonist"
       ],
       "producers": [
         "DAX Production",
@@ -48813,8 +48819,8 @@
         "Heterosexual",
         "Primarily Teen Cast",
         "Female Protagonist",
-        "Shoujo",
         "Kuudere",
+        "Shoujo",
         "Ensemble Cast"
       ],
       "originalYear": 2018,
@@ -49047,9 +49053,9 @@
         "Female Protagonist",
         "Isekai",
         "Magic",
-        "Shoujo",
         "Royal Affairs",
-        "Iyashikei"
+        "Iyashikei",
+        "Primarily Adult Cast"
       ],
       "originalYear": 2017,
       "episodeTitles": [
@@ -49136,9 +49142,9 @@
       ],
       "tags": [
         "Rural",
-        "Family Life",
-        "Classic Literature",
         "Female Protagonist",
+        "Classic Literature",
+        "Family Life",
         "Coming of Age"
       ]
     },
@@ -49358,8 +49364,8 @@
       "tags": [
         "Boys' Love",
         "LGBTQ+ Themes",
-        "Primarily Male Cast",
         "Cohabitation",
+        "Primarily Male Cast",
         "Primarily Adult Cast",
         "Cute Boys Doing Cute Things"
       ],
@@ -49408,8 +49414,8 @@
         "Slice of Life"
       ],
       "tags": [
-        "Demons",
         "Magic",
+        "Demons",
         "Male Protagonist",
         "Swordplay",
         "School"
@@ -49468,11 +49474,11 @@
       ],
       "tags": [
         "Monster Boy",
-        "Male Protagonist",
         "Rural",
+        "Male Protagonist",
         "Cosmic Horror",
         "Urban Fantasy",
-        "Body Horror"
+        "Mythology"
       ],
       "originalYear": 2021,
       "themes": [
@@ -49808,9 +49814,9 @@
         "Supernatural"
       ],
       "tags": [
-        "Coming of Age",
         "Rural",
         "Male Protagonist",
+        "Coming of Age",
         "Heterosexual",
         "Kuudere",
         "Female Protagonist"
@@ -49855,7 +49861,8 @@
         "Magic",
         "Swordplay",
         "Alchemy",
-        "Male Protagonist"
+        "Male Protagonist",
+        "Found Family"
       ],
       "originalYear": 2017,
       "episodeTitles": [
@@ -50019,9 +50026,9 @@
       ],
       "tags": [
         "Slapstick",
-        "Male Protagonist",
         "Yakuza",
         "Episodic",
+        "Male Protagonist",
         "Family Life",
         "Gangs"
       ],
@@ -50112,9 +50119,9 @@
         "Video Games",
         "Episodic",
         "Meta",
-        "Parody",
         "Otaku Culture",
-        "Male Protagonist"
+        "Male Protagonist",
+        "Parody"
       ],
       "originalYear": 2008,
       "episodeTitles": [
@@ -50291,7 +50298,7 @@
         "Demons",
         "Male Protagonist",
         "War",
-        "Cultivation"
+        "Creature Taming"
       ],
       "originalYear": 2016,
       "episodeTitles": [
@@ -50435,8 +50442,8 @@
         "School Club",
         "School",
         "Drawing",
-        "Episodic",
         "Heterosexual",
+        "Episodic",
         "Unrequited Love"
       ],
       "originalYear": 2012,
@@ -50523,6 +50530,8 @@
       "composer": "Hiroyuki Sawano",
       "format": "ONA",
       "source": "ORIGINAL",
+      "season": "SPRING",
+      "seasonYear": 2025,
       "episodes": 24,
       "duration": 24,
       "genres": [
@@ -50535,8 +50544,8 @@
         "Superhero",
         "Conspiracy",
         "Urban Fantasy",
-        "Super Power",
         "Achronological Order",
+        "Super Power",
         "Ensemble Cast"
       ],
       "episodeTitles": [
@@ -50630,8 +50639,8 @@
         "Female Harem",
         "Slapstick",
         "Surreal Comedy",
-        "Nudity",
         "Aliens",
+        "Nudity",
         "School"
       ],
       "originalYear": 2006,
@@ -50691,7 +50700,7 @@
         "Slapstick",
         "School",
         "Aliens",
-        "Primarily Female Cast"
+        "Psychosexual"
       ],
       "originalYear": 2010,
       "themes": [
@@ -50839,8 +50848,8 @@
         "Youkai",
         "Mythology",
         "School",
-        "Female Protagonist",
-        "Primarily Teen Cast"
+        "Primarily Teen Cast",
+        "Female Protagonist"
       ],
       "originalYear": 2014,
       "episodeTitles": [
@@ -51046,8 +51055,8 @@
       ],
       "tags": [
         "Found Family",
-        "Homeless",
         "Estranged Family",
+        "Homeless",
         "Snowscape",
         "Urban",
         "Family Life"
@@ -51096,8 +51105,8 @@
         "School",
         "Super Power",
         "Urban Fantasy",
-        "Urban",
-        "Exorcism"
+        "Exorcism",
+        "Urban"
       ],
       "originalYear": 2010,
       "episodeTitles": [
@@ -51492,8 +51501,8 @@
         "Family Life",
         "Heterosexual",
         "Iyashikei",
-        "Shounen",
-        "Coming of Age"
+        "Coming of Age",
+        "Shounen"
       ],
       "originalYear": 2018,
       "episodeTitles": [
@@ -51588,8 +51597,8 @@
         "Love Triangle",
         "Primarily Teen Cast",
         "Male Protagonist",
-        "School",
-        "Heterosexual"
+        "Heterosexual",
+        "School"
       ],
       "originalYear": 2006,
       "episodeTitles": [
@@ -51799,8 +51808,8 @@
         "Super Power",
         "Male Protagonist",
         "Conspiracy",
-        "Magic",
         "Ensemble Cast",
+        "Magic",
         "Cultivation"
       ],
       "originalYear": 2010,
@@ -51915,8 +51924,8 @@
         "Anti-Hero",
         "Isekai",
         "Male Protagonist",
-        "Female Harem",
-        "Boarding School"
+        "Boarding School",
+        "Female Harem"
       ],
       "originalYear": 2018,
       "episodeTitles": [
@@ -52003,11 +52012,11 @@
         "Sci-Fi"
       ],
       "tags": [
-        "Guns",
         "Fugitive",
-        "Male Protagonist",
+        "Guns",
         "Philosophy",
-        "Primarily Adult Cast",
+        "Male Protagonist",
+        "Post-Apocalyptic",
         "Cowboys"
       ],
       "originalYear": 1995,
@@ -52091,11 +52100,11 @@
       ],
       "tags": [
         "Full CGI",
+        "Desert",
         "Dystopian",
         "Guns",
-        "Desert",
-        "Male Protagonist",
-        "Fugitive"
+        "Fugitive",
+        "Male Protagonist"
       ],
       "originalYear": 1995,
       "themes": [
@@ -52172,8 +52181,8 @@
         "Female Harem",
         "Male Protagonist",
         "Henshin",
-        "Primarily Female Cast",
-        "Nudity"
+        "Nudity",
+        "Primarily Female Cast"
       ],
       "originalYear": 2010,
       "episodeTitles": [
@@ -52268,8 +52277,8 @@
       ],
       "tags": [
         "Coming of Age",
-        "School",
         "Heterosexual",
+        "School",
         "Female Protagonist",
         "Male Protagonist",
         "Writing"
@@ -52366,8 +52375,8 @@
         "Isekai",
         "Magic",
         "Male Protagonist",
-        "Shounen",
         "Medieval",
+        "Shounen",
         "Monster Girl"
       ],
       "originalYear": 2013,
@@ -52565,11 +52574,11 @@
       ],
       "tags": [
         "Heterosexual",
-        "Female Harem",
         "Male Protagonist",
+        "Female Harem",
         "School Club",
         "Ensemble Cast",
-        "Acting"
+        "Primarily Teen Cast"
       ],
       "originalYear": 2023,
       "themes": [
@@ -52634,8 +52643,8 @@
         "Exorcism",
         "Magic",
         "Demons",
-        "Swordplay",
-        "Urban Fantasy"
+        "Urban Fantasy",
+        "Swordplay"
       ],
       "originalYear": 2013,
       "episodeTitles": [
@@ -52849,8 +52858,8 @@
         "Fantasy"
       ],
       "tags": [
-        "Parody",
         "Isekai",
+        "Parody",
         "Magic",
         "Meta",
         "Male Protagonist",
@@ -52905,8 +52914,8 @@
         "Supernatural"
       ],
       "tags": [
-        "Male Protagonist",
         "Female Protagonist",
+        "Male Protagonist",
         "Super Power",
         "Shounen",
         "Urban Fantasy",
@@ -53066,8 +53075,8 @@
         "Primarily Adult Cast",
         "Male Protagonist",
         "Heterosexual",
-        "Female Protagonist",
-        "Tomboy"
+        "Tomboy",
+        "Female Protagonist"
       ],
       "originalYear": 2017,
       "episodeTitles": [
@@ -53211,7 +53220,7 @@
         "Female Protagonist",
         "School",
         "Boarding School",
-        "Urban Fantasy"
+        "Heterosexual"
       ],
       "originalYear": 2004,
       "episodeTitles": [
@@ -53458,8 +53467,8 @@
       ],
       "tags": [
         "Vikings",
-        "Foreign",
         "Revenge",
+        "Foreign",
         "War",
         "Male Protagonist",
         "Historical"
@@ -53542,12 +53551,12 @@
         "Slice of Life"
       ],
       "tags": [
-        "Rehabilitation",
         "Writing",
+        "Rehabilitation",
         "Coming of Age",
         "Female Protagonist",
         "Kuudere",
-        "War"
+        "Orphan"
       ],
       "originalYear": 2015,
       "themes": [
@@ -53606,8 +53615,8 @@
       ],
       "tags": [
         "Artificial Intelligence",
-        "Robots",
         "War",
+        "Robots",
         "Female Protagonist",
         "Philosophy",
         "Guns"
@@ -53716,7 +53725,7 @@
         "Heterosexual",
         "Ensemble Cast",
         "Male Protagonist",
-        "Food"
+        "Urban"
       ],
       "originalYear": 2004,
       "episodeTitles": [
@@ -53963,10 +53972,10 @@
       "tags": [
         "Hikikomori",
         "Female Protagonist",
-        "School",
         "Satire",
+        "School",
         "Otaku Culture",
-        "Parody"
+        "Meta"
       ],
       "originalYear": 2011,
       "episodeTitles": [
@@ -54479,8 +54488,8 @@
         "Rural",
         "Outdoor Activities",
         "Drawing",
-        "Ojou-sama",
-        "Disability"
+        "Disability",
+        "Ojou-sama"
       ]
     },
     "when supernatural battles became commonplace": {
@@ -54524,8 +54533,8 @@
         "Chuunibyou",
         "School",
         "School Club",
-        "Female Harem",
         "Super Power",
+        "Female Harem",
         "Urban Fantasy"
       ],
       "originalYear": 2012,
@@ -54921,7 +54930,7 @@
         "Male Protagonist",
         "Isekai",
         "Demons",
-        "School",
+        "Adoption",
         "Ensemble Cast"
       ],
       "originalYear": 2015,
@@ -55011,8 +55020,8 @@
         "Male Protagonist",
         "Swordplay",
         "Primarily Teen Cast",
-        "School",
-        "Shounen"
+        "Shounen",
+        "School"
       ],
       "originalYear": 2020,
       "episodeTitles": [
@@ -55114,8 +55123,8 @@
         "Magic",
         "Male Protagonist",
         "Primarily Female Cast",
-        "School",
-        "Surreal Comedy"
+        "Surreal Comedy",
+        "School"
       ],
       "originalYear": 2010,
       "episodeTitles": [
@@ -55204,8 +55213,8 @@
       "tags": [
         "Magic",
         "Witch",
-        "Female Protagonist",
         "Drawing",
+        "Female Protagonist",
         "Primarily Female Cast",
         "Coming of Age"
       ],
@@ -55278,8 +55287,8 @@
         "Magic",
         "Slapstick",
         "Episodic",
-        "Heterosexual",
-        "Surreal Comedy"
+        "Surreal Comedy",
+        "Cohabitation"
       ],
       "originalYear": 2021,
       "episodeTitles": [
@@ -55392,8 +55401,8 @@
         "Parenthood",
         "Family Life",
         "Werewolf",
-        "Coming of Age",
         "Shapeshifting",
+        "Coming of Age",
         "Female Protagonist"
       ],
       "themes": [
@@ -55494,10 +55503,10 @@
         "Thriller"
       ],
       "tags": [
-        "Primarily Female Cast",
-        "Urban Fantasy",
         "Suicide",
+        "Urban Fantasy",
         "Female Protagonist",
+        "Primarily Female Cast",
         "Bullying",
         "Coming of Age"
       ],
@@ -55580,8 +55589,8 @@
         "Rural",
         "Coming of Age",
         "Primarily Teen Cast",
-        "Male Protagonist",
         "Writing",
+        "Male Protagonist",
         "Heterosexual"
       ],
       "themes": [
@@ -55619,8 +55628,8 @@
       ],
       "tags": [
         "Aliens",
-        "Shounen",
         "Ensemble Cast",
+        "Shounen",
         "Urban Fantasy",
         "Swordplay",
         "Guns"
@@ -55706,11 +55715,11 @@
         "Supernatural"
       ],
       "tags": [
-        "Post-Apocalyptic",
         "Fairy",
+        "Post-Apocalyptic",
         "Found Family",
-        "Heterosexual",
         "Parenthood",
+        "Heterosexual",
         "Magic"
       ],
       "originalYear": 2014,
@@ -55954,8 +55963,8 @@
         "School",
         "School Club",
         "Heterosexual",
-        "Male Protagonist",
-        "Urban Fantasy"
+        "Urban Fantasy",
+        "Male Protagonist"
       ],
       "originalYear": 2012,
       "episodeTitles": [
@@ -56119,9 +56128,9 @@
       "tags": [
         "Heterosexual",
         "Ensemble Cast",
+        "Coming of Age",
         "School",
         "Primarily Teen Cast",
-        "Coming of Age",
         "Iyashikei"
       ],
       "originalYear": 2022,
@@ -56137,8 +56146,7 @@
           "type": "ED",
           "song": "Pure feat. Eriko Hashimoto",
           "artists": [
-            "PAS TASTA",
-            "Eriko Hashimoto"
+            "PAS TASTA"
           ]
         }
       ],
@@ -56291,7 +56299,7 @@
         "Memory Manipulation",
         "Environmental",
         "Urban",
-        "Rural"
+        "Primarily Teen Cast"
       ],
       "themes": [
         {
@@ -56346,8 +56354,8 @@
         "Shounen",
         "Demons",
         "Philosophy",
-        "Super Power",
-        "Delinquents"
+        "Delinquents",
+        "Super Power"
       ],
       "originalYear": 1990,
       "episodeTitles": [
@@ -56433,8 +56441,8 @@
       ],
       "tags": [
         "Card Battle",
-        "Shounen",
         "Proxy Battle",
+        "Shounen",
         "Mythology",
         "Urban Fantasy",
         "Male Protagonist"
@@ -56541,8 +56549,8 @@
         "Ice Sports",
         "Primarily Male Cast",
         "Male Protagonist",
-        "Foreign",
         "Boys' Love",
+        "Foreign",
         "Bisexual"
       ],
       "episodeTitles": [
@@ -56635,8 +56643,8 @@
         "Primarily Female Cast",
         "School Club",
         "Yuri",
-        "School",
-        "Meta"
+        "Meta",
+        "School"
       ],
       "originalYear": 2008,
       "episodeTitles": [
@@ -56729,11 +56737,11 @@
       ],
       "tags": [
         "Ghost",
-        "Female Harem",
         "Primarily Female Cast",
+        "Female Harem",
         "Nudity",
         "Youkai",
-        "Slapstick"
+        "Exorcism"
       ],
       "originalYear": 2016,
       "episodeTitles": [
@@ -57679,6 +57687,15 @@
         "bungo stray dogs"
       ]
     },
+    "akino": {
+      "anilistId": 62103,
+      "name": "Akino",
+      "voiceActorJp": "Emiri Katou",
+      "favourites": 0,
+      "appearsIn": [
+        "sankarea: undying love"
+      ]
+    },
     "akio fudou": {
       "anilistId": 52889,
       "name": "Akio Fudou",
@@ -57932,10 +57949,8 @@
       "gender": "Female",
       "favourites": 5567,
       "appearsIn": [
+        "overlord",
         "isekai quartet"
-      ],
-      "supportingIn": [
-        "overlord"
       ],
       "looks": {
         "hair": [
@@ -57946,6 +57961,16 @@
         ],
         "glasses": false
       }
+    },
+    "albert de blois": {
+      "anilistId": 42387,
+      "name": "Albert de Blois",
+      "voiceActorJp": "Ryouhei Kimura",
+      "gender": "Male",
+      "favourites": 0,
+      "appearsIn": [
+        "gosick"
+      ]
     },
     "albert hawke": {
       "anilistId": 188170,
@@ -58113,6 +58138,16 @@
       "favourites": 425,
       "appearsIn": [
         "clevatess"
+      ]
+    },
+    "alicia crystella": {
+      "anilistId": 127047,
+      "name": "Alicia Crystella",
+      "voiceActorJp": "Yumi Hara",
+      "gender": "Female",
+      "favourites": 110,
+      "appearsIn": [
+        "how not to summon a demon lord"
       ]
     },
     "alisa ilichina amiella": {
@@ -59034,6 +59069,15 @@
         "skeleton knight in another world"
       ]
     },
+    "arche eeb rile furt": {
+      "anilistId": 179058,
+      "name": "Arche Eeb Rile Furt",
+      "voiceActorJp": "Kei Shindou",
+      "favourites": 1522,
+      "appearsIn": [
+        "overlord"
+      ]
+    },
     "archer": {
       "anilistId": 2087,
       "name": "Archer",
@@ -59229,6 +59273,9 @@
       "favourites": 11546,
       "appearsIn": [
         "fate/stay night"
+      ],
+      "supportingIn": [
+        "fate/apocrypha"
       ],
       "looks": {
         "hair": [
@@ -59430,6 +59477,7 @@
       "anilistId": 69437,
       "name": "Asuka Kudou",
       "voiceActorJp": "Sarah Emi Bridcutt",
+      "gender": "Female",
       "favourites": 138,
       "appearsIn": [
         "problem children are coming from another world, aren't they?"
@@ -59610,6 +59658,16 @@
       "favourites": 22,
       "appearsIn": [
         "cyberpunk: edgerunners 2"
+      ]
+    },
+    "avril bradley": {
+      "anilistId": 40021,
+      "name": "Avril Bradley",
+      "voiceActorJp": "Noriko Shitaya",
+      "gender": "Female",
+      "favourites": 23,
+      "appearsIn": [
+        "gosick"
       ]
     },
     "axel gilberto": {
@@ -59857,6 +59915,15 @@
       "favourites": 4240,
       "appearsIn": [
         "k-on!"
+      ]
+    },
+    "baabu": {
+      "anilistId": 36495,
+      "name": "Baabu",
+      "voiceActorJp": "Misato Fukuen",
+      "favourites": 171,
+      "appearsIn": [
+        "sankarea: undying love"
       ]
     },
     "badeni": {
@@ -61432,6 +61499,7 @@
       "anilistId": 5013,
       "name": "Chrome Dokuro",
       "voiceActorJp": "Satomi Akesaka",
+      "gender": "Female",
       "favourites": 244,
       "appearsIn": [
         "reborn!"
@@ -61864,6 +61932,16 @@
         "space dandy"
       ]
     },
+    "danichirou sanka": {
+      "anilistId": 43297,
+      "name": "Danichirou Sanka",
+      "voiceActorJp": "Yasuyuki Kase",
+      "gender": "Male",
+      "favourites": 1,
+      "appearsIn": [
+        "sankarea: undying love"
+      ]
+    },
     "darkness": {
       "anilistId": 89363,
       "name": "Darkness",
@@ -61899,7 +61977,7 @@
     "david shield": {
       "anilistId": 125952,
       "name": "David Shield",
-      "voiceActorJp": "Katsuhisa Namase",
+      "voiceActorJp": "Ryouhei Kimura",
       "gender": "Male",
       "favourites": 29,
       "appearsIn": [
@@ -61952,7 +62030,7 @@
       "voiceActorJp": "Masayuki Katou",
       "gender": "Male",
       "favourites": 1269,
-      "supportingIn": [
+      "appearsIn": [
         "overlord"
       ]
     },
@@ -62123,6 +62201,16 @@
         ],
         "glasses": false
       }
+    },
+    "dieter": {
+      "anilistId": 6329,
+      "name": "Dieter",
+      "voiceActorJp": "Junko Takeuchi",
+      "gender": "Male",
+      "favourites": 506,
+      "appearsIn": [
+        "monster"
+      ]
     },
     "dino": {
       "anilistId": 123294,
@@ -62325,6 +62413,16 @@
         ],
         "glasses": false
       }
+    },
+    "edelgard": {
+      "anilistId": 127045,
+      "name": "Edelgard",
+      "voiceActorJp": "Emiri Katou",
+      "gender": "Female",
+      "favourites": 256,
+      "appearsIn": [
+        "how not to summon a demon lord"
+      ]
     },
     "edward elric": {
       "anilistId": 11,
@@ -62611,6 +62709,7 @@
       "anilistId": 180258,
       "name": "Eliaria Jamil",
       "voiceActorJp": "Yuuki Kuwahara",
+      "gender": "Female",
       "favourites": 127,
       "appearsIn": [
         "by the grace of the gods"
@@ -62752,6 +62851,15 @@
       "favourites": 256,
       "appearsIn": [
         "shirobako"
+      ]
+    },
+    "emile bichelberger": {
+      "anilistId": 127051,
+      "name": "Emile Bichelberger",
+      "voiceActorJp": "Ryoutarou Okiayu",
+      "favourites": 26,
+      "appearsIn": [
+        "how not to summon a demon lord"
       ]
     },
     "emile crossfode": {
@@ -63291,25 +63399,6 @@
         "delicious in dungeon"
       ]
     },
-    "faputa": {
-      "anilistId": 160733,
-      "name": "Faputa",
-      "voiceActorJp": "Misaki Kuno",
-      "gender": "Female",
-      "favourites": 1591,
-      "supportingIn": [
-        "made in abyss"
-      ],
-      "looks": {
-        "hair": [
-          "white"
-        ],
-        "eyes": [
-          "yellow"
-        ],
-        "glasses": false
-      }
-    },
     "farma de medicis": {
       "anilistId": 161669,
       "name": "Farma de Médicis",
@@ -63530,7 +63619,7 @@
     "flio": {
       "anilistId": 207817,
       "name": "Flio",
-      "voiceActorJp": "Ryouko Maekawa",
+      "voiceActorJp": "Satoshi Hino",
       "gender": "Male",
       "favourites": 125,
       "appearsIn": [
@@ -63973,16 +64062,6 @@
         ],
         "glasses": false
       }
-    },
-    "gajeel redfox": {
-      "anilistId": 16893,
-      "name": "Gajeel Redfox",
-      "voiceActorJp": "Wataru Hatano",
-      "gender": "Male",
-      "favourites": 1403,
-      "supportingIn": [
-        "fairy tail"
-      ]
     },
     "galo thymos": {
       "anilistId": 134522,
@@ -64535,6 +64614,16 @@
       "favourites": 2226,
       "supportingIn": [
         "black butler"
+      ]
+    },
+    "grevil de blois": {
+      "anilistId": 38966,
+      "name": "Grevil de Blois",
+      "voiceActorJp": "Hidenobu Kiuchi",
+      "gender": "Male",
+      "favourites": 30,
+      "appearsIn": [
+        "gosick"
       ]
     },
     "gridman": {
@@ -65518,6 +65607,16 @@
         "accel world"
       ]
     },
+    "hasta": {
+      "anilistId": 60929,
+      "name": "Hasta",
+      "voiceActorJp": "Rie Kugimiya",
+      "gender": "Male",
+      "favourites": 43,
+      "appearsIn": [
+        "nyaruko: crawling with love!"
+      ]
+    },
     "hasuki komai": {
       "anilistId": 128470,
       "name": "Hasuki Komai",
@@ -65864,7 +65963,7 @@
     "hidenori tabata": {
       "anilistId": 50691,
       "name": "Hidenori Tabata",
-      "voiceActorJp": "Yuuko Sanpei",
+      "voiceActorJp": "Tomokazu Sugita",
       "gender": "Male",
       "favourites": 976,
       "appearsIn": [
@@ -66151,6 +66250,15 @@
       "favourites": 4760,
       "supportingIn": [
         "frieren: beyond journey’s end"
+      ]
+    },
+    "himuro": {
+      "anilistId": 62105,
+      "name": "Himuro",
+      "voiceActorJp": "Atsuko Oota",
+      "favourites": 1,
+      "appearsIn": [
+        "sankarea: undying love"
       ]
     },
     "hina": {
@@ -67423,7 +67531,7 @@
       "voiceActorJp": "Shizuka Itou",
       "gender": "Female",
       "favourites": 1364,
-      "supportingIn": [
+      "appearsIn": [
         "assassination classroom"
       ]
     },
@@ -68047,6 +68155,16 @@
         "glasses": false
       }
     },
+    "jellal fernandes": {
+      "anilistId": 22751,
+      "name": "Jellal Fernandes",
+      "voiceActorJp": "Daisuke Namikawa",
+      "gender": "Male",
+      "favourites": 1424,
+      "supportingIn": [
+        "fairy tail"
+      ]
+    },
     "jet black": {
       "anilistId": 3,
       "name": "Jet Black",
@@ -68128,7 +68246,7 @@
     "jin mitaka": {
       "anilistId": 64171,
       "name": "Jin Mitaka",
-      "voiceActorJp": "Takahiro Sakurai",
+      "voiceActorJp": "Rina Dendou",
       "gender": "Male",
       "favourites": 189,
       "appearsIn": [
@@ -68241,6 +68359,16 @@
       "favourites": 1202,
       "appearsIn": [
         "megalobox"
+      ]
+    },
+    "jogorou furuya": {
+      "anilistId": 43300,
+      "name": "Jogorou Furuya",
+      "voiceActorJp": "Shirou Saitou",
+      "gender": "Male",
+      "favourites": 14,
+      "appearsIn": [
+        "sankarea: undying love"
       ]
     },
     "johan liebert": {
@@ -68539,6 +68667,15 @@
         "black clover"
       ]
     },
+    "julius reichwein": {
+      "anilistId": 11080,
+      "name": "Julius Reichwein",
+      "voiceActorJp": "Ichirou Nagai",
+      "favourites": 148,
+      "appearsIn": [
+        "monster"
+      ]
+    },
     "julius von pallistan": {
       "anilistId": 359260,
       "name": "Julius Von Pallistan",
@@ -68661,6 +68798,26 @@
         "glasses": false
       }
     },
+    "juno": {
+      "anilistId": 132946,
+      "name": "Juno",
+      "voiceActorJp": "Atsumi Tanezaki",
+      "gender": "Female",
+      "favourites": 528,
+      "appearsIn": [
+        "beastars"
+      ]
+    },
+    "junpei hyuuga": {
+      "anilistId": 22254,
+      "name": "Junpei Hyuuga",
+      "voiceActorJp": "Yoshimasa Hosoya",
+      "gender": "Male",
+      "favourites": 379,
+      "appearsIn": [
+        "kuroko's basketball"
+      ]
+    },
     "junta hayami": {
       "anilistId": 287821,
       "name": "Junta Hayami",
@@ -68689,6 +68846,15 @@
       "favourites": 117,
       "appearsIn": [
         "when supernatural battles became commonplace"
+      ]
+    },
+    "juri nakadai": {
+      "anilistId": 61175,
+      "name": "Juri Nakadai",
+      "voiceActorJp": "Rei Mochizuki",
+      "favourites": 0,
+      "appearsIn": [
+        "sankarea: undying love"
       ]
     },
     "juugo": {
@@ -68797,6 +68963,16 @@
       "favourites": 1581,
       "appearsIn": [
         "bofuri: i don't want to get hurt, so i'll max out my defense."
+      ]
+    },
+    "kaede kayano": {
+      "anilistId": 85291,
+      "name": "Kaede Kayano",
+      "voiceActorJp": "Aya Suzaki",
+      "gender": "Female",
+      "favourites": 920,
+      "appearsIn": [
+        "assassination classroom"
       ]
     },
     "kaede komura": {
@@ -69588,7 +69764,7 @@
       "voiceActorJp": "Nobuhiko Okamoto",
       "gender": "Male",
       "favourites": 9671,
-      "supportingIn": [
+      "appearsIn": [
         "assassination classroom"
       ]
     },
@@ -69611,6 +69787,16 @@
         ],
         "glasses": false
       }
+    },
+    "kaseki": {
+      "anilistId": 136446,
+      "name": "Kaseki",
+      "voiceActorJp": "Mugihito",
+      "gender": "Male",
+      "favourites": 905,
+      "appearsIn": [
+        "dr. stone"
+      ]
     },
     "kasumi": {
       "anilistId": 155751,
@@ -69665,7 +69851,7 @@
     "katsuhira agata": {
       "anilistId": 89294,
       "name": "Katsuhira Agata",
-      "voiceActorJp": "Ruito Koga",
+      "voiceActorJp": "Yuuki Kaji",
       "gender": "Male",
       "favourites": 936,
       "appearsIn": [
@@ -70773,6 +70959,7 @@
       "anilistId": 121432,
       "name": "Kiyoharu Hyoudou",
       "voiceActorJp": "Natsu Yorita",
+      "gender": "Male",
       "favourites": 332,
       "appearsIn": [
         "welcome to the ballroom"
@@ -70795,6 +70982,16 @@
       "favourites": 13,
       "appearsIn": [
         "tokyo godfathers"
+      ]
+    },
+    "kiyoko shimizu": {
+      "anilistId": 67689,
+      "name": "Kiyoko Shimizu",
+      "voiceActorJp": "Kaori Nazuka",
+      "gender": "Female",
+      "favourites": 2207,
+      "appearsIn": [
+        "haikyu!!"
       ]
     },
     "kiyomasa senji": {
@@ -70915,7 +71112,7 @@
     "kodaka hasegawa": {
       "anilistId": 37512,
       "name": "Kodaka Hasegawa",
-      "voiceActorJp": "Ryouhei Kimura",
+      "voiceActorJp": "Akiko Seri",
       "gender": "Male",
       "favourites": 208,
       "appearsIn": [
@@ -71751,6 +71948,15 @@
         "spice and wolf: merchant meets the wise wolf"
       ]
     },
+    "krebskulm": {
+      "anilistId": 127423,
+      "name": "Krebskulm",
+      "voiceActorJp": "Atsumi Tanezaki",
+      "favourites": 260,
+      "appearsIn": [
+        "how not to summon a demon lord"
+      ]
+    },
     "krista lenz": {
       "anilistId": 62481,
       "name": "Krista Lenz",
@@ -72352,6 +72558,7 @@
       "anilistId": 120925,
       "name": "Kyouko Machi",
       "voiceActorJp": "Minami Shinoda",
+      "gender": "Female",
       "favourites": 211,
       "appearsIn": [
         "interviews with monster girls"
@@ -72951,7 +73158,7 @@
     },
     "lexia von alceria": {
       "anilistId": 192857,
-      "name": "Lexia Von Alceria",
+      "name": "Lexia von Alceria",
       "voiceActorJp": "Kaori Maeda",
       "favourites": 254,
       "appearsIn": [
@@ -72975,6 +73182,16 @@
       "favourites": 656,
       "appearsIn": [
         "plunderer"
+      ]
+    },
+    "liebe": {
+      "anilistId": 192196,
+      "name": "Liebe",
+      "voiceActorJp": "Nobuhiko Okamoto",
+      "gender": "Male",
+      "favourites": 718,
+      "appearsIn": [
+        "black clover"
       ]
     },
     "lieselotte sherlock": {
@@ -73439,6 +73656,7 @@
       "anilistId": 132222,
       "name": "Lucy Montgomery",
       "voiceActorJp": "Kana Hanazawa",
+      "gender": "Female",
       "favourites": 2889,
       "supportingIn": [
         "bungo stray dogs"
@@ -73466,7 +73684,7 @@
     "lugh tuatha de": {
       "anilistId": 157687,
       "name": "Lugh Tuatha Dé",
-      "voiceActorJp": "Makoto Koichi",
+      "voiceActorJp": "Kenji Akabane",
       "gender": "Male",
       "favourites": 849,
       "appearsIn": [
@@ -73549,6 +73767,26 @@
       "appearsIn": [
         "the hidden dungeon only i can enter"
       ]
+    },
+    "lunch": {
+      "anilistId": 2105,
+      "name": "Lunch",
+      "voiceActorJp": "Mami Koyama",
+      "gender": "Female",
+      "favourites": 337,
+      "appearsIn": [
+        "dragon ball"
+      ],
+      "looks": {
+        "hair": [
+          "blonde"
+        ],
+        "eyes": [
+          "green",
+          "blue"
+        ],
+        "glasses": false
+      }
     },
     "luo li": {
       "anilistId": 349526,
@@ -73662,6 +73900,7 @@
       "anilistId": 123079,
       "name": "Mafuyu Hoshikawa",
       "voiceActorJp": "Anzu Haruno",
+      "gender": "Female",
       "favourites": 529,
       "appearsIn": [
         "blend-s"
@@ -73685,6 +73924,16 @@
       "favourites": 4707,
       "appearsIn": [
         "given"
+      ]
+    },
+    "maha": {
+      "anilistId": 157688,
+      "name": "Maha",
+      "voiceActorJp": "Shino Shimoji",
+      "gender": "Female",
+      "favourites": 734,
+      "appearsIn": [
+        "the world's finest assassin gets reincarnated in another world as an aristocrat"
       ]
     },
     "mahiro fuwa": {
@@ -74499,6 +74748,15 @@
         "the testament of sister new devil"
       ]
     },
+    "maria von messina": {
+      "anilistId": 138195,
+      "name": "Maria von Messina",
+      "voiceActorJp": "Yuuki Wakai",
+      "favourites": 126,
+      "appearsIn": [
+        "wise man’s grandchild"
+      ]
+    },
     "marie": {
       "anilistId": 149050,
       "name": "Marie",
@@ -74645,6 +74903,16 @@
       "favourites": 59,
       "appearsIn": [
         "saga of tanya the evil"
+      ]
+    },
+    "masa": {
+      "anilistId": 131520,
+      "name": "Masa",
+      "voiceActorJp": "Kazuyuki Okitsu",
+      "gender": "Male",
+      "favourites": 277,
+      "appearsIn": [
+        "the way of the househusband"
       ]
     },
     "masachika kuze": {
@@ -74906,6 +75174,15 @@
       "favourites": 110,
       "appearsIn": [
         "elfen lied"
+      ]
+    },
+    "mayu arita": {
+      "anilistId": 122639,
+      "name": "Mayu Arita",
+      "voiceActorJp": "Atsumi Tanezaki",
+      "favourites": 152,
+      "appearsIn": [
+        "death parade"
       ]
     },
     "mayu matsukaze": {
@@ -75297,6 +75574,16 @@
       "favourites": 1549,
       "appearsIn": [
         "the seven deadly sins"
+      ]
+    },
+    "mero furuya": {
+      "anilistId": 36497,
+      "name": "Mero Furuya",
+      "voiceActorJp": "Yuka Iguchi",
+      "gender": "Female",
+      "favourites": 128,
+      "appearsIn": [
+        "sankarea: undying love"
       ]
     },
     "meroune lorelei": {
@@ -75759,7 +76046,8 @@
       "gender": "Female",
       "favourites": 343,
       "appearsIn": [
-        "darling in the franxx"
+        "darling in the franxx",
+        "the way of the househusband"
       ]
     },
     "miku izayoi": {
@@ -76252,9 +76540,9 @@
         "baccano!"
       ]
     },
-    "mirio togata": {
+    "mirio toogata": {
       "anilistId": 123527,
-      "name": "Mirio Togata",
+      "name": "Mirio Toogata",
       "voiceActorJp": "Tarusuke Shingaki",
       "gender": "Male",
       "favourites": 3698,
@@ -76313,7 +76601,7 @@
     "misaki ayuzawa": {
       "anilistId": 14941,
       "name": "Misaki Ayuzawa",
-      "voiceActorJp": "Ayumi Fujimura",
+      "voiceActorJp": "Sumire Morohoshi",
       "gender": "Female",
       "favourites": 3237,
       "appearsIn": [
@@ -76446,6 +76734,9 @@
       "favourites": 4544,
       "appearsIn": [
         "your name."
+      ],
+      "supportingIn": [
+        "weathering with you"
       ],
       "looks": {
         "hair": [
@@ -77676,6 +77967,7 @@
       "anilistId": 740,
       "name": "Nana",
       "voiceActorJp": "Yuki Matsuoka",
+      "gender": "Female",
       "favourites": 362,
       "appearsIn": [
         "elfen lied"
@@ -77843,7 +78135,7 @@
       "voiceActorJp": "Yuuki Kaneko",
       "gender": "Female",
       "favourites": 4060,
-      "supportingIn": [
+      "appearsIn": [
         "a silent voice"
       ]
     },
@@ -77868,11 +78160,11 @@
       ]
     },
     "naomi katagaki": {
-      "anilistId": 142129,
+      "anilistId": 142133,
       "name": "Naomi Katagaki",
-      "voiceActorJp": "Touri Matsuzaka",
+      "voiceActorJp": "Takumi Kitamura",
       "gender": "Male",
-      "favourites": 82,
+      "favourites": 86,
       "appearsIn": [
         "hello world"
       ]
@@ -77975,31 +78267,46 @@
       ],
       "supportingIn": [
         "mob psycho 100",
+        "spy x family",
         "kaguya-sama: love is war",
         "the seven deadly sins",
         "neon genesis evangelion",
         "jojo's bizarre adventure (tv)",
+        "my dress-up darling",
+        "made in abyss",
+        "soul eater",
         "gurren lagann",
         "fairy tail",
         "dororo",
         "the disastrous life of saiki k.",
         "love, chunibyo & other delusions",
+        "the apothecary diaries",
+        "komi can’t communicate",
+        "mashle: magic and muscles",
         "dragon ball",
         "date a live",
         "cells at work!",
+        "shangri-la frontier",
         "mushi-shi",
         "haven't you heard? i'm sakamoto",
         "kamisama kiss",
+        "welcome to demon school! iruma-kun",
+        "uzaki-chan wants to hang out!",
         "how a realist hero rebuilt the kingdom",
         "golden kamuy",
         "katanagatari",
+        "world trigger",
+        "initial d 1st stage",
         "ya boy kongming!",
         "witch watch",
+        "marriagetoxin",
         "kaiji - ultimate survivor",
         "the king's avatar",
         "rainbow",
         "amagami ss",
-        "legend of the galactic heroes"
+        "love after world domination",
+        "legend of the galactic heroes",
+        "full dive: this ultimate next-gen full dive rpg is even shittier than real life!"
       ]
     },
     "naru kotoishi": {
@@ -78074,7 +78381,7 @@
     "nasa yuzaki": {
       "anilistId": 130944,
       "name": "Nasa Yuzaki",
-      "voiceActorJp": "Umeka Shouji",
+      "voiceActorJp": "Junya Enoki",
       "gender": "Male",
       "favourites": 1398,
       "appearsIn": [
@@ -78127,6 +78434,15 @@
         ],
         "glasses": false
       }
+    },
+    "natsukawa": {
+      "anilistId": 62101,
+      "name": "Natsukawa",
+      "voiceActorJp": "Saki Fujita",
+      "favourites": 0,
+      "appearsIn": [
+        "sankarea: undying love"
+      ]
     },
     "natsuki nitou": {
       "anilistId": 88944,
@@ -78330,6 +78646,16 @@
       "favourites": 379,
       "appearsIn": [
         "tune in to the midnight heart"
+      ]
+    },
+    "nene odagiri": {
+      "anilistId": 57493,
+      "name": "Nene Odagiri",
+      "voiceActorJp": "Eri Kitamura",
+      "gender": "Female",
+      "favourites": 338,
+      "appearsIn": [
+        "yamada and the seven witches"
       ]
     },
     "nene sakura": {
@@ -79139,6 +79465,7 @@
       "anilistId": 28991,
       "name": "Okuyasu Nijimura",
       "voiceActorJp": "Wataru Takagi",
+      "gender": "Male",
       "favourites": 2693,
       "appearsIn": [
         "jojo's bizarre adventure (tv)"
@@ -79582,6 +79909,7 @@
       "anilistId": 8524,
       "name": "Pazu",
       "voiceActorJp": "Mayumi Tanaka",
+      "gender": "Male",
       "favourites": 220,
       "appearsIn": [
         "castle in the sky"
@@ -80121,6 +80449,16 @@
         "glasses": false
       }
     },
+    "ranko saouji": {
+      "anilistId": 36496,
+      "name": "Ranko Saouji",
+      "voiceActorJp": "Sayuri Yahagi",
+      "gender": "Female",
+      "favourites": 64,
+      "appearsIn": [
+        "sankarea: undying love"
+      ]
+    },
     "ranpo edogawa": {
       "anilistId": 89201,
       "name": "Ranpo Edogawa",
@@ -80289,6 +80627,16 @@
         ],
         "glasses": false
       }
+    },
+    "regis k. landegre": {
+      "anilistId": 54209,
+      "name": "Regis K. Landegre",
+      "voiceActorJp": "Akihisa Wakayama",
+      "gender": "Male",
+      "favourites": 62,
+      "appearsIn": [
+        "noblesse"
+      ]
     },
     "rei ayanami": {
       "anilistId": 86,
@@ -80855,6 +81203,16 @@
         "worldend: what are you doing at the end of the world? are you busy? will you save us?"
       ]
     },
+    "ria": {
+      "anilistId": 293204,
+      "name": "Ria",
+      "voiceActorJp": "Lynn",
+      "gender": "Female",
+      "favourites": 134,
+      "appearsIn": [
+        "farming life in another world"
+      ]
+    },
     "rias gremory": {
       "anilistId": 50389,
       "name": "Rias Gremory",
@@ -81108,6 +81466,16 @@
         "glasses": true
       }
     },
+    "riko aida": {
+      "anilistId": 21331,
+      "name": "Riko Aida",
+      "voiceActorJp": "Chiwa Saitou",
+      "gender": "Female",
+      "favourites": 280,
+      "appearsIn": [
+        "kuroko's basketball"
+      ]
+    },
     "riko suminoe": {
       "anilistId": 8041,
       "name": "Riko Suminoe",
@@ -81132,6 +81500,7 @@
       "anilistId": 69339,
       "name": "Rikuo Uozumi",
       "voiceActorJp": "Chikahiro Kobayashi",
+      "gender": "Male",
       "favourites": 140,
       "appearsIn": [
         "sing \"yesterday\" for me"
@@ -81235,7 +81604,7 @@
     "rin okumura": {
       "anilistId": 24482,
       "name": "Rin Okumura",
-      "voiceActorJp": "Nobuhiko Okamoto",
+      "voiceActorJp": "Akeno Watanabe",
       "gender": "Male",
       "favourites": 5145,
       "appearsIn": [
@@ -82097,7 +82466,7 @@
       "voiceActorJp": "Nao Touyama",
       "gender": "Female",
       "favourites": 2909,
-      "supportingIn": [
+      "appearsIn": [
         "rent-a-girlfriend"
       ],
       "looks": {
@@ -82200,16 +82569,6 @@
         "myriad colors phantom world"
       ]
     },
-    "ryo asuka": {
-      "anilistId": 4092,
-      "name": "Ryo Asuka",
-      "voiceActorJp": "Ayumu Murase",
-      "gender": "Male",
-      "favourites": 3522,
-      "appearsIn": [
-        "devilman crybaby"
-      ]
-    },
     "ryosuke kaga": {
       "anilistId": 45421,
       "name": "Ryosuke Kaga",
@@ -82217,6 +82576,16 @@
       "favourites": 43,
       "appearsIn": [
         "so, i can't play h!"
+      ]
+    },
+    "ryou asuka": {
+      "anilistId": 4092,
+      "name": "Ryou Asuka",
+      "voiceActorJp": "Ayumu Murase",
+      "gender": "Male",
+      "favourites": 3522,
+      "appearsIn": [
+        "devilman crybaby"
       ]
     },
     "ryou bakura": {
@@ -82320,7 +82689,7 @@
     "ryouma takebayashi": {
       "anilistId": 167274,
       "name": "Ryouma Takebayashi",
-      "voiceActorJp": "Azusa Tadokoro",
+      "voiceActorJp": "Hiroki Yasumoto",
       "gender": "Male",
       "favourites": 205,
       "appearsIn": [
@@ -82373,6 +82742,16 @@
       "favourites": 512,
       "appearsIn": [
         "your lie in april"
+      ]
+    },
+    "ryoutarou tsuboi": {
+      "anilistId": 36830,
+      "name": "Ryoutarou Tsuboi",
+      "voiceActorJp": "Hiroaki Hirata",
+      "gender": "Male",
+      "favourites": 764,
+      "appearsIn": [
+        "sword art online"
       ]
     },
     "ryuk": {
@@ -82540,6 +82919,16 @@
       "favourites": 4640,
       "appearsIn": [
         "bungo stray dogs"
+      ]
+    },
+    "ryuunosuke tanaka": {
+      "anilistId": 67325,
+      "name": "Ryuunosuke Tanaka",
+      "voiceActorJp": "Yuu Hayashi",
+      "gender": "Male",
+      "favourites": 3757,
+      "appearsIn": [
+        "haikyu!!"
       ]
     },
     "ryuunosuke umemiya": {
@@ -82944,7 +83333,7 @@
     "saki watanabe": {
       "anilistId": 57569,
       "name": "Saki Watanabe",
-      "voiceActorJp": "Risa Taneda",
+      "voiceActorJp": "Aya Endou",
       "gender": "Female",
       "favourites": 554,
       "appearsIn": [
@@ -82964,6 +83353,7 @@
       "anilistId": 120928,
       "name": "Sakie Satou",
       "voiceActorJp": "Youko Hikasa",
+      "gender": "Female",
       "favourites": 413,
       "appearsIn": [
         "interviews with monster girls"
@@ -83542,6 +83932,15 @@
       "favourites": 637,
       "appearsIn": [
         "akudama drive"
+      ]
+    },
+    "satsuki": {
+      "anilistId": 62099,
+      "name": "Satsuki",
+      "voiceActorJp": "Houko Kuwashima",
+      "favourites": 2,
+      "appearsIn": [
+        "sankarea: undying love"
       ]
     },
     "satsuki kiryuuin": {
@@ -84182,6 +84581,7 @@
       "anilistId": 155193,
       "name": "Sentouin Roku-gou",
       "voiceActorJp": "Yuusuke Shirai",
+      "gender": "Male",
       "favourites": 338,
       "appearsIn": [
         "combatants will be dispatched!"
@@ -84282,7 +84682,7 @@
       "voiceActorJp": "Sumire Uesaka",
       "gender": "Female",
       "favourites": 2684,
-      "supportingIn": [
+      "appearsIn": [
         "overlord"
       ],
       "looks": {
@@ -84495,6 +84895,7 @@
       "anilistId": 88912,
       "name": "Shihou Kimizuki",
       "voiceActorJp": "Kaito Ishikawa",
+      "gender": "Male",
       "favourites": 321,
       "appearsIn": [
         "seraph of the end: vampire reign"
@@ -84957,7 +85358,7 @@
       "voiceActorJp": "Tatsuhisa Suzuki",
       "gender": "Male",
       "favourites": 1177,
-      "supportingIn": [
+      "appearsIn": [
         "seraph of the end: vampire reign"
       ]
     },
@@ -85151,6 +85552,7 @@
       "anilistId": 81367,
       "name": "Shiroe",
       "voiceActorJp": "Takuma Terashima",
+      "gender": "Male",
       "favourites": 1193,
       "appearsIn": [
         "log horizon"
@@ -85280,6 +85682,7 @@
       "anilistId": 121431,
       "name": "Shizuku Hanaoka",
       "voiceActorJp": "Ayane Sakura",
+      "gender": "Female",
       "favourites": 145,
       "appearsIn": [
         "welcome to the ballroom"
@@ -85337,7 +85740,7 @@
     "shizuo heiwajima": {
       "anilistId": 24595,
       "name": "Shizuo Heiwajima",
-      "voiceActorJp": "Daisuke Ono",
+      "voiceActorJp": "Momoko Ohara",
       "gender": "Male",
       "favourites": 3373,
       "appearsIn": [
@@ -85601,7 +86004,7 @@
     "shun aonuma": {
       "anilistId": 57575,
       "name": "Shun Aonuma",
-      "voiceActorJp": "Ayumu Murase",
+      "voiceActorJp": "Mai Toudou",
       "gender": "Male",
       "favourites": 136,
       "appearsIn": [
@@ -85611,11 +86014,21 @@
     "shun hashimoto": {
       "anilistId": 122187,
       "name": "Shun Hashimoto",
-      "voiceActorJp": "Taishi Murata",
+      "voiceActorJp": "Yuki Sakurai",
       "gender": "Male",
       "favourites": 930,
       "appearsIn": [
         "the stranger by the shore"
+      ]
+    },
+    "shun izuki": {
+      "anilistId": 22251,
+      "name": "Shun Izuki",
+      "voiceActorJp": "Hirofumi Nojima",
+      "gender": "Male",
+      "favourites": 260,
+      "appearsIn": [
+        "kuroko's basketball"
       ]
     },
     "shun kaidou": {
@@ -85666,6 +86079,16 @@
       "favourites": 606,
       "appearsIn": [
         "guilty crown"
+      ]
+    },
+    "shuuichi aizawa": {
+      "anilistId": 3767,
+      "name": "Shuuichi Aizawa",
+      "voiceActorJp": "Keiji Fujiwara",
+      "gender": "Male",
+      "favourites": 97,
+      "appearsIn": [
+        "death note"
       ]
     },
     "shuuichi saitou": {
@@ -85799,6 +86222,16 @@
         ],
         "glasses": false
       }
+    },
+    "sin-u han": {
+      "anilistId": 49077,
+      "name": "Sin-U Han",
+      "voiceActorJp": "Ryouta Iwasaki",
+      "gender": "Male",
+      "favourites": 85,
+      "appearsIn": [
+        "noblesse"
+      ]
     },
     "sinbad": {
       "anilistId": 42528,
@@ -86004,6 +86437,16 @@
         ],
         "glasses": false
       }
+    },
+    "souichirou yagami": {
+      "anilistId": 1927,
+      "name": "Souichirou Yagami",
+      "voiceActorJp": "Naoya Uchida",
+      "gender": "Male",
+      "favourites": 214,
+      "appearsIn": [
+        "death note"
+      ]
     },
     "soul eater evans": {
       "anilistId": 8456,
@@ -86592,6 +87035,15 @@
         "glasses": false
       }
     },
+    "sylvie": {
+      "anilistId": 127046,
+      "name": "Sylvie",
+      "voiceActorJp": "Rumi Ookubo",
+      "favourites": 187,
+      "appearsIn": [
+        "how not to summon a demon lord"
+      ]
+    },
     "tadakuni": {
       "anilistId": 50689,
       "name": "Tadakuni",
@@ -86608,7 +87060,7 @@
       "voiceActorJp": "Tomokazu Sugita",
       "gender": "Male",
       "favourites": 1568,
-      "supportingIn": [
+      "appearsIn": [
         "assassination classroom"
       ]
     },
@@ -86763,6 +87215,7 @@
       "anilistId": 125256,
       "name": "Taka Kamitani",
       "voiceActorJp": "Yuuko Sanpei",
+      "gender": "Male",
       "favourites": 219,
       "appearsIn": [
         "school babysitters"
@@ -87024,6 +87477,9 @@
       "favourites": 2865,
       "appearsIn": [
         "your name."
+      ],
+      "supportingIn": [
+        "weathering with you"
       ]
     },
     "takina inoue": {
@@ -87343,6 +87799,7 @@
       "anilistId": 121253,
       "name": "Tatara Fujita",
       "voiceActorJp": "Shinba Tsuchiya",
+      "gender": "Male",
       "favourites": 360,
       "appearsIn": [
         "welcome to the ballroom"
@@ -87583,6 +88040,16 @@
         "sentenced to be a hero"
       ]
     },
+    "teppei kiyoshi": {
+      "anilistId": 45975,
+      "name": "Teppei Kiyoshi",
+      "voiceActorJp": "Kenji Hamada",
+      "gender": "Male",
+      "favourites": 550,
+      "appearsIn": [
+        "kuroko's basketball"
+      ]
+    },
     "teresa": {
       "anilistId": 2398,
       "name": "Teresa",
@@ -87774,6 +88241,15 @@
       "favourites": 139,
       "appearsIn": [
         "lord marksman and vanadis"
+      ]
+    },
+    "tina sprout": {
+      "anilistId": 88336,
+      "name": "Tina Sprout",
+      "voiceActorJp": "Tomoyo Kurosawa",
+      "favourites": 313,
+      "appearsIn": [
+        "black bullet"
       ]
     },
     "tio klarus": {
@@ -88006,7 +88482,7 @@
     "tomoki sakurai": {
       "anilistId": 23490,
       "name": "Tomoki Sakurai",
-      "voiceActorJp": "Souichirou Hoshi",
+      "voiceActorJp": "Saki Fujita",
       "gender": "Male",
       "favourites": 208,
       "appearsIn": [
@@ -88044,7 +88520,7 @@
     "tomoya aki": {
       "anilistId": 88747,
       "name": "Tomoya Aki",
-      "voiceActorJp": "Yoshitsugu Matsuoka",
+      "voiceActorJp": "You Taichi",
       "gender": "Male",
       "favourites": 238,
       "appearsIn": [
@@ -88489,7 +88965,7 @@
       "voiceActorJp": "Ryou Naitou",
       "gender": "Male",
       "favourites": 1180,
-      "supportingIn": [
+      "appearsIn": [
         "death note"
       ]
     },
@@ -89780,6 +90256,15 @@
         "legend of the galactic heroes"
       ]
     },
+    "whis": {
+      "anilistId": 76346,
+      "name": "Whis",
+      "voiceActorJp": "Masakazu Morita",
+      "favourites": 448,
+      "appearsIn": [
+        "dragon ball"
+      ]
+    },
     "wiene": {
       "anilistId": 146907,
       "name": "Wiene",
@@ -89905,7 +90390,7 @@
       "voiceActorJp": "Hideyuki Tanaka",
       "gender": "Male",
       "favourites": 6815,
-      "supportingIn": [
+      "appearsIn": [
         "monster"
       ]
     },
@@ -90179,7 +90664,7 @@
     "yashiro isana": {
       "anilistId": 64591,
       "name": "Yashiro Isana",
-      "voiceActorJp": "Tetsuya Kakihara",
+      "voiceActorJp": "Daisuke Namikawa",
       "gender": "Male",
       "favourites": 751,
       "appearsIn": [
@@ -90274,6 +90759,16 @@
         "overgeared"
       ]
     },
+    "yhwach": {
+      "anilistId": 68537,
+      "name": "Yhwach",
+      "voiceActorJp": "Takayuki Sugou",
+      "gender": "Male",
+      "favourites": 724,
+      "appearsIn": [
+        "bleach"
+      ]
+    },
     "yifa": {
       "anilistId": 283421,
       "name": "Yifa",
@@ -90323,7 +90818,7 @@
     "yogiri takatou": {
       "anilistId": 192973,
       "name": "Yogiri Takatou",
-      "voiceActorJp": "You Taichi",
+      "voiceActorJp": "Kouki Uchiyama",
       "gender": "Male",
       "favourites": 184,
       "appearsIn": [
@@ -90384,6 +90879,7 @@
       "anilistId": 88988,
       "name": "Yoichi Saotome",
       "voiceActorJp": "Nobuhiko Okamoto",
+      "gender": "Male",
       "favourites": 510,
       "appearsIn": [
         "seraph of the end: vampire reign"
@@ -90824,7 +91320,7 @@
     "yozora mikazuki": {
       "anilistId": 37513,
       "name": "Yozora Mikazuki",
-      "voiceActorJp": "Marina Inoue",
+      "voiceActorJp": "Ayane Sakura",
       "gender": "Female",
       "favourites": 512,
       "appearsIn": [
@@ -91109,6 +91605,7 @@
       "anilistId": 120926,
       "name": "Yuki Kusakabe",
       "voiceActorJp": "Shiina Natsukawa",
+      "gender": "Female",
       "favourites": 126,
       "appearsIn": [
         "interviews with monster girls"
@@ -91261,6 +91758,16 @@
         ],
         "glasses": false
       }
+    },
+    "yukinari ookido": {
+      "anilistId": 17783,
+      "name": "Yukinari Ookido",
+      "voiceActorJp": "Unshou Ishizuka",
+      "gender": "Male",
+      "favourites": 67,
+      "appearsIn": [
+        "pokémon"
+      ]
     },
     "yukine": {
       "anilistId": 84681,
@@ -91701,7 +92208,7 @@
       "voiceActorJp": "Nobuhiko Okamoto",
       "gender": "Male",
       "favourites": 9747,
-      "supportingIn": [
+      "appearsIn": [
         "haikyu!!"
       ]
     },
@@ -92434,7 +92941,7 @@
     "zenos": {
       "anilistId": 349224,
       "name": "Zenos",
-      "voiceActorJp": "Miyuki Sakurai",
+      "voiceActorJp": "Shougo Sakata",
       "gender": "Male",
       "favourites": 94,
       "appearsIn": [
