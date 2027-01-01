@@ -4,6 +4,7 @@ paths:
   - ".claude/settings.json"
   - "scripts/gate.js"
   - "scripts/linkModules.js"
+  - "scripts/tidy-worktrees.js"
   - "smoke/**"
   - "playtest/run.js"
 ---
@@ -20,6 +21,13 @@ Claude Code makes them in `.claude/worktrees/<name>/` (gitignored), on a new bra
 administrator and has Developer Mode off, and Claude Code says nothing when it fails.
 So `scripts/linkModules.js` makes a junction, which needs no rights: `npm run lint` and
 `npm run gate` run it first, and `node scripts/linkModules.js` does it by hand.
+
+**Finished ones are deleted by `scripts/tidy-worktrees.js`**, branch included: `/ship` names its
+own as its last step, and a `SessionStart` hook sweeps up what a closed or crashed session left.
+Finished means every commit on `origin/main`, nothing uncommitted, no running session's lock, not
+on hold, and (the sweep only) an hour without git activity. Anything else stays, so never delete one
+by hand to tidy up: `node scripts/tidy-worktrees.js <name>` from the main checkout does it, or says
+why not.
 
 **The packages are shared, so:**
 

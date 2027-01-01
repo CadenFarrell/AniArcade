@@ -166,7 +166,25 @@ fine. If a deploy command is blocked, tell the user; don't work around it.
 
 Afterwards confirm the live site answers: `curl -sI https://aniarcade.web.app/ | head -1`.
 
-## 6. Report, briefly
+## 6. Leave no worktree behind
+
+Only if this ship came from a worktree and landed on main. This is Caden's standing request
+(2026-12-31), so it needs no asking. Wait until CI is green and any deploy is finished; a red CI
+is fixed in the worktree, so it stays. Then:
+
+1. Note the worktree's folder name and the full shipped hash. Stop anything of yours still
+   running in it (a `ci-wait`, a dev server): Windows won't delete a folder in use.
+2. `ExitWorktree` with `action: "keep"`. Not `remove`: that compares with where the branch began,
+   not with main, and the script below checks more.
+3. From the main checkout: `node scripts/tidy-worktrees.js <name>`. It deletes the folder and
+   the branch, or says why it kept them. Put that reason in the report and never force it.
+4. Start the Playtest watch from here if it is still wanted:
+   `node scripts/ci-wait.js Playtest --sha <hash>`.
+
+A session that was *started* in its worktree can't leave it (`ExitWorktree` says there is none to
+leave). Skip this step: the next session's start sweeps it up.
+
+## 7. Report, briefly
 
 What changed, that the checks passed, the commit hash(es), CI's result, what was deployed, and
 the Playtest run: its result if it has landed, or that it is still running and being watched.
