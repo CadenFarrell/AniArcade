@@ -18,4 +18,6 @@ members, and a refresh restores that one device's saved room. `crash()` is a clo
 `goOffline`, so the server runs the `onDisconnect` write, then an unmount that runs no
 exits. Write scenarios against the hook's return value, the way `OnlineGame.jsx` drives
 it. Never `await` an `act()` that might not resolve: it holds every React update in the
-process.
+process. Two devices pressing at once is ONE `act` round both
+(`A.act(() => Promise.all([A.r.x(), B.r.x()]))`), never two `dev.act`s at the same time: those can end out of
+order, and the next test's devices then never mount ("Cannot read properties of null (reading 'uid')").

@@ -256,7 +256,9 @@ describe('AniGuess online', () => {
     const watch = setInterval(() => devs.forEach((d) => {
       if (d.r.view === 'roundEnd' || (d.r.view === 'leaderboard' && !d.r.roundHistory.length)) early.push(d.r.view);
     }), 5);
-    await Promise.all([A, B].map((d) => d.act((r) => r.finishRound(r.lockedPositions))));
+    // One act round the two: overlapping acts can leave React holding every later render, and the next
+    // test's devices then never mount.
+    await A.act(() => Promise.all([A, B].map((d) => d.r.finishRound(d.r.lockedPositions))));
     await until(() => devs.every((d) => d.r.view === 'leaderboard'), { what: 'final results' });
     clearInterval(watch);
     expect(early).toEqual([]);
