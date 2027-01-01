@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Badge, Button, Modal } from '../ui';
+import Kachi from './Kachi';
 
 // A game's rules, as one dialog: the goal, a round, the scoring, and only the
 // settings that change how it plays. The text is the game's own `howTo.js`
@@ -21,7 +22,10 @@ import { Badge, Button, Modal } from '../ui';
 //
 // Exactly one button named "Got it": the playtest bots close the sheet by it
 // (playtest/core/generic.js's closeRulesSheet).
-export default function HowToSheet({ game, onClose, onFeedback }) {
+//
+// `first`: the first sheet this device has ever shown, which Kachi has a word about.
+// Inside the part that scrolls, so it never costs a small phone a rule.
+export default function HowToSheet({ game, first = false, onClose, onFeedback }) {
   const [state, setState] = useState({ howTo: null, failed: false });
 
   // Usually already here: preloadGames fetched it at idle, and a resolved
@@ -54,6 +58,7 @@ export default function HowToSheet({ game, onClose, onFeedback }) {
       <div className="focus-pop min-h-0 flex-1 overflow-y-auto" role="region" aria-label="The rules" tabIndex={0}>
         {howTo ? (
           <>
+            {first && <Kachi face="grin" className="mb-4">Read this once and you might even beat me.</Kachi>}
             <p className="mb-2 text-base text-fg-strong">{howTo.goal}</p>
             {howTo.players && <Badge>{howTo.players}</Badge>}
             {/* Two columns where there is room, so a computer never scrolls. */}

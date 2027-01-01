@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { HOWTO_KEY, markHowToSeen, readHowToSeen } from './howToSeen';
+import { HOWTO_KEY, markHowToSeen, readAnyHowToSeen, readHowToSeen } from './howToSeen';
 
 // Node has no localStorage; a Map behind the same three methods is all the
 // module touches.
@@ -18,8 +18,10 @@ afterEach(() => vi.unstubAllGlobals());
 describe('howToSeen', () => {
   it('remembers each game separately, once', () => {
     expect(readHowToSeen('anipeek')).toBe(false);
+    expect(readAnyHowToSeen()).toBe(false);
     markHowToSeen('anipeek');
     markHowToSeen('anipeek');
+    expect(readAnyHowToSeen()).toBe(true);
     expect(readHowToSeen('anipeek')).toBe(true);
     expect(readHowToSeen('aniturf')).toBe(false);
     expect(JSON.parse(localStorage.getItem(HOWTO_KEY))).toEqual(['anipeek']);

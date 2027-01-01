@@ -154,6 +154,7 @@ describe('the Unlocked card', () => {
     unlock();
     const card = screen.getByRole('heading', { name: 'Unlocked' }).closest('.reveal-row');
     expect(card.textContent).toMatch(/First game.*First win/);
+    expect(card.textContent).toMatch(/Kachi.*I already have those/);
     const splash = container.querySelector('section.curtain-in');
     expect(delayOf(card)).toBeGreaterThan(delayOf(splash));
 
@@ -162,6 +163,11 @@ describe('the Unlocked card', () => {
     expect(cues()).not.toContain('unlock');
     act(() => vi.advanceTimersByTime(delayOf(card) - delayOf(splash)));
     expect(cues().filter((c) => c === 'unlock')).toHaveLength(1);
+  });
+
+  it('keeps Kachi off a results screen where nothing was unlocked', () => {
+    finalScreen();
+    expect(screen.queryByText('Kachi')).toBeNull();
   });
 
   it('shows at once and stays silent when the table presses through', () => {

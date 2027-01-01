@@ -1,4 +1,4 @@
-import { Component } from 'react';
+import { Component, useState } from 'react';
 import { reportCrash } from '../services/crashReport';
 import { storage } from '../services/storage';
 import { keysToClear } from '../utils/resetKeys';
@@ -8,26 +8,49 @@ import Screen from '../ui/Screen';
 import { Icon, Kana } from '../ui';
 import { KANA } from '../ui/kanaText';
 
+// Kachi's face stands over it, drawn here rather than through Kachi.jsx so the boundary
+// leans on nothing else. A dropped connection is the likeliest reason to be here at all,
+// and it can take the picture too, so the stamp is what shows when that fails.
+function ErrorMark({ face, icon, tone }) {
+  const [failed, setFailed] = useState(false);
+  if (!failed) {
+    return (
+      <img
+        src={`/kachi/${face}.webp`}
+        alt=""
+        width="112"
+        height="112"
+        onError={() => setFailed(true)}
+        className="mx-auto mb-5 h-28 w-28 rounded-pop-sm"
+      />
+    );
+  }
+  return (
+    <div
+      className={`mx-auto mb-5 grid size-16 place-items-center rounded-pop-sm border border-ink text-4xl text-paper
+        shadow-pop-sm ${tone}`}
+    >
+      <Icon name={icon} />
+    </div>
+  );
+}
+
 // Both screens are one panel of the page — WaitingScreen's ink-ruled frame,
-// with the mark stamped in an ink block — so a crash looks like part of the
-// arcade rather than the bare column it was before the restyle. The stamp's
-// ink is the meaning: amber (warning) for a download that failed, crimson
-// (wrong) for a real crash. Still no texture utility and no Backdrop: the
+// with Kachi's face or, without it, the mark stamped in an ink block — so a
+// crash looks like part of the arcade rather than the bare column it was before
+// the restyle. The stamp's ink is the meaning: amber (warning) for a download
+// that failed, crimson (wrong) for a real crash. Her face never speaks here: no
+// jokes when something broke. Still no texture utility and no Backdrop: the
 // boundary must render with as little as possible, since whatever crashed may
 // be something the rest of the page is built from.
 //
 // `dialog` (a boundary around a dialog that loads on demand, HubScreen's
 // OnDemandDialog) draws the same panel in a Modal over the page instead, since
 // a Screen there would land under the hub's board; `onClose` is its Escape.
-function ErrorPanel({ icon, tone, title, dialog = false, onClose, children }) {
+function ErrorPanel({ face, icon, tone, title, dialog = false, onClose, children }) {
   const body = (
     <>
-      <div
-        className={`mx-auto mb-5 grid size-16 place-items-center rounded-pop-sm border border-ink text-4xl text-paper
-          shadow-pop-sm ${tone}`}
-      >
-        <Icon name={icon} />
-      </div>
+      <ErrorMark face={face} icon={icon} tone={tone} />
       <h2 className="mb-3 font-display text-3xl font-bold text-fg-strong">
         {title} <Kana className="ml-1 text-base text-fg-subtle">{KANA.error}</Kana>
       </h2>
@@ -88,7 +111,7 @@ export default class ErrorBoundary extends Component {
     if (this.state.loadFailed) {
       const { onBack } = this.props;
       return (
-        <ErrorPanel icon="warning" tone="bg-pop-amber" title={`Couldn't load ${subject}`} dialog={dialog} onClose={onBack}>
+        <ErrorPanel face="worry" icon="warning" tone="bg-pop-amber" title={`Couldn't load ${subject}`} dialog={dialog} onClose={onBack}>
           <p className="text-fg-body text-lg mb-8">
             Check your connection and reload. If the site was just updated, that loads the new version.
           </p>
@@ -109,7 +132,7 @@ export default class ErrorBoundary extends Component {
       return (
         // No <Backdrop /> here: the boundary catches render crashes, so it has
         // to stay as close to plain markup as possible.
-        <ErrorPanel icon="burst" tone="bg-pop-red" title="Something went wrong" dialog={dialog} onClose={onBack}>
+        <ErrorPanel face="surprise" icon="burst" tone="bg-pop-red" title="Something went wrong" dialog={dialog} onClose={onBack}>
           <p className="text-fg-body text-lg mb-8">
             {onBack
               ? `${subject[0].toUpperCase()}${subject.slice(1)} stopped working. Go back to the menu and try again. If it keeps happening, reset.`

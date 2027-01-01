@@ -63,6 +63,8 @@ const DENY_START = [
   // pressing the top bar's "How to play" at random would only reopen a dialog,
   // and Send feedback would write to the database the build points at. The
   // footer's privacy note is the same kind of dialog as Credits beside it.
+  // Kachi's tour too (src/hub/KachiTour.jsx); its Skip is refused above.
+  'show me around', 'tour$',
   'how to play', 'feedback', 'send feedback', 'privacy',
   // A follower's way back from waiting on the host's next game (see the
   // `next$` pattern below).

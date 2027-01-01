@@ -44,7 +44,7 @@ export default function CreditsModal({ onClose }) {
         </li>
       </Section>
 
-      <Section title="Logo">
+      <Section title="Logo and Kachi">
         <ArtCredit art={LOGO} />
       </Section>
 

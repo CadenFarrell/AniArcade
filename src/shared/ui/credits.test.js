@@ -20,6 +20,10 @@ describe('the logo', () => {
     expect(existsSync(new URL(`.${LOGO.src}`, `${PUBLIC.href}/`))).toBe(true);
     expect(LOGO.licence).toBe('Public domain (CC0)');
   });
+
+  it.each(['wink', 'grin', 'happy', 'worry', 'surprise'])('Kachi’s %s face ships', (face) => {
+    expect(existsSync(new URL(`./kachi/${face}.webp`, `${PUBLIC.href}/`))).toBe(true);
+  });
 });
 
 describe('the music', () => {
