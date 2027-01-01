@@ -60,7 +60,9 @@ Vite resolved `./Kana` to the `.js` and every `<Kana>` crashed. `font-synthesis-
 Access prints in `public/art/`, greyscale WebP, recorded (source, licence, processing) in
 `shared/ui/credits.js`, which feeds the Credits dialog and the title's credit line.
 `credits.test.js` checks each exists and is CC0. The colour is never in a file. Every shipped asset
-is CC0 or OFL; anything else needs a decision, not just an entry. The logo is a
+is CC0 or OFL. CC BY is allowed too (Caden, 2026-12-31) once the dialog shows its artist, title, links and
+"edited", which it and the test cannot do yet; anything else needs a decision, not just an entry. Finding and
+editing art: `/find-art`. The logo is a
 human-drawn CC0 character, cut into `public/icons/` as `LOGO` in `credits.js` records. `index.html`/manifest theme colours are hand-synced to the tokens, since a `public/` file
 cannot see the theme; `og-logo.jpg`, the link preview, shows eight real menu tiles: the one shipped file with
 studio art, chosen by Caden (2026-12-26) so a link looks like the site, and to go before any

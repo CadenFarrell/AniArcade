@@ -80,9 +80,9 @@ The `typescript` devDependency (5.x) is there for Claude Code's TypeScript LSP p
 nothing imports it and the project has no `tsconfig`, but `typescript-language-server` needs a
 `tsserver.js`, which the global TypeScript 7 (the native port) does not ship. Keep it.
 
-Two project skills cover the repeated procedures: `/new-game` (every place a new game
-touches, in order) and `/ship` (green gate, own-hunks commit, push, CI, deploy only what
-changed).
+Three project skills cover the repeated procedures: `/new-game` (every place a new game
+touches, in order), `/ship` (green gate, own-hunks commit, push, CI, deploy only what
+changed) and `/find-art` (human-made art: where to look, licences, editing tools).
 
 `npm test` is vitest (config in `vite.config.js`'s `test` block): a `.test.js` is a pure module,
 a `.test.jsx` a component test that needs a `// @vitest-environment jsdom` docblock and a
