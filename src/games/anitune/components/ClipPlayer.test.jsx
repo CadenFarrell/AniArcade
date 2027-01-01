@@ -6,6 +6,7 @@ import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { freeze, installMediaStubs } from '../../../../playtest/fakes/media.js';
 import ClipPlayer from './ClipPlayer';
+import { CALL_MS, callStarts } from '../../../shared/utils/matchOpening';
 import { createPrimedAudio } from '../hooks/usePrimedAudio';
 
 beforeAll(() => installMediaStubs());
@@ -14,6 +15,21 @@ afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 const START = 34; // half of the 68s a 90s song leaves a 20s window
 const step = (ms = 0) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
+
+it('holds the first song until the title card has gone, then plays it from its start', async () => {
+  const shared = createPrimedAudio();
+  const onStarted = vi.fn();
+  // Long ago, so the card is over by the next test's clock.
+  vi.setSystemTime(0);
+  callStarts();
+  render(<ClipPlayer src="https://cdn.test/one.ogg" fraction={0.5} shared={shared} onStarted={onStarted} />);
+  await step(CALL_MS - 1);
+  expect(onStarted).not.toHaveBeenCalled();
+  expect(screen.getByText(/loading clip/i)).toBeTruthy();
+  await step(200);
+  expect(onStarted).toHaveBeenCalledTimes(1);
+  expect(shared.element.currentTime).toBeLessThan(START + 1);
+});
 
 it('loads the song again when it never starts', async () => {
   const shared = createPrimedAudio();

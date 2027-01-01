@@ -1,6 +1,7 @@
 import { describe, it, expect, afterAll } from 'vitest';
 import { device, seatTable, until, sleep, GRACE_WAIT, syncErrors } from './harness';
 import { answersFor } from '../src/games/anidodge/answers';
+import { CALL_MS } from '../src/shared/utils/matchOpening';
 
 const HOOK = ['src/games/anidodge/hooks/useDodgeRoom.js', 'useDodgeRoom'];
 
@@ -48,10 +49,13 @@ describe('AniDodge online', () => {
     const devs = [mk('a'), mk('b'), mk('c')];
     const [A, B, C] = devs;
     await seatTable(devs, [lists('Ann'), lists('Ben'), lists('Cat')]);
+    const pressed = Date.now();
     await A.act((r) => r.startGame({ prompts: 'ladder', lives: 2, seconds: 60, showsOff: [] }, 'ann'));
     await until(() => devs.every((d) => d.r.view === 'round' && d.r.game?.phase === 'answer'), { what: 'dealt' });
     expect(same(devs, (r) => r.game.rung)).toBe(true);
     expect(A.r.game.judgeId).toBe('ann');
+    // The first clock starts as the title card goes (matchOpening.js).
+    expect(A.r.game.deadlineAt - pressed).toBeGreaterThan(60_000 + CALL_MS);
 
     for (let round = 0; round < 2; round++) {
       const [hit, miss] = fresh(A.r);

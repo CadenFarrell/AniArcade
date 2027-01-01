@@ -61,7 +61,9 @@ export function useDeadline(deadlineAt, { offsetMs = 0, windowMs = null, tickMs 
   const left = remainingMs(deadlineAt, corrected);
   return {
     remainingMs: left,
-    secondsLeft: Math.ceil(left / 1000),
+    // Never more than the window: a game's first clock is set a little ahead, so the match's title
+    // card costs nobody time (utils/matchOpening.js), and a 30-second clock must not open on 32.
+    secondsLeft: Math.ceil((windowMs ? Math.min(left, windowMs) : left) / 1000),
     expired,
     // Fraction elapsed, so a bar drains left-to-right as `1 - fraction`.
     // Derived from windowMs when given (the honest denominator) and from the

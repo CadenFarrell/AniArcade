@@ -122,11 +122,13 @@ asked on the left, what to do about it on the right, stacked in the same order b
 handoff, and a round that fits one column (AniAct, AniChain's words), stays one column. Never let the last
 thing in the left half be a button or a list the pinned bar can cover.
 
-**Three short moments round a match** (Caden, 2026-12-31), all decoration that nothing waits for:
+**Three short moments round a match** (Caden, 2026-12-31), all decoration:
 
 - **The game's name, like a title card** (`matchCall.js`; "Ready? Go!" until 2027-01-01, dropped because most games open on setup): `useMatchCall()` in each `LocalGame`'s start (Start and Play again, never Resume), and
-  `RoomShell` as a room leaves its lobby. **Never where a clock is already running on the first screen**: such a game
-  passes `matchCall={false}` to `RoomShell` (AniTune, AniFrame, AniDodge, AniQuiz's timed list, AniDraft with a pick clock). Its words are
+  `RoomShell` as a room leaves its lobby. Every game has it, and **a game
+  that opens on a clock starts it as the card goes** (`utils/matchOpening.js`, 2027-01-01): online the first deadline is
+  set `FIRST_CLOCK_MS` later in the room, never by waiting for the card, which each phone finishes at its own moment; on one device
+  what opens waits out `callLeft()` (`LocalClock`, AniTune's `ClipPlayer`, AniFrame's cover). Its words are
   CSS, so no test or bot reads them.
 - **The winner's lights and confetti** (`Celebrate.jsx`): `<Splash celebrate>`, on FINAL results only.
 - **A lobby seat lights up** for somebody who joins while you watch (`PlayerRoster`).

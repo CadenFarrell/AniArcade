@@ -96,6 +96,11 @@ describe('AniFrame, on one device', () => {
     const buzz = screen.getByRole('button', { name: /buzz ann/i });
     expect(buzz.disabled).toBe(true);
     fireEvent.load(frame());
+    // Loaded, but still under the match's title card: covered, and nobody can buzz.
+    expect(screen.getByText('Get ready…')).toBeTruthy();
+    expect(buzz.disabled).toBe(true);
+    await waitFor(() => expect(buzz.disabled).toBe(false), { timeout: 2000 });
+    expect(screen.queryByText('Get ready…')).toBeNull();
     await user.click(buzz);
     await user.type(screen.getByRole('combobox', { name: /which anime is this/i }), first);
     await user.click(screen.getByRole('button', { name: /lock in/i }));
@@ -127,6 +132,7 @@ describe('AniFrame, on one device', () => {
     await user.click(go);
     await waitFor(() => expect(frame()).toBeTruthy());
     fireEvent.load(frame());
+    await waitFor(() => expect(screen.getByRole('button', { name: /buzz ann/i }).disabled).toBe(false), { timeout: 2000 });
     await user.click(screen.getByRole('button', { name: /buzz ann/i }));
     await user.type(screen.getByRole('combobox', { name: /which anime is this/i }), TITLE_BY_IMAGE[frame().getAttribute('src')]);
     const lock = screen.getByRole('button', { name: /lock in/i });

@@ -5,6 +5,7 @@ import { useRoomCore } from '../../../shared/hooks/useRoomCore';
 import { useDeadline } from '../../../shared/hooks/useDeadline';
 import { readRecentDeals, rememberDealt } from '../../../shared/utils/recentDeals';
 import { cleanShowsOff } from '../../../shared/utils/showFilter';
+import { FIRST_CLOCK_MS } from '../../../shared/utils/matchOpening';
 import { buildIndex, judgeAnswer } from '../answers';
 import { dealRound, openGame } from '../deal';
 import { offKeys, pickedOff, rungId } from '../prompts';
@@ -155,7 +156,10 @@ export function useDodgeRoom(pack = null) {
     && !game.options.length && game.mode !== rules.MODES.WRITE && game.judgeId === me);
   useEffect(() => {
     if (!needsDeal || !roomCode) return;
-    once(`deal:${dealKey}`, () => applyGame((g) => dealRound(g, indexRef.current, { off, recent, now: now() })));
+    // The first round's clock starts as the title card goes.
+    once(`deal:${dealKey}`, () => applyGame((g) => dealRound(g, indexRef.current, {
+      off, recent, now: now() + (g.round === 0 ? FIRST_CLOCK_MS : 0),
+    })));
   }, [needsDeal, dealKey, roomCode, once, applyGame, off, recent, now]);
   // Remember what was dealt, on the dealing device only, once it is in.
   const rung = game?.rung ?? null;

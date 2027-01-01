@@ -3,6 +3,7 @@ import { ref, runTransaction, set } from 'firebase/database';
 import { getFirebaseDb } from '../../../shared/services/firebase';
 import { useRoomCore } from '../../../shared/hooks/useRoomCore';
 import { useDeadline } from '../../../shared/hooks/useDeadline';
+import { FIRST_CLOCK_MS } from '../../../shared/utils/matchOpening';
 import { buildDeal } from '../deal';
 import { readRecent, rememberDeal } from '../recent';
 import * as rules from '../rules';
@@ -108,7 +109,8 @@ export function useQuizRoom() {
     await patchState({
       settings,
       deal: res.deal,
-      game: rules.startGame(dealtIn.map((p) => p.id), res.deal, settings, now()),
+      // A list opens on its first question, so that one's clock starts as the title card goes.
+      game: rules.startGame(dealtIn.map((p) => p.id), res.deal, settings, now() + FIRST_CLOCK_MS),
       view: 'round',
     });
   }, [isHost, rosterRef, roomCode, patchState, bestEffort, setSyncError, now]);

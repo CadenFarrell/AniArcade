@@ -1,6 +1,7 @@
 import { describe, it, expect, afterAll } from 'vitest';
 import { device, seatTable, until, sleep, GRACE_WAIT, syncErrors } from './harness';
 import { boardSize, pickOrder, teamSlots } from '../src/games/anidraft/rules';
+import { CALL_MS } from '../src/shared/utils/matchOpening';
 
 const HOOK = ['src/games/anidraft/hooks/useDraftRoom.js', 'useDraftRoom'];
 
@@ -53,10 +54,13 @@ describe('AniDraft online', () => {
   it('drafts, votes and reveals on three devices, then deals a fresh board', async () => {
     const devs = [mk('a'), mk('b'), mk('c')];
     await seatTable(devs, [lists('Ann'), lists('Ben'), lists('Cat')]);
+    const pressed = Date.now();
     await devs[0].act((r) => r.startGame({ rounds: '2', pool: 'main', pickClock: 0 }));
     await until(() => devs.every((d) => d.r.view === 'round' && d.r.game?.phase === 'draft'), { what: 'dealt' });
     expect(devs[0].r.game.board).toHaveLength(boardSize(3));
     expect(same(devs, (r) => r.game.board)).toBe(true);
+    // The first pick's clock counts from when the title card goes (matchOpening.js).
+    expect(devs[0].r.game.pickAt - pressed).toBeGreaterThan(CALL_MS);
 
     // Only the host may reshuffle, and only before the first pick.
     const roles = devs[0].r.game.roles;

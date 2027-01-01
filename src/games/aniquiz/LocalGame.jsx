@@ -30,8 +30,7 @@ export default function LocalGame({ onExit, onBack }) {
     // `n` remounts the round on "play again", so its hook deals a fresh game
     // instead of keeping the finished one's state.
     setGame((g) => ({ players, settings, deal: res.deal, n: (g?.n ?? 0) + 1 }));
-    // A timed list opens on a clue with its clock already running, so no call over that.
-    if (res.deal.format !== 'quiz') callMatch();
+    callMatch();
   };
 
   // Faces shared out once for the whole table (see TablePortraits), so the turn

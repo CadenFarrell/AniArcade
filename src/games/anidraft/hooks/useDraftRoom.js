@@ -3,6 +3,7 @@ import { ref, runTransaction, set } from 'firebase/database';
 import { getFirebaseDb } from '../../../shared/services/firebase';
 import { useRoomCore } from '../../../shared/hooks/useRoomCore';
 import { useDeadline } from '../../../shared/hooks/useDeadline';
+import { FIRST_CLOCK_MS } from '../../../shared/utils/matchOpening';
 import { firstDeal, reshuffleDeal, roundDeal } from '../deal';
 import { useRememberDealt } from '../../../shared/hooks/useRememberDealt';
 import { readRecentDeals } from '../../../shared/utils/recentDeals';
@@ -115,7 +116,8 @@ export function useDraftRoom() {
         roleDeck: settings.roleDeck,
         customRoles: settings.customRoles,
         ...firstDeal(here, { ...settings, themePick: settings.theme, recent: readRecentDeals('anidraft') }),
-        now: now(),
+        // The first pick's clock starts as the title card goes.
+        now: now() + FIRST_CLOCK_MS,
       }),
       view: 'round',
     });

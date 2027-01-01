@@ -2,11 +2,11 @@ import { useCallback } from 'react';
 import { useCoverGame } from '../context/coverGameContext';
 import { playCue } from '../services/sound';
 import { signStyle } from '../ui/accents';
+import { CALL_MS, callStarts } from '../utils/matchOpening';
 import { prefersStill } from '../utils/motion';
 import { splitTitle } from '../utils/splitTitle';
 import './matchCall.css';
 
-export const CALL_MS = 1000;
 // When matchCall.css lands the second half of the name.
 export const GO_MS = CALL_MS * 0.38;
 let goTimer = null;
@@ -16,9 +16,8 @@ let goTimer = null;
 // (2027-01-01) that most games open on passing the device or a pick, with nothing to go at yet.
 // Once a match: on Start and on Play again, never a resumed game, and online as the room leaves its lobby (RoomShell).
 //
-// Nothing waits for it and every press goes through it, so it is never called where a clock is
-// already running on the first screen: AniTune and AniFrame count their own clip in, and AniDodge
-// online and AniQuiz's timed list open on a live clock.
+// Every game has it (Caden, 2027-01-01), and every press goes through it. A game that opens on a
+// clock, a song or a picture starts that as the card goes: utils/matchOpening.js.
 //
 // An element on the page rather than a component: what starts a match is the setup screen, which
 // is gone by the next frame, and the call has to outlive it.
@@ -38,6 +37,7 @@ export function callMatch({ title, accent } = {}) {
     el.append(span);
   });
   document.body.append(el);
+  callStarts();
   setTimeout(() => el.remove(), CALL_MS);
   playCue('ready');
   clearTimeout(goTimer);

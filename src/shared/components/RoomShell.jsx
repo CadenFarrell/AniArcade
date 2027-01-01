@@ -68,8 +68,8 @@ import { useMatchCall } from './matchCall';
 //   it is told so. `sitsOut` is what they wait for: 'game', or 'round' where each
 //   round is dealt afresh.
 // - The game's name (matchCall.js) as the room leaves its lobby, on every phone that was in it.
-//   `matchCall` is false where a clock is already running on the first screen, or while the game
-//   it would be known from has not arrived yet: the call waits for it.
+//   `matchCall` is false until the first round is on screen: the call waits for it (AniTune and
+//   AniFrame spend a while finding songs or frames first).
 // Both ways out of a room ask the same question: the room outlives you while
 // anyone is still in it (useRoomCore's leaveRoom), so nothing is lost yet.
 const LEAVE_ROOM = {

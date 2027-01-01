@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import FrameView from './FrameView';
 import FrameLayout from './FrameLayout';
 import FrameDetails from './FrameDetails';
@@ -16,6 +16,7 @@ import {
 } from '../rules';
 import { FRAME_WORDS } from '../words';
 import { formatPoints } from '../../../shared/utils/deadline';
+import { callLeft } from '../../../shared/utils/matchOpening';
 import { useDeadline } from '../../../shared/hooks/useDeadline';
 import { useSoundCue } from '../../../shared/hooks/useSoundCue';
 import { useConfirm } from '../../../shared/hooks/useConfirm';
@@ -98,12 +99,27 @@ export default function AniFrameRound({
     img.src = next.stillUrl;
   }, [state.index, round]);
 
-  const onFrameLoad = () => {
+  // The first frame stays covered, and its window shut, until the match's title card has gone.
+  const [carded, setCarded] = useState(() => callLeft() > 0);
+  const cardTimer = useRef(null);
+  useEffect(() => {
+    if (!carded) return undefined;
+    const id = setTimeout(() => setCarded(false), callLeft());
+    return () => clearTimeout(id);
+  }, [carded]);
+  useEffect(() => () => clearTimeout(cardTimer.current), []);
+
+  const startFrame = () => {
     setLoadedIndex(state.index);
     // The race window opens with the picture, not with the deal: timing a
     // frame that is still loading would score patience.
     openWindow();
     if (aloud) setAloudStart({ index: state.index, at: Date.now() });
+  };
+  const onFrameLoad = () => {
+    const card = callLeft();
+    if (card > 0) cardTimer.current = setTimeout(startFrame, card);
+    else startFrame();
   };
 
   const next = () => {
@@ -128,7 +144,7 @@ export default function AniFrameRound({
   if (!question) return null;
 
   // Covered between hands in pass-the-device, and before the first hand-over.
-  const hidden = privateEntry && !revealed && state.phase !== 'entry';
+  const hidden = carded || (privateEntry && !revealed && state.phase !== 'entry');
   const current = players.find((p) => p.id === state.entryOrder?.[state.entryIndex]);
 
   return (
@@ -167,7 +183,7 @@ export default function AniFrameRound({
               // (FrameView's FIT_CHROME); a phone's reveal keeps the whole width.
               fit={revealed ? 'reveal' : aloud && checkingFor === state.index ? 'check' : 'live'}
               hidden={hidden}
-              hiddenNote={state.phase === 'handoff' && current ? `Hidden until ${current.name} has the device` : 'Hidden until your turn'}
+              hiddenNote={carded && !privateEntry ? 'Get ready…' : state.phase === 'handoff' && current ? `Hidden until ${current.name} has the device` : 'Hidden until your turn'}
               onLoad={onFrameLoad}
               onError={() => setFailedIndex(state.index)}
             />

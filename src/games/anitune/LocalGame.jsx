@@ -9,6 +9,7 @@ import { useSavedGame } from '../../shared/hooks/useSavedGame';
 import ResumePrompt from '../../shared/components/ResumePrompt';
 import { HubButton } from '../../shared/ui';
 import TablePortraits from '../../shared/components/TablePortraits';
+import { useMatchCall } from '../../shared/components/matchCall';
 
 /**
  * What gets saved, and what deliberately does not.
@@ -33,6 +34,7 @@ const packSession = (game, state) => ({
 // split out so AniTuneGame can offer the local/online choice the way AniGuessGame
 // does. Online play lives in OnlineGame.jsx.
 export default function LocalGame({ onExit, onBack }) {
+  const callMatch = useMatchCall();
   const [view, setView] = useState('setup'); // setup | round | results
   const [preparing, setPreparing] = useState(false);
   const [progress, setProgress] = useState(null);
@@ -112,6 +114,8 @@ export default function LocalGame({ onExit, onBack }) {
         eliminated: [],
         playedCount: 0,
       });
+      // Before the round mounts, which waits for it (utils/matchOpening.js).
+      callMatch();
       setView('round');
     } catch (err) {
       setError(err.message || 'Something went wrong preparing the game.');

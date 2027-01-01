@@ -11,7 +11,7 @@ vi.mock('./InviteFriends', () => ({ default: () => null }));
 import ProfileProvider from '../context/ProfileProvider';
 import { CONFETTI_MS } from './Celebrate';
 import { PlayerRoster } from './Lobby';
-import { CALL_MS } from './matchCall';
+import { CALL_MS } from '../utils/matchOpening';
 import { Splash } from './Results';
 import RoomShell from './RoomShell';
 
@@ -44,7 +44,7 @@ describe('the game\'s name online', () => {
     expect(call()).toBe(0);
   });
 
-  it('waits to be told no clock is running, and is never late for the results', () => {
+  it('waits for the first round to be on screen, and is never late for the results', () => {
     const { rerender } = render(tree({ codeInPage: true }));
     rerender(tree({ matchCall: false }));
     expect(call()).toBe(0);

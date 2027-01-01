@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, Icon } from '../../../shared/ui';
+import { callLeft } from '../../../shared/utils/matchOpening';
 import ClipDeck from './ClipDeck';
 import { watchForStall } from './stallWatch';
 
@@ -103,6 +104,7 @@ export default function ClipPlayer({
     let cancelled = false;
     let tries = 1;
     let stallTimer = null;
+    let cardTimer = null;
     // Where a song that stalled mid-play picks up again.
     let resumeAt = null;
     loadRef.current += 1;
@@ -148,6 +150,9 @@ export default function ClipPlayer({
     const onLoaded = () => {
       if (cancelled) return;
       clearTimeout(stallTimer);
+      // The first song waits for the match's title card to go, still saying it is loading.
+      const card = callLeft();
+      if (card > 0) { cardTimer = setTimeout(onLoaded, card); return; }
       // Leave room at the end for the whole window plus the outro, then take the
       // dealt fraction of what's left. Same mapping SyncedClipPlayer uses, so a
       // question sounds the same locally and online.
@@ -189,6 +194,7 @@ export default function ClipPlayer({
       loadRef.current += 1;
       wantRef.current = false;
       stopWatching();
+      clearTimeout(cardTimer);
       clearTimeout(stallTimer);
       clearInterval(tickRef.current);
       audio.removeEventListener('loadedmetadata', onLoaded);

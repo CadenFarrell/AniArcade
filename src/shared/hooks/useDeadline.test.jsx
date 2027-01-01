@@ -76,6 +76,17 @@ describe('useDeadline', () => {
     expect(c.result.current.secondsLeft).toBe(17);
   });
 
+  it('never shows more than its window, for a clock set a little ahead', () => {
+    const c = clock(START + 11_200, { windowMs: 10_000 });
+    expect(c.result.current).toMatchObject({ secondsLeft: 10, fraction: 0, expired: false });
+    pass(1200);
+    expect(c.result.current.secondsLeft).toBe(10);
+    pass(9999);
+    expect(c.result.current.expired).toBe(false);
+    pass(1);
+    expect(c.result.current.expired).toBe(true);
+  });
+
   it('keeps a faster beat for a screen that asks for one', () => {
     const c = clock(START + 10_000, { windowMs: 10_000, tickMs: 100 });
     pass(300);

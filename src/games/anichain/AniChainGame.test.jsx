@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { readFile } from 'node:fs/promises';
+import { CALL_MS } from '../../shared/utils/matchOpening';
 import AniChainGame from './AniChainGame';
 import { renderArcade, seedProfiles } from '../../shared/testing/arcade';
 import { profileIdFromName } from '../../shared/utils/profileStats';
@@ -219,7 +220,8 @@ describe('AniChain, one device', { timeout: 60000 }, () => {
     const first = screen.getByRole('heading', { level: 2, name: /'s Word$/ }).textContent;
     expect(screen.getByRole('progressbar', { name: 'Time for the word' })).toBeTruthy();
 
-    await act(async () => { vi.advanceTimersByTime(10_500); });
+    // This fast the title card is still up, and the first clock starts as it goes (matchOpening.js).
+    await act(async () => { vi.advanceTimersByTime(10_500 + CALL_MS); });
     expect(screen.getByText(/0 words said, 1 lost/i)).toBeTruthy();
     expect(screen.getByText(/Time ran out. \w+’s word is lost/)).toBeTruthy();
     expect(screen.getByRole('heading', { level: 2, name: /'s Word$/ }).textContent).not.toBe(first);

@@ -1,6 +1,7 @@
 import { describe, it, expect, afterAll } from 'vitest';
 import fs from 'node:fs';
 import { device, profile, seatTable, until, sleep, GRACE_WAIT, syncErrors, REPO } from './harness';
+import { CALL_MS } from '../src/shared/utils/matchOpening';
 
 const HOOK = ['src/games/aniquiz/hooks/useQuizRoom.js', 'useQuizRoom'];
 const { indexPack } = await import(/* @vite-ignore */ `${REPO}/src/shared/utils/facts.js`);
@@ -134,14 +135,20 @@ describe('AniQuiz online', () => {
     const devs = [mk('g'), mk('h')];
     const [A] = devs;
     await seatTable(devs, [profile('Gus'), profile('Hal')]);
+    const pressed = Date.now();
     await A.act((r) => r.startGame({ ...BASE, format: 'quiz', timed: true, answerSeconds: 2 }, PACK));
     await until(() => devs.every((d) => d.r.game?.phase === 'answering' && d.r.game.deadlineAt != null), { what: 'quiz open' });
+    // The first clock starts as the title card goes (matchOpening.js), on one deadline for everybody.
+    expect(A.r.game.deadlineAt - pressed).toBeGreaterThan(2000 + CALL_MS);
+    expect(devs[1].r.game.deadlineAt).toBe(A.r.game.deadlineAt);
     await until(() => devs.every((d) => d.r.game.phase === 'revealed'), { what: 'expired', timeout: 10_000 });
     // Gus's question, so a blank at the clock is Gus's miss; Hal was never asked.
     expect(A.r.game.answers.gus).toEqual({ text: '', correct: false, delta: -clueOf(A.r).value });
     expect(A.r.game.answers.hal).toBeUndefined();
     await A.act((r) => r.next());
     await until(() => devs.every((d) => d.r.game.index === 1 && d.r.game.phase === 'answering'), { what: 'q2' });
+    // ...and only the first.
+    expect(A.r.game.deadlineAt - Date.now()).toBeLessThan(2000 + CALL_MS / 2);
     expect(A.r.game.solo).toBe('hal');
     expect(syncErrors(devs)).toEqual([]);
   });
