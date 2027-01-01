@@ -4,6 +4,8 @@
 //   npm run refresh              # everything, in the background: it can take an hour
 //   npm run refresh -- --report  # only the comparison with what is committed
 //
+// .github/workflows/refresh-data.yml runs it on the 1st of every month and opens a pull request.
+//
 // Asks again for scores, popularity and favourites, and for everything about shows that were
 // unfinished last time (generateFacts.js --refresh). A failed request keeps the answer already
 // held. It never commits or deploys: read what it prints, then /ship, which runs the tests.

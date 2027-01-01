@@ -431,6 +431,16 @@ export function looksFromPage(wikitext) {
 }
 
 /**
+ * What a wiki said about a character the last time it disagreed, from the report of dropped
+ * colours: `{ page, hair, eyes }`, or null. For a wiki that cannot be read today, or a colour
+ * it ruled out would come back by itself.
+ */
+export function wikiFromDrops(drops, character) {
+  const own = (Array.isArray(drops) ? drops : []).filter((d) => d?.character === character);
+  return own.length ? { page: own[0].page, ...Object.fromEntries(own.map((d) => [d.trait, d.wiki])) } : null;
+}
+
+/**
  * A pack `looks` value against what the wiki states. Returns `{ looks, dropped }`:
  * a trait goes when the wiki names colours and none is the pack's or near it.
  * A wiki that states nothing changes nothing. `looks` is null once no colour is left.

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  MAX_ENDINGS, MAX_OPENINGS, MIN_POSTS, checkLooks, coloursFromText, deepghsIndex, looksFromInfobox, looksFromPage, looksFor, looksFromTags, looksNameKey, originFromWikidata,
+  MAX_ENDINGS, MAX_OPENINGS, MIN_POSTS, checkLooks, coloursFromText, deepghsIndex, looksFromInfobox, looksFromPage, looksFor, looksFromTags, looksNameKey, wikiFromDrops, originFromWikidata,
   seriesMatches, songKey, themesFromAnimeThemes,
 } from './outsideFacts';
 import { validateFact } from './facts';
@@ -227,6 +227,15 @@ describe('looks against a wiki', () => {
     const looks = { hair: ['grey'], eyes: ['red'], glasses: false };
     expect(checkLooks(looks, { hair: ['white'], eyes: [] })).toEqual({ looks, dropped: [] });
     expect(checkLooks(looks, undefined)).toEqual({ looks, dropped: [] });
+  });
+
+  it('remembers what a wiki ruled out, for a day it cannot be read', () => {
+    const { dropped } = checkLooks({ hair: ['white'], eyes: ['blue'] }, { hair: ['blue'], eyes: ['blue'] });
+    const report = dropped.map((d) => ({ character: 'Himmel', page: 'frieren: Himmel', ...d }));
+    const remembered = wikiFromDrops(report, 'Himmel');
+    expect(checkLooks({ hair: ['white'], eyes: ['blue'] }, remembered).looks).toEqual({ eyes: ['blue'] });
+    expect(wikiFromDrops(report, 'Frieren')).toBeNull();
+    expect(wikiFromDrops(null, 'Himmel')).toBeNull();
   });
 
   it('has no looks left once every colour is dropped', () => {

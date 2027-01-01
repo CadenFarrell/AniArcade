@@ -6,12 +6,12 @@
 //
 // Only shows with a wiki in scripts/wiki.js's hand-confirmed map are checked, and
 // only characters that already have looks. Twenty pages come in one request, so a
-// cold run is a few minutes. A page that cannot be read leaves its character as
-// it was, and is not cached, so the next run asks again.
+// cold run is a few minutes. A page that cannot be read is not cached, so the
+// next run asks again, and its character keeps the last report's verdict meanwhile.
 import fs from 'node:fs';
 import path from 'node:path';
 import { FANDOM_WIKIS, fandomHeaders } from '../scripts/wiki.js';
-import { checkLooks, looksFromPage, looksNameKey } from '../src/shared/utils/outsideFacts.js';
+import { checkLooks, looksFromPage, looksNameKey, wikiFromDrops } from '../src/shared/utils/outsideFacts.js';
 import { otherName } from '../src/shared/utils/dubNames.js';
 import '../src/shared/utils/dubNameTable.js';
 
@@ -81,7 +81,7 @@ async function checkWiki(wiki, characters, { cache, log }) {
     if (found || !failed) known[c.key] = found ?? {};
   }
   cache.write(CACHE(wiki), known);
-  if (failed) log(`  ⚠️  ${wiki}: some pages could not be read; those characters are left as they were`);
+  if (failed) log(`  ⚠️  ${wiki}: some pages could not be read; those characters keep the last verdict`);
   return known;
 }
 
@@ -99,13 +99,23 @@ export async function dropWrongLooks(rows, cast, { cache, log, report }) {
     if (!byWiki.has(wiki)) byWiki.set(wiki, []);
     byWiki.get(wiki).push(c);
   }
+  let last = [];
+  try { last = JSON.parse(fs.readFileSync(report, 'utf8')); } catch { /* the first run has none */ }
   const stated = new Map();
+  let unread = 0;
   const queue = [...byWiki];
   await Promise.all(Array.from({ length: 6 }, async () => {
     while (queue.length) {
       const [wiki, characters] = queue.shift();
       const known = await checkWiki(wiki, characters, { cache, log });
-      for (const c of characters) if (known[c.key]?.page) stated.set(c.key, { wiki, ...known[c.key] });
+      for (const c of characters) {
+        if (known[c.key]?.page) stated.set(c.key, { ...known[c.key], page: `${wiki}: ${known[c.key].page}` });
+        else if (!known[c.key]) {
+          unread++;
+          const before = wikiFromDrops(last, c.name);
+          if (before) stated.set(c.key, before);
+        }
+      }
     }
   }));
   const out = [];
@@ -113,13 +123,13 @@ export async function dropWrongLooks(rows, cast, { cache, log, report }) {
   for (const row of rows) {
     const wiki = stated.get(row.key);
     const { looks, dropped } = checkLooks(row.value, wiki);
-    for (const d of dropped) gone.push({ character: castOf.get(row.key).name, page: `${wiki.wiki}: ${wiki.page}`, ...d });
+    for (const d of dropped) gone.push({ character: castOf.get(row.key).name, page: wiki.page, ...d });
     if (looks) out.push({ ...row, value: looks });
   }
   if (report) {
     fs.mkdirSync(path.dirname(report), { recursive: true });
     fs.writeFileSync(report, `${JSON.stringify(gone, null, 1)}\n`);
   }
-  log(`  looks checked on a wiki: ${stated.size}/${rows.length}; ${gone.length} colours dropped`);
+  log(`  looks checked on a wiki: ${stated.size}/${rows.length}; ${gone.length} colours dropped${unread ? `; ${unread} could not be read` : ''}`);
   return out;
 }

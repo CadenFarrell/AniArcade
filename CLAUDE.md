@@ -41,7 +41,7 @@ npm run generate:casts # regenerate the cast pack in public/casts/ (Node script,
 npm run generate:stills # regenerate AniFrame's episode stills in public/stills/ (Node script)
 npm run generate:popular # regenerate the art a visitor with no list sees (src/hub/popularArt.js)
 npm run generate:names # regenerate who is family-first in Japanese (src/shared/utils/familyFirst.js)
-npm run refresh       # all of the above but seedProfiles, brought up to date, then what changed (up to an hour)
+npm run refresh       # all of the above but seedProfiles, brought up to date, then what changed (up to an hour). GitHub runs it monthly and opens a pull request: "ship the data refresh" is in fact-packs.md
 npm run gate          # lint, build, size and the tests this change can break (-- --all: every test)
 npm run size          # the hub's startup budget, over dist/ (run npm run build first)
 npm run knip          # unused files, exports and dependencies, across app, bots and scripts

@@ -1,0 +1,129 @@
+# Brings the generated show and character data up to date on the 1st of every month, and opens
+# a pull request saying what changed. Nothing goes live by itself: Caden says "ship the data
+# refresh" and /ship takes it from there (Caden's choice, 2027-01-01, over going straight to the
+# live site: a source that changed under us has to be read by somebody).
+#
+# What it runs is `npm run refresh` (scripts/refresh-data.js), which stops if any count falls by
+# more than 5%, then the same checks as ci.yml: a pull request opened with GitHub's own token
+# starts no CI run. A red run emails Caden. Free: the repo is public.
+#
+# Two jobs on purpose. The one that runs packages and reads other sites can only read this repo;
+# the one that can write to it runs no code of ours and takes nothing but a patch.
+#
+# GitHub drops a cache unused for 7 days, so a monthly run starts cold and asks every source for
+# everything. That is a few hours at AniList's 30 requests a minute. The cache is for a re-run.
+name: Refresh data
+
+on:
+  schedule:
+    - cron: '0 10 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: refresh-data
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/cache/restore@v6
+        with:
+          path: |
+            .facts-cache
+            .anilist-cache
+          key: data-sources-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: data-sources-
+      # Stops short of the job's own limit, so the cache below is still saved.
+      - name: Refresh
+        timeout-minutes: 320
+        run: |
+          set -o pipefail
+          npm run refresh 2>&1 | tee refresh.log
+      # Also after a failure: what was fetched is what a re-run picks up from.
+      - uses: actions/cache/save@v6
+        if: always()
+        with:
+          path: |
+            .facts-cache
+            .anilist-cache
+          key: data-sources-${{ github.run_id }}-${{ github.run_attempt }}
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npm run size
+      - name: Write it up
+        run: |
+          mkdir out
+          {
+            echo 'The monthly data refresh. The tests, build and size budget passed on it. To put it live, tell Claude "ship the data refresh".'
+            echo
+            echo '```'
+            sed -n '/━━ What changed/,/^Nothing is committed/p' refresh.log | sed '$d'
+            echo '```'
+            if grep -E 'SKIPPED|KEPT AS IT WAS|kept as it was|could not be read' refresh.log > failed.txt; then
+              echo
+              echo "**Requests that failed ($(wc -l < failed.txt)). The same source failing throughout means it changed:**"
+              echo '```'
+              head -40 failed.txt | cut -c1-200
+              echo '```'
+            fi
+          } > out/body.md
+          cat out/body.md >> "$GITHUB_STEP_SUMMARY"
+          git add -A public facts src/hub/popularArt.js src/shared/utils/familyFirst.js
+          git diff --cached --binary > out/data.patch
+      - uses: actions/upload-artifact@v7
+        with:
+          name: data-refresh
+          path: out
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: refresh-log
+          path: refresh.log
+
+  propose:
+    needs: refresh
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: data-refresh
+          path: ${{ runner.temp }}/out
+      # One branch, replaced every time, so a month nobody looked at leaves one pull request.
+      - name: Open the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUT: ${{ runner.temp }}/out
+        run: |
+          if [ ! -s "$OUT/data.patch" ]; then echo 'Nothing changed.'; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c data-refresh
+          git apply --index --binary "$OUT/data.patch"
+          git commit -q -m "Refresh the show and character data ($(date +%Y-%m))"
+          git push --force origin data-refresh
+          title="Data refresh, $(date +'%B %Y')"
+          open=$(gh pr list --head data-refresh --state open --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then gh pr edit "$open" --title "$title" --body-file "$OUT/body.md"; exit 0; fi
+          if gh pr create --base main --head data-refresh --title "$title" --body-file "$OUT/body.md"; then exit 0; fi
+          # The repo setting "Allow GitHub Actions to create and approve pull requests" is off.
+          echo '::warning::GitHub would not let the job open a pull request, so it opened an issue.'
+          echo "The data is on the branch data-refresh: ${{ github.server_url }}/${{ github.repository }}/compare/main...data-refresh" >> "$OUT/body.md"
+          gh issue create --title "$title" --body-file "$OUT/body.md"

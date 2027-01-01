@@ -158,6 +158,12 @@ The dub, variant and null-sequence rules came from a comparison against MyAnimeL
   source again about shows unfinished (or under 60 days finished) when they were cached. A failed
   request keeps the old answer, never drops the show. Then casts, stills, popular art and names. It
   prints what changed, stops if any count falls by over 5%, and never commits or deploys.
+  A wiki that cannot be read keeps its last verdicts, read from `facts/looks-dropped.json`.
+  **GitHub runs it on the 1st of every month** (`refresh-data.yml`) and opens a pull request from the
+  branch `data-refresh`. "Ship the data refresh" means: read the pull request (shows gone, requests
+  that failed, colours dropped), `git fetch origin data-refresh && git cherry-pick FETCH_HEAD` on top
+  of main, `/ship`, then `git push origin --delete data-refresh`, which closes the pull request. If the
+  cherry-pick conflicts, somebody regenerated since: abort it and run the workflow again.
   `FACTS_CACHE_DIR` points a worktree at the main checkout's cache.
 - **Wikidata** (`query.wikidata.org/sparql`, generator only): needs an identifying
   `User-Agent`, kills queries past 60s (hence 40 ids a batch — the season → series path is the
