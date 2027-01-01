@@ -154,6 +154,18 @@ what happened in an `sr-only` status line. The portrait draw runs in board order
 list fills the pinned tiles first; a pin between draws leaves each face on its game. The
 record keeps menu order.
 
+## Surprise me
+
+**One button over the board picks a game for a group that cannot decide** (2026-12-31, settled with
+Caden). It asks "How many of you?" (1, 2, 3, 4+) in the same row, so the board never moves, then a
+light hops over the tiles that fit, slows and stops, and that game's cover opens as if tapped.
+`surprise.js` is the pick (fits the group, never the same game twice running, pins count for
+nothing), `useSurprise.js` the clock, `SurpriseMe.jsx` the row. The group size and last pick are
+one key per device, `aniarcade_surprise`. The light crosses only tiles on the screen, since a phone shows a
+third of the board, and the pick is scrolled to. Opening anything else, or tapping a tile,
+calls it off; reduced motion goes straight to the game. "4+" is the top answer, so a game needing
+five players fails `surprise.test.js`: give the row another number.
+
 ## The record: a trophy in the bar
 
 The hub page is the games and nothing else; everything else sits in the top bar's corners. The

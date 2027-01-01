@@ -95,6 +95,8 @@ const DENY_START = [
   // The hub tiles' corner pins ("Pin AniGuess", src/hub/pinnedGames.js): they
   // only reorder the menu, and the board's order is the next run's start.
   'pin ',
+  // The menu's own pick (src/hub/SurpriseMe.jsx): it would open a game the run is not for.
+  'surprise me',
   // The host's way past a phone that never tapped ready (AniTune's StartWithout):
   // every bot taps, so a press would only start a song early.
   'start without them',

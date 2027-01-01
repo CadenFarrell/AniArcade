@@ -21,6 +21,8 @@ import { splitTitle } from '../shared/utils/splitTitle';
 import { useUniformCaptions } from './useUniformCaptions';
 import { markTitleSeen, readTitleSeen } from './titleSeen';
 import { useWipe } from './useWipe';
+import SurpriseMe from './SurpriseMe';
+import { useSurprise } from './useSurprise';
 import ErrorBoundary from '../shared/components/ErrorBoundary';
 import ProfileButton from '../shared/components/ProfileButton';
 import TopBar from '../shared/components/TopBar';
@@ -157,7 +159,7 @@ function HowToButton({ onClick }) {
 // BESIDE the tile, never inside it — a button in a button is invalid HTML and
 // leaves a screen reader with one control where there are two — so the
 // wrapper carries the board's width and is what the pin is placed against.
-function GameCard({ game, character, captioned, onPick, pinned, onPin, className = '' }) {
+function GameCard({ game, character, captioned, onPick, pinned, onPin, lit, className = '' }) {
   const ink = accentBg(game.accent);
   // A portrait URL that fails (a dead link in an old import, the CDN down)
   // falls back to the bare panel rather than a broken-image box. Remembered by
@@ -167,7 +169,14 @@ function GameCard({ game, character, captioned, onPick, pinned, onPin, className
   const title = splitTitle(game.title);
 
   return (
-    <div data-tile={game.id} className={`relative flex ${className}`}>
+    // `lit` is "Surprise me" going over the board (useSurprise.js): true on the tile it is on,
+    // false on the rest, which dim so the light can be followed; null when it is not running.
+    <div
+      data-tile={game.id}
+      data-lit={lit || undefined}
+      className={`relative flex rounded-pop ${lit ? 'outline-4 outline-offset-2 outline-pop-pink' : ''}
+        ${lit === false ? 'opacity-40' : ''} ${className}`}
+    >
       <button
         onClick={() => onPick(game.id)}
         disabled={!game.available}
@@ -635,6 +644,13 @@ export default function HubScreen() {
     Object.assign(accountHub, { calm, reload: reloadProfiles });
     if (calm) accountHub.menu?.();
   }, [calm, reloadProfiles]);
+  // "Surprise me" (./surprise.js). Called off by anything else the player opens.
+  const surprise = useSurprise({
+    games,
+    paused: !calm || !titleSeen || touring || showCredits || showPrivacy || Boolean(feedback),
+    onLand: (id) => setPinNote(`Picked ${games.find((g) => g.id === id)?.title}`),
+    onPick: openGame,
+  });
   const refreshedText = refreshNotice(refreshed, activeId);
   // See shared/context/inviteContext.js. Provided for every open game, invite
   // or not, because the lobby's Share button needs the game's id either way.
@@ -813,9 +829,11 @@ export default function HubScreen() {
             </Suspense>
           )}
 
-          {/* What a pin just did, for a screen reader (pinGame). Mounted with
+          {/* What a pin just did, or what "Surprise me" landed on, for a screen reader (pinGame). Mounted with
               the board and empty until a tap, so it announces changes only. */}
           <p role="status" className="sr-only">{pinNote}</p>
+
+          <SurpriseMe onPlayers={surprise.start} />
 
           {/* The board: as many across as boardLayout.js picks for this
               roster at each width (2 on a phone, up to 7 on a wide desktop), so
@@ -844,7 +862,9 @@ export default function HubScreen() {
                 game={game}
                 character={tiles[game.id]}
                 captioned={captioned}
-                onPick={openGame}
+                // A tile tapped while the light is hopping is the player's own pick.
+                onPick={(id) => { surprise.stop(); openGame(id); }}
+                lit={surprise.lit ? surprise.lit === game.id : null}
                 pinned={pins.includes(game.id)}
                 onPin={pinGame}
                 className="shrink-0 grow-0 w-[calc((100%_-_(var(--cols)_-_1)*var(--gap))/var(--cols)_-_0.1px)]"

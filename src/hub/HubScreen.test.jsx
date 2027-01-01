@@ -302,6 +302,50 @@ describe('hub', () => {
   });
 });
 
+describe('surprise me', () => {
+  const ask = async (user, size) => {
+    await user.click(screen.getByRole('button', { name: 'Surprise me' }));
+    await user.click(screen.getByRole('button', { name: size }));
+  };
+  const stored = () => JSON.parse(localStorage.getItem('aniarcade_surprise'));
+
+  it('lights a game the group fits, opens it, and remembers the group', async () => {
+    seedProfiles([makeProfile('Caden')]);
+    const user = userEvent.setup();
+    renderArcade(<HubScreen />);
+    await ask(user, '2 players');
+    await waitFor(() => expect(document.querySelectorAll('[data-lit]')).toHaveLength(1));
+    await screen.findByRole('button', { name: /^hub$/i }, { timeout: 5000 });
+
+    const { players, last } = stored();
+    const game = games.find((g) => g.id === last);
+    expect(players).toBe(2);
+    expect(game.players.min).toBeLessThanOrEqual(2);
+    await waitFor(() => expect(within(screen.getByRole('banner')).getByText(game.title)).toBeTruthy());
+
+    await user.click(await findHub());
+    if (screen.queryByRole('dialog')) await user.keyboard('{Escape}');
+    await findTile(games[0]);
+    expect(document.querySelector('[data-lit]')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Surprise me' }));
+    const two = screen.getByRole('button', { name: '2 players' });
+    expect(two.getAttribute('aria-pressed')).toBe('true');
+    expect(document.activeElement).toBe(two);
+  }, 15_000);
+
+  it('is called off by opening something else', async () => {
+    seedProfiles([makeProfile('Caden')]);
+    const user = userEvent.setup();
+    renderArcade(<HubScreen />);
+    await ask(user, '4+ players');
+    await waitFor(() => expect(document.querySelector('[data-lit]')).toBeTruthy());
+    await user.click(screen.getByRole('button', { name: 'Credits' }));
+    await waitFor(() => expect(document.querySelector('[data-lit]')).toBeNull());
+    await new Promise((r) => { setTimeout(r, 2200); });
+    expect(screen.queryByRole('button', { name: /^hub$/i })).toBeNull();
+  }, 15_000);
+});
+
 // The rules sheet (shared/components/HowToSheet.jsx, hub/howToSeen.js) and the
 // feedback box (shared/components/FeedbackModal.jsx). The sheet opens by itself
 // once per game per device, so these tests ask renderArcade for it with
