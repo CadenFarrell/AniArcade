@@ -50,10 +50,14 @@ other players' lists under a uid with no name.
 There is no way to remove a game or reset a record in the app, on purpose (Caden, 2027-01-01). Play tests in a
 separate browser profile or a private tab, never signed in: it is another player, so no stats or boards move.
 
+The way in stays with the profile (the picker and the Friends page), not in the gear's Settings, which also opens
+mid-game, where signing in is not allowed (Caden, 2027-01-01).
+
 ## Setup, outside the repo
 
 Google must be on in Firebase's console (Authentication, Sign-in method), and each address the app is served
-from listed under Authorized domains. The window names `VITE_FIREBASE_AUTH_DOMAIN`; to change that, first add
+from listed under Authorized domains. The window names `VITE_FIREBASE_AUTH_DOMAIN`,
+`aniarcade.web.app` since 2027-01-01 (an older copy of `.env.local` brings back `aniguess-a08f7`); to change that, first add
 `https://<domain>/__/auth/handler` to the Google client's redirect addresses. A custom domain needs all three,
 plus the MAL proxy's `ALLOWED_ORIGINS`.
 

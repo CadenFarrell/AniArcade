@@ -33,7 +33,7 @@ in a shell is "command not found". npm scripts are the exception — they put
 
 The arcade lives at **`aniarcade.web.app`**, a second Hosting site in the Firebase project
 `aniguess-a08f7` (a project ID can never change, so the console, the database
-`aniguess-a08f7-default-rtdb` and `.env.local`'s `*.firebaseapp.com` auth domain keep the old
+`aniguess-a08f7-default-rtdb` and the old site's address keep the old
 name). `firebase.json`'s `hosting` is a list of two: `aniarcade` serves `dist/`, and the
 project's original site `aniguess-a08f7.web.app` 301s every path there from
 `hosting/old-address/` (renamed before release, so nothing was stranded). The bare `/` needs
@@ -45,7 +45,8 @@ and set up for Google sign-in (`accounts.md`). The proxy's own
 commands are in `.claude/rules/list-import.md`.
 
 **The security headers in `firebase.json` are on `aniarcade` alone** (2027-01-01). Google sign-in loads a
-frame from `aniguess-a08f7.firebaseapp.com`, which is the other site, so "no framing" there breaks it. Never
+frame from `/__/auth/` on `aniarcade.web.app`; Hosting leaves our headers off its own `/__/` pages, which is
+what lets localhost frame it too. Never
 add `Cross-Origin-Opener-Policy: same-origin`: it cuts the sign-in window off. Which scripts may run is a tag
 in the built page (`sw/scriptPolicy.js`, which says why): a new outside script, or an inline one added in
 the browser, must be allowed there or it silently does not run.
