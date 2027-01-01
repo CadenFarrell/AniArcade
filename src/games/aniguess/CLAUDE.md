@@ -129,7 +129,8 @@ pattern is explained in `.claude/rules/online-rooms.md`.
   one shared proposal used to be wiped by the next). Each non-assignee has ONE pick and ONE vote
   of their own in the assignee's `assignments/` slot, all shown side by side (`PickBoard`), and it
   locks when everyone here approves the same one: `shared/utils/pickBoard.js`, AniTag's too.
-  Picking does not approve, or a table of two would lock its first roll.
+  Picking approves, in the same write, except for a lone picker (a table of two), where it would
+  lock the first roll unseen: there the button reads "Use this character" (Caden, 2027-01-01).
 - **The reveal waits for everyone who can see it** (Caden, 2026-12-26; one tap used to close it on the
   whole table). `revealWaiting` drops leavers, and the first reader still here moves the room on. A
   card that fails to load still offers Ready, or one phone would hold everybody.
@@ -153,7 +154,7 @@ Sounds are per phone: each phone sounds only for its own result, so a room of ph
 chime at once for one player's answer.
 
 Words the playtest strategy (`playtest/strategies/aniguess.js`) presses: "Resume game", "Pick
-random", "Pick manually", "Re-roll", "Confirm", "Approve this pick", "You approved", "Ask a
+random", "Pick manually", "Re-roll", "Confirm", "Approve this pick", "Use this character", "You approved", "Ask a
 Question", "Submit Guess", the "Your question" / "Your guess" boxes with "Ask" / "Guess",
 "Back", "Yes", "No", "Got it", "Wrong", "Pass the device", "Not sure", "Forgot a character?", "Peek at my anime
 list", "Next round", "End & see leaderboard", "Final results".

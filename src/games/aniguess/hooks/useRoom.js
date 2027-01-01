@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { ref, onValue, get, set, runTransaction } from 'firebase/database';
+import { ref, onValue, get, set, update, runTransaction } from 'firebase/database';
 import { getFirebaseDb } from '../../../shared/services/firebase';
 import { useRoomCore } from '../../../shared/hooks/useRoomCore';
 import { isLocked, lockPick, newPick, readBoard, roundStamp } from '../../../shared/utils/pickBoard';
@@ -208,14 +208,17 @@ export function useRoom() {
   }, [isHost, roomCode, patchState, bestEffort]);
 
   // The table picks together: every non-assignee has a pick and a vote of their
-  // own, so this device never writes over anybody else's.
+  // own, so this device never writes over anybody else's. Putting a pick up
+  // approves it, in the same write, UNLESS this is the only voter: one approval
+  // is then everybody's, and a random pick would lock before it could be looked at.
   const proposeCharacter = useCallback((character) => {
     if (!assigneeId) return Promise.resolve();
-    return guard(set(
-      ref(getFirebaseDb(), `rooms/${roomCode}/assignments/${assigneeId}/picks/${myPlayerId}`),
-      newPick(character, stamp),
-    ));
-  }, [assigneeId, roomCode, myPlayerId, stamp, guard]);
+    const pick = newPick(character, stamp);
+    return guard(update(ref(getFirebaseDb(), `rooms/${roomCode}/assignments/${assigneeId}`), {
+      [`picks/${myPlayerId}`]: pick,
+      ...(voterIds.length > 1 && { [`votes/${myPlayerId}`]: pick.id }),
+    }));
+  }, [assigneeId, roomCode, myPlayerId, stamp, voterIds, guard]);
 
   // This device's one approval: a pick's id, or null to take it back.
   const approvePick = useCallback((pickId) => {

@@ -72,13 +72,13 @@ export default makeStrategy({
     // bot backs the TOP card, or two of them would swap votes for ever; now and
     // then one adds a pick of its own first. The board is in seat order, so a
     // late pick can become the top one, and the bots follow it.
-    const top = find(snap, /^(approve this pick|you approved)/i);
+    const top = find(snap, /^(approve this pick|use this (character|pick)|you approved)/i);
     if (top) {
       if (random && !memory.pickedOver && rng.chance(0.2)) {
         memory.pickedOver = true;
         return click(random, 'add a pick of my own');
       }
-      if (/^approve/i.test(top.name)) return click(top, 'approve the top pick');
+      if (/^(approve|use)/i.test(top.name)) return click(top, 'approve the top pick');
       // Never null: the fallback would press another pick, or undo this vote.
       return wait(300, 'voted, waiting on the others');
     }

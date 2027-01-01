@@ -47,12 +47,12 @@ export default makeStrategy({
       // Online: everyone's picks, and all must approve the same one. Every bot
       // backs the TOP card or they would swap votes for ever; one that has put
       // nothing up yet sometimes adds its own.
-      const top = find(snap, /^(approve this pick|you approved)/i);
+      const top = find(snap, /^(approve this pick|use this (character|pick)|you approved)/i);
       const picked = has(snap, /your pick/i);
       const counter = memory.counter ??= {};
       if (top && !picked) counter[pickingFor] ??= rng.chance(0.15);
       if (top && (picked || !counter[pickingFor])) {
-        if (/^approve/i.test(top.name)) return click(top, 'approve the top pick');
+        if (/^(approve|use)/i.test(top.name)) return click(top, 'approve the top pick');
         // A wait, never null: null hands over to the fallback, which read
         // "Approve … the anime never finished" as a way forward, so three bots
         // swapped votes until the run timed out.

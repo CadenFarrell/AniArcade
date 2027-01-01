@@ -8,8 +8,11 @@ import { Button, Card, Icon } from '../ui';
  *
  * `render(value)` draws the pick and `labelOf(value)` names it, for the buttons:
  * several "Approve this pick" on one screen say nothing to a screen reader.
+ *
+ * With one voter there is nobody to agree with, so the button reads `soloLabel`
+ * and the count is left out.
  */
-export default function PickBoard({ picks, players, voterCount, myPlayerId, render, labelOf, onApprove }) {
+export default function PickBoard({ picks, players, voterCount, myPlayerId, render, labelOf, onApprove, soloLabel = 'Use this pick' }) {
   if (!picks.length) return null;
   const nameOf = (id) => players.find((p) => p.id === id)?.name ?? 'Someone';
 
@@ -24,9 +27,11 @@ export default function PickBoard({ picks, players, voterCount, myPlayerId, rend
               <Card padding="sm" className={approved ? 'border-pop-lime' : ''}>
                 <div className="mb-3 flex items-center justify-between gap-3 text-sm text-fg-helper">
                   <span className="min-w-0 truncate">{mine ? 'Your pick' : `${nameOf(pick.by)}'s pick`}</span>
-                  <span className="shrink-0 font-bold tabular-nums">
-                    {pick.approvedBy.length} / {voterCount} approved
-                  </span>
+                  {voterCount > 1 && (
+                    <span className="shrink-0 font-bold tabular-nums">
+                      {pick.approvedBy.length} / {voterCount} approved
+                    </span>
+                  )}
                 </div>
                 {render(pick.value)}
                 {pick.approvedBy.length > 0 && (
@@ -42,7 +47,7 @@ export default function PickBoard({ picks, players, voterCount, myPlayerId, rend
                   className="mt-3"
                   onClick={() => onApprove(approved ? null : pick.id)}
                 >
-                  {approved ? 'You approved. Tap to undo.' : 'Approve this pick'}{' '}
+                  {approved ? 'You approved. Tap to undo.' : voterCount > 1 ? 'Approve this pick' : soloLabel}{' '}
                   <span className="sr-only">{labelOf(pick.value)}</span>
                 </Button>
               </Card>

@@ -176,4 +176,13 @@ describe('picking a character online', () => {
     await user.click(screen.getByRole('button', { name: /You approved/ }));
     expect(props.onApprove).toHaveBeenLastCalledWith(null);
   });
+
+  it('asks a lone picker to use the character, not to approve it', async () => {
+    const user = userEvent.setup();
+    const props = picking({ voterCount: 1, pickBoard: [pick('Ben', 'Levi')] });
+    renderArcade(<OnlineCharacterAssignment {...props} />);
+    expect(screen.queryByText(/approve/i)).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Use this character Levi' }));
+    expect(props.onApprove).toHaveBeenCalledWith('Ben-pick');
+  });
 });

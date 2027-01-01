@@ -24,7 +24,9 @@ async function assignEveryone(devs, P) {
       await others[0].act((r) => r.proposeCharacter(char));
       await until(() => others.every((d) => d.r.pickBoard.length === 1), { what: 'pick visible to non-assignees' });
       expect(assignee.r.pickBoard, 'assignee must not see the picks').toEqual([]);
-      const { id } = others[0].r.pickBoard[0];
+      const { id, approvedBy } = others[0].r.pickBoard[0];
+      // Picking approves, but never for a lone picker: it would lock unseen.
+      expect(approvedBy).toEqual(others.length > 1 ? [others[0].r.myPlayerId] : []);
       for (const d of others) await d.act((r) => r.approvePick(id));
       await until(() => others.every((d) => d.r.pickBoard[0]?.approvedBy.length === others.length), { what: 'approvals in' });
       await others[0].act((r) => r.lockInAssignment());
@@ -140,16 +142,19 @@ describe('AniGuess online', () => {
     await x.act((r) => Promise.all([r.proposeCharacter(one), y.r.proposeCharacter(two)]));
     await until(() => [x, y].every((d) => d.r.pickBoard.length === 2), { what: 'both picks up' });
     const pickOf = (d) => x.r.pickBoard.find((p) => p.by === d.r.myPlayerId);
-    await x.act((r) => r.approvePick(pickOf(x).id));
-    await y.act((r) => r.approvePick(pickOf(y).id));
-    await until(() => x.r.pickBoard.every((p) => p.approvedBy.length === 1), { what: 'a split vote' });
+    // Putting a pick up approves it, so two at once is already a split vote.
+    await until(() => x.r.pickBoard.every((p) => p.approvedBy.join() === p.by), { what: 'a split vote' });
     let locked;
     await x.act(async (r) => { locked = await r.lockInAssignment(); });
     expect(locked).toBe(false);
     expect(A.r.view).toBe('assignment');
-    // Changing my own pick drops the votes for it and nobody else's.
+    // Changing my own pick drops the others' votes for it, moves mine to the new
+    // one, and leaves everybody else's pick alone.
+    await y.act((r) => r.approvePick(pickOf(x).id));
+    await until(() => pickOf(x).approvedBy.length === 2, { what: 'both on mine' });
     await x.act((r) => r.proposeCharacter(one));
-    await until(() => pickOf(x).approvedBy.length === 0 && pickOf(y).approvedBy.length === 1, { what: 'my votes only' });
+    await until(() => pickOf(x).approvedBy.join() === x.r.myPlayerId && pickOf(y).approvedBy.length === 0, { what: 'only my vote on the new pick' });
+    await y.act((r) => r.approvePick(pickOf(y).id));
     await x.act((r) => r.approvePick(pickOf(y).id));
     await until(() => x.r.pickBoard.some((p) => p.approvedBy.length === 2), { what: 'agreed' });
     await x.act((r) => Promise.all([r.lockInAssignment(), y.r.lockInAssignment()]));

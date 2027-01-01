@@ -13,8 +13,9 @@ const NO_POPULAR_HELP = 'Couldn’t load the characters. Check your connection a
 // device passed around), every non-assignee device shows this same screen. Each
 // player can put ONE pick up and approve one, all of them stay on screen
 // (shared/utils/pickBoard.js), and OnlineGame locks one in once everybody
-// approves it. Picking does not approve: at a table of two that would lock the
-// first roll with no chance to look at it.
+// approves it. Putting a pick up approves it, except when one player picks alone
+// (a table of two): that would lock the first roll with no chance to look at it,
+// so there the button is a plain "Use this character".
 export default function OnlineCharacterAssignment({
   guesser, allPlayers, sharedShowsOnly = true, showsOff = [], twoStepRandom = false,
   // The round's settings when it deals "Any popular show", else null — see
@@ -50,7 +51,7 @@ export default function OnlineCharacterAssignment({
         {guesser.name}
       </Wordmark>
       <p className="mb-8 text-center text-fg-helper">
-        Pick together. Everyone has to approve.
+        {voterCount > 1 ? 'Pick together. Everyone has to approve.' : 'It’s your choice. Look before you lock it in.'}
       </p>
 
       {loading ? (
@@ -87,6 +88,7 @@ export default function OnlineCharacterAssignment({
             myPlayerId={myPlayerId}
             onApprove={onApprove}
             labelOf={(c) => c.name}
+            soloLabel="Use this character"
             render={(c) => (
               <div className="flex items-center gap-4">
                 <Avatar src={c.imageUrl} size="md" />
@@ -108,9 +110,9 @@ export default function OnlineCharacterAssignment({
               {mine ? 'Change mine' : 'Choose a character'}
             </Button>
           </div>
-          {mine && (
+          {mine && voterCount > 1 && (
             <p className="mt-3 text-center text-sm text-fg-subtle">
-              Changing your pick clears its approvals.
+              Changing your pick clears everyone else&apos;s approval of it.
             </p>
           )}
         </>
