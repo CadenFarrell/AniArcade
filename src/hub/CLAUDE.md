@@ -15,7 +15,8 @@ one game alone on its last row at every width; 13 now lays out 7+6 on a desktop 
 laptop or tablet. A phone is only ever 2 across (3 is ~105px tiles), so an odd roster leaves one
 tile there, centred. `boardLayout.test.js` fails the registry if a tablet or wider would ever
 leave a lone tile, so a new game that does gets a decision rather than a stray tile. This is the
-app's only use of `md:` and `xl:`; everything else is `sm:`/`lg:`.
+app's only use of `xl:` and nearly its only `md:` (AniSketch's pad has one). A monitor gets bigger tiles
+from the page's own scaling (`index.css`), not more columns.
 
 **The board is flex, not grid, because a short last row is centred**, which a grid cannot do.
 `HubScreen` puts the per-tier counts in `--cols-*` custom properties, picks the live one with
