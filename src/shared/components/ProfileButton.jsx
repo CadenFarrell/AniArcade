@@ -36,6 +36,7 @@ export default function ProfileButton({ profile, onOpen }) {
       <button
         type="button"
         onClick={onOpen}
+        data-tour="profile"
         className="focus-pop flex h-10 items-center gap-2 rounded-pop-sm border border-ink bg-pop-pink
           px-3 font-display text-sm font-bold text-paper
           transition-shadow hover:shadow-pop-sm"

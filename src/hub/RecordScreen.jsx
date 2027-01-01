@@ -62,11 +62,7 @@ export default function RecordScreen({ profile, games, onBack, backLabel }) {
   const played = Math.max(achieved.stats.played, record.played);
   const won = Math.max(achieved.stats.won, record.won);
   const rate = played ? Math.round((won / played) * 100) : 0;
-  const noGames = (
-    <Card>
-      <Kachi face="wink">No games yet. Finish one and it shows up here.</Kachi>
-    </Card>
-  );
+  const noGames = <Kachi look="rest-wink">No games yet. Finish one and it shows up here.</Kachi>;
 
   // Panels are `hidden`, never unmounted, so "Show more" and the open folds
   // keep their place when you switch tabs and come back.

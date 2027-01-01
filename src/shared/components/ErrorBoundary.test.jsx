@@ -45,7 +45,7 @@ describe('ErrorBoundary as a dialog', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     render(<ErrorBoundary dialog subject="the credits" onBack={() => {}}><NeverArrived /></ErrorBoundary>);
     const face = document.querySelector('img');
-    expect(face.getAttribute('src')).toBe('/kachi/worry.webp');
+    expect(face.getAttribute('src')).toBe('/kachi/rest-worry.webp');
     expect(document.querySelector('.bg-pop-amber')).toBeNull();
     fireEvent.error(face);
     expect(document.querySelector('img')).toBeNull();

@@ -44,9 +44,9 @@ export default function WelcomeModal({ onClose, onTour }) {
   if (signingIn) return <AccountModal onClose={() => setSigningIn(false)} />;
 
   return (
-    <Modal onClose={close} width="sm">
+    <Modal onClose={close} width="sm" className="kachi-over">
       <h2 className="mb-2 font-display text-2xl font-extrabold text-fg-strong">Welcome to AniArcade</h2>
-      <Kachi face="wink" className="mb-4">
+      <Kachi look="rest-wink" place="dialog">
         Hey, new player! The games use characters from shows you&rsquo;ve watched, so add your anime
         list first. Then I&rsquo;ll go easy on you.
       </Kachi>

@@ -27,6 +27,7 @@ export const GameInvite = lazyGame(() => import('./GameInvite'));
 export const ProfilePicker = lazyGame(() => import('../shared/components/ProfilePicker'));
 export const ListManager = lazyGame(() => import('../shared/components/ListManager'));
 export const WelcomeModal = lazyGame(() => import('./WelcomeModal'));
+export const TrophyTip = lazyGame(() => import('./TrophyTip'));
 export const KachiTour = lazyGame(() => import('./KachiTour'));
 
 export const CreditsModal = lazyGame(() => import('./CreditsModal'));
@@ -35,5 +36,5 @@ export const FeedbackModal = lazyGame(() => import('../shared/components/Feedbac
 export const HowToSheet = lazyGame(() => import('../shared/components/HowToSheet'));
 
 export const HUB_VIEWS = [
-  RecordScreen, FriendsScreen, GameInvite, ProfilePicker, ListManager, WelcomeModal, KachiTour, CreditsModal, PrivacyModal, FeedbackModal, HowToSheet,
+  RecordScreen, FriendsScreen, GameInvite, ProfilePicker, ListManager, WelcomeModal, TrophyTip, KachiTour, CreditsModal, PrivacyModal, FeedbackModal, HowToSheet,
 ];

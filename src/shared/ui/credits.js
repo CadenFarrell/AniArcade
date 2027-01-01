@@ -72,9 +72,19 @@ export const ART = {
 //                                          its own shape, and the head stays in the safe zone
 // apple-touch-icon's corners are filled with the line pink, as iOS rounds it again itself.
 //
-// Kachi (components/Kachi.jsx) is the same character in the pack's other expressions: each
-// public/kachi/*.webp is "pl4 <name>.png" cut at 345, 215, 1060 over #ffe1ec, 256px, WebP 82:
-//   wink ← concept   grin ← normal   happy ← happy   worry ← worry   surprise ← surprise
+// Kachi (components/Kachi.jsx) is the same character, large. Every public/kachi/*.webp is made
+// by "make kachi.cjs" (kept with the originals in Pictures/AniArcade logos/kachi pointing),
+// from the pack's "pl4 <name>.png", 2000x3000, and nothing in them is generated:
+//   the face        wink ← concept   grin ← normal   happy ← happy   worry ← worry   surprise ← surprise
+//   tails.webp      her scarf's two long tails, taken out of "pl4 normal" into a picture of their
+//                   own that sits behind any pose. The left one was cut off by the edge of the
+//                   drawing, so it is cut again to a point; the gap behind her arm is filled.
+//   rest-*          her own pose, hands on hips, without the tails
+//   side-*, up-*    her own right arm turned at the shoulder, 80 and 118 degrees. THE HAND IS
+//                   ANOTHER CHARACTER'S: "pl2 concept.png" (same artist, same pack), turned,
+//                   flipped, 1.25x, its teal made her pink. Her jacket side, hip and underarm
+//                   lines are carried on across the hole the lowered arm leaves.
+// All the same crop (1880x1730, its left edge where the drawing's is), 695x640, WebP 74.
 export const LOGO = {
   src: '/icons/logo-512.png',
   title: 'Visual novel Character Sprite',

@@ -1,0 +1,221 @@
+/* Kachi and her speech bubble (Kachi.jsx, which says why these are not utilities).
+
+   Every picture is the same 1880 x 1730 crop, so the tails line up behind any pose.
+   Without them she fills 19% to 75% of its width: --kachi-h is the whole height, and
+   her body is about 0.6 of that across. */
+.kachi-figure {
+  position: relative;
+  flex: none;
+  height: var(--kachi-h);
+  width: calc(var(--kachi-h) * 1.0867);
+  pointer-events: none;
+}
+.kachi-figure img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.kachi-flip {
+  transform: scaleX(-1);
+}
+
+.kachi-bubble {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 1.25rem;
+  background: var(--color-surface-2);
+  padding: 0.625rem 0.875rem;
+  text-align: left;
+  color: var(--color-fg-strong);
+}
+.kachi-name {
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--text-color-pop-pink);
+}
+/* The tail: a turned square over the bubble's edge, with the outline on its two outer
+   sides. It points left, at her; the variants below move it. */
+.kachi-bubble::before {
+  content: '';
+  position: absolute;
+  left: -0.45rem;
+  top: var(--tail-y, 1.5rem);
+  width: 0.8rem;
+  height: 0.8rem;
+  border: solid var(--color-line-strong);
+  border-width: 0 0 1px 1px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+.kachi-right .kachi-bubble::before {
+  left: auto;
+  right: -0.45rem;
+  border-width: 1px 1px 0 0;
+}
+
+/* A panel of her own. It clips her at its sides and foot and lets her hair over the top.
+   The negative margins take the empty sides of the picture back. */
+.kachi-stage,
+.kachi-sheet {
+  --kachi-h: 9.5rem;
+  display: flex;
+  align-items: flex-end;
+  margin-top: 1.75rem;
+  min-height: 8rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pop);
+  background: linear-gradient(100deg, rgb(255 105 164 / 0.16), transparent 65%), var(--color-surface);
+  clip-path: inset(-4rem 0 0 0 round 0 0 var(--radius-pop) var(--radius-pop));
+}
+.kachi-stage > .kachi-figure,
+.kachi-sheet > .kachi-figure {
+  margin-left: -1.25rem;
+  margin-right: -2.25rem;
+}
+.kachi-stage > .kachi-bubble,
+.kachi-sheet > .kachi-bubble {
+  flex: 0 1 26rem;
+  align-self: center;
+  margin: 0.625rem 0.75rem 0.625rem 0;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+.kachi-right.kachi-stage {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+}
+.kachi-right.kachi-stage > .kachi-figure {
+  margin-left: -2.25rem;
+  margin-right: -1.25rem;
+}
+.kachi-right.kachi-stage > .kachi-bubble {
+  margin: 0.625rem 0 0.625rem 0.75rem;
+}
+
+.kachi-sheet {
+  margin-bottom: 1rem;
+}
+@media (min-width: 640px) {
+  .kachi-stage {
+    --kachi-h: 13rem;
+    margin-top: 2.25rem;
+    min-height: 11rem;
+  }
+  .kachi-stage > .kachi-figure,
+  .kachi-right.kachi-stage > .kachi-figure {
+    margin-inline: -1rem -3rem;
+  }
+  .kachi-right.kachi-stage > .kachi-figure {
+    margin-inline: -3rem -1rem;
+  }
+  .kachi-stage > .kachi-bubble {
+    font-size: 1rem;
+  }
+}
+
+/* A phone on its side has room for a line or two of rules, so her words alone. */
+@media (max-height: 480px) {
+  .kachi-sheet {
+    min-height: 0;
+    margin-top: 0;
+  }
+  .kachi-sheet > .kachi-figure,
+  .kachi-sheet > .kachi-bubble::before {
+    display: none;
+  }
+  .kachi-sheet > .kachi-bubble {
+    margin-left: 0.75rem;
+  }
+}
+
+/* Looking over the top edge of a dialog's panel. `.kachi-over` is on the panel: it leaves
+   the room above it that she takes. */
+.kachi-over {
+  position: relative;
+  margin-top: calc(var(--kachi-h) - 0.25rem);
+  --kachi-h: 9.5rem;
+}
+.kachi-dialog {
+  position: absolute;
+  inset: auto 0 100%;
+  display: flex;
+  align-items: flex-end;
+}
+.kachi-dialog > .kachi-figure {
+  margin-left: -1.75rem;
+  margin-right: -2.25rem;
+}
+.kachi-dialog > .kachi-bubble {
+  flex: 1;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+/* Beside the panel, from the bottom of the screen, once the strip left of it can hold her.
+   `fixed` is measured from the Modal's scrim (its blur makes it the containing block), so
+   neither the panel nor the part of it that scrolls clips her; z-index -1 puts her behind
+   the panel and in front of the scrim. --half is half the panel's width (Modal's WIDTHS). */
+@media (min-width: 900px) and (min-height: 560px) {
+  .kachi-over {
+    margin-top: auto;
+  }
+  .kachi-dialog {
+    --half: 14rem;
+    position: static;
+    display: block;
+  }
+  .kachi-dialog > .kachi-figure {
+    --kachi-h: min(68dvh, calc((50vw - var(--half)) * 1.6));
+    position: fixed;
+    bottom: 0;
+    right: calc(50% + var(--half));
+    z-index: -1;
+    margin: 0 calc(var(--kachi-h) * -0.27) 0 0;
+  }
+  .kachi-dialog > .kachi-bubble {
+    margin-bottom: 1rem;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+}
+@media (min-width: 1100px) and (min-height: 560px) {
+  .kachi-sheet {
+    --half: 21rem;
+    display: block;
+    min-height: 0;
+    margin: 0.25rem 0 1rem 0.5rem;
+    border: 0;
+    background: none;
+    clip-path: none;
+  }
+  .kachi-sheet > .kachi-figure {
+    --kachi-h: min(68dvh, calc((50vw - var(--half)) * 1.6));
+    position: fixed;
+    bottom: 0;
+    right: calc(50% + var(--half));
+    z-index: -1;
+    margin: 0 calc(var(--kachi-h) * -0.27) 0 0;
+  }
+  .kachi-sheet > .kachi-bubble {
+    margin: 0;
+  }
+}
+
+/* She slides in, once. From-state only: reduced motion finds her simply there. `translate`
+   and not `transform`, which is what turns her round. */
+@media (prefers-reduced-motion: no-preference) {
+  .kachi-figure {
+    animation: kachi-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+  }
+}
+@keyframes kachi-in {
+  from {
+    opacity: 0;
+    translate: 0 3rem;
+  }
+}

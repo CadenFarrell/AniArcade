@@ -400,7 +400,7 @@ function UnlockedCard({ className }) {
         </ul>
         {/* Her only line on a results screen, because an unlock is rare: one after
             every game would be read twice and then never again. */}
-        <Kachi face="happy" className="mt-3">
+        <Kachi look="rest-happy">
           Nice! I already have {fresh.length === 1 ? 'that one' : 'those'}, of course.
         </Kachi>
       </Card>

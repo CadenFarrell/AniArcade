@@ -264,7 +264,7 @@ describe('hub', () => {
     seedProfiles([me]);
     finishAGame(me.id);
     renderArcade(<HubScreen />);
-    expect(screen.getByText(TIP)).toBeTruthy();
+    expect(await screen.findByText(TIP)).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Dismiss' }));
     expect(screen.queryByText(TIP)).toBeNull();
     cleanup();

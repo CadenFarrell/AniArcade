@@ -58,7 +58,7 @@ export default function HowToSheet({ game, first = false, onClose, onFeedback })
       <div className="focus-pop min-h-0 flex-1 overflow-y-auto" role="region" aria-label="The rules" tabIndex={0}>
         {howTo ? (
           <>
-            {first && <Kachi face="grin" className="mb-4">Read this once and you might even beat me.</Kachi>}
+            {first && <Kachi look="rest-grin" place="sheet">Read this once and you might even beat me.</Kachi>}
             <p className="mb-2 text-base text-fg-strong">{howTo.goal}</p>
             {howTo.players && <Badge>{howTo.players}</Badge>}
             {/* Two columns where there is room, so a computer never scrolls. */}

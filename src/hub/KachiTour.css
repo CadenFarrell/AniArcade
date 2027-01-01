@@ -1,0 +1,58 @@
+/* The tour over the real menu (KachiTour.jsx). Not utilities, for Kachi.css's reason. */
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+}
+/* The light: the dimming is this box's own shadow, so what is inside it is the one thing
+   on the page nothing is drawn over. */
+.tour-light {
+  position: absolute;
+  border-radius: 1.15rem;
+  outline: 3px solid var(--text-color-pop-pink);
+  outline-offset: 0;
+  box-shadow: 0 0 0 200vmax var(--color-scrim-strong), 0 0 2rem 0.25rem var(--color-pop-pink);
+  cursor: pointer;
+}
+.tour-dark {
+  position: absolute;
+  inset: 0;
+  background: var(--color-scrim-strong);
+}
+.tour > .kachi-figure {
+  position: absolute;
+}
+.tour > .kachi-bubble {
+  position: absolute;
+  padding: 0.75rem 1rem 0.875rem;
+  outline: none;
+  box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 0.5);
+}
+.tour > .kachi-bubble[data-tail='left']::before {
+  top: calc(var(--tail-at) - 0.4rem);
+}
+.tour > .kachi-bubble[data-tail='right']::before {
+  top: calc(var(--tail-at) - 0.4rem);
+  left: auto;
+  right: -0.45rem;
+  border-width: 1px 1px 0 0;
+}
+.tour > .kachi-bubble[data-tail='top']::before {
+  top: -0.45rem;
+  left: calc(var(--tail-at) - 0.4rem);
+  border-width: 1px 0 0 1px;
+}
+.tour > .kachi-bubble:not([data-tail])::before {
+  display: none;
+}
+.tour-foot {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+.tour-foot > :last-child {
+  margin-left: auto;
+  min-width: 8rem;
+}

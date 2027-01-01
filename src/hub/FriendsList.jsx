@@ -46,7 +46,7 @@ export default function FriendsList({ myName, games, invited = null, onRoom }) {
         )}
         {phase === 'loading' && <p className="text-sm text-fg-body">Loading your friends…</p>}
         {(phase === 'off' || phase === 'ready') && !rows.length && (
-          <Kachi face="grin">
+          <Kachi look="rest-grin">
             Nobody here yet. Play online together and add them from the lobby, or swap codes below.
           </Kachi>
         )}

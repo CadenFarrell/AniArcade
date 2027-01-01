@@ -8,21 +8,25 @@ import Screen from '../ui/Screen';
 import { Icon, Kana } from '../ui';
 import { KANA } from '../ui/kanaText';
 
-// Kachi's face stands over it, drawn here rather than through Kachi.jsx so the boundary
-// leans on nothing else. A dropped connection is the likeliest reason to be here at all,
+// Kachi stands behind a line over it, drawn here rather than through Kachi.jsx (and sized
+// inline, without its stylesheet) so the boundary leans on nothing else. A dropped connection is the likeliest reason to be here at all,
 // and it can take the picture too, so the stamp is what shows when that fails.
 function ErrorMark({ face, icon, tone }) {
   const [failed, setFailed] = useState(false);
   if (!failed) {
     return (
-      <img
-        src={`/kachi/${face}.webp`}
-        alt=""
-        width="112"
-        height="112"
-        onError={() => setFailed(true)}
-        className="mx-auto mb-5 h-28 w-28 rounded-pop-sm"
-      />
+      <div className="mb-5 overflow-hidden border-b border-line-strong" style={{ height: '8.5rem' }}>
+        <img
+          src={`/kachi/rest-${face}.webp`}
+          alt=""
+          width="695"
+          height="640"
+          onError={() => setFailed(true)}
+          className="mx-auto"
+          // Taller than its box: the line hides where the drawing stops.
+          style={{ height: '10.5rem', width: 'auto', maxWidth: 'none' }}
+        />
+      </div>
     );
   }
   return (
@@ -36,10 +40,10 @@ function ErrorMark({ face, icon, tone }) {
 }
 
 // Both screens are one panel of the page — WaitingScreen's ink-ruled frame,
-// with Kachi's face or, without it, the mark stamped in an ink block — so a
+// with Kachi or, without her, the mark stamped in an ink block — so a
 // crash looks like part of the arcade rather than the bare column it was before
 // the restyle. The stamp's ink is the meaning: amber (warning) for a download
-// that failed, crimson (wrong) for a real crash. Her face never speaks here: no
+// that failed, crimson (wrong) for a real crash. She never speaks here: no
 // jokes when something broke. Still no texture utility and no Backdrop: the
 // boundary must render with as little as possible, since whatever crashed may
 // be something the rest of the page is built from.

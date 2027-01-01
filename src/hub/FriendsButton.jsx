@@ -15,6 +15,7 @@ export default function FriendsButton({ onClick, requests = 0 }) {
     <button
       type="button"
       onClick={onClick}
+      data-tour="friends"
       aria-label={requests ? `Friends, ${requests} ${requests === 1 ? 'request' : 'requests'}` : undefined}
       className="focus-pop group flex h-10 min-w-10 flex-col items-center justify-center rounded-pop-sm px-1 text-fg-icon
         transition-colors hover:bg-wash hover:text-fg-strong sm:flex-row sm:gap-1.5 sm:px-2"

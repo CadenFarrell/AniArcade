@@ -16,6 +16,7 @@ export default function RecordButton({ onClick }) {
     <button
       type="button"
       onClick={onClick}
+      data-tour="trophy"
       aria-label="Your record"
       title="Your record"
       className="focus-pop grid h-10 w-10 place-items-center rounded-pop-sm text-xl text-fg-icon

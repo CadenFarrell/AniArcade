@@ -21,8 +21,12 @@ describe('the logo', () => {
     expect(LOGO.licence).toBe('Public domain (CC0)');
   });
 
-  it.each(['wink', 'grin', 'happy', 'worry', 'surprise'])('Kachi’s %s face ships', (face) => {
-    expect(existsSync(new URL(`./kachi/${face}.webp`, `${PUBLIC.href}/`))).toBe(true);
+  // Named by the screens that draw them, so a typo is a missing picture nobody sees.
+  it.each([
+    'tails', 'rest-wink', 'rest-grin', 'rest-happy', 'rest-worry', 'rest-surprise',
+    'side-grin', 'up-grin', 'up-happy', 'up-wink',
+  ])('Kachi’s %s picture ships', (name) => {
+    expect(existsSync(new URL(`./kachi/${name}.webp`, `${PUBLIC.href}/`))).toBe(true);
   });
 });
 

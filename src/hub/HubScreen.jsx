@@ -12,7 +12,6 @@ import RecordButton from './RecordButton';
 import FriendsButton from './FriendsButton';
 import TitleScreen from './TitleScreen';
 import { readWelcomeSeen } from './welcomeSeen';
-import { KachiFace } from '../shared/components/Kachi';
 import { markRecordTipSeen, readRecordTip } from './recordTip';
 import { boardColumns } from './boardLayout';
 import { pinnedFirst, readPinnedGames, togglePinned, writePinnedGames } from './pinnedGames';
@@ -42,7 +41,7 @@ import { prefersStill } from '../shared/utils/motion';
 import { preloadGames } from '../shared/utils/lazyGame';
 import {
   CreditsModal, FeedbackModal, HUB_VIEWS, HowToSheet, ListManager, PrivacyModal, ProfilePicker, RecordScreen, FriendsScreen,
-  GameInvite, KachiTour, WelcomeModal,
+  GameInvite, KachiTour, TrophyTip, WelcomeModal,
 } from './onDemand';
 import { nextGameChoices } from '../shared/utils/handoff';
 import { Backdrop, Badge, Banner, Button, GhostButton, HubButton, Icon, Kana, Screen } from '../shared/ui';
@@ -444,6 +443,10 @@ export default function HubScreen() {
     setRecordTipFor(activeId);
     setRecordTip(readRecordTip(activeId));
   }
+  const [tipLoaded, setTipLoaded] = useState(false);
+  useEffect(() => {
+    if (recordTip) TrophyTip.preload().then(() => setTipLoaded(true), () => {});
+  }, [recordTip]);
   const endRecordTip = () => {
     markRecordTipSeen();
     setRecordTip(false);
@@ -796,20 +799,11 @@ export default function HubScreen() {
             </p>
           )}
 
-          {/* In the page rather than floating, so it covers no tile and never
-              meets the "Lists updated" notice pinned to the bottom. */}
-          {recordTip && activeProfile && (
-            <Banner onDismiss={endRecordTip} className="mx-auto mb-5 max-w-2xl text-left">
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="flex min-w-0 flex-1 basis-56 items-center gap-2">
-                  <KachiFace face="happy" className="h-11 w-11" />
-                  Your wins and achievements are saved here.
-                </span>
-                <Button variant="secondary" size="sm" onClick={() => openRecord(activeProfile.id, 'hub')}>
-                  See my record
-                </Button>
-              </div>
-            </Banner>
+          {/* Nothing at all if it cannot load: a tip is not worth an error. */}
+          {recordTip && tipLoaded && activeProfile && (
+            <Suspense fallback={null}>
+              <TrophyTip onDismiss={endRecordTip} onOpen={() => openRecord(activeProfile.id, 'hub')} />
+            </Suspense>
           )}
 
           {/* What a pin just did, for a screen reader (pinGame). Mounted with

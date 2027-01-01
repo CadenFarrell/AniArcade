@@ -229,14 +229,28 @@ buttons anyway.
 ## Kachi, the guide
 
 The girl on the logo, named and given a manner on 2026-12-31 (Caden): an arcade regular, sure she'd beat you.
-`shared/components/Kachi.jsx` is her face beside a line; how she talks is in `.claude/rules/copy.md`.
-She is on the welcome, the first rules sheet a device ever shows (`readAnyHowToSeen`), the record tip,
-the empty friends list and record, an unlock on final results, and (face only, no words) the error screens.
+She is a big character who stands in the screen and talks in a speech bubble (she was a small face beside text
+for a day). `shared/components/Kachi.jsx` is her and the bubble; how she talks is in `.claude/rules/copy.md`.
+She is on the welcome, the first rules sheet a device ever shows (`readAnyHowToSeen`), the record tip (`TrophyTip.jsx`),
+the empty friends list and record, an unlock on final results, and (silent, no bubble) the error screens.
 **Keep her rare**: not on every results screen, and not on `GroupBoard`, where an empty month is normal.
 
+- **She always stands behind something**, a panel's edge or the screen's: her legs stop at the picture's foot.
+- **Her styles are `Kachi.css` and `KachiTour.css`, never utilities.** A new class in any `.jsx` lands in the startup
+  stylesheet, which has a tight budget. So nothing the hub loads at the start may import `Kachi.jsx`.
+- **Pictures are `public/kachi/`, about 280 KB stored on every phone**: pose-face files that share one crop, and one of her
+  scarf's tails behind any of them. A new one comes out of the script `credits.js` names, never a generator.
+- Beside a dialog's panel when the window is wide, over its top edge when not (`place="dialog"`); on a phone's rules
+  sheet she is inside the part that scrolls (`place="sheet"`), so she never costs it a rule.
+- `ErrorBoundary` draws its own `<img>` and sizes it inline, and the old icon comes back if it fails.
+
 **Her tour (`KachiTour.jsx`) never opens by itself**: "Show me around" on the welcome, which comes back
-when it ends, or "Tour" in the footer. Four short cards, no Friends one in a build without online.
-It is a dialog, not arrows at the buttons, which move with the width and may not be there yet.
+when it ends, or "Tour" in the footer. Four steps over the real menu, dimmed and inert, with a light on what she
+points at: the first tile, Friends, the trophy (found by `data-tile` and `data-tour`). Tapping the lit thing is Next and
+opens nothing (Caden); other taps do nothing. No trophy without a profile, so that step lights Set profile; no Friends step in a build
+without online; and every step reads well with no light at all. `tourLayout.js` decides where she, the light and the words go,
+and holds the rule that nothing covers what she points at: she shrinks, turns round or puts her hand down first. It works in
+pixels, so it is handed the page's rem, which grows on tablets and monitors.
 
 ## How to play, and feedback
 
