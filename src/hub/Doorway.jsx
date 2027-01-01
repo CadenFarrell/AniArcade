@@ -25,6 +25,10 @@ const PARTS = [[14, 96, 0.18], [14, 23, 1], [28, 56, 0.6], [60, 64, 0.8]];
 
 // The tiles switching on (scene.css's power-on, 24ms apart), as a few blips climbing across all of
 // them: one each would be a rattle. From the lights coming up, as [ms, pitch].
+//
+// Before them, under the walk itself, a neon lamp strikes and hums, just behind the start chime. It
+// has faded by the time the last tile is on.
+const HUM_MS = 80;
 const BLIPS = [[160, 0.9], [270, 1], [400, 1.1], [510, 1.2]];
 
 export default function Doorway({ swapMs }) {
@@ -33,6 +37,7 @@ export default function Doorway({ swapMs }) {
     // Already set when StrictMode runs this again.
     if (!lights || lights.classList.contains('lights-late')) return;
     lights.classList.add('lights-late');
+    setTimeout(() => { if (!document.hidden) playCue('hum'); }, HUM_MS);
     // Not undone on unmount: this goes with the start screen, before the lights come up. The
     // listener goes with the overlay.
     lights.addEventListener('lightsup', () => BLIPS.forEach(([ms, rate]) => setTimeout(() => {

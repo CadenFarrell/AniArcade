@@ -67,10 +67,12 @@ describe('a change of scene', () => {
     expect(all()).toEqual(['home']);
   });
 
-  it('blips a few times as the menu lights up, though the start screen has gone', () => {
+  it('hums on the way in, then blips a few times as the menu lights up, though the start screen has gone', () => {
     const { rerender } = scene('enter');
+    act(() => vi.advanceTimersByTime(1000));
     rerender(<StrictMode><div data-wipe="" /></StrictMode>);
-    expect(all()).toEqual([]);
+    expect(all()).toEqual(['hum']);
+    playCue.mockClear();
     lightsUp();
     expect(all()).toEqual(['blip', 'blip', 'blip', 'blip']);
     const rates = playCue.mock.calls.map(([, rate]) => rate);

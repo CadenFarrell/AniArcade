@@ -80,6 +80,8 @@ export const LOGO = {
 //   Casino Audio        flip ← card-slide-3, above 7 kHz taken off
 //   Swishes             whoosh ← swish-7 x0.25, above 2.6 kHz taken off   home ← the same x0.36, backwards
 //   Light Switch        lights ← light_switch_turn_off
+//   Neon Lamp           hum ← 0.22s to 2.12s of it, 8 dB up, the last 0.6s faded (from Freesound, which
+//                       needs a login; its page says CC0)
 //   Chimey UI Sounds    win ← Chime_Load   ding ← Chime_Save, cut to 0.8s
 const CC0 = 'Public domain (CC0)';
 const oga = (title, artist, page) => ({ title, artist, source: 'OpenGameArt', url: `https://opengameart.org/content/${page}`, licence: CC0 });
@@ -90,6 +92,7 @@ export const SOUND_PACKS = [
   oga('Swishes Sound Pack', 'artisticdude', 'swishes-sound-pack'),
   oga('Light Switch Turn On and Off', 'FunnyDude', 'light-switch-turn-on-and-off-sfx-0'),
   oga('Chimey UI Sounds', 'MouseBYTE', 'chimey-ui-sounds'),
+  { title: 'Neon Lamp, Switch On, Hum', artist: 'Kinoton', source: 'Freesound', url: 'https://freesound.org/s/351430/', licence: CC0 },
 ];
 
 // The background music (services/music.js): five tracks from TAD's "lofi

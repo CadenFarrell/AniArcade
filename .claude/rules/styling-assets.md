@@ -100,7 +100,7 @@ plays where reduced motion keeps it still, and nothing ever waits for one:
   (`jingleLeft`, `services/moments.js`); the unlock CARD does not.
 - `ready` and `go` with `callMatch`. `flip` as the pass-the-device card turns, but not under that call.
 - `ding` for a newcomer in the lobby: never you, whoever was there, or somebody coming back.
-- `lights`, `whoosh`, `home`, `blip`, `hop`, `tada`: the hub's (`src/hub/CLAUDE.md`).
+- `lights`, `whoosh`, `home`, `hum`, `blip`, `hop`, `tada`: the hub's (`src/hub/CLAUDE.md`).
 - **Silent on a screen you came back to.** `ResumePrompt` and `RoomShell` call `arrive()` just before it
   mounts; `Handoff` and `Celebrate` ask `isArriving()`. A new sound that plays on mount must ask too.
 
