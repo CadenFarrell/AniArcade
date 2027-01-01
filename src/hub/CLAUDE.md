@@ -156,11 +156,12 @@ record keeps menu order.
 
 ## Surprise me
 
-**One button over the board picks a game for a group that cannot decide** (2026-12-31, settled with
-Caden). It asks "How many of you?" (1, 2, 3, 4+) in the same row, so the board never moves, then a
+**A button in the hero banner, beside Tutorial, picks a game for a group that cannot decide** (2026-12-31, settled with
+Caden). It asks "How many of you?" (1, 2, 3, 4+) in place of both buttons, so the board never moves, then a
 light hops over the tiles that fit, slows and stops, and that game's cover opens as if tapped.
 `surprise.js` is the pick (fits the group, never the same game twice running, pins count for
-nothing), `useSurprise.js` the clock, `SurpriseMe.jsx` the row. The group size and last pick are
+nothing), `useSurprise.js` the clock, `SurpriseMe.jsx` the buttons. It had a row of its
+own above the board for an hour; Caden found it stuck out. The group size and last pick are
 one key per device, `aniarcade_surprise`. The light crosses only tiles on the screen, since a phone shows a
 third of the board, and the pick is scrolled to. Opening anything else, or tapping a tile,
 calls it off; reduced motion goes straight to the game. "4+" is the top answer, so a game needing
@@ -300,8 +301,8 @@ sound engine needs, so the hub's first tap is not the one sound nobody hears. Ka
 silent, in place of the logo (Caden, 2026-12-31): a plain `<img>`, placed by `TitleScreen.css`. Upright she fades
 out above the title, which is white like her jacket, so longer words there mean moving the fade.
 
-**The hero is height-capped (`h-36 sm:h-48`)** because the hub's height belongs to the board;
-it carries the page's one h1 and the Tutorial button over a wall of the player's covers (`PosterWall`), dark on the left
+**The hero is height-capped (`h-44 sm:h-48`)** because the hub's height belongs to the board;
+it carries the page's one h1 and the Surprise me and Tutorial buttons (under the words on a phone, in the corner from `sm`) over a wall of the player's covers (`PosterWall`), dark on the left
 where the words are.
 
 **`useWipe` is timers, never `animationend`.** It swaps the screen at `SWAP_MS`, while the

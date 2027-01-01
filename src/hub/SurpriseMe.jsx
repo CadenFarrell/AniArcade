@@ -4,10 +4,11 @@ import { GROUP_SIZES, readSurprise } from './surprise';
 
 const MOST = GROUP_SIZES[GROUP_SIZES.length - 1];
 
-// The one control over the board: "Surprise me", which turns into "How many of you?" and back.
-// In the same row at the same height, so the board never moves. The last answer is
-// marked and takes the focus, so for the same group it is Enter twice.
-export default function SurpriseMe({ onPlayers }) {
+// The banner's buttons: "Surprise me" beside `children` (the Tutorial button), all of which
+// "How many of you?" takes the place of until it is answered. The banner's height is fixed, so
+// the board never moves. The last answer is marked and takes the focus, so for the same group
+// it is Enter twice.
+export default function SurpriseMe({ onPlayers, children }) {
   const [asking, setAsking] = useState(false);
   const [last, setLast] = useState(null);
   const row = useRef(null);
@@ -27,7 +28,7 @@ export default function SurpriseMe({ onPlayers }) {
   };
 
   return (
-    <div ref={row} className="mb-5 flex min-h-11 items-center justify-center">
+    <div ref={row} className="flex items-center gap-2">
       {asking ? (
         // Escape is a shortcut for the keyboard only: the row covers nothing, so it needs no way out.
         // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
@@ -35,10 +36,12 @@ export default function SurpriseMe({ onPlayers }) {
           role="group"
           aria-label="How many of you?"
           onKeyDown={(e) => { if (e.key === 'Escape') ask(false); }}
-          className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2"
+          // Backed from `sm`, where it lies over the covers; on a phone it is on the banner's dark half.
+          className="flex items-center gap-1.5 sm:rounded-pop sm:border sm:border-ink sm:bg-surface sm:p-1.5 sm:pl-3"
         >
           <span aria-hidden="true" className="mr-1 font-display text-sm font-bold text-fg-strong">
-            How many of you?
+            {/* A narrow phone has room for the short half only. */}
+            How many<span className="hidden sm:inline"> of you</span>?
           </span>
           {GROUP_SIZES.map((n) => (
             <Button
@@ -55,7 +58,12 @@ export default function SurpriseMe({ onPlayers }) {
           ))}
         </div>
       ) : (
-        <Button size="sm" variant="secondary" onClick={() => ask(true)}>Surprise me</Button>
+        <>
+          <Button size="sm" variant="secondary" className="sm:px-5 sm:py-3" onClick={() => ask(true)}>
+            Surprise me
+          </Button>
+          {children}
+        </>
       )}
     </div>
   );

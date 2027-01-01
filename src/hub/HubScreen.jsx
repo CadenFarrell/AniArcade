@@ -367,10 +367,10 @@ function GameCard({ game, character, captioned, onPick, pinned, onPin, lit, clas
 // words are, and the page's one h1. Height-capped so the board still sits above a
 // laptop's fold — the hub's height is spent on games, and this is the masthead,
 // not the content.
-function Hero({ onTutorial }) {
+function Hero({ onTutorial, onPlayers }) {
   return (
     <section
-      className="relative isolate mb-6 h-36 overflow-hidden rounded-3xl border border-ink bg-surface
+      className="relative isolate mb-6 h-44 overflow-hidden rounded-3xl border border-ink bg-surface
         sm:mb-8 sm:h-48"
     >
       <div aria-hidden="true" className="absolute inset-0 -z-10">
@@ -382,16 +382,19 @@ function Hero({ onTutorial }) {
         <h1 className="font-display text-4xl font-bold leading-none text-fg-strong sm:text-5xl">
           Pick a game
         </h1>
-        <p className="mt-2 max-w-[9.5rem] text-sm text-fg-body sm:max-w-xs">
+        <p className="mt-2 text-sm text-fg-body sm:max-w-xs">
           Party games built from your anime list.
         </p>
-      </div>
-      {/* Kachi's tour. It was a word in the footer, where nobody saw it. */}
-      <div className="absolute right-3 bottom-3">
-        <Button variant="secondary" onClick={onTutorial}>
-          <Icon name="help" className="mr-2" />
-          Tutorial
-        </Button>
+        {/* Under the words on a phone, which has no room beside them; the corner from `sm`. */}
+        <div className="mt-3 sm:absolute sm:right-3 sm:bottom-3 sm:mt-0">
+          <SurpriseMe onPlayers={onPlayers}>
+            {/* Kachi's tour. It was a word in the footer, where nobody saw it. */}
+            <Button size="sm" variant="secondary" className="sm:px-5 sm:py-3" onClick={onTutorial}>
+              <Icon name="help" className="mr-2" />
+              Tutorial
+            </Button>
+          </SurpriseMe>
+        </div>
       </div>
     </section>
   );
@@ -805,7 +808,7 @@ export default function HubScreen() {
         {/* xl: the top bar's own width (5xl, 6xl on a wide desktop), which
             seven across needs. */}
         <Screen center width="xl">
-          <Hero onTutorial={() => setTouring(true)} />
+          <Hero onTutorial={() => setTouring(true)} onPlayers={surprise.start} />
 
           {/* The only thing left of the old full-width profile card. It points at
               the bar once and then never appears again. It is also all a player
@@ -832,8 +835,6 @@ export default function HubScreen() {
           {/* What a pin just did, or what "Surprise me" landed on, for a screen reader (pinGame). Mounted with
               the board and empty until a tap, so it announces changes only. */}
           <p role="status" className="sr-only">{pinNote}</p>
-
-          <SurpriseMe onPlayers={surprise.start} />
 
           {/* The board: as many across as boardLayout.js picks for this
               roster at each width (2 on a phone, up to 7 on a wide desktop), so
