@@ -36,6 +36,8 @@ inviteGate/{from}/{to}      → when
   refused `onValue` never fires by itself.
 - **Remove ends it for both**, and "Not now" is the same call. The asker may ask again.
 - **By code the name is not known** until they accept, so the code stands in for it.
+- **A rename updates it** (`tellMyName`): your name in each friend's entry, with a new `at` as the rules
+  ask, and in each group's `members`. Best effort, each write apart.
 - **Never automatic** (Caden turned that down): anyone from a shared link could see you online. A
   friend link, `/?friend=CODE`, only fills the code in.
 

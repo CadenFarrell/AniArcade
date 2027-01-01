@@ -17,7 +17,7 @@ import { useConfirm } from '../hooks/useConfirm';
 // was one typo away from silently minting an empty profile that looked exactly
 // like a lost AniList import. Choosing from a list cannot do that.
 //
-// Editing an anime list is not in here: ListManager renders a full-height page,
+// Editing an anime list, or the name, is not in here: ListManager renders a full-height page,
 // not a dialog, so the hub routes to it instead and this just asks for it.
 //
 // *Importing* one is, and the distinction is the shape rather than the topic:
@@ -202,7 +202,8 @@ export default function ProfilePicker({
             <Button
               variant="neutral"
               size="sm"
-              aria-label={`Edit ${row.name}'s anime list`}
+              aria-label={`Edit ${row.name}'s profile`}
+              title="Edit name and list"
               onClick={() => onEditList(row.id)}
             >
               <Icon name="pencil" />

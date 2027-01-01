@@ -42,6 +42,23 @@ describe('friends', () => {
     expect((await get(ada.at(`friends/${ada.uid}`))).exists()).toBe(false);
   });
 
+  it('tells a new name to a friend’s list and a group’s board', async () => {
+    const [una, vic] = [await friendDevice('una'), await friendDevice('vic')];
+    await befriend(una, vic, ['Una', 'Vic']);
+    await una.groups.createGroup('Us', [{ uid: vic.uid, name: 'Vic' }], 'Una');
+    await until(() => vic.friends.friendsState().groupInvites.length === 1, { what: 'Vic is asked' });
+    await vic.groups.joinGroup(vic.friends.friendsState().groupInvites[0], 'Vic');
+    const board = () => una.friends.friendsState().groups[0]?.members ?? [];
+    await until(() => board().length === 2 && vic.friends.friendsState().groups.length === 1, { what: 'both are in' });
+    const before = board().find((m) => m.uid === vic.uid);
+
+    await vic.friends.tellMyName('Victoria');
+    await until(() => una.names()[0] === 'Victoria' && board().some((m) => m.name === 'Victoria'), { what: 'the new name lands' });
+    // The same stay in the group, so the same games count.
+    expect(board().find((m) => m.uid === vic.uid)).toEqual({ ...before, name: 'Victoria' });
+    await until(() => una.sees(vic)?.status, { what: 'Una still sees Vic online' });
+  });
+
   it('ends it for both when either removes', async () => {
     const [cy, di] = [await friendDevice('cy'), await friendDevice('di')];
     await befriend(cy, di, ['Cy', 'Di']);

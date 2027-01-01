@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useProfileStore } from '../context/profileContext';
 import AnimeSearch from './AnimeSearch';
 import ListImport from './ListImport';
+import RenameProfile from './RenameProfile';
 import SettingHelp from './SettingHelp';
 import { Button, Field, Icon, Select } from '../ui';
 import { useConfirm } from '../hooks/useConfirm';
@@ -12,7 +13,10 @@ import { useConfirm } from '../hooks/useConfirm';
 // bar and needs to clear that. It is a prop rather than a baked-in default
 // plus an override because two conflicting Tailwind `pt-` utilities on one element
 // resolve by CSS source order, not by the order they appear in the attribute.
-export default function ListManager({ profile, onProfileUpdated, className = '' }) {
+//
+// `onRenamed(newId)` and `games` come from the hub alone, and bring the Rename
+// button with them: AniGuess opens this page mid-game, over a table seated by id.
+export default function ListManager({ profile, onProfileUpdated, onRenamed = null, games = [], className = '' }) {
   // Through the store, not useProfile directly: an edit here has to reach the
   // hub's profile chip and any game holding the same profile, which a bare
   // localStorage write does not do.
@@ -21,6 +25,7 @@ export default function ListManager({ profile, onProfileUpdated, className = '' 
   const [expandedAnime, setExpandedAnime] = useState(null);
   const { ask, dialog } = useConfirm();
   const [importing, setImporting] = useState(false);
+  const [renaming, setRenaming] = useState(false);
 
   // A show's contents are AniList's, not the player's: there is no way to type
   // a show or a character in by hand (see AnimeSearch for why), and none to
@@ -63,7 +68,12 @@ export default function ListManager({ profile, onProfileUpdated, className = '' 
     // Not a <Screen>: the head-room above this body is the caller's call — see
     // the note on `className` at the top of the file.
     <div className={`mx-auto min-h-dvh max-w-2xl px-5 pb-8 sm:px-6 ${className}`}>
-      <h2 className="font-display text-3xl font-extrabold text-fg-strong">{profile.name}&apos;s Anime List</h2>
+      <div className="flex items-start justify-between gap-3">
+        <h2 className="min-w-0 font-display text-3xl font-extrabold text-fg-strong [overflow-wrap:anywhere]">{profile.name}&apos;s Anime List</h2>
+        {onRenamed && (
+          <Button variant="secondary" size="sm" className="flex-shrink-0" onClick={() => setRenaming(true)}>Rename</Button>
+        )}
+      </div>
       <p className="mb-6 text-sm text-fg-subtle">
         {profile.animeList.length} anime, {profile.animeList.reduce((n, a) => n + a.characters.length, 0)} characters
       </p>
@@ -80,6 +90,10 @@ export default function ListManager({ profile, onProfileUpdated, className = '' 
 
       {/* One show at a time */}
       <AnimeSearch profile={profile} onAdded={saveUpdatedProfile} />
+
+      {renaming && (
+        <RenameProfile profile={profile} games={games} onRenamed={onRenamed} onClose={() => setRenaming(false)} />
+      )}
 
       {importing && (
         <ListImport

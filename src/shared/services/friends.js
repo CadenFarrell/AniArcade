@@ -387,6 +387,24 @@ export async function acceptFriend({ uid, name }, myName) {
   }
 }
 
+/**
+ * This device's player has a new name (utils/renameProfile.js): told to every friend's list and
+ * every group's board. Only over a connection that is already up, since opening one to rename is
+ * not worth a place among the 100, and never an error: the worst case is the old name.
+ */
+export async function tellMyName(myName) {
+  const { phase, friends, groups } = state;
+  const name = cleanFriendName(myName);
+  if (phase !== 'ready' || !name) return;
+  const fb = await connect();
+  // Apart, not one update: a friend who has not accepted holds no entry for us, and that refusal
+  // must not take the others with it.
+  await Promise.allSettled([
+    ...friends.map((f) => fb.set(fb.at(`friends/${f.uid}/${fb.uid}`), entry(fb, name))),
+    ...groups.map((g) => fb.set(fb.at(`groups/${g.id}/members/${fb.uid}/name`), name)),
+  ]);
+}
+
 /** Ends it for both, and any request either way. Also "Not now", which leaves the asker free to ask again. */
 export async function removeFriend(uid) {
   try {

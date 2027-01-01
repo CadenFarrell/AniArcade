@@ -7,6 +7,8 @@ paths:
   - "src/shared/context/profileContext.js"
   - "src/shared/components/ProfilePicker.jsx"
   - "src/shared/components/ProfileButton.jsx"
+  - "src/shared/components/RenameProfile.jsx"
+  - "src/shared/utils/renameProfile.js"
   - "src/shared/components/PortraitPicker.jsx"
   - "src/shared/components/PlayerSlots.jsx"
   - "src/shared/components/ListImport.jsx"
@@ -103,6 +105,21 @@ effort went into making the import fast instead (`.claude/rules/list-import.md`)
 `requestPersistentStorage` (`services/storage.js`) asks the browser to keep the site's data
 (Safari otherwise wipes it after seven days unvisited), from inside an import's Done, because
 Firefox asks the player, and only from a gesture.
+
+## Renaming
+
+The id is the folded name, so a rename MOVES everything filed under it (`utils/renameProfile.js`, Caden
+2027-01-01). **A new storage key filed by profile id, or holding players' names, goes in there too**, with a
+line in its test, or a rename strands it. Other profiles' games on this device show the new name as well;
+friends' phones keep the old one for past games.
+
+- Only from the menu: the picker's pencil, then Rename (`RenameProfile.jsx`). `ListManager` draws it only when
+  handed `onRenamed`, because AniGuess opens that page mid-game and a game holds the old id throughout.
+- So paused games and saved room seats the player is in are deleted, and the dialog says which first.
+- Profiles are written first. If the browser refuses that write, nothing else has moved.
+- A record left by a deleted profile of the new name is joined with `mergePart`, never overwritten.
+- The main profile's new name goes to friends' lists and groups (`tellMyName`), if that connection is already up.
+- Two signed-in devices that both changed things while apart can bring the old profile back: delete it.
 
 ## English or Japanese names
 

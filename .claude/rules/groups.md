@@ -23,6 +23,8 @@ what counts: the header of `utils/groups.js`. The games are the saved ones (`res
 - **Any member renames or adds. Only the maker removes. Anyone leaves**, and a maker hands over to the
   longest-standing member in the same write; the rules refuse a maker's exit without one. The last one
   out deletes the group and its games.
+- **A renamed player's name follows** (`friends.js`'s `tellMyName`), leaving `from` and `at` alone, so the
+  same games count.
 - **`groupCounts` is the one rule for what counts**, for filing and for showing. Leaving recounts
   nothing: `past` keeps the leaver needed for the games of their time. Somebody who leaves twice keeps
   only the later stay.

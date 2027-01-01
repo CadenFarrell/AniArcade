@@ -837,6 +837,9 @@ export default function HubScreen() {
               key={editingListId}
               profile={profiles[editingListId] ?? null}
               onProfileUpdated={saveProfile}
+              // The id changes with the name, and this view is open by id.
+              games={games}
+              onRenamed={setEditingListId}
               // The row above clears the bar, so this only needs the gap.
               className="pt-4"
             />
