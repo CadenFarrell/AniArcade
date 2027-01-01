@@ -17,7 +17,7 @@ function ErrorMark({ face, icon, tone }) {
     return (
       <div className="mb-5 overflow-hidden border-b border-line-strong" style={{ height: '8.5rem' }}>
         <img
-          src={`/kachi/rest-${face}-2.webp`}
+          src={`/kachi/rest-${face}-3.webp`}
           alt=""
           width="814"
           height="640"

@@ -23,8 +23,8 @@ describe('the logo', () => {
 
   // Named by the screens that draw them, so a typo is a missing picture nobody sees.
   it.each([
-    'title-wink', 'tails-2', 'rest-wink-2', 'rest-grin-2', 'rest-happy-2', 'rest-worry-2', 'rest-surprise-2',
-    'side-grin-2', 'up-grin-2', 'up-happy-2', 'up-wink-2',
+    'title-wink-3', 'tails-3', 'rest-wink-3', 'rest-grin-3', 'rest-happy-3', 'rest-worry-3', 'rest-surprise-3',
+    'side-grin-3', 'up-grin-3', 'up-happy-3', 'up-wink-3',
   ])('Kachi’s %s picture ships', (name) => {
     expect(existsSync(new URL(`./kachi/${name}.webp`, `${PUBLIC.href}/`))).toBe(true);
   });

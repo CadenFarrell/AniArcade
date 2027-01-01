@@ -251,7 +251,10 @@ the empty friends list and record, an unlock on final results, and (silent, no b
 - **Her styles are `Kachi.css` and `KachiTour.css`, never utilities.** A new class in any `.jsx` lands in the startup
   stylesheet, which has a tight budget. So nothing the hub loads at the start may import `Kachi.jsx`.
 - **Pictures are `public/kachi/`, about 375 KB stored on every phone**: pose-face files that share one crop, one of her
-  scarf's tails behind any of them (they end inside the picture, so nothing looks chopped), and the title screen's. Her pointing
+  scarf's tails behind any of them, and the title screen's. The tails end inside the picture in a curl, and the left one is the
+  furthest left anything of hers goes: a panel's margins (`Kachi.css`) and `TAILS` in `tourLayout.js` are measured to it, so a
+  redrawn scarf or arm means measuring both again. The title picture's scarf runs off the artist's canvas, so that side of it
+  must always be past the screen's edge (`TitleScreen.css`). Her pointing
   arm is another character's long sleeve: her own, bent at the hip, looked short and thin when turned (Caden). A new one comes out of the script `credits.js` names, never a generator.
 - Beside a dialog's panel when the window is wide, over its top edge when not (`place="dialog"`); on a phone's rules
   sheet she is inside the part that scrolls (`place="sheet"`), so she never costs it a rule.

@@ -23,7 +23,7 @@
 import './Kachi.css';
 
 /**
- * `look` is a file in public/kachi/ (`-2`: the second drawing of them, 2026-12-31): rest-wink, rest-grin, rest-happy (hands on hips;
+ * `look` is a file in public/kachi/ (`-3`: the third drawing of them, 2026-12-31): rest-wink, rest-grin, rest-happy (hands on hips;
  * rest-worry and rest-surprise are the error screens'), side-grin (arm straight out),
  * up-grin, up-happy, up-wink (arm raised). She points to the LEFT; `flip` turns her.
  * `tails` is the rest of her scarf, one picture behind any of them, left out where it
@@ -32,8 +32,8 @@ import './Kachi.css';
 export function KachiFigure({ look, flip = false, tails = true, className = '', style }) {
   return (
     <div aria-hidden="true" className={`kachi-figure ${flip ? 'kachi-flip' : ''} ${className}`} style={style}>
-      {tails && <img src="/kachi/tails-2.webp" alt="" width="814" height="640" className="kachi-tails" />}
-      <img src={`/kachi/${look}-2.webp`} alt="" width="814" height="640" />
+      {tails && <img src="/kachi/tails-3.webp" alt="" width="814" height="640" className="kachi-tails" />}
+      <img src={`/kachi/${look}-3.webp`} alt="" width="814" height="640" />
     </div>
   );
 }

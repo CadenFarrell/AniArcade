@@ -12,9 +12,11 @@
 /* Upright: her head and shoulders over the words, fading out behind them. */
 @media (max-aspect-ratio: 1/1) {
   .title-kachi {
-    inset: 1.5rem auto auto 50%;
-    height: min(82dvh, 175vw);
-    transform: translateX(-52%) scaleX(-1);
+    /* In the middle, or further right where the picture is narrower than the screen: her scarf
+       runs off the side of the artist's canvas, so that side is never left showing (a tablet). */
+    --title-h: min(82dvh, 175vw);
+    inset: 1.5rem min(0px, calc(50vw - var(--title-h) * 0.343)) auto auto;
+    height: var(--title-h);
     /* Measured up from the words, which are about 29rem tall: the title is white, as her
        jacket is, so she has to be gone by there. */
     mask-image: linear-gradient(#000 calc(100dvh - 31.5rem), transparent calc(100dvh - 27.5rem));

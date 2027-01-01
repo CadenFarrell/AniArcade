@@ -18,12 +18,15 @@ const ASPECT = 2200 / 1730;
 // Fractions of her picture: what each pose covers across, and where its fingertip is.
 const POSES = {
   rest: { left: 0.335, right: 0.805 },
-  side: { left: 0.055, right: 0.805, tip: { x: 0.055, y: 0.469 } },
-  up: { left: 0.227, right: 0.805, tip: { x: 0.229, y: 0.134 } },
+  side: { left: 0.129, right: 0.805, tip: { x: 0.129, y: 0.475 } },
+  up: { left: 0.283, right: 0.805, tip: { x: 0.285, y: 0.198 } },
 };
 const HAIR_OFF = 0.045; // how much of her may pass the side of the screen
 const HIPS = [0.445, 0.736]; // where her drawing stops, along its bottom edge
-const TAILS_FROM = 0.42; // the scarf's tails are below this
+// Her scarf's tails: left to right, then top to bottom. Three boxes, because the one on her arm's side
+// curls out past her fingertip lower down, and one box round it all would take in what she points at.
+const CURL = [0.102, 0.25, 0.72, 0.93];
+const TAILS = [CURL, [0.25, 0.56, 0.45, 0.79], [0.7, 0.96, 0.42, 0.97]];
 const SIZES = { most: 620, least: 110 };
 
 export const isStacked = ({ vw, vh }) => (vw < 900 || vw < vh) && vh >= 500;
@@ -38,9 +41,9 @@ const box = (left, top, width, height) => ({ left, top, width, height, right: le
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(n, hi));
 
 /** A pose's own box, `a` and `b` being fractions across an unflipped picture. */
-const across = (fig, flip, a, b, top = 0) => {
+const across = (fig, flip, a, b, top = 0, bottom = 1) => {
   const [l, r] = flip ? [1 - b, 1 - a] : [a, b];
-  return box(fig.left + l * fig.width, fig.top + top * fig.height, (r - l) * fig.width, (1 - top) * fig.height);
+  return box(fig.left + l * fig.width, fig.top + top * fig.height, (r - l) * fig.width, (bottom - top) * fig.height);
 };
 
 function figureAt({ h, flip, target, floor, vw, room, ledge = null }) {
@@ -59,7 +62,10 @@ function figureAt({ h, flip, target, floor, vw, room, ledge = null }) {
     // Beside it if they share any height, else with her fingertip under its middle.
     const level = target.bottom + GAP > top;
     const reach = level ? (flip ? target.left - GAP : target.right + GAP) : (target.left + target.right) / 2;
-    left = reach - edge(p.tip.x);
+    // The curl of her scarf reaches a little past a hand held straight out. Where the thing comes
+    // down as far as the curl, that is what stands clear of it, and her hand a few pixels back.
+    const curled = pose === 'side' && target.bottom + GAP > top + CURL[2] * h;
+    left = reach - edge(curled ? CURL[0] : p.tip.x);
   }
   // Onto the screen: all of her, less a little hair.
   const ends = [edge(p.left), edge(p.right)].sort((a, b) => a - b);
@@ -148,6 +154,6 @@ function tailOn({ fig, flip }, bubble, edge) {
 
 // Her scarf's tails, unless they would cover what she points at.
 function dress({ fig, pose, flip }, near) {
-  const scarf = across(fig, flip, 0.213, 0.966, TAILS_FROM);
-  return { left: fig.left, top: fig.top, width: fig.width, height: fig.height, pose, flip, tails: !overlaps(scarf, near) };
+  const tails = !TAILS.some((t) => overlaps(across(fig, flip, ...t), near));
+  return { left: fig.left, top: fig.top, width: fig.width, height: fig.height, pose, flip, tails };
 }

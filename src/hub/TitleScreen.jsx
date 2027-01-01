@@ -52,7 +52,7 @@ export default function TitleScreen({ onStart }) {
         <div className="absolute inset-0 bg-linear-to-r from-canvas from-10% via-canvas/70 to-canvas/0" />
         <div className="absolute inset-0 bg-linear-to-t from-canvas via-transparent to-canvas/40" />
         {!noKachi && (
-          <img src="/kachi/title-wink.webp" alt="" width="1000" height="1400" onError={() => setNoKachi(true)} className="title-kachi" />
+          <img src="/kachi/title-wink-3.webp" alt="" width="1000" height="1400" onError={() => setNoKachi(true)} className="title-kachi" />
         )}
       </div>
 

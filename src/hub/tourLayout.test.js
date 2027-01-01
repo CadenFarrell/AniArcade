@@ -19,7 +19,7 @@ function targets(vw) {
 }
 
 // Her body and arm, as drawn: the fractions of her picture each pose fills.
-const INK = { rest: [0.335, 0.805], side: [0.055, 0.805], up: [0.227, 0.805] };
+const INK = { rest: [0.335, 0.805], side: [0.129, 0.805], up: [0.283, 0.805] };
 function inkOf(f) {
   const [a, b] = INK[f.pose];
   const [l, r] = f.flip ? [1 - b, 1 - a] : [a, b];
@@ -66,6 +66,15 @@ describe('tourLayout', () => {
     const body = (ink.left + ink.right) / 2;
     const middle = (target.left + target.right) / 2;
     expect(figure.flip ? middle > body : middle < body).toBe(true);
+  });
+
+  // The left tail curls out under her arm, past her fingertip: [left, right, top, bottom] of the picture.
+  it.each(cases.filter((c) => c.target))('$vw x $vh, $name: her scarf is off the lit thing', ({ vw, vh, target }) => {
+    const { figure: f } = tourLayout({ vw, vh, target, bubbleHeight: 212 });
+    for (const [a, b, c, d] of f.tails ? [[0.104, 0.25, 0.723, 0.922], [0.7, 0.955, 0.422, 0.959]] : []) {
+      const [l, r] = f.flip ? [1 - b, 1 - a] : [a, b];
+      expect(overlaps(at(f.left + l * f.width, f.top + c * f.height, (r - l) * f.width, (d - c) * f.height), target)).toBe(false);
+    }
   });
 
   // index.css makes the rem bigger on tablets and monitors, and the top bar with it.
