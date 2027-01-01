@@ -3,6 +3,7 @@ import { Button, Icon } from '../../../shared/ui';
 import { callLeft } from '../../../shared/utils/matchOpening';
 import ClipDeck from './ClipDeck';
 import { watchForStall } from './stallWatch';
+import { songLevel, subscribeSettings } from '../../../shared/services/settings';
 
 // Plays a song from the dealt offset until the answer is out.
 //
@@ -85,13 +86,16 @@ export default function ClipPlayer({
   const heldRef = useRef(false);
   heldRef.current = paused || revealed;
 
+  // The gear's "AniTune song volume", on a song already playing.
+  useEffect(() => subscribeSettings(() => { if (audioRef.current) audioRef.current.volume = songLevel(); }), []);
+
   useEffect(() => {
     const ownElement = !shared?.element;
     const audio = shared?.element ?? new Audio();
     if (ownElement) audio.preload = 'auto';
     audio.pause();
     audio.muted = false;
-    audio.volume = 1;
+    audio.volume = songLevel();
     audio.src = src;
     audioRef.current = audio;
     windowEndedRef.current = false;
@@ -229,7 +233,7 @@ export default function ClipPlayer({
   function startPlayback(audio = audioRef.current) {
     if (!audio) return;
     clearInterval(tickRef.current);
-    audio.volume = 1;
+    audio.volume = songLevel();
     // The clip's own start, so a song that stalled keeps its place on the bar.
     const startedAt = offsetRef.current;
     const load = loadRef.current;

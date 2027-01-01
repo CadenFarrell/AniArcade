@@ -1,3 +1,12 @@
+import { settings } from '../services/settings';
+
+/** The device's own "reduce motion". */
+export const deviceStill = () => typeof window !== 'undefined'
+  && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+
+/** Animations are off, here (the gear's switch) or on the whole device. Never ask matchMedia directly. */
+export const reducedMotion = () => !settings().animations || deviceStill();
+
 // Should this piece of motion just show its finished state?
 //
 // Two reasons, and the second is a bug fix rather than a courtesy. A count-up
@@ -16,5 +25,5 @@
 export const prefersStill = () => (
   typeof window === 'undefined'
   || document.hidden
-  || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  || reducedMotion()
 );

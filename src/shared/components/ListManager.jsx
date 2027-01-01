@@ -3,8 +3,7 @@ import { useProfileStore } from '../context/profileContext';
 import AnimeSearch from './AnimeSearch';
 import ListImport from './ListImport';
 import RenameProfile from './RenameProfile';
-import SettingHelp from './SettingHelp';
-import { Button, Field, Icon, Select } from '../ui';
+import { Button, Icon } from '../ui';
 import { useConfirm } from '../hooks/useConfirm';
 
 // `className` carries the top padding, because the two callers genuinely differ:
@@ -20,7 +19,7 @@ export default function ListManager({ profile, onProfileUpdated, onRenamed = nul
   // Through the store, not useProfile directly: an edit here has to reach the
   // hub's profile chip and any game holding the same profile, which a bare
   // localStorage write does not do.
-  const { saveProfile, nameStyle, setNameStyle } = useProfileStore();
+  const { saveProfile } = useProfileStore();
   const hasProfile = Boolean(profile);
   const [expandedAnime, setExpandedAnime] = useState(null);
   const { ask, dialog } = useConfirm();
@@ -105,17 +104,6 @@ export default function ListManager({ profile, onProfileUpdated, onRenamed = nul
           }}
         />
       )}
-
-      {/* The device's, not this list's: everyone playing on it reads one name. */}
-      <Field label="Character names" htmlFor="name-style" className="mb-2">
-        <Select id="name-style" value={nameStyle} onChange={(e) => setNameStyle(e.target.value)}>
-          <option value="english">English way (Ash Ketchum, Light Yagami)</option>
-          <option value="japanese">Japanese way (Satoshi, Yagami Light)</option>
-        </Select>
-      </Field>
-      <SettingHelp className="mb-6">
-        Changes names, and which part comes first. Online, everyone sees the names the host picked.
-      </SettingHelp>
 
       {/* Anime List */}
       {profile.animeList.length === 0 ? (

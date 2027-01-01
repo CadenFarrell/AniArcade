@@ -30,7 +30,7 @@ So a cleared browser, a new phone or a new web address does not lose everything 
 never holds one of the 100 free connections. The design is the header of `utils/accountSave.js`.
 
 - **A new storage key a player would miss goes in `PARTS`**, and must be written through `storage.js`,
-  whose `onWrite` starts the save. Not saved on purpose: pins, sound, music, recent deals and rooms, which
+  whose `onWrite` starts the save. Not saved on purpose: pins, everything under the gear, recent deals and rooms, which
   are the device's.
 - **Nothing is sent while `restoring`**, which survives a reload: a new phone would save its emptiness.
 - **Changes from another device land only on the plain menu** (`accountHub.calm`): anything else holds a

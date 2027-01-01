@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { playCue } from '../services/sound';
+import { buzzForTurn } from '../services/settings';
 import { prefersStill } from '../utils/motion';
 
 /**
@@ -63,7 +64,11 @@ export function useHeldCue(name, key, hold) {
     last.current = key;
     clearTimeout(waiting.current);
     const ms = holdRef.current();
-    if (ms > 0) waiting.current = setTimeout(() => playCue(name), ms);
-    else playCue(name);
+    const sound = () => {
+      playCue(name);
+      if (name === 'turn') buzzForTurn(); // as useSoundCue does
+    };
+    if (ms > 0) waiting.current = setTimeout(sound, ms);
+    else sound();
   }, [name, key]);
 }

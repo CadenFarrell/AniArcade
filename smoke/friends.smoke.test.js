@@ -59,6 +59,23 @@ describe('friends', () => {
     await until(() => una.sees(vic)?.status, { what: 'Una still sees Vic online' });
   });
 
+  it('appears offline when asked to, with no invites, and comes back with both', async () => {
+    const [wes, xan] = await hostWithRoom(['wes', 'xan'], 'MNPQR');
+    xan.settings.setSettings({ offline: true });
+    await until(() => wes.sees(xan) && wes.sees(xan).status === null, { what: 'Xan reads as offline' });
+    // A room is not told either, and a friend's own status still arrives.
+    xan.friends.setMyRoom({ game: 'aniname', room: 'ABCDE', joinable: true });
+    xan.friends.setMyRoom(null);
+    await wes.friends.inviteToRoom({ uid: xan.uid, name: 'Xan' }, 'Wes');
+    await vi.waitFor(async () => expect((await get(xan.at(`gameInvites/${xan.uid}`))).exists()).toBe(true), 10_000);
+    expect(invitesOf(xan)).toEqual([]);
+    expect((await get(wes.at(`status/${xan.uid}`))).exists()).toBe(false);
+    expect(xan.sees(wes).status).toBeTruthy();
+
+    xan.settings.setSettings({ offline: false });
+    await until(() => wes.sees(xan)?.status && invitesOf(xan).length === 1, { what: 'Xan is back, and so is the invite' });
+  });
+
   it('ends it for both when either removes', async () => {
     const [cy, di] = [await friendDevice('cy'), await friendDevice('di')];
     await befriend(cy, di, ['Cy', 'Di']);

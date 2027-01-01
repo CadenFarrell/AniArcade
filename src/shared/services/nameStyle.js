@@ -2,7 +2,7 @@ import { cleanNameStyle } from '../utils/dubNames';
 import { storage } from './storage';
 
 // How this device reads characters' names (utils/dubNames.js): 'english' unless
-// somebody picked 'japanese' on the My List screen. Not in PRESERVED_KEYS: a
+// somebody picked 'japanese' under the gear (SettingsPanel.jsx). Not in PRESERVED_KEYS: a
 // crash reset costs one tap.
 const NAME_STYLE_KEY = 'aniarcade_name_style';
 

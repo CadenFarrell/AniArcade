@@ -6,7 +6,7 @@
 // uses for mute, because the inputs come from all over the app and none of
 // them should re-render anything:
 //
-//   prefs     { on, volume } — the top bar's music switch and slider, kept
+//   prefs     { on, volume } — the gear's music switch and slider, kept
 //             under MUSIC_KEY. On by default: the music is the point of
 //             having it, and the switch is one tap away on every screen.
 //   gameOpen  set by HubScreen. The hub (menu, record page, title) is calm.
@@ -21,8 +21,8 @@
 //             today (usePrimedAudio): the clip IS the game, so the music gets
 //             out of its way completely while one is sounding.
 //
-// The sound switch (MuteToggle) silences the music too; this switch silences
-// only the music. The engine reads the mute through sound.js's onMuteChange.
+// The gear's Sound switch silences the music too; this one silences only the
+// music. The engine reads the mute through sound.js's onMuteChange.
 import { useEffect } from 'react';
 import { storage } from './storage';
 

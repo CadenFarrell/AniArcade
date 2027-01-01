@@ -47,5 +47,6 @@ export const SceneGhost = {
 
 export const HUB_VIEWS = [
   SceneGhost, { preload: () => import('./surpriseRun') },
+  { preload: () => import('../shared/components/SettingsPanel') },
   RecordScreen, FriendsScreen, GameInvite, ProfilePicker, ListManager, WelcomeModal, TrophyTip, KachiTour, CreditsModal, PrivacyModal, FeedbackModal, HowToSheet,
 ];

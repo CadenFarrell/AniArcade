@@ -41,12 +41,13 @@ describe('sound with Web Audio', () => {
   it('plays a name from the later list, at its pitch, and nothing when muted', async () => {
     vi.resetModules();
     const made = [];
+    const gains = [];
     const node = () => ({ gain: {}, playbackRate: {}, connect: (to) => to, start: vi.fn() });
     vi.stubGlobal('window', { AudioContext: class {
       state = 'running';
       decodeAudioData = async () => ({});
       createBufferSource() { const n = node(); made.push(n); return n; }
-      createGain = node;
+      createGain() { const n = node(); gains.push(n); return n; }
     } });
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) })));
     const s = await import('./sound');
@@ -58,10 +59,17 @@ describe('sound with Web Audio', () => {
     s.playSound('hop', 1.4);
     await vi.waitFor(() => expect(made).toHaveLength(1));
     expect(made[0].playbackRate.value).toBe(1.4);
+    const full = gains.at(-1).gain.value;
+    const { setSettings } = await import('./settings');
+    setSettings({ effects: 0.5 });
+    s.playSound('hop');
+    await vi.waitFor(() => expect(made).toHaveLength(2));
+    expect(gains.at(-1).gain.value).toBeCloseTo(full / 4);
+    setSettings({ effects: 1 });
     s.setSoundMuted(true);
     s.playSound('win');
     await new Promise((r) => { setTimeout(r, 5); });
-    expect(made).toHaveLength(1);
+    expect(made).toHaveLength(2);
     vi.unstubAllGlobals();
   });
 });

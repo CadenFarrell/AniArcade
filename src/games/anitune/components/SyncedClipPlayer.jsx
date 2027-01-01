@@ -3,6 +3,7 @@ import { Button, Icon } from '../../../shared/ui';
 import ClipDeck from './ClipDeck';
 import { MAX_LOAD_ATTEMPTS } from './ClipPlayer';
 import { watchForStall } from './stallWatch';
+import { songLevel, subscribeSettings } from '../../../shared/services/settings';
 
 // The online clip player. Where ClipPlayer just plays a song on its one device,
 // this coordinates every device onto the SAME moment at the SAME instant, which
@@ -152,13 +153,16 @@ export default function SyncedClipPlayer({
   }
 
   // Load + seek. Mirrors ClipPlayer's stall-retry handling for the flaky CDN.
+  // The gear's "AniTune song volume", on a song already playing.
+  useEffect(() => subscribeSettings(() => { if (audioRef.current) audioRef.current.volume = songLevel(); }), []);
+
   useEffect(() => {
     const ownElement = !shared?.element;
     const audio = shared?.element ?? new Audio();
     if (ownElement) audio.preload = 'auto';
     audio.pause();
     audio.muted = false;
-    audio.volume = 1;
+    audio.volume = songLevel();
     audio.src = src;
     audioRef.current = audio;
     windowEndedRef.current = false;
@@ -207,7 +211,7 @@ export default function SyncedClipPlayer({
       rejoining = true;
       audio.pause();
       audio.muted = false;
-      audio.volume = 1;
+      audio.volume = songLevel();
       setState('loading');
       loadAgain();
     };
@@ -334,7 +338,7 @@ export default function SyncedClipPlayer({
     const audio = audioRef.current;
     clearInterval(tickRef.current);
     audio.currentTime = offsetRef.current;
-    audio.volume = 1;
+    audio.volume = songLevel();
     // The bar and the hints count from the clip's own start, so a phone that
     // joins partway through shows the same place in it as everyone else.
     const startedAt = offsetRef.current;

@@ -61,7 +61,9 @@ border).
 containing block for `fixed` descendants and a modal jumps); the hub's change of scene (timers in
 `hub/useWipe.js`, since jsdom never fires `animationend`; a press during a wipe is ignored, so
 tests wait for `[data-wipe]` to clear); `attract-blink`. A component's own `.css` file holds its motion
-inside `@media (prefers-reduced-motion: no-preference)`.
+inside `@media (prefers-reduced-motion: no-preference)`. The gear's Animations switch is `[data-still]`, which stops
+every animation and transition at once, so motion that ENDS hidden must also be skipped in JS (`prefersStill`).
+Its Text size multiplies the root font size: another reason a size in px is wrong.
 
 **A game's name is a neon sign** (`ui/GameSign.css` with `signStyle(accent)`; Caden, 2026-12-31): the cover, setup,
 lobby and results banners and the pause screen. They were flat blocks of the game's ink. Only the menu's tiles keep those.

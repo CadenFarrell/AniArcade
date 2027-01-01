@@ -228,21 +228,23 @@
      there, or a wide, short window would grow off its own bottom edge. Percentages,
      so a reader's own browser text size still counts. Breakpoints (sm:, lg:) do not
      move with this: a media query's rem is always the browser's own.
+     --text-size is the gear's "Text size" (services/settings.js), on top of all of it.
      So a size in px is a size that does not scale: use rem, text-[0.625rem] not 10px. */
+  html { font-size: calc(100% * var(--text-size, 1)); }
   @media (min-width: 744px) and (min-height: 960px) {
-    html { font-size: 115%; } /* an upright iPad */
+    html { font-size: calc(115% * var(--text-size, 1)); } /* an upright iPad */
   }
   @media (min-width: 1000px) and (min-height: 1200px) {
-    html { font-size: 130%; } /* an upright 13-inch iPad Pro */
+    html { font-size: calc(130% * var(--text-size, 1)); } /* an upright 13-inch iPad Pro */
   }
   @media (min-width: 1680px) and (min-height: 860px) {
-    html { font-size: 120%; } /* a 1080p monitor, less the browser's own bars */
+    html { font-size: calc(120% * var(--text-size, 1)); } /* a 1080p monitor, less the browser's own bars */
   }
   @media (min-width: 2200px) and (min-height: 1150px) {
-    html { font-size: 150%; } /* 1440p */
+    html { font-size: calc(150% * var(--text-size, 1)); } /* 1440p */
   }
   @media (min-width: 3200px) and (min-height: 1700px) {
-    html { font-size: 210%; } /* 4K with no display scaling */
+    html { font-size: calc(210% * var(--text-size, 1)); } /* 4K with no display scaling */
   }
 
   * {
@@ -704,4 +706,15 @@
   .blurb-overlay {
     transition: none;
   }
+}
+
+/* The gear's own switch (services/settings.js). The system's setting is a media query, which a page
+   cannot answer, so this takes everything out at once: safe because all motion is from-state only,
+   and what ends invisible (the lights, the winner's takeover, the title card) is never drawn
+   (utils/motion.js). */
+[data-still] *,
+[data-still] *::before,
+[data-still] *::after {
+  animation: none !important;
+  transition: none !important;
 }

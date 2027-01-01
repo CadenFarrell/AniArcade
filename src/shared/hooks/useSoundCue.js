@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { playCue } from '../services/sound';
+import { buzzForTurn } from '../services/settings';
 
 // Play a game sound when something HAPPENS, from state rather than from a press:
 // a verdict arriving over the network, a reveal, a turn coming round.
@@ -21,6 +22,8 @@ export function useSoundCue(name, key) {
     if (key == null || key === false || last.current === key) return;
     last.current = key;
     if (name) playCue(name);
+    // Only online play says 'turn', and only for your own.
+    if (name === 'turn') buzzForTurn();
   }, [name, key]);
 }
 

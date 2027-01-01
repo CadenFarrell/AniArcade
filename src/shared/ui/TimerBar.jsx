@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import Icon from './Icon';
 import { useCountdownCue } from '../hooks/useSoundCue';
+import { reducedMotion } from '../utils/motion';
 // A draining countdown bar with the seconds beside it.
 //
 // Takes a *fraction remaining* and a seconds count rather than a deadline, so
@@ -61,7 +62,7 @@ export default function TimerBar({
   const bar = useRef(null);
   const glide = !exact && !paused && secondsLeft > 0;
   useLayoutEffect(() => {
-    if (!glide || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (!glide || reducedMotion()) return undefined;
     const next = (pct * (secondsLeft - 1)) / secondsLeft;
     const run = bar.current?.animate?.(
       [{ transform: slid(pct) }, { transform: slid(next) }],

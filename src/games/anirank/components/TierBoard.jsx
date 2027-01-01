@@ -16,6 +16,7 @@ import { SortableTile, Tile } from './TierTile';
 import TierTray from './TierTray';
 import { Badge, Banner, Button, Card, GhostButton, Icon, Input, Screen } from '../../../shared/ui';
 import { BACK } from '../../../shared/hooks/useBrowserBack';
+import { reducedMotion } from '../../../shared/utils/motion';
 import './TierBoard.css';
 
 // The tier list builder, and its two views of one list: Tiers draws the rows,
@@ -48,8 +49,6 @@ const SPOKEN = {
 const lanesOf = (list) => (list.format === 'ranked'
   ? [{ id: RANKED_ROW_ID, label: '', cards: placedIds(list) }]
   : list.rows);
-
-const reducedMotion = () => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
 /** What to do in this view. */
 function helpLine(list) {

@@ -123,7 +123,7 @@ friends' phones keep the old one for past games.
 
 ## English or Japanese names
 
-One setting on the My List screen (`services/nameStyle.js`, `aniarcade_name_style`, English by default)
+One setting under the gear, on the menu only since answers match by name (`services/nameStyle.js`, `aniarcade_name_style`, English by default)
 covers what a character is called and which half of the name comes first (Caden, 2026-12-29). All of it goes
 by AniList id, never by name, since other shows have a Kasumi too. `shared/utils/dubNames.js` applies it:
 

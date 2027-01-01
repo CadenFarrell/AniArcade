@@ -2,8 +2,7 @@ import { useMemo, useState } from 'react';
 import { TopBarContext } from '../context/topBarContext';
 import Kana from '../ui/Kana';
 import { KANA } from '../ui/kanaText';
-import MuteToggle from './MuteToggle';
-import MusicButton from './MusicButton';
+import SettingsButton from './SettingsButton';
 
 // The strip across the top of every screen — a game's HUD rather than a set of
 // pills floating in the corners. It replaced three separately-fixed controls
@@ -57,8 +56,8 @@ export default function TopBar({ title = null, kana = null, end = null, children
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
             <div ref={setRight} className="flex items-center gap-2 empty:hidden" />
             {end}
-            <MusicButton />
-            <MuteToggle />
+            {/* A title is an open game. */}
+            <SettingsButton inGame={title != null} />
           </div>
         </div>
       </header>

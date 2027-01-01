@@ -1,5 +1,6 @@
 import { TRY_AGAIN, connect, forPlayer, isPermissionDenied, say } from './connection';
 import { watchGroups } from './groups';
+import { settings, subscribeSettings } from './settings';
 import { storage } from './storage';
 import {
   FRIENDS_KEY, FRIEND_CODE_RE, HIDDEN_MS, INVITE_LASTS_MS, cleanFriendCode, cleanFriendName, generateFriendCode,
@@ -137,13 +138,13 @@ function start() {
     if (saved.code && saved.uid !== fb.uid) save({ code: null, uid: null });
     publish({ uid: fb.uid, code: saved.uid === fb.uid ? saved.code : null });
 
-    // My own status: only while somebody may read it.
+    // My own status: only while somebody may read it, and never while set to appear offline.
     const mine = fb.at(`status/${fb.uid}`);
     let connected = false;
     let shown = false;
     me.sendStatus = () => {
       if (!connected) return;
-      if (!state.friends.length) {
+      if (!state.friends.length || settings().offline) {
         if (shown) fb.remove(mine).catch(() => {});
         shown = false;
         return;
@@ -151,7 +152,7 @@ function start() {
       shown = true;
       // The disconnect write first, usePresence's order and reason.
       fb.onDisconnect(mine).remove()
-        .then(() => (me.stopped ? null : fb.set(mine, { at: fb.serverTimestamp(), ...myRoom })))
+        .then(() => (me.stopped || settings().offline ? null : fb.set(mine, { at: fb.serverTimestamp(), ...myRoom })))
         .catch(() => { /* best effort: at worst a friend sees "Offline" */ });
     };
     stops.push(() => {
@@ -235,7 +236,8 @@ function start() {
     };
     me.checkInvites = () => {
       for (const [from, { invite, open }] of invites) if (open === false || invite.room === myRoom?.room) drop(from);
-      const live = [...invites.values()].filter((i) => i.open).map((i) => i.invite).sort((a, b) => b.at - a.at);
+      // Hidden, not deleted: they come back with "Appear offline" turned off.
+      const live = settings().offline ? [] : [...invites.values()].filter((i) => i.open).map((i) => i.invite).sort((a, b) => b.at - a.at);
       if (JSON.stringify(live) !== JSON.stringify(state.invites)) publish({ invites: live });
     };
     stops.push(fb.onValue(fb.at(`gameInvites/${fb.uid}`), (snap) => {
@@ -262,6 +264,14 @@ function start() {
       }
       me.checkInvites();
     }, () => { /* rules older than this page: no invites */ }));
+
+    let offline = settings().offline;
+    stops.push(subscribeSettings(() => {
+      if (settings().offline === offline) return;
+      offline = !offline;
+      me.sendStatus();
+      me.checkInvites();
+    }));
 
     stops.push(restWhileHidden(fb));
   })().catch(() => { if (!me.stopped) publish({ phase: 'error' }); });

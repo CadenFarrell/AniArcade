@@ -54,6 +54,9 @@ The free plan allows 100 at once, so `services/friends.js` opens one watch a pag
 - Firebase is imported on demand, or handed over by `useRoomCore` (`provideFirebase`). The hand-over
   also keeps the smoke suite honest: a late import there picks up another device's mock.
 
+**"Appear offline"** (the gear, `services/settings.js`) removes this device's status and sends none, and keeps
+invites out of `invites` without deleting them. The watch itself stays on: you still see your friends.
+
 `useRoomCore` tells it the room (`setMyRoom`); `joinable` is "the view is a lobby". It sends nothing
 without a friend. **A local game is never reported.** Two tabs share one status: closing either
 clears it until the other next changes.

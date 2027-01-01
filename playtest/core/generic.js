@@ -53,7 +53,7 @@ const DENY_START = [
   'exit', 'new game', 'play again', 'change', 'create', 'join', 'my lists', 'list manager',
   'swap', 'replace', 'custom', 'add player', 'options for', 'set as main', 'more detail', 'ⓘ', 'show detail',
   'hide detail', 'play online', 'peek', 'skip', 'give up', 'report', 'copy', 'share', 'new profile',
-  'close', 'sound on', 'sound off', 'credits', 'back to lobby',
+  'close', 'credits', 'back to lobby',
   // The screen for the last player left (AloneScreen.jsx), beside those two.
   'see the scores',
   // The profile picker's create paths and the first-visit welcome: device
@@ -86,12 +86,11 @@ const DENY_START = [
   // "every device agrees" tally then read the guests' full round list against
   // the host's folded one: four desyncs that were only a fold (2026-12-06).
   'show all', 'show fewer',
-  // The top bar's music switch and its panel (shared/components/MusicButton.jsx:
-  // "Music on. Music settings", the "Background music" switch, the "Music"
-  // volume). Device housekeeping like 'sound on'. Pressed at random, the panel
-  // took the focus off AniWave's show search, which shut its options and left
-  // "Pick a card" disabled, a 40-press loop (2026-12-07).
-  'music on', 'music off', 'background music', 'music$',
+  // The top bar's gear (shared/components/SettingsButton.jsx), the one way into its
+  // panel: device housekeeping. Pressed at random, the music panel it replaced took the
+  // focus off AniWave's show search, which shut its options and left "Pick a card"
+  // disabled, a 40-press loop (2026-12-07). Then the panel's own controls, in case.
+  'settings$', 'settings. sound is', 'sound$', 'music$', 'animations$', 'appear offline', 'buzz on my turn',
   // The hub tiles' corner pins ("Pin AniGuess", src/hub/pinnedGames.js): they
   // only reorder the menu, and the board's order is the next run's start.
   'pin ',

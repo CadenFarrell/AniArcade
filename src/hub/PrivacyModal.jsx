@@ -115,7 +115,8 @@ export default function PrivacyModal({ onClose }) {
         <li className="text-fg-body">
           Only if you add a friend: people you add can see when this device is online, and which
           online game and room it is in. They also get your name. You see the same about them once
-          they accept. Games played on one device are never shown.
+          they accept. Games played on one device are never shown. “Appear offline” in Settings hides you
+          from all of them.
         </li>
         <li className="text-fg-body">
           Removing a friend ends it for both of you. Your friend code stays yours, and anyone who has

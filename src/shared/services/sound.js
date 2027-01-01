@@ -27,6 +27,8 @@
 //   browser refuses, a context that will not resume: each just drops that one
 //   sound. Nothing here is worth a crash screen.
 
+import { effectsLevel } from './settings';
+
 // The hub's own clicks. Everything else is in moreSounds.js, added by prefetchSounds: this file is
 // in the startup bundle.
 const SOUNDS = {
@@ -35,7 +37,7 @@ const SOUNDS = {
   select: 0.45, // picking a game on the hub
   open: 0.35, // a Modal appearing
   close: 0.35,
-  toggle: 0.4, // the mute switch itself (heard only when turning sound ON)
+  toggle: 0.4, // the sound switch itself (heard only when turning sound ON)
 };
 
 let ctx = null;
@@ -156,7 +158,7 @@ export function playSound(name, rate = 1) {
       src.buffer = audio;
       src.playbackRate.value = rate;
       const gain = c.createGain();
-      gain.gain.value = SOUNDS[name];
+      gain.gain.value = SOUNDS[name] * effectsLevel();
       src.connect(gain).connect(c.destination);
       src.start();
     } catch {

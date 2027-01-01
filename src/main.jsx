@@ -10,10 +10,15 @@ import { registerServiceWorker } from './shared/services/serviceWorker.js'
 import { installCrashListeners } from './shared/services/crashReport.js'
 import { installMusic } from './shared/services/musicState.js'
 import { soundSupported } from './shared/services/sound.js'
+import { applySettings, followOtherTabs } from './shared/services/settings.js'
 
 // Before the first render, so an error thrown while the arcade starts up is
 // heard too. ErrorBoundary reports render crashes; this catches the rest.
 installCrashListeners()
+
+// Before the first render too, so a page with larger text never jumps.
+applySettings()
+followOtherTabs()
 
 // The background music waits for the first tap anywhere (musicState.js), and
 // does nothing at all where Web Audio is missing.

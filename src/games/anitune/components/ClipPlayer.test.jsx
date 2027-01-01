@@ -8,6 +8,7 @@ import { freeze, installMediaStubs } from '../../../../playtest/fakes/media.js';
 import ClipPlayer from './ClipPlayer';
 import { CALL_MS, callStarts } from '../../../shared/utils/matchOpening';
 import { createPrimedAudio } from '../hooks/usePrimedAudio';
+import { setSettings } from '../../../shared/services/settings';
 
 beforeAll(() => installMediaStubs());
 beforeEach(() => { vi.useFakeTimers(); });
@@ -58,4 +59,14 @@ it('picks a stopped song up where it was, then says so when it cannot', async ()
   await step(6000);
   expect(onUnplayable).toHaveBeenCalledTimes(1);
   expect(screen.getByText(/couldn.t play this clip/i)).toBeTruthy();
+});
+
+it('plays at the volume set under the gear, and follows a change mid-song', async () => {
+  const shared = createPrimedAudio();
+  setSettings({ song: 0.5 });
+  render(<ClipPlayer src="https://cdn.test/one.ogg" fraction={0.5} shared={shared} />);
+  await step(4000);
+  expect(shared.element.volume).toBe(0.25);
+  act(() => setSettings({ song: 1 }));
+  expect(shared.element.volume).toBe(1);
 });

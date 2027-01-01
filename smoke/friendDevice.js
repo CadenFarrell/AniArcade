@@ -17,6 +17,7 @@ export async function friendDevice(label, seed = {}) {
   const friends = await import(/* @vite-ignore */ `${REPO}/src/shared/services/friends.js`);
   const groups = await import(/* @vite-ignore */ `${REPO}/src/shared/services/groups.js`);
   const results = await import(/* @vite-ignore */ `${REPO}/src/shared/services/results.js`);
+  const settings = await import(/* @vite-ignore */ `${REPO}/src/shared/services/settings.js`);
   const account = await import(/* @vite-ignore */ `${REPO}/src/shared/services/account.js`);
   const { provideFirebase } = await import(/* @vite-ignore */ `${REPO}/src/shared/services/connection.js`);
   provideFirebase({
@@ -24,7 +25,7 @@ export async function friendDevice(label, seed = {}) {
   });
   const uid = await fb.ensureSignedIn();
   return {
-    ...fb, uid, storage, account, friends, groups, results,
+    ...fb, uid, storage, account, friends, groups, results, settings,
     at: (path) => ref(fb.db, path),
     sees: (who) => friends.friendsState().seen[who.uid],
     names: () => friends.friendsState().friends.map((f) => f.name),

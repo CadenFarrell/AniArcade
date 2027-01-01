@@ -58,7 +58,7 @@ export default function RenameProfile({ profile, games, onRenamed, onClose }) {
           className="text-lg"
         />
         {problem && <p id={problemId} role="alert" className="mt-2 text-sm font-bold text-pop-red">{problem}</p>}
-        <p className="mt-3 text-sm text-fg-helper">The list, wins, achievements and tier lists all keep with the new name.</p>
+        <p className="mt-3 text-sm text-fg-helper">The list, wins, achievements and tier lists all move to the new name.</p>
         {(costs.paused.length > 0 || costs.rooms.length > 0) && (
           <Banner tone="warning" className="mt-4">
             {costs.paused.length > 0 && <p>This deletes the paused game in {titles(costs.paused)}.</p>}

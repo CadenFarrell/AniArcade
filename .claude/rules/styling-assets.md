@@ -3,6 +3,9 @@ paths:
   - "src/index.css"
   - "src/shared/ui/**"
   - "src/shared/components/TopBar.jsx"
+  - "src/shared/components/SettingsButton.jsx"
+  - "src/shared/components/SettingsPanel.jsx"
+  - "src/shared/services/settings.js"
   - "src/shared/components/RoomShell.jsx"
   - "src/shared/context/topBarContext.js"
   - "src/shared/context/SoundProvider.jsx"
@@ -116,6 +119,22 @@ first pointerdown/key (`installMusic` in `main.jsx`), so the hub bundle carries 
 nothing loads before a gesture. One `<audio>` routed through a gain node on sound.js's context,
 because iOS ignores `audio.volume`. **Streamed, never precached** (`precache.js` skips `music/`),
 and served immutable for a year (`firebase.json`), so a phone downloads a track once: a
-changed file ships under a new `-vN` name (`credits.test.js` pins the pattern). The speaker
-mutes the music too (`onMuteChange`); `MusicButton` in `TopBar` is the music's own switch and
-volume, a panel under the button, never a Modal (the bar's blur traps `fixed`).
+changed file ships under a new `-vN` name (`credits.test.js` pins the pattern). The gear's
+"Sound" mutes the music too (`onMuteChange`), and "Music" is its own switch and volume.
+
+**Settings: one gear in `TopBar`** (`SettingsButton.jsx`, Caden 2027-01-01), on every screen, in place of a
+speaker and a music note. A panel under the button, never a Modal (the bar's blur traps `fixed`), its body a
+chunk of its own (`SettingsPanel.jsx`). `services/settings.js` is the store (`aniarcade_settings`): per device,
+never in the Google save, and kept by a crash reset so nobody is shown online who chose not to be. Mute, music
+and character names keep their own keys. What each does:
+
+- **Sound effects volume** is a multiplier in `playSound`; **AniTune song volume** sets the clip element's own
+  `volume`, so it is left out on iPhones, which ignore that. Both are squared, and full is the mixed level.
+  "Sound" has never silenced AniTune's songs, and the panel says so.
+- **Animations** is `reducedMotion()` in `utils/motion.js` for code and `[data-still]` in `index.css` for the
+  stylesheets. Never ask `matchMedia` for reduced motion directly.
+- **Text size** is `--text-size`, multiplied into every root font size (`styling.md`).
+- **Buzz on my turn** goes with the `turn` cue (`useSoundCue`, `useHeldCue`), muted or not.
+- **Appear offline** is `friends.md`'s. **Character names and the reset are on the menu only.**
+
+A new setting needs its default in `DEFAULT_SETTINGS`, a line in `normalizeSettings`, and a control.
