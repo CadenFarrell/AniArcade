@@ -319,7 +319,8 @@ where the words are.
 
 **Changing scene is the lights going down and up, never a slab** (Caden, 2026-12-31; a pink slash crossed the screen
 before, the same for everything). `useWipe.js` is the clock: it swaps the screen in the dark and ignores any press until
-it is over, since two taps on two tiles would otherwise queue two swaps. It is timers, never `animationend`. The overlay in
+it is over, since two taps on two tiles would otherwise queue two swaps. **The lights come up only once the new screen is
+built**, for their full length: on one fixed total, a slow build came out of the flight, which stuttered and then rushed. It is timers, never `animationend`. The overlay in
 `HubScreen` (`[data-wipe]`, `.lights` in `scene.css`) catches pointer events meanwhile. Tests that press again must wait for
 `[data-wipe]` to leave the DOM, which is what `findTile` / `findHub` in `src/shared/testing/hub.js` do. Reduced motion swaps
 immediately.
@@ -329,8 +330,12 @@ immediately.
   (`redrawAround`), since it is seen going home.
 - **It relies on preloaded code rendering at once** (`lazyGame.js`): React's own `lazy` shows its fallback for 300ms even
   for code already here, and the tile had nowhere to land.
-- **Press start walks in**: the sign flares, the room comes past, and the tiles switch on one by one (`.power-on`).
-- `SceneGhost` and Surprise me's clock (`surpriseRun.js`) are on demand because the startup script is within
+- **The rules sheet waits for the tile to land** (`sheetGame && !wiping`). It opens by itself the first time a game is
+  opened, and used to come up over the flight.
+- **Press start: Kachi lets you in** (`Doorway.jsx`, Caden's idea, 2027-01). She steps aside, the door behind her opens, the counter
+  parts, and you go through into an aisle of machines; then the tiles switch on one by one (`.power-on`). The aisle is one flat
+  SVG on purpose: as CSS 3D panels it ran at half speed.
+- `SceneGhost` (with `Doorway`) and Surprise me's clock (`surpriseRun.js`) are on demand because the startup script is within
   100 bytes of its limit. The next thing the hub needs at start has to move something out first.
 
 ## Games load on demand

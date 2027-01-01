@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { prefersStill } from '../shared/utils/motion';
 
 // The change of scene between the title, the hub and a game: the lights go down, the screen
 // swaps in the dark, the lights come up. `wipe(swap, scene)` starts it and runs `swap` (the state
@@ -15,22 +16,19 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 // old screen. A timer fires either way.
 //
 // Reduced motion swaps at once with no overlay at all.
-const TIMING = { enter: { swapMs: 400, totalMs: 760 } };
-export const USUAL = { swapMs: 230, totalMs: 660 };
-
-function prefersReducedMotion() {
-  try {
-    return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-  } catch {
-    return false;
-  }
-}
+//
+// THE DARK LASTS AS LONG AS IT HAS TO. Building the next screen can hold the page up for a tenth of
+// a second or more, and while the lights ran on one fixed total that came out of the flight: it
+// stuttered and then rushed (Caden, 2027-01). So the lights come up (`upMs`) only once the new
+// screen is built and painted: two timers in a row, since one set before the build is already due
+// when it ends. The overlay is told by class and event, not state, which would draw the board again.
+const SETTLE_MS = 32;
+const TIMING = { enter: { swapMs: 1100, upMs: 450 } };
+export const USUAL = { swapMs: 280, upMs: 640 };
 
 export function useWipe() {
-  // The one on screen: `{ id, scene, swapMs, totalMs }`. An id, so the overlay can be keyed on it
-  // and a second wipe restarts the animation instead of inheriting the first one's frame.
+  // The one on screen: `{ scene, swapMs, upMs }`.
   const [wiping, setWiping] = useState(null);
-  const count = useRef(0);
   // A press during a wipe is ignored: two quick taps on two tiles would
   // otherwise queue two swaps and open whichever landed last.
   const busy = useRef(false);
@@ -42,21 +40,26 @@ export function useWipe() {
   // device following its table into the next game) runs it itself when not.
   const wipe = useCallback((swap, scene = null) => {
     if (busy.current) return false;
-    if (prefersReducedMotion()) {
+    if (prefersStill()) {
       swap();
       return true;
     }
     busy.current = true;
-    const { swapMs, totalMs } = TIMING[scene?.kind] ?? USUAL;
-    count.current += 1;
-    setWiping({ id: count.current, scene, swapMs, totalMs });
-    timers.current.push(
-      setTimeout(swap, swapMs),
-      setTimeout(() => {
-        busy.current = false;
-        setWiping(null);
-      }, totalMs),
-    );
+    const { swapMs, upMs } = TIMING[scene?.kind] ?? USUAL;
+    setWiping({ scene, swapMs, upMs });
+    const after = (ms, next) => timers.current.push(setTimeout(next, ms));
+    after(swapMs, () => {
+      swap();
+      after(SETTLE_MS, () => after(SETTLE_MS, () => {
+        const lights = document.querySelector('[data-wipe]');
+        lights?.classList.add('lights-up');
+        lights?.dispatchEvent(new Event('lightsup'));
+        after(upMs, () => {
+          busy.current = false;
+          setWiping(null);
+        });
+      }));
+    });
     return true;
   }, []);
 

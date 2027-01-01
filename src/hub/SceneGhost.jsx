@@ -1,14 +1,16 @@
 import { useLayoutEffect, useRef } from 'react';
 import { signStyle } from '../shared/ui/accents';
 import { splitTitle } from '../shared/utils/splitTitle';
+import Doorway from './Doorway';
 import './SceneGhost.css';
 
 // The tile you tapped, flying across the dark to become the game's sign, or the sign flying home
 // to its tile. useWipe.js is the clock and the lights; this is the one lit thing in the room.
 //
 // It goes between the game's `[data-tile]` and `[data-cover]` (ModePicker's sign), starting on
-// whichever is there as it mounts, before the swap, and landing on the other. The landing place exists only after the swap, so it is looked for then, for a few frames. With
-// nothing to land on (a slow download, a tile below the fold) it goes out where it is, and with
+// whichever is there as it mounts, before the swap, and landing on the other. The landing place
+// exists only after the swap, so it is looked for when the lights come up (`lightsup` on the
+// overlay), for a few frames. With nothing to land on (a slow download, a tile below the fold) it goes out where it is, and with
 // nowhere to start (leaving mid-game) it lights up on the tile.
 //
 // Loaded on demand (onDemand.js), because the startup bundle has no room for it. Without it a
@@ -25,7 +27,13 @@ const artOf = (box, sign) => (sign
   ? { left: box.width > 560 ? '66%' : '55%', width: box.width > 560 ? '34%' : '45%', height: '100%' }
   : { left: '0%', width: '100%', height: `${Math.min(100, (box.width / box.height) * 100)}%` });
 
-export default function SceneGhost({ scene, swapMs, totalMs }) {
+// Press start's way in is here too, as the other thing a change of scene draws.
+export default function SceneGhost(props) {
+  if (props.scene.kind === 'enter') return <Doorway swapMs={props.swapMs} />;
+  return <Ghost {...props} />;
+}
+
+function Ghost({ scene, swapMs, upMs }) {
   const ref = useRef(null);
   const art = useRef(null);
   const word = useRef(null);
@@ -37,7 +45,6 @@ export default function SceneGhost({ scene, swapMs, totalMs }) {
     const opening = kind === 'open';
     const from = find(!opening, game);
     const start = seen(from) ? from : null;
-    const flight = totalMs - swapMs;
     if (start) {
       Object.assign(el.style, boxOf(start));
       if (art.current) Object.assign(art.current.style, artOf(start, !opening));
@@ -46,36 +53,37 @@ export default function SceneGhost({ scene, swapMs, totalMs }) {
     }
 
     let frame;
+    let lit = 0;
     const land = () => {
       const to = find(opening, game);
       if (!seen(to)) {
-        if (performance.now() - swapped < LOOK_MS) frame = requestAnimationFrame(land);
+        if (performance.now() - lit < LOOK_MS) frame = requestAnimationFrame(land);
         else if (start) el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' });
         return;
       }
-      const left = flight - (performance.now() - swapped);
-      const go = { duration: left * 0.72, easing: 'cubic-bezier(0.3, 0.8, 0.3, 1)', fill: 'forwards' };
+      const left = upMs - (performance.now() - lit);
+      const go = { duration: left * 0.75, easing: 'cubic-bezier(0.45, 0, 0.15, 1)', fill: 'forwards' };
       const begin = start ?? to;
       el.animate([{ ...boxOf(begin), transform: 'scale(1.07)' }, { ...boxOf(to), transform: 'none' }], go);
       // The tile's title is at its foot and the sign's is not, so it fades on the way out and in.
       word.current.animate([{ opacity: opening ? 1 : 0 }, { opacity: opening ? 0 : 1 }], { ...go, duration: left * 0.4 });
       art.current?.animate([artOf(begin, start ? !opening : opening), artOf(to, opening)], go);
       el.animate(
-        start ? [{ opacity: 1 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 1, offset: 0.4 }, { opacity: 0 }],
+        start ? [{ opacity: 1 }, { opacity: 1, offset: 0.78 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 1, offset: 0.4 }, { opacity: 0 }],
         { duration: left, fill: 'forwards' },
       );
     };
-    let swapped = 0;
-    // A beat after the swap, so the new screen is there to be measured.
-    const timer = setTimeout(() => {
-      swapped = performance.now();
+    const overlay = el.parentElement;
+    const up = () => {
+      lit = performance.now();
       land();
-    }, swapMs + 16);
+    };
+    overlay.addEventListener('lightsup', up);
     return () => {
-      clearTimeout(timer);
+      overlay.removeEventListener('lightsup', up);
       cancelAnimationFrame(frame);
     };
-  }, [kind, game, swapMs, totalMs]);
+  }, [kind, game, swapMs, upMs]);
 
   return (
     <div ref={ref} className="scene-ghost" style={signStyle(game.accent)}>

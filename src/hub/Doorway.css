@@ -1,0 +1,95 @@
+/* The way into the arcade (Doorway.jsx). Three overlapping parts of the same --walk: she steps aside
+   and the door opens, the counter parts, then you go through. Only transforms, opacity and clips, so
+   it holds still while the page is busy. */
+.doorway {
+  position: absolute;
+  bottom: 0;
+  left: var(--at);
+  z-index: 0;
+  width: min(24rem, 58vw);
+  height: min(92%, 34rem);
+  margin-left: calc(min(24rem, 58vw) / -2);
+  overflow: hidden;
+  border: 0.25rem solid var(--text-color-pop-pink);
+  border-bottom: 0;
+  border-radius: 1.5rem 1.5rem 0 0;
+  background:
+    radial-gradient(ellipse 30% 22% at 50% 52%, var(--light), transparent),
+    linear-gradient(var(--color-canvas) 50%, color-mix(in srgb, var(--light) 50%, var(--color-canvas)));
+  box-shadow: 0 0 3rem var(--light);
+  animation: door-open calc(var(--walk) * 0.42) cubic-bezier(0.3, 0, 0.2, 1) calc(var(--walk) * 0.1) both;
+}
+@keyframes door-open {
+  from { clip-path: inset(0 50%); }
+  to { clip-path: inset(-4rem); }
+}
+.doorway > svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* She steps aside. */
+.walk-in .title-kachi {
+  animation: step-aside calc(var(--walk, 1100ms) * 0.5) cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes step-aside {
+  40% { translate: 9vw 0.75rem; }
+  to { translate: max(20rem, 31vw) 0; }
+}
+.walk-in .title-sign {
+  animation: sign-flare 450ms ease-out both;
+}
+@keyframes sign-flare {
+  40% { filter: brightness(1.8); }
+}
+
+/* The counter parts where the door is. What stood on it goes first, or it would be cut in two. */
+.walk-in .title-front,
+.walk-in .title-credit {
+  animation: off-counter 200ms ease-out 80ms both;
+}
+@keyframes off-counter {
+  to { opacity: 0; }
+}
+.walk-in .title-counter {
+  --half: calc(min(24rem, 58vw) / 2);
+  animation:
+    counter-parts 420ms cubic-bezier(0.3, 0, 0.2, 1) 220ms both,
+    counter-past 480ms cubic-bezier(0.55, 0, 0.9, 0.5) 620ms both;
+}
+@keyframes counter-parts {
+  from {
+    clip-path: polygon(0 -4rem, var(--at) -4rem, var(--at) 100%, var(--at) 100%, var(--at) -4rem, 100% -4rem, 100% 100%, 0 100%);
+  }
+  to {
+    clip-path: polygon(
+      0 -4rem, calc(var(--at) - var(--half)) -4rem, calc(var(--at) - var(--half)) 100%,
+      calc(var(--at) + var(--half)) 100%, calc(var(--at) + var(--half)) -4rem, 100% -4rem, 100% 100%, 0 100%
+    );
+  }
+}
+@keyframes counter-past {
+  to { transform: translateY(140%) scale(2); }
+}
+/* The floor between its halves: the colour the doorway ends on, so the two are one floor. */
+.title-screen.walk-in {
+  background: color-mix(in srgb, var(--light) 40%, var(--color-canvas));
+}
+
+/* And through. */
+.walk-in .title-room {
+  transform-origin: var(--at) 62%;
+  animation: go-through 560ms cubic-bezier(0.6, 0, 0.9, 0.55) 540ms both;
+}
+@keyframes go-through {
+  to { transform: scale(5); }
+}
+/* The lights wait until you are in the doorway. A class of their own (Doorway.jsx), not `.walk-in ~`:
+   that stops matching as the start screen goes, and the lights would begin again, full on. */
+.lights-late:not(.lights-up)::before {
+  animation-name: lights-late;
+}
+@keyframes lights-late {
+  from, 78% { opacity: 0; }
+  to { opacity: 1; }
+}

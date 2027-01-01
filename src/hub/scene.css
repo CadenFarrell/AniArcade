@@ -1,8 +1,8 @@
 /* The hub's own motion and light: the change of scene (useWipe.js), the walk in from the start
    screen, and the tiles. In the startup bundle, so keep it short. */
 
-/* The lights. Down by the swap (--swap of the way through), then up on the new screen. Opacity 0
-   is its own state, so without the animation it is simply not there. */
+/* The lights. Down by the swap (--swap), then up once the new screen is built (useWipe.js adds
+   .lights-up). Opacity 0 is its own state, so without the animation it is simply not there. */
 .lights {
   position: fixed;
   inset: 0;
@@ -15,13 +15,16 @@
   inset: 0;
   background: var(--color-canvas);
   opacity: 0;
-  animation: lights-down var(--swap) ease-in forwards, lights-up calc(var(--total) - var(--swap)) ease-in var(--swap) forwards;
+  animation: lights-down var(--swap) ease-in forwards;
+}
+.lights-up::before {
+  animation: lights-up var(--up) ease-in-out;
 }
 @keyframes lights-down {
   to { opacity: 1; }
 }
 @keyframes lights-up {
-  from, 12% { opacity: 1; }
+  from { opacity: 1; }
   to { opacity: 0; }
 }
 
@@ -31,31 +34,12 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Press start: the sign flares and the room comes up past you. */
-  .walk-in .title-sign {
-    animation: sign-flare 0.4s ease-out both;
-  }
-  .walk-in .title-room {
-    transform-origin: var(--at) 60%;
-    animation: walk-in 0.42s cubic-bezier(0.5, 0, 0.9, 0.6) both;
-  }
-  .walk-in .title-counter {
-    animation: counter-past 0.42s cubic-bezier(0.5, 0, 0.9, 0.6) both;
-  }
-  /* And the machines switch on, one after another. Brightness, never opacity: the contrast check
+  /* In from the start screen (Doorway.css): the machines switch on, one after another. Brightness,
+     never opacity: the contrast check
      samples whatever is on screen. */
   .power-on > [data-tile] {
     animation: power-on 0.3s linear calc(120ms + var(--i) * 24ms) backwards;
   }
-}
-@keyframes sign-flare {
-  40% { filter: brightness(1.8); }
-}
-@keyframes walk-in {
-  to { transform: scale(1.35); }
-}
-@keyframes counter-past {
-  to { transform: translateY(100%); }
 }
 @keyframes power-on {
   0% { filter: brightness(0.12); }

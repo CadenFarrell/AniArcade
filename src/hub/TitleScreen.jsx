@@ -28,9 +28,11 @@ import './TitleScreen.css';
 //
 // Kachi is silent here. She is the girl on the logo, so the logo itself is not here too. Her own
 // <img>, never Kachi.jsx, which would bring that file into the startup bundle.
+//
+// `door` is there once Press start is pressed: the way in, behind her (Doorway.jsx).
 const PRINT = ART.wave;
 
-export default function TitleScreen({ onStart, leaving = false }) {
+export default function TitleScreen({ onStart, door }) {
   const startRef = useRef(null);
   const [noKachi, setNoKachi] = useState(false);
   const { pool, pending } = usePosters();
@@ -48,11 +50,12 @@ export default function TitleScreen({ onStart, leaving = false }) {
   };
 
   return (
-    <main className={`title-screen ${leaving ? 'walk-in' : ''}`}>
+    <main className={`title-screen ${door ? 'walk-in' : ''}`}>
       <div className="title-room">
         <div aria-hidden="true" className="title-wall">
           <PosterWall seed="title" print={PRINT} />
         </div>
+        {door}
         {!noKachi && (
           <img src="/kachi/title-wink-3.webp" alt="" width="1000" height="1400" onError={() => setNoKachi(true)} className="title-kachi" />
         )}

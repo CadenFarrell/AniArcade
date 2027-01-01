@@ -573,7 +573,7 @@ export default function HubScreen() {
       // The list notice has been on the hub while the player picked: seen.
       dismissRefreshed();
       setGameId(id);
-      // Behind the slab, so the sheet is already up when the cover appears.
+      // Drawn only once the tile has landed: it used to open on top of the flight.
       if (!readHowToSeen(id)) setHowToFor(id);
     }, { kind: 'open', game, character: tiles[id] });
   };
@@ -717,7 +717,7 @@ export default function HubScreen() {
   if (!titleSeen) {
     content = (
       <TitleScreen
-        leaving={wiping?.scene?.kind === 'enter'}
+        door={wiping && SceneGhost.View && <SceneGhost.View {...wiping} />}
         onStart={() => wipe(() => {
           markTitleSeen();
           setTitleSeen(true);
@@ -987,7 +987,7 @@ export default function HubScreen() {
       {content}
       {/* Outside the branches: a dialog is fixed over the page whichever view is
           under it, and the feedback box opens from both the menu and a game. */}
-      {sheetGame && (
+      {sheetGame && !wiping && (
         <OnDemandDialog subject="the rules" onClose={closeSheet}>
           <HowToSheet
             game={sheetGame}
@@ -1028,11 +1028,10 @@ export default function HubScreen() {
           screen underneath would act on one the player can no longer see. */}
       {wiping && (
         <div
-          key={wiping.id}
           aria-hidden="true"
           data-wipe=""
           className="lights"
-          style={{ '--swap': `${wiping.swapMs}ms`, '--total': `${wiping.totalMs}ms` }}
+          style={{ '--swap': `${wiping.swapMs}ms`, '--up': `${wiping.upMs}ms` }}
         >
           {SceneGhost.View && wiping.scene?.game && <SceneGhost.View {...wiping} />}
         </div>

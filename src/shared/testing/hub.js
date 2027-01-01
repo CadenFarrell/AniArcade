@@ -45,14 +45,16 @@ export const tileFor = (game) => screen.getByRole('button', { name: isTile(game)
 //
 // And a press during the wipe is ignored on purpose (a player cannot reach the
 // screen under it either), so a test that presses again must wait for it to end.
-const afterWipe = () => waitFor(() => expect(document.querySelector('[data-wipe]')).toBeNull());
+// Longer than findBy's one second: the walk in from the start screen takes more than that alone.
+const WAIT = { timeout: 4000 };
+const afterWipe = () => waitFor(() => expect(document.querySelector('[data-wipe]')).toBeNull(), WAIT);
 export const findTile = async (game) => {
-  const tile = await screen.findByRole('button', { name: isTile(game) });
+  const tile = await screen.findByRole('button', { name: isTile(game) }, WAIT);
   await afterWipe();
   return tile;
 };
 export const findHub = async () => {
-  const hub = await screen.findByRole('button', { name: /^hub$/i });
+  const hub = await screen.findByRole('button', { name: /^hub$/i }, WAIT);
   await afterWipe();
   return hub;
 };

@@ -399,7 +399,12 @@ describe('how to play and feedback', () => {
     const { HOW_TO } = await game.howTo();
 
     await user.click(tileFor(game));
-    expect(await screen.findByText(HOW_TO.goal)).toBeTruthy();
+    // Not over the tile on its way to the cover: only once it has landed.
+    await screen.findByRole('button', { name: /play on this device/i });
+    expect(document.querySelector('[data-wipe]')).toBeTruthy();
+    expect(sheetHeading()).toBeNull();
+    expect(await screen.findByText(HOW_TO.goal, {}, { timeout: 3000 })).toBeTruthy();
+    expect(document.querySelector('[data-wipe]')).toBeNull();
     expect(sheetHeading()).toBeTruthy();
     // Kachi has a word about the first sheet of all, and no other.
     expect(screen.getByText(/you might even beat me/)).toBeTruthy();
@@ -411,14 +416,15 @@ describe('how to play and feedback', () => {
     await user.click(await findHub());
     await user.click(await findTile(game));
     await screen.findByRole('button', { name: /play on this device/i });
+    await findHub();
     expect(sheetHeading()).toBeNull();
     // A different game is still new.
     await user.click(await findHub());
     await user.click(await findTile(games[1]));
-    expect(await screen.findByRole('heading', { name: 'How to play' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'How to play' }, { timeout: 3000 })).toBeTruthy();
     expect(screen.queryByText(/you might even beat me/)).toBeNull();
     expect(errors).toEqual([]);
-  });
+  }, 15_000);
 
   it('keeps How to play in the top bar, on the cover and inside local setup', async () => {
     seedProfiles([makeProfile('Caden')]);
