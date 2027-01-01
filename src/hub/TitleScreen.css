@@ -1,0 +1,41 @@
+/* Kachi on the title screen (TitleScreen.jsx). Turned round, so the side where the artist's
+   drawing cuts her scarf is the screen's own right edge, and her feet are below its bottom. */
+.title-kachi {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  height: min(98dvh, 76vw);
+  width: auto;
+  max-width: none;
+  transform: scaleX(-1);
+}
+/* Upright: her head and shoulders over the words, fading out behind them. */
+@media (max-aspect-ratio: 1/1) {
+  .title-kachi {
+    inset: 1.5rem auto auto 50%;
+    height: min(82dvh, 175vw);
+    transform: translateX(-52%) scaleX(-1);
+    /* Measured up from the words, which are about 29rem tall: the title is white, as her
+       jacket is, so she has to be gone by there. */
+    mask-image: linear-gradient(#000 calc(100dvh - 31.5rem), transparent calc(100dvh - 27.5rem));
+  }
+  .title-words {
+    justify-content: flex-end;
+  }
+}
+/* A phone on its side: Press start stays in view. */
+@media (max-height: 480px) {
+  .title-words {
+    padding-block: 1rem;
+  }
+  .title-words h1 > span {
+    font-size: 3.5rem;
+  }
+  .title-words > * {
+    margin-top: 1rem;
+  }
+  .title-words > [aria-hidden],
+  .title-kana {
+    display: none;
+  }
+}

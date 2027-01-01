@@ -116,8 +116,7 @@ the title and the tile is simply taller. **The touch one is a line of its own, `
 than a child, because the marquee is `aria-hidden` and nesting the text inside would drop
 the blurb out of the button's accessible name.
 
-`ArcadeMark` is the logo on the title screen: a human-drawn, CC0 winking girl, the same picture as
-the phone icon (the hub's masthead is the top bar's brand plus the hero). The top bar and the browser
+The logo is a human-drawn, CC0 winking girl: the phone icon is her whole head, and the top bar and the browser
 tab use a closer crop, `logo-small-96.png`. Where it came from and how each icon was cut is `LOGO` in
 `shared/ui/credits.js`.
 
@@ -220,7 +219,7 @@ wide button under the hero for a day; Caden moved it here on 2026-12-26. The bot
 ## The first-visit welcome
 
 `WelcomeModal.jsx` opens over the board when this device has **no profiles at all**: "Add my
-list" (the import that makes the profile, `ListImport` with no profile), "Show me around" and "Not
+list" (the import that makes the profile, `ListImport` with no profile), "Show me the tutorial" and "Not
 now". Never over an invite — it already knows what the player came for — and once
 answered, never again (`welcomeSeen.js`, localStorage, not in `PRESERVED_KEYS`); the one-line hint and the bar's Set profile stay for later visits. The
 playtest fixtures seed profiles, so the bots never meet it, and `generic.js` denies its
@@ -238,18 +237,19 @@ the empty friends list and record, an unlock on final results, and (silent, no b
 - **She always stands behind something**, a panel's edge or the screen's: her legs stop at the picture's foot.
 - **Her styles are `Kachi.css` and `KachiTour.css`, never utilities.** A new class in any `.jsx` lands in the startup
   stylesheet, which has a tight budget. So nothing the hub loads at the start may import `Kachi.jsx`.
-- **Pictures are `public/kachi/`, about 280 KB stored on every phone**: pose-face files that share one crop, and one of her
-  scarf's tails behind any of them. A new one comes out of the script `credits.js` names, never a generator.
+- **Pictures are `public/kachi/`, about 375 KB stored on every phone**: pose-face files that share one crop, one of her
+  scarf's tails behind any of them (they end inside the picture, so nothing looks chopped), and the title screen's. Her pointing
+  arm is another character's long sleeve: her own, bent at the hip, looked short and thin when turned (Caden). A new one comes out of the script `credits.js` names, never a generator.
 - Beside a dialog's panel when the window is wide, over its top edge when not (`place="dialog"`); on a phone's rules
   sheet she is inside the part that scrolls (`place="sheet"`), so she never costs it a rule.
 - `ErrorBoundary` draws its own `<img>` and sizes it inline, and the old icon comes back if it fails.
 
-**Her tour (`KachiTour.jsx`) never opens by itself**: "Show me around" on the welcome, which comes back
-when it ends, or "Tour" in the footer. Four steps over the real menu, dimmed and inert, with a light on what she
+**Her tour (`KachiTour.jsx`) never opens by itself**: "Show me the tutorial" on the welcome, which comes back
+when it ends, or "Tutorial" in the hero banner (it was "Tour" in the footer, where nobody saw it). Four steps over the real menu, dimmed and inert, with a light on what she
 points at: the first tile, Friends, the trophy (found by `data-tile` and `data-tour`). Tapping the lit thing is Next and
 opens nothing (Caden); other taps do nothing. No trophy without a profile, so that step lights Set profile; no Friends step in a build
 without online; and every step reads well with no light at all. `tourLayout.js` decides where she, the light and the words go,
-and holds the rule that nothing covers what she points at: she shrinks, turns round or puts her hand down first. It works in
+and holds the rule that nothing covers what she points at: she shrinks, turns round or puts her hand down first. On a phone the cut edge at her hips stays behind the words' box. It works in
 pixels, so it is handed the page's rem, which grows on tablets and monitors.
 
 ## How to play, and feedback
@@ -270,7 +270,7 @@ feedback box opens from the menu's footer ("Feedback", beside Credits) and from 
 unless passed `{ showHowTo: true }`; the bots close a sheet by "Got it"
 (`playtest/core/generic.js`'s `closeRulesSheet`) and never open one.
 
-**The footer says what the arcade is, and links Tour, Feedback, Privacy and Credits.** Its sentence
+**The footer says what the arcade is, and links Feedback, Privacy and Credits.** Its sentence
 is the disclaimer ("A fan project, not affiliated with any studio or list site"), on the page
 because one behind a link is seen by nobody; the full sentence opens `CreditsModal`.
 `PrivacyModal.jsx` is the privacy note (on demand since 2026-12-06 with the other footer
@@ -284,10 +284,12 @@ sentence in the same commit.
 
 **`TitleScreen` shows once per browser session** (`titleSeen.js`, sessionStorage): right on
 a fresh visit, wrong on a refresh mid-game night. Its press is also the user gesture the
-sound engine needs, so the hub's first tap is not the one sound nobody hears.
+sound engine needs, so the hub's first tap is not the one sound nobody hears. Kachi stands on it, big and
+silent, in place of the logo (Caden, 2026-12-31): a plain `<img>`, placed by `TitleScreen.css`. Upright she fades
+out above the title, which is white like her jacket, so longer words there mean moving the fade.
 
 **The hero is height-capped (`h-36 sm:h-48`)** because the hub's height belongs to the board;
-it carries the page's one h1 over a wall of the player's covers (`PosterWall`), dark on the left
+it carries the page's one h1 and the Tutorial button over a wall of the player's covers (`PosterWall`), dark on the left
 where the words are.
 
 **`useWipe` is timers, never `animationend`.** It swaps the screen at `SWAP_MS`, while the

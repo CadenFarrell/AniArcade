@@ -73,18 +73,19 @@ export const ART = {
 // apple-touch-icon's corners are filled with the line pink, as iOS rounds it again itself.
 //
 // Kachi (components/Kachi.jsx) is the same character, large. Every public/kachi/*.webp is made
-// by "make kachi.cjs" (kept with the originals in Pictures/AniArcade logos/kachi pointing),
-// from the pack's "pl4 <name>.png", 2000x3000, and nothing in them is generated:
+// by "make kachi 2.cjs" (kept with the originals in Pictures/AniArcade logos/kachi pointing),
+// from the pack's 2000x3000 drawings, and nothing in them is generated:
 //   the face        wink ← concept   grin ← normal   happy ← happy   worry ← worry   surprise ← surprise
-//   tails.webp      her scarf's two long tails, taken out of "pl4 normal" into a picture of their
-//                   own that sits behind any pose. The left one was cut off by the edge of the
-//                   drawing, so it is cut again to a point; the gap behind her arm is filled.
-//   rest-*          her own pose, hands on hips, without the tails
-//   side-*, up-*    her own right arm turned at the shoulder, 80 and 118 degrees. THE HAND IS
-//                   ANOTHER CHARACTER'S: "pl2 concept.png" (same artist, same pack), turned,
-//                   flipped, 1.25x, its teal made her pink. Her jacket side, hip and underarm
-//                   lines are carried on across the hole the lowered arm leaves.
-// All the same crop (1880x1730, its left edge where the drawing's is), 695x640, WebP 74.
+//   title-wink      the whole of "pl4 concept" with its long scarf, for the title screen
+//   tails-2         her scarf's two long tails, taken out of "pl4 normal" into a picture of their
+//                   own that sits behind any pose, and ended with a hem inside the picture
+//   rest-*-2        her own pose, hands on hips, without the tails
+//   side-*-2, up-*-2   THE ARM AND HAND ARE OTHER CHARACTERS' (same artist, same pack), recoloured
+//                   to her pink: the long sleeve and cuff are "pl5.png"'s, bent to her shoulder by
+//                   moving its edges apart (her own bent arm, turned, looked short and thin), and
+//                   the hand is "pl2 concept.png"'s, flipped. Her jacket side and hip lines are
+//                   carried on across the hole her lowered arm leaves.
+// All but title-wink are one crop (2200x1730, from 380 left of the drawing), 814x640, WebP 74.
 export const LOGO = {
   src: '/icons/logo-512.png',
   title: 'Visual novel Character Sprite',

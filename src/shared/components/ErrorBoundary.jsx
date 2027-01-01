@@ -17,14 +17,15 @@ function ErrorMark({ face, icon, tone }) {
     return (
       <div className="mb-5 overflow-hidden border-b border-line-strong" style={{ height: '8.5rem' }}>
         <img
-          src={`/kachi/rest-${face}.webp`}
+          src={`/kachi/rest-${face}-2.webp`}
           alt=""
-          width="695"
+          width="814"
           height="640"
           onError={() => setFailed(true)}
           className="mx-auto"
-          // Taller than its box: the line hides where the drawing stops.
-          style={{ height: '10.5rem', width: 'auto', maxWidth: 'none' }}
+          // Taller than its box: the line hides where the drawing stops. Shifted because
+          // she stands right of the picture's middle, which leaves room for her arm.
+          style={{ height: '10.5rem', width: 'auto', maxWidth: 'none', transform: 'translateX(-7%)' }}
         />
       </div>
     );

@@ -14,14 +14,15 @@
 
 const GAP = 12;
 const BAR = 56; // the top bar, which nothing of hers may cover; like the widths, at a 16px rem
-const ASPECT = 1880 / 1730;
+const ASPECT = 2200 / 1730;
 // Fractions of her picture: what each pose covers across, and where its fingertip is.
 const POSES = {
-  rest: { left: 0.19, right: 0.745 },
-  side: { left: 0.037, right: 0.745, tip: { x: 0.037, y: 0.47 } },
-  up: { left: 0.154, right: 0.745, tip: { x: 0.154, y: 0.245 } },
+  rest: { left: 0.335, right: 0.805 },
+  side: { left: 0.055, right: 0.805, tip: { x: 0.055, y: 0.469 } },
+  up: { left: 0.227, right: 0.805, tip: { x: 0.229, y: 0.134 } },
 };
-const HAIR_OFF = 0.055; // how much of her may pass the side of the screen
+const HAIR_OFF = 0.045; // how much of her may pass the side of the screen
+const HIPS = [0.445, 0.736]; // where her drawing stops, along its bottom edge
 const TAILS_FROM = 0.42; // the scarf's tails are below this
 const SIZES = { most: 620, least: 110 };
 
@@ -42,7 +43,7 @@ const across = (fig, flip, a, b, top = 0) => {
   return box(fig.left + l * fig.width, fig.top + top * fig.height, (r - l) * fig.width, (1 - top) * fig.height);
 };
 
-function figureAt({ h, flip, target, floor, vw, room }) {
+function figureAt({ h, flip, target, floor, vw, room, ledge = null }) {
   const w = h * ASPECT;
   const top = floor - h;
   const midY = target && (target.top + target.bottom) / 2;
@@ -62,8 +63,14 @@ function figureAt({ h, flip, target, floor, vw, room }) {
   }
   // Onto the screen: all of her, less a little hair.
   const ends = [edge(p.left), edge(p.right)].sort((a, b) => a - b);
-  const lo = -HAIR_OFF * w - ends[0];
-  const hi = vw + HAIR_OFF * w - ends[1];
+  let lo = -HAIR_OFF * w - ends[0];
+  let hi = vw + HAIR_OFF * w - ends[1];
+  // And the cut edge at her hips behind the box she stands on, where there is one.
+  if (ledge) {
+    const hips = HIPS.map(edge).sort((a, b) => a - b);
+    lo = Math.max(lo, ledge.left - hips[0]);
+    hi = Math.min(hi, ledge.right - hips[1]);
+  }
   if (lo > hi) return null;
   const fig = box(clamp(left, lo, hi), top, w, h);
   const ink = across(fig, flip, p.left, p.right);
@@ -97,9 +104,9 @@ export function tourLayout({ vw, vh, rem = 16, target = null, bubbleHeight }) {
     const prefer = target ? (target.left + target.right) / 2 > vw / 2 : false;
     for (let h = most; h >= SIZES.least; h -= 8) {
       for (const flip of [prefer, !prefer]) {
-        const at = figureAt({ h, flip, target, floor: low.top + 2, vw, room: { left: 0, right: vw } });
+        const at = figureAt({ h, flip, target, floor: low.top + 2, vw, room: { left: 0, right: vw }, ledge: low });
         if (!at || overlaps(at.ink, near)) continue;
-        return { bubble: { ...low, tail: tailOn(at, low, 'top') }, figure: dress(at, { near, vw, ledge: low }) };
+        return { bubble: { ...low, tail: tailOn(at, low, 'top') }, figure: dress(at, near) };
       }
     }
     return { bubble: low, figure: null };
@@ -121,7 +128,7 @@ export function tourLayout({ vw, vh, rem = 16, target = null, bubbleHeight }) {
       if (left < GAP || left + bw > vw - GAP) continue;
       const bubble = box(left, clamp(at.fig.top + 0.3 * h - bh / 3, bar + GAP, vh - GAP - bh), bw, bh);
       if (bubble.top < 0 || overlaps(bubble, near)) continue;
-      return { bubble: { ...bubble, tail: tailOn(at, bubble, at.flip ? 'right' : 'left') }, figure: dress(at, { near, vw, ledge: null }) };
+      return { bubble: { ...bubble, tail: tailOn(at, bubble, at.flip ? 'right' : 'left') }, figure: dress(at, near) };
     }
   }
   // No room for her: the words alone, wherever they leave the thing in sight.
@@ -133,18 +140,14 @@ export function tourLayout({ vw, vh, rem = 16, target = null, bubbleHeight }) {
 // At her chin when beside her, under her when she stands behind the box.
 function tailOn({ fig, flip }, bubble, edge) {
   if (edge === 'top') {
-    const x = fig.left + (flip ? 0.53 : 0.47) * fig.width;
+    const x = fig.left + (flip ? 0.425 : 0.575) * fig.width;
     return { edge, at: clamp(x - bubble.left, 28, bubble.width - 28) };
   }
   return { edge, at: clamp(fig.top + 0.36 * fig.height - bubble.top, 24, bubble.height - 24) };
 }
 
-// The tails only where they cover nothing and their cut end is hidden: under the screen's
-// edge, or behind the box she stands on (`ledge`).
-function dress({ fig, pose, flip }, { near, vw, ledge }) {
-  const scarf = across(fig, flip, 0.005, 0.98, TAILS_FROM);
-  const end = across(fig, flip, 0.9, 0.98, 0.9);
-  const hidden = !ledge || (end.left >= ledge.left + 16 && end.right <= ledge.right - 16) || end.left >= vw || end.right <= 0
-    || (ledge.width > vw - 3 * GAP);
-  return { left: fig.left, top: fig.top, width: fig.width, height: fig.height, pose, flip, tails: hidden && !overlaps(scarf, near) };
+// Her scarf's tails, unless they would cover what she points at.
+function dress({ fig, pose, flip }, near) {
+  const scarf = across(fig, flip, 0.213, 0.966, TAILS_FROM);
+  return { left: fig.left, top: fig.top, width: fig.width, height: fig.height, pose, flip, tails: !overlaps(scarf, near) };
 }

@@ -1,13 +1,13 @@
 /* Kachi and her speech bubble (Kachi.jsx, which says why these are not utilities).
 
-   Every picture is the same 1880 x 1730 crop, so the tails line up behind any pose.
-   Without them she fills 19% to 75% of its width: --kachi-h is the whole height, and
-   her body is about 0.6 of that across. */
+   Every picture is the same 2200 x 1730 crop, so the tails line up behind any pose.
+   --kachi-h is the whole height. Across, in the same unit, her body at rest is 0.43 to 1.02
+   and her scarf 0.27 to 1.23: the space on her left is for her arm. */
 .kachi-figure {
   position: relative;
   flex: none;
   height: var(--kachi-h);
-  width: calc(var(--kachi-h) * 1.0867);
+  width: calc(var(--kachi-h) * 1.2717);
   pointer-events: none;
 }
 .kachi-figure img {
@@ -73,8 +73,8 @@
 }
 .kachi-stage > .kachi-figure,
 .kachi-sheet > .kachi-figure {
-  margin-left: -1.25rem;
-  margin-right: -2.25rem;
+  margin-left: -2.5rem;
+  margin-right: -2rem;
 }
 .kachi-stage > .kachi-bubble,
 .kachi-sheet > .kachi-bubble {
@@ -89,8 +89,8 @@
   justify-content: flex-start;
 }
 .kachi-right.kachi-stage > .kachi-figure {
-  margin-left: -2.25rem;
-  margin-right: -1.25rem;
+  margin-left: -2rem;
+  margin-right: -2.5rem;
 }
 .kachi-right.kachi-stage > .kachi-bubble {
   margin: 0.625rem 0 0.625rem 0.75rem;
@@ -107,10 +107,10 @@
   }
   .kachi-stage > .kachi-figure,
   .kachi-right.kachi-stage > .kachi-figure {
-    margin-inline: -1rem -3rem;
+    margin-inline: -3.4rem -2.6rem;
   }
   .kachi-right.kachi-stage > .kachi-figure {
-    margin-inline: -3rem -1rem;
+    margin-inline: -2.6rem -3.4rem;
   }
   .kachi-stage > .kachi-bubble {
     font-size: 1rem;
@@ -146,8 +146,8 @@
   align-items: flex-end;
 }
 .kachi-dialog > .kachi-figure {
-  margin-left: -1.75rem;
-  margin-right: -2.25rem;
+  margin-left: -3.1rem;
+  margin-right: -2.4rem;
 }
 .kachi-dialog > .kachi-bubble {
   flex: 1;
@@ -170,12 +170,12 @@
     display: block;
   }
   .kachi-dialog > .kachi-figure {
-    --kachi-h: min(68dvh, calc((50vw - var(--half)) * 1.6));
+    --kachi-h: min(68dvh, calc((50vw - var(--half)) * 1.33));
     position: fixed;
     bottom: 0;
     right: calc(50% + var(--half));
     z-index: -1;
-    margin: 0 calc(var(--kachi-h) * -0.27) 0 0;
+    margin: 0 calc(var(--kachi-h) * -0.245) 0 0;
   }
   .kachi-dialog > .kachi-bubble {
     margin-bottom: 1rem;
@@ -194,12 +194,12 @@
     clip-path: none;
   }
   .kachi-sheet > .kachi-figure {
-    --kachi-h: min(68dvh, calc((50vw - var(--half)) * 1.6));
+    --kachi-h: min(68dvh, calc((50vw - var(--half)) * 1.33));
     position: fixed;
     bottom: 0;
     right: calc(50% + var(--half));
     z-index: -1;
-    margin: 0 calc(var(--kachi-h) * -0.27) 0 0;
+    margin: 0 calc(var(--kachi-h) * -0.245) 0 0;
   }
   .kachi-sheet > .kachi-bubble {
     margin: 0;

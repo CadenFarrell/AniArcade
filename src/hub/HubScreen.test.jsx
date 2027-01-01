@@ -102,18 +102,18 @@ describe('hub', () => {
     const user = userEvent.setup();
     renderArcade(<HubScreen />);
     expect(await screen.findByText('Kachi')).toBeTruthy();
-    await user.click(screen.getByRole('button', { name: 'Show me around' }));
+    await user.click(screen.getByRole('button', { name: 'Show me the tutorial' }));
     expect(await screen.findByRole('dialog', { name: 'Pick a game' })).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Skip' }));
     expect(screen.getByRole('heading', { name: 'Welcome to AniArcade' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Add my list' })).toBeTruthy();
   });
 
-  it('opens the tour again from the footer', async () => {
+  it('opens the tour again from the banner', async () => {
     seedProfiles([makeProfile('Caden')]);
     const user = userEvent.setup();
     renderArcade(<HubScreen />);
-    await user.click(screen.getByRole('button', { name: 'Tour' }));
+    await user.click(screen.getByRole('button', { name: 'Tutorial' }));
     expect(await screen.findByRole('dialog', { name: 'Pick a game' })).toBeTruthy();
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).toBeNull();

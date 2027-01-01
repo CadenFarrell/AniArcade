@@ -7,7 +7,7 @@ import './KachiTour.css';
 import { bubbleWidth, tourLayout } from './tourLayout';
 
 // The tour: Kachi walks the real menu, dimmed, with a light on whatever she is talking
-// about. From "Show me around" on the welcome or "Tour" in the hub's footer, never by
+// about. From "Show me the tutorial" on the welcome or "Tutorial" in the hub's banner, never by
 // itself: a tour nobody asked for was turned down (2026-12-27, players skip long
 // directions), and this one exists because it is only ever a press away.
 //
@@ -117,7 +117,7 @@ export default function KachiTour({ onClose }) {
     };
   }, [measure, panelRef]);
 
-  // The page goes back to where it was, so the footer's "Tour" is under the same finger.
+  // The page goes back to where it was, so the banner's "Tutorial" is under the same finger.
   // Read in the first draw, before the first step has scrolled anything.
   const [was] = useState(() => window.scrollY);
   useEffect(() => () => {

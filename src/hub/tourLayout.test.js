@@ -19,7 +19,7 @@ function targets(vw) {
 }
 
 // Her body and arm, as drawn: the fractions of her picture each pose fills.
-const INK = { rest: [0.19, 0.745], side: [0.037, 0.745], up: [0.154, 0.745] };
+const INK = { rest: [0.335, 0.805], side: [0.055, 0.805], up: [0.227, 0.805] };
 function inkOf(f) {
   const [a, b] = INK[f.pose];
   const [l, r] = f.flip ? [1 - b, 1 - a] : [a, b];
@@ -50,6 +50,12 @@ describe('tourLayout', () => {
     expect(ink.left).toBeGreaterThanOrEqual(-0.06 * figure.width);
     expect(ink.right).toBeLessThanOrEqual(vw + 0.06 * figure.width);
     expect(figure.top + figure.height).toBeCloseTo(isStacked({ vw, vh }) ? bubble.top + 2 : vh, 5);
+    // Nor does the cut edge at her hips show beside the box.
+    if (isStacked({ vw, vh })) {
+      const hips = (figure.flip ? [1 - 0.736, 1 - 0.445] : [0.445, 0.736]).map((f) => figure.left + f * figure.width);
+      expect(hips[0]).toBeGreaterThanOrEqual(bubble.left - 0.01);
+      expect(hips[1]).toBeLessThanOrEqual(bubble.right + 0.01);
+    }
     if (!target) expect(figure.pose).toBe('rest');
   });
 

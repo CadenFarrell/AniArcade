@@ -358,7 +358,7 @@ function GameCard({ game, character, captioned, onPick, pinned, onPin, className
 // words are, and the page's one h1. Height-capped so the board still sits above a
 // laptop's fold — the hub's height is spent on games, and this is the masthead,
 // not the content.
-function Hero() {
+function Hero({ onTutorial }) {
   return (
     <section
       className="relative isolate mb-6 h-36 overflow-hidden rounded-3xl border border-ink bg-surface
@@ -373,9 +373,16 @@ function Hero() {
         <h1 className="font-display text-4xl font-bold leading-none text-fg-strong sm:text-5xl">
           Pick a game
         </h1>
-        <p className="mt-2 max-w-[12rem] text-sm text-fg-body sm:max-w-xs">
+        <p className="mt-2 max-w-[9.5rem] text-sm text-fg-body sm:max-w-xs">
           Party games built from your anime list.
         </p>
+      </div>
+      {/* Kachi's tour. It was a word in the footer, where nobody saw it. */}
+      <div className="absolute right-3 bottom-3">
+        <Button variant="secondary" onClick={onTutorial}>
+          <Icon name="help" className="mr-2" />
+          Tutorial
+        </Button>
       </div>
     </section>
   );
@@ -782,7 +789,7 @@ export default function HubScreen() {
         {/* xl: the top bar's own width (5xl, 6xl on a wide desktop), which
             seven across needs. */}
         <Screen center width="xl">
-          <Hero />
+          <Hero onTutorial={() => setTouring(true)} />
 
           {/* The only thing left of the old full-width profile card. It points at
               the bar once and then never appears again. It is also all a player
@@ -855,9 +862,6 @@ export default function HubScreen() {
                 took the first line with one link, and left the other two alone
                 on the second. */}
             <span className="flex items-center gap-x-2">
-              <button type="button" onClick={() => setTouring(true)} className={FOOTER_LINK}>
-                Tour
-              </button>
               <button type="button" onClick={() => setFeedback({ gameId: '' })} className={FOOTER_LINK}>
                 Feedback
               </button>

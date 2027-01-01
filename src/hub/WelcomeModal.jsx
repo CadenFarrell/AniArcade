@@ -66,7 +66,7 @@ export default function WelcomeModal({ onClose, onTour }) {
         onClick={onTour}
         className="focus-pop mt-5 min-h-6 w-full rounded-pop-sm text-sm font-bold text-fg-body hover:text-fg-strong"
       >
-        Show me around
+        Show me the tutorial
       </button>
       <button
         type="button"

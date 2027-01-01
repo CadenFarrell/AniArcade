@@ -20,7 +20,7 @@
 // / fill-current — the ONE place the app uses currentColor, deliberately: an
 // inline icon is part of the text it sits in, so it has to follow that text's
 // colour through every button variant, hover and disabled state. Standalone art
-// (ArcadeMark, the mute glyph) still paints with token classes.
+// (the mute glyph) still paints with token classes.
 
 export const VIEWBOX = '0 0 24 24';
 
