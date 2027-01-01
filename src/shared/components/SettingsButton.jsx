@@ -1,24 +1,23 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useSound } from '../context/soundContext';
 import { useProfileStore } from '../context/profileContext';
-import { BACK, useBrowserBack } from '../hooks/useBrowserBack';
 import { useConfirm } from '../hooks/useConfirm';
 import { DEFAULT_MUSIC, setMusicPrefs } from '../services/musicState';
 import { DEFAULT_SETTINGS, setSettings, settings } from '../services/settings';
+import { Modal } from '../ui';
 
 // The gear at the end of the top bar, on every screen, mid-game too. It replaced a
 // speaker and a music note (Caden, 2027-01-01): one thing on a phone's tight bar.
 //
-// A panel hung under the button, never a Modal: the bar's backdrop-blur makes it the
-// containing block for `fixed` children (styling-assets.md), so a modal opened from
-// inside it would be drawn inside a 56px strip. Escape, back and a press anywhere
-// else close it. The "Reset settings" question IS a modal, so it is drawn on the
-// body, and the panel closes first, or the press on its own button would close it.
+// It opens the same big window as How to play (Sheet.jsx). Drawn on the BODY, and the
+// reset's question beside it: the bar's backdrop-blur makes it the containing block for
+// `fixed` children (styling-assets.md), so a dialog inside it would fill a 56px strip.
 //
-// What is in the panel is a chunk of its own (SettingsPanel.jsx), fetched with the
-// hub's other on-demand views. Not lazyGame: a failed download there is thrown, and
-// up here the nearest boundary is the whole arcade's.
+// The window is a chunk of its own (SettingsPanel.jsx), fetched with the hub's other
+// on-demand views. Not lazyGame: a failed download there is thrown, and up here the
+// nearest boundary is the whole arcade's. While it loads the gear only dims: a "Loading"
+// dialog would take the focus, and the window after it could not give it back to the gear.
 export default function SettingsButton({ inGame = false }) {
   const { muted, setMuted } = useSound();
   const { setNameStyle } = useProfileStore();
@@ -26,38 +25,17 @@ export default function SettingsButton({ inGame = false }) {
   const [open, setOpen] = useState(false);
   const [Panel, setPanel] = useState(null);
   const [failed, setFailed] = useState(false);
-  const wrap = useRef(null);
-  const button = useRef(null);
-  const panelId = useId();
-  useBrowserBack(open ? () => setOpen(false) : null, BACK.DIALOG);
+  const close = () => setOpen(false);
+  const loading = open && !Panel && !failed;
 
-  useEffect(() => {
-    if (!open) return undefined;
-    const onDown = (e) => { if (!wrap.current?.contains(e.target)) setOpen(false); };
-    const onKey = (e) => {
-      if (e.key !== 'Escape') return;
-      setOpen(false);
-      button.current?.focus();
-    };
-    document.addEventListener('pointerdown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('pointerdown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [open]);
-
-  const toggle = () => {
-    setOpen((o) => !o);
+  const show = () => {
+    setOpen(true);
     if (Panel) return;
     setFailed(false);
     import('./SettingsPanel').then((m) => setPanel(() => m.default), () => setFailed(true));
   };
 
   const reset = () => {
-    // Before the question, so closing it has somewhere to put focus back.
-    button.current?.focus();
-    setOpen(false);
     ask({
       title: 'Reset settings?',
       message: `Everything in Settings goes back to how it started.${
@@ -74,17 +52,16 @@ export default function SettingsButton({ inGame = false }) {
   };
 
   return (
-    <div ref={wrap} className="relative">
+    <>
       <button
-        ref={button}
         type="button"
-        onClick={toggle}
-        aria-expanded={open}
-        aria-controls={open ? panelId : undefined}
+        onClick={show}
+        aria-haspopup="dialog"
+        aria-busy={loading || undefined}
         aria-label={muted ? 'Settings. Sound is off' : 'Settings'}
         title={muted ? 'Settings. Sound is off' : 'Settings'}
         className="group focus-pop relative grid h-10 w-10 place-items-center rounded-pop-sm
-          transition-colors hover:bg-wash"
+          transition-colors hover:bg-wash aria-busy:opacity-50"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true" className="h-6 w-6 fill-none stroke-fg-icon transition-colors group-hover:stroke-fg-strong">
           <path
@@ -102,23 +79,20 @@ export default function SettingsButton({ inGame = false }) {
         )}
       </button>
 
-      {open && (
-        <div
-          id={panelId}
-          role="group"
-          aria-label="Settings"
-          className="card-pop absolute right-0 top-12 z-50 max-h-[calc(100dvh-4.5rem)] w-80 max-w-[calc(100vw-1rem)]
-            overflow-y-auto overscroll-contain border-[3px] p-4 shadow-pop"
-        >
-          {Panel && <Panel inGame={inGame} onReset={reset} />}
-          {!Panel && (
-            <p role="status" className="text-sm text-fg-body">
-              {failed ? 'Couldn’t load the settings. Check your connection, then open this again.' : 'Loading settings…'}
-            </p>
+      {createPortal(
+        <>
+          {open && Panel && <Panel inGame={inGame} onReset={reset} onClose={close} />}
+          {open && failed && (
+            <Modal onClose={close} width="sm">
+              <p role="alert" className="text-fg-body">
+                Couldn’t load the settings. Check your connection, then open this again.
+              </p>
+            </Modal>
           )}
-        </div>
+          {dialog}
+        </>,
+        document.body,
       )}
-      {dialog && createPortal(dialog, document.body)}
-    </div>
+    </>
   );
 }

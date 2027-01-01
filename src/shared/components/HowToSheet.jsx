@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Badge, Button, Modal } from '../ui';
+import { Badge, Button } from '../ui';
 import Kachi from './Kachi';
+import Sheet, { SheetList } from './Sheet';
 
 // A game's rules, as one dialog: the goal, a round, the scoring, and only the
 // settings that change how it plays. The text is the game's own `howTo.js`
@@ -17,8 +18,7 @@ import Kachi from './Kachi';
 // the sheets were long; every page was drawn as tall as the longest, which left
 // most of them blank, and "Got it" was a small link until the last. A sheet is
 // 150 words at most now (hub/howTo.test.js), so the whole of it is one short
-// read, in two columns on a computer. The panel is capped to the screen and only the rules scroll, on a phone
-// too small for them, so the heading and "Got it" are always in view.
+// read. The window itself is Sheet.jsx.
 //
 // Exactly one button named "Got it": the playtest bots close the sheet by it
 // (playtest/core/generic.js's closeRulesSheet).
@@ -43,71 +43,40 @@ export default function HowToSheet({ game, first = false, onClose, onFeedback })
   const { howTo, failed } = state;
 
   return (
-    // max-h-full against Modal's fixed scrim (inset-0, py-8): the panel never
-    // runs past the screen, and the flex column hands any shortfall to the
-    // rules alone.
-    <Modal onClose={onClose} width="lg" className="flex max-h-full flex-col">
-      {/* One line, name and all: every line up here costs a phone a rule. */}
-      <div className="mb-2 flex shrink-0 flex-wrap items-baseline justify-between gap-x-3">
-        <h2 className="font-display text-2xl font-bold text-fg-strong sm:text-3xl">How to play</h2>
-        <p className="font-display text-base font-bold text-fg-body">{game.title}</p>
-      </div>
-
-      {/* Focusable, so a keyboard can scroll it on a screen too short for it. */}
-      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
-      <div className="focus-pop min-h-0 flex-1 overflow-y-auto" role="region" aria-label="The rules" tabIndex={0}>
-        {howTo ? (
-          <>
-            {first && <Kachi look="rest-grin" place="sheet">Read this once and you might even beat me.</Kachi>}
-            <p className="mb-2 text-base text-fg-strong">{howTo.goal}</p>
-            {howTo.players && <Badge>{howTo.players}</Badge>}
-            {/* Two columns where there is room, so a computer never scrolls. */}
-            <div className="mt-3 gap-x-6 sm:columns-2">
-              {howTo.sections.map((section) => (
-                <RulesCard key={section.title} title={section.title} items={section.items} />
-              ))}
-            </div>
-          </>
-        ) : (
-          <p className="text-fg-body">
-            {failed
-              ? 'The rules couldn’t load. Check your connection and open How to play again.'
-              : 'Loading the rules…'}
-          </p>
-        )}
-      </div>
-
-      <div className="mt-3 shrink-0">
-        <Button variant="primary" size="xl" fullWidth onClick={onClose}>Got it</Button>
-        {onFeedback && (
-          <p className="mt-2 flex flex-wrap items-center justify-center gap-x-1 text-sm text-fg-subtle">
-            <span>Something unclear?</span>
-            <TextLink onClick={onFeedback}>Send feedback</TextLink>
-          </p>
-        )}
-      </div>
-    </Modal>
-  );
-}
-
-// One section, boxed: a heading alone over plain lines did not read as separate
-// parts (Caden's playtest, 2026-12-26). Not SheetSection, which Credits and
-// Privacy share: those are prose to scroll, this is a card to glance at.
-function RulesCard({ title, items }) {
-  return (
-    <section className="mb-3 break-inside-avoid overflow-hidden rounded-pop-sm border border-line-strong bg-surface-2">
-      <h3 className="bg-ink px-3 py-1 font-display text-base font-bold text-paper">{title}</h3>
-      {/* Bullets drawn by hand: list markers are styles nothing else on the hub's
-          first screen uses, and its budget is full (.size-limit.js). */}
-      <ul className="space-y-2 px-3 py-2 text-sm">
-        {items.map((item) => (
-          <li key={item} className="flex gap-2 leading-snug text-fg-body">
-            <span aria-hidden="true" className="text-pop-pink">•</span>
-            <span>{item}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <Sheet
+      title="How to play"
+      aside={game.title}
+      label="The rules"
+      onClose={onClose}
+      intro={howTo ? (
+        <>
+          {first && <Kachi look="rest-grin" place="sheet">Read this once and you might even beat me.</Kachi>}
+          <p className="mb-2 text-base text-fg-strong">{howTo.goal}</p>
+          {howTo.players && <Badge>{howTo.players}</Badge>}
+        </>
+      ) : (
+        <p className="text-fg-body">
+          {failed
+            ? 'The rules couldn’t load. Check your connection and open How to play again.'
+            : 'Loading the rules…'}
+        </p>
+      )}
+      footer={(
+        <>
+          <Button variant="primary" size="xl" fullWidth onClick={onClose}>Got it</Button>
+          {onFeedback && (
+            <p className="mt-2 flex flex-wrap items-center justify-center gap-x-1 text-sm text-fg-subtle">
+              <span>Something unclear?</span>
+              <TextLink onClick={onFeedback}>Send feedback</TextLink>
+            </p>
+          )}
+        </>
+      )}
+    >
+      {howTo?.sections.map((section) => (
+        <SheetList key={section.title} title={section.title} items={section.items} />
+      ))}
+    </Sheet>
   );
 }
 

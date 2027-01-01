@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from 'react';
 import { useOnline } from '../hooks/useOnline';
 import { LIMITS, reportsConfigured, sendReport } from '../services/reports';
 import { Banner, Button, Field, Label, Modal, Select, Textarea } from '../ui';
+import Sheet from './Sheet';
 
 // A short note from a player to whoever runs the arcade, about one game or the
 // whole thing. Saved write-only through services/reports.js and read in the
@@ -58,11 +59,22 @@ export default function FeedbackModal({ games = [], gameId = '', onClose }) {
   }
 
   return (
-    <Modal onClose={onClose} width="md" closeOnBackdrop={!trimmed}>
-      <h2 className="mb-2 font-display text-3xl font-bold text-fg-strong">Send feedback</h2>
-      <p className="mb-5 text-fg-body">
-        Tell us about a bug, a confusing rule or an idea. Your name isn’t sent.
-      </p>
+    <Sheet
+      title="Send feedback"
+      label="Your feedback"
+      columns={false}
+      onClose={onClose}
+      closeOnBackdrop={!trimmed}
+      intro={<p className="mb-4 text-base text-fg-body">Tell us about a bug, a confusing rule or an idea. Your name isn’t sent.</p>}
+      footer={(
+        <div className="flex gap-3">
+          <Button variant="secondary" size="lg" onClick={onClose}>Cancel</Button>
+          <Button variant="primary" size="lg" disabled={!canSend} onClick={send} className="flex-1">
+            {status === 'sending' ? 'Sending…' : 'Send'}
+          </Button>
+        </div>
+      )}
+    >
 
       {!online && (
         <Banner tone="warning" className="mb-4">You’re offline. Feedback can be sent once you have signal again.</Banner>
@@ -86,19 +98,14 @@ export default function FeedbackModal({ games = [], gameId = '', onClose }) {
       <Label htmlFor={textId}>Your message</Label>
       <Textarea
         id={textId}
-        rows={5}
+        rows={8}
         maxLength={LIMITS.text}
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
-      <p className="mt-1 mb-5 text-right text-xs text-fg-subtle">
+      <p className="mt-1 text-right text-xs text-fg-subtle">
         {text.length} / {LIMITS.text}
       </p>
-
-      <Button variant="primary" fullWidth disabled={!canSend} onClick={send} className="mb-3">
-        {status === 'sending' ? 'Sending…' : 'Send'}
-      </Button>
-      <Button variant="secondary" fullWidth onClick={onClose}>Cancel</Button>
-    </Modal>
+    </Sheet>
   );
 }

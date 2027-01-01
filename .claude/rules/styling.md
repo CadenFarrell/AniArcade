@@ -56,6 +56,11 @@ forced-colours user gets. It fires on `:focus`, not `:focus-visible`, so pointer
 too, and `NumberInput` applies it only while the value is valid (or it repaints the red error
 border).
 
+**Long popups are all `shared/components/Sheet.jsx`** (Caden, 2027-01-01): How to play, Settings, Privacy,
+Credits and Feedback share one size, boxed cards in two columns (one on a phone), and a closing button that
+stays in view while the middle scrolls. A new one uses it too, with `SheetList` for lines and `SheetCard` for
+controls. Short questions stay `ConfirmDialog`.
+
 **Motion is from-state only**, so reduced motion leaves the finished picture: `screen-in` on
 `Screen` (clip-path and opacity, NEVER `transform` — a transformed ancestor becomes the
 containing block for `fixed` descendants and a modal jumps); the hub's change of scene (timers in

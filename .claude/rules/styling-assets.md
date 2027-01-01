@@ -123,8 +123,8 @@ changed file ships under a new `-vN` name (`credits.test.js` pins the pattern). 
 "Sound" mutes the music too (`onMuteChange`), and "Music" is its own switch and volume.
 
 **Settings: one gear in `TopBar`** (`SettingsButton.jsx`, Caden 2027-01-01), on every screen, in place of a
-speaker and a music note. A panel under the button, never a Modal (the bar's blur traps `fixed`), its body a
-chunk of its own (`SettingsPanel.jsx`). `services/settings.js` is the store (`aniarcade_settings`): per device,
+speaker and a music note. It opens a `Sheet.jsx` window drawn on the body (inside the bar its blur would trap
+`fixed`), a chunk of its own (`SettingsPanel.jsx`). `services/settings.js` is the store (`aniarcade_settings`): per device,
 never in the Google save, and kept by a crash reset so nobody is shown online who chose not to be. Mute, music
 and character names keep their own keys. What each does:
 

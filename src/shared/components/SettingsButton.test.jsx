@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import ProfileProvider from '../context/ProfileProvider';
 import SoundProvider from '../context/SoundProvider';
@@ -41,7 +41,7 @@ it('changes each setting, keeps it, and puts them all back', async () => {
   await user.click(box('Animations'));
   await user.click(box('Appear offline'));
   await user.selectOptions(screen.getByLabelText('Text size'), 'Larger');
-  await user.selectOptions(screen.getByLabelText('Character names'), 'Japanese way (Satoshi)');
+  await user.selectOptions(screen.getByLabelText('Character names'), 'Japanese');
 
   expect(stored('aniarcade_settings')).toEqual({ ...DEFAULT_SETTINGS, animations: false, text: 'larger', offline: true });
   expect([stored('aniarcade_sound_muted'), stored('aniarcade_name_style'), musicPrefs().on]).toEqual([true, 'japanese', false]);
@@ -51,25 +51,30 @@ it('changes each setting, keeps it, and puts them all back', async () => {
   expect(screen.getByRole('button', { name: 'Settings. Sound is off' })).toBeTruthy();
 
   await user.click(screen.getByRole('button', { name: 'Reset settings' }));
-  expect(screen.queryByRole('group', { name: 'Settings' })).toBeNull();
-  expect(screen.getByRole('dialog').textContent).toMatch(/Friends will be able to see you/);
-  await user.click(screen.getByRole('button', { name: 'Reset settings' }));
+  const question = screen.getByRole('dialog', { name: 'Reset settings?' });
+  expect(question.textContent).toMatch(/Friends will be able to see you/);
+  await user.click(within(question).getByRole('button', { name: 'Reset settings' }));
   expect(settings()).toEqual(DEFAULT_SETTINGS);
   expect([stored('aniarcade_sound_muted'), stored('aniarcade_name_style'), musicPrefs().on]).toEqual([false, 'english', true]);
   expect([root.hasAttribute('data-still'), root.style.getPropertyValue('--text-size')]).toEqual([false, '']);
+  // Still open, showing it all put back.
+  expect(box('Music').checked).toBe(true);
+  await user.click(screen.getByRole('button', { name: 'Done' }));
   expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Settings' }));
 });
 
-it('keeps names and the reset out of a game, and closes on Escape and a press outside', async () => {
+it('keeps names and the reset out of a game, and closes on Escape and a press beside it', async () => {
   const user = await open({ inGame: true });
   expect(screen.queryByLabelText('Character names')).toBeNull();
   expect(screen.queryByRole('button', { name: 'Reset settings' })).toBeNull();
   await user.keyboard('{Escape}');
-  expect(screen.queryByRole('group', { name: 'Settings' })).toBeNull();
+  expect(screen.queryByRole('dialog')).toBeNull();
   await user.click(screen.getByRole('button', { name: 'Settings' }));
-  expect(screen.getByRole('group', { name: 'Settings' })).toBeTruthy();
-  await user.click(document.body);
-  expect(screen.queryByRole('group', { name: 'Settings' })).toBeNull();
+  // On the body, or the top bar's blur would trap it in the bar.
+  const dialog = screen.getByRole('dialog', { name: 'Settings' });
+  expect(dialog.parentElement).toBe(document.body);
+  await user.click(dialog);
+  expect(screen.queryByRole('dialog')).toBeNull();
 });
 
 it('leaves out what the device cannot do, and says when it has animations off itself', async () => {

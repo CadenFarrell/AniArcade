@@ -21,8 +21,6 @@ export const KANA = {
   arcade: 'アニアーケード', // "AniArcade"
   pickGame: 'ゲームを選べ', // "pick a game"
   loading: 'ロード中', // "loading"
-  credits: 'クレジット', // "credits"
-  privacy: 'プライバシー', // "privacy"
   error: 'エラー', // "error"
   results: 'リザルト', // "results"
   winner: 'ウィナー', // "winner"

@@ -10,6 +10,7 @@ import { playSound } from '../services/sound';
 import { deviceStill } from '../utils/motion';
 import { Button, Checkbox, Field, Select } from '../ui';
 import SettingHelp from './SettingHelp';
+import Sheet, { SheetCard } from './Sheet';
 
 // Everything under the gear (SettingsButton.jsx). A setting this device cannot do is
 // left out rather than greyed: no Web Audio, an iPhone's fixed song volume, nothing
@@ -18,19 +19,17 @@ import SettingHelp from './SettingHelp';
 // Character names and the reset (which sets them too) are the menu's only. Answers
 // are matched by name, so changing them mid-game could break the round on screen.
 
+// Words beside their control: stacked, these were most of a phone's scrolling.
+const ROW = 'grid grid-cols-2 items-center gap-3';
+
 function Group({ title, children }) {
-  return (
-    <section className="mb-4 border-b border-line pb-4">
-      <h3 className="mb-3 font-display text-lg font-bold text-fg-strong">{title}</h3>
-      <div className="space-y-3">{children}</div>
-    </section>
-  );
+  return <SheetCard title={title}><div className="space-y-2.5 px-3 py-2.5">{children}</div></SheetCard>;
 }
 
 function Slider({ label, value, disabled = false, onChange, onRelease }) {
   return (
-    <label className="block text-sm text-fg-body">
-      <span className="mb-1 block">{label}</span>
+    <label className={`${ROW} text-sm text-fg-body`}>
+      <span>{label}</span>
       <input
         type="range"
         min={0}
@@ -48,7 +47,7 @@ function Slider({ label, value, disabled = false, onChange, onRelease }) {
   );
 }
 
-export default function SettingsPanel({ inGame, onReset }) {
+export default function SettingsPanel({ inGame, onReset, onClose }) {
   const s = useSyncExternalStore(subscribeSettings, settings, settings);
   const music = useSyncExternalStore(subscribeMusic, musicPrefs, musicPrefs);
   const { muted, setMuted, supported } = useSound();
@@ -65,7 +64,18 @@ export default function SettingsPanel({ inGame, onReset }) {
   };
 
   return (
-    <>
+    <Sheet
+      title="Settings"
+      aside="On this device"
+      label="Your settings"
+      onClose={onClose}
+      footer={(
+        <div className="flex gap-3">
+          {!inGame && <Button variant="secondary" size="lg" onClick={onReset}>Reset settings</Button>}
+          <Button variant="primary" size="lg" onClick={onClose} className="flex-1">Done</Button>
+        </div>
+      )}
+    >
       {(supported || songWorks) && (
         <Group title="Sound">
           {supported && setMuted && (
@@ -108,7 +118,7 @@ export default function SettingsPanel({ inGame, onReset }) {
           />
           {still && <SettingHelp indent className="mt-1">This device has animations turned off.</SettingHelp>}
         </div>
-        <Field label="Text size" htmlFor={`${id}text`}>
+        <Field label="Text size" htmlFor={`${id}text`} className={ROW}>
           <Select id={`${id}text`} value={s.text} onChange={(e) => setSettings({ text: e.target.value })}>
             <option value="normal">Normal</option>
             <option value="large">Large</option>
@@ -118,14 +128,14 @@ export default function SettingsPanel({ inGame, onReset }) {
         {!inGame && (
           <div>
             {/* The device's, not one player's: everyone playing on it reads one name. */}
-            <Field label="Character names" htmlFor={`${id}names`}>
+            <Field label="Character names" htmlFor={`${id}names`} className={ROW}>
               <Select id={`${id}names`} value={nameStyle} onChange={(e) => setNameStyle(e.target.value)}>
-                <option value="english">English way (Ash Ketchum)</option>
-                <option value="japanese">Japanese way (Satoshi)</option>
+                <option value="english">English</option>
+                <option value="japanese">Japanese</option>
               </Select>
             </Field>
             <SettingHelp className="mt-1.5">
-              Changes names, and which part comes first. Online, everyone sees the names the host picked.
+              Ash or Satoshi. Online, the host picks.
             </SettingHelp>
           </div>
         )}
@@ -143,15 +153,13 @@ export default function SettingsPanel({ inGame, onReset }) {
           <div>
             <Checkbox label="Appear offline" checked={s.offline} onChange={(e) => setSettings({ offline: e.target.checked })} />
             <SettingHelp indent className="mt-1">
-              Friends see you as offline, and you don’t see their game invites. You can still play and join them.
+              Friends can’t see you’re on or invite you.
             </SettingHelp>
           </div>
         </Group>
       )}
 
-      {inGame
-        ? <p className="text-sm text-fg-helper">Character names are in Settings on the main menu.</p>
-        : <Button variant="secondary" size="sm" fullWidth onClick={onReset}>Reset settings</Button>}
-    </>
+      {inGame && <p className="text-sm text-fg-helper">Character names are in Settings on the main menu.</p>}
+    </Sheet>
   );
 }
