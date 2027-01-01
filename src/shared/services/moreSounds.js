@@ -27,7 +27,7 @@ export default {
   lights: 0.5, // a tile tapped: the lights going off
   whoosh: 0.35, // ...and the tile flying to the sign (SceneGhost.jsx)
   home: 0.3, // the flight back to the menu: the same whoosh, shorter and backwards
-  hum: 0.4, // a neon lamp coming on, under the walk in after Press start (Doorway.jsx)
+  hum: 0.45, // a neon lamp coming on, under the walk in after Press start (Doorway.jsx)
   blip: 0.3, // the menu's tiles switching on after Press start (Doorway.jsx)
   flip: 0.45, // the pass-the-device card turning over (Handoff.jsx)
   ding: 0.4, // somebody joining the lobby (Lobby.jsx)

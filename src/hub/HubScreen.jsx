@@ -553,12 +553,12 @@ export default function HubScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Just in from the start screen: the tiles switch on one by one (scene.css). Over once they have,
-  // or the next view to come back to the board would play it again.
+  // Just in from the start screen: the tiles switch on (scene.css), and the welcome waits until they
+  // have. Over by then, or the next view to come back to the board would play it again.
   const [arrived, setArrived] = useState(false);
   useEffect(() => {
     if (!arrived) return undefined;
-    const id = setTimeout(() => setArrived(false), 1200);
+    const id = setTimeout(() => setArrived(false), 1900);
     return () => clearTimeout(id);
   }, [arrived]);
   // The flying tile, ahead of the games' own preload: it is wanted on the first tap.
@@ -726,7 +726,7 @@ export default function HubScreen() {
         onStart={() => wipe(() => {
           markTitleSeen();
           setTitleSeen(true);
-          setArrived(true);
+          setArrived(!prefersStill());
         }, { kind: 'enter' })}
       />
     );
@@ -970,7 +970,7 @@ export default function HubScreen() {
             <KachiTour onClose={() => setTouring(false)} />
           </OnDemandDialog>
         )}
-        {showWelcome && !showPicker && !touring && (
+        {showWelcome && !arrived && !showPicker && !touring && (
           <OnDemandDialog subject="the welcome" onClose={() => setWelcomeDone(true)}>
             <WelcomeModal onClose={() => setWelcomeDone(true)} onTour={() => setTouring(true)} />
           </OnDemandDialog>

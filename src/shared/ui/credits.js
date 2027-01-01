@@ -60,7 +60,7 @@ export const LOGO = {
 // The sounds: Kenney's "Interface Sounds" 1.0, converted .ogg → mono 96 kbps
 // .mp3 with a throwaway ffmpeg. The source file for each published name:
 //   tap ← click_001     back ← back_001      select ← select_002
-//   start ← confirmation_002   open ← open_001   close ← close_001
+//   open ← open_001   close ← close_001
 //   toggle ← toggle_001
 // and the games' own, added with the same tool (picked by length and by pitch
 // direction — a rising confirmation for right, a falling error for wrong, the

@@ -333,10 +333,12 @@ immediately.
 - **The rules sheet waits for the tile to land** (`sheetGame && !wiping`). It opens by itself the first time a game is
   opened, and used to come up over the flight.
 - **Press start: Kachi lets you in** (`Doorway.jsx`, Caden's idea, 2027-01). She steps aside, the door behind her opens, the counter
-  parts, and you go through into an aisle of machines; then the tiles switch on one by one (`.power-on`). The aisle is one flat
+  parts, and you go through into an aisle of machines; then the board stands dark and a quarter of its tiles flash on
+  with each of four notes (`.power-on`; it was all of them in 0.4s, and nobody noticed). The first-visit welcome waits until they
+  are lit. The aisle is one flat
   SVG on purpose: as CSS 3D panels it ran at half speed.
 - **Its sounds stand in for the click, never on top of it** (2027-01-01): `lights` as a tile is tapped and `whoosh` as it
-  flies, `home` on the way back (`SceneGhost.jsx`), a neon `hum` under the walk in and a few `blip`s across all the tiles after it (`Doorway.jsx`).
+  flies, `home` on the way back (`SceneGhost.jsx`), Press start is the button's own click, then a neon `hum` under the walk in and a `blip` for each quarter of the tiles (`Doorway.jsx`).
   When `SceneGhost.drawn()` is false (reduced motion, not loaded yet) it is the plain `select` or `back`, from `openGame`
   and `backToMenu`, which is why `HubButton` is silent inside a game. Surprise me climbs (`hop`) to a `tada` shorter than
   `LAND_MS`; `tick` is a clock running out and nothing else.

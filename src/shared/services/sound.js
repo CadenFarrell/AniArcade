@@ -33,7 +33,6 @@ const SOUNDS = {
   tap: 0.35, // every Button
   back: 0.4, // GhostButton, the bar's Hub control
   select: 0.45, // picking a game on the hub
-  start: 0.4, // PRESS START, and a game launching
   open: 0.35, // a Modal appearing
   close: 0.35,
   toggle: 0.4, // the mute switch itself (heard only when turning sound ON)

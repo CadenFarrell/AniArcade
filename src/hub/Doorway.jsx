@@ -23,13 +23,13 @@ const panel = (z, top, bottom) => `M${at(z, top)}L${at(z + 0.8, top)}L${at(z + 0
 // A machine, top to bottom: the body, then its lit name, its screen and the ledge with the buttons.
 const PARTS = [[14, 96, 0.18], [14, 23, 1], [28, 56, 0.6], [60, 64, 0.8]];
 
-// The tiles switching on (scene.css's power-on, 24ms apart), as a few blips climbing across all of
-// them: one each would be a rattle. From the lights coming up, as [ms, pitch].
+// The tiles switching on, a quarter of them to each of four climbing notes: one each would be a
+// rattle. From the lights coming up, as [ms, pitch], each on its quarter's flash (scene.css's
+// power-on has the same times): change one, change the other.
 //
-// Before them, under the walk itself, a neon lamp strikes and hums, just behind the start chime. It
-// has faded by the time the last tile is on.
-const HUM_MS = 80;
-const BLIPS = [[160, 0.9], [270, 1], [400, 1.1], [510, 1.2]];
+// Before them, under the walk itself, a neon lamp strikes and hums, just behind the button's click.
+const HUM_MS = 120;
+const BLIPS = [[350, 0.9], [580, 1], [810, 1.1], [1040, 1.2]];
 
 export default function Doorway({ swapMs }) {
   useLayoutEffect(() => {

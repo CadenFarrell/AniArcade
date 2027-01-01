@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { playSound } from '../shared/services/sound';
 import { Button, Icon, Kana } from '../shared/ui';
 import { usePosters } from '../shared/context/posterContext';
 import { ART } from '../shared/ui/prints';
@@ -44,11 +43,6 @@ export default function TitleScreen({ onStart, door }) {
     startRef.current?.focus();
   }, []);
 
-  const start = () => {
-    playSound('start');
-    onStart();
-  };
-
   return (
     <main className={`title-screen ${door ? 'walk-in' : ''}`}>
       <div className="title-room">
@@ -70,7 +64,7 @@ export default function TitleScreen({ onStart, door }) {
       <div className="title-counter">
         <div className="title-front">
           <p>Party games about the anime you’ve watched. Play on one device or online.</p>
-          <Button ref={startRef} size="xl" sound={null} onClick={start} className="min-w-56">
+          <Button ref={startRef} size="xl" onClick={onStart} className="min-w-56">
             <Icon name="play" className="attract-blink mr-2" />
             Press start
           </Button>

@@ -34,16 +34,40 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* In from the start screen (Doorway.css): the machines switch on, one after another. Brightness,
-     never opacity: the contrast check
-     samples whatever is on screen. */
-  .power-on > [data-tile] {
-    animation: power-on 0.3s linear calc(120ms + var(--i) * 24ms) backwards;
+  /* In from the start screen (Doorway.css): the machines stand dark, then a quarter of them light
+     on each of four notes (BLIPS in Doorway.jsx keeps the same times). Every fourth tile, so each
+     note lights something on a phone, which shows a third of the board. One flash each, never a
+     flicker. Two flat sheets over the tile, faded: a filter on it drew every picture again on
+     every frame. */
+  .power-on > [data-tile] { animation: power-pop 0.7s ease-out var(--note, 1010ms) backwards; }
+  .power-on > [data-tile]::before,
+  .power-on > [data-tile]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    border-radius: inherit;
+    background: var(--color-canvas);
+    opacity: 0;
+    pointer-events: none;
+    animation: power-dark 0.1s linear var(--note, 1010ms) backwards;
   }
+  .power-on > [data-tile]::after {
+    background: color-mix(in srgb, var(--lift) 45%, transparent);
+    box-shadow: 0 0 1.5rem 0.4rem var(--lift);
+    animation: power-flash 0.7s ease-out var(--note, 1010ms) backwards;
+  }
+  .power-on > :nth-child(4n + 1) { --note: 320ms; }
+  .power-on > :nth-child(4n + 2) { --note: 550ms; }
+  .power-on > :nth-child(4n + 3) { --note: 780ms; }
 }
-@keyframes power-on {
-  0% { filter: brightness(0.12); }
-  35% { filter: brightness(1.5); }
-  50% { filter: brightness(0.5); }
-  100% { filter: brightness(1); }
+@keyframes power-pop {
+  from { transform: scale(0.95); }
+  14% { transform: scale(1.05); }
+}
+@keyframes power-dark {
+  from { opacity: 0.9; }
+}
+@keyframes power-flash {
+  14% { opacity: 1; }
 }
