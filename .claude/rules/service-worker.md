@@ -41,7 +41,8 @@ content-hashed and a re-encoded sound must still ship.
 - **It never touches another origin** (Firebase, AniList, AnimeThemes, the MAL proxy,
   portraits), so online play stays live. "Play online" is disabled on the cover while
   `navigator.onLine` is false (`useOnline`); an invite link waits there until signal returns.
-- **Updates are quiet.** A new build takes over at once, but an open page keeps what it loaded —
+- **Updates are quiet, and the page reloads itself when nothing is open on it** (`hub/useFreshBuild.js`, from `/version.json`, which
+  `sw/plugin.js` writes and the worker must never store). A new build takes over at once, but an open page keeps what it loaded —
   its lazy chunks still come from the previous cache, which activation keeps (newest two). Page
   loads are network-first with a 3s wait, so a deploy reaches the next load and a dead
   connection still opens.

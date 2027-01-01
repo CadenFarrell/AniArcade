@@ -23,6 +23,7 @@ describe('precacheList', () => {
     'manifest.webmanifest',
     'og-logo.jpg',
     'sw.js',
+    'version.json',
     '.well-known/thing',
   ];
 

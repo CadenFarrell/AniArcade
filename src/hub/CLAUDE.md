@@ -251,10 +251,10 @@ the empty friends list and record, an unlock on final results, and (silent, no b
 - **Her styles are `Kachi.css` and `KachiTour.css`, never utilities.** A new class in any `.jsx` lands in the startup
   stylesheet, which has a tight budget. So nothing the hub loads at the start may import `Kachi.jsx`.
 - **Pictures are `public/kachi/`, about 375 KB stored on every phone**: pose-face files that share one crop, one of her
-  scarf's tails behind any of them, and the title screen's. The tails end inside the picture in a curl, and the left one is the
+  scarf's tails behind any of them, and the start screen's. The tails end inside the picture in a curl, and the left one is the
   furthest left anything of hers goes: a panel's margins (`Kachi.css`) and `TAILS` in `tourLayout.js` are measured to it, so a
-  redrawn scarf or arm means measuring both again. The title picture's scarf runs off the artist's canvas, so that side of it
-  must always be past the screen's edge (`TitleScreen.css`). Her pointing
+  redrawn scarf or arm means measuring both again. The start screen's picture has a scarf that runs off the
+  artist's canvas from 51% down, so its counter always covers it from there (`--seen` in `TitleScreen.css`). Her pointing
   arm is another character's long sleeve: her own, bent at the hip, looked short and thin when turned (Caden). A new one comes out of the script `credits.js` names, never a generator.
 - Beside a dialog's panel when the window is wide, over its top edge when not (`place="dialog"`); on a phone's rules
   sheet she is inside the part that scrolls (`place="sheet"`), so she never costs it a rule.
@@ -298,11 +298,20 @@ sentence in the same commit.
 
 ## Title, hero and wipe
 
-**`TitleScreen` shows once per browser session** (`titleSeen.js`, sessionStorage): right on
-a fresh visit, wrong on a refresh mid-game night. Its press is also the user gesture the
-sound engine needs, so the hub's first tap is not the one sound nobody hears. Kachi stands on it, big and
-silent, in place of the logo (Caden, 2026-12-31): a plain `<img>`, placed by `TitleScreen.css`. Upright she fades
-out above the title, which is white like her jacket, so longer words there mean moving the fade.
+**`TitleScreen` greets every new tab, and anybody back after 30 minutes without a touch** (Caden, 2026-12-31;
+it was once per tab, so a tab left open came back to the menu). `titleSeen.js` keeps the time of the last touch in
+sessionStorage, so a refresh mid-game night still lands on the hub; `useIdleTitle.js` notices the time passing, on the plain
+menu only, never over a game, a list or a dialog. Its press is also the user gesture the
+sound engine needs, so the hub's first tap is not the one sound nobody hears.
+
+**It is one room, not layers** (Caden: the parts felt "plastered on"): Kachi's arcade at night. The covers are its back wall,
+the title is a hanging sign, she stands behind the counter, silent, and Press start is on the counter. One light, where she
+stands (`--at`), falls on all of it. Anything added has to be a thing in that room. Her picture is a plain `<img>`, and all of it is
+placed by `TitleScreen.css`: the sign beside her when wide, over her head when upright.
+
+**An open page moves to a new build by itself** (`useFreshBuild.js`, `shared/services/freshBuild.js`): it reads `/version.json` when
+the tab comes back, on each return to the menu and every half hour, and reloads only on the start screen or the plain menu. A
+new dialog over the menu must be in HubScreen's `bare`, or a reload can take it away.
 
 **The hero is height-capped (`h-44 sm:h-48`)** because the hub's height belongs to the board;
 it carries the page's one h1 and the Surprise me and Tutorial buttons (under the words on a phone, in the corner from `sm`) over a wall of the player's covers (`PosterWall`), dark on the left
@@ -353,7 +362,7 @@ game's accent, so it reads as the tile opening.
 `lazyGame` tags it `gameLoad`, and the boundary shows "Couldn't load this game" with Reload
 and Back — never Reset, which would clear saved rooms, tier lists and settings to fix a
 dropped connection. The failure that will actually happen is a tab left open across a
-deploy: chunk filenames are content-hashed, so the old ones are gone, and hosting's
+deploy (rarer since `useFreshBuild.js`, but a deploy can land mid-game): chunk filenames are content-hashed, so the old ones are gone, and hosting's
 catch-all rewrite answers them with `index.html`. A reload fetches the new names. A phone
 with the service worker (root CLAUDE.md, "Offline") is spared this — the previous build's
 chunks stay in its cache for the page still running it — but everyone else is not, so the

@@ -26,7 +26,8 @@ Each documents its own limits and quirks in its header: AniList
 
 ## What local play may request
 
-Same-origin static files only (`/facts/`, `/casts/`, `/stills/`, fonts, `/art/`, `/sounds/`),
+Same-origin static files only (`/facts/`, `/casts/`, `/stills/`, fonts, `/art/`, `/sounds/`, and `/version.json` in a
+production build),
 plus portraits and covers from AniList's CDN as `<img>` tags: the player's own imported ones
 (the wall of covers behind every screen included, `PosterWall.jsx`), popular shows' for a visitor
 with no list (`src/hub/popularArt.js`), and in an "Any popular show" pool (AniFrame, AniTune, AniRank, AniGuess, AniFake;

@@ -20,7 +20,6 @@
 export const KANA = {
   arcade: 'アニアーケード', // "AniArcade"
   pickGame: 'ゲームを選べ', // "pick a game"
-  start: 'スタート', // "start"
   loading: 'ロード中', // "loading"
   credits: 'クレジット', // "credits"
   privacy: 'プライバシー', // "privacy"

@@ -4,10 +4,11 @@
 // auto-seating, through the real screens and on the real panel wipe. That every
 // game opens and closes from here is everyGame.test.jsx.
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import HubScreen from './HubScreen';
 import { games } from './registry';
+import { AWAY_MS, readTitleSeen } from './titleSeen';
 import { makeProfile, renderArcade, seedProfiles } from '../shared/testing/arcade';
 import { findHub, findTile, isTile, preloadArcade, serveOnlyOwnFiles, tileFor } from '../shared/testing/hub';
 
@@ -49,7 +50,40 @@ describe('title screen', () => {
     await user.click(screen.getByRole('button', { name: /press start/i }));
     expect(await findTile(games[0])).toBeTruthy();
     // Remembered for the session, so a refresh mid-game skips it.
-    expect(sessionStorage.getItem('aniarcade_title_seen')).toBe('1');
+    expect(readTitleSeen()).toBe(true);
+  });
+
+  // useIdleTitle.js. Only the clock is moved on: the tab coming back into view is what notices.
+  const comeBackLater = () => {
+    const later = Date.now() + AWAY_MS + 1000;
+    vi.spyOn(Date, 'now').mockReturnValue(later);
+    fireEvent(document, new Event('visibilitychange'));
+  };
+
+  it('is back after half an hour away from the menu', () => {
+    seedProfiles([makeProfile('Caden')]);
+    renderArcade(<HubScreen />);
+    comeBackLater();
+    expect(screen.getByRole('button', { name: /press start/i })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: isTile(games[0]) })).toBeNull();
+  });
+
+  it('never covers an open game or a dialog', async () => {
+    seedProfiles([makeProfile('Caden')]);
+    const user = userEvent.setup();
+    renderArcade(<HubScreen />);
+    await user.click(screen.getByRole('button', { name: 'Credits' }));
+    await screen.findByRole('dialog');
+    comeBackLater();
+    expect(screen.queryByRole('button', { name: /press start/i })).toBeNull();
+    vi.mocked(Date.now).mockRestore();
+    await user.keyboard('{Escape}');
+
+    await user.click(tileFor(games[0]));
+    await screen.findByRole('button', { name: /play on this device/i });
+    comeBackLater();
+    expect(screen.queryByRole('button', { name: /press start/i })).toBeNull();
+    expect(screen.getByRole('button', { name: /play on this device/i })).toBeTruthy();
   });
 });
 
@@ -177,7 +211,7 @@ describe('hub', () => {
       await screen.findByRole('button', { name: /play on this device/i });
       expect(screen.getByRole('heading', { level: 1, name: game.title })).toBeTruthy();
       expect(window.location.search).toBe('?ref=chat');
-      expect(sessionStorage.getItem('aniarcade_title_seen')).toBe('1');
+      expect(readTitleSeen()).toBe(true);
     } finally {
       window.history.replaceState(null, '', '/');
     }

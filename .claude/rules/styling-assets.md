@@ -77,7 +77,7 @@ monetizing. A new image needs a new file name, because chat apps cache by addres
   `pt-20` clears the bar's `h-14`.
 - `RoomShell.jsx` is the one shell every `OnlineGame.jsx` wraps itself in (the seven
   hand-copied ones had drifted).
-- `TitleScreen.jsx` shows once per browser session (`titleSeen.js`, sessionStorage, so a
+- `TitleScreen.jsx` shows in a new tab and after 30 minutes without a touch (`titleSeen.js`, so a
   refresh mid-game skips it); PRESS START is also the gesture the sound engine needs.
   `renderArcade` marks it seen unless passed `{ showTitle: true }`.
 

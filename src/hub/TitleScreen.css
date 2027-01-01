@@ -1,43 +1,188 @@
-/* Kachi on the title screen (TitleScreen.jsx). Turned round, so the side where the artist's
-   drawing cuts her scarf is the screen's own right edge, and her feet are below its bottom. */
+/* Kachi's arcade (TitleScreen.jsx, which says why it is one room). A room that takes what height
+   is left, over a counter as tall as what stands on it.
+
+   --at is where she stands across the room, and the light with her. --seen is how much of her
+   shows above the counter: the top 51% of her picture, so 1.96 of it is the whole height, and the
+   rest hangs below the room, where it is cut. Never show more: from there down her scarf runs off
+   the side of the artist's canvas, and that straight edge would hang in the air. */
+.title-screen {
+  --at: 68%;
+  --seen: min(95%, 62vw);
+  --light: color-mix(in srgb, var(--color-pop-pink) 55%, var(--color-ink));
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--color-canvas);
+}
+.title-room {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  min-height: 11rem;
+  overflow: hidden;
+}
+
+/* The back wall: in the dark, but for her light. */
+.title-wall {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.title-wall::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse min(30rem, 62vw) 70% at var(--at) 55%, color-mix(in srgb, var(--light) 75%, transparent), transparent),
+    radial-gradient(ellipse 75% 110% at var(--at) 50%, transparent, color-mix(in srgb, var(--color-canvas) 78%, transparent)),
+    color-mix(in srgb, var(--color-canvas) 62%, transparent);
+}
+
 .title-kachi {
   position: absolute;
-  right: 0;
-  bottom: 0;
-  height: min(98dvh, 76vw);
+  left: var(--at);
+  bottom: calc(var(--seen) * -0.96);
+  height: calc(var(--seen) * 1.96);
   width: auto;
   max-width: none;
-  transform: scaleX(-1);
+  /* Turned to face the sign. Her face is at 45% of the turned picture. */
+  transform: translateX(-45%) scaleX(-1);
+  filter: drop-shadow(0 0 1.5rem color-mix(in srgb, var(--light) 80%, transparent));
 }
-/* Upright: her head and shoulders over the words, fading out behind them. */
+/* The room's floor of shadow, over her too: what puts her behind the counter, not on top of it. */
+.title-room::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 28%;
+  background: linear-gradient(transparent, color-mix(in srgb, color-mix(in srgb, var(--light) 45%, var(--color-canvas)) 62%, transparent));
+}
+
+/* The sign, on its two wires. */
+.title-sign {
+  position: absolute;
+  top: 50%;
+  left: max(2.5rem, calc(50% - 38rem));
+  z-index: 1;
+  transform: translateY(-50%);
+  border: 0.1875rem solid var(--text-color-pop-pink);
+  border-radius: 1.75rem;
+  padding: 1.75rem 2.25rem 1.5rem;
+  background: color-mix(in srgb, var(--color-canvas) 88%, var(--light));
+  box-shadow:
+    0 0 2.5rem color-mix(in srgb, var(--light) 70%, transparent),
+    inset 0 0 1.5rem color-mix(in srgb, var(--light) 45%, transparent);
+}
+.title-sign::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  inset-inline: 2.5rem;
+  height: 100dvh;
+  border: solid var(--color-line-strong);
+  border-width: 0 0.125rem;
+}
+.title-sign h1 {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-display);
+  font-size: clamp(4.5rem, 8.5vw, 8rem);
+  font-weight: 700;
+  line-height: 0.9;
+  color: var(--color-fg-strong);
+}
+.title-kana {
+  display: block;
+  margin-top: 1.125rem;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--text-color-pop-pink);
+}
+
+/* The counter: its lit edge, its top, then the front that everything stands on. */
+.title-counter {
+  position: relative;
+  z-index: 1;
+  border-top: 0.1875rem solid var(--text-color-pop-pink);
+  background:
+    radial-gradient(ellipse 34rem 100% at var(--at) 0, color-mix(in srgb, var(--light) 40%, transparent), transparent),
+    linear-gradient(var(--color-surface-2) 1.25rem, var(--color-surface) 1.25rem);
+  box-shadow: 0 0 2.5rem color-mix(in srgb, var(--light) 65%, transparent);
+  padding: 3rem 2.5rem max(1.75rem, env(safe-area-inset-bottom));
+}
+.title-front {
+  display: flex;
+  max-width: 76rem;
+  margin-inline: auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+}
+.title-front p {
+  max-width: 24rem;
+  font-size: 1.125rem;
+  color: var(--color-fg-body);
+}
+.title-credit {
+  max-width: 76rem;
+  margin: 1.25rem auto 0;
+  font-size: 0.75rem;
+  color: var(--color-fg-subtle);
+}
+
+/* Upright: the sign over her head, and everything in the middle. */
 @media (max-aspect-ratio: 1/1) {
-  .title-kachi {
-    /* In the middle, or further right where the picture is narrower than the screen: her scarf
-       runs off the side of the artist's canvas, so that side is never left showing (a tablet). */
-    --title-h: min(82dvh, 175vw);
-    inset: 1.5rem min(0px, calc(50vw - var(--title-h) * 0.343)) auto auto;
-    height: var(--title-h);
-    /* Measured up from the words, which are about 29rem tall: the title is white, as her
-       jacket is, so she has to be gone by there. */
-    mask-image: linear-gradient(#000 calc(100dvh - 31.5rem), transparent calc(100dvh - 27.5rem));
+  .title-screen {
+    --at: 50%;
+    --seen: min(100% - 13.5rem, 125vw);
   }
-  .title-words {
-    justify-content: flex-end;
+  /* The middle of her hair, which is wider than she is, so a phone cuts neither side of it. */
+  .title-kachi {
+    transform: translateX(-55%) scaleX(-1);
+  }
+  .title-sign {
+    top: 2.25rem;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 1rem 1.5rem;
+    text-align: center;
+  }
+  .title-sign h1 {
+    flex-direction: row;
+    font-size: clamp(3.25rem, 9vw, 5rem);
+  }
+  .title-kana {
+    margin-top: 0.625rem;
+    font-size: 1rem;
+  }
+  .title-counter {
+    padding: 2.5rem 1.5rem max(2rem, env(safe-area-inset-bottom));
+    text-align: center;
+  }
+  .title-front {
+    flex-direction: column;
+  }
+  .title-front p {
+    max-width: 20rem;
   }
 }
 /* A phone on its side: Press start stays in view. */
-@media (max-height: 480px) {
-  .title-words {
-    padding-block: 1rem;
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .title-sign {
+    padding: 0.875rem 1.25rem;
   }
-  .title-words h1 > span {
-    font-size: 3.5rem;
+  .title-sign h1 {
+    font-size: 3rem;
   }
-  .title-words > * {
-    margin-top: 1rem;
-  }
-  .title-words > [aria-hidden],
   .title-kana {
-    display: none;
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+  }
+  .title-counter {
+    padding-block: 1.75rem 0.75rem;
+  }
+  .title-front p {
+    font-size: 1rem;
   }
 }

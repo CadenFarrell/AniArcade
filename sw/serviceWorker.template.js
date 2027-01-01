@@ -17,7 +17,8 @@
 // once, but a page already open keeps running the build it loaded with: its
 // lazily loaded game chunks still come from the PREVIOUS cache, which activate
 // keeps for that reason (newest two, never more). The next load is the new
-// build. Nothing prompts, nothing reloads under a game in progress.
+// build, and the page makes that load itself once it is on the start screen or
+// the plain menu (src/hub/useFreshBuild.js), never under a game in progress.
 //
 // And cheap: a new build downloads only the files whose bytes changed. The
 // rest are copied from the cache the last build filled (see install).

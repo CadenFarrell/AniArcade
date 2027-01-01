@@ -26,8 +26,10 @@
 //   *.map               source maps, if a build ever turns them on
 //   sw.js               the worker itself — the browser fetches it on its own
 //                       schedule, and a cached copy would pin it forever
+//   version.json        which build the site is on (services/freshBuild.js): a
+//                       stored copy would only ever say "this one"
 
-const SKIP = [/^og-logo\.jpg$/, /\.map$/, /^sw\.js$/, /^casts\//, /^stills\//, /^music\//, /^art\/games\//];
+const SKIP = [/^og-logo\.jpg$/, /\.map$/, /^sw\.js$/, /^version\.json$/, /^casts\//, /^stills\//, /^music\//, /^art\/games\//];
 const PACK = /^facts\/pack-[^/]+\.json$/;
 
 /**

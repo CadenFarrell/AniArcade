@@ -20,6 +20,8 @@ import { usePopularArt } from './usePopularArt';
 import { splitTitle } from '../shared/utils/splitTitle';
 import { useUniformCaptions } from './useUniformCaptions';
 import { markTitleSeen, readTitleSeen } from './titleSeen';
+import { useIdleTitle } from './useIdleTitle';
+import { useFreshBuild } from './useFreshBuild';
 import { useWipe } from './useWipe';
 import SurpriseMe from './SurpriseMe';
 import { useSurprise } from './useSurprise';
@@ -647,13 +649,28 @@ export default function HubScreen() {
     Object.assign(accountHub, { calm, reload: reloadProfiles });
     if (calm) accountHub.menu?.();
   }, [calm, reloadProfiles]);
+  // The plain menu with nothing over it: what may be taken away from under the player.
+  const bare = calm && !(touring || showCredits || showPrivacy || feedback);
   // "Surprise me" (./surprise.js). Called off by anything else the player opens.
   const surprise = useSurprise({
     games,
-    paused: !calm || !titleSeen || touring || showCredits || showPrivacy || Boolean(feedback),
+    paused: !bare || !titleSeen,
     onLand: (id) => setPinNote(`Picked ${games.find((g) => g.id === id)?.title}`),
     onPick: openGame,
   });
+  // Half an hour without a touch brings the start screen back, with new faces and covers behind it.
+  const interruptible = bare && !surprise.lit && !invited;
+  useIdleTitle({
+    seen: titleSeen,
+    allowed: interruptible,
+    onAway: () => {
+      setTitleSeen(false);
+      setTiles(drawTileCharacters(facesFrom, boardIds()));
+      setDraw(Math.random());
+    },
+  });
+  // And an open page moves to a new build by itself, from the same two screens only.
+  useFreshBuild({ ready: !titleSeen || interruptible });
   const refreshedText = refreshNotice(refreshed, activeId);
   // See shared/context/inviteContext.js. Provided for every open game, invite
   // or not, because the lobby's Share button needs the game's id either way.

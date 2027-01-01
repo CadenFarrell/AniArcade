@@ -12,7 +12,8 @@ const worktrees = `${fileURLToPath(new URL('.claude/worktrees', import.meta.url)
 
 // The commit a build was made from, stamped into every crash report and piece
 // of feedback (shared/services/reports.js) so a report can be read against the
-// code that produced it. 'dev' when git is not there to ask, which a build
+// code that produced it, and into /version.json, where an open page finds out it is
+// on an old build (shared/services/freshBuild.js). 'dev' when git is not there to ask, which a build
 // must survive rather than fail on.
 function buildId() {
   try {
@@ -22,14 +23,16 @@ function buildId() {
   }
 }
 
+const BUILD = buildId()
+
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
     // dist/sw.js, for offline local play: see sw/serviceWorker.template.js.
-    serviceWorker(),
+    serviceWorker(BUILD),
   ],
-  define: { 'import.meta.env.VITE_APP_BUILD': JSON.stringify(buildId()) },
+  define: { 'import.meta.env.VITE_APP_BUILD': JSON.stringify(BUILD) },
   // The playtest bots write reports and builds while a dev server may be up;
   // none of it is source, and a watched write would reload the open app.
   server: { watch: { ignored: ['**/playtest-report/**', '**/dist-playtest/**', '**/dist-playtest-emu/**', worktrees] } },

@@ -17,6 +17,9 @@
 // Without it every deploy cost every player the whole precache again, ~1.45 MB
 // on the wire (measured 2026-11-15), most of it art, fonts and sounds that had
 // not changed in weeks.
+//
+// It writes /version.json as well: the commit the build was made from, which an open page
+// compares with its own (src/shared/services/freshBuild.js). Never in the precache.
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
@@ -29,7 +32,7 @@ function walk(dir) {
     d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)]);
 }
 
-export function serviceWorker() {
+export function serviceWorker(build) {
   let outDir;
   return {
     name: 'aniarcade-service-worker',
@@ -39,6 +42,7 @@ export function serviceWorker() {
       outDir = resolve(config.root, config.build.outDir);
     },
     writeBundle() {
+      writeFileSync(join(outDir, 'version.json'), JSON.stringify({ build }));
       const paths = walk(outDir).map((file) => relative(outDir, file).split(sep).join('/'));
       const { current } = JSON.parse(readFileSync(join(outDir, 'facts', 'index.json'), 'utf8'));
       const urls = precacheList(paths, current);
