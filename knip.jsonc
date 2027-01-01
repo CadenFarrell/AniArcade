@@ -13,7 +13,6 @@
     "playtest/browser/*.spec.js",
     "playtest/browser/playwright.config.js",
     "smoke/*.smoke.test.js",
-    "smoke/vitest.config.js",
     "workers/mal-proxy/src/index.js",
     "sw/serviceWorker.template.js",
     "scripts/*.js"
