@@ -1,0 +1,29 @@
+/* The handoff's panel turning over (Handoff.jsx): from the back of an arcade card to the next
+   player. A from-state, so without it the panel is simply there, face up. */
+@media (prefers-reduced-motion: no-preference) {
+  .handoff-card {
+    position: relative;
+    transform-style: preserve-3d;
+    animation: handoff-turn 0.55s cubic-bezier(0.3, 0.6, 0.3, 1) backwards;
+  }
+  .handoff-face {
+    backface-visibility: hidden;
+  }
+  .handoff-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 0.1875rem solid var(--text-color-pop-pink);
+    border-radius: var(--radius-pop);
+    background:
+      radial-gradient(circle, color-mix(in srgb, var(--color-pop-pink) 70%, transparent), transparent 60%),
+      repeating-linear-gradient(45deg, var(--color-surface-2) 0 0.75rem, var(--color-surface) 0.75rem 1.5rem);
+    backface-visibility: hidden;
+    transform: rotateY(180deg);
+    pointer-events: none;
+  }
+}
+@keyframes handoff-turn {
+  from { transform: perspective(60rem) rotateY(180deg); }
+  to { transform: perspective(60rem) rotateY(0deg); }
+}

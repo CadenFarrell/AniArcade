@@ -5,21 +5,22 @@ import { useTileCharacter } from '../context/tileCharacterContext';
 import { useOnline } from '../hooks/useOnline';
 import { firebaseEnabled } from '../services/firebase';
 import { playSound } from '../services/sound';
-import { accentBg } from '../ui/accents';
+import { signStyle } from '../ui/accents';
 import { useCalmScreen } from '../services/musicState';
 import { splitTitle } from '../utils/splitTitle';
 import { Backdrop, Button, HubButton, Icon, Kana, Screen } from '../ui';
+import '../ui/GameSign.css';
 
 // A game's cover page: the first screen after its hub tile, where a player picks
 // how to play. It was seven hand-copied files each centring a wordmark over two
 // buttons — a near-empty page between a busy hub and a busy setup screen — and
 // is now one component every <Game>Game.jsx renders with its own descriptor.
 //
-// It is meant to read as the tile you tapped, opened: the same solid game-ink
-// block and split ANI / WORD title as the tile's bar, and the same character
-// (useTileCharacter, handed over by HubScreen) on the same greyscale panel. With
-// no character — no list yet, or a game mounted alone in a test — the panel is
-// bare speed lines, exactly as an empty tile is.
+// It is the tile you tapped, opened: the same split ANI / WORD title and the same
+// character (useTileCharacter, handed over by HubScreen), on a neon sign in the
+// game's colour (GameSign.css). The tile itself flies here and becomes the sign
+// (hub/SceneGhost.jsx), which finds it by `data-cover`. With no character (no list
+// yet, or a game mounted alone in a test) the panel is bare light, as an empty tile is.
 //
 // The two modes are cards rather than plain buttons because the choice is not
 // obvious to a new player: each says in a line what the mode means at the
@@ -49,7 +50,6 @@ export default function ModePicker({ game, tagline, onLocal, onOnline, onExit })
   }, [invite, onOnline, canGoOnline]);
   const shown = character && character.imageUrl !== broken ? character : null;
   const title = splitTitle(game.title);
-  const ink = accentBg(game.accent);
 
   return (
     <>
@@ -58,15 +58,12 @@ export default function ModePicker({ game, tagline, onLocal, onOnline, onExit })
           corner here as it does everywhere past it. */}
       <HubButton onClick={onExit} />
       <Screen center width="lg">
-        {/* The cover: the game's colour and title, with the character fading in
+        {/* The cover: the game's sign and title, with the character fading in
             from the right. Decorative halves are aria-hidden; the h1 carries the
             game's full name. */}
-        <section
-          className={`relative isolate mb-6 flex h-56 overflow-hidden rounded-3xl text-paper shadow-pop sm:mb-8 sm:h-72 ${ink}`}
-        >
+        <div className="game-sign-hung mb-6 sm:mb-8" style={signStyle(game.accent)}>
+        <section data-cover="" className="game-sign relative isolate flex h-56 overflow-hidden rounded-3xl sm:h-72">
           <div className="relative z-10 flex w-[62%] flex-col justify-center pl-5 sm:w-[66%] sm:pl-8">
-            {/* Kana and prefix in full paper: dimmed to 80% they fell under
-                4.5:1 on the lighter game inks. Size alone keeps them quiet. */}
             {game.kana && <Kana className="mb-1 text-xs">{game.kana}</Kana>}
             <h1 className="font-display font-bold leading-none">
               <span className="sr-only">{game.title}</span>
@@ -94,7 +91,7 @@ export default function ModePicker({ game, tagline, onLocal, onOnline, onExit })
                   [mask-image:linear-gradient(to_right,transparent,#000_45%)]"
               />
             ) : (
-              <div className="glow absolute inset-0 opacity-50 [--glow:var(--color-paper)]
+              <div className="glow absolute inset-0 opacity-60 [--glow:var(--sign)]
                 [mask-image:linear-gradient(to_right,transparent,#000_60%)]" />
             )}
             {shown && (
@@ -112,6 +109,7 @@ export default function ModePicker({ game, tagline, onLocal, onOnline, onExit })
             )}
           </div>
         </section>
+        </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <ModeCard

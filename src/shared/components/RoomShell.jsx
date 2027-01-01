@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useCoverGame } from '../context/coverGameContext';
 import { HistoryScopeContext } from '../context/historyScopeContext';
@@ -19,6 +19,7 @@ import SaveGroup from './SaveGroup';
 import { nightPoints } from '../utils/night';
 import { FollowScreen, NextGamePicker } from './NextGame';
 import { NightChampion, TonightCard } from './Night';
+import { useMatchCall } from './matchCall';
 
 // Wraps every in-room screen so connection problems and the way out are always
 // reachable, whatever phase the game is in.
@@ -64,6 +65,9 @@ import { NightChampion, TonightCard } from './Night';
 //   game was dealt to, or null where a newcomer simply plays; anyone missing from
 //   it is told so. `sitsOut` is what they wait for: 'game', or 'round' where each
 //   round is dealt afresh.
+// - "Ready? Go!" (matchCall.js) as the room leaves its lobby, on every phone that was in it.
+//   `matchCall` is false where a clock is already running on the first screen, or while the game
+//   it would be known from has not arrived yet: the call waits for it.
 // Both ways out of a room ask the same question: the room outlives you while
 // anyone is still in it (useRoomCore's leaveRoom), so nothing is lost yet.
 const LEAVE_ROOM = {
@@ -84,7 +88,7 @@ function SittingOut({ until }) {
 }
 
 export default function RoomShell({
-  room, onExit, codeInPage = false, nextGame = false, seats = null, sitsOut = 'game', children,
+  room, onExit, codeInPage = false, nextGame = false, seats = null, sitsOut = 'game', matchCall = true, children,
 }) {
   const bar = useTopBar();
   // Results are recorded on each player's own device (useRecordResult), and
@@ -136,6 +140,16 @@ export default function RoomShell({
     setCalm(calm);
     return () => setCalm(false);
   }, [calm]);
+  const callMatch = useMatchCall();
+  const fromLobby = useRef(false);
+  useEffect(() => {
+    if (codeInPage) fromLobby.current = true;
+    else if (nextGame || next) fromLobby.current = false;
+    else if (fromLobby.current && matchCall) {
+      fromLobby.current = false;
+      callMatch();
+    }
+  }, [codeInPage, nextGame, next, matchCall, callMatch]);
   // Leave asks on the game's pause screen, as Hub does (HubButton): rendered
   // below in the shell, never in the bar's portal, whose backdrop-blur would
   // trap the fixed sheet inside the bar.

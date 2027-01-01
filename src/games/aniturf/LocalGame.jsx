@@ -9,10 +9,12 @@ import { useSavedGame } from '../../shared/hooks/useSavedGame';
 import ResumePrompt from '../../shared/components/ResumePrompt';
 import { HubButton } from '../../shared/ui';
 import TablePortraits from '../../shared/components/TablePortraits';
+import { useMatchCall } from '../../shared/components/matchCall';
 
 // Single-device pass-and-play: a thin view-router holding a `view` string,
 // the same shape as every game's LocalGame.
 export default function LocalGame({ onExit, onBack }) {
+  const callMatch = useMatchCall();
   const [view, setView] = useState('setup'); // setup | round | results
   const [error, setError] = useState(null);
   // What setup chose — players, teams, crowns, settings — kept whole so Play
@@ -70,6 +72,7 @@ export default function LocalGame({ onExit, onBack }) {
     setResumed(null);
     setRoundKey((k) => k + 1);
     setView('round');
+    callMatch();
   };
 
   const handleFinish = useCallback((game) => {

@@ -32,7 +32,7 @@ Build a new screen from these pieces, never from another game's file — every h
 (rosters, setup columns, shells) drifted. Their headings and button words are what the
 playtest bots and tests find things by; keep them when touching any of them.
 
-**Every setup screen and lobby is `SetupLayout.jsx`:** a `GameBanner` in the game's colour
+**Every setup screen and lobby is `SetupLayout.jsx`:** a `GameBanner` (a neon sign in the game's colour)
 (`aside` carries the lobby's `RoomCode`), players left and
 settings right (stacked on a phone), and a `StartBar` pinned to the viewport bottom with one
 status line — what is ready, or the first thing that is not. A screen supplies `left`,
@@ -122,13 +122,22 @@ asked on the left, what to do about it on the right, stacked in the same order b
 handoff, and a round that fits one column (AniAct, AniChain's words), stays one column. Never let the last
 thing in the left half be a button or a list the pinned bar can cover.
 
+**Three short moments round a match** (Caden, 2026-12-31), all decoration that nothing waits for:
+
+- **"Ready? Go!"** (`matchCall.js`): `useMatchCall()` in each `LocalGame`'s start (Start and Play again, never Resume), and
+  `RoomShell` as a room leaves its lobby. **Never where a clock is already running on the first screen**: such a game
+  passes `matchCall={false}` to `RoomShell` (AniTune, AniFrame, AniDodge, AniQuiz's timed list, AniDraft with a pick clock). Its words are
+  CSS, so no test or bot reads them.
+- **The winner's lights and confetti** (`Celebrate.jsx`): `<Splash celebrate>`, on FINAL results only.
+- **A lobby seat lights up** for somebody who joins while you watch (`PlayerRoster`).
+
 **In-round, the faces are the thread.** `TablePortraits.jsx` shares portraits once (seat
 order) for everything past setup — `RoomShell` provides it online, each `LocalGame` locally —
 and `usePlayerPortrait(player)` looks one up by id, so a player wears one character everywhere.
 
 | piece | is |
 | --- | --- |
-| `Handoff` | pass the device: the next player's portrait panel, name slab, the game's own button words; `compact` (face square beside the slab) where it sits inside a round screen (AniName, AniOut), or its button falls under the fold |
+| `Handoff` | pass the device: the next player's portrait panel, which turns over like a card for each new player, name slab, the game's own button words; `compact` (face square beside the slab) where it sits inside a round screen (AniName, AniOut), or its button falls under the fold |
 | `PlayerRow` | the table as a row of faces, NOW (purple, whose-turn) on the active one, score and a status mark under each |
 | `RoundHeader` | the round's heading, a small tab ("Turn 3", "Song 2/10"), a hint, the clock inside it |
 | `ResultImpact` | a right/wrong landing: speed lines and a ✓/✗ block for 750ms, plus its sound |

@@ -20,10 +20,16 @@ import { lazy } from 'react';
 // connection problem or a tab left open across a deploy (the old chunk's hashed
 // filename no longer exists), and its fix is a plain reload — never the Reset
 // button a crash offers, which would throw away saved rooms for nothing.
+//
+// Code that is already here renders AT ONCE. React's `lazy` waits on a promise even when it has
+// long since resolved, which shows the fallback, and once a fallback is up React keeps it for
+// 300ms: every preloaded game opened on a flash of its loading screen (seen 2026-12-31, when the
+// pink slab that had hidden it went). A `then` that answers on the spot never suspends.
 export function lazyGame(load) {
   let pending = null;
+  let loaded = null;
   const preload = () => {
-    pending ??= load().catch((cause) => {
+    pending ??= load().then((m) => { loaded = m; return m; }).catch((cause) => {
       pending = null;
       throw Object.assign(new Error(`Could not load the game: ${cause?.message ?? cause}`), {
         gameLoad: true,
@@ -32,7 +38,7 @@ export function lazyGame(load) {
     });
     return pending;
   };
-  const Component = lazy(preload);
+  const Component = lazy(() => (loaded ? { then: (done) => done(loaded) } : preload()));
   Component.preload = preload;
   return Component;
 }

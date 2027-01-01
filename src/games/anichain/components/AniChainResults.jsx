@@ -33,6 +33,7 @@ export default function AniChainResults({ game, players, departedIds = [], onPla
 
   const splash = teamGame ? (
     <Splash
+      celebrate
       players={teamWinners}
       stamp={winTeams.length > 1 ? 'Draw' : 'Winner'}
       kana={KANA.winner}
@@ -40,7 +41,7 @@ export default function AniChainResults({ game, players, departedIds = [], onPla
       score={ptsLabel(game.teamScores[winTeams[0]])}
     />
   ) : winners.length > 0 && (
-    <Splash players={winners} stamp={stamp} kana={kana} score={ptsLabel(winners[0].total)} />
+    <Splash celebrate players={winners} stamp={stamp} kana={kana} score={ptsLabel(winners[0].total)} />
   );
 
   return (

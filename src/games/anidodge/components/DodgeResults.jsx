@@ -41,6 +41,7 @@ export default function DodgeResults({
       backLabel="← Back to setup"
       splash={winners.length > 0 && (
         <Splash
+          celebrate
           players={winners}
           // AniTune's lives mode names its last one standing the same way.
           stamp={!turns && winners.length === 1 && rest.length ? 'Survivor' : stamp}

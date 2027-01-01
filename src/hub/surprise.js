@@ -1,5 +1,6 @@
-// "Surprise me": which game the hub picks when nobody can decide. Pure but for the one
-// localStorage key; the clock is useSurprise.js and the button SurpriseMe.jsx.
+// "Surprise me": which game the hub picks when nobody can decide. This file is
+// what the button (SurpriseMe.jsx) needs to ask, and the one localStorage key. The pick and its
+// clock are surpriseRun.js, on demand, because the startup bundle has no room for them.
 //
 // It asks how many people there are first (settled with Caden, 2026-12-31): about a third of the
 // games need three or more, so a pick from everything kept handing a pair a game they could
@@ -29,33 +30,4 @@ export function writeSurprise(value) {
   } catch {
     // Only the marked answer and "not the same one twice" are lost.
   }
-}
-
-/** The open games this many people can play. */
-export const gamesFor = (games, players) => games.filter((g) => (
-  g.available && g.players.min <= players && (!g.players.max || players <= g.players.max)
-));
-
-/** One of them, never `last` unless it is the only one. Null when nothing fits. */
-export function pickSurprise(games, { players, last = null }, random = Math.random) {
-  const fits = gamesFor(games, players);
-  const fresh = fits.filter((g) => g.id !== last);
-  const from = fresh.length ? fresh : fits;
-  return from[Math.floor(random() * from.length)] ?? null;
-}
-
-// How long the light rests on each tile on its way, slowing down, and then on the one it
-// picked: long enough there to read the title, and for a phone to scroll to it.
-export const HOPS_MS = [60, 60, 70, 85, 100, 120, 150, 185, 230];
-export const LAND_MS = 750;
-
-/** The tiles the light crosses, ending on `pick`. Never the same one twice running. */
-export function hopPath(ids, pick, random = Math.random) {
-  const path = [pick];
-  while (path.length <= HOPS_MS.length) {
-    const from = ids.filter((id) => id !== path[0]);
-    if (!from.length) break;
-    path.unshift(from[Math.floor(random() * from.length)]);
-  }
-  return path;
 }

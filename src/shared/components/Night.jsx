@@ -154,6 +154,7 @@ export function NightChampion({ room }) {
       players={room.players ?? room.gameSession?.players ?? []}
       splash={winners.length > 0 && (
         <Splash
+          celebrate
           players={winners}
           stamp={winners.length > 1 ? 'Tied' : 'Champion'}
           score={top ? points(top) : null}

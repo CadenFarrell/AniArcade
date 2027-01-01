@@ -1,11 +1,12 @@
 import { useId } from 'react';
 import { useCoverGame } from '../context/coverGameContext';
 import { useDialogLayer } from '../hooks/useDialogLayer';
-import { accentBg } from './accents';
+import { signStyle } from './accents';
 import Backdrop from './Backdrop';
 import Button from './Button';
 import Kana from './Kana';
 import { KANA } from './kanaText';
+import './GameSign.css';
 
 // The "are you sure?" for LEAVING a game — the Hub button mid-round, a room's
 // Leave, AniTune's Back to setup. It replaced window.confirm, the browser's own
@@ -15,8 +16,8 @@ import { KANA } from './kanaText';
 //
 // A full sheet rather than a dialog on purpose: leaving is the one question that
 // stops the game, so it reads as the game PAUSED — the open game's cover
-// (Backdrop picks it up from CoverGameContext) and a slab in its ink, cut on the
-// diagonal like ModePicker's cover, so it is plainly still that game's screen.
+// (Backdrop picks it up from CoverGameContext) and a sign in its colour like
+// ModePicker's cover, so it is plainly still that game's screen.
 // It covers the top bar too (z-50 over the bar's z-40): with the Hub button
 // still showing, a second press of it would be a question about the question.
 // Smaller confirms — a delete, a host's abandon — are ConfirmDialog instead.
@@ -37,7 +38,6 @@ export default function PauseScreen({
   onLeave,
 }) {
   const game = useCoverGame();
-  const ink = accentBg(game?.accent);
   const { rootRef, panelRef } = useDialogLayer({ onEscape: onStay });
   const titleId = useId();
 
@@ -54,15 +54,11 @@ export default function PauseScreen({
           hidden and the cover shows. */}
       <Backdrop bold />
       <div ref={panelRef} tabIndex={-1} className="m-auto w-full max-w-md outline-none">
-        <section className="relative isolate overflow-hidden rounded-pop border border-ink bg-surface-2 shadow-pop">
-          <div
-            className={`relative px-5 py-6 text-paper sm:px-7 ${ink}`}
-          >
-            <Kana className="mb-1 block text-sm">{KANA.pause}</Kana>
-            <h2 id={titleId} className="font-display text-4xl font-bold leading-none sm:text-5xl">
-              {title}
-            </h2>
-          </div>
+        <section className="game-sign rounded-pop px-5 py-6 sm:px-7" style={signStyle(game?.accent)}>
+          <Kana className="mb-1 block text-sm">{KANA.pause}</Kana>
+          <h2 id={titleId} className="font-display text-4xl font-bold leading-none sm:text-5xl">
+            {title}
+          </h2>
         </section>
         {/* Backed, over the posters. */}
         {message && <p className="mt-5 rounded-pop-sm bg-canvas px-3 py-2 text-base leading-snug text-fg-body">{message}</p>}

@@ -292,7 +292,7 @@
 
   &:hover:not(:disabled) {
     translate: 0 -2px;
-    box-shadow: 0 10px 28px rgb(116 70 240 / 0.45);
+    box-shadow: 0 10px 28px color-mix(in srgb, var(--lift, var(--color-ink)) 45%, transparent);
   }
   /* The lift must not carry the button out from under the pointer: resting on
      the bottom edge it lifted off, fell back and lifted again, ~30 times a
@@ -380,7 +380,7 @@
   background-size: var(--tone-size, 7px) var(--tone-size, 7px);
 }
 
-/* Speed lines from the centre, for a LANDING (ResultImpact, the wipe, a big
+/* Speed lines from the centre, for a LANDING (ResultImpact, a big
    bet). The radial mask empties the middle, where the subject sits. */
 @utility speed-lines {
   background-image: repeating-conic-gradient(
@@ -504,19 +504,6 @@
 
 @utility screen-in {
   animation: screen-in 280ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
-}
-
-/* The launch wipe (hub/PanelWipe.jsx): an ink slab with a red edge crosses the
-   screen once, and the view swaps underneath it at the midpoint. A transform
-   is fine HERE — the overlay is its own fixed element with no descendants that
-   position themselves. */
-@keyframes panel-wipe {
-  from { transform: translateX(-120%) skewX(-12deg); }
-  to { transform: translateX(120%) skewX(-12deg); }
-}
-
-@utility panel-wipe {
-  animation: panel-wipe var(--wipe-ms, 520ms) cubic-bezier(0.7, 0, 0.3, 1) forwards;
 }
 
 /* PRESS START. A hard two-step blink, the way an attract screen does it — a
@@ -693,14 +680,13 @@
 }
 
 /* Nothing above should move for anyone who has asked the OS to stop it. The
-   wipe is also skipped in JS (useWipe swaps immediately), so this rule is the
-   belt to that pair of braces. */
+   change of scene is skipped in JS (useWipe swaps immediately), and the motion in a
+   component's own .css file is inside a no-preference query there. */
 @media (prefers-reduced-motion: reduce) {
   .btn-pop {
     transition: none;
   }
   .screen-in,
-  .panel-wipe,
   .attract-blink,
   .dial-band-in,
   .dial-marker-in,

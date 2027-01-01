@@ -16,8 +16,10 @@ import ResumePrompt from '../../shared/components/ResumePrompt';
 import { SAVED_LINE } from '../../shared/hooks/useSavedGame';
 import { Button, GhostButton, HubButton } from '../../shared/ui';
 import TablePortraits from '../../shared/components/TablePortraits';
+import { useMatchCall } from '../../shared/components/matchCall';
 
 function App({ onExit, onBack }) {
+  const callMatch = useMatchCall();
   const [view, setView] = useState('setup');
   const [listManagerProfile, setListManagerProfile] = useState(null);
   const [listManagerOrigin, setListManagerOrigin] = useState('setup');
@@ -79,7 +81,7 @@ function App({ onExit, onBack }) {
         )}
 
         {view === 'setup' && (
-          <PlayerSetup onStartGame={(start) => { remember(start.players); handleStartGame(start); }} onGoToList={handleGoToList} players={setupPlayers} onPlayersChange={setSetupPlayers} onBack={onBack} />
+          <PlayerSetup onStartGame={(start) => { remember(start.players); handleStartGame(start); callMatch(); }} onGoToList={handleGoToList} players={setupPlayers} onPlayersChange={setSetupPlayers} onBack={onBack} />
         )}
 
         {view === 'listManager' && (

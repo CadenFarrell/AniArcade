@@ -33,6 +33,7 @@ export default function AniDraftResults({ game, players, departedIds = [], onPla
       backLabel="← Back to setup"
       splash={winners.length > 0 && (
         <Splash
+          celebrate
           players={winners}
           stamp={stamp}
           kana={kana}

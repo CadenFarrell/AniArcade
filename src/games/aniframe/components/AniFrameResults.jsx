@@ -77,7 +77,7 @@ export default function AniFrameResults({
       onBack={onBack}
       backLabel="← Back to setup"
       splash={winners.length > 0 && (
-        <Splash players={winners} stamp={stamp} kana={kana} score={ptsLabel(formatPoints(winners[0].total))}>
+        <Splash celebrate players={winners} stamp={stamp} kana={kana} score={ptsLabel(formatPoints(winners[0].total))}>
           {lastManStanding && <div className="mt-1">{livesBadge(winners[0])}</div>}
         </Splash>
       )}

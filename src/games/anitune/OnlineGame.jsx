@@ -152,7 +152,7 @@ export default function OnlineGame({ onBack, onExit }) {
 
   // Every in-room screen goes through RoomShell: the way out, the room code and
   // Leave in the top bar, and the connection banners.
-  const shell = (children, opts) => <RoomShell room={room} onExit={onExit} seats={room.seatIds} {...opts}>{children}</RoomShell>;
+  const shell = (children, opts) => <RoomShell room={room} onExit={onExit} matchCall={false} seats={room.seatIds} {...opts}>{children}</RoomShell>;
 
   if (!room.view) {
     return shell(<WaitingScreen title="Loading room…" />);

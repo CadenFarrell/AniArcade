@@ -33,6 +33,7 @@ export default function AniActResults({ game, players, onPlayAgain, onBack, agai
       backLabel="← Back to setup"
       splash={(
         <Splash
+          celebrate
           players={winners}
           stamp={tie ? 'Draw' : 'Winner'}
           kana={tie ? KANA.draw : KANA.winner}

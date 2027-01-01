@@ -36,7 +36,7 @@ export default function AniTurfResults({
       subtitle={`${s.name} takes the turf.`}
       players={players}
       splash={(
-        <Splash players={winners} stamp="Winner" kana={KANA.winner} kicker={`${s.name} team`}>
+        <Splash celebrate players={winners} stamp="Winner" kana={KANA.winner} kicker={`${s.name} team`}>
           {winLine(game)}
         </Splash>
       )}

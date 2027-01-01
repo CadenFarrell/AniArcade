@@ -2,10 +2,11 @@ import { usePlayerPortrait } from '../context/tablePortraitsContext';
 import { KANA } from '../ui/kanaText';
 import { Button, Kana } from '../ui';
 import Portrait from './Portrait';
+import './Handoff.css';
 
 // Pass the device: the screen every local game shows between players, and the
 // one a table sees most. It was six hand-built cards ("Pass the device to /
-// Caden / I'm Caden — ready") in four sizes; it is now one manga panel of the
+// Caden / I'm Caden — ready") in four sizes; it is now one panel of the
 // next player's character, their name in a black slab across it, so whose go it
 // is reads from across the table before anyone has read a word.
 //
@@ -18,6 +19,9 @@ import Portrait from './Portrait';
 // `kicker` is the line above the panel ("Pass the device", or AniGuess's "Look
 // away" when the device stays put and one person turns round instead). The
 // button keeps each game's own words — the playtest bots press it by them.
+//
+// The panel turns over like a card for each new player (`key`), so a glance says the
+// turn has moved on. The button is outside it, and never moves or waits.
 //
 // `compact` sets the face as a square beside the name slab instead of a 4:3
 // panel over it, for a handoff drawn INSIDE a round screen, under its scores,
@@ -38,7 +42,8 @@ export default function Handoff({
         {kicker}
         <Kana className="text-[0.6875rem] text-fg-subtle">{KANA.pass}</Kana>
       </h2>
-      <div className={`relative mb-5 overflow-hidden rounded-pop border border-ink bg-surface shadow-pop ${compact ? 'flex' : ''}`}>
+      <div key={player?.id ?? name} className="handoff-card mb-5">
+      <div className={`handoff-face relative overflow-hidden rounded-pop border border-ink bg-surface shadow-pop ${compact ? 'flex' : ''}`}>
         <div
           aria-hidden="true"
           className={`relative isolate overflow-hidden bg-surface-2 ${compact ? 'aspect-square w-28 shrink-0 border-r border-ink' : 'aspect-[4/3]'}`}
@@ -53,6 +58,7 @@ export default function Handoff({
         >
           {name}
         </p>
+      </div>
       </div>
       {note && <p className="mb-5 text-center text-base text-fg-body">{note}</p>}
       <Button variant="primary" size="xl" fullWidth onClick={onReady}>

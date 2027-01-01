@@ -1,0 +1,29 @@
+/* The flying tile (SceneGhost.jsx, which places it). A sign, so it lands as one: GameSign.css. */
+.scene-ghost {
+  position: absolute;
+  overflow: hidden;
+  border: 0.1875rem solid var(--sign);
+  border-radius: 1.25rem;
+  background: linear-gradient(color-mix(in srgb, var(--sign-ink) 45%, var(--color-canvas)), var(--sign-ink));
+  box-shadow: 0 0 3rem var(--sign-ink);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.scene-ghost > img {
+  position: absolute;
+  top: 0;
+  object-fit: cover;
+  object-position: 50% 15%;
+}
+.scene-ghost > b {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 0.75rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--color-paper);
+}
+.scene-ghost > b::before {
+  content: attr(data-word);
+}

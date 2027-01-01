@@ -7,11 +7,13 @@ import { useSavedRound } from '../../shared/hooks/useSavedGame';
 import ResumePrompt from '../../shared/components/ResumePrompt';
 import { HubButton } from '../../shared/ui';
 import TablePortraits from '../../shared/components/TablePortraits';
+import { useMatchCall } from '../../shared/components/matchCall';
 
 // Single-device play: setup, then the round, whose own last screen is the
 // results. A thin router, like every other game's LocalGame. A refresh
 // offers the unfinished game back (useSavedRound).
 export default function LocalGame({ onExit, onBack }) {
+  const callMatch = useMatchCall();
   const pack = useFactPack();
   const [game, setGame] = useState(null); // { players, settings, judge, opening, n }
   const { offer, clear, leave, onProgress, resume, quit } = useSavedRound('anidodge', game, setGame);
@@ -20,6 +22,7 @@ export default function LocalGame({ onExit, onBack }) {
     // `n` remounts the round on "play again", so its hook starts a fresh game.
     // Play again keeps the judge picked in setup (a Random pick re-rolls).
     setGame((g) => ({ players, settings, judge, opening: openGame(players, settings, judge), n: (g?.n ?? 0) + 1 }));
+    callMatch();
   };
 
   return (

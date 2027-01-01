@@ -42,7 +42,7 @@ export default function Leaderboard({
       subtitle={rounds}
       players={players}
       splash={winners.length > 0 && (
-        <Splash players={winners} stamp={stamp} kana={kana} score={ptsLabel(winners[0].total)} />
+        <Splash celebrate players={winners} stamp={stamp} kana={kana} score={ptsLabel(winners[0].total)} />
       )}
       bar={(
         // onPlayAgain is null online for everyone but the host, who alone can

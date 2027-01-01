@@ -35,6 +35,14 @@ export const PrivacyModal = lazyGame(() => import('./PrivacyModal'));
 export const FeedbackModal = lazyGame(() => import('../shared/components/FeedbackModal'));
 export const HowToSheet = lazyGame(() => import('../shared/components/HowToSheet'));
 
+// The tile that flies between the menu and a game. Not a lazy component: it is decoration, so a
+// change of scene uses it if it is here (`View`) and goes without if not, and never waits or fails.
+export const SceneGhost = {
+  View: null,
+  preload: () => import('./SceneGhost').then((m) => { SceneGhost.View = m.default; }),
+};
+
 export const HUB_VIEWS = [
+  SceneGhost, { preload: () => import('./surpriseRun') },
   RecordScreen, FriendsScreen, GameInvite, ProfilePicker, ListManager, WelcomeModal, TrophyTip, KachiTour, CreditsModal, PrivacyModal, FeedbackModal, HowToSheet,
 ];

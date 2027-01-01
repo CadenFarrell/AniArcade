@@ -10,6 +10,7 @@ import AddFriends from './AddFriends';
 import InviteFriends from './InviteFriends';
 import { ChangeGame } from './NextGame';
 import { Badge, Button, Card, Icon } from '../ui';
+import './Lobby.css';
 
 // The parts every online lobby draws identically: the code to share, the live
 // roster, the list import, and the guest's wait card. Each game's OnlineLobby
@@ -138,6 +139,10 @@ export function PlayerRoster({ room, players, active, statuses, tone, badgeFor, 
   const [choosing, setChoosing] = useState(false);
   const [importing, setImporting] = useState(false);
   const canChoose = !!activeProfile && activeProfile.id === room.myPlayerId;
+  // A seat lights up when somebody takes it. Who was here as this screen opened is not news,
+  // and the first render can have nobody at all, before the room arrives.
+  const [met, setMet] = useState(null);
+  if (!met && players.length) setMet(new Set(players.map((p) => p.id)));
   return (
     <>
       <PlayerSlots
@@ -158,6 +163,7 @@ export function PlayerRoster({ room, players, active, statuses, tone, badgeFor, 
               key={p.id}
               player={p}
               dim={!here}
+              className={met && !met.has(p.id) ? 'seat-taken' : ''}
               menu={p.id === room.myPlayerId && canChoose ? [
                 chooseFaceItem(p, () => setChoosing(true)),
                 // Worded by the profile, which an import changes, not the room's copy.

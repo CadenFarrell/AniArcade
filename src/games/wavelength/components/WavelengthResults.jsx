@@ -43,6 +43,7 @@ export default function WavelengthResults({
       players={players}
       splash={pair ? (
         <Splash
+          celebrate={pair.won}
           players={players}
           stamp={pair.won ? 'Team win' : 'Finished'}
           kana={pair.won ? KANA.winner : KANA.results}
@@ -51,7 +52,7 @@ export default function WavelengthResults({
           {pair.max > 0 && `You needed ${pair.goal} to win.`}
         </Splash>
       ) : winners.length > 0 && (
-        <Splash players={winners} stamp={stamp} kana={kana} score={ptsLabel(top)} />
+        <Splash celebrate players={winners} stamp={stamp} kana={kana} score={ptsLabel(top)} />
       )}
       bar={(
         // onPlayAgain is null online for everyone but the host — only they can

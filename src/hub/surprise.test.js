@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { games } from './registry';
-import { GROUP_SIZES, HOPS_MS, gamesFor, hopPath, pickSurprise } from './surprise';
+import { GROUP_SIZES } from './surprise';
+import { HOPS_MS, gamesFor, hopPath, pickSurprise } from './surpriseRun';
 
 const g = (id, min, max, available = true) => ({ id, available, players: { min, max } });
 

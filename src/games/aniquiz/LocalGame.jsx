@@ -8,6 +8,7 @@ import { useSavedRound } from '../../shared/hooks/useSavedGame';
 import ResumePrompt from '../../shared/components/ResumePrompt';
 import { HubButton } from '../../shared/ui';
 import TablePortraits from '../../shared/components/TablePortraits';
+import { useMatchCall } from '../../shared/components/matchCall';
 
 // Single-device play: setup, then the round, whose own last screen is the
 // results. A thin router, like every other game's LocalGame.
@@ -15,6 +16,7 @@ import TablePortraits from '../../shared/components/TablePortraits';
 // A refresh offers the unfinished game back (useSavedRound): a board is a long game.
 // The deal and the answers so far are tens of KB; the players are saved as ids.
 export default function LocalGame({ onExit, onBack }) {
+  const callMatch = useMatchCall();
   const pack = useFactPack();
   const [game, setGame] = useState(null); // { players, settings, deal, n }
   const { offer, clear, leave, onProgress, resume, quit } = useSavedRound('aniquiz', game, setGame);
@@ -28,6 +30,8 @@ export default function LocalGame({ onExit, onBack }) {
     // `n` remounts the round on "play again", so its hook deals a fresh game
     // instead of keeping the finished one's state.
     setGame((g) => ({ players, settings, deal: res.deal, n: (g?.n ?? 0) + 1 }));
+    // A timed list opens on a clue with its clock already running, so no call over that.
+    if (res.deal.format !== 'quiz') callMatch();
   };
 
   // Faces shared out once for the whole table (see TablePortraits), so the turn

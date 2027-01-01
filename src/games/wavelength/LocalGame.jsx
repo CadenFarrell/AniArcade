@@ -7,11 +7,13 @@ import { useSavedRound } from '../../shared/hooks/useSavedGame';
 import ResumePrompt from '../../shared/components/ResumePrompt';
 import { HubButton } from '../../shared/ui';
 import TablePortraits from '../../shared/components/TablePortraits';
+import { useMatchCall } from '../../shared/components/matchCall';
 
 // Single-device pass-and-play. A thin view-router, the same shape as
 // src/games/anifake/LocalGame.jsx: it holds a `view` string and hands the work
 // to dumb screens from components/.
 export default function LocalGame({ onExit, onBack }) {
+  const callMatch = useMatchCall();
   const [view, setView] = useState('setup'); // setup | playing | results
   // { players, rounds, mode, cardPool, sharedOnly }
   const [game, setGame] = useState(null);
@@ -28,6 +30,7 @@ export default function LocalGame({ onExit, onBack }) {
     setTotals({});
     setSessionKey((k) => k + 1);
     setView('playing');
+    callMatch();
   };
 
   const toSetup = () => { quit(); setView('setup'); };

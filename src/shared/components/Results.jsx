@@ -1,5 +1,5 @@
 import { useContext, useMemo, useState } from 'react';
-import { accentBg } from '../ui/accents';
+import { signStyle } from '../ui/accents';
 import { useCalmScreen } from '../services/musicState';
 import { KANA } from '../ui/kanaText';
 import { splitTitle } from '../utils/splitTitle';
@@ -8,6 +8,7 @@ import {
   TablePortraitsContext, usePlayerPortrait, useTablePortraits,
 } from '../context/tablePortraitsContext';
 import { Backdrop, Card, Icon, Kana, PlaceMark, Screen } from '../ui';
+import '../ui/GameSign.css';
 import { useFreshUnlocks, useRecordAwards } from '../hooks/useAchievements';
 import Kachi from './Kachi';
 import Portrait from './Portrait';
@@ -15,6 +16,7 @@ import { useSoundCue } from '../hooks/useSoundCue';
 import { useStagger } from '../hooks/useStagger';
 import { useStepCues } from '../hooks/useStepCues';
 import CountUp from './CountUp';
+import Celebrate from './Celebrate';
 import { useNextGameSlot } from '../context/nextGameContext';
 import { pickAwards } from '../utils/awards';
 import { prefersStill } from '../utils/motion';
@@ -118,14 +120,12 @@ export default function ResultsLayout({
 // the playtest bots tell a results screen by it (strategies/anifake.js waits for
 // "Reveal", anirank.js for "Results"), and so does a screen reader landing here.
 //
-// No opacity on any text: paper on a game ink only just clears 4.5:1 for some
-// accents, and the hub tile's faded "ANI" is what axe flagged.
 function ResultsBanner({ game, title, subtitle }) {
   const name = splitTitle(game.title);
   return (
     <header
-      className={`relative mb-6 overflow-hidden rounded-pop border border-ink px-5 py-4 text-paper shadow-pop sm:px-7
-        ${accentBg(game.accent)}`}
+      className="game-sign relative mb-6 overflow-hidden rounded-pop px-5 py-4 sm:px-7"
+      style={signStyle(game.accent)}
     >
       <p className="flex items-baseline gap-1.5 font-display font-bold leading-none">
         {name.prefix && <span className="text-xs">{name.prefix}</span>}
@@ -147,9 +147,13 @@ function ResultsBanner({ game, title, subtitle }) {
  * `players` is one or more (a tie shares the panel rather than the first name
  * winning on seat order); `kicker` is a small line above the name, `score` the
  * number in the score colour, and children the detail under it.
+ *
+ * `celebrate` is for a game's FINAL winner only, never a stop between rounds: lights round
+ * the panel and confetti as the name lands (Celebrate.jsx). A table of one is "Finished"
+ * (podium.js), which is not a win, so it gets neither.
  */
 export function Splash({
-  players = [], stamp, kana, kicker, title, score, quiet = false, art = null, children,
+  players = [], stamp, kana, kicker, title, score, quiet = false, art = null, celebrate = false, children,
 }) {
   const faces = players.slice(0, 4);
   const names = title ?? players.map((p) => p.name).join(' & ');
@@ -165,7 +169,7 @@ export function Splash({
     <section
       aria-label={[stamp, names].filter(Boolean).join(': ')}
       style={at ? { animationDelay: `${at}ms` } : undefined}
-      className={`mb-6 grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] overflow-hidden rounded-pop border border-ink bg-surface
+      className={`relative mb-6 grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] overflow-hidden rounded-pop border border-ink bg-surface
         shadow-pop ${staged ? 'curtain-in' : ''}`}
     >
       <div aria-hidden="true" className="flex min-h-48 border-r border-ink bg-surface-2 sm:min-h-60">
@@ -198,6 +202,7 @@ export function Splash({
         )}
         {children && <div className="text-sm leading-snug text-fg-body sm:text-base">{children}</div>}
       </div>
+      {celebrate && players.length > 0 && stamp !== 'Finished' && <Celebrate delayMs={at} />}
     </section>
   );
 }

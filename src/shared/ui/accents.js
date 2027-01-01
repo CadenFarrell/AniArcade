@@ -26,27 +26,15 @@ export const ACCENT_BG = {
 export const accentBg = (accent) => ACCENT_BG[accent] ?? ACCENT_BG.pink;
 
 // The same ink as a CSS value, for a texture that takes its colour from a custom
-// property (`--lines`, `--tone`, `--slash`) — Backdrop's cover variant. Looked up
-// rather than built from the name, so an unknown accent falls back to pink
-// instead of producing `var(--color-pop-undefined)`, which paints nothing.
-export const ACCENT_VAR = {
-  pink: 'var(--color-pop-pink)',
-  purple: 'var(--color-pop-purple)',
-  lime: 'var(--color-pop-lime)',
-  amber: 'var(--color-pop-amber)',
-  blue: 'var(--color-pop-blue)',
-  teal: 'var(--color-pop-teal)',
-  red: 'var(--color-pop-red)',
-  plum: 'var(--color-pop-plum)',
-  slate: 'var(--color-pop-slate)',
-  moss: 'var(--color-pop-moss)',
-  umber: 'var(--color-pop-umber)',
-  violet: 'var(--color-pop-violet)',
-  magenta: 'var(--color-pop-magenta)',
-  cyan: 'var(--color-pop-cyan)',
-  rust: 'var(--color-pop-rust)',
-  mauve: 'var(--color-pop-mauve)',
-  pine: 'var(--color-pop-pine)',
-};
+// property (`--lines`, `--tone`, `--slash`) — Backdrop's cover variant. An unknown accent falls
+// back to pink instead of producing `var(--color-pop-undefined)`, which paints nothing. The
+// variable is in the stylesheet because the class above uses it.
+export const accentVar = (accent) => `var(--color-pop-${ACCENT_BG[accent] ? accent : 'pink'})`;
 
-export const accentVar = (accent) => ACCENT_VAR[accent] ?? ACCENT_VAR.pink;
+// The same accent lit up, which is its `text-pop-*` value (index.css: each accent is two values
+// under one name). Worked out from the name above, not a second list, because this file is in the
+// hub's startup bundle.
+export const accentGlow = (accent) => accentVar(accent).replace('--color', '--text-color');
+
+// What a neon sign in a game's colour is drawn from (GameSign.css).
+export const signStyle = (accent) => ({ '--sign': accentGlow(accent), '--sign-ink': accentVar(accent) });

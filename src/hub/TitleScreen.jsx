@@ -30,7 +30,7 @@ import './TitleScreen.css';
 // <img>, never Kachi.jsx, which would bring that file into the startup bundle.
 const PRINT = ART.wave;
 
-export default function TitleScreen({ onStart }) {
+export default function TitleScreen({ onStart, leaving = false }) {
   const startRef = useRef(null);
   const [noKachi, setNoKachi] = useState(false);
   const { pool, pending } = usePosters();
@@ -48,7 +48,7 @@ export default function TitleScreen({ onStart }) {
   };
 
   return (
-    <main className="title-screen">
+    <main className={`title-screen ${leaving ? 'walk-in' : ''}`}>
       <div className="title-room">
         <div aria-hidden="true" className="title-wall">
           <PosterWall seed="title" print={PRINT} />

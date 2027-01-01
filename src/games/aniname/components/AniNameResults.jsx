@@ -29,7 +29,7 @@ export default function AniNameResults({
       onBack={onBack}
       backLabel="← Back to setup"
       splash={winners.length > 0 && (
-        <Splash players={winners} stamp={stamp} kana={kana} score={ptsLabel(top)} />
+        <Splash celebrate players={winners} stamp={stamp} kana={kana} score={ptsLabel(top)} />
       )}
       bar={(
         // Null online for everyone but the host, who alone moves the room on.

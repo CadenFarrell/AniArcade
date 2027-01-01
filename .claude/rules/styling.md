@@ -58,9 +58,13 @@ border).
 
 **Motion is from-state only**, so reduced motion leaves the finished picture: `screen-in` on
 `Screen` (clip-path and opacity, NEVER `transform` — a transformed ancestor becomes the
-containing block for `fixed` descendants and a modal jumps); the hub's `PanelWipe` (timers in
+containing block for `fixed` descendants and a modal jumps); the hub's change of scene (timers in
 `hub/useWipe.js`, since jsdom never fires `animationend`; a press during a wipe is ignored, so
-tests wait for `[data-wipe]` to clear); `attract-blink`.
+tests wait for `[data-wipe]` to clear); `attract-blink`. A component's own `.css` file holds its motion
+inside `@media (prefers-reduced-motion: no-preference)`.
+
+**A game's name is a neon sign** (`ui/GameSign.css` with `signStyle(accent)`; Caden, 2026-12-31): the cover, setup,
+lobby and results banners and the pause screen. They were flat blocks of the game's ink. Only the menu's tiles keep those.
 
 **A press target must not move out from under the pointer.** `btn-pop` lifts 2px on hover, so with
 the pointer on its bottom edge a button lifted away, dropped back and flickered (93 enters in 3s).

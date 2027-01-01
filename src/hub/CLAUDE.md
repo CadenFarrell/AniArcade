@@ -122,7 +122,7 @@ tab use a closer crop, `logo-small-96.png`. Where it came from and how each icon
 
 **The tile and the game's cover page are one object, opened.** The tapped tile's character
 goes into the game through `TileCharacterContext`, and `shared/components/ModePicker.jsx`
-repeats the tile's game-ink block and split title at banner size (the accent class map is
+repeats the tile's split title and character on a neon sign in the game's colour (the colours are
 `shared/ui/accents.js` and the split is `shared/utils/splitTitle.js`, shared by both so they
 cannot drift). Change one, check the other.
 
@@ -159,8 +159,8 @@ record keeps menu order.
 **A button in the hero banner, beside Tutorial, picks a game for a group that cannot decide** (2026-12-31, settled with
 Caden). It asks "How many of you?" (1, 2, 3, 4+) in place of both buttons, so the board never moves, then a
 light hops over the tiles that fit, slows and stops, and that game's cover opens as if tapped.
-`surprise.js` is the pick (fits the group, never the same game twice running, pins count for
-nothing), `useSurprise.js` the clock, `SurpriseMe.jsx` the buttons. It had a row of its
+`surpriseRun.js` is the pick (fits the group, never the same game twice running, pins count for
+nothing) and its clock, `useSurprise.js` starts and stops it, `SurpriseMe.jsx` is the buttons. It had a row of its
 own above the board for an hour; Caden found it stuck out. The group size and last pick are
 one key per device, `aniarcade_surprise`. The light crosses only tiles on the screen, since a phone shows a
 third of the board, and the pick is scrolled to. Opening anything else, or tapping a tile,
@@ -317,11 +317,21 @@ new dialog over the menu must be in HubScreen's `bare`, or a reload can take it 
 it carries the page's one h1 and the Surprise me and Tutorial buttons (under the words on a phone, in the corner from `sm`) over a wall of the player's covers (`PosterWall`), dark on the left
 where the words are.
 
-**`useWipe` is timers, never `animationend`.** It swaps the screen at `SWAP_MS`, while the
-slab covers everything, and ignores any press until `WIPE_MS` — two taps on two tiles would
-otherwise queue two swaps. `PanelWipe` also catches pointer events for that half-second.
-Tests that press again after a wipe must wait for `[data-wipe]` to leave the DOM, which is
-what `findTile` / `findHub` in `src/shared/testing/hub.js` do. Reduced motion swaps immediately.
+**Changing scene is the lights going down and up, never a slab** (Caden, 2026-12-31; a pink slash crossed the screen
+before, the same for everything). `useWipe.js` is the clock: it swaps the screen in the dark and ignores any press until
+it is over, since two taps on two tiles would otherwise queue two swaps. It is timers, never `animationend`. The overlay in
+`HubScreen` (`[data-wipe]`, `.lights` in `scene.css`) catches pointer events meanwhile. Tests that press again must wait for
+`[data-wipe]` to leave the DOM, which is what `findTile` / `findHub` in `src/shared/testing/hub.js` do. Reduced motion swaps
+immediately.
+
+- **A tapped tile flies to the cover's sign, and back** (`SceneGhost.jsx`, between `[data-tile]` and `ModePicker`'s
+  `[data-cover]`). With nothing to fly between it is only the lights. The game just left keeps its face on the board
+  (`redrawAround`), since it is seen going home.
+- **It relies on preloaded code rendering at once** (`lazyGame.js`): React's own `lazy` shows its fallback for 300ms even
+  for code already here, and the tile had nowhere to land.
+- **Press start walks in**: the sign flares, the room comes past, and the tiles switch on one by one (`.power-on`).
+- `SceneGhost` and Surprise me's clock (`surpriseRun.js`) are on demand because the startup script is within
+  100 bytes of its limit. The next thing the hub needs at start has to move something out first.
 
 ## Games load on demand
 

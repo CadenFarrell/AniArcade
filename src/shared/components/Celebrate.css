@@ -1,0 +1,55 @@
+/* Celebrate.jsx. The ring is a lit edge at rest, and the chase is a bright arc running round it. */
+@property --chase {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+.winner-lights {
+  position: absolute;
+  inset: 0;
+  border: 0.1875rem solid transparent;
+  border-radius: inherit;
+  background: conic-gradient(from var(--chase), var(--sign), var(--sign-ink) 25%, var(--sign) 50%, var(--sign-ink) 75%, var(--sign)) border-box;
+  mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* Its own state is above the screen, so a piece whose animation is taken away is never seen. */
+.confetti i {
+  position: absolute;
+  top: -1.5rem;
+  left: var(--x);
+  width: 0.5rem;
+  height: 0.875rem;
+  border-radius: 0.125rem;
+  background: var(--sign);
+}
+.confetti i:nth-child(3n) {
+  background: var(--text-color-pop-pink);
+}
+.confetti i:nth-child(4n) {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--text-color-pop-amber);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .winner-lights {
+    animation: winner-chase 1.2s linear var(--at) 3;
+  }
+  .confetti i {
+    animation: confetti-fall 1.6s cubic-bezier(0.3, 0.2, 0.7, 1) var(--late) backwards;
+  }
+}
+@keyframes winner-chase {
+  to { --chase: 360deg; }
+}
+@keyframes confetti-fall {
+  to { transform: translateY(110dvh) rotate(var(--turn)); }
+}

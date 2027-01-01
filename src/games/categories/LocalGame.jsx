@@ -6,11 +6,13 @@ import { useSavedRound } from '../../shared/hooks/useSavedGame';
 import ResumePrompt from '../../shared/components/ResumePrompt';
 import { HubButton } from '../../shared/ui';
 import TablePortraits from '../../shared/components/TablePortraits';
+import { useMatchCall } from '../../shared/components/matchCall';
 
 // Single-device pass-and-play. A thin view-router, the same shape as
 // src/games/wavelength/LocalGame.jsx: it holds a `view` string and hands the
 // work to dumb screens from components/.
 export default function LocalGame({ onExit, onBack }) {
+  const callMatch = useMatchCall();
   const [view, setView] = useState('setup'); // setup | playing | results
   // { players, rounds, proposalCap, categoryPool, categorySource, useCustom, opinionCategories, hints }
   const [game, setGame] = useState(null);
@@ -29,6 +31,7 @@ export default function LocalGame({ onExit, onBack }) {
     setLog([]);
     setSessionKey((k) => k + 1);
     setView('playing');
+    callMatch();
   };
 
   const toSetup = () => { quit(); setView('setup'); };

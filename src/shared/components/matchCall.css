@@ -1,0 +1,47 @@
+/* "Ready? Go!" (matchCall.js): a lit band across the middle, one word then the other. No fades:
+   the contrast check samples whatever is on screen. */
+.match-call {
+  position: fixed;
+  inset: 50% 0 auto;
+  z-index: 45;
+  display: grid;
+  translate: 0 -50%;
+  place-items: center;
+  border-block: 0.1875rem solid var(--sign);
+  background: color-mix(in srgb, var(--sign-ink) 30%, var(--color-canvas));
+  box-shadow: 0 0 3rem var(--sign-ink);
+  padding-block: 1.25rem;
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 14vw, 7rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-paper);
+  pointer-events: none;
+  animation: call-band 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.match-call > span {
+  grid-area: 1 / 1;
+  animation: call-ready 0.8s steps(1, end) both;
+}
+.match-call > span::before {
+  content: attr(data-word);
+}
+.match-call > span + span {
+  color: var(--sign);
+  animation: call-go 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+@keyframes call-band {
+  0% { clip-path: inset(50% -4rem); }
+  18%, 84% { clip-path: inset(-4rem); }
+  100% { clip-path: inset(50% -4rem); }
+}
+@keyframes call-ready {
+  0% { visibility: visible; }
+  48% { visibility: hidden; }
+  100% { visibility: hidden; }
+}
+@keyframes call-go {
+  0%, 47% { visibility: hidden; transform: scale(1.7); }
+  48% { visibility: visible; transform: scale(1.7); }
+  65%, 100% { visibility: visible; transform: none; }
+}

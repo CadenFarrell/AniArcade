@@ -1,7 +1,8 @@
-import { accentBg } from '../ui/accents';
+import { signStyle } from '../ui/accents';
 import { useCalmScreen } from '../services/musicState';
 import { splitTitle } from '../utils/splitTitle';
 import { Backdrop, Kana, Screen } from '../ui';
+import '../ui/GameSign.css';
 
 // The frame every setup screen and online lobby shares: a slim banner in the
 // game's colour, players on the left and settings on the right (stacked on a
@@ -37,7 +38,7 @@ export default function SetupLayout({ game, tagline, onBack, aside, left, right,
   );
 }
 
-// The cover page's banner, slimmed to a header: game ink, kana, the split
+// The cover page's neon sign, slimmed to a header: kana, the split
 // ANI / WORD title and the tagline. `aside` sits on the right of it — the
 // lobby's room code, AniGuess's leaderboard button. Exported for screens that
 // need the banner without the two-column frame.
@@ -47,15 +48,13 @@ export function GameBanner({ game, tagline, aside }) {
     <header
       // Slimmer on a phone, where every row of banner is a row of setup pushed
       // down; the desktop keeps the full header.
-      className={`mb-4 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-pop border border-ink px-5 py-3 text-paper
-        shadow-pop sm:mb-6 sm:px-7 sm:py-4 ${accentBg(game.accent)}`}
+      className="game-sign mb-4 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-pop px-5 py-3 sm:mb-6 sm:px-7 sm:py-4"
+      style={signStyle(game.accent)}
     >
       {/* min-w-48, not min-w-0: the title has to keep its room, so a lobby's
           room code wraps under it on a phone instead of squeezing in beside it
           and running "GUESS" into "ROOM CODE". */}
       <div className="min-w-48 flex-1">
-        {/* Full paper, as on ModePicker's cover: an 80% kana or prefix fell
-            under 4.5:1 on the lighter game inks. */}
         {game.kana && <Kana className="block text-[0.6875rem]">{game.kana}</Kana>}
         <h1 className="font-display font-bold leading-none">
           <span className="sr-only">{game.title}</span>

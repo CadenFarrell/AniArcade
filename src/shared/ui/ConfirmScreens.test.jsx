@@ -66,7 +66,7 @@ describe('HubButton with a confirm', () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
-  it('takes a title as well as a message, and wears the open game’s ink', async () => {
+  it('takes a title as well as a message, and wears the open game’s colour', async () => {
     const user = userEvent.setup();
     render(
       <CoverGameContext.Provider value={{ id: 'aniwave', accent: 'purple', kana: 'アニウェーブ' }}>
@@ -76,7 +76,7 @@ describe('HubButton with a confirm', () => {
     await user.click(hub());
     const sheet = screen.getByRole('dialog', { name: 'Leave the room?' });
     expect(sheet.textContent).toContain('You can rejoin.');
-    expect(sheet.querySelector('.bg-pop-purple')).toBeTruthy();
+    expect(sheet.querySelector('.game-sign').style.getPropertyValue('--sign-ink')).toBe('var(--color-pop-purple)');
   });
 });
 

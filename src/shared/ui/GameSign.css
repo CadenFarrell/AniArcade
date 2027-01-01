@@ -1,0 +1,38 @@
+/* A game's name as a neon sign: the start screen's sign (hub/TitleScreen.css) in the game's own
+   colour. The cover, the setup and lobby banner, the results banner and the pause screen all wear
+   it. They were a flat block of the game's ink until 2026-12-31, which looked dated beside it.
+
+   `--sign` is the lit colour and `--sign-ink` the fill (signStyle in accents.js). The panel stays
+   nearly the canvas, so white text on it is far over 4.5:1 whatever the game. */
+.game-sign {
+  border: 0.125rem solid var(--sign);
+  background: color-mix(in srgb, var(--sign-ink) 24%, var(--color-canvas));
+  box-shadow:
+    0 0 1.5rem color-mix(in srgb, var(--sign-ink) 60%, transparent),
+    inset 0 0 1.25rem color-mix(in srgb, var(--sign-ink) 50%, transparent);
+  color: var(--color-paper);
+}
+.game-sign [lang='ja'] {
+  color: var(--sign);
+}
+
+/* The cover's, hung from the ceiling on two wires. On the wrapper, because the sign clips its picture. */
+.game-sign-hung {
+  position: relative;
+}
+.game-sign-hung > .game-sign {
+  border-width: 0.1875rem;
+  box-shadow:
+    0 0 2.5rem color-mix(in srgb, var(--sign-ink) 75%, transparent),
+    inset 0 0 1.5rem color-mix(in srgb, var(--sign-ink) 55%, transparent);
+}
+.game-sign-hung::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  inset-inline: 2.5rem;
+  height: 100dvh;
+  border: solid var(--color-line-strong);
+  border-width: 0 0.125rem;
+  pointer-events: none;
+}

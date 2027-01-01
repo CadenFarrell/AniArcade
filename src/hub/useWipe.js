@@ -1,19 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-// The launch wipe's clock. `wipe(swap)` starts the overlay (PanelWipe.jsx) and
-// runs `swap` — the state change that replaces the screen — at SWAP_MS, which is
-// when the ink slab covers the viewport, so the old screen never visibly pops
-// out and the new one is simply there when the slab moves on.
+// The change of scene between the title, the hub and a game: the lights go down, the screen
+// swaps in the dark, the lights come up. `wipe(swap, scene)` starts it and runs `swap` (the state
+// change that replaces the screen) while it is fully dark, so nobody sees one become the other.
+//
+// It was a slab of pink sweeping across until 2026-12-31, the same for everything. `scene` is what
+// makes each one its own: `{ kind: 'open' | 'close', game, character }` has the tapped tile
+// fly into the game's sign, or the sign back into its tile (SceneGhost.jsx), and `{ kind: 'enter' }`
+// walks in off the start screen, which takes a little longer. With none it is only the lights.
 //
 // TIMERS, NOT `animationend`. jsdom never fires animation events, so a swap
 // hung on one would never happen in a component test; and a backgrounded tab
 // can freeze CSS animations outright, which would strand a real player on the
 // old screen. A timer fires either way.
 //
-// Reduced motion swaps at once with no overlay at all — the CSS rule that drops
-// the animation is the second line of defence, not the first.
-export const WIPE_MS = 520;
-export const SWAP_MS = 230;
+// Reduced motion swaps at once with no overlay at all.
+const TIMING = { enter: { swapMs: 400, totalMs: 760 } };
+export const USUAL = { swapMs: 230, totalMs: 660 };
 
 function prefersReducedMotion() {
   try {
@@ -24,9 +27,10 @@ function prefersReducedMotion() {
 }
 
 export function useWipe() {
-  // An id rather than a boolean, so PanelWipe can be keyed on it and a second
-  // wipe restarts the animation instead of inheriting the first one's frame.
-  const [wipeId, setWipeId] = useState(null);
+  // The one on screen: `{ id, scene, swapMs, totalMs }`. An id, so the overlay can be keyed on it
+  // and a second wipe restarts the animation instead of inheriting the first one's frame.
+  const [wiping, setWiping] = useState(null);
+  const count = useRef(0);
   // A press during a wipe is ignored: two quick taps on two tiles would
   // otherwise queue two swaps and open whichever landed last.
   const busy = useRef(false);
@@ -36,23 +40,25 @@ export function useWipe() {
 
   // Returns whether the swap was taken: a caller that must not be dropped (a
   // device following its table into the next game) runs it itself when not.
-  const wipe = useCallback((swap) => {
+  const wipe = useCallback((swap, scene = null) => {
     if (busy.current) return false;
     if (prefersReducedMotion()) {
       swap();
       return true;
     }
     busy.current = true;
-    setWipeId((n) => (n ?? 0) + 1);
+    const { swapMs, totalMs } = TIMING[scene?.kind] ?? USUAL;
+    count.current += 1;
+    setWiping({ id: count.current, scene, swapMs, totalMs });
     timers.current.push(
-      setTimeout(swap, SWAP_MS),
+      setTimeout(swap, swapMs),
       setTimeout(() => {
         busy.current = false;
-        setWipeId(null);
-      }, WIPE_MS),
+        setWiping(null);
+      }, totalMs),
     );
     return true;
   }, []);
 
-  return { wipe, wipeId };
+  return { wipe, wiping };
 }

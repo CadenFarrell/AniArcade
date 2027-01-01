@@ -12,11 +12,13 @@ import { useSavedGame } from '../../shared/hooks/useSavedGame';
 import ResumePrompt from '../../shared/components/ResumePrompt';
 import { HubButton } from '../../shared/ui';
 import TablePortraits from '../../shared/components/TablePortraits';
+import { useMatchCall } from '../../shared/components/matchCall';
 
 // Single-device pass-and-play. A thin view-router, the same shape as
 // src/games/anirank/LocalGame.jsx: it holds a `view` string and hands the work
 // to dumb screens from components/.
 export default function LocalGame({ onExit, onBack }) {
+  const callMatch = useMatchCall();
   const [view, setView] = useState('setup'); // setup | round | results | final
   const [error, setError] = useState(null);
   const [game, setGame] = useState(null); // { players, pool, settings }
@@ -125,6 +127,7 @@ export default function LocalGame({ onExit, onBack }) {
     setResumed(null);
     setRoundKey((k) => k + 1);
     setView('round');
+    if (fresh) callMatch();
   };
 
   // Stable, so LocalRound's finish effect isn't re-armed every render.

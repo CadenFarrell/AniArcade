@@ -7,7 +7,6 @@ import { playersShort, playersWords } from './playerCounts';
 import { markHowToSeen, readAnyHowToSeen, readHowToSeen } from './howToSeen';
 import GameLoading from './GameLoading';
 import { readFriendInvite, readInvite, stripInvite } from '../shared/utils/inviteLink';
-import PanelWipe from './PanelWipe';
 import RecordButton from './RecordButton';
 import FriendsButton from './FriendsButton';
 import TitleScreen from './TitleScreen';
@@ -25,6 +24,7 @@ import { useFreshBuild } from './useFreshBuild';
 import { useWipe } from './useWipe';
 import SurpriseMe from './SurpriseMe';
 import { useSurprise } from './useSurprise';
+import './scene.css';
 import ErrorBoundary from '../shared/components/ErrorBoundary';
 import ProfileButton from '../shared/components/ProfileButton';
 import TopBar from '../shared/components/TopBar';
@@ -46,10 +46,11 @@ import { preloadGames } from '../shared/utils/lazyGame';
 import {
   CreditsModal, FeedbackModal, HUB_VIEWS, HowToSheet, ListManager, PrivacyModal, ProfilePicker, RecordScreen, FriendsScreen,
   GameInvite, KachiTour, TrophyTip, WelcomeModal,
+  SceneGhost,
 } from './onDemand';
 import { nextGameChoices } from '../shared/utils/handoff';
 import { Backdrop, Badge, Banner, Button, GhostButton, HubButton, Icon, Kana, Screen } from '../shared/ui';
-import { accentBg } from '../shared/ui/accents';
+import { accentBg, accentGlow } from '../shared/ui/accents';
 import { ART } from '../shared/ui/credits';
 import PosterWall from '../shared/ui/PosterWall';
 import { PosterContext } from '../shared/context/posterContext';
@@ -161,7 +162,7 @@ function HowToButton({ onClick }) {
 // BESIDE the tile, never inside it — a button in a button is invalid HTML and
 // leaves a screen reader with one control where there are two — so the
 // wrapper carries the board's width and is what the pin is placed against.
-function GameCard({ game, character, captioned, onPick, pinned, onPin, lit, className = '' }) {
+function GameCard({ game, character, captioned, onPick, pinned, onPin, lit, index, className = '' }) {
   const ink = accentBg(game.accent);
   // A portrait URL that fails (a dead link in an old import, the CDN down)
   // falls back to the bare panel rather than a broken-image box. Remembered by
@@ -176,6 +177,7 @@ function GameCard({ game, character, captioned, onPick, pinned, onPin, lit, clas
     <div
       data-tile={game.id}
       data-lit={lit || undefined}
+      style={{ '--i': index, '--lift': accentGlow(game.accent) }}
       className={`relative flex rounded-pop ${lit ? 'outline-4 outline-offset-2 outline-pop-pink' : ''}
         ${lit === false ? 'opacity-40' : ''} ${className}`}
     >
@@ -445,7 +447,7 @@ export default function HubScreen() {
   // the menu. A full view for ListManager's reason.
   const [recordOf, setRecordOf] = useState(null);
   const { profiles, activeId, activeProfile, saveProfile, reloadProfiles } = useProfileStore();
-  const { wipe, wipeId } = useWipe();
+  const { wipe, wiping } = useWipe();
   // The first-visit welcome (WelcomeModal.jsx): only on a device with no
   // profiles, never over an invite (it already knows what the player came
   // for), and once answered, never again.
@@ -551,15 +553,29 @@ export default function HubScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Just in from the start screen: the tiles switch on one by one (scene.css). Over once they have,
+  // or the next view to come back to the board would play it again.
+  const [arrived, setArrived] = useState(false);
+  useEffect(() => {
+    if (!arrived) return undefined;
+    const id = setTimeout(() => setArrived(false), 1200);
+    return () => clearTimeout(id);
+  }, [arrived]);
+  // The flying tile, ahead of the games' own preload: it is wanted on the first tap.
+  useEffect(() => { SceneGhost.preload().catch(() => {}); }, []);
+
   const openGame = (id) => {
     playSound('select');
+    const game = games.find((g) => g.id === id);
+    // A tap that beat the preload: the download starts now, not once the lights are down.
+    game.Component.preload().catch(() => {});
     wipe(() => {
       // The list notice has been on the hub while the player picked: seen.
       dismissRefreshed();
       setGameId(id);
       // Behind the slab, so the sheet is already up when the cover appears.
       if (!readHowToSeen(id)) setHowToFor(id);
-    });
+    }, { kind: 'open', game, character: tiles[id] });
   };
   // Next game, same table (shared/utils/handoff.js): a room's results send this
   // device into another game's room — the host's to create it (`from`, no
@@ -589,14 +605,23 @@ export default function HubScreen() {
     return true;
   };
 
+  // The game just left keeps its face, because it is seen flying home to its tile. Whoever drew the
+  // same character takes the one it would have had.
+  const redrawAround = (id) => {
+    const next = drawTileCharacters(facesFrom, boardIds());
+    const face = tiles[id];
+    if (!face) return next;
+    const twin = Object.keys(next).find((k) => k !== id && next[k]?.name === face.name);
+    return { ...next, ...(twin && { [twin]: next[id] }), [id]: face };
+  };
   const backToMenu = () => wipe(() => {
     setGameId(null);
     setInvite(null);
     setHowToFor(null);
     setRecordTip(readRecordTip(activeId));
-    setTiles(drawTileCharacters(facesFrom, boardIds()));
+    setTiles(redrawAround(gameId));
     setDraw(Math.random());
-  });
+  }, active && { kind: 'close', game: active, character: tiles[gameId] });
 
   // A pin moves its tile: to the front, or back to its menu place. Two things
   // follow it there. Focus — React reorders keyed tiles by MOVING DOM nodes,
@@ -692,10 +717,12 @@ export default function HubScreen() {
   if (!titleSeen) {
     content = (
       <TitleScreen
+        leaving={wiping?.scene?.kind === 'enter'}
         onStart={() => wipe(() => {
           markTitleSeen();
           setTitleSeen(true);
-        })}
+          setArrived(true);
+        }, { kind: 'enter' })}
       />
     );
   } else if (active) {
@@ -868,15 +895,16 @@ export default function HubScreen() {
           <div
             ref={boardRef}
             style={BOARD_STYLE}
-            className="mx-auto flex w-full flex-wrap justify-center gap-[var(--gap)]
+            className={`${arrived ? 'power-on ' : ''}mx-auto flex w-full flex-wrap justify-center gap-[var(--gap)]
               [--gap:0.75rem] sm:[--gap:1rem]
               [--cols:var(--cols-base)] sm:[--cols:var(--cols-sm)] md:[--cols:var(--cols-md)]
               lg:[--cols:var(--cols-lg)] xl:[--cols:var(--cols-xl)]
-              max-w-[calc(var(--cols)*11.5rem_+_(var(--cols)_-_1)*var(--gap))]"
+              max-w-[calc(var(--cols)*11.5rem_+_(var(--cols)_-_1)*var(--gap))]`}
           >
-            {board.map((game) => (
+            {board.map((game, i) => (
               <GameCard
                 key={game.id}
+                index={i}
                 game={game}
                 character={tiles[game.id]}
                 captioned={captioned}
@@ -996,7 +1024,19 @@ export default function HubScreen() {
           />
         </OnDemandDialog>
       )}
-      {wipeId != null && <PanelWipe key={wipeId} />}
+      {/* The change of scene. It catches the pointer on purpose: a tap landing on the half-changed
+          screen underneath would act on one the player can no longer see. */}
+      {wiping && (
+        <div
+          key={wiping.id}
+          aria-hidden="true"
+          data-wipe=""
+          className="lights"
+          style={{ '--swap': `${wiping.swapMs}ms`, '--total': `${wiping.totalMs}ms` }}
+        >
+          {SceneGhost.View && wiping.scene?.game && <SceneGhost.View {...wiping} />}
+        </div>
+      )}
     </PosterContext.Provider>
   );
 }

@@ -14,11 +14,13 @@ import { useSavedGame } from '../../shared/hooks/useSavedGame';
 import ResumePrompt from '../../shared/components/ResumePrompt';
 import { HubButton } from '../../shared/ui';
 import TablePortraits from '../../shared/components/TablePortraits';
+import { useMatchCall } from '../../shared/components/matchCall';
 
 // Single-device pass-and-play. A thin view-router, the same shape as
 // src/games/anitune/LocalGame.jsx: it holds a `view` string and hands the work
 // to dumb screens from components/.
 export default function LocalGame({ onExit, onBack }) {
+  const callMatch = useMatchCall();
   const [view, setView] = useState('setup'); // setup | round | results | final | tiers
   const [error, setError] = useState(null);
   const [game, setGame] = useState(null); // { players, deck, axis, subjectId, ... }
@@ -115,6 +117,7 @@ export default function LocalGame({ onExit, onBack }) {
     setFinished(null);
     setResumed(null);
     setView('round');
+    if (nextRound === 0) callMatch();
   }
 
   // Stable, so AniRankRound's finish effect isn't re-armed every render — and
