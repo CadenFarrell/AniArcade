@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useInvite } from '../context/inviteContext';
 import { useCalmScreen } from '../services/musicState';
+import { playCue } from '../services/sound';
 import { useProfileStore } from '../context/profileContext';
+import { prefersStill } from '../utils/motion';
 import ListImport from './ListImport';
 import OnlineIdentityCard from './OnlineIdentityCard';
 import ProfilePicker from './ProfilePicker';
@@ -63,6 +65,10 @@ export default function RoomSetup({ room, onBack, tone = 'purple', stat = () => 
     setError('');
     try {
       await room.joinRoom(code, profile);
+      // The ding the rest of the table hears (Lobby.jsx), for the one arriving (Caden, 2027-01-01).
+      // Here because every join comes through here, and making or restoring a room does not. A cue,
+      // not playSound: an invite link can join before this page has had its first tap.
+      if (!prefersStill()) playCue('ding');
     } catch (e) {
       // Another game's room: go to that game with the code, as "Join a room" on
       // the Friends page does. False when this app does not have the game.

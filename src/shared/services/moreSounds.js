@@ -30,7 +30,7 @@ export default {
   hum: 0.45, // a neon lamp coming on, under the walk in after Press start (Doorway.jsx)
   blip: 0.3, // the menu's tiles switching on after Press start (Doorway.jsx)
   flip: 0.45, // the pass-the-device card turning over (Handoff.jsx)
-  ding: 0.4, // somebody joining the lobby (Lobby.jsx), or back in the room (RoomShell.jsx)
+  ding: 0.4, // somebody joining the lobby (Lobby.jsx), you joining (RoomSetup.jsx), or somebody back (RoomShell.jsx)
   hop: 0.35, // Surprise me's light on its way, rising as it slows (surpriseRun.js)
   tada: 0.45, // ...and landing
 };

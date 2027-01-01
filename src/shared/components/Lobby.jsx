@@ -145,8 +145,9 @@ export function PlayerRoster({ room, players, active, statuses, tone, badgeFor, 
   // and the first render can have nobody at all, before the room arrives.
   const [met, setMet] = useState(null);
   if (!met && players.length) setMet(new Set(players.map((p) => p.id)));
-  // ...with a ding, once for everybody who arrives together. Never for yourself, or for somebody
-  // who was here before: RoomShell.jsx dings for somebody coming back.
+  // ...with a ding, once for everybody who arrives together. Never for yourself, since
+  // RoomSetup.jsx dings as you join, or for somebody who was here before: RoomShell.jsx dings for
+  // somebody coming back.
   const heard = useRef(null);
   useEffect(() => {
     if (!players.length) return;

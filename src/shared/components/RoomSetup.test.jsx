@@ -5,10 +5,11 @@
 // join as and useRoomCore has decided about a saved room. The room is a stub —
 // smoke/ covers the real join against the emulator.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import ModePicker from './ModePicker';
 import RoomSetup from './RoomSetup';
 import { InviteContext } from '../context/inviteContext';
+import { playCue } from '../services/sound';
 import { makeProfile, renderArcade, seedProfiles } from '../testing/arcade';
 
 vi.mock('../services/firebase', () => ({
@@ -17,6 +18,8 @@ vi.mock('../services/firebase', () => ({
   getFirebaseDb: () => { throw new Error('firebase touched'); },
   ensureSignedIn: () => { throw new Error('firebase touched'); },
 }));
+
+vi.mock('../services/sound', async (original) => ({ ...await original(), playCue: vi.fn() }));
 
 const stubRoom = (over = {}) => ({
   uid: 'u1', roomCode: null, error: '', joinRoom: vi.fn(async () => {}), createRoom: vi.fn(), ...over,
@@ -30,8 +33,8 @@ const mount = (room, value) => renderArcade(
   </InviteContext.Provider>,
 );
 
-beforeEach(() => localStorage.clear());
-afterEach(() => cleanup());
+beforeEach(() => { localStorage.clear(); playCue.mockClear(); });
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe('RoomSetup with an invite', () => {
   it('joins the invited room once, as the main profile, and fills the code in', async () => {
@@ -88,6 +91,54 @@ describe('RoomSetup with an invite', () => {
     await new Promise((r) => setTimeout(r, 50));
     expect(room.joinRoom).not.toHaveBeenCalled();
     expect(screen.getByRole('textbox', { name: /room code/i }).value).toBe('');
+  });
+});
+
+describe('the ding for joining', () => {
+  const settle = () => new Promise((r) => setTimeout(r, 50));
+  const dings = () => playCue.mock.calls.filter(([name]) => name === 'ding').length;
+  const join = (room) => {
+    mount(room, null);
+    fireEvent.change(screen.getByRole('textbox', { name: /room code/i }), { target: { value: 'ABCDE' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Join' }));
+  };
+  beforeEach(() => seedProfiles([makeProfile('Caden')]));
+
+  it('plays once the room has let you in, by a typed code or an invite', async () => {
+    let letIn;
+    join(stubRoom({ joinRoom: vi.fn(() => new Promise((r) => { letIn = r; })) }));
+    await settle();
+    expect(dings()).toBe(0);
+    letIn();
+    await waitFor(() => expect(dings()).toBe(1));
+    cleanup();
+    mount(stubRoom(), invite());
+    await waitFor(() => expect(dings()).toBe(2));
+    await settle();
+    expect(dings()).toBe(2);
+  });
+
+  it('is silent for a refused join, a room you make, and one you were already in', async () => {
+    join(stubRoom({ joinRoom: vi.fn(async () => { throw new Error('Room "ABCDE" not found.'); }) }));
+    await screen.findByText(/not found/);
+    cleanup();
+    const making = stubRoom();
+    mount(making, null);
+    fireEvent.click(screen.getByRole('button', { name: 'Create Room' }));
+    await waitFor(() => expect(making.createRoom).toHaveBeenCalled());
+    cleanup();
+    mount(stubRoom({ roomCode: 'ZZZZZ' }), invite());
+    await settle();
+    expect(dings()).toBe(0);
+  });
+
+  it('is silent with reduced motion, like the lobby\'s', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+    const room = stubRoom();
+    join(room);
+    await waitFor(() => expect(room.joinRoom).toHaveBeenCalled());
+    await settle();
+    expect(dings()).toBe(0);
   });
 });
 

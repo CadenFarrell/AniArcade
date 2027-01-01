@@ -100,7 +100,8 @@ plays where reduced motion keeps it still, and nothing ever waits for one:
   (`jingleLeft`, `services/moments.js`); the unlock CARD does not.
 - `ready` and `go` with `callMatch`. `flip` as the pass-the-device card turns, but not under that call.
 - `ding` for a newcomer in the lobby (`Lobby.jsx`) and for somebody coming back, there or mid-game
-  (`RoomShell.jsx`, with its banner): never you, or whoever was there.
+  (`RoomShell.jsx`, with its banner), never whoever was there. You hear it once for yourself, as your own join goes
+  through (`RoomSetup.jsx`): not for making a room or refreshing into one, and not before the page's first tap.
 - `lights`, `whoosh`, `home`, `hum`, `blip`, `hop`, `tada`: the hub's (`src/hub/CLAUDE.md`).
 - **Silent on a screen you came back to.** `ResumePrompt` and `RoomShell` call `arrive()` just before it
   mounts; `Handoff` and `Celebrate` ask `isArriving()`. A new sound that plays on mount must ask too.
