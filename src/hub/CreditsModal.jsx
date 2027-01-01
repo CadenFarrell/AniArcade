@@ -1,8 +1,8 @@
 import { Button, Kana, Modal, SheetSection as Section } from '../shared/ui';
-import { ART, FONTS, MUSIC, SOUND_PACK } from '../shared/ui/credits';
+import { ART, FONTS, LOGO, MUSIC, SOUND_PACK } from '../shared/ui/credits';
 import { KANA } from '../shared/ui/kanaText';
 
-// Who made the prints, the sounds and the type. Nothing here legally requires a
+// Who made the logo, the prints, the sounds and the type. Nothing here legally requires a
 // credit — the art and sounds are CC0 and the fonts are OFL — but a page built on
 // other people's work should say whose it is, and the reproduction record in
 // credits.js is only useful if somebody can see it exists. The game tiles get a
@@ -42,6 +42,10 @@ export default function CreditsModal({ onClose }) {
           Hair and eye colours in AniQuiz, AniOut and AniName come from DeepGHS’s Anime Character Index (MIT),
           built from Danbooru tags.
         </li>
+      </Section>
+
+      <Section title="Logo">
+        <ArtCredit art={LOGO} />
       </Section>
 
       <Section title="Prints">

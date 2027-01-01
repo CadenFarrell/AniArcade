@@ -67,18 +67,12 @@ export default function TopBar({ title = null, kana = null, end = null, children
   );
 }
 
-// The arcade's name as a masthead: the joystick, then the wordmark from `sm` up (on
+// The arcade's name as a masthead: the logo, then the wordmark from `sm` up (on
 // a phone it ran under the bar's own buttons). Not a heading — the hub's hero carries the page's h1.
 function Brand() {
   return (
     <div className="flex min-w-0 items-center gap-2" aria-hidden="true">
-      <span className="grid h-8 w-8 flex-shrink-0 place-items-center rounded-pop-sm border border-ink bg-pop-pink">
-        <svg viewBox="0 0 24 24" className="h-5 w-5">
-          <ellipse className="fill-ink" cx="12" cy="19" rx="7" ry="2.2" />
-          <rect className="fill-ink" x="10.6" y="9" width="2.8" height="10" />
-          <circle className="fill-paper stroke-ink" cx="12" cy="8" r="3.6" strokeWidth="1.8" />
-        </svg>
-      </span>
+      <img src="/icons/logo-small-96.png" alt="" width="32" height="32" className="h-8 w-8 flex-shrink-0" />
       <span className="hidden font-display text-xl font-bold text-fg-strong sm:inline">
         Ani<span className="text-pop-pink">Arcade</span>
       </span>

@@ -10,7 +10,7 @@ paths:
   - "src/shared/hooks/useSoundCue.js"
   - "src/hub/TitleScreen.jsx"
   - "src/hub/titleSeen.js"
-  - "public/favicon.svg"
+  - "public/icons/**"
   - "public/art/**"
   - "public/sounds/**"
 ---
@@ -56,13 +56,13 @@ mid-word). It is `kanaText.js`, not `kana.js`: beside `Kana.jsx` on a case-insen
 Vite resolved `./Kana` to the `.js` and every `<Kana>` crashed. `font-synthesis-weight: none` on
 `body` stops faux-bold kana. Outfit has no arrows (← →): those fall back to the system font.
 
-**Shipped art is public-domain ukiyo-e, never generated and never a studio's** — three Met Open
+**Shipped art is CC0 and drawn by people, never generated and never a studio's** — besides the logo, three Met Open
 Access prints in `public/art/`, greyscale WebP, recorded (source, licence, processing) in
 `shared/ui/credits.js`, which feeds the Credits dialog and the title's credit line.
 `credits.test.js` checks each exists and is CC0. The colour is never in a file. Every shipped asset
-is CC0 or OFL; anything else needs a decision, not just an entry. `public/favicon.svg`, the icons
-and `index.html`/manifest theme colours are hand-synced to the tokens, since a `public/` file
-cannot see the theme; `og-games.jpg`, the link preview, shows eight real menu tiles: the one shipped file with
+is CC0 or OFL; anything else needs a decision, not just an entry. The logo is a
+human-drawn CC0 character, cut into `public/icons/` as `LOGO` in `credits.js` records. `index.html`/manifest theme colours are hand-synced to the tokens, since a `public/` file
+cannot see the theme; `og-logo.jpg`, the link preview, shows eight real menu tiles: the one shipped file with
 studio art, chosen by Caden (2026-12-26) so a link looks like the site, and to go before any
 monetizing. A new image needs a new file name, because chat apps cache by address.
 

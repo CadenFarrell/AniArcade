@@ -8,7 +8,7 @@
 // game opened offline has to be on the phone already), the fact pack, fonts,
 // prints, sounds, icons. Left out:
 //
-//   og-games.jpg        the link-preview card — chat crawlers fetch it, the app
+//   og-logo.jpg         the link-preview card — chat crawlers fetch it, the app
 //                       never does
 //   facts/pack-*.json   all but the pack index.json names as current: a stale
 //                       pack left in the folder would be stored and never read
@@ -27,7 +27,7 @@
 //   sw.js               the worker itself — the browser fetches it on its own
 //                       schedule, and a cached copy would pin it forever
 
-const SKIP = [/^og-games\.jpg$/, /\.map$/, /^sw\.js$/, /^casts\//, /^stills\//, /^music\//, /^art\/games\//];
+const SKIP = [/^og-logo\.jpg$/, /\.map$/, /^sw\.js$/, /^casts\//, /^stills\//, /^music\//, /^art\/games\//];
 const PACK = /^facts\/pack-[^/]+\.json$/;
 
 /**

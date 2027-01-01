@@ -115,12 +115,10 @@ the title and the tile is simply taller. **The touch one is a line of its own, `
 than a child, because the marquee is `aria-hidden` and nesting the text inside would drop
 the blurb out of the button's accessible name.
 
-`ArcadeMark` is `public/favicon.svg` brought into the app — the logo had lived only in the
-tab. It stands on the title screen now (the hub's masthead is the top bar's brand plus the
-hero). It is a **wide** plaque and that is not a styling whim: a ball on a stem over a base is
-a person, the exact glyph the profile control wears (until a list gives it the player's chosen face), so it needs the buttons beside it to
-read as a control panel — and squeezed into a 64px square a ball plus two dots collapse into
-a face instead.
+`ArcadeMark` is the logo on the title screen: a human-drawn, CC0 winking girl, the same picture as
+the phone icon (the hub's masthead is the top bar's brand plus the hero). The top bar and the browser
+tab use a closer crop, `logo-small-96.png`. Where it came from and how each icon was cut is `LOGO` in
+`shared/ui/credits.js`.
 
 **The tile and the game's cover page are one object, opened.** The tapped tile's character
 goes into the game through `TileCharacterContext`, and `shared/components/ModePicker.jsx`

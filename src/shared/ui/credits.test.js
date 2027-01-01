@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ART, MUSIC } from './credits';
+import { ART, LOGO, MUSIC } from './credits';
 
 // Every failure here is a silent one in the browser: a print that is missing
 // renders an empty panel, and a 404 under /art/ is not a console error anybody
@@ -12,6 +12,13 @@ describe('the prints', () => {
     expect(existsSync(new URL(`.${art.src}`, `${PUBLIC.href}/`))).toBe(true);
     expect(art.licence).toBe('Public domain (CC0)');
     expect(art.url).toMatch(/^https:\/\/www\.metmuseum\.org\//);
+  });
+});
+
+describe('the logo', () => {
+  it('ships its file and is CC0', () => {
+    expect(existsSync(new URL(`.${LOGO.src}`, `${PUBLIC.href}/`))).toBe(true);
+    expect(LOGO.licence).toBe('Public domain (CC0)');
   });
 });
 

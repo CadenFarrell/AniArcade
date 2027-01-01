@@ -26,13 +26,12 @@
 // The colour on screen is never in the file: PosterWall multiplies a print over
 // the brand gradient, for a player with no list to hang on the wall instead.
 //
-// Two derived files, not entries here because they credit nothing new:
-// public/og-games.jpg, the link preview, is the title screen's words beside eight
+// A derived file, not an entry here because it credits nothing new:
+// public/og-logo.jpg, the link preview, is the title screen's words beside eight
 // real menu tiles at 1200×630 (Playwright, from a scratch page). It is the one
 // shipped file with studio art in it (Caden, 2026-12-26: the Great Wave made the
-// site look like something else), so it must go before any monetizing. public/icons/ is
-// favicon.svg rendered at the manifest's sizes (the maskable one inside the 80%
-// safe zone). Redo both by hand if either source changes.
+// site look like something else), so it must go before any monetizing.
+// Redo it by hand if the title screen or the logo changes, under a new file name.
 export const ART = {
   wave: {
     src: '/art/great-wave.webp',
@@ -61,6 +60,25 @@ export const ART = {
     url: 'https://www.metmuseum.org/art/collection/search/36521',
     licence: 'Public domain (CC0)',
   },
+};
+
+// The logo: "pl4 concept.png" (2000×3000) from FALLiNG_AiR's 2021 character pack, drawn
+// by hand and CC0. Caden's pick (2026-12-31), who wants no generated art here. Nothing is
+// redrawn: each icon is a square cut of it over #ffe1ec, with an outline in its own line
+// pink (#ff3385) so the pale tile keeps its edge on a white tab. Cuts as left, top, side:
+//   logo-192, logo-512, apple-touch-icon   310, 186, 1095   outline 2.5% of the side
+//   logo-small-96 (tab, top bar)           470, 315, 825    outline 5%, the face only
+//   logo-maskable-512                      190, 66, 1335    no outline: each phone cuts
+//                                          its own shape, and the head stays in the safe zone
+// apple-touch-icon's corners are filled with the line pink, as iOS rounds it again itself.
+export const LOGO = {
+  src: '/icons/logo-512.png',
+  title: 'Visual novel Character Sprite',
+  artist: 'FALLiNG_AiR',
+  date: '2021',
+  source: 'OpenGameArt',
+  url: 'https://opengameart.org/content/visual-novel-character-sprite',
+  licence: 'Public domain (CC0)',
 };
 
 // The sounds: Kenney's "Interface Sounds" 1.0, converted .ogg → mono 96 kbps
