@@ -378,7 +378,7 @@
         "memberUids": {
           "$uid": {
             ".read": "auth != null && auth.uid === $uid",
-            ".write": "auth != null && auth.uid === $uid && (!data.exists() || data.val() === newData.val())"
+            ".write": "auth != null && auth.uid === $uid && ((data.exists() && data.val() === newData.val()) || (!data.exists() && root.child('rooms/'+$code+'/open').val() !== false && (!root.child('rooms/'+$code+'/claims/'+newData.val()).exists() || root.child('rooms/'+$code+'/claims/'+newData.val()).val() === auth.uid)))"
           }
         },
         "claims": {
@@ -389,13 +389,13 @@
         },
         "assignments": {
           "$playerId": {
-            ".read": "auth != null && root.child('rooms/'+$code+'/memberUids/'+auth.uid).val() !== $playerId",
-            ".write": "auth != null && root.child('rooms/'+$code+'/memberUids/'+auth.uid).val() !== $playerId"
+            ".read": "auth != null && root.child('rooms/'+$code+'/memberUids/'+auth.uid).exists() && root.child('rooms/'+$code+'/memberUids/'+auth.uid).val() !== $playerId && root.child('rooms/'+$code+'/claims/'+$playerId).val() !== auth.uid",
+            ".write": "auth != null && root.child('rooms/'+$code+'/memberUids/'+auth.uid).exists() && root.child('rooms/'+$code+'/memberUids/'+auth.uid).val() !== $playerId && root.child('rooms/'+$code+'/claims/'+$playerId).val() !== auth.uid"
           }
         },
         "secrets": {
           "$playerId": {
-            ".read": "auth != null && root.child('rooms/'+$code+'/memberUids/'+auth.uid).val() === $playerId",
+            ".read": "auth != null && root.child('rooms/'+$code+'/memberUids/'+auth.uid).val() === $playerId && root.child('rooms/'+$code+'/claims/'+$playerId).val() === auth.uid",
             ".write": "auth != null && root.child('rooms/'+$code+'/memberUids/'+auth.uid).exists()"
           }
         },

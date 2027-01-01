@@ -5,7 +5,7 @@ import {
 import { databaseUrl, getFirebaseAuth, getFirebaseDb, ensureSignedIn } from '../services/firebase';
 import { whenAuthed } from '../services/whenAuthed';
 import { storage } from '../services/storage';
-import { provideFirebase } from '../services/connection';
+import { isPermissionDenied, provideFirebase } from '../services/connection';
 import { setMyRoom } from '../services/friends';
 import { loadNames, readNameStyle, setRoomNameStyle } from '../services/nameStyle';
 import { cleanNameStyle, inNameStyle } from '../utils/dubNames';
@@ -583,11 +583,18 @@ export function useRoomCore({
     // Late joins would leave the newcomer out of whatever the round already
     // dealt, so only let existing players back in once it has started.
     const openSnap = await bestEffort(get(ref(db, `rooms/${code}/open`)));
-    if (openSnap?.val() === false && !isRejoin) {
-      throw new Error(`Room "${code}" has already started its game.`);
-    }
+    const started = () => new Error(`Room "${code}" has already started its game.`);
+    if (openSnap?.val() === false && !isRejoin) throw started();
 
-    await update(ref(db), { [`rooms/${code}/memberUids/${myUid}`]: playerId });
+    // The rules ask the same two questions again, so only somebody who got in
+    // between is refused here: a Start, or the same name from another device.
+    try {
+      await update(ref(db), { [`rooms/${code}/memberUids/${myUid}`]: playerId });
+    } catch (e) {
+      if (!isPermissionDenied(e)) throw e;
+      const openNow = await bestEffort(get(ref(db, `rooms/${code}/open`)));
+      throw openNow?.val() === false ? started() : e;
+    }
     if (!isRejoin) await update(ref(db), { [`rooms/${code}/claims/${playerId}`]: myUid });
 
     // Readable only now: state/ is for members.

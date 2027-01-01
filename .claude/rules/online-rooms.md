@@ -68,6 +68,11 @@ node whose **security rule** — not a client check — hides it. Pick by who mu
 | `assignments/{playerId}` | everyone **except** the owner | everyone except the owner | a value about you that you alone must not learn | AniGuess (your character) and AniTag (your category), with everyone's picks for you beside it (`shared/utils/pickBoard.js`: one pick and one vote per player, never a shared slot the next writer wipes) |
 | `secrets/{playerId}` | the owner **only** | any member | a value only you may learn | AniFake (your card), AniWave (target, `readroom`'s card — see its CLAUDE.md), AniTurf (the key, in both clue-givers' nodes), AniChain (the turn's card, in both givers' nodes), AniSketch (the drawer's offer and pick, dealt by the drawer's own device) |
 
+**The rules know a seat by its claim as well as `memberUids`** (2027-01-01), since a device names its own
+`memberUids` seat: a secret needs both, an assignment needs membership and not being its owner's device.
+Nobody new becomes a member once `open` is false, or in a seat somebody has claimed
+(`smoke/roomRules.smoke.test.js`).
+
 `secrets/` write is any member, not "the host", because the host is a `state/` value the rules
 cannot cheaply check and members are already trusted with `state/`. In AniTurf
 **a clue-giver's own device DEALS the key** and hands the other one a copy, so no guesser's device
