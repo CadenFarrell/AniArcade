@@ -4,6 +4,7 @@ import LastOutcomeBanner from './LastOutcomeBanner';
 import QuestionLog from './QuestionLog';
 import PeekPanel from './PeekPanel';
 import { normalizeTitle } from '../../../shared/utils/ranking';
+import RoundSplit from '../../../shared/components/RoundSplit';
 import { asQuestion } from '../utils/asQuestion';
 import { rankSuggestions } from '../../../shared/utils/guessSuggest';
 import { Avatar, Button, GhostButton, Input, Screen } from '../../../shared/ui';
@@ -89,120 +90,126 @@ export default function OnlineGameScreen({
   };
 
   return (
-    <Screen width="md">
-      <TurnTracker players={players} currentPlayerId={guesser.id} lockedPositions={lockedPositions} />
+    <Screen width="split">
+      <RoundSplit
+        left={(
+          <>
+            <TurnTracker players={players} currentPlayerId={guesser.id} lockedPositions={lockedPositions} />
 
-      {/* "Ask something else" is done once the next question is waiting, and beside
-          "Waiting for an answer…" it reads as an order to ask again. */}
-      {!(waiting && lastOutcome?.kind === 'unsure') && (
-        <LastOutcomeBanner
-          outcome={lastOutcome}
-          mine={lastOutcome?.playerId === guesser.id}
-          onFix={lastOutcome?.playerId === guesser.id ? null : onFixAnswer}
-        />
-      )}
-
-      <RoundHeader title="Your Turn" tag={`Turn ${turnCount + 1}`} hint={lastTurn ? 'Make your guess' : 'Ask one question or make a guess'}>
-        {timerSeconds > 0 && !waiting && (
-          <LocalClock
-            key={turnKey}
-            ms={timerSeconds * 1000}
-            label="Time left in this turn"
-            className=""
-            onExpire={() => onTimeout?.()}
-          />
-        )}
-      </RoundHeader>
-
-      <FinalChances turnsLeft={turnsLeft} onGiveUp={(mode === 'choose' || lastTurn) && !waiting ? onGiveUp : null} />
-
-      {/* Nobody else's character here: on your own turn the only one that
-          matters is yours. The recap is on the answering screen. */}
-      {!popular && <PeekPanel peekList={peekList} hasPeeked={hasPeeked} onPeek={onPeek} />}
-
-      {waiting && (
-        <p className="mb-5 text-center text-fg-helper">
-          Waiting for an answer…
-        </p>
-      )}
-
-      {shown === 'choose' && !waiting && (
-        <TurnChoice onAsk={() => setMode('question')} onGuess={() => setMode('guess')} />
-      )}
-
-      {shown === 'question' && !waiting && (
-        <div className="mb-5">
-          <Input
-            type="text"
-            value={question}
-            onChange={(e) => setQuestion(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && submitQuestion()}
-            placeholder="Am I a main character?"
-            aria-label="Your question"
-            autoFocus
-            className="mb-3 text-lg"
-          />
-          <div className="flex gap-3">
-            <GhostButton onClick={() => { setMode('choose'); setQuestion(''); }}>
-              ← Back
-            </GhostButton>
-            <Button
-              variant="info"
-              size="lg"
-              className="flex-1"
-              onClick={submitQuestion}
-              disabled={!asQuestion(question)}
-            >
-              Ask
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {shown === 'guess' && !waiting && (
-        <div className="mb-5">
-          <Combobox
-            value={guess}
-            onChange={updateGuess}
-            suggestions={suggestions}
-            onSelect={(s) => { setGuess(s.name); setSuggestions([]); }}
-            onSubmit={submitGuess}
-            optionKey={(s) => `${s.series}-${s.name}`}
-            renderOption={(s) => (
-              <>
-                <Avatar src={s.imageUrl} size="sm" />
-                <div>
-                  <p className="text-sm font-semibold text-fg-strong">{s.name}</p>
-                  <p className="text-xs text-fg-subtle">{s.series}</p>
-                </div>
-              </>
+            {/* "Ask something else" is done once the next question is waiting, and beside
+                "Waiting for an answer…" it reads as an order to ask again. */}
+            {!(waiting && lastOutcome?.kind === 'unsure') && (
+              <LastOutcomeBanner
+                outcome={lastOutcome}
+                mine={lastOutcome?.playerId === guesser.id}
+                onFix={lastOutcome?.playerId === guesser.id ? null : onFixAnswer}
+              />
             )}
-            placeholder="Character name"
-            ariaLabel="Your guess"
-            autoFocus
-            className="mb-3"
-          />
-          <GuessCost lastTurn={lastTurn} />
-          <div className="flex gap-3">
-            {!lastTurn && (
-              <GhostButton onClick={() => { setMode('choose'); setGuess(''); setSuggestions([]); }}>
+
+            <RoundHeader title="Your Turn" tag={`Turn ${turnCount + 1}`} hint={lastTurn ? 'Make your guess' : 'Ask one question or make a guess'}>
+              {timerSeconds > 0 && !waiting && (
+                <LocalClock
+                  key={turnKey}
+                  ms={timerSeconds * 1000}
+                  label="Time left in this turn"
+                  className=""
+                  onExpire={() => onTimeout?.()}
+                />
+              )}
+            </RoundHeader>
+
+            <FinalChances turnsLeft={turnsLeft} onGiveUp={(mode === 'choose' || lastTurn) && !waiting ? onGiveUp : null} />
+          </>
+        )}
+      >
+        {/* Nobody else's character here: on your own turn the only one that
+            matters is yours. The recap is on the answering screen. */}
+        {!popular && <PeekPanel peekList={peekList} hasPeeked={hasPeeked} onPeek={onPeek} />}
+
+        {waiting && (
+          <p className="mb-5 text-center text-fg-helper">
+            Waiting for an answer…
+          </p>
+        )}
+
+        {shown === 'choose' && !waiting && (
+          <TurnChoice onAsk={() => setMode('question')} onGuess={() => setMode('guess')} />
+        )}
+
+        {shown === 'question' && !waiting && (
+          <div className="mb-5">
+            <Input
+              type="text"
+              value={question}
+              onChange={(e) => setQuestion(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && submitQuestion()}
+              placeholder="Am I a main character?"
+              aria-label="Your question"
+              autoFocus
+              className="mb-3 text-lg"
+            />
+            <div className="flex gap-3">
+              <GhostButton onClick={() => { setMode('choose'); setQuestion(''); }}>
                 ← Back
               </GhostButton>
-            )}
-            <Button
-              variant="primary"
-              size="lg"
-              className="flex-1"
-              onClick={submitGuess}
-              disabled={!guess.trim()}
-            >
-              Guess
-            </Button>
+              <Button
+                variant="info"
+                size="lg"
+                className="flex-1"
+                onClick={submitQuestion}
+                disabled={!asQuestion(question)}
+              >
+                Ask
+              </Button>
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      <QuestionLog title="Your questions" entries={questionLog} />
+        {shown === 'guess' && !waiting && (
+          <div className="mb-5">
+            <Combobox
+              value={guess}
+              onChange={updateGuess}
+              suggestions={suggestions}
+              onSelect={(s) => { setGuess(s.name); setSuggestions([]); }}
+              onSubmit={submitGuess}
+              optionKey={(s) => `${s.series}-${s.name}`}
+              renderOption={(s) => (
+                <>
+                  <Avatar src={s.imageUrl} size="sm" />
+                  <div>
+                    <p className="text-sm font-semibold text-fg-strong">{s.name}</p>
+                    <p className="text-xs text-fg-subtle">{s.series}</p>
+                  </div>
+                </>
+              )}
+              placeholder="Character name"
+              ariaLabel="Your guess"
+              autoFocus
+              className="mb-3"
+            />
+            <GuessCost lastTurn={lastTurn} />
+            <div className="flex gap-3">
+              {!lastTurn && (
+                <GhostButton onClick={() => { setMode('choose'); setGuess(''); setSuggestions([]); }}>
+                  ← Back
+                </GhostButton>
+              )}
+              <Button
+                variant="primary"
+                size="lg"
+                className="flex-1"
+                onClick={submitGuess}
+                disabled={!guess.trim()}
+              >
+                Guess
+              </Button>
+            </div>
+          </div>
+        )}
+
+        <QuestionLog title="Your questions" entries={questionLog} />
+      </RoundSplit>
     </Screen>
   );
 }

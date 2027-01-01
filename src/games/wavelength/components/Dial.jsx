@@ -203,7 +203,7 @@ export default function Dial({
                 ...(animate ? { animationDelay: `${260 + i * 110}ms` } : null),
               }}
               className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-pop-sm border border-ink
-                bg-paper px-1 font-display text-[10px] font-extrabold text-ink
+                bg-paper px-1 font-display text-[0.625rem] font-extrabold text-ink
                 ${animate ? 'dial-marker-in' : ''}`}
             >
               {m.short}

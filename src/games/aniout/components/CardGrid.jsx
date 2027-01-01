@@ -18,7 +18,7 @@ import { useState } from 'react';
 // and the hub's greyscale is a board decoration, not a game surface.
 export default function CardGrid({ cards, picked = null, onPick = null, oddKey = null }) {
   const reveal = oddKey != null;
-  const cols = cards.length === 5 ? 'grid-cols-3 sm:grid-cols-5' : cards.length === 7 ? 'grid-cols-3 sm:grid-cols-4' : 'grid-cols-3';
+  const cols = cards.length === 5 ? 'grid-cols-3 sm:grid-cols-5' : cards.length === 7 ? 'grid-cols-3 sm:grid-cols-4 lg:grid-cols-7' : 'grid-cols-3 lg:grid-cols-6';
   const Wrap = reveal ? 'ul' : 'div';
   return (
     <Wrap

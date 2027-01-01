@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import HostNext from '../../../shared/components/HostNext';
+import RoundSplit from '../../../shared/components/RoundSplit';
 import PlayerRow from '../../../shared/components/PlayerRow';
 import RoundHeader from '../../../shared/components/RoundHeader';
 import ResultImpact from '../../../shared/components/ResultImpact';
@@ -128,7 +129,7 @@ export default function DodgeRound({
           mayChallenge={(id) => local || id === youId}
         />
         <StartBar
-          width="md"
+          width="split"
           ready={pending === 0}
           status={pending
             ? `${pending} answer${pending === 1 ? '' : 's'} for the table to decide.`
@@ -147,7 +148,7 @@ export default function DodgeRound({
           <p className="text-lg text-fg-body">{outcomeLine(game, who)}</p>
         </Card>
         <AnswerBoard game={game} players={players} youId={youId} lost={result?.lost} />
-        <StartBar width="md" ready status={result?.over ? 'That was the last round.' : nextJudge ? `Next: ${nextJudge === youId ? 'you judge' : `${nameOf(nextJudge)} judges`}.` : 'Next: a narrower prompt.'}>
+        <StartBar width="split" ready status={result?.over ? 'That was the last round.' : nextJudge ? `Next: ${nextJudge === youId ? 'you judge' : `${nameOf(nextJudge)} judges`}.` : 'Next: a narrower prompt.'}>
           <HostNext readyKey={game.round} variant="primary" size="lg" onClick={onNext}>{result?.over ? 'See results' : 'Next round'}</HostNext>
         </StartBar>
       </>
@@ -172,38 +173,45 @@ export default function DodgeRound({
     <>
       <Backdrop />
       <ResultImpact result={impact} eventKey={impact ? roundKey : null} />
-      <Screen width="md" className={phase === 'review' || phase === 'outcome' ? 'pb-36!' : ''}>
-        <PlayerRow
-          players={seatIds(game).map((id) => players.find((p) => p.id === id) ?? { id, name: nameOf(id) })}
-          activeId={seat}
-          youId={youId}
-          dimIds={[...departedIds, ...outIds]}
-          label={turns ? 'Scores' : 'Lives'}
-          score={turns ? (p) => game.scores?.[p.id] ?? 0 : undefined}
-          status={(p) => {
-            if (departedIds.includes(p.id)) return <Tag>left</Tag>;
-            if (p.id === game.judgeId) return <Tag>judge</Tag>;
-            if (phase === 'answer' && game.submitted[p.id]) return <Tag>in</Tag>;
-            if (turns) return null;
-            return <Lives count={game.lives?.[p.id] ?? 0} className="text-pop-red" />;
-          }}
-        />
-        <RoundHeader title={title} tag={turns ? `Round ${game.round + 1} of ${game.judges.length}` : `Round ${game.round + 1}`} hint={hint} />
-        <Card padding="lg" className="mb-5 text-center">
-          {turns && (
-            <p className="mb-1 text-sm text-fg-helper">
-              {youId === game.judgeId ? 'You judge this round' : `${judgeName} judges this round`}
-              {nextJudge ? `, then ${nextJudge === youId ? 'you' : nameOf(nextJudge)}` : ''}.
-            </p>
+      <Screen width="split" className={phase === 'review' || phase === 'outcome' ? 'pb-36!' : ''}>
+        <RoundSplit
+          left={(
+            <>
+              <PlayerRow
+                players={seatIds(game).map((id) => players.find((p) => p.id === id) ?? { id, name: nameOf(id) })}
+                activeId={seat}
+                youId={youId}
+                dimIds={[...departedIds, ...outIds]}
+                label={turns ? 'Scores' : 'Lives'}
+                score={turns ? (p) => game.scores?.[p.id] ?? 0 : undefined}
+                status={(p) => {
+                  if (departedIds.includes(p.id)) return <Tag>left</Tag>;
+                  if (p.id === game.judgeId) return <Tag>judge</Tag>;
+                  if (phase === 'answer' && game.submitted[p.id]) return <Tag>in</Tag>;
+                  if (turns) return null;
+                  return <Lives count={game.lives?.[p.id] ?? 0} className="text-pop-red" />;
+                }}
+              />
+              <RoundHeader title={title} tag={turns ? `Round ${game.round + 1} of ${game.judges.length}` : `Round ${game.round + 1}`} hint={hint} />
+              <Card padding="lg" className="mb-5 text-center">
+                {turns && (
+                  <p className="mb-1 text-sm text-fg-helper">
+                    {youId === game.judgeId ? 'You judge this round' : `${judgeName} judges this round`}
+                    {nextJudge ? `, then ${nextJudge === youId ? 'you' : nameOf(nextJudge)}` : ''}.
+                  </p>
+                )}
+                <p className="font-display text-sm font-bold text-fg-helper">
+                  {youId && youId === game.judgeId ? 'Name one the others will say' : 'Name one, just not the judge’s'}
+                </p>
+                <p className="font-display text-2xl font-bold leading-tight text-fg-strong [overflow-wrap:anywhere] sm:text-3xl">
+                  {game.rung ? promptText(game.rung) : phase === 'prompt' ? '…' : 'This round could not be loaded'}
+                </p>
+              </Card>
+            </>
           )}
-          <p className="font-display text-sm font-bold text-fg-helper">
-            {youId && youId === game.judgeId ? 'Name one the others will say' : 'Name one, just not the judge’s'}
-          </p>
-          <p className="font-display text-2xl font-bold leading-tight text-fg-strong [overflow-wrap:anywhere] sm:text-3xl">
-            {game.rung ? promptText(game.rung) : phase === 'prompt' ? '…' : 'This round could not be loaded'}
-          </p>
-        </Card>
-        {panel}
+        >
+          {panel}
+        </RoundSplit>
       </Screen>
     </>
   );
@@ -306,6 +314,6 @@ function AnswerHelp({ isJudge, turns }) {
 
 function Tag({ children }) {
   return (
-    <span className="font-display text-[10px] font-bold text-fg-helper">{children}</span>
+    <span className="font-display text-[0.625rem] font-bold text-fg-helper">{children}</span>
   );
 }

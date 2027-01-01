@@ -1,4 +1,5 @@
 import { Badge, Banner, Card, CardRow, GhostButton, Screen } from '../../../shared/ui';
+import RoundSplit from '../../../shared/components/RoundSplit';
 import { useSoundCue } from '../../../shared/hooks/useSoundCue';
 import { useCountUp } from '../../../shared/hooks/useCountUp';
 import NextButton from '../../../shared/components/NextButton';
@@ -84,107 +85,112 @@ export default function RevealScreen({
   const advancing = !waitingFor;
 
   return (
-    <Screen className={advancing ? 'pb-36!' : ''}>
-      <h2 className="mb-6 font-display text-2xl font-extrabold text-fg-strong">
-        {abandoned ? 'Round skipped' : 'Reveal'}
-      </h2>
+    <Screen width="split" className={advancing ? 'pb-36!' : ''}>
+      <RoundSplit
+        left={(
+          <>
+            <h2 className="mb-6 font-display text-2xl font-extrabold text-fg-strong">
+              {abandoned ? 'Round skipped' : 'Reveal'}
+            </h2>
 
-      {/* The table's row of faces (WaveSeats), totals already including this
-          round — built by the router. */}
-      {seats}
+            {/* The table's row of faces (WaveSeats), totals already including this
+                round — built by the router. */}
+            {seats}
 
-      {abandoned && (
-        <Banner tone="warning" className="mb-6">
-          This round was skipped, so nobody scores.
-        </Banner>
-      )}
-
-      <Card padding="lg" className="mb-6">
-        {card && <ClueCard card={card} size="lg" className="mb-6" />}
-        {/* A round abandoned before the psychic ever published has no spectrum
-            to draw — the guess phase cannot open without one, but this screen
-            is also where an abandoned round lands. Guarded rather than
-            defaulted: a dial labelled with a spectrum nobody played is worse
-            than no dial. */}
-        {spectrum ? (
-          // animate only here: the bands settle, then each dial lands. The
-          // other two screens draw the same dial with no motion at all.
-          <Dial spectrum={spectrum} target={target} markers={markers} animate={!abandoned} />
-        ) : (
-          <p className="text-center text-base text-fg-subtle">
-            The round ended before a spectrum was chosen.
-          </p>
-        )}
-        {!abandoned && (
-          <p className="mt-4 text-center text-base text-fg-helper">
-            {mode === 'readroom' ? (
-              <>
-                {psychic ? psychic.name : 'The psychic'} put it at{' '}
-                <span className="font-display font-extrabold text-fg-strong">{target}</span>.
-              </>
-            ) : (
-              <>
-                {psychic ? `${psychic.name}'s` : 'The'} target was{' '}
-                <span className="font-display font-extrabold text-fg-strong">{target}</span>.
-              </>
+            {abandoned && (
+              <Banner tone="warning" className="mb-6">
+                This round was skipped, so nobody scores.
+              </Banner>
             )}
-          </p>
-        )}
-      </Card>
 
-      {!abandoned && (
-        <Card title="This round" padding="sm" className="mb-6">
-          {explain.map((r, i) => (
-            <CardRow key={r.playerId}>
-              <PlayerFace player={playerOf(r.playerId)} />
-              <span className="min-w-0 flex-1 truncate font-display text-lg font-extrabold text-fg-strong">
-                {nameOf(r.playerId)}
-              </span>
-              {/* A player who never dialled scored zero for a completely
-                  different reason than one who dialled badly. Drawing them the
-                  same way accuses somebody whose tab closed of guessing wrong. */}
-              {r.placed ? (
-                <span className="text-sm text-fg-helper">off by {r.distance}</span>
+            <Card padding="lg" className="mb-6">
+              {card && <ClueCard card={card} size="lg" className="mb-6" />}
+              {/* A round abandoned before the psychic ever published has no spectrum
+                  to draw — the guess phase cannot open without one, but this screen
+                  is also where an abandoned round lands. Guarded rather than
+                  defaulted: a dial labelled with a spectrum nobody played is worse
+                  than no dial. */}
+              {spectrum ? (
+                // animate only here: the bands settle, then each dial lands. The
+                // other two screens draw the same dial with no motion at all.
+                <Dial spectrum={spectrum} target={target} markers={markers} animate={!abandoned} />
               ) : (
-                <span className="text-sm text-fg-subtle">no dial</span>
+                <p className="text-center text-base text-fg-subtle">
+                  The round ended before a spectrum was chosen.
+                </p>
               )}
-              {/* The same stagger the markers use, so a score arrives just
-                  after the dial it is for — the two are one explanation. */}
-              {!team && <ScoreBadge points={r.points} delayMs={260 + i * 110} />}
-            </CardRow>
-          ))}
-          {team && (
-            <CardRow>
-              <span className="min-w-0 flex-1 font-display text-lg font-extrabold text-fg-strong">Team</span>
-              <span className="text-sm text-fg-helper">{team.total} of {team.max} so far</span>
-              <ScoreBadge points={explain[0]?.points ?? 0} delayMs={260 + explain.length * 110} />
-            </CardRow>
-          )}
-          {psychic && !team && (
-            <CardRow>
-              <PlayerFace player={psychic} />
-              {/* The name keeps its room and the note gives way: with a face
-                  in the row, a phone cut the psychic down to "Cad…" while the
-                  note beside it stayed whole. */}
-              <span className="min-w-0 max-w-[45%] flex-shrink-0 truncate font-display text-lg font-extrabold text-fg-strong">
-                {psychic.name}
-              </span>
-              <span className="min-w-0 flex-1 truncate text-right text-sm text-fg-helper">psychic (average of everyone else)</span>
-              <ScoreBadge
-                points={roundScores[psychic.id] ?? 0}
-                delayMs={260 + explain.length * 110}
-              />
-            </CardRow>
-          )}
-        </Card>
-      )}
+              {!abandoned && (
+                <p className="mt-4 text-center text-base text-fg-helper">
+                  {mode === 'readroom' ? (
+                    <>
+                      {psychic ? psychic.name : 'The psychic'} put it at{' '}
+                      <span className="font-display font-extrabold text-fg-strong">{target}</span>.
+                    </>
+                  ) : (
+                    <>
+                      {psychic ? `${psychic.name}'s` : 'The'} target was{' '}
+                      <span className="font-display font-extrabold text-fg-strong">{target}</span>.
+                    </>
+                  )}
+                </p>
+              )}
+            </Card>
+          </>
+        )}
+      >
+        {!abandoned && (
+          <Card title="This round" padding="sm" className="mb-6">
+            {explain.map((r, i) => (
+              <CardRow key={r.playerId}>
+                <PlayerFace player={playerOf(r.playerId)} />
+                <span className="min-w-0 flex-1 truncate font-display text-lg font-extrabold text-fg-strong">
+                  {nameOf(r.playerId)}
+                </span>
+                {/* A player who never dialled scored zero for a completely
+                    different reason than one who dialled badly. Drawing them the
+                    same way accuses somebody whose tab closed of guessing wrong. */}
+                {r.placed ? (
+                  <span className="text-sm text-fg-helper">off by {r.distance}</span>
+                ) : (
+                  <span className="text-sm text-fg-subtle">no dial</span>
+                )}
+                {/* The same stagger the markers use, so a score arrives just
+                    after the dial it is for — the two are one explanation. */}
+                {!team && <ScoreBadge points={r.points} delayMs={260 + i * 110} />}
+              </CardRow>
+            ))}
+            {team && (
+              <CardRow>
+                <span className="min-w-0 flex-1 font-display text-lg font-extrabold text-fg-strong">Team</span>
+                <span className="text-sm text-fg-helper">{team.total} of {team.max} so far</span>
+                <ScoreBadge points={explain[0]?.points ?? 0} delayMs={260 + explain.length * 110} />
+              </CardRow>
+            )}
+            {psychic && !team && (
+              <CardRow>
+                <PlayerFace player={psychic} />
+                {/* The name keeps its room and the note gives way: with a face
+                    in the row, a phone cut the psychic down to "Cad…" while the
+                    note beside it stayed whole. */}
+                <span className="min-w-0 max-w-[45%] flex-shrink-0 truncate font-display text-lg font-extrabold text-fg-strong">
+                  {psychic.name}
+                </span>
+                <span className="min-w-0 flex-1 truncate text-right text-sm text-fg-helper">psychic (average of everyone else)</span>
+                <ScoreBadge
+                  points={roundScores[psychic.id] ?? 0}
+                  delayMs={260 + explain.length * 110}
+                />
+              </CardRow>
+            )}
+          </Card>
+        )}
 
-      {waitingFor && (
-        <p className="text-center text-base text-fg-helper">{waitingFor}</p>
-      )}
-
+        {waitingFor && (
+          <p className="text-center text-base text-fg-helper">{waitingFor}</p>
+        )}
+      </RoundSplit>
       {advancing && (
-        <StartBar width="md" ready status={isFinalRound ? 'That was the last round.' : 'Next: a new psychic.'}>
+        <StartBar width="split" ready status={isFinalRound ? 'That was the last round.' : 'Next: a new psychic.'}>
           {isFinalRound ? (
             <NextButton variant="success" size="lg" onClick={onResults}>
               Final scores

@@ -1,6 +1,6 @@
 import { useLayoutEffect } from 'react';
 import { setFormat } from '../tiers';
-import { SIDE_FROM, cardWidth, fitCard } from '../utils/boardFit';
+import { SIDE_FROM, cardWidth, fitCard, pageScale } from '../utils/boardFit';
 
 // Sizes the cards so every row is on screen at once, beside or above the
 // unplaced ones (Caden, 2026-12-27).
@@ -35,15 +35,18 @@ export function useBoardFit({ board, list, ranked, editing }) {
     const fit = () => {
       const lanes = [...node.querySelectorAll('[data-lane-cards]')];
       if (!lanes[0]?.clientWidth) return; // jsdom, which lays nothing out
-      const width = lanes[0].clientWidth - (ranked ? LETTER : 0);
+      // The page is drawn larger on a big screen (index.css), and the text on a card
+      // with it. So the fit is worked out at the ordinary size and scaled up last.
+      const k = pageScale();
+      const width = lanes[0].clientWidth / k - (ranked ? LETTER : 0);
       const side = window.innerWidth >= SIDE_FROM;
       // Not innerHeight: a phone's changes as its address bar slides away, and
       // the cards would change size under a scrolling thumb.
       const screen = root.clientHeight;
       const top = node.getBoundingClientRect().top + window.scrollY;
-      const edges = ranked ? rows.length * ROW_EDGES : node.offsetHeight - lanes.reduce((sum, l) => sum + l.offsetHeight, 0);
+      const edges = ranked ? rows.length * ROW_EDGES : (node.offsetHeight - lanes.reduce((sum, l) => sum + l.offsetHeight, 0)) / k;
       const height = fitCard({
-        room: screen - top - BELOW - edges - (side ? 0 : STRIP_CHROME),
+        room: (screen - top) / k - BELOW - edges - (side ? 0 : STRIP_CHROME),
         width,
         // A phone's rows fill after four cards, so there only the empty board
         // is made to fit, and it scrolls from then on.
@@ -52,9 +55,9 @@ export function useBoardFit({ board, list, ranked, editing }) {
       });
       // Two lines of name, or one on a small card, which leaves the art more.
       const lines = height >= 92 ? 2 : 1;
-      root.style.setProperty('--card-h', `${height}px`);
-      root.style.setProperty('--card-w', `${cardWidth(height)}px`);
-      root.style.setProperty('--card-art', `${height - (lines === 2 ? 48 : 35)}px`);
+      root.style.setProperty('--card-h', `${height * k}px`);
+      root.style.setProperty('--card-w', `${cardWidth(height) * k}px`);
+      root.style.setProperty('--card-art', `${(height - (lines === 2 ? 48 : 35)) * k}px`);
       root.style.setProperty('--card-lines', String(lines));
       // One line cut at a word is "The…" for half a list.
       root.style.setProperty('--card-break', lines === 1 ? 'break-all' : 'normal');

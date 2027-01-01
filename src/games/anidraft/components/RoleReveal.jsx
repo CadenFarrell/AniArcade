@@ -27,45 +27,47 @@ export default function RoleReveal({ game, players, youId = null }) {
           </p>
         </Card>
       )}
-      {shown.map(({ roleId, i }) => {
-        const role = roleOf(roleId, game.customRoles);
-        const counts = entry.tally[i] ?? {};
-        const winners = winnersOf(counts, game.order);
-        const rows = [...game.order].sort((a, b) => (counts[b] ?? 0) - (counts[a] ?? 0));
-        return (
-          <Card key={roleId} title={role.name} padding="sm" className="mb-4">
-            <ol>
-              {rows.map((id) => {
-                const card = entry.teams[id]?.[i];
-                const votes = counts[id] ?? 0;
-                const won = winners.includes(id);
-                return (
-                  <li key={id} className="flex items-center gap-3 border-b border-line px-1 py-2 last:border-0">
-                    <Avatar src={card?.imageUrl} alt="" size="sm" />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-display text-base font-bold text-fg-strong">
-                        {card?.name ?? 'Nobody'}
-                      </p>
-                      <p className="truncate text-sm text-fg-helper">{nameOf(id)}</p>
-                      {/* The drafter's "why them?", if they typed one. */}
-                      {card?.why && <p className="text-sm text-fg-body [overflow-wrap:anywhere]">“{card.why}”</p>}
-                    </div>
-                    <span className="shrink-0 text-sm font-bold text-fg-body">
-                      {votes} vote{votes === 1 ? '' : 's'}
-                    </span>
-                    {won && (
-                      <Badge tone="amber">
-                        <Icon name="crown" /> +1
-                      </Badge>
-                    )}
-                  </li>
-                );
-              })}
-            </ol>
-            {winners.length > 1 && <p className="px-1 pt-1 text-sm text-fg-helper">A tie. Each scores the point.</p>}
-          </Card>
-        );
-      })}
+      <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-6">
+        {shown.map(({ roleId, i }) => {
+          const role = roleOf(roleId, game.customRoles);
+          const counts = entry.tally[i] ?? {};
+          const winners = winnersOf(counts, game.order);
+          const rows = [...game.order].sort((a, b) => (counts[b] ?? 0) - (counts[a] ?? 0));
+          return (
+            <Card key={roleId} title={role.name} padding="sm" className="mb-4">
+              <ol>
+                {rows.map((id) => {
+                  const card = entry.teams[id]?.[i];
+                  const votes = counts[id] ?? 0;
+                  const won = winners.includes(id);
+                  return (
+                    <li key={id} className="flex items-center gap-3 border-b border-line px-1 py-2 last:border-0">
+                      <Avatar src={card?.imageUrl} alt="" size="sm" />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-display text-base font-bold text-fg-strong">
+                          {card?.name ?? 'Nobody'}
+                        </p>
+                        <p className="truncate text-sm text-fg-helper">{nameOf(id)}</p>
+                        {/* The drafter's "why them?", if they typed one. */}
+                        {card?.why && <p className="text-sm text-fg-body [overflow-wrap:anywhere]">“{card.why}”</p>}
+                      </div>
+                      <span className="shrink-0 text-sm font-bold text-fg-body">
+                        {votes} vote{votes === 1 ? '' : 's'}
+                      </span>
+                      {won && (
+                        <Badge tone="amber">
+                          <Icon name="crown" /> +1
+                        </Badge>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+              {winners.length > 1 && <p className="px-1 pt-1 text-sm text-fg-helper">A tie. Each scores the point.</p>}
+            </Card>
+          );
+        })}
+      </div>
     </>
   );
 }

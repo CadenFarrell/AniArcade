@@ -29,7 +29,10 @@ import { GhostButton } from './Button';
 const WIDTHS = {
   sm: 'max-w-md',
   md: 'max-w-2xl',
-  lg: 'max-w-4xl',
+  lg: 'max-w-4xl lg:max-w-5xl',
+  // `md` until there is room for two columns, then wide enough to hold them
+  // (RoundSplit, the results screens). StartBar has the same names.
+  split: 'max-w-2xl lg:max-w-5xl',
   // The hub's menu, which runs seven across from xl (hub/boardLayout.js): at
   // 5xl that made the widest screens' tiles the smallest (132px), so it opens
   // to 6xl there (~151px). The top bar's row matches it, so the brand lines up

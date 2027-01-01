@@ -83,7 +83,7 @@ export default function OnlineRound({ room }) {
   // Revealed.
   const last = game.turn + 1 >= game.turns;
   return (
-    <TurnFrame {...frameProps} title={game.void ? 'Turn Void' : 'It Was…'}>
+    <TurnFrame {...frameProps} width="split" title={game.void ? 'Turn Void' : 'It Was…'}>
       <TurnReveal game={game} players={players} strokes={sketch.strokes} youId={me}>
         <HostNext readyKey={game.turn} variant="primary" size="lg" fullWidth onClick={room.next}>
           {last ? 'See results' : 'Next turn'}

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Badge, Button, Card, Screen, TimerBar } from '../../../shared/ui';
+import RoundSplit from '../../../shared/components/RoundSplit';
 import ClueCard from './ClueCard';
 import Dial from './Dial';
 import RoundHeader from '../../../shared/components/RoundHeader';
@@ -50,61 +51,67 @@ export default function GuessView({
     : 'The clue';
 
   return (
-    <Screen>
-      {/* The clock sits inside the header it is timing, as on every round
-          screen; the count of dials still to come rides beside the title. */}
-      <RoundHeader title={who ? `${who}'s guess` : 'Your guess'} tag={waitingFor}>
-        {timer && (
-          <TimerBar secondsLeft={timer.secondsLeft} fraction={timer.fraction} label="Time to guess" />
+    <Screen width="split">
+      <RoundSplit
+        left={(
+          <>
+            {/* The clock sits inside the header it is timing, as on every round
+                screen; the count of dials still to come rides beside the title. */}
+            <RoundHeader title={who ? `${who}'s guess` : 'Your guess'} tag={waitingFor}>
+              {timer && (
+                <TimerBar secondsLeft={timer.secondsLeft} fraction={timer.fraction} label="Time to guess" />
+              )}
+            </RoundHeader>
+
+            {/* The table's row of faces (WaveSeats), built by the router. */}
+            {seats}
+
+            <Card padding="lg" className="mb-6 text-center">
+              <p className="font-display text-sm font-extrabold text-fg-helper">
+                {prompt}
+              </p>
+              {card ? (
+                <ClueCard card={card} size="lg" className="mt-4" />
+              ) : (
+                <p className="mt-3 font-display text-3xl font-extrabold text-fg-strong">“{clue}”</p>
+              )}
+            </Card>
+          </>
         )}
-      </RoundHeader>
-
-      {/* The table's row of faces (WaveSeats), built by the router. */}
-      {seats}
-
-      <Card padding="lg" className="mb-6 text-center">
-        <p className="font-display text-sm font-extrabold text-fg-helper">
-          {prompt}
-        </p>
-        {card ? (
-          <ClueCard card={card} size="lg" className="mt-4" />
-        ) : (
-          <p className="mt-3 font-display text-3xl font-extrabold text-fg-strong">“{clue}”</p>
-        )}
-      </Card>
-
-      <Card padding="lg" className="mb-6">
-        <Dial
-          spectrum={spectrum}
-          value={placed ? value : null}
-          disabled={expired}
-          onChange={(v) => { setTouched(true); onChange(v); }}
-        />
-        {expired ? (
-          <p className="mt-4 text-center text-base text-fg-subtle">
-            {/* `placed` is still true here, because the auto-lock deliberately
-                leaves the draft alone — see OnlineGame. This screen is replaced
-                the moment the write lands. */}
-            {placed
-              ? "Time's up. Your dial went in where you left it."
-              : "Time's up. No dial to score."}
-          </p>
-        ) : !placed && (
-          <p className="mt-4 text-center text-base text-fg-subtle">
-            Tap the dial to set it. Then drag it, or use the arrow keys.
-          </p>
-        )}
-      </Card>
-
-      <Button
-        variant="primary"
-        size="xl"
-        fullWidth
-        disabled={!placed || expired}
-        onClick={onLock}
       >
-        {expired ? 'Revealing…' : 'Lock it in'}
-      </Button>
+        <Card padding="lg" className="mb-6">
+          <Dial
+            spectrum={spectrum}
+            value={placed ? value : null}
+            disabled={expired}
+            onChange={(v) => { setTouched(true); onChange(v); }}
+          />
+          {expired ? (
+            <p className="mt-4 text-center text-base text-fg-subtle">
+              {/* `placed` is still true here, because the auto-lock deliberately
+                  leaves the draft alone — see OnlineGame. This screen is replaced
+                  the moment the write lands. */}
+              {placed
+                ? "Time's up. Your dial went in where you left it."
+                : "Time's up. No dial to score."}
+            </p>
+          ) : !placed && (
+            <p className="mt-4 text-center text-base text-fg-subtle">
+              Tap the dial to set it. Then drag it, or use the arrow keys.
+            </p>
+          )}
+        </Card>
+
+        <Button
+          variant="primary"
+          size="xl"
+          fullWidth
+          disabled={!placed || expired}
+          onClick={onLock}
+        >
+          {expired ? 'Revealing…' : 'Lock it in'}
+        </Button>
+      </RoundSplit>
     </Screen>
   );
 }

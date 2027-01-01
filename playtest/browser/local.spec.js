@@ -1,4 +1,5 @@
-// Local play in real Chrome, at a phone's size and a laptop's: every game,
+// Local play in real Chrome, at a phone's size and a laptop's (and at a tablet's and a
+// monitor's every night): every game,
 // hub tile to results, through the production build — with a screenshot,
 // a layout pass and an axe pass on every distinct screen the bots reach.
 //
@@ -23,7 +24,9 @@ const seeds = ONLY_SEED != null ? [ONLY_SEED] : Array.from({ length: RUNS }, (_,
 // seeds a game cover the mix. Playing both seeds at both sizes was 59 of the
 // browser layer's 74 minutes (2026-12-07, one worker) and mostly re-saw the same
 // screens. A replay (--seed) plays at both sizes.
-const SIZE_PARITY = { phone: 1, desktop: 0 };
+// The nightly sizes (WIDE in playwright.config.js) split them the same way.
+const SIZE_PARITY = { phone: 1, desktop: 0, tablet: 0, 'tablet-landscape': 1, monitor: 0 };
+const NIGHTLY_SIZES = ['tablet', 'tablet-landscape', 'monitor'];
 const playsHere = (project, seed) => ONLY_SEED != null || !(project in SIZE_PARITY) || seed % 2 === SIZE_PARITY[project];
 // One audit per screen per game per viewport across every seed in this worker.
 const seen = new Set();
@@ -56,7 +59,7 @@ for (const game of GAMES.filter((g) => !ONLY || ONLY.has(g.id))) {
         adapter, game, strategy, scenario, rng: makeRng(seed), layer, budgetMs: 400_000,
         onScreen: auditor(page, { game: game.id, project: info.project.name, seen }),
       });
-      record.repro = `npm run playtest -- --layer browser --game ${game.id} --seed ${seed}`;
+      record.repro = `npm run playtest -- --layer browser --game ${game.id} --seed ${seed}${NIGHTLY_SIZES.includes(info.project.name) ? ' --sizes' : ''}`;
       for (const m of offsite) record.findings.push({ kind: 'network', severity: 'warn', message: m });
       for (const m of new Set(adapter.refused)) record.findings.push({ kind: 'click-refused', severity: 'info', message: m });
       writeRun(layer, record);

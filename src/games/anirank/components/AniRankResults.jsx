@@ -87,7 +87,7 @@ export default function AniRankResults({
         </Splash>
       )}
       bar={(
-        <StartBar width="md" status={axis.label} ready>
+        <StartBar width="split" status={axis.label} ready>
           {onEndMatch && <Button variant="secondary" size="lg" onClick={onEndMatch}>End game</Button>}
           {onPlayAgain && <NextButton variant="primary" size="lg" onClick={onPlayAgain}>{playAgainLabel}</NextButton>}
         </StartBar>

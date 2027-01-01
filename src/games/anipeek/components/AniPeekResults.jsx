@@ -32,7 +32,7 @@ export default function AniPeekResults({
       bar={(
         // Null online for everyone but the host, who alone moves the room on.
         <StartBar
-          width="md"
+          width="split"
           status={onPlayAgain ? `${players.length} players` : 'Waiting for the host…'}
           ready
         >

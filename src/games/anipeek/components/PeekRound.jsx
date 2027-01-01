@@ -1,4 +1,5 @@
 import HostNext from '../../../shared/components/HostNext';
+import RoundSplit from '../../../shared/components/RoundSplit';
 import PlayerRow from '../../../shared/components/PlayerRow';
 import RoundHeader from '../../../shared/components/RoundHeader';
 import ResultImpact from '../../../shared/components/ResultImpact';
@@ -110,7 +111,7 @@ export default function PeekRound({
         <HintCards game={game} deal={deal} card={card} canBuy={mine} onBuy={(kind) => onHint(bidder, kind)} />
         {mine ? (
           <StartBar
-            width="md"
+            width="split"
             ready
             status={`Tap a tile to uncover it${deal.hintsOn ? ', or buy a hint card' : ''}. Name them whenever you’re sure.`}
           >
@@ -143,7 +144,7 @@ export default function PeekRound({
       <>
         <HintCards game={game} deal={deal} card={card} canBuy={false} showAll />
         <RevealCard card={card} result={result} who={who} />
-        <StartBar width="md" ready status={lastRound ? 'That was the last round.' : 'Next: a new portrait.'}>
+        <StartBar width="split" ready status={lastRound ? 'That was the last round.' : 'Next: a new portrait.'}>
           <HostNext readyKey={game.round} variant="primary" size="lg" onClick={onNext}>
             {lastRound ? 'See results' : 'Next round'}
           </HostNext>
@@ -173,33 +174,40 @@ export default function PeekRound({
     <>
       <Backdrop />
       <ResultImpact result={impact} eventKey={impact ? `${roundKey}:${landed === result ? 'bid' : 'steal'}` : null} />
-      <Screen width="md" className={fit === 'bidding' ? 'pb-48!' : pinned ? 'pb-36!' : ''}>
-        <PlayerRow
-          players={players}
-          activeId={phase === 'bidding' ? game.turnId : phase === 'stealing' ? stealer : bidder}
-          youId={youId}
-          dimIds={departedIds}
-          label="Scores"
-          score={(p) => String(game.scores?.[p.id] ?? 0)}
-          status={(p) => {
-            if (departedIds.includes(p.id)) return <Tag>left</Tag>;
-            if (phase === 'bidding' && game.passed[p.id]) return <Tag>pass</Tag>;
-            if (bid?.by === p.id && phase !== 'revealed') return <Tag>bid {bid.n}</Tag>;
-            return null;
-          }}
-        />
-        <RoundHeader title={title} tag={`Round ${game.round + 1}/${game.rounds}`} hint={hint} />
-        <PeekBoard
-          imageUrl={card?.imageUrl}
-          name={card?.name ?? ''}
-          free={card?.open}
-          uncovered={game.uncovered}
-          revealAll={phase === 'revealed'}
-          onPick={canPick ? (tile) => onUncover(bidder, tile) : null}
-          onSkip={canSkip ? onSkip : null}
-          fit={fit}
-        />
-        {panel}
+      <Screen width="split" className={fit === 'bidding' ? 'pb-48!' : pinned ? 'pb-36!' : ''}>
+        <RoundSplit
+          left={(
+            <>
+              <PlayerRow
+                players={players}
+                activeId={phase === 'bidding' ? game.turnId : phase === 'stealing' ? stealer : bidder}
+                youId={youId}
+                dimIds={departedIds}
+                label="Scores"
+                score={(p) => String(game.scores?.[p.id] ?? 0)}
+                status={(p) => {
+                  if (departedIds.includes(p.id)) return <Tag>left</Tag>;
+                  if (phase === 'bidding' && game.passed[p.id]) return <Tag>pass</Tag>;
+                  if (bid?.by === p.id && phase !== 'revealed') return <Tag>bid {bid.n}</Tag>;
+                  return null;
+                }}
+              />
+              <RoundHeader title={title} tag={`Round ${game.round + 1}/${game.rounds}`} hint={hint} />
+              <PeekBoard
+                imageUrl={card?.imageUrl}
+                name={card?.name ?? ''}
+                free={card?.open}
+                uncovered={game.uncovered}
+                revealAll={phase === 'revealed'}
+                onPick={canPick ? (tile) => onUncover(bidder, tile) : null}
+                onSkip={canSkip ? onSkip : null}
+                fit={fit}
+              />
+            </>
+          )}
+        >
+          {panel}
+        </RoundSplit>
       </Screen>
     </>
   );
@@ -207,6 +215,6 @@ export default function PeekRound({
 
 function Tag({ children }) {
   return (
-    <span className="font-display text-[10px] font-bold text-fg-helper">{children}</span>
+    <span className="font-display text-[0.625rem] font-bold text-fg-helper">{children}</span>
   );
 }

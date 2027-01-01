@@ -67,6 +67,13 @@ the pointer on its bottom edge a button lifted away, dropped back and flickered 
 Its hover `::after` reaches 5px past both edges to stop that; an `overflow-hidden` button clips
 it, so those do not lift at all. Anything else that moves on hover needs the same care.
 
+**The page scales with the screen, so sizes are rem** (2026-12-31). `index.css` raises the root font
+size on upright tablets and big monitors, and text, art, buttons and columns grow together; a size
+in px stays small there, so write `text-[0.625rem]`, never `text-[10px]`. Breakpoints do not move
+with it. Check a layout at 412x839, 820x1180, 1180x820, 1440x900 and 1920x1080. From `lg` up,
+results screens run in two columns (`card-columns`) and a round too tall for one uses
+`RoundSplit` inside `<Screen width="split">`, with its `StartBar` at the same width.
+
 **Viewport heights are `dvh`**, never `vh` or `min-h-screen` (mobile `vh` excludes the
 retracting URL bar, so the screen jumps on first scroll). Modals blur what is behind them and
 take a deeper shadow.

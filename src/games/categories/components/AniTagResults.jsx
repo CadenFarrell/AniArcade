@@ -37,7 +37,7 @@ export default function AniTagResults({
       bar={(
         // Null online for everyone but the host — only they can move the room
         // on, and a button that silently does nothing is worse than none.
-        <StartBar width="md" status={onPlayAgain ? `${players.length} players` : 'Waiting for the host…'} ready>
+        <StartBar width="split" status={onPlayAgain ? `${players.length} players` : 'Waiting for the host…'} ready>
           <Button variant="neutral" size="lg" onClick={onBack}>{backLabel}</Button>
           {onPlayAgain && (
             <Button variant="primary" size="lg" onClick={onPlayAgain}>{playAgainLabel}</Button>

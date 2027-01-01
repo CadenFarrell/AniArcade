@@ -91,7 +91,7 @@ export default function AniTuneResults({
         // else): it sends the whole room back to the lobby, which is the host's
         // call, not whoever taps first.
         <StartBar
-          width="md"
+          width="split"
           status={onPlayAgain ? `${played.length} song${played.length === 1 ? '' : 's'} played` : 'Waiting for the host…'}
           ready
         >

@@ -20,7 +20,7 @@ export default function FriendsButton({ onClick, requests = 0 }) {
         transition-colors hover:bg-wash hover:text-fg-strong sm:flex-row sm:gap-1.5 sm:px-2"
     >
       <Icon name="crew" className="text-xl" />
-      <span className="font-display text-[10px] font-bold leading-none text-fg-subtle group-hover:text-fg-strong sm:text-sm">
+      <span className="font-display text-[0.625rem] font-bold leading-none text-fg-subtle group-hover:text-fg-strong sm:text-sm">
         Friends{requests > 0 && <span className="text-pop-pink"> ({requests})</span>}
       </span>
     </button>

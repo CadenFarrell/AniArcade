@@ -11,6 +11,7 @@ import {
   Screen,
   Wordmark,
 } from '../../../shared/ui';
+import RoundSplit from '../../../shared/components/RoundSplit';
 import Handoff from '../../../shared/components/Handoff';
 import Portrait from '../../../shared/components/Portrait';
 import { usePlayerPortrait } from '../../../shared/context/tablePortraitsContext';
@@ -82,7 +83,7 @@ export default function VoteScreen({
   return (
     <>
       <Backdrop />
-      <Screen width="md">
+      <Screen width={clues.length > 0 ? 'split' : 'md'}>
         <Wordmark tone="teal" size="sm" level={2} className="mb-6">
           {isRunoff ? 'Second vote' : 'Who is the fake?'}
         </Wordmark>
@@ -97,62 +98,67 @@ export default function VoteScreen({
           </Banner>
         )}
 
-        {/* Empty in a talk-it-out round, where the clues were spoken and never
-            recorded. Dropped rather than shown blank: the table is voting from
-            memory, and an empty "what was said" card suggests the game lost it.
-            This is the hides-it-entirely caller ClueLog's header refers to. */}
-        {clues.length > 0 && (
-          <Card title="What was said" padding="lg" className="mb-6">
-            <ClueLog clues={clues} players={players} />
-          </Card>
-        )}
+        <RoundSplit
+          left={(
+            <>
+              {/* Empty in a talk-it-out round, where the clues were spoken and never
+                  recorded. Dropped rather than shown blank: the table is voting from
+                  memory, and an empty "what was said" card suggests the game lost it.
+                  This is the hides-it-entirely caller ClueLog's header refers to. */}
+              {clues.length > 0 && (
+                <Card title="What was said" padding="lg" className="mb-6">
+                  <ClueLog clues={clues} players={players} />
+                </Card>
+              )}
+            </>
+          )}
+        >
+          {error && <Banner tone="danger" className="mb-4">{error}</Banner>}
 
-        {error && <Banner tone="danger" className="mb-4">{error}</Banner>}
-
-        {myVote ? (
-          <Card padding="lg" className="mb-6 text-center">
-            <div className="text-4xl text-pop-lime"><Icon name="check" /></div>
-            <p className="mt-2 font-display text-lg font-extrabold text-fg-strong">
-              You voted for {nameOf(myVote)}
-            </p>
-            <p className="mt-1 text-fg-helper">Waiting for everyone else…</p>
-          </Card>
-        ) : (
-          <Card title={`${voter?.name ?? 'You'}, pick one`} padding="lg" className="mb-6">
-            {/* The ballot as a line-up: a card per suspect wearing their face,
-                in seat order, so the table reads it the way a manga sets out a
-                row of suspects rather than as a form. Every card keeps the same
-                frame whether it carries a button or not — that is what stops
-                the grid reflowing between voters, which the row ballot's fixed
-                columns were for. */}
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {players.map((p) => (
-                <Suspect
-                  key={p.id}
-                  player={p}
-                  isMe={p.id === voter?.id}
-                  // Someone who left is still on the ballot — walking out is
-                  // exactly what a rumbled fake would do, so the table should
-                  // be able to accuse them. They just have to be told, or the
-                  // card reads as a player who is merely slow to vote.
-                  gone={departedIds.includes(p.id)}
-                  accusable={accusable(p.id)}
-                  hasVoted={voted.includes(p.id)}
-                  onAccuse={() => cast(p.id)}
-                />
-              ))}
-            </ul>
-            {/* A tick with no key is just a new small mystery, and the wording
-                has to name whose ballot it is — "voted" alone is the ambiguity
-                that moving the marker was meant to end. Only once one exists. */}
-            {voted.length > 0 && (
-              <p className="mt-3 text-sm text-fg-subtle">
-                <Icon name="check" /> means they’ve voted, not that someone voted for them.
+          {myVote ? (
+            <Card padding="lg" className="mb-6 text-center">
+              <div className="text-4xl text-pop-lime"><Icon name="check" /></div>
+              <p className="mt-2 font-display text-lg font-extrabold text-fg-strong">
+                You voted for {nameOf(myVote)}
               </p>
-            )}
-          </Card>
-        )}
-
+              <p className="mt-1 text-fg-helper">Waiting for everyone else…</p>
+            </Card>
+          ) : (
+            <Card title={`${voter?.name ?? 'You'}, pick one`} padding="lg" className="mb-6">
+              {/* The ballot as a line-up: a card per suspect wearing their face,
+                  in seat order, so the table reads it the way a manga sets out a
+                  row of suspects rather than as a form. Every card keeps the same
+                  frame whether it carries a button or not — that is what stops
+                  the grid reflowing between voters, which the row ballot's fixed
+                  columns were for. */}
+              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {players.map((p) => (
+                  <Suspect
+                    key={p.id}
+                    player={p}
+                    isMe={p.id === voter?.id}
+                    // Someone who left is still on the ballot — walking out is
+                    // exactly what a rumbled fake would do, so the table should
+                    // be able to accuse them. They just have to be told, or the
+                    // card reads as a player who is merely slow to vote.
+                    gone={departedIds.includes(p.id)}
+                    accusable={accusable(p.id)}
+                    hasVoted={voted.includes(p.id)}
+                    onAccuse={() => cast(p.id)}
+                  />
+                ))}
+              </ul>
+              {/* A tick with no key is just a new small mystery, and the wording
+                  has to name whose ballot it is — "voted" alone is the ambiguity
+                  that moving the marker was meant to end. Only once one exists. */}
+              {voted.length > 0 && (
+                <p className="mt-3 text-sm text-fg-subtle">
+                  <Icon name="check" /> means they’ve voted, not that someone voted for them.
+                </p>
+              )}
+            </Card>
+          )}
+        </RoundSplit>
         {/* Counted against the players the ballot is genuinely waiting on. The
             full roster kept reading "3 of 4 in" after a departure had already
             let the room move on. */}

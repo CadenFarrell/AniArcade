@@ -9,6 +9,7 @@ import Scoreboard from './Scoreboard';
 import WagerEntry from './WagerEntry';
 import QuizResults from './QuizResults';
 import NextButton from '../../../shared/components/NextButton';
+import RoundSplit from '../../../shared/components/RoundSplit';
 import LocalClock from '../../../shared/components/LocalClock';
 import { categoryFor, nextLabel, riskLine, stakeLabelFor } from '../roundText';
 import { Backdrop, Button, Card, Screen } from '../../../shared/ui';
@@ -53,7 +54,7 @@ export default function LocalRound({ players, deal, settings, pack, resumed = nu
   );
 
   const handoff = (what) => (
-    <Handoff
+    <Handoff compact
       player={players.find((p) => p.id === current)}
       note={what}
       cta={`I'm ${nameOf(current)} — ready`}
@@ -94,43 +95,53 @@ export default function LocalRound({ players, deal, settings, pack, resumed = nu
     const risk = riskLine(game, deal);
     body = (
       <>
-        <ClueCard clue={clue} category={category} stakeLabel={stakeLabelFor(game, deal)} className="mb-6" />
-        {needsHandoff
-          ? handoff('Answers stay hidden until everyone is in.')
-          : current && (
-            <div key={`${clueKey}:${current}`}>
-              {table && (
-                <p className="mb-1 text-center font-display text-xl font-extrabold text-fg-strong">{nameOf(current)}, your answer</p>
-              )}
-              {risk && <p className="mb-3 text-center text-sm text-fg-helper">{risk}</p>}
-              {game.timed && (
-                <LocalClock ms={game.answerMs} onExpire={() => { round.answer(current, ''); setHolding(null); }} />
-              )}
-              <AnswerEntry
-                clue={clue}
-                options={clue?.options}
-                pack={pack}
-                onSubmit={(text) => { round.answer(current, text); setHolding(null); }}
-              />
-            </div>
+        <RoundSplit
+          left={(
+            <ClueCard clue={clue} category={category} stakeLabel={stakeLabelFor(game, deal)} className="mb-6" />
           )}
+        >
+          {needsHandoff
+            ? handoff('Answers stay hidden until everyone is in.')
+            : current && (
+              <div key={`${clueKey}:${current}`}>
+                {table && (
+                  <p className="mb-1 text-center font-display text-xl font-extrabold text-fg-strong">{nameOf(current)}, your answer</p>
+                )}
+                {risk && <p className="mb-3 text-center text-sm text-fg-helper">{risk}</p>}
+                {game.timed && (
+                  <LocalClock ms={game.answerMs} onExpire={() => { round.answer(current, ''); setHolding(null); }} />
+                )}
+                <AnswerEntry
+                  clue={clue}
+                  options={clue?.options}
+                  pack={pack}
+                  onSubmit={(text) => { round.answer(current, text); setHolding(null); }}
+                />
+              </div>
+            )}
+        </RoundSplit>
       </>
     );
   } else {
     body = (
       <>
-        <ClueCard clue={clue} category={category} stakeLabel={stakeLabelFor(game, deal)} className="mb-6" />
-        <ClueReveal
-          clue={clue}
-          players={players}
-          answers={game.answers}
-          required={requiredIds(game, ids)}
-          staged={game.round === 'final'}
+        <RoundSplit
+          left={(
+            <ClueCard clue={clue} category={category} stakeLabel={stakeLabelFor(game, deal)} className="mb-6" />
+          )}
         >
-          <NextButton enterKey={clueKey} variant="primary" size="lg" fullWidth onClick={round.next}>
-            {nextLabel(game, deal)}
-          </NextButton>
-        </ClueReveal>
+          <ClueReveal
+            clue={clue}
+            players={players}
+            answers={game.answers}
+            required={requiredIds(game, ids)}
+            staged={game.round === 'final'}
+          >
+            <NextButton enterKey={clueKey} variant="primary" size="lg" fullWidth onClick={round.next}>
+              {nextLabel(game, deal)}
+            </NextButton>
+          </ClueReveal>
+        </RoundSplit>
       </>
     );
   }
@@ -138,7 +149,7 @@ export default function LocalRound({ players, deal, settings, pack, resumed = nu
   return (
     <>
       <Backdrop />
-      <Screen width={game.phase === 'board' ? 'lg' : 'md'}>
+      <Screen width={{ board: 'lg', wager: 'md' }[game.phase] ?? 'split'}>
         {scoreboard}
         {body}
       </Screen>

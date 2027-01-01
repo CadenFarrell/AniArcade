@@ -84,7 +84,7 @@ function Seat({ player, active, you, dim, score, status }) {
         {active && (
           <span
             className="absolute -top-3 left-1/2 z-10 -translate-x-1/2 rounded-md border border-ink bg-pop-purple px-1.5
-              font-display text-[10px] font-bold leading-tight text-paper"
+              font-display text-[0.625rem] font-bold leading-tight text-paper"
           >
             Now
           </span>

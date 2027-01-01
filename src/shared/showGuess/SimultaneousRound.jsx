@@ -61,7 +61,7 @@ export default function SimultaneousRound({
   if (phase === 'handoff') {
     return (
       <div className="mt-6">
-        <Handoff
+        <Handoff compact
           player={current}
           note="Answers stay hidden until everyone is in."
           cta={`I'm ${current?.name} — ready`}

@@ -171,6 +171,7 @@ const freePair = async (from) => {
 const LOW_MEMORY_BYTES = 4 * GB;
 const browser = async () => {
   if (flag('runs')) env.PLAYTEST_BROWSER_RUNS = flag('runs');
+  if (flag('sizes')) env.PLAYTEST_SIZES = '1';
   if (flag('workers')) env.PLAYTEST_WORKERS = flag('workers');
   if (!env.PLAYTEST_WORKERS && os.freemem() < LOW_MEMORY_BYTES) {
     env.PLAYTEST_WORKERS = '1';

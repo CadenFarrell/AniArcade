@@ -106,7 +106,7 @@ export default function ModePicker({ game, tagline, onLocal, onOnline, onExit })
                   {shown.name}
                 </span>
                 {shown.show && (
-                  <span className="block text-[11px] leading-tight text-fg-helper">{shown.show}</span>
+                  <span className="block text-[0.6875rem] leading-tight text-fg-helper">{shown.show}</span>
                 )}
               </span>
             )}

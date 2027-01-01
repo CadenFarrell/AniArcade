@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAniTuneRoom } from './hooks/useAniTuneRoom';
 import { isRace, hasLives, isEliminated, livePlayerIds, lostOn } from './rules';
 import RoomSetup from '../../shared/components/RoomSetup';
+import RoundSplit from '../../shared/components/RoundSplit';
 import descriptor from './index';
 import { countShows } from '../../shared/utils/profileStats';
 import { formatPoints } from '../../shared/utils/deadline';
@@ -222,128 +223,134 @@ export default function OnlineGame({ onBack, onExit }) {
     return shell(
       <>
         <Backdrop />
-        <Screen width="md">
-          {/* The live leaderboard as the row of faces. The buzzer is framed under
-              NOW; departed players keep their frozen score with their face
-              dimmed, so the room can still see how the match stood when they
-              went, and so do players Lives has knocked out. */}
-          <PlayerRow
-            players={ranked}
-            activeId={game.buzzedBy ?? null}
-            youId={room.myPlayerId}
-            label="Scores"
-            dimIds={ranked
-              .filter((p) => room.departedIds.includes(p.id) || (lastManStanding && isEliminated(game, p.id)))
-              .map((p) => p.id)}
-            score={(p) => formatPoints(game.scores[p.id] || 0)}
-            status={(p) => (room.departedIds.includes(p.id)
-              ? <span className="font-display text-[10px] font-bold text-fg-helper">left</span>
-              : lastManStanding
-                ? <Lives count={isEliminated(game, p.id) ? 0 : game.lives?.[p.id]} className="text-pop-red" />
-                : null)}
-          />
+        <Screen width="split">
+          <RoundSplit
+            left={(
+              <>
+                {/* The live leaderboard as the row of faces. The buzzer is framed under
+                    NOW; departed players keep their frozen score with their face
+                    dimmed, so the room can still see how the match stood when they
+                    went, and so do players Lives has knocked out. */}
+                <PlayerRow
+                  players={ranked}
+                  activeId={game.buzzedBy ?? null}
+                  youId={room.myPlayerId}
+                  label="Scores"
+                  dimIds={ranked
+                    .filter((p) => room.departedIds.includes(p.id) || (lastManStanding && isEliminated(game, p.id)))
+                    .map((p) => p.id)}
+                  score={(p) => formatPoints(game.scores[p.id] || 0)}
+                  status={(p) => (room.departedIds.includes(p.id)
+                    ? <span className="font-display text-[0.625rem] font-bold text-fg-helper">left</span>
+                    : lastManStanding
+                      ? <Lives count={isEliminated(game, p.id) ? 0 : game.lives?.[p.id]} className="text-pop-red" />
+                      : null)}
+                />
 
-          <RoundHeader
-            title={race ? 'Buzz in' : lastManStanding ? 'Last one standing' : 'Everyone guesses'}
-            tag={`Song ${game.index + 1}/${round.length}`}
-            hint={songMultiplier(game) > 1 ? 'Final song: double points' : undefined}
-          />
+                <RoundHeader
+                  title={race ? 'Buzz in' : lastManStanding ? 'Last one standing' : 'Everyone guesses'}
+                  tag={`Song ${game.index + 1}/${round.length}`}
+                  hint={songMultiplier(game) > 1 ? 'Final song: double points' : undefined}
+                />
 
-          <SyncedClipPlayer
-            key={question.id}
-            src={question.audioUrl}
-            windowSeconds={windowSeconds}
-            shared={sharedAudio}
-            waitingOn={waitingOn}
-            playedMs={() => promptPlayedMs(game, Date.now() + room.serverOffset)}
-            clipFraction={question.clipFraction ?? 0.45}
-            playbackRate={room.settings?.playbackRate ?? 1}
-            clipStartAt={game.clipStartAt}
-            serverOffset={room.serverOffset}
-            paused={game.phase === 'buzzed'}
-            revealed={revealed}
-            onReady={room.markReady}
-            onStarted={() => setClipStarted(true)}
-            onWindowEnded={() => setClipDone(true)}
-            // Not clipDone: on a phone that heard nothing, "Nobody got it" would
-            // let it end a song the rest of the room is still listening to. It
-            // gets the escape when everyone else does (the effect above).
-            onUnplayable={() => setClipFailed(true)}
-            onProgress={setHeard}
-          />
+                <SyncedClipPlayer
+                  key={question.id}
+                  src={question.audioUrl}
+                  windowSeconds={windowSeconds}
+                  shared={sharedAudio}
+                  waitingOn={waitingOn}
+                  playedMs={() => promptPlayedMs(game, Date.now() + room.serverOffset)}
+                  clipFraction={question.clipFraction ?? 0.45}
+                  playbackRate={room.settings?.playbackRate ?? 1}
+                  clipStartAt={game.clipStartAt}
+                  serverOffset={room.serverOffset}
+                  paused={game.phase === 'buzzed'}
+                  revealed={revealed}
+                  onReady={room.markReady}
+                  onStarted={() => setClipStarted(true)}
+                  onWindowEnded={() => setClipDone(true)}
+                  // Not clipDone: on a phone that heard nothing, "Nobody got it" would
+                  // let it end a song the rest of the room is still listening to. It
+                  // gets the escape when everyone else does (the effect above).
+                  onUnplayable={() => setClipFailed(true)}
+                  onProgress={setHeard}
+                />
 
-          <StartWithout key={`without:${game.index}`} room={room} />
+                <StartWithout key={`without:${game.index}`} room={room} />
 
-          {/* Driven by the room's shared deadlineAt, corrected per device, so
-              nobody's bar runs ahead of the clock their speed is scored on. The
-              window is opened by the hook when clipStartAt lands, not here. */}
-          {!revealed && game.deadlineAt != null && (
-            <TimerBar
-              exact
-              className="mt-4"
-              secondsLeft={room.clock.secondsLeft}
-              fraction={room.clock.fraction}
-              label={game.phase === 'buzzed' ? 'Time to answer' : 'Time to guess'}
-            />
-          )}
+                {/* Driven by the room's shared deadlineAt, corrected per device, so
+                    nobody's bar runs ahead of the clock their speed is scored on. The
+                    window is opened by the hook when clipStartAt lands, not here. */}
+                {!revealed && game.deadlineAt != null && (
+                  <TimerBar
+                    exact
+                    className="mt-4"
+                    secondsLeft={room.clock.secondsLeft}
+                    fraction={room.clock.fraction}
+                    label={game.phase === 'buzzed' ? 'Time to answer' : 'Time to guess'}
+                  />
+                )}
 
-          {room.settings?.hints && !revealed && (
-            <SongHints question={question} players={room.players} fraction={heard} />
-          )}
+                {room.settings?.hints && !revealed && (
+                  <SongHints question={question} players={room.players} fraction={heard} />
+                )}
+              </>
+            )}
+          >
+            {!revealed && race && (
+              <OnlineRaceRound
+                players={room.activePlayers}
+                questions={suggestionPool}
+                question={question}
+                game={game}
+                myPlayerId={room.myPlayerId}
+                isMyBuzz={room.isMyBuzz}
+                clipStarted={canAnswer}
+                clipDone={clipDone}
+                onBuzz={room.buzz}
+                onAnswer={(guess) => room.resolveBuzz(question, guess)}
+                onGiveUp={room.giveUp}
+              />
+            )}
 
-          {!revealed && race && (
-            <OnlineRaceRound
-              players={room.activePlayers}
-              questions={suggestionPool}
-              question={question}
-              game={game}
-              myPlayerId={room.myPlayerId}
-              isMyBuzz={room.isMyBuzz}
-              clipStarted={canAnswer}
-              clipDone={clipDone}
-              onBuzz={room.buzz}
-              onAnswer={(guess) => room.resolveBuzz(question, guess)}
-              onGiveUp={room.giveUp}
-            />
-          )}
+            {!revealed && !race && (
+              <OnlineSimultaneousRound
+                players={room.activePlayers}
+                questions={suggestionPool}
+                question={question}
+                game={game}
+                myPlayerId={room.myPlayerId}
+                iHaveAnswered={room.iHaveAnswered}
+                iAmOut={room.iAmOut}
+                lives={lastManStanding ? game.lives : null}
+                eliminated={game.eliminated}
+                clipStarted={canAnswer}
+                onSubmit={(text) => room.submitAnswer(question, text)}
+                // The host's alone: it closes the song for everyone and, in Lives,
+                // charges nobody a life (rules.revealNow), so in anyone's hands it
+                // was a way to skip losing one.
+                onReveal={room.isHost ? room.revealNow : null}
+              />
+            )}
 
-          {!revealed && !race && (
-            <OnlineSimultaneousRound
-              players={room.activePlayers}
-              questions={suggestionPool}
-              question={question}
-              game={game}
-              myPlayerId={room.myPlayerId}
-              iHaveAnswered={room.iHaveAnswered}
-              iAmOut={room.iAmOut}
-              lives={lastManStanding ? game.lives : null}
-              eliminated={game.eliminated}
-              clipStarted={canAnswer}
-              onSubmit={(text) => room.submitAnswer(question, text)}
-              // The host's alone: it closes the song for everyone and, in Lives,
-              // charges nobody a life (rules.revealNow), so in anyone's hands it
-              // was a way to skip losing one.
-              onReveal={room.isHost ? room.revealNow : null}
-            />
-          )}
-
-          {revealed && (
-            <QuestionReveal
-              question={question}
-              details={<SongDetails question={question} />}
-              mode={game.mode}
-              players={room.players}
-              answers={game.answers}
-              windowMs={game.windowMs}
-              lives={lastManStanding ? game.lives : null}
-              lostIds={lostOn(game, game.index)}
-              eliminated={game.eliminated}
-              multiplier={songMultiplier(game)}
-              myId={room.myPlayerId}
-              onNext={room.advance}
-              nextLabel={isLast ? 'See results →' : 'Next song →'}
-            />
-          )}
+            {revealed && (
+              <QuestionReveal
+                question={question}
+                details={<SongDetails question={question} />}
+                mode={game.mode}
+                players={room.players}
+                answers={game.answers}
+                windowMs={game.windowMs}
+                lives={lastManStanding ? game.lives : null}
+                lostIds={lostOn(game, game.index)}
+                eliminated={game.eliminated}
+                multiplier={songMultiplier(game)}
+                myId={room.myPlayerId}
+                onNext={room.advance}
+                nextLabel={isLast ? 'See results →' : 'Next song →'}
+              />
+            )}
+          </RoundSplit>
         </Screen>
       </>
     );

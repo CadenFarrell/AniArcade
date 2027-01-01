@@ -69,7 +69,7 @@ export function Tile({
   card, held, position, wide, dragging, gap, onTap, onEject, innerRef, style, handleProps = {},
 }) {
   // Two layouts, and every size class picked in one place per layout: mixing
-  // `text-[11px]` and `text-sm` into one class string is a coin toss, because
+  // `text-[0.6875rem]` and `text-sm` into one class string is a coin toss, because
   // Tailwind resolves conflicts by CSS order and not by the order they are written.
   const frame = wide
     ? 'flex h-full w-full min-w-0 items-center gap-2 p-1.5'
@@ -77,7 +77,7 @@ export function Tile({
   const art = wide ? 'h-10 w-10' : 'w-full';
   const name = wide
     ? 'min-w-0 flex-1 truncate text-sm'
-    : 'line-clamp-2 w-full text-center text-[11px]';
+    : 'line-clamp-2 w-full text-center text-[0.6875rem]';
 
   return (
     <div

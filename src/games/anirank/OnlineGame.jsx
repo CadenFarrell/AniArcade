@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAniRankRoom } from './hooks/useAniRankRoom';
 import RoomSetup from '../../shared/components/RoomSetup';
+import RoundSplit from '../../shared/components/RoundSplit';
 import descriptor from './index';
 import { countShows } from '../../shared/utils/profileStats';
 import OnlineLobby from './components/OnlineLobby';
@@ -103,73 +104,79 @@ export default function OnlineGame({ onBack, onExit }) {
     return shell(
       <>
         <Backdrop />
-        <Screen width="md">
-          {/* The table as faces, like every other game's round: who is still
-              placing, who has locked in, who left (dimmed). No NOW — online
-              everyone places at once. */}
-          <RankSeats
-            players={room.players}
-            pendingIds={room.pendingIds}
-            youId={room.myPlayerId}
-            subjectId={isOpinion(room.axis) ? room.subjectId : null}
-            open={open}
-            scores={room.scoring ? room.totalScores : null}
-            departedIds={room.departedIds}
-          />
+        <Screen width="split">
+          <RoundSplit
+            left={(
+              <>
+                {/* The table as faces, like every other game's round: who is still
+                    placing, who has locked in, who left (dimmed). No NOW — online
+                    everyone places at once. */}
+                <RankSeats
+                  players={room.players}
+                  pendingIds={room.pendingIds}
+                  youId={room.myPlayerId}
+                  subjectId={isOpinion(room.axis) ? room.subjectId : null}
+                  open={open}
+                  scores={room.scoring ? room.totalScores : null}
+                  departedIds={room.departedIds}
+                />
 
-          {open
-            ? !committed && (
-              <CardTray items={room.tray} selectedId={selectedId} onSelect={setSelectedId} />
-            )
-            : <CurrentItem item={room.item} index={room.cursor} total={room.deck.length} />}
+                {open
+                  ? !committed && (
+                    <CardTray items={room.tray} selectedId={selectedId} onSelect={setSelectedId} />
+                  )
+                  : <CurrentItem item={room.item} index={room.cursor} total={room.deck.length} />}
 
-          <p className="mb-2 text-center text-base font-bold text-fg-strong">
-            {/* The subject ranks for real — they are the answer key, so telling
-                them to guess at themselves would be nonsense. */}
-            {isOpinion(room.axis) && room.subjectId === room.myPlayerId
-              ? 'You’re the subject. Rank these honestly. Everyone else is guessing your order.'
-              : promptFor(room.axis, room.subject?.name ?? 'they')}
-          </p>
+                <p className="mb-2 text-center text-base font-bold text-fg-strong">
+                  {/* The subject ranks for real — they are the answer key, so telling
+                      them to guess at themselves would be nonsense. */}
+                  {isOpinion(room.axis) && room.subjectId === room.myPlayerId
+                    ? 'You’re the subject. Rank these honestly. Everyone else is guessing your order.'
+                    : promptFor(room.axis, room.subject?.name ?? 'they')}
+                </p>
 
-          {isOpinion(room.axis) && room.scoring && !committed && (
-            <p className="mb-2 text-center text-sm text-fg-body">
-              {pointsLine(room.subjectId === room.myPlayerId)}
-            </p>
-          )}
+                {isOpinion(room.axis) && room.scoring && !committed && (
+                  <p className="mb-2 text-center text-sm text-fg-body">
+                    {pointsLine(room.subjectId === room.myPlayerId)}
+                  </p>
+                )}
 
-          {committed ? (
-            <>
-              <p className="mb-2 text-center font-display text-lg font-extrabold text-pop-lime">
-                Locked in <Icon name="check" />
-              </p>
-              <WaitingOn names={room.pendingNames} />
-            </>
-          ) : (
-            <p className="mb-4 text-center text-base text-fg-helper">
-              {open
-                ? 'Tap a card, then a slot. Tap two slots to swap them. Lock in when you’re done.'
-                : 'Pick a slot. You can’t move it afterwards.'}
-            </p>
-          )}
-
-          <RankBoard
-            board={room.myBoard}
-            item={open ? selectedItem : room.item}
-            selectedId={open ? selectedId : null}
-            disabled={committed}
-            topLabel={room.axis.topLabel}
-            bottomLabel={room.axis.bottomLabel}
-            onPlace={handlePlace}
-            onClear={open ? room.clearSlot : undefined}
-            onPickUp={open ? handlePickUp : undefined}
-          />
-
-          {open && !committed && (
-            <LockInButton
-              ready={room.boardFull}
-              onLockIn={() => { room.lockIn(); setSelectedId(null); }}
+                {committed ? (
+                  <>
+                    <p className="mb-2 text-center font-display text-lg font-extrabold text-pop-lime">
+                      Locked in <Icon name="check" />
+                    </p>
+                    <WaitingOn names={room.pendingNames} />
+                  </>
+                ) : (
+                  <p className="mb-4 text-center text-base text-fg-helper">
+                    {open
+                      ? 'Tap a card, then a slot. Tap two slots to swap them. Lock in when you’re done.'
+                      : 'Pick a slot. You can’t move it afterwards.'}
+                  </p>
+                )}
+              </>
+            )}
+          >
+            <RankBoard
+              board={room.myBoard}
+              item={open ? selectedItem : room.item}
+              selectedId={open ? selectedId : null}
+              disabled={committed}
+              topLabel={room.axis.topLabel}
+              bottomLabel={room.axis.bottomLabel}
+              onPlace={handlePlace}
+              onClear={open ? room.clearSlot : undefined}
+              onPickUp={open ? handlePickUp : undefined}
             />
-          )}
+
+            {open && !committed && (
+              <LockInButton
+                ready={room.boardFull}
+                onLockIn={() => { room.lockIn(); setSelectedId(null); }}
+              />
+            )}
+          </RoundSplit>
         </Screen>
       </>
     );

@@ -6,6 +6,7 @@ import WhoIsWhoPanel from './WhoIsWhoPanel';
 import TalkTurn from './TalkTurn';
 import LastOutcomeBanner from './LastOutcomeBanner';
 import { normalizeTitle } from '../../../shared/utils/ranking';
+import RoundSplit from '../../../shared/components/RoundSplit';
 import { castmates, isCorrectGuess as matchGuess } from '../utils/guessMatch';
 import { asQuestion } from '../utils/asQuestion';
 import { rankSuggestions } from '../../../shared/utils/guessSuggest';
@@ -243,180 +244,185 @@ export default function GameScreen({
   };
 
   return (
-    <Screen width="md">
-      <TurnTracker
-        players={players}
-        currentPlayerId={guesser.id}
-        lockedPositions={lockedPositions}
-      />
+    <Screen width="split">
+      <RoundSplit
+        left={(
+          <>
+            <TurnTracker
+              players={players}
+              currentPlayerId={guesser.id}
+              lockedPositions={lockedPositions}
+            />
 
-      <RoundHeader
-        title={`${guesser.name}'s Turn`}
-        tag={`Turn ${turnCount + 1}`}
-        hint={lastTurn ? 'Make your guess' : 'Ask one question or make a guess'}
+            <RoundHeader
+              title={`${guesser.name}'s Turn`}
+              tag={`Turn ${turnCount + 1}`}
+              hint={lastTurn ? 'Make your guess' : 'Ask one question or make a guess'}
+            >
+              {/* The shared clock (it ticks the last five seconds itself). Paused,
+                  not hidden, while the table answers — the turn has not ended. */}
+              {timerEnabled && (
+                <TimerBar
+                  exact
+                  secondsLeft={timeLeft}
+                  fraction={timerSeconds ? 1 - timeLeft / timerSeconds : 1}
+                  paused={!timerActive && timeLeft > 0}
+                  label="Time left in this turn"
+                />
+              )}
+            </RoundHeader>
+
+            <FinalChances
+              turnsLeft={turnsLeft}
+              name={guesser.name}
+              // Only between actions: not with a question waiting on the table.
+              onGiveUp={(mode === 'choose' || lastTurn) && !waitingForAnswer && !turnOver ? onGiveUp : null}
+            />
+          </>
+        )}
       >
-        {/* The shared clock (it ticks the last five seconds itself). Paused,
-            not hidden, while the table answers — the turn has not ended. */}
-        {timerEnabled && (
-          <TimerBar
-            exact
-            secondsLeft={timeLeft}
-            fraction={timerSeconds ? 1 - timeLeft / timerSeconds : 1}
-            paused={!timerActive && timeLeft > 0}
-            label="Time left in this turn"
+        {/* The turn's two tools, side by side: neither is the turn itself. */}
+        <div className={`mb-5 grid gap-3 ${popular ? '' : 'grid-cols-2'}`}>
+          {!popular && <PeekPanel peekList={peekList} hasPeeked={hasPeeked} onPeek={onPeek} className="h-full" />}
+          <WhoIsWhoPanel entries={whoIsWho} gated className="h-full" />
+        </div>
+
+        {lastTap && !talkMode && !waitingForAnswer && (
+          <LastOutcomeBanner
+            outcome={{ ...lastTap.logEntry, kind: 'question', name: lastTap.name, corrected: lastTap.corrected, entryId: lastTap.logEntry.id }}
+            onFix={onFixAnswer}
           />
         )}
-      </RoundHeader>
 
-      <FinalChances
-        turnsLeft={turnsLeft}
-        name={guesser.name}
-        // Only between actions: not with a question waiting on the table.
-        onGiveUp={(mode === 'choose' || lastTurn) && !waitingForAnswer && !turnOver ? onGiveUp : null}
-      />
+        {/* Action Area. Talk mode swaps the entire ask-or-guess choreography for
+            one card, rather than threading a flag through each screen below: the
+            spoken turn has no question to type, no guess to type and no verdict
+            to compute, so the only thing the two paths shared was the Yes/No
+            pair — and the typed path reads as it did before talk mode existed. */}
+        {talkMode ? (
+          <TalkTurn
+            guesserName={guesser.name}
+            onAnswer={answerQuestion}
+            onJudgeGuess={judgeSpokenGuess}
+            trail={trail}
+            lastTurn={lastTurn}
+            lastTap={lastTap}
+            onUndo={undoTap}
+          />
+        ) : (
+          <>
+            {shown === 'choose' && !waitingForAnswer && (
+              <TurnChoice onAsk={() => setMode('question')} onGuess={() => setMode('guess')} />
+            )}
 
-      {/* The turn's two tools, side by side: neither is the turn itself. */}
-      <div className={`mb-5 grid gap-3 ${popular ? '' : 'grid-cols-2'}`}>
-        {!popular && <PeekPanel peekList={peekList} hasPeeked={hasPeeked} onPeek={onPeek} className="h-full" />}
-        <WhoIsWhoPanel entries={whoIsWho} gated className="h-full" />
-      </div>
-
-      {lastTap && !talkMode && !waitingForAnswer && (
-        <LastOutcomeBanner
-          outcome={{ ...lastTap.logEntry, kind: 'question', name: lastTap.name, corrected: lastTap.corrected, entryId: lastTap.logEntry.id }}
-          onFix={onFixAnswer}
-        />
-      )}
-
-      {/* Action Area. Talk mode swaps the entire ask-or-guess choreography for
-          one card, rather than threading a flag through each screen below: the
-          spoken turn has no question to type, no guess to type and no verdict
-          to compute, so the only thing the two paths shared was the Yes/No
-          pair — and the typed path reads as it did before talk mode existed. */}
-      {talkMode ? (
-        <TalkTurn
-          guesserName={guesser.name}
-          onAnswer={answerQuestion}
-          onJudgeGuess={judgeSpokenGuess}
-          trail={trail}
-          lastTurn={lastTurn}
-          lastTap={lastTap}
-          onUndo={undoTap}
-        />
-      ) : (
-        <>
-          {shown === 'choose' && !waitingForAnswer && (
-            <TurnChoice onAsk={() => setMode('question')} onGuess={() => setMode('guess')} />
-          )}
-
-          {shown === 'question' && !waitingForAnswer && (
-            <div className="mb-5">
-              <Input
-                type="text"
-                value={question}
-                onChange={(e) => setQuestion(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && submitQuestion()}
-                placeholder="Am I a main character?"
-                aria-label="Your question"
-                autoFocus
-                className="mb-3 text-lg"
-              />
-              <div className="flex gap-3">
-                <GhostButton onClick={() => { setMode('choose'); setQuestion(''); }}>
-                  ← Back
-                </GhostButton>
-                <Button
-                  variant="info"
-                  size="lg"
-                  className="flex-1"
-                  onClick={submitQuestion}
-                  disabled={!asQuestion(question)}
-                >
-                  Ask
-                </Button>
-              </div>
-            </div>
-          )}
-
-          {shown === 'guess' && !waitingForAnswer && (
-            <div className="mb-5">
-              <Combobox
-                value={guess}
-                onChange={updateGuess}
-                suggestions={suggestions}
-                onSelect={(s) => pickSuggestion(s.name)}
-                onSubmit={submitGuess}
-                optionKey={(s) => `${s.series}-${s.name}`}
-                renderOption={(s) => (
-                  <>
-                    <Avatar src={s.imageUrl} size="sm" />
-                    <div>
-                      <p className="text-sm font-semibold text-fg-strong">{s.name}</p>
-                      <p className="text-xs text-fg-subtle">{s.series}</p>
-                    </div>
-                  </>
-                )}
-                placeholder="Character name"
-                ariaLabel="Your guess"
-                autoFocus
-                className="mb-3"
-              />
-              <GuessCost lastTurn={lastTurn} />
-              <div className="flex gap-3">
-                {!lastTurn && (
-                  <GhostButton onClick={() => { setMode('choose'); setGuess(''); setSuggestions([]); }}>
+            {shown === 'question' && !waitingForAnswer && (
+              <div className="mb-5">
+                <Input
+                  type="text"
+                  value={question}
+                  onChange={(e) => setQuestion(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && submitQuestion()}
+                  placeholder="Am I a main character?"
+                  aria-label="Your question"
+                  autoFocus
+                  className="mb-3 text-lg"
+                />
+                <div className="flex gap-3">
+                  <GhostButton onClick={() => { setMode('choose'); setQuestion(''); }}>
                     ← Back
                   </GhostButton>
-                )}
-                <Button
-                  variant="primary"
-                  size="lg"
-                  // The verdict plays instead of a click: the impact frame on a
-                  // miss (below), CorrectGuessScreen's on a hit.
-                  sound={null}
-                  className="flex-1"
-                  onClick={submitGuess}
-                  disabled={!guess.trim()}
-                >
-                  Guess
-                </Button>
+                  <Button
+                    variant="info"
+                    size="lg"
+                    className="flex-1"
+                    onClick={submitQuestion}
+                    disabled={!asQuestion(question)}
+                  >
+                    Ask
+                  </Button>
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
-          {/* Yes / No buttons */}
-          {waitingForAnswer && (
-            <div className="mb-5">
-              <SpeechBubble who={guesser.name}>{pendingQuestion}</SpeechBubble>
-              <p className="mb-4 text-center text-sm text-fg-subtle">
-                Everyone else: is it true?
-              </p>
-              <div className="flex gap-4">
-                <Button variant="success" size="xl" sound="yes" className="flex-1" onClick={() => answerQuestion('Yes')}>
-                  <Icon name="check" /> Yes
-                </Button>
-                <Button variant="danger" size="xl" sound="no" className="flex-1" onClick={() => answerQuestion('No')}>
-                  <Icon name="cross" /> No
-                </Button>
+            {shown === 'guess' && !waitingForAnswer && (
+              <div className="mb-5">
+                <Combobox
+                  value={guess}
+                  onChange={updateGuess}
+                  suggestions={suggestions}
+                  onSelect={(s) => pickSuggestion(s.name)}
+                  onSubmit={submitGuess}
+                  optionKey={(s) => `${s.series}-${s.name}`}
+                  renderOption={(s) => (
+                    <>
+                      <Avatar src={s.imageUrl} size="sm" />
+                      <div>
+                        <p className="text-sm font-semibold text-fg-strong">{s.name}</p>
+                        <p className="text-xs text-fg-subtle">{s.series}</p>
+                      </div>
+                    </>
+                  )}
+                  placeholder="Character name"
+                  ariaLabel="Your guess"
+                  autoFocus
+                  className="mb-3"
+                />
+                <GuessCost lastTurn={lastTurn} />
+                <div className="flex gap-3">
+                  {!lastTurn && (
+                    <GhostButton onClick={() => { setMode('choose'); setGuess(''); setSuggestions([]); }}>
+                      ← Back
+                    </GhostButton>
+                  )}
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    // The verdict plays instead of a click: the impact frame on a
+                    // miss (below), CorrectGuessScreen's on a hit.
+                    sound={null}
+                    className="flex-1"
+                    onClick={submitGuess}
+                    disabled={!guess.trim()}
+                  >
+                    Guess
+                  </Button>
+                </div>
               </div>
-              {/* Nobody knows: the same player asks something else. The whole
-                  reset, clock included, but no onTurnComplete: the asker did
-                  nothing wrong, so it costs no turn. */}
-              <Button variant="neutral" size="lg" fullWidth className="mt-4" onClick={resetTurn}>
-                Not sure
-              </Button>
-              <p className="mt-2 text-center text-sm text-fg-subtle">
-                If nobody knows, {guesser.name} asks something else. No turn lost.
-              </p>
-            </div>
-          )}
+            )}
 
-          {/* Talk mode's equivalent is the answer trail inside TalkTurn — a
-              spoken question has no text, so these rows would all be blank. */}
-          <QuestionLog title={`${guesser.name}'s questions`} entries={questionLog} />
-        </>
-      )}
+            {/* Yes / No buttons */}
+            {waitingForAnswer && (
+              <div className="mb-5">
+                <SpeechBubble who={guesser.name}>{pendingQuestion}</SpeechBubble>
+                <p className="mb-4 text-center text-sm text-fg-subtle">
+                  Everyone else: is it true?
+                </p>
+                <div className="flex gap-4">
+                  <Button variant="success" size="xl" sound="yes" className="flex-1" onClick={() => answerQuestion('Yes')}>
+                    <Icon name="check" /> Yes
+                  </Button>
+                  <Button variant="danger" size="xl" sound="no" className="flex-1" onClick={() => answerQuestion('No')}>
+                    <Icon name="cross" /> No
+                  </Button>
+                </div>
+                {/* Nobody knows: the same player asks something else. The whole
+                    reset, clock included, but no onTurnComplete: the asker did
+                    nothing wrong, so it costs no turn. */}
+                <Button variant="neutral" size="lg" fullWidth className="mt-4" onClick={resetTurn}>
+                  Not sure
+                </Button>
+                <p className="mt-2 text-center text-sm text-fg-subtle">
+                  If nobody knows, {guesser.name} asks something else. No turn lost.
+                </p>
+              </div>
+            )}
 
+            {/* Talk mode's equivalent is the answer trail inside TalkTurn — a
+                spoken question has no text, so these rows would all be blank. */}
+            <QuestionLog title={`${guesser.name}'s questions`} entries={questionLog} />
+          </>
+        )}
+      </RoundSplit>
       {/* A missed guess lands as the impact frame (and its sound) before the
           acknowledgement below; a correct one lands on CorrectGuessScreen. */}
       <ResultImpact result={turnOver?.reason === 'wrong' ? 'wrong' : null} eventKey={turnOver?.logEntry.id ?? null} />

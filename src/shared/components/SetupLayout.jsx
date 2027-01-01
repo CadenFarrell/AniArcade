@@ -56,7 +56,7 @@ export function GameBanner({ game, tagline, aside }) {
       <div className="min-w-48 flex-1">
         {/* Full paper, as on ModePicker's cover: an 80% kana or prefix fell
             under 4.5:1 on the lighter game inks. */}
-        {game.kana && <Kana className="block text-[11px]">{game.kana}</Kana>}
+        {game.kana && <Kana className="block text-[0.6875rem]">{game.kana}</Kana>}
         <h1 className="font-display font-bold leading-none">
           <span className="sr-only">{game.title}</span>
           <span aria-hidden="true" className="flex items-baseline gap-2">
@@ -82,14 +82,14 @@ export function GameBanner({ game, tagline, aside }) {
 // The results screens pin their replay here too (shared/components/Results.jsx),
 // often two buttons — so the row wraps: on a phone the buttons drop under the
 // status line, right-aligned, rather than squeezing it to a word per line.
-// `width` matches the screen's column (results screens are one `md` column),
+// `width` matches the screen's column (Screen's own names: results screens are `split`),
 // so the status line starts where the content above it does.
 //
 // `field` is an optional full-width row above the status line, for one input
 // that belongs with the buttons (AniDraft's "why them?" beside its role
 // buttons). It sits in the row rather than among the buttons, because the
 // button group is sized by its content and a field there has no width to fill.
-const BAR_WIDTHS = { md: 'max-w-2xl', lg: 'max-w-4xl' };
+const BAR_WIDTHS = { md: 'max-w-2xl', lg: 'max-w-4xl lg:max-w-5xl', split: 'max-w-2xl lg:max-w-5xl' };
 
 export function StartBar({ status, ready = false, width = 'lg', field = null, children }) {
   return (

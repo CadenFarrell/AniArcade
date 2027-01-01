@@ -23,7 +23,8 @@ import Portrait from './Portrait';
 // panel over it, for a handoff drawn INSIDE a round screen, under its scores,
 // heading and prompt: AniName's "Start my clock" started at 930px of a Pixel
 // 7's 839 with the full panel (playtest 2026-12-10). The face and the slab still
-// say whose go it is; a handoff that is the whole screen keeps the full panel.
+// say whose go it is; a handoff that is the whole screen keeps the full panel. AniTune,
+// AniQuiz and AniSketch joined it on 2026-12-31: on a laptop theirs began under the fold.
 export default function Handoff({
   player, kicker = 'Pass the device', note = 'Everyone else, look away.', cta, onReady, className = '', compact = false,
 }) {
@@ -35,7 +36,7 @@ export default function Handoff({
           playtest bots name the screen by. */}
       <h2 className="mb-3 flex items-baseline justify-center gap-2 font-display text-sm font-bold text-fg-helper">
         {kicker}
-        <Kana className="text-[11px] text-fg-subtle">{KANA.pass}</Kana>
+        <Kana className="text-[0.6875rem] text-fg-subtle">{KANA.pass}</Kana>
       </h2>
       <div className={`relative mb-5 overflow-hidden rounded-pop border border-ink bg-surface shadow-pop ${compact ? 'flex' : ''}`}>
         <div

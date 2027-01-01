@@ -34,7 +34,7 @@ export default function AniNameResults({
       bar={(
         // Null online for everyone but the host, who alone moves the room on.
         <StartBar
-          width="md"
+          width="split"
           status={onPlayAgain ? `${players.length} player${players.length === 1 ? '' : 's'}` : 'Waiting for the host…'}
           ready
         >

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import RoundHeader from '../../../shared/components/RoundHeader';
+import RoundSplit from '../../../shared/components/RoundSplit';
 import SpeechBubble from '../../../shared/components/SpeechBubble';
 import { StartBar } from '../../../shared/components/SetupLayout';
 import { Button } from '../../../shared/ui';
@@ -40,25 +41,32 @@ export default function GuessPanel({
       : 'Which characters does the clue point to? A wrong guess ends your turn.';
   return (
     <>
-      <RoundHeader
-        title={`${TEAM_NAMES[team]}'s Turn`}
-        tag={extra ? 'Extra guess' : `${left} guess${left === 1 ? '' : 'es'} left`}
-        hint={hint}
-      />
-      <TurfBoard
-        game={game}
-        onSelect={pickable ? (i) => setSelected((cur) => (cur === i ? null : i)) : null}
-        selected={pickable ? live : null}
-        keyView={keyView}
-        keyTeam={keyTeam}
-      />
-      {game.clue && (
-        <SpeechBubble who={giverName} verb="says">
-          {game.clue.word}: {number}
-        </SpeechBubble>
-      )}
-      {children}
-      <StartBar status={status} ready={canAct && live != null} width="md">
+      <RoundSplit
+        left={(
+          <>
+            <RoundHeader
+              title={`${TEAM_NAMES[team]}'s Turn`}
+              tag={extra ? 'Extra guess' : `${left} guess${left === 1 ? '' : 'es'} left`}
+              hint={hint}
+            />
+            <TurfBoard
+              game={game}
+              onSelect={pickable ? (i) => setSelected((cur) => (cur === i ? null : i)) : null}
+              selected={pickable ? live : null}
+              keyView={keyView}
+              keyTeam={keyTeam}
+            />
+          </>
+        )}
+      >
+        {game.clue && (
+          <SpeechBubble who={giverName} verb="says">
+            {game.clue.word}: {number}
+          </SpeechBubble>
+        )}
+        {children}
+      </RoundSplit>
+      <StartBar status={status} ready={canAct && live != null} width="split">
         {canAct && (
           <>
             <Button variant="secondary" size="lg" disabled={waiting || !canStop(game, team)} onClick={onStop}>

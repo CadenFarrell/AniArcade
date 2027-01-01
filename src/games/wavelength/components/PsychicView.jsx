@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   Avatar, Badge, Button, Card, GhostButton, Input, Screen,
 } from '../../../shared/ui';
+import RoundSplit from '../../../shared/components/RoundSplit';
 import Combobox from '../../../shared/ui/Combobox';
 import { MAX_CLUE_LEN, needsCardPool } from '../rules';
 import { browseCards, poolNoun, rankCards } from '../utils/cards';
@@ -144,121 +145,134 @@ export default function PsychicView({
   }
 
   return (
-    <Screen className="pb-36!">
-      {header}
-
+    <Screen width="split" className="pb-36!">
       {mode === 'readroom' ? (
-        <>
-          <Card padding="lg" className="mb-6">
-            <p className="mb-4 text-base text-fg-body">
-              Put this where <em>you</em> think it belongs. There is no right
-              answer. Everyone else is guessing where you'll put it.
-            </p>
-            <ClueCard card={subject} size="lg" className="mb-6" />
-            <Dial spectrum={spectrum} value={placement} onChange={setPlacement} />
-          </Card>
-        </>
-      ) : (
-        <>
-          <Card padding="lg" className="mb-6">
-            <p className="mb-4 text-base text-fg-body">
-              Only you can see the target. Help everyone else set their dial close to it.
-            </p>
-            <Dial spectrum={spectrum} target={target} label="The hidden target" />
-          </Card>
-
-          {mode === 'cards' ? (
+        <RoundSplit
+          left={(
             <>
-              <Card title="Your card" padding="lg" className="mb-6">
-                {chosen ? (
-                  <>
-                    <p className="mb-4 text-base text-fg-body">
-                      Everyone else will place this card.
-                    </p>
-                    <ClueCard card={chosen} size="lg" className="mb-4" />
-                    <GhostButton fullWidth onClick={() => pick(null)}>
-                      Search for a different one
-                    </GhostButton>
-                  </>
-                ) : (
-                  <>
-                    <p className="mb-4 text-base text-fg-body">
-                      Find the {noun.slice(0, -1)} that fits the target best. You can’t reuse one.
-                    </p>
-                    <Combobox
-                      value={query}
-                      onChange={search}
-                      suggestions={matches}
-                      onSelect={pick}
-                      optionKey={(c) => c.id}
-                      ariaLabel={`Search ${noun}`}
-                      placeholder={`search your ${noun}…`}
-                      renderOption={(c) => (
-                        <>
-                          <Avatar src={c.imageUrl} alt="" size="sm" />
-                          <span className="min-w-0">
-                            <span className="block truncate font-semibold text-fg-strong">
-                              {c.title}
-                            </span>
-                            {c.subtitle && (
-                              <span className="block truncate text-sm text-fg-subtle">
-                                {c.subtitle}
-                              </span>
-                            )}
-                          </span>
-                        </>
-                      )}
-                    />
-                    {/* The cold start a search box has and a hand did not: with
-                        nothing typed there is nothing on screen to react to, and
-                        a psychic who has never read the shared list has no first
-                        keystroke. These are a starting point, not a hand — every
-                        other eligible card is one query away. */}
-                    {!query && browse.length > 0 && (
-                      <div className="mt-5">
-                        <p className="mb-3 font-display text-sm font-extrabold
-                          text-fg-subtle"
-                        >
-                          Or start from one of these
-                        </p>
-                        <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
-                          {browse.map((card) => (
-                            <ClueCard key={card.id} card={card} onSelect={() => pick(card)} />
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </>
-                )}
-              </Card>
-            </>
-          ) : (
-            <>
+              {header}
               <Card padding="lg" className="mb-6">
-                <label
-                  htmlFor="aniwave-clue"
-                  className="mb-2 block font-display text-sm font-extrabold text-fg-helper"
-                >
-                  Your clue
-                </label>
-                <Input
-                  id="aniwave-clue"
-                  value={clue}
-                  maxLength={MAX_CLUE_LEN}
-                  placeholder="a word or a phrase…"
-                  autoComplete="off"
-                  onChange={(e) => setClue(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === 'Enter' && ready) submit(); }}
-                />
-                <p className="mt-2 text-right text-sm text-fg-subtle">
-                  {clue.length}/{MAX_CLUE_LEN}
+                <p className="mb-4 text-base text-fg-body">
+                  Put this where <em>you</em> think it belongs. There is no right
+                  answer. Everyone else is guessing where you'll put it.
                 </p>
+                <ClueCard card={subject} size="lg" />
               </Card>
             </>
           )}
+        >
+          <Card padding="lg" className="mb-6">
+            <Dial spectrum={spectrum} value={placement} onChange={setPlacement} />
+          </Card>
+        </RoundSplit>
+      ) : (
+        <>
+          <RoundSplit
+            left={(
+              <>
+                {header}
+                <Card padding="lg" className="mb-6">
+                  <p className="mb-4 text-base text-fg-body">
+                    Only you can see the target. Help everyone else set their dial close to it.
+                  </p>
+                  <Dial spectrum={spectrum} target={target} label="The hidden target" />
+                </Card>
+              </>
+            )}
+          >
+            {mode === 'cards' ? (
+              <>
+                <Card title="Your card" padding="lg" className="mb-6">
+                  {chosen ? (
+                    <>
+                      <p className="mb-4 text-base text-fg-body">
+                        Everyone else will place this card.
+                      </p>
+                      <ClueCard card={chosen} size="lg" className="mb-4" />
+                      <GhostButton fullWidth onClick={() => pick(null)}>
+                        Search for a different one
+                      </GhostButton>
+                    </>
+                  ) : (
+                    <>
+                      <p className="mb-4 text-base text-fg-body">
+                        Find the {noun.slice(0, -1)} that fits the target best. You can’t reuse one.
+                      </p>
+                      <Combobox
+                        value={query}
+                        onChange={search}
+                        suggestions={matches}
+                        onSelect={pick}
+                        optionKey={(c) => c.id}
+                        ariaLabel={`Search ${noun}`}
+                        placeholder={`search your ${noun}…`}
+                        renderOption={(c) => (
+                          <>
+                            <Avatar src={c.imageUrl} alt="" size="sm" />
+                            <span className="min-w-0">
+                              <span className="block truncate font-semibold text-fg-strong">
+                                {c.title}
+                              </span>
+                              {c.subtitle && (
+                                <span className="block truncate text-sm text-fg-subtle">
+                                  {c.subtitle}
+                                </span>
+                              )}
+                            </span>
+                          </>
+                        )}
+                      />
+                      {/* The cold start a search box has and a hand did not: with
+                          nothing typed there is nothing on screen to react to, and
+                          a psychic who has never read the shared list has no first
+                          keystroke. These are a starting point, not a hand — every
+                          other eligible card is one query away. */}
+                      {!query && browse.length > 0 && (
+                        <div className="mt-5">
+                          <p className="mb-3 font-display text-sm font-extrabold
+                            text-fg-subtle"
+                          >
+                            Or start from one of these
+                          </p>
+                          <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
+                            {browse.map((card) => (
+                              <ClueCard key={card.id} card={card} onSelect={() => pick(card)} />
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  )}
+                </Card>
+              </>
+            ) : (
+              <>
+                <Card padding="lg" className="mb-6">
+                  <label
+                    htmlFor="aniwave-clue"
+                    className="mb-2 block font-display text-sm font-extrabold text-fg-helper"
+                  >
+                    Your clue
+                  </label>
+                  <Input
+                    id="aniwave-clue"
+                    value={clue}
+                    maxLength={MAX_CLUE_LEN}
+                    placeholder="a word or a phrase…"
+                    autoComplete="off"
+                    onChange={(e) => setClue(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter' && ready) submit(); }}
+                  />
+                  <p className="mt-2 text-right text-sm text-fg-subtle">
+                    {clue.length}/{MAX_CLUE_LEN}
+                  </p>
+                </Card>
+              </>
+            )}
+          </RoundSplit>
         </>
       )}
-      <StartBar width="md" ready={ready} status={status}>
+      <StartBar width="split" ready={ready} status={status}>
         <Button variant="primary" size="lg" disabled={!ready} onClick={submit}>
           {action}
         </Button>

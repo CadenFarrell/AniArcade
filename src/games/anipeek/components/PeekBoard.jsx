@@ -22,13 +22,17 @@ const CASCADE_MS = Math.round((45 * 16) / TILES);
 //   34rem. Bought hint cards sit there too, so with hints on, 42rem.
 // Peeking and the reveal pin their button in a StartBar and keep the full
 // board, since the tiles are what the bidder presses and the reveal is the payoff.
+// From `lg` the panel is BESIDE the board (RoundSplit), so the chrome is only what
+// is above it and the pinned bar, and the board may grow to 24rem.
 // FLOOR_PX keeps each of the five columns a 30px target on a landscape phone,
 // which scrolls.
 const FLOOR_PX = 150;
 const FIT_CHROME = {
-  bidding: '[--peek-chrome:31.5rem]',
-  answering: '[--peek-chrome:34rem]',
-  answeringHints: '[--peek-chrome:42rem]',
+  bidding: '[--peek-chrome:31.5rem] lg:[--peek-chrome:31rem]',
+  answering: '[--peek-chrome:34rem] lg:[--peek-chrome:24rem]',
+  answeringHints: '[--peek-chrome:42rem] lg:[--peek-chrome:24rem]',
+  // Peeking and the reveal: no cap until the board has a column of its own.
+  open: '[--peek-chrome:0rem] lg:[--peek-chrome:27rem]',
 };
 const FIT_WIDTH = `min(100%, max(${FLOOR_PX}px, calc((100dvh - var(--peek-chrome)) * 2 / 3)))`;
 
@@ -116,8 +120,8 @@ export default function PeekBoard({ imageUrl, name, free = [], uncovered = [], r
   return (
     <figure
       className={`relative mx-auto mb-5 aspect-[2/3] w-full max-w-[15rem] overflow-hidden rounded-pop border border-ink
-        bg-surface-2 shadow-pop sm:max-w-[17rem] ${fit ? FIT_CHROME[fit] : ''}`}
-      style={fit ? { width: FIT_WIDTH } : undefined}
+        bg-surface-2 shadow-pop sm:max-w-[17rem] lg:max-w-[24rem] ${FIT_CHROME[fit ?? 'open']}`}
+      style={{ width: FIT_WIDTH }}
     >
       {!failed && (
         <img

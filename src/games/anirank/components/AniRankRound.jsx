@@ -4,6 +4,7 @@ import RankBoard, { CardTray, CurrentItem, LockInButton } from './RankBoard';
 import { isOpinion, promptFor } from '../axes';
 import { pointsLine } from '../copy';
 import { Backdrop, GhostButton, Screen } from '../../../shared/ui';
+import RoundSplit from '../../../shared/components/RoundSplit';
 import RoundHeader from '../../../shared/components/RoundHeader';
 import RankSeats from './RankSeats';
 import Handoff from '../../../shared/components/Handoff';
@@ -101,65 +102,70 @@ export default function AniRankRound({
   return (
     <>
       <Backdrop />
-      <Screen width="md">
-        {/* Whose turn as the screen's heading (it had none — the bots filed it
-            as "no heading"), how far round the table it has got as the tab, and
-            what is being asked as the hint. The subject ranks for real — they
-            are the answer key, so telling them to guess at themselves would be
-            nonsense. */}
-        <RoundHeader
-          title={`${round.currentPlacer?.name ?? ''}’s turn`}
-          tag={`${round.placedThisItem}/${players.length} ${open ? 'locked in' : 'placed'}`}
-          hint={isSubject
-            ? `Your turn, ${subject?.name ?? ''}. Rank these honestly. Everyone else is guessing your order.`
-            : promptFor(axis, subject?.name ?? 'they')}
-        />
+      <Screen width="split">
+        <RoundSplit
+          left={(
+            <>
+              {/* Whose turn as the screen's heading (it had none — the bots filed it
+                  as "no heading"), how far round the table it has got as the tab, and
+                  what is being asked as the hint. The subject ranks for real — they
+                  are the answer key, so telling them to guess at themselves would be
+                  nonsense. */}
+              <RoundHeader
+                title={`${round.currentPlacer?.name ?? ''}’s turn`}
+                tag={`${round.placedThisItem}/${players.length} ${open ? 'locked in' : 'placed'}`}
+                hint={isSubject
+                  ? `Your turn, ${subject?.name ?? ''}. Rank these honestly. Everyone else is guessing your order.`
+                  : promptFor(axis, subject?.name ?? 'they')}
+              />
 
-        {isOpinion(axis) && scoring && players.length > 1 && (
-          <p className="mb-3 text-center text-sm text-fg-body">{pointsLine(isSubject)}</p>
-        )}
+              {isOpinion(axis) && scoring && players.length > 1 && (
+                <p className="mb-3 text-center text-sm text-fg-body">{pointsLine(isSubject)}</p>
+              )}
 
-        <RankSeats
-          players={players}
-          pendingIds={round.pendingIds}
-          activeId={placerId}
-          subjectId={isOpinion(axis) ? subjectId : null}
-          open={open}
-          scores={scoring ? totalScores ?? {} : null}
-        />
+              <RankSeats
+                players={players}
+                pendingIds={round.pendingIds}
+                activeId={placerId}
+                subjectId={isOpinion(axis) ? subjectId : null}
+                open={open}
+                scores={scoring ? totalScores ?? {} : null}
+              />
 
-        {open
-          ? <CardTray items={round.tray} selectedId={selectedId} onSelect={setSelectedId} />
-          : <CurrentItem item={round.item} index={round.cursor} total={deck.length} />}
+              {open
+                ? <CardTray items={round.tray} selectedId={selectedId} onSelect={setSelectedId} />
+                : <CurrentItem item={round.item} index={round.cursor} total={deck.length} />}
 
-        <p className="mb-4 text-center text-sm text-fg-helper">
-          {open
-            ? players.length > 1
-              ? 'Tap a card, then a slot. Tap two slots to swap them. Lock in, then pass the device.'
-              : 'Tap a card, then a slot. Tap two slots to swap them. Lock in when you’re done.'
-            : players.length > 1 && !seatPace
-              ? 'Everyone places this card. Then you see the next one.'
-              : 'Pick a slot. You can’t move it afterwards.'}
-        </p>
-
-        <RankBoard
-          board={round.board}
-          item={open ? selectedItem : round.item}
-          selectedId={open ? selectedId : null}
-          topLabel={axis.topLabel}
-          bottomLabel={axis.bottomLabel}
-          onPlace={handlePlace}
-          onClear={open ? round.clearSlot : undefined}
-          onPickUp={open ? handlePickUp : undefined}
-        />
-
-        {open && (
-          <LockInButton
-            ready={round.boardFull}
-            onLockIn={() => { round.lockIn(); setSelectedId(null); }}
+              <p className="mb-4 text-center text-sm text-fg-helper">
+                {open
+                  ? players.length > 1
+                    ? 'Tap a card, then a slot. Tap two slots to swap them. Lock in, then pass the device.'
+                    : 'Tap a card, then a slot. Tap two slots to swap them. Lock in when you’re done.'
+                  : players.length > 1 && !seatPace
+                    ? 'Everyone places this card. Then you see the next one.'
+                    : 'Pick a slot. You can’t move it afterwards.'}
+              </p>
+            </>
+          )}
+        >
+          <RankBoard
+            board={round.board}
+            item={open ? selectedItem : round.item}
+            selectedId={open ? selectedId : null}
+            topLabel={axis.topLabel}
+            bottomLabel={axis.bottomLabel}
+            onPlace={handlePlace}
+            onClear={open ? round.clearSlot : undefined}
+            onPickUp={open ? handlePickUp : undefined}
           />
-        )}
 
+          {open && (
+            <LockInButton
+              ready={round.boardFull}
+              onLockIn={() => { round.lockIn(); setSelectedId(null); }}
+            />
+          )}
+        </RoundSplit>
         <div className="text-center">
           <GhostButton onClick={onQuit}>← Leave the game</GhostButton>
         </div>

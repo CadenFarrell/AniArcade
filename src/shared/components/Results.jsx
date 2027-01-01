@@ -93,15 +93,17 @@ export default function ResultsLayout({
     <TablePortraitsContext.Provider value={outer ?? own}>
       <Backdrop bold />
       {/* pb-36 clears the pinned bar, as on the setup screens. */}
-      <Screen width="md" onBack={onBack} backLabel={backLabel} className="pb-36!">
+      <Screen width="split" onBack={onBack} backLabel={backLabel} className="pb-36!">
         <ResultsBanner game={game} title={title} subtitle={subtitle} />
-        <CeremonyContext.Provider value={staged}>
-          <div {...(staged?.rootProps ?? {})}>
-            {splash}
-            {children}
-          </div>
-        </CeremonyContext.Provider>
-        {nextGame}
+        <div className="card-columns">
+          <CeremonyContext.Provider value={staged}>
+            <div {...(staged?.rootProps ?? {})}>
+              {splash}
+              {children}
+            </div>
+          </CeremonyContext.Provider>
+          {nextGame}
+        </div>
       </Screen>
       {/* So Enter on the bar's Next waits for the reveal (NextButton). */}
       <CeremonyContext.Provider value={staged}>{bar}</CeremonyContext.Provider>
@@ -127,7 +129,7 @@ function ResultsBanner({ game, title, subtitle }) {
       <p className="flex items-baseline gap-1.5 font-display font-bold leading-none">
         {name.prefix && <span className="text-xs">{name.prefix}</span>}
         <span className="text-base">{name.word}</span>
-        <Kana className="ml-auto text-[11px]">{KANA.results}</Kana>
+        <Kana className="ml-auto text-[0.6875rem]">{KANA.results}</Kana>
       </p>
       <h1 className="mt-2 font-display text-4xl font-bold leading-none sm:text-5xl">
         {title}

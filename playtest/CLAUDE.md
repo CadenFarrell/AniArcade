@@ -8,6 +8,7 @@ npm run playtest                                   # local, jsdom, every game ×
 npm run playtest -- --game anitag --seed 7 --debug # replay one run exactly (--debug screens: dump each screen)
 npm run playtest -- --layer online                 # devices in one room on the emulator (reuses a running one)
 npm run playtest -- --layer browser                # Playwright: phone (odd seeds) + desktop (even), axe, layout, drag, online
+npm run playtest -- --layer browser --sizes        # the same plus a tablet both ways up and a 1080p monitor (nightly on GitHub)
 npm run playtest:all                               # all three, then the report
 npm run playtest:changed                           # all three, only the games the diff since each layer's last green sweep reaches
 npm run playtest -- --game anitag --chaos          # local: every run leaves mid-game and comes back ("Resume Game?")

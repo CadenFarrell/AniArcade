@@ -76,7 +76,7 @@ function Brand() {
       <span className="hidden font-display text-xl font-bold text-fg-strong sm:inline">
         Ani<span className="text-pop-pink">Arcade</span>
       </span>
-      <Kana className="hidden text-[10px] text-fg-subtle md:inline">{KANA.arcade}</Kana>
+      <Kana className="hidden text-[0.625rem] text-fg-subtle md:inline">{KANA.arcade}</Kana>
     </div>
   );
 }

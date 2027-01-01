@@ -44,7 +44,7 @@ export default function AniDraftResults({ game, players, departedIds = [], onPla
       bar={(
         // Null online for everyone but the host, who alone moves the room on.
         <StartBar
-          width="md"
+          width="split"
           status={onPlayAgain ? `${plural(game.log.length, 'round')} drafted` : 'Waiting for the host…'}
           ready
         >

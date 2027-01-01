@@ -47,3 +47,9 @@ const KEEP = { height: 330, width: 600 };
 export const clampStrip = (axis, size, windowSize) => Math.round(
   Math.max(STRIP[axis].min, Math.min(size, windowSize - KEEP[axis]))
 );
+
+// How much larger than usual the page is drawn: 1 on a phone or a laptop, more on an
+// upright tablet or a big monitor (the root font size in index.css). jsdom has none.
+export function pageScale() {
+  return (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
+}

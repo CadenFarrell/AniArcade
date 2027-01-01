@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Handoff from '../../../shared/components/Handoff';
+import RoundSplit from '../../../shared/components/RoundSplit';
 import NextButton from '../../../shared/components/NextButton';
 import { StartBar } from '../../../shared/components/SetupLayout';
 import ResultImpact from '../../../shared/components/ResultImpact';
@@ -50,7 +51,7 @@ export default function LocalRound({ setup, players, resumed = null, onProgress 
         return handoff(step, team, 'Only the two clue-givers can look. Everyone else, turn away.');
       }
       return (
-        <Screen width="md" className="pb-48!">
+        <Screen width="split" className="pb-48!">
           <ClueTurn
             key={step}
             game={game}
@@ -67,16 +68,22 @@ export default function LocalRound({ setup, players, resumed = null, onProgress 
       return (
         // "See results" is pinned: under the board it started at 852px of an
         // 800px laptop window (playtest 2026-12-10), the guessing screen's story.
-        <Screen width="md" className="pb-36!">
-          <RoundHeader
-            title={`${s.name} wins`}
-            tag="Game over"
-            hint={winLine(game)}
-          />
-          <TurfBoard game={game} />
+        <Screen width="split" className="pb-36!">
+          <RoundSplit
+            wide="right"
+            left={(
+              <RoundHeader
+                title={`${s.name} wins`}
+                tag="Game over"
+                hint={winLine(game)}
+              />
+            )}
+          >
+            <TurfBoard game={game} />
+          </RoundSplit>
           {/* The key goes to the results with the game: it is a secret no more,
               and whose everybody was is the recap. */}
-          <StartBar width="md" ready status="The next screen shows whose everybody was.">
+          <StartBar width="split" ready status="The next screen shows whose everybody was.">
             <NextButton variant="primary" size="lg" onClick={() => onFinish({ ...game, ...publishKey(game, secret).patch })}>
               See results
             </NextButton>
@@ -86,7 +93,7 @@ export default function LocalRound({ setup, players, resumed = null, onProgress 
     }
 
     return (
-      <Screen width="md" className="pb-36!">
+      <Screen width="split" className="pb-36!">
         <GuessPanel
           key={`guess:${game.log.filter((e) => e.kind === 'clue').length}`}
           game={game}

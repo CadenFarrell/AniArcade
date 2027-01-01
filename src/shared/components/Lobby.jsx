@@ -30,7 +30,7 @@ export function RoomCode({ code }) {
   return (
     <div className="text-left sm:text-right">
       {/* Full paper: at 11px, 80% paper on the game ink missed 4.5:1. */}
-      <p className="mb-1 font-display text-[11px] font-bold">Room code</p>
+      <p className="mb-1 font-display text-[0.6875rem] font-bold">Room code</p>
       <span
         className="inline-block rounded-pop border border-ink bg-surface px-4 py-1.5 font-display text-3xl font-bold tracking-widest
           text-fg-strong shadow-pop-sm"

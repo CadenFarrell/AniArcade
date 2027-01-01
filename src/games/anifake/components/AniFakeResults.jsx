@@ -175,7 +175,7 @@ export default function AniFakeResults({
       backLabel="← Back to setup"
       ceremony={scored && anyVotes ? { rows: firstRows + runoffRows, order: 'forward' } : null}
       bar={(
-        <StartBar width="md" status={scored ? (wasCaught ? 'The fake was caught.' : 'The fake got away.') : 'This round doesn’t score.'} ready>
+        <StartBar width="split" status={scored ? (wasCaught ? 'The fake was caught.' : 'The fake got away.') : 'This round doesn’t score.'} ready>
           {onEndMatch && <Button variant="secondary" size="lg" onClick={onEndMatch}>End game</Button>}
           {onPlayAgain && <NextButton variant="primary" size="lg" onClick={onPlayAgain}>{playAgainLabel}</NextButton>}
         </StartBar>

@@ -48,7 +48,7 @@ export default function BuildBallot({ game, players, voter, onCast, title = 'You
           );
         })}
       </div>
-      <StartBar width="md" status={choice ? `Your vote: ${nameOf(choice)}’s build.` : 'Tap the best build.'} ready={Boolean(choice)}>
+      <StartBar width="split" status={choice ? `Your vote: ${nameOf(choice)}’s build.` : 'Tap the best build.'} ready={Boolean(choice)}>
         <Button variant="primary" size="lg" disabled={!choice} onClick={() => onCast([choice])}>Cast vote</Button>
       </StartBar>
     </>

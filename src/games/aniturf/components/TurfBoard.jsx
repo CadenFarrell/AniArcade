@@ -47,13 +47,13 @@ export default function TurfBoard({
         <p className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-fg-helper">
           {TEAMS.map((team) => (
             <span key={team} className="flex items-center gap-1">
-              <Letter team={team} className="h-4 w-4 text-[9px]" />
+              <Letter team={team} className="h-4 w-4 text-[0.5625rem]" />
               {TEAM_STYLE[team].name}’s{team === keyTeam ? ' (your team)' : ''}
             </span>
           ))}
           {keyView.rival.length > 0 && (
             <span className="flex items-center gap-1">
-              <RivalMark className="h-4 w-4 text-[9px]" />
+              <RivalMark className="h-4 w-4 text-[0.5625rem]" />
               Rival, for whoever finds it first
             </span>
           )}
@@ -169,7 +169,7 @@ function Cell({ ch, mark, onPress, selected, keyed, owner, rival, keyTeam }) {
         )}
       </span>
       <span
-        className={`min-h-[2.4em] px-1 py-0.5 text-[10px] font-bold leading-tight [overflow-wrap:anywhere]
+        className={`min-h-[2.4em] px-1 py-0.5 text-[0.625rem] font-bold leading-tight [overflow-wrap:anywhere]
           line-clamp-2 sm:text-xs ${found ? `${found.fill} text-paper` : missed ? 'text-fg-subtle' : 'text-fg-strong'}`}
       >
         {ch.name}

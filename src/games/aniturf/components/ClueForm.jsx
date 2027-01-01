@@ -28,9 +28,9 @@ export default function ClueForm({ board, onSubmit, disabled = false, max }) {
     ? 'One word. Your team has one character left to find.'
     : 'One word, and how many characters it points to.';
   const status = typed && !check.ok ? check.reason : idle;
-  const label = 'mb-1 block font-display text-[11px] font-bold text-fg-helper';
+  const label = 'mb-1 block font-display text-[0.6875rem] font-bold text-fg-helper';
   return (
-    <StartBar status={status} ready={check.ok} width="md">
+    <StartBar status={status} ready={check.ok} width="split">
       <form
         className="flex flex-wrap items-end justify-end gap-2"
         onSubmit={(e) => {

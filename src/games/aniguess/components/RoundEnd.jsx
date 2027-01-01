@@ -72,7 +72,7 @@ export default function RoundEnd({
         // thing that changes when the host moves the room on, and it stands in
         // for a control that would otherwise have taken focus.
         <StartBar
-          width="md"
+          width="split"
           status={isHost
             ? `${roundNumber} round${roundNumber === 1 ? '' : 's'} played`
             : `Waiting for ${hostName || 'the host'} to ${last ? 'show the final results' : 'start the next round'}…`}

@@ -54,7 +54,7 @@ export default function TableScores({ game, players, youId = null, departedIds =
               </span>
               {onTurn && (
                 <span
-                  className="relative ml-auto rounded-md border border-ink bg-surface px-1.5 font-display text-[10px] font-bold
+                  className="relative ml-auto rounded-md border border-ink bg-surface px-1.5 font-display text-[0.625rem] font-bold
                     text-fg-strong"
                 >
                   Playing now
@@ -79,6 +79,6 @@ export default function TableScores({ game, players, youId = null, departedIds =
 
 function Tag({ children }) {
   return (
-    <span className="font-display text-[10px] font-bold text-fg-helper">{children}</span>
+    <span className="font-display text-[0.625rem] font-bold text-fg-helper">{children}</span>
   );
 }

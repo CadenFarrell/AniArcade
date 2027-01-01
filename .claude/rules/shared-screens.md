@@ -116,6 +116,12 @@ and its normalizer — RTDB drops empties, and most normalizers rebuild from nam
 an award reads a line from before the field existed as "unknown", never as zero. Awards say
 nothing a game hides: AniDraft's come from the tallies, never the ballots.
 
+**From 1024px wide, a round is two halves** (`RoundSplit.jsx`, 2026-12-31): who is playing and what is
+asked on the left, what to do about it on the right, stacked in the same order below that. Use it with
+`<Screen width="split">` and `<StartBar width="split">`, in the local and online file alike. A whole-screen
+handoff, and a round that fits one column (AniAct, AniChain's words), stays one column. Never let the last
+thing in the left half be a button or a list the pinned bar can cover.
+
 **In-round, the faces are the thread.** `TablePortraits.jsx` shares portraits once (seat
 order) for everything past setup — `RoomShell` provides it online, each `LocalGame` locally —
 and `usePlayerPortrait(player)` looks one up by id, so a player wears one character everywhere.

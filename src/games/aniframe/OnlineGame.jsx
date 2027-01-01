@@ -201,7 +201,7 @@ export default function OnlineGame({ onBack, onExit }) {
               .map((p) => p.id)}
             score={(p) => formatPoints(g.scores[p.id] || 0)}
             status={(p) => (room.departedIds.includes(p.id)
-              ? <span className="font-display text-[10px] font-bold text-fg-helper">left</span>
+              ? <span className="font-display text-[0.625rem] font-bold text-fg-helper">left</span>
               : lastManStanding
                 ? <Lives count={isEliminated(g, p.id) ? 0 : g.lives?.[p.id]} className="text-pop-red" />
                 : null)}

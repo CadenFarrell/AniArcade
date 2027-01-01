@@ -43,7 +43,7 @@ export default function AniActResults({ game, players, onPlayAgain, onBack, agai
       bar={(
         // Null online for everyone but the host, who alone moves the room on.
         <StartBar
-          width="md"
+          width="split"
           status={onPlayAgain ? `${game.log.length} turn${game.log.length === 1 ? '' : 's'} played` : 'Waiting for the host…'}
           ready
         >

@@ -153,7 +153,7 @@ export default function ProfilePicker({
             <span
               aria-hidden="true"
               className="absolute -right-1.5 -bottom-1.5 grid h-5 w-5 place-items-center border border-paper bg-ink
-                text-[11px] text-paper group-hover:bg-pop-pink"
+                text-[0.6875rem] text-paper group-hover:bg-pop-pink"
             >
               <Icon name="pencil" />
             </span>

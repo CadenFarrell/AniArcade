@@ -1,4 +1,5 @@
 import HostNext from '../../../shared/components/HostNext';
+import RoundSplit from '../../../shared/components/RoundSplit';
 import PlayerRow from '../../../shared/components/PlayerRow';
 import RoundHeader from '../../../shared/components/RoundHeader';
 import ResultImpact from '../../../shared/components/ResultImpact';
@@ -140,7 +141,7 @@ export default function NameRound({
       <Reveal game={game} cat={cat} index={index} who={who}>
         {/* Pinned: under every answer and the "you could have said" list, the
             button sat a long scroll down. The Screen's pb-36 clears it. */}
-        <StartBar width="md" ready status={lastRound ? 'That was the last round.' : 'Next: a new category.'}>
+        <StartBar width="split" ready status={lastRound ? 'That was the last round.' : 'Next: a new category.'}>
           <HostNext readyKey={game.round} variant="primary" size="lg" onClick={onNext}>
             {lastRound ? 'See results' : 'Next round'}
           </HostNext>
@@ -159,38 +160,45 @@ export default function NameRound({
     <>
       <Backdrop />
       <ResultImpact result={impact} eventKey={impact ? roundKey : null} />
-      <Screen width="md" className={phase === 'revealed' ? 'pb-36!' : ''}>
-        <PlayerRow
-          players={players}
-          activeId={phase === 'bidding' || phase === 'picking' ? game.turnId : bidder}
-          youId={youId}
-          dimIds={departedIds}
-          label="Scores"
-          score={(p) => String(game.scores?.[p.id] ?? 0)}
-          status={(p) => {
-            if (departedIds.includes(p.id)) return <Tag>left</Tag>;
-            if (phase === 'bidding' && game.passed[p.id]) return <Tag>out</Tag>;
-            if (bid?.by === p.id && phase !== 'revealed') return <Tag>bid {bid.n}</Tag>;
-            return null;
-          }}
-        />
-        <RoundHeader title={title} tag={`Round ${game.round + 1}/${game.rounds}`} hint={hint}>
-          {phase === 'picking' && game.pickBy != null && pickClock && (
-            <TimerBar secondsLeft={pickClock.secondsLeft} fraction={pickClock.fraction} label="Time to pick" />
+      <Screen width="split" className={phase === 'revealed' ? 'pb-36!' : ''}>
+        <RoundSplit
+          left={(
+            <>
+              <PlayerRow
+                players={players}
+                activeId={phase === 'bidding' || phase === 'picking' ? game.turnId : bidder}
+                youId={youId}
+                dimIds={departedIds}
+                label="Scores"
+                score={(p) => String(game.scores?.[p.id] ?? 0)}
+                status={(p) => {
+                  if (departedIds.includes(p.id)) return <Tag>left</Tag>;
+                  if (phase === 'bidding' && game.passed[p.id]) return <Tag>out</Tag>;
+                  if (bid?.by === p.id && phase !== 'revealed') return <Tag>bid {bid.n}</Tag>;
+                  return null;
+                }}
+              />
+              <RoundHeader title={title} tag={`Round ${game.round + 1}/${game.rounds}`} hint={hint}>
+                {phase === 'picking' && game.pickBy != null && pickClock && (
+                  <TimerBar secondsLeft={pickClock.secondsLeft} fraction={pickClock.fraction} label="Time to pick" />
+                )}
+                {phase === 'naming' && game.deadlineAt != null && clock && (
+                  <TimerBar secondsLeft={clock.secondsLeft} fraction={clock.fraction} label="Time to name" />
+                )}
+              </RoundHeader>
+              {phase !== 'picking' && <Card padding="lg" className="mb-5 text-center">
+                <p className="font-display text-sm font-bold text-fg-helper">
+                  {bid && phase !== 'bidding' ? `Name ${bid.n}` : 'How many can you name?'}
+                </p>
+                <p className="font-display text-2xl font-bold leading-tight text-fg-strong [overflow-wrap:anywhere] sm:text-3xl">
+                  {cat ? categoryText(cat) : 'This round could not be loaded'}
+                </p>
+              </Card>}
+            </>
           )}
-          {phase === 'naming' && game.deadlineAt != null && clock && (
-            <TimerBar secondsLeft={clock.secondsLeft} fraction={clock.fraction} label="Time to name" />
-          )}
-        </RoundHeader>
-        {phase !== 'picking' && <Card padding="lg" className="mb-5 text-center">
-          <p className="font-display text-sm font-bold text-fg-helper">
-            {bid && phase !== 'bidding' ? `Name ${bid.n}` : 'How many can you name?'}
-          </p>
-          <p className="font-display text-2xl font-bold leading-tight text-fg-strong [overflow-wrap:anywhere] sm:text-3xl">
-            {cat ? categoryText(cat) : 'This round could not be loaded'}
-          </p>
-        </Card>}
-        {panel}
+        >
+          {panel}
+        </RoundSplit>
       </Screen>
     </>
   );
@@ -231,6 +239,6 @@ function Reveal({ game, cat, index, who, children }) {
 
 function Tag({ children }) {
   return (
-    <span className="font-display text-[10px] font-bold text-fg-helper">{children}</span>
+    <span className="font-display text-[0.625rem] font-bold text-fg-helper">{children}</span>
   );
 }

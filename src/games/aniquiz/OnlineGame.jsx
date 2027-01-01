@@ -1,5 +1,6 @@
 import { useQuizRoom } from './hooks/useQuizRoom';
 import HostNext from '../../shared/components/HostNext';
+import RoundSplit from '../../shared/components/RoundSplit';
 import { useFactPack } from '../../shared/hooks/useFactPack';
 import { currentClue, isDailyDouble, requiredIds, wagerLimit } from './rules';
 import OptionsList from './components/OptionsList';
@@ -149,50 +150,60 @@ export default function OnlineGame({ onBack, onExit }) {
     );
     body = (
       <>
-        <ClueCard clue={clue} category={category} stakeLabel={stakeLabelFor(game, deal)} className="mb-6" />
-        {timer}
-        {iMustAct && !answered && (
-          <>
-            {risk && <p className="mb-3 text-center text-sm text-fg-helper">{risk}</p>}
-            <AnswerEntry key={clueKey} clue={clue} options={clue?.options} pack={pack.pack} onSubmit={room.answer} />
-          </>
-        )}
-        {iMustAct && answered && waiting(waitingOn((id) => game.answers?.[id]))}
-        {!iMustAct && (
-          <>
-            <Card padding="lg" className="mb-4 text-center">
-              <p className="text-lg text-fg-body">
-                {game.solo
-                  ? `${nameOf(game.solo)} is answering${isDailyDouble(game, deal) ? ' the Daily Double' : ''}…`
-                  : 'You sat this one out.'}
-              </p>
-            </Card>
-            <OptionsList options={clue?.options} />
-          </>
-        )}
-        {canForce && (
-          <Button variant="neutral" size="md" fullWidth className="mt-4" onClick={room.revealNow}>
-            Reveal now
-          </Button>
-        )}
+        <RoundSplit
+          left={(
+            <ClueCard clue={clue} category={category} stakeLabel={stakeLabelFor(game, deal)} className="mb-6" />
+          )}
+        >
+          {timer}
+          {iMustAct && !answered && (
+            <>
+              {risk && <p className="mb-3 text-center text-sm text-fg-helper">{risk}</p>}
+              <AnswerEntry key={clueKey} clue={clue} options={clue?.options} pack={pack.pack} onSubmit={room.answer} />
+            </>
+          )}
+          {iMustAct && answered && waiting(waitingOn((id) => game.answers?.[id]))}
+          {!iMustAct && (
+            <>
+              <Card padding="lg" className="mb-4 text-center">
+                <p className="text-lg text-fg-body">
+                  {game.solo
+                    ? `${nameOf(game.solo)} is answering${isDailyDouble(game, deal) ? ' the Daily Double' : ''}…`
+                    : 'You sat this one out.'}
+                </p>
+              </Card>
+              <OptionsList options={clue?.options} />
+            </>
+          )}
+          {canForce && (
+            <Button variant="neutral" size="md" fullWidth className="mt-4" onClick={room.revealNow}>
+              Reveal now
+            </Button>
+          )}
+        </RoundSplit>
       </>
     );
   } else {
     body = (
       <>
-        <ClueCard clue={clue} category={category} stakeLabel={stakeLabelFor(game, deal)} className="mb-6" />
-        <ClueReveal
-          clue={clue}
-          players={seated}
-          answers={game.answers}
-          required={required}
-          myId={me}
-          staged={game.round === 'final'}
+        <RoundSplit
+          left={(
+            <ClueCard clue={clue} category={category} stakeLabel={stakeLabelFor(game, deal)} className="mb-6" />
+          )}
         >
-          <HostNext readyKey={clueKey} variant="primary" size="lg" fullWidth onClick={room.next}>
-            {nextLabel(game, deal)}
-          </HostNext>
-        </ClueReveal>
+          <ClueReveal
+            clue={clue}
+            players={seated}
+            answers={game.answers}
+            required={required}
+            myId={me}
+            staged={game.round === 'final'}
+          >
+            <HostNext readyKey={clueKey} variant="primary" size="lg" fullWidth onClick={room.next}>
+              {nextLabel(game, deal)}
+            </HostNext>
+          </ClueReveal>
+        </RoundSplit>
       </>
     );
   }
@@ -200,7 +211,7 @@ export default function OnlineGame({ onBack, onExit }) {
   return shell(
     <>
       <Backdrop />
-      <Screen width={game.phase === 'board' ? 'lg' : 'md'}>
+      <Screen width={{ board: 'lg', wager: 'md' }[game.phase] ?? 'split'}>
         <Scoreboard
           players={seated}
           scores={game.scores}

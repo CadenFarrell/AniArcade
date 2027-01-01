@@ -34,60 +34,62 @@ export default function Ballot({ game, players, voter, onCast, title = 'Your Vot
         tag={`Round ${game.round + 1}/${game.rounds}`}
         hint="Pick the best character for each role. Your own team isn’t on the ballot."
       />
-      {game.roles.map((roleId, i) => {
-        const role = roleOf(roleId, game.customRoles);
-        return (
-          <Card key={roleId} title={role.name} padding="sm" className="mb-4">
-            {role.hint && <p className="-mt-1 mb-2 px-1 text-sm text-fg-helper">{role.hint}</p>}
-            <div role="radiogroup" aria-label={role.name} className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-              {others.map((id) => {
-                const card = teamSlots(game, id)[i];
-                const on = choices[i] === id;
-                const whyId = card?.why ? `anidraft-why-${i}-${id}` : undefined;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    role="radio"
-                    aria-checked={on}
-                    aria-label={`${card?.name ?? 'Nobody'} as ${role.name}`}
-                    aria-describedby={whyId}
-                    onClick={() => choose(i, id)}
-                    className={`btn-pop focus-pop relative flex flex-col overflow-hidden rounded-none! p-0! text-left
-                      ${on ? 'border-ink bg-ink text-paper' : 'border-ink bg-surface text-fg-strong'}`}
-                  >
-                    <CardFace card={card} className="border-b border-ink" />
-                    {on && (
-                      <span
-                        aria-hidden="true"
-                        className="absolute left-0 top-0 border-b-2 border-r border-ink bg-pop-magenta px-1.5 py-0.5
-                          font-display text-xs font-bold text-paper"
-                      >
-                        Vote
-                      </span>
-                    )}
-                    <span className="block px-1.5 py-1.5">
-                      <span className="block text-sm font-bold leading-tight [overflow-wrap:anywhere]">{card?.name ?? '—'}</span>
-                      <span className={`block font-display text-xs font-bold ${on ? '' : 'text-fg-helper'}`}>
-                        {nameOf(id)}
-                      </span>
-                      {card?.why && (
-                        // Body face, not the button's display caps: it is a
-                        // person's sentence, and display bold read as a label.
-                        <span id={whyId} className={`mt-1 block font-sans text-xs font-normal leading-snug [overflow-wrap:anywhere] ${on ? '' : 'text-fg-body'}`}>
-                          “{card.why}”
+      <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-6">
+        {game.roles.map((roleId, i) => {
+          const role = roleOf(roleId, game.customRoles);
+          return (
+            <Card key={roleId} title={role.name} padding="sm" className="mb-4">
+              {role.hint && <p className="-mt-1 mb-2 px-1 text-sm text-fg-helper">{role.hint}</p>}
+              <div role="radiogroup" aria-label={role.name} className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                {others.map((id) => {
+                  const card = teamSlots(game, id)[i];
+                  const on = choices[i] === id;
+                  const whyId = card?.why ? `anidraft-why-${i}-${id}` : undefined;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      aria-label={`${card?.name ?? 'Nobody'} as ${role.name}`}
+                      aria-describedby={whyId}
+                      onClick={() => choose(i, id)}
+                      className={`btn-pop focus-pop relative flex flex-col overflow-hidden rounded-none! p-0! text-left
+                        ${on ? 'border-ink bg-ink text-paper' : 'border-ink bg-surface text-fg-strong'}`}
+                    >
+                      <CardFace card={card} className="border-b border-ink" />
+                      {on && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute left-0 top-0 border-b-2 border-r border-ink bg-pop-magenta px-1.5 py-0.5
+                            font-display text-xs font-bold text-paper"
+                        >
+                          Vote
                         </span>
                       )}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </Card>
-        );
-      })}
+                      <span className="block px-1.5 py-1.5">
+                        <span className="block text-sm font-bold leading-tight [overflow-wrap:anywhere]">{card?.name ?? '—'}</span>
+                        <span className={`block font-display text-xs font-bold ${on ? '' : 'text-fg-helper'}`}>
+                          {nameOf(id)}
+                        </span>
+                        {card?.why && (
+                          // Body face, not the button's display caps: it is a
+                          // person's sentence, and display bold read as a label.
+                          <span id={whyId} className={`mt-1 block font-sans text-xs font-normal leading-snug [overflow-wrap:anywhere] ${on ? '' : 'text-fg-body'}`}>
+                            “{card.why}”
+                          </span>
+                        )}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </Card>
+          );
+        })}
+      </div>
       <StartBar
-        width="md"
+        width="split"
         status={done < ROLES_PER_ROUND ? `${done} of ${ROLES_PER_ROUND} roles voted.` : 'All five voted. Cast them.'}
         ready={done === ROLES_PER_ROUND}
       >

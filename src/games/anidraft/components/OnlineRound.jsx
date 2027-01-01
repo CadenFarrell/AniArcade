@@ -27,7 +27,7 @@ export default function OnlineRound({ room }) {
   const shell = (children) => (
     <>
       <Backdrop />
-      <Screen width="md" className="pb-48!">{children}</Screen>
+      <Screen width="split" className="pb-48!">{children}</Screen>
     </>
   );
 
@@ -74,7 +74,7 @@ export default function OnlineRound({ room }) {
             {waiting.length ? `Waiting for ${waiting.map(nameOf).join(', ')}.` : 'Counting the votes…'}
           </p>
         </Card>
-        <StartBar width="md" status={isBuild(game) ? 'Your vote is in.' : 'Your votes are in.'}>{null}</StartBar>
+        <StartBar width="split" status={isBuild(game) ? 'Your vote is in.' : 'Your votes are in.'}>{null}</StartBar>
       </>,
     );
   }
@@ -95,7 +95,7 @@ export default function OnlineRound({ room }) {
       {isBuild(game)
         ? <BuildReveal game={game} players={players} youId={me} />
         : <RoleReveal game={game} players={players} youId={me} />}
-      <StartBar width="md" status={done ? (last ? 'That was the last round.' : nextNote(game)) : words.status} ready>
+      <StartBar width="split" status={done ? (last ? 'That was the last round.' : nextNote(game)) : words.status} ready>
         {done
           ? <HostNext readyKey={`${game.round}:done`} variant="primary" size="lg" onClick={room.next}>{last ? 'See results' : 'Next round'}</HostNext>
           : <HostNext readyKey={`${game.round}:${game.shown}`} variant="primary" size="lg" onClick={() => room.revealNext(game.shown)}>{words.button}</HostNext>}

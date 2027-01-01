@@ -45,7 +45,7 @@ export default function LocalRound({ players, settings, resumed = null, onProgre
   if (game.phase === 'choosing') {
     if (holding !== game.drawer) {
       return frame({ title: `${drawer?.name ?? 'Next'} Draws`, hint: 'Pass the device to the drawer.' }, (
-        <Handoff
+        <Handoff compact
           player={drawer}
           note="Everyone else, look away. Only the drawer sees who to draw."
           cta={`I'm ${drawer?.name ?? 'the drawer'} — ready`}
@@ -111,7 +111,7 @@ export default function LocalRound({ players, settings, resumed = null, onProgre
   // hook's `next`), so the reveal shows it from the drawer's pick.
   const shown = { ...game, reveal: game.reveal ?? character };
   const last = game.turn + 1 >= game.turns;
-  return frame({ title: 'It Was…' }, (
+  return frame({ width: 'split', title: 'It Was…' }, (
     <TurnReveal game={shown} players={players} strokes={sketch.strokes}>
       <NextButton variant="primary" size="lg" fullWidth onClick={() => { setHolding(null); round.next(); }}>
         {last ? 'See results' : 'Next turn'}

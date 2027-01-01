@@ -64,7 +64,7 @@ export default function RoundEnd({
       )}
       bar={(
         <StartBar
-          width="md"
+          width="split"
           status={canAdvance
             ? (isFinalRound ? 'That was the last round.' : `${totalRounds - roundNumber} round${totalRounds - roundNumber === 1 ? '' : 's'} to go`)
             : `Waiting for ${hostName || 'the host'} to move on…`}

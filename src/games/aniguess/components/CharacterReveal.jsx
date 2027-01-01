@@ -59,7 +59,7 @@ export default function CharacterReveal({ character, guesserName, onStartQuestio
             <dl className="mt-4 space-y-2 border-t border-ink pt-3">
               {facts.map((fact) => (
                 <div key={fact.label}>
-                  <dt className="font-display text-[11px] font-bold text-fg-subtle">
+                  <dt className="font-display text-[0.6875rem] font-bold text-fg-subtle">
                     {fact.label}
                   </dt>
                   <dd className="text-base text-fg-strong">{fact.value}</dd>

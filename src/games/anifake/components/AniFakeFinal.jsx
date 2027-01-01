@@ -44,7 +44,7 @@ export default function AniFakeFinal({
       )}
       bar={(
         // Null online for everyone but the host, who alone moves the room on.
-        <StartBar width="md" status={onPlayAgain ? `${players.length} players` : 'Waiting for the host…'} ready>
+        <StartBar width="split" status={onPlayAgain ? `${players.length} players` : 'Waiting for the host…'} ready>
           {onPlayAgain && <Button variant="primary" size="lg" onClick={onPlayAgain}>{againLabel}</Button>}
         </StartBar>
       )}

@@ -41,7 +41,7 @@ export default function AniTurfResults({
         </Splash>
       )}
       bar={(
-        <StartBar status={`${s.name} wins this one.`} ready width="md">
+        <StartBar status={`${s.name} wins this one.`} ready width="split">
           {onChangeTeams && (
             <Button variant="secondary" size="lg" onClick={onChangeTeams}>Change teams</Button>
           )}

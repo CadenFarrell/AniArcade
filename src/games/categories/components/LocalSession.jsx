@@ -167,7 +167,7 @@ export default function LocalSession({
   return (
     <>
       <Backdrop />
-      <Screen onBack={onQuit} backLabel="← Quit game">
+      <Screen width={['picking', 'turnEnd'].includes(round.phase) ? 'sm' : 'split'} onBack={onQuit} backLabel="← Quit game">
         {!round.seat && (
           <Banner tone="warning" className="mb-6">
             Nobody left to take a turn.

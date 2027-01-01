@@ -40,9 +40,9 @@ export default function BoardReveal({
                     <Face card={c} />
                     <div className="flex flex-1 flex-col px-1 py-1">
                       <span className="text-xs font-bold leading-tight text-fg-strong [overflow-wrap:anywhere]">{c.name}</span>
-                      {c.series && <span className="text-[11px] leading-snug text-fg-helper [overflow-wrap:anywhere]">{c.series}</span>}
+                      {c.series && <span className="text-[0.6875rem] leading-snug text-fg-helper [overflow-wrap:anywhere]">{c.series}</span>}
                       {c.note && (
-                        <span className="mt-0.5 font-display text-[11px] font-bold leading-tight text-fg-body [overflow-wrap:anywhere]">
+                        <span className="mt-0.5 font-display text-[0.6875rem] font-bold leading-tight text-fg-body [overflow-wrap:anywhere]">
                           {c.note}
                         </span>
                       )}

@@ -161,7 +161,7 @@ export function NightChampion({ room }) {
       )}
       bar={(
         <StartBar
-          width="md"
+          width="split"
           status={room.isHost ? 'The night is over, unless you say otherwise.' : `${who} ended the night.`}
           ready
         >

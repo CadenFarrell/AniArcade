@@ -177,14 +177,14 @@ function BoardForm({ draft, setDraft, fixedAuthor, onCancel, onSave }) {
                 <span className="px-1 pt-1 text-xs font-bold leading-tight text-fg-strong [overflow-wrap:anywhere]">{c.name}</span>
                 <div className="flex flex-wrap gap-x-1 px-1 pb-1">
                   <GhostButton
-                    className="text-[11px]"
+                    className="text-[0.6875rem]"
                     aria-pressed={draft.odd === c.key}
                     aria-label={`${c.name} is the odd one out`}
                     onClick={() => patch({ odd: c.key })}
                   >
                     {draft.odd === c.key ? 'Odd one' : 'Make odd'}
                   </GhostButton>
-                  <GhostButton className="text-[11px]" aria-label={`Remove ${c.name}`} onClick={() => removeCard(c.key)}>
+                  <GhostButton className="text-[0.6875rem]" aria-label={`Remove ${c.name}`} onClick={() => removeCard(c.key)}>
                     Remove
                   </GhostButton>
                 </div>
@@ -216,7 +216,7 @@ function BoardForm({ draft, setDraft, fixedAuthor, onCancel, onSave }) {
                   <li key={k} className="flex flex-col overflow-hidden rounded-pop border border-ink bg-surface">
                     <Face card={c} />
                     <span className="px-1 pt-1 text-xs font-bold leading-tight text-fg-strong [overflow-wrap:anywhere]">{c.name}</span>
-                    <GhostButton className="text-[11px]" aria-label={`Remove ${c.name}`} onClick={() => removeCard(k)}>Remove</GhostButton>
+                    <GhostButton className="text-[0.6875rem]" aria-label={`Remove ${c.name}`} onClick={() => removeCard(k)}>Remove</GhostButton>
                   </li>
                 );
               })}

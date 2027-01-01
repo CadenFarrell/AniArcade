@@ -30,7 +30,7 @@ export default function TeamStrip({ game, players, youId = null, departedIds = [
               </span>
               {onTurn && (
                 <span
-                  className="relative ml-auto rounded-md border border-ink bg-surface px-1.5 font-display text-[10px] font-bold
+                  className="relative ml-auto rounded-md border border-ink bg-surface px-1.5 font-display text-[0.625rem] font-bold
                     text-fg-strong"
                 >
                   Playing now

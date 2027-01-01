@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import ClipPlayer from './ClipPlayer';
 import RaceRound from '../../../shared/showGuess/RaceRound';
+import RoundSplit from '../../../shared/components/RoundSplit';
 import SpokenRace from '../../../shared/showGuess/SpokenRace';
 import SongHints from './SongHints';
 import SelfReport from '../../../shared/components/SelfReport';
@@ -139,163 +140,168 @@ export default function AniTuneRound({
   return (
     <>
       <Backdrop />
-      <Screen width="md">
-        {/* Scoreboard, as the row of faces, best first — nobody takes turns in
-            AniTune, so the row is a live leaderboard rather than a rotation. In
-            Lives the hearts matter more than the points, so they sit under each
-            face, and a knocked-out player's face dims rather than leaving the
-            row — being out is a standing, not an absence. */}
-        <PlayerRow
-          players={ranked}
-          activeId={activeId}
-          label="Scores"
-          dimIds={lastManStanding ? ranked.filter((p) => isEliminated(state, p.id)).map((p) => p.id) : []}
-          score={(p) => formatPoints(state.scores[p.id] || 0)}
-          status={lastManStanding ? (p) => (
-            <Lives count={isEliminated(state, p.id) ? 0 : state.lives?.[p.id]} className="text-pop-red" />
-          ) : undefined}
-        />
-
-        <RoundHeader
-          title={race ? (localRace === 'shout' ? 'Shout it' : 'Buzz in') : lastManStanding ? 'Last one standing' : 'Everyone guesses'}
-          tag={`Song ${state.index + 1}/${round.length}`}
-          hint={doubled ? 'Final song: double points' : undefined}
-        />
-
-        <ClipPlayer
-          key={question.id}
-          src={question.audioUrl}
-          windowSeconds={windowSeconds}
-          shared={sharedAudio}
-          fraction={question.clipFraction}
-          playbackRate={playbackRate}
-          revealed={revealed}
-          paused={paused}
-          // The scoring window opens with the music, not with the deal — the
-          // clip can take seconds to load off a cold CDN, and starting the clock
-          // before anyone can hear anything would score patience.
-          onStarted={() => { setClipStartedIndex(state.index); openWindow(); }}
-          onWindowEnded={() => setClipDoneIndex(state.index)}
-          onProgress={(fraction) => setHeard({ index: state.index, fraction })}
-          onSkip={skipSong}
-          // A clip the CDN never served would otherwise strand race mode: with
-          // nothing to listen to and no window to run out, the only way on
-          // would be for every player to deliberately buzz and miss.
-          onUnplayable={() => setClipDoneIndex(state.index)}
-        />
-
-        {/* The guess clock, distinct from the clip's own progress bar above:
-            that one is how much song is left, this is how long you have. They
-            are deliberately different lengths. */}
-        {!revealed && state.deadlineAt != null && (
-          <TimerBar
-            exact
-            className="mt-4"
-            secondsLeft={clock.secondsLeft}
-            fraction={clock.fraction}
-            label={state.phase === 'buzzed' ? 'Time to answer' : 'Time to guess'}
-          />
-        )}
-
-        {/* Timed off what the table has HEARD, not off a running clock, so the
-            ladder works in every mode: pass-the-device and out-loud rounds have
-            no shared clock while the song plays, and used to get no hints. */}
-        {hints && !revealed && (
-          <SongHints question={question} players={players} fraction={heardFraction} />
-        )}
-
-        {!revealed && race && localRace === 'shout' && (
-          <SpokenRace
-            players={players}
-            lockedOut={state.lockedOut}
-            buzzedBy={state.buzzedBy}
-            question={question}
-            detail={themeAndYear(question)}
-            clipDone={clipDone}
-            onClaim={claimSpoken}
-            onAward={awardSpoken}
-            onGiveUp={giveUp}
-          />
-        )}
-
-        {!revealed && race && localRace !== 'shout' && (
-          <RaceRound
-            players={players}
-            questions={questions}
-            lockedOut={state.lockedOut}
-            buzzedBy={state.buzzedBy}
-            clipDone={clipDone}
-            // No buzzing a song nobody can hear yet (a clip still loading, or
-            // waiting on a "Play clip" tap).
-            clipStarted={clipStarted || clipDone}
-            onBuzz={buzz}
-            onAnswer={(guess) => resolveBuzz(question, guess)}
-            onGiveUp={giveUp}
-          />
-        )}
-
-        {!revealed && aloud && (
-          checkingFor === state.index ? (
-            <div className="mt-6">
-              <div className="relative mb-6 rounded-pop border border-ink bg-surface px-5 pt-8 pb-5 text-center shadow-pop-sm">
-                <span className="absolute -top-px -left-px rounded-tl-pop rounded-br-pop border border-ink bg-ink px-2.5 py-1 font-display text-xs font-bold text-paper">
-                  The answer
-                </span>
-                <p className="font-display text-3xl font-bold text-fg-strong [overflow-wrap:anywhere]">
-                  {question.animeTitle}
-                </p>
-              </div>
-              <SelfReport
-                key={state.index}
-                players={players.filter((p) => livePlayerIds(state, players.map((x) => x.id)).includes(p.id))}
-                onDone={selfReport}
+      <Screen width="split">
+        <RoundSplit
+          left={(
+            <>
+              {/* Scoreboard, as the row of faces, best first — nobody takes turns in
+                  AniTune, so the row is a live leaderboard rather than a rotation. In
+                  Lives the hearts matter more than the points, so they sit under each
+                  face, and a knocked-out player's face dims rather than leaving the
+                  row — being out is a standing, not an absence. */}
+              <PlayerRow
+                players={ranked}
+                activeId={activeId}
+                label="Scores"
+                dimIds={lastManStanding ? ranked.filter((p) => isEliminated(state, p.id)).map((p) => p.id) : []}
+                score={(p) => formatPoints(state.scores[p.id] || 0)}
+                status={lastManStanding ? (p) => (
+                  <Lives count={isEliminated(state, p.id) ? 0 : state.lives?.[p.id]} className="text-pop-red" />
+                ) : undefined}
               />
-            </div>
-          ) : (
-            <div className="mt-6">
-              <p className="mb-4 text-center text-base text-fg-body">
-                Everyone say which anime it is, then check together.
-              </p>
-              <Button variant="primary" size="lg" fullWidth onClick={() => setCheckingFor(state.index)}>
-                Show the answer
-              </Button>
-            </div>
-          )
-        )}
 
-        {!revealed && !race && !aloud && (
-          <SimultaneousRound
-            players={players}
-            questions={questions}
-            phase={state.phase}
-            entryOrder={state.entryOrder}
-            entryIndex={state.entryIndex}
-            answers={state.answers}
-            lives={lastManStanding ? state.lives : null}
-            eliminated={state.eliminated}
-            onStartGuessing={startGuessing}
-            onReady={beginEntry}
-            onSubmit={(text) => submitAnswer(question, text)}
-          />
-        )}
+              <RoundHeader
+                title={race ? (localRace === 'shout' ? 'Shout it' : 'Buzz in') : lastManStanding ? 'Last one standing' : 'Everyone guesses'}
+                tag={`Song ${state.index + 1}/${round.length}`}
+                hint={doubled ? 'Final song: double points' : undefined}
+              />
 
-        {revealed && (
-          <QuestionReveal
-            question={question}
-            details={<SongDetails question={question} />}
-            mode={mode}
-            players={players}
-            answers={state.answers}
-            windowMs={state.windowMs}
-            lives={lastManStanding ? state.lives : null}
-            lostIds={lostOn(state, state.index)}
-            eliminated={state.eliminated}
-            multiplier={songMultiplier(state)}
-            onNext={next}
-            nextLabel={isLastQuestion ? 'See results →' : 'Next song →'}
-          />
-        )}
+              <ClipPlayer
+                key={question.id}
+                src={question.audioUrl}
+                windowSeconds={windowSeconds}
+                shared={sharedAudio}
+                fraction={question.clipFraction}
+                playbackRate={playbackRate}
+                revealed={revealed}
+                paused={paused}
+                // The scoring window opens with the music, not with the deal — the
+                // clip can take seconds to load off a cold CDN, and starting the clock
+                // before anyone can hear anything would score patience.
+                onStarted={() => { setClipStartedIndex(state.index); openWindow(); }}
+                onWindowEnded={() => setClipDoneIndex(state.index)}
+                onProgress={(fraction) => setHeard({ index: state.index, fraction })}
+                onSkip={skipSong}
+                // A clip the CDN never served would otherwise strand race mode: with
+                // nothing to listen to and no window to run out, the only way on
+                // would be for every player to deliberately buzz and miss.
+                onUnplayable={() => setClipDoneIndex(state.index)}
+              />
 
+              {/* The guess clock, distinct from the clip's own progress bar above:
+                  that one is how much song is left, this is how long you have. They
+                  are deliberately different lengths. */}
+              {!revealed && state.deadlineAt != null && (
+                <TimerBar
+                  exact
+                  className="mt-4"
+                  secondsLeft={clock.secondsLeft}
+                  fraction={clock.fraction}
+                  label={state.phase === 'buzzed' ? 'Time to answer' : 'Time to guess'}
+                />
+              )}
+
+              {/* Timed off what the table has HEARD, not off a running clock, so the
+                  ladder works in every mode: pass-the-device and out-loud rounds have
+                  no shared clock while the song plays, and used to get no hints. */}
+              {hints && !revealed && (
+                <SongHints question={question} players={players} fraction={heardFraction} />
+              )}
+            </>
+          )}
+        >
+          {!revealed && race && localRace === 'shout' && (
+            <SpokenRace
+              players={players}
+              lockedOut={state.lockedOut}
+              buzzedBy={state.buzzedBy}
+              question={question}
+              detail={themeAndYear(question)}
+              clipDone={clipDone}
+              onClaim={claimSpoken}
+              onAward={awardSpoken}
+              onGiveUp={giveUp}
+            />
+          )}
+
+          {!revealed && race && localRace !== 'shout' && (
+            <RaceRound
+              players={players}
+              questions={questions}
+              lockedOut={state.lockedOut}
+              buzzedBy={state.buzzedBy}
+              clipDone={clipDone}
+              // No buzzing a song nobody can hear yet (a clip still loading, or
+              // waiting on a "Play clip" tap).
+              clipStarted={clipStarted || clipDone}
+              onBuzz={buzz}
+              onAnswer={(guess) => resolveBuzz(question, guess)}
+              onGiveUp={giveUp}
+            />
+          )}
+
+          {!revealed && aloud && (
+            checkingFor === state.index ? (
+              <div className="mt-6">
+                <div className="relative mb-6 rounded-pop border border-ink bg-surface px-5 pt-8 pb-5 text-center shadow-pop-sm">
+                  <span className="absolute -top-px -left-px rounded-tl-pop rounded-br-pop border border-ink bg-ink px-2.5 py-1 font-display text-xs font-bold text-paper">
+                    The answer
+                  </span>
+                  <p className="font-display text-3xl font-bold text-fg-strong [overflow-wrap:anywhere]">
+                    {question.animeTitle}
+                  </p>
+                </div>
+                <SelfReport
+                  key={state.index}
+                  players={players.filter((p) => livePlayerIds(state, players.map((x) => x.id)).includes(p.id))}
+                  onDone={selfReport}
+                />
+              </div>
+            ) : (
+              <div className="mt-6">
+                <p className="mb-4 text-center text-base text-fg-body">
+                  Everyone say which anime it is, then check together.
+                </p>
+                <Button variant="primary" size="lg" fullWidth onClick={() => setCheckingFor(state.index)}>
+                  Show the answer
+                </Button>
+              </div>
+            )
+          )}
+
+          {!revealed && !race && !aloud && (
+            <SimultaneousRound
+              players={players}
+              questions={questions}
+              phase={state.phase}
+              entryOrder={state.entryOrder}
+              entryIndex={state.entryIndex}
+              answers={state.answers}
+              lives={lastManStanding ? state.lives : null}
+              eliminated={state.eliminated}
+              onStartGuessing={startGuessing}
+              onReady={beginEntry}
+              onSubmit={(text) => submitAnswer(question, text)}
+            />
+          )}
+
+          {revealed && (
+            <QuestionReveal
+              question={question}
+              details={<SongDetails question={question} />}
+              mode={mode}
+              players={players}
+              answers={state.answers}
+              windowMs={state.windowMs}
+              lives={lastManStanding ? state.lives : null}
+              lostIds={lostOn(state, state.index)}
+              eliminated={state.eliminated}
+              multiplier={songMultiplier(state)}
+              onNext={next}
+              nextLabel={isLastQuestion ? 'See results →' : 'Next song →'}
+            />
+          )}
+        </RoundSplit>
         <div className="mt-6 text-center">
           {/* Asks first: it ends the game and throws away its save, one tap
               from the Next button. The same pause screen HubButton asks with,

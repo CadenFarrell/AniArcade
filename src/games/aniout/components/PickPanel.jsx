@@ -58,7 +58,7 @@ export default function PickPanel({ set, reasonsOn, onLock }) {
               </p>
             </>
           ) : (
-            <div className="grid gap-2" role="radiogroup" aria-labelledby="aniout-reason-heading">
+            <div className="grid gap-2 lg:grid-cols-2" role="radiogroup" aria-labelledby="aniout-reason-heading">
               {set.reasons.map((r, i) => {
                 const on = reason === i;
                 return (
@@ -80,7 +80,7 @@ export default function PickPanel({ set, reasonsOn, onLock }) {
           )}
         </section>
       )}
-      <StartBar width="md" status={statusOf(card != null, reasonsOn, typed, complete)} ready={complete}>
+      <StartBar width="split" status={statusOf(card != null, reasonsOn, typed, complete)} ready={complete}>
         <Button variant="primary" size="lg" disabled={!complete} onClick={lock}>
           Lock in
         </Button>

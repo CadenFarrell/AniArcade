@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { compareLists } from '../tiers';
 import CompareResult from './CompareResult';
 import { Banner, Button, Card, Field, Screen, Select, Wordmark } from '../../../shared/ui';
+import RoundSplit from '../../../shared/components/RoundSplit';
 
 // Two saved lists on THIS device, side by side. The room's version of this
 // screen is RoomCompare; both draw the result with CompareResult, so what a
@@ -49,44 +50,49 @@ export default function TierCompare({ players, listsFor, cardsFor, onBack }) {
   );
 
   return (
-    <Screen width="md" onBack={onBack} backLabel="← Saved lists">
+    <Screen width="split" onBack={onBack} backLabel="← Saved lists">
       <Wordmark tone="amber" subtitle="Where two lists agree, and where they don't" className="mb-8">
         Compare
       </Wordmark>
 
-      <Card padding="lg" className="mb-6">
-        <Field label="First list" htmlFor="compare-a" className="mb-4">
-          <Select id="compare-a" value={aKey} onChange={(e) => setAKey(e.target.value)} className="w-full">
-            {options.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
-          </Select>
-        </Field>
-        <Field label="Second list" htmlFor="compare-b">
-          <Select id="compare-b" value={bKey} onChange={(e) => setBKey(e.target.value)} className="w-full">
-            {options.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
-          </Select>
-        </Field>
-      </Card>
+      <RoundSplit
+        left={(
+          <>
+            <Card padding="lg" className="mb-6">
+              <Field label="First list" htmlFor="compare-a" className="mb-4">
+                <Select id="compare-a" value={aKey} onChange={(e) => setAKey(e.target.value)} className="w-full">
+                  {options.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
+                </Select>
+              </Field>
+              <Field label="Second list" htmlFor="compare-b">
+                <Select id="compare-b" value={bKey} onChange={(e) => setBKey(e.target.value)} className="w-full">
+                  {options.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
+                </Select>
+              </Field>
+            </Card>
 
-      {same && (
-        <Banner tone="info" className="mb-4">Pick two different lists.</Banner>
-      )}
+            {same && (
+              <Banner tone="info" className="mb-4">Pick two different lists.</Banner>
+            )}
 
-      {mismatched && (
-        <Banner tone="warning" className="mb-4">
-          One list ranks shows and the other ranks characters, so they can’t be compared.
-        </Banner>
-      )}
+            {mismatched && (
+              <Banner tone="warning" className="mb-4">
+                One list ranks shows and the other ranks characters, so they can’t be compared.
+              </Banner>
+            )}
 
-      {result && result.comparisons === 0 && (
-        <Banner tone="warning" className="mb-4">
-          These two lists share {result.shared} {result.shared === 1 ? 'entry' : 'entries'}. That is too few to compare. Turn on “Shared shows only” in setup and make new ones.
-        </Banner>
-      )}
-
-      {result && result.comparisons > 0 && (
-        <CompareResult result={result} ownerA={a.owner} ownerB={b.owner} byId={byId} />
-      )}
-
+            {result && result.comparisons === 0 && (
+              <Banner tone="warning" className="mb-4">
+                These two lists share {result.shared} {result.shared === 1 ? 'entry' : 'entries'}. That is too few to compare. Turn on “Shared shows only” in setup and make new ones.
+              </Banner>
+            )}
+          </>
+        )}
+      >
+        {result && result.comparisons > 0 && (
+          <CompareResult result={result} ownerA={a.owner} ownerB={b.owner} byId={byId} />
+        )}
+      </RoundSplit>
       <Button variant="neutral" size="lg" fullWidth className="mt-6" onClick={onBack}>
         ← Back to saved lists
       </Button>

@@ -159,7 +159,7 @@ export default function SortBoard({ set, reasonsOn, onLock }) {
                     <span
                       aria-hidden="true"
                       className="absolute left-0 top-0 border-b-2 border-r border-ink bg-pop-moss px-1 py-0.5 font-display
-                        text-[10px] font-bold text-paper"
+                        text-[0.625rem] font-bold text-paper"
                     >
                       {picked.indexOf(c.key) + 1}
                     </span>

@@ -42,7 +42,7 @@ export default function TierPicker({
 
   return (
     <>
-      <Screen width="md" onBack={onBack} backLabel="← Setup">
+      <Screen width={players.length > 1 ? 'split' : 'md'} onBack={onBack} backLabel="← Setup">
         <Wordmark tone="amber" subtitle={defaultFormat === 'duel' ? 'Pick between two, and keep the order' : 'Your whole list, sorted once and kept'} className="mb-8">
           {defaultFormat === 'duel' ? 'Your lists' : 'Tier lists'}
         </Wordmark>
@@ -57,61 +57,63 @@ export default function TierPicker({
           </p>
         )}
 
-        {players.map((player) => {
-          const lists = listsFor(player.id);
-          return (
-            <Card key={player.id} title={player.name} padding="lg" className="mb-4">
-              {lists.length === 0 && (
-                <p className="mb-3 text-base text-fg-subtle">No lists yet.</p>
-              )}
+        <div className={players.length > 1 ? 'lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-6' : ''}>
+          {players.map((player) => {
+            const lists = listsFor(player.id);
+            return (
+              <Card key={player.id} title={player.name} padding="lg" className="mb-4">
+                {lists.length === 0 && (
+                  <p className="mb-3 text-base text-fg-subtle">No lists yet.</p>
+                )}
 
-              {lists.map((list) => (
-                <CardRow key={list.id}>
-                  <button
-                    type="button"
-                    onClick={() => onOpen(player.id, list.id)}
-                    className="focus-pop min-w-0 flex-1 rounded-pop-sm py-1 text-left hover:bg-wash-soft"
-                  >
-                    <span className="block truncate font-display text-lg font-extrabold text-fg-strong">
-                      {list.name || 'Untitled list'}
-                    </span>
-                    <span className="block truncate text-sm text-fg-helper">
-                      {labelOf(list)}, {list.items === 'characters' ? 'characters' : 'shows'}
-                    </span>
-                  </button>
-                  <Badge tone="neutral">{FORMAT_NAMES[list.format]}</Badge>
+                {lists.map((list) => (
+                  <CardRow key={list.id}>
+                    <button
+                      type="button"
+                      onClick={() => onOpen(player.id, list.id)}
+                      className="focus-pop min-w-0 flex-1 rounded-pop-sm py-1 text-left hover:bg-wash-soft"
+                    >
+                      <span className="block truncate font-display text-lg font-extrabold text-fg-strong">
+                        {list.name || 'Untitled list'}
+                      </span>
+                      <span className="block truncate text-sm text-fg-helper">
+                        {labelOf(list)}, {list.items === 'characters' ? 'characters' : 'shows'}
+                      </span>
+                    </button>
+                    <Badge tone="neutral">{FORMAT_NAMES[list.format]}</Badge>
+                    <Button
+                      variant="neutral"
+                      size="sm"
+                      aria-label={`Duplicate ${list.name}`}
+                      onClick={() => onDuplicate(player.id, list.id)}
+                    >
+                      ⧉
+                    </Button>
+                    <button
+                      onClick={() => setConfirmDelete({ profileId: player.id, list })}
+                      aria-label={`Delete ${list.name}`}
+                      className="focus-pop grid h-11 w-11 flex-shrink-0 place-items-center rounded-pop-sm
+                        text-lg font-black text-pop-red hover:text-fg-strong"
+                    >
+                      <Icon name="cross" />
+                    </button>
+                  </CardRow>
+                ))}
+
+                <div className="pt-3">
                   <Button
-                    variant="neutral"
-                    size="sm"
-                    aria-label={`Duplicate ${list.name}`}
-                    onClick={() => onDuplicate(player.id, list.id)}
+                    variant="secondary"
+                    size="md"
+                    fullWidth
+                    onClick={() => setCreatingFor(player)}
                   >
-                    ⧉
+                    ＋ New list for {player.name}
                   </Button>
-                  <button
-                    onClick={() => setConfirmDelete({ profileId: player.id, list })}
-                    aria-label={`Delete ${list.name}`}
-                    className="focus-pop grid h-11 w-11 flex-shrink-0 place-items-center rounded-pop-sm
-                      text-lg font-black text-pop-red hover:text-fg-strong"
-                  >
-                    <Icon name="cross" />
-                  </button>
-                </CardRow>
-              ))}
-
-              <div className="pt-3">
-                <Button
-                  variant="secondary"
-                  size="md"
-                  fullWidth
-                  onClick={() => setCreatingFor(player)}
-                >
-                  ＋ New list for {player.name}
-                </Button>
-              </div>
-            </Card>
-          );
-        })}
+                </div>
+              </Card>
+            );
+          })}
+        </div>
 
         {/* Two lists is the minimum for a comparison to exist, and they do not
             have to belong to different people — "me in 2023 vs me now" is the

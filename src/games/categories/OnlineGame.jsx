@@ -189,7 +189,7 @@ export default function OnlineGame({ onBack, onExit }) {
     }
 
     return shell(
-      <Screen>
+      <Screen width="split">
         <TurnScreen
           seatName={seatName}
           roundNumber={room.roundNumber}

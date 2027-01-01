@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAniTurfRoom } from './hooks/useAniTurfRoom';
 import HostNext from '../../shared/components/HostNext';
+import RoundSplit from '../../shared/components/RoundSplit';
 import RoomSetup from '../../shared/components/RoomSetup';
 import descriptor from './index';
 import RoomShell from '../../shared/components/RoomShell';
@@ -119,16 +120,22 @@ export default function OnlineGame({ onBack, onExit }) {
     return shell(
       <>
         <Backdrop />
-        <Screen width="md" className="pb-36!">
+        <Screen width="split" className="pb-36!">
           {impact}
-          <RoundHeader
-            title={`${TEAM_NAMES[game.winner]} wins`}
-            tag="Game over"
-            hint={winLine(game)}
-          />
-          <TurfBoard game={game} keyView={keyView} keyTeam={myTeam} />
+          <RoundSplit
+            wide="right"
+            left={(
+              <RoundHeader
+                title={`${TEAM_NAMES[game.winner]} wins`}
+                tag="Game over"
+                hint={winLine(game)}
+              />
+            )}
+          >
+            <TurfBoard game={game} keyView={keyView} keyTeam={myTeam} />
+          </RoundSplit>
           {/* Pinned, as on one device: under the board it sat below a laptop's fold. */}
-          <StartBar width="md" ready status="The next screen shows whose everybody was.">
+          <StartBar width="split" ready status="The next screen shows whose everybody was.">
             <HostNext readyKey={`over:${room.roundNumber}`} variant="primary" size="lg" onClick={room.finishGame}>See results</HostNext>
           </StartBar>
         </Screen>
@@ -141,7 +148,7 @@ export default function OnlineGame({ onBack, onExit }) {
     return shell(
       <>
         <Backdrop />
-        <Screen width="md" className={mineToGive ? 'pb-48!' : ''}>
+        <Screen width="split" className={mineToGive ? 'pb-48!' : ''}>
           {impact}
           {banner}
           {mineToGive ? (
@@ -150,12 +157,18 @@ export default function OnlineGame({ onBack, onExit }) {
             ) : <p role="status" className="mb-5 text-center text-lg text-fg-body">Getting the key…</p>
           ) : (
             <>
-              <RoundHeader
-                title={`${TEAM_NAMES[game.turn]}'s Turn`}
-                tag="Clue"
-                hint={`Waiting for ${giverOf(game.turn)?.name ?? 'the clue-giver'} to give a clue.`}
-              />
-              <TurfBoard game={game} keyView={keyView} keyTeam={myTeam} />
+              <RoundSplit
+                wide="right"
+                left={(
+                  <RoundHeader
+                    title={`${TEAM_NAMES[game.turn]}'s Turn`}
+                    tag="Clue"
+                    hint={`Waiting for ${giverOf(game.turn)?.name ?? 'the clue-giver'} to give a clue.`}
+                  />
+                )}
+              >
+                <TurfBoard game={game} keyView={keyView} keyTeam={myTeam} />
+              </RoundSplit>
             </>
           )}
           {strip}
@@ -170,7 +183,7 @@ export default function OnlineGame({ onBack, onExit }) {
   return shell(
     <>
       <Backdrop />
-      <Screen width="md" className="pb-36!">
+      <Screen width="split" className="pb-36!">
         {impact}
         {banner}
         <GuessPanel

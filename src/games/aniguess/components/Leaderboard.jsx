@@ -47,7 +47,7 @@ export default function Leaderboard({
       bar={(
         // onPlayAgain is null online for everyone but the host, who alone can
         // move the room back to its lobby (WavelengthResults' rule).
-        <StartBar width="md" status={onPlayAgain ? `${players.length} players` : 'Waiting for the host…'} ready>
+        <StartBar width="split" status={onPlayAgain ? `${players.length} players` : 'Waiting for the host…'} ready>
           <Button variant="neutral" size="lg" onClick={onEditLists}>Change players</Button>
           {onPlayAgain && <Button variant="primary" size="lg" onClick={onPlayAgain}>Play Again</Button>}
         </StartBar>

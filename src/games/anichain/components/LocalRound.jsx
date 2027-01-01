@@ -84,7 +84,7 @@ export default function LocalRound({ players, settings, teams, pack, resumed = n
     }
     const early = game.phase === 'deal';
     return (
-      <Shell>
+      <Shell width="split">
         <RoundHeader
           title="Your Character"
           tag={tag}
@@ -215,12 +215,12 @@ export default function LocalRound({ players, settings, teams, pack, resumed = n
 // Every screen's frame. The impact sits at one place in the tree for the same
 // reason as AniTurf's: a fresh ResultImpact per screen would replay the last
 // result whenever the screen changed.
-function Shell({ impact = null, eventKey = null, children }) {
+function Shell({ width = 'md', impact = null, eventKey = null, children }) {
   return (
     <>
       <Backdrop />
       <ResultImpact result={impact} eventKey={impact ? eventKey : null} />
-      <Screen width="md" className="pb-36!">{children}</Screen>
+      <Screen width={width} className="pb-36!">{children}</Screen>
     </>
   );
 }

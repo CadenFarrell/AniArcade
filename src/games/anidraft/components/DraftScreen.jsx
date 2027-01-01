@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import PlayerRow from '../../../shared/components/PlayerRow';
+import RoundSplit from '../../../shared/components/RoundSplit';
 import RoundHeader from '../../../shared/components/RoundHeader';
 import { StartBar } from '../../../shared/components/SetupLayout';
 import { Button, Card, Input, Select, TimerBar } from '../../../shared/ui';
@@ -67,58 +68,72 @@ export default function DraftScreen({
   else if (card) status = build ? `Take ${card.name}’s…` : `Draft ${card.name} as…`;
   else status = open.length < game.roles.length ? `Tap a character on the board. Still to fill: ${roleNames(open)}.` : 'Tap a character on the board.';
 
+  // Beside the board when there is one to scroll; with random characters the other
+  // half would be empty, and under the card the bar covered it.
+  const sheet = (
+    <TeamSheet game={game} playerId={picker} title={mine ? `Your ${sideWord(game)}` : `${nameOf(picker)}'s ${sideWord(game)}`} />
+  );
+
   return (
     <>
-      <PlayerRow
-        players={game.order.map((id) => players.find((p) => p.id === id)).filter(Boolean)}
-        activeId={picker}
-        youId={youId}
-        label="Teams"
-        score={(p) => String(game.scores?.[p.id] ?? 0)}
-      />
-      <RoundHeader title={mine ? 'Your Pick' : `${nameOf(picker)}'s Pick`} tag={`Pick ${n}/${of}`} hint={hint}>
-        {clock && <TimerBar secondsLeft={clock.secondsLeft} fraction={clock.fraction} label="Time to pick" />}
-      </RoundHeader>
-      {/* First, above everything else: with no board to scroll, who you got is
-          the whole decision, and on a phone the bar covers what is below. */}
-      {random && <DealtCard card={card} title={mine ? 'You Got' : `${nameOf(picker)} Got`} />}
-      {/* Once picking starts, a build's question moves into the header's line. */}
-      {build && first && (
-        <Card padding="md" className="mb-5 text-center">
-          <p className="font-display text-2xl font-bold text-fg-strong">{question}</p>
-          <p className="mt-1 text-sm text-fg-helper">Take one thing from each character, then vote on the best build.</p>
-          {onReshuffle && (
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
-              <label htmlFor="anidraft-round-theme" className="sr-only">Theme</label>
-              <div>
-                <Select id="anidraft-round-theme" value={game.theme ?? ''} onChange={(e) => onReshuffle(e.target.value)}>
-                  {THEMES.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-                </Select>
+      <RoundSplit
+        left={(
+          <>
+            <PlayerRow
+              players={game.order.map((id) => players.find((p) => p.id === id)).filter(Boolean)}
+              activeId={picker}
+              youId={youId}
+              label="Teams"
+              score={(p) => String(game.scores?.[p.id] ?? 0)}
+            />
+            <RoundHeader title={mine ? 'Your Pick' : `${nameOf(picker)}'s Pick`} tag={`Pick ${n}/${of}`} hint={hint}>
+              {clock && <TimerBar secondsLeft={clock.secondsLeft} fraction={clock.fraction} label="Time to pick" />}
+            </RoundHeader>
+            {/* First, above everything else: with no board to scroll, who you got is
+                the whole decision, and on a phone the bar covers what is below. */}
+            {random && <DealtCard card={card} title={mine ? 'You Got' : `${nameOf(picker)} Got`} />}
+            {/* Once picking starts, a build's question moves into the header's line. */}
+            {build && first && (
+              <Card padding="md" className="mb-5 text-center">
+                <p className="font-display text-2xl font-bold text-fg-strong">{question}</p>
+                <p className="mt-1 text-sm text-fg-helper">Take one thing from each character, then vote on the best build.</p>
+                {onReshuffle && (
+                  <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
+                    <label htmlFor="anidraft-round-theme" className="sr-only">Theme</label>
+                    <div>
+                      <Select id="anidraft-round-theme" value={game.theme ?? ''} onChange={(e) => onReshuffle(e.target.value)}>
+                        {THEMES.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                      </Select>
+                    </div>
+                    {/* Called bare: the click event would arrive as a theme. */}
+                    <Button variant="neutral" onClick={() => onReshuffle()}>Shuffle theme</Button>
+                  </div>
+                )}
+              </Card>
+            )}
+            {!build && onReshuffle && first && (
+              <div className="mb-5 flex justify-center">
+                <Button variant="neutral" onClick={() => onReshuffle()}>Shuffle roles</Button>
               </div>
-              {/* Called bare: the click event would arrive as a theme. */}
-              <Button variant="neutral" onClick={() => onReshuffle()}>Shuffle theme</Button>
-            </div>
-          )}
-        </Card>
-      )}
-      {!build && onReshuffle && first && (
-        <div className="mb-5 flex justify-center">
-          <Button variant="neutral" onClick={() => onReshuffle()}>Shuffle roles</Button>
-        </div>
-      )}
-      <TeamSheet game={game} playerId={picker} title={mine ? `Your ${sideWord(game)}` : `${nameOf(picker)}'s ${sideWord(game)}`} />
-      {!random && (
-        <DraftBoard
-          game={game}
-          players={players}
-          youId={youId}
-          selected={selected}
-          onSelect={canPick ? (key) => setSel({ at, key }) : null}
-        />
-      )}
-      <AllTeams game={game} players={players} youId={youId} activeId={picker} />
+            )}
+            {!random && sheet}
+          </>
+        )}
+      >
+        {random && sheet}
+        {!random && (
+          <DraftBoard
+            game={game}
+            players={players}
+            youId={youId}
+            selected={selected}
+            onSelect={canPick ? (key) => setSel({ at, key }) : null}
+          />
+        )}
+        <AllTeams game={game} players={players} youId={youId} activeId={picker} />
+      </RoundSplit>
       <StartBar
-        width="md"
+        width="split"
         status={status}
         ready={canPick}
         // In the pinned bar beside the role buttons, so it is in reach wherever

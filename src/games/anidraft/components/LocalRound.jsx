@@ -92,7 +92,7 @@ export default function LocalRound({ players, settings, resumed = null, onProgre
       {isBuild(game)
         ? <BuildReveal game={game} players={players} />
         : <RoleReveal game={game} players={players} />}
-      <StartBar width="md" status={done ? (last ? 'That was the last round.' : nextNote(game)) : words.status} ready>
+      <StartBar width="split" status={done ? (last ? 'That was the last round.' : nextNote(game)) : words.status} ready>
         {done
           ? <NextButton enterKey="done" variant="primary" size="lg" onClick={round.next}>{last ? 'See results' : 'Next round'}</NextButton>
           : <NextButton enterKey={game.shown} variant="primary" size="lg" onClick={round.revealNext}>{words.button}</NextButton>}
@@ -105,7 +105,7 @@ function Shell({ children }) {
   return (
     <>
       <Backdrop />
-      <Screen width="md" className="pb-48!">{children}</Screen>
+      <Screen width="split" className="pb-48!">{children}</Screen>
     </>
   );
 }

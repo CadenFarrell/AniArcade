@@ -39,6 +39,17 @@ const EMU_ENV = {
 // be the only one the bots ever see.
 const launchOptions = { args: ['--autoplay-policy=no-user-gesture-required'] };
 
+// The sizes between and beyond a phone and a laptop, each with a layout of its own since
+// 2026-12-31 (.claude/rules/styling.md). Three more games a game is too long for every
+// push, so they play in the nightly sweep, or here with `--sizes`.
+const WIDE = process.env.GITHUB_EVENT_NAME === 'schedule' || process.env.PLAYTEST_SIZES === '1';
+const TABLET = { hasTouch: true, isMobile: true, deviceScaleFactor: 1, baseURL: LOCAL };
+const wideProjects = [
+  { name: 'tablet', testMatch: /local\.spec\.js/, use: { ...TABLET, viewport: { width: 820, height: 1180 } } },
+  { name: 'tablet-landscape', testMatch: /local\.spec\.js/, use: { ...TABLET, viewport: { width: 1180, height: 820 } } },
+  { name: 'monitor', testMatch: /local\.spec\.js/, use: { viewport: { width: 1920, height: 1080 }, baseURL: LOCAL } },
+];
+
 export default defineConfig({
   testDir: '.',
   testMatch: /.*\.spec\.js/,
@@ -58,6 +69,7 @@ export default defineConfig({
   projects: [
     { name: 'phone', testMatch: /local\.spec\.js/, use: { ...devices['Pixel 7'], baseURL: LOCAL } },
     { name: 'desktop', testMatch: /local\.spec\.js/, use: { viewport: { width: 1280, height: 800 }, baseURL: LOCAL } },
+    ...(WIDE ? wideProjects : []),
     // Tall, so the tray and every row are on screen at once: a mouse cannot drag
     // from a card below the fold.
     { name: 'drag', testMatch: /drag\.spec\.js/, use: { viewport: { width: 1280, height: 1800 }, baseURL: LOCAL } },

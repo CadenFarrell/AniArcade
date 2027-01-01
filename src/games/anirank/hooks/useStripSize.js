@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { storage } from '../../../shared/services/storage';
-import { SIDE_FROM, STRIP, clampStrip } from '../utils/boardFit';
+import { SIDE_FROM, STRIP, clampStrip, pageScale } from '../utils/boardFit';
 
 // Where the unplaced strip is and how big, dragged by the edge that faces the
 // board (Caden, 2026-12-27). Beside the board on a computer, under it on a
@@ -22,7 +22,7 @@ const read = (axis) => {
 export function useStripSize(panel) {
   // What is saved is what was asked for: a window made small for a minute
   // squeezes the strip, and gives it back when it grows.
-  const [wanted, setWanted] = useState(() => ({ height: read('height'), width: read('width') ?? STRIP.width.start }));
+  const [wanted, setWanted] = useState(() => ({ height: read('height'), width: read('width') }));
   const [win, setWin] = useState(readWindow);
   useEffect(() => {
     const measure = () => setWin(readWindow());
@@ -33,7 +33,10 @@ export function useStripSize(panel) {
   const side = win.width >= SIDE_FROM;
   const axis = side ? 'width' : 'height';
   const clamp = (n) => clampStrip(axis, n, win[axis]);
-  const size = wanted[axis] == null ? null : clamp(wanted[axis]);
+  // Worked out on each render, so a window moved to a bigger screen gets that screen's.
+  const start = side ? STRIP.width.start * pageScale() : null;
+  const asked = wanted[axis] ?? start;
+  const size = asked == null ? null : clamp(asked);
   // The strip under the board is sized by its cards, without its own heading.
   const now = () => size ?? panel.current?.querySelector('[data-strip-cards]')?.offsetHeight ?? STRIP.height.min;
 

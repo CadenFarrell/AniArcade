@@ -270,11 +270,11 @@ function GameCard({ game, character, captioned, onPick, pinned, onPin, className
               {/* Full tile width and the board's shared height (useUniformCaptions),
                   so every box on the board is the same size whatever it holds. */}
               <span data-caption-body="" className="block min-h-[var(--caption-h,0px)]">
-                <span className="block font-display text-[10px] font-bold leading-tight text-fg-strong">
+                <span className="block font-display text-[0.625rem] font-bold leading-tight text-fg-strong">
                   {shown.name}
                 </span>
                 {shown.show && (
-                  <span className="block font-sans text-[9px] font-normal normal-case leading-tight tracking-normal text-fg-helper">
+                  <span className="block font-sans text-[0.5625rem] font-normal normal-case leading-tight tracking-normal text-fg-helper">
                     {shown.show}
                   </span>
                 )}
@@ -299,7 +299,7 @@ function GameCard({ game, character, captioned, onPick, pinned, onPin, className
                 4.5:1 on the lighter inks (axe, in the playtest's browser layer).
                 Size and tracking already make it the quiet half of the title. */}
             {title.prefix && (
-              <span className="block text-[11px]">{title.prefix}</span>
+              <span className="block text-[0.6875rem]">{title.prefix}</span>
             )}
             <span className="block text-2xl">{title.word}</span>
           </span>
