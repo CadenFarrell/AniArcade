@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ART, LOGO, MUSIC } from './credits';
+import { ART, LOGO, MUSIC, SOUND_PACKS } from './credits';
 
 // Every failure here is a silent one in the browser: a print that is missing
 // renders an empty panel, and a 404 under /art/ is not a console error anybody
@@ -27,6 +27,14 @@ describe('the logo', () => {
     'side-grin-3', 'up-grin-3', 'up-happy-3', 'up-wink-3',
   ])('Kachi’s %s picture ships', (name) => {
     expect(existsSync(new URL(`./kachi/${name}.webp`, `${PUBLIC.href}/`))).toBe(true);
+  });
+});
+
+describe('the sounds', () => {
+  it.each(SOUND_PACKS.map((s) => [s.title, s]))('%s is CC0, with its artist and page', (_title, s) => {
+    expect(s.licence).toBe('Public domain (CC0)');
+    expect(s.artist).toBeTruthy();
+    expect(s.url).toMatch(/^https:/);
   });
 });
 

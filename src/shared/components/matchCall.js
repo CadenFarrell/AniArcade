@@ -1,10 +1,14 @@
 import { useCallback } from 'react';
 import { useCoverGame } from '../context/coverGameContext';
+import { playCue } from '../services/sound';
 import { signStyle } from '../ui/accents';
 import { prefersStill } from '../utils/motion';
 import './matchCall.css';
 
 export const CALL_MS = 800;
+// When matchCall.css changes the word.
+export const GO_MS = CALL_MS * 0.48;
+let goTimer = null;
 
 // "Ready? Go!" across the screen as a match begins, in the game's colour. Once a match: on Start
 // and on Play again, never a resumed game, and online as the room leaves its lobby (RoomShell).
@@ -31,6 +35,9 @@ export function callMatch(accent) {
   });
   document.body.append(el);
   setTimeout(() => el.remove(), CALL_MS);
+  playCue('ready');
+  clearTimeout(goTimer);
+  goTimer = setTimeout(() => { if (!document.hidden) playCue('go'); }, GO_MS);
 }
 
 /** `callMatch` in the open game's colour. */

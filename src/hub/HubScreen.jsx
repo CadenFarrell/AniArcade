@@ -51,7 +51,7 @@ import {
 import { nextGameChoices } from '../shared/utils/handoff';
 import { Backdrop, Badge, Banner, Button, GhostButton, HubButton, Icon, Kana, Screen } from '../shared/ui';
 import { accentBg, accentGlow } from '../shared/ui/accents';
-import { ART } from '../shared/ui/credits';
+import { ART } from '../shared/ui/prints';
 import PosterWall from '../shared/ui/PosterWall';
 import { PosterContext } from '../shared/context/posterContext';
 import { MIN_POSTERS, posterPool } from '../shared/utils/posterWall';
@@ -564,18 +564,20 @@ export default function HubScreen() {
   // The flying tile, ahead of the games' own preload: it is wanted on the first tap.
   useEffect(() => { SceneGhost.preload().catch(() => {}); }, []);
 
+  // The lights and the flight have sounds of their own (SceneGhost.jsx). With neither drawn it is
+  // the plain click, and a tap the wipe ignores is silent.
   const openGame = (id) => {
-    playSound('select');
     const game = games.find((g) => g.id === id);
     // A tap that beat the preload: the download starts now, not once the lights are down.
     game.Component.preload().catch(() => {});
-    wipe(() => {
+    const went = wipe(() => {
       // The list notice has been on the hub while the player picked: seen.
       dismissRefreshed();
       setGameId(id);
       // Drawn only once the tile has landed: it used to open on top of the flight.
       if (!readHowToSeen(id)) setHowToFor(id);
     }, { kind: 'open', game, character: tiles[id] });
+    if (went && !SceneGhost.drawn()) playSound('select');
   };
   // Next game, same table (shared/utils/handoff.js): a room's results send this
   // device into another game's room — the host's to create it (`from`, no
@@ -614,14 +616,17 @@ export default function HubScreen() {
     const twin = Object.keys(next).find((k) => k !== id && next[k]?.name === face.name);
     return { ...next, ...(twin && { [twin]: next[id] }), [id]: face };
   };
-  const backToMenu = () => wipe(() => {
-    setGameId(null);
-    setInvite(null);
-    setHowToFor(null);
-    setRecordTip(readRecordTip(activeId));
-    setTiles(redrawAround(gameId));
-    setDraw(Math.random());
-  }, active && { kind: 'close', game: active, character: tiles[gameId] });
+  const backToMenu = () => {
+    const went = wipe(() => {
+      setGameId(null);
+      setInvite(null);
+      setHowToFor(null);
+      setRecordTip(readRecordTip(activeId));
+      setTiles(redrawAround(gameId));
+      setDraw(Math.random());
+    }, active && { kind: 'close', game: active, character: tiles[gameId] });
+    if (went && !SceneGhost.drawn()) playSound('back');
+  };
 
   // A pin moves its tile: to the front, or back to its menu place. Two things
   // follow it there. Focus — React reorders keyed tiles by MOVING DOM nodes,

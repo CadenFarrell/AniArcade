@@ -1,5 +1,5 @@
 import { Button, Kana, Modal, SheetSection as Section } from '../shared/ui';
-import { ART, FONTS, LOGO, MUSIC, SOUND_PACK } from '../shared/ui/credits';
+import { ART, FONTS, LOGO, MUSIC, SOUND_PACKS } from '../shared/ui/credits';
 import { KANA } from '../shared/ui/kanaText';
 
 // Who made the logo, the prints, the sounds and the type. Nothing here legally requires a
@@ -53,12 +53,12 @@ export default function CreditsModal({ onClose }) {
       </Section>
 
       <Section title="Sounds">
-        <li>
-          <a href={SOUND_PACK.url} target="_blank" rel="noreferrer" className="focus-pop font-bold underline decoration-2 underline-offset-2">
-            {SOUND_PACK.title}
-          </a>
-          <span className="text-fg-body"> — {SOUND_PACK.artist}. {SOUND_PACK.licence}.</span>
-        </li>
+        {SOUND_PACKS.map((s) => (
+          <li key={s.url}>
+            <a href={s.url} target="_blank" rel="noreferrer" className={LINK}>{s.title}</a>
+            <span className="text-fg-body"> — {s.artist}. {s.licence}.</span>
+          </li>
+        ))}
       </Section>
 
       <Section title="Music">

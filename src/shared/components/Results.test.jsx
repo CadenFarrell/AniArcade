@@ -122,13 +122,13 @@ describe('Awards', () => {
 // then the card with its chime. It first shipped silent because it showed at
 // once, where a sound would have played before the stamp.
 describe('the Unlocked card', () => {
-  const finalScreen = (ceremony = 2) => render(
+  const finalScreen = (ceremony = 2, splash = <Splash players={[players[0]]} stamp="Winner" />) => render(
     <ResultsLayout
       game={game}
       title="Final Scores"
       players={players}
       ceremony={ceremony}
-      splash={<Splash players={[players[0]]} stamp="Winner" />}
+      splash={splash}
     >
       <Standings build ranked={players.slice(1)} score={(p) => `${p.total} pts`} />
       <Awards />
@@ -181,6 +181,19 @@ describe('the Unlocked card', () => {
     expect(card.style.animationDelay).toBe('');
     act(() => vi.advanceTimersByTime(10_000));
     expect(cues()).not.toContain('unlock');
+  });
+
+  it('waits for a win jingle to end, without holding up the card', () => {
+    const { container } = finalScreen(2, <Splash celebrate players={[players[0]]} stamp="Winner" />);
+    unlock();
+    const card = screen.getByRole('heading', { name: 'Unlocked' }).closest('.reveal-row');
+    const lands = delayOf(container.querySelector('section.curtain-in'));
+    expect(delayOf(card) - lands).toBe(700);
+    act(() => vi.advanceTimersByTime(lands));
+    act(() => vi.advanceTimersByTime(1500));
+    expect(cues().slice(-2)).toEqual(['stamp', 'win']);
+    act(() => vi.advanceTimersByTime(300));
+    expect(cues().slice(-3)).toEqual(['stamp', 'win', 'unlock']);
   });
 
   it('under reduced motion is there at once, and still chimes', () => {

@@ -335,8 +335,13 @@ immediately.
 - **Press start: Kachi lets you in** (`Doorway.jsx`, Caden's idea, 2027-01). She steps aside, the door behind her opens, the counter
   parts, and you go through into an aisle of machines; then the tiles switch on one by one (`.power-on`). The aisle is one flat
   SVG on purpose: as CSS 3D panels it ran at half speed.
+- **Its sounds stand in for the click, never on top of it** (2027-01-01): `lights` as a tile is tapped and `whoosh` as it
+  flies, `home` on the way back (`SceneGhost.jsx`), a few `blip`s across all the tiles after Press start (`Doorway.jsx`).
+  When `SceneGhost.drawn()` is false (reduced motion, not loaded yet) it is the plain `select` or `back`, from `openGame`
+  and `backToMenu`, which is why `HubButton` is silent inside a game. Surprise me climbs (`hop`) to a `tada` shorter than
+  `LAND_MS`; `tick` is a clock running out and nothing else.
 - `SceneGhost` (with `Doorway`) and Surprise me's clock (`surpriseRun.js`) are on demand because the startup script is within
-  100 bytes of its limit. The next thing the hub needs at start has to move something out first.
+  350 bytes of its limit. The next thing the hub needs at start has to move something out first.
 
 ## Games load on demand
 

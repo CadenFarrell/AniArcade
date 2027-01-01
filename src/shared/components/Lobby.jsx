@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useInvite } from '../context/inviteContext';
 import { useProfileStore } from '../context/profileContext';
+import { playCue } from '../services/sound';
 import { buildInviteUrl } from '../utils/inviteLink';
+import { prefersStill } from '../utils/motion';
 import ListImport from './ListImport';
 import { PlayerSlot, PlayerSlots } from './PlayerSlots';
 import { chooseFaceItem, listItem } from './slotItems';
@@ -143,6 +145,16 @@ export function PlayerRoster({ room, players, active, statuses, tone, badgeFor, 
   // and the first render can have nobody at all, before the room arrives.
   const [met, setMet] = useState(null);
   if (!met && players.length) setMet(new Set(players.map((p) => p.id)));
+  // ...with a ding, once for everybody who arrives together. Never for yourself, or for somebody
+  // who was here before: coming back has its own sound (RoomShell.jsx).
+  const heard = useRef(null);
+  useEffect(() => {
+    if (!players.length) return;
+    const before = heard.current;
+    heard.current = new Set([...(before ?? []), ...players.map((p) => p.id)]);
+    const joined = before && players.some((p) => p.id !== room.myPlayerId && !before.has(p.id));
+    if (joined && !prefersStill()) playCue('ding');
+  }, [players, room.myPlayerId]);
   return (
     <>
       <PlayerSlots

@@ -13,6 +13,7 @@ import { useFreshUnlocks, useRecordAwards } from '../hooks/useAchievements';
 import Kachi from './Kachi';
 import Portrait from './Portrait';
 import { useSoundCue } from '../hooks/useSoundCue';
+import { jingleLeft } from '../services/moments';
 import { useStagger } from '../hooks/useStagger';
 import { useStepCues } from '../hooks/useStepCues';
 import CountUp from './CountUp';
@@ -370,6 +371,8 @@ const UNLOCK_BEAT_MS = 700;
 // `skipped` is true there from the first render, so it is not passed on.
 // With no ceremony the card is there from the start and the chime waits the
 // same beat, clear of the splash's own stamp.
+//
+// Behind a win jingle the chime waits for it to end (`hold`); the card does not.
 function UnlockedCard({ className }) {
   const fresh = useFreshUnlocks();
   const staged = useContext(CeremonyContext);
@@ -377,7 +380,7 @@ function UnlockedCard({ className }) {
   // One key however many writes add to the list (the awards' tally lands an
   // effect before the game's), so two unlocks are one chime.
   useStepCues(
-    [{ atMs: (staged?.splashAt ?? 0) + UNLOCK_BEAT_MS, name: 'unlock' }],
+    [{ atMs: (staged?.splashAt ?? 0) + UNLOCK_BEAT_MS, name: 'unlock', hold: jingleLeft }],
     fresh.length ? 'unlock' : null,
     { skip: !still && Boolean(staged?.skipped) },
   );

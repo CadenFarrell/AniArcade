@@ -7,7 +7,7 @@
 // two quick taps cut each other off; a decoded AudioBuffer can be started any
 // number of times at once with no latency at all.
 //
-// The files are Kenney's "Interface Sounds" (CC0), converted once from .ogg to
+// The files are CC0, most of them Kenney's "Interface Sounds", converted once to
 // .mp3 — see shared/ui/credits.js. MP3 because it is the one format every
 // browser decodes; Safari's Vorbis support is not something to bet a click on.
 //
@@ -27,6 +27,8 @@
 //   browser refuses, a context that will not resume: each just drops that one
 //   sound. Nothing here is worth a crash screen.
 
+// The hub's own clicks. Everything else is in moreSounds.js, added by prefetchSounds: this file is
+// in the startup bundle.
 const SOUNDS = {
   tap: 0.35, // every Button
   back: 0.4, // GhostButton, the bar's Hub control
@@ -35,21 +37,6 @@ const SOUNDS = {
   open: 0.35, // a Modal appearing
   close: 0.35,
   toggle: 0.4, // the mute switch itself (heard only when turning sound ON)
-
-  // The games' sounds. Louder than the clicks on purpose: they are events in
-  // the game, not acknowledgements of a press, and have to read as such from
-  // across a table. All played through playCue, from state, not from a press.
-  correct: 0.6, // your answer was right
-  wrong: 0.55, // ...and wrong
-  yes: 0.5, // a yes/no verdict landing (AniGuess's answers, AniTag's rulings)
-  no: 0.5,
-  turn: 0.6, // online: it has just become YOUR go
-  buzz: 0.6, // AniTune's race: somebody buzzed in
-  tick: 0.35, // each of a countdown's last five seconds
-  timeup: 0.6, // a countdown running out
-  reveal: 0.55, // an answer coming out (AniWave's dial, AniFake's vote, AniRank's order)
-  stamp: 0.65, // the results splash's stamp landing
-  unlock: 0.6, // an achievement unlocking, a beat after that stamp
 };
 
 let ctx = null;
@@ -90,9 +77,15 @@ export function isSoundMuted() {
   return muted;
 }
 
+let more = null;
+
 /** Fetch every file's bytes without decoding them. Safe to call repeatedly. */
 export function prefetchSounds() {
   if (!soundSupported() || typeof fetch !== 'function') return;
+  more ??= import('./moreSounds').then((m) => {
+    Object.assign(SOUNDS, m.default);
+    prefetchSounds();
+  }).catch(() => { more = null; });
   for (const name of Object.keys(SOUNDS)) {
     if (bytes.has(name)) continue;
     bytes.set(
@@ -144,8 +137,9 @@ function decode(name) {
 /**
  * Play one sound. Call it from inside the event handler that caused it — the
  * first call creates the AudioContext, and it must be created in a gesture.
+ * `rate` plays it higher (over 1) or lower, and as much shorter or longer.
  */
-export function playSound(name) {
+export function playSound(name, rate = 1) {
   if (muted || !(name in SOUNDS)) return;
   const c = context();
   if (!c) return;
@@ -161,6 +155,7 @@ export function playSound(name) {
     try {
       const src = c.createBufferSource();
       src.buffer = audio;
+      src.playbackRate.value = rate;
       const gain = c.createGain();
       gain.gain.value = SOUNDS[name];
       src.connect(gain).connect(c.destination);
@@ -179,9 +174,9 @@ export function playSound(name) {
  * is exactly what a cue on a freshly reloaded tab would do before its first tap.
  * Until then a cue is silence, like every other failure here.
  */
-export function playCue(name) {
+export function playCue(name, rate) {
   if (!ctx) return;
-  playSound(name);
+  playSound(name, rate);
 }
 
 export const SOUND_NAMES = Object.keys(SOUNDS);

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useCoverGame } from '../context/coverGameContext';
+import { useStepCues } from '../hooks/useStepCues';
+import { WIN_AT_MS, isArriving, jingleStarts } from '../services/moments';
 import { signStyle } from '../ui/accents';
 import { prefersStill } from '../utils/motion';
 import './Celebrate.css';
@@ -15,9 +17,12 @@ export const CONFETTI_MS = 2200;
 // Decoration: aria-hidden, and nothing in it takes a press. With reduced motion or a hidden tab
 // the panel keeps its lit edge and no confetti falls. Ends by a timer, not animationend, which
 // jsdom never fires and a background tab can freeze.
+//
+// The win jingle goes with the confetti, a beat after the stamp, and not for results you came back to.
 export default function Celebrate({ delayMs = 0 }) {
   const accent = useCoverGame()?.accent;
   const [still] = useState(prefersStill);
+  const [old] = useState(isArriving);
   const [phase, setPhase] = useState('waiting'); // waiting | falling | done
 
   useEffect(() => {
@@ -27,6 +32,10 @@ export default function Celebrate({ delayMs = 0 }) {
       : setTimeout(() => setPhase('done'), CONFETTI_MS);
     return () => clearTimeout(id);
   }, [still, phase, delayMs]);
+
+  const jingle = phase === 'falling' && !old;
+  useEffect(() => (jingle ? jingleStarts() : undefined), [jingle]);
+  useStepCues([{ atMs: WIN_AT_MS, name: 'win' }], jingle && 'win');
 
   return (
     <>

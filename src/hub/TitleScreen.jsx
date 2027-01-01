@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { playSound } from '../shared/services/sound';
 import { Button, Icon, Kana } from '../shared/ui';
 import { usePosters } from '../shared/context/posterContext';
-import { ART } from '../shared/ui/credits';
+import { ART } from '../shared/ui/prints';
 import { KANA } from '../shared/ui/kanaText';
 import PosterWall from '../shared/ui/PosterWall';
 import { MIN_POSTERS } from '../shared/utils/posterWall';

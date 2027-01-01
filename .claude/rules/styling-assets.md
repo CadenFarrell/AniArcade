@@ -7,6 +7,8 @@ paths:
   - "src/shared/context/topBarContext.js"
   - "src/shared/context/SoundProvider.jsx"
   - "src/shared/services/sound.js"
+  - "src/shared/services/moreSounds.js"
+  - "src/shared/services/moments.js"
   - "src/shared/hooks/useSoundCue.js"
   - "src/hub/TitleScreen.jsx"
   - "src/hub/titleSeen.js"
@@ -86,8 +88,21 @@ inside the first gesture, every failure silence. `playCue` (what `useSoundCue` u
 creates the context — one made outside a gesture starts suspended, so a cue on a fresh tab is
 silent until the first tap. `useCountdownCue` is the last-five-seconds tick and `timeup`, in
 `TimerBar` and AniGuess's clock. `SoundProvider` holds mute (`aniarcade_sound_muted`, not in
-`PRESERVED_KEYS`). Files are Kenney CC0 as MP3 (Safari's Vorbis is not worth betting on);
-`sound.test.js` checks every name has its file.
+`PRESERVED_KEYS`). Files are CC0 as MP3 (Safari's Vorbis is not worth betting on), most of them Kenney's;
+`sound.test.js` checks every name has its file. **`sound.js` names only the hub's clicks**: every other
+sound and its volume is in `moreSounds.js`, added at idle, because `sound.js` is in the startup bundle.
+A new sound goes there. So do credits: `prints.js` is the part of `credits.js` the startup draws.
+
+**The animations' sounds** (each picked by Caden by ear, 2027-01-01) go with something moving, so none
+plays where reduced motion keeps it still, and nothing ever waits for one:
+
+- `win` as the confetti falls, on final results only. The `unlock` chime waits for it to end
+  (`jingleLeft`, `services/moments.js`); the unlock CARD does not.
+- `ready` and `go` with `callMatch`. `flip` as the pass-the-device card turns, but not under that call.
+- `ding` for a newcomer in the lobby: never you, whoever was there, or somebody coming back.
+- `lights`, `whoosh`, `home`, `blip`, `hop`, `tada`: the hub's (`src/hub/CLAUDE.md`).
+- **Silent on a screen you came back to.** `ResumePrompt` and `RoomShell` call `arrive()` just before it
+  mounts; `Handoff` and `Celebrate` ask `isArriving()`. A new sound that plays on mount must ask too.
 
 **Background music** (`services/musicState.js` + `services/music.js`, settled with Caden
 2026-11-29): CC0 lofi in `public/music/` (credited in `credits.js`'s `MUSIC`), on by default,

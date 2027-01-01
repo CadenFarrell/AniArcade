@@ -64,7 +64,9 @@ export function runSurprise({ games, players, setLit, onLand, onPick }) {
     const last = i === path.length - 1;
     timers.push(setTimeout(() => {
       setLit(id);
-      playSound('tick');
+      // Climbing as the light slows, and done well before the game opens (LAND_MS).
+      if (last) playSound('tada');
+      else playSound('hop', 0.8 + i * 0.075);
       if (!last) return;
       onLand(pick.id);
       tileOf(id)?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });

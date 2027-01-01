@@ -8,6 +8,7 @@ import { useTopBar } from '../context/topBarContext';
 import { useConfirm } from '../hooks/useConfirm';
 import { useLeaveNotices } from '../hooks/useLeaveNotices';
 import { useSoundCue } from '../hooks/useSoundCue';
+import { arrive } from '../services/moments';
 import { friendsState, setCalm } from '../services/friends';
 import { fileInGroups } from '../services/groups';
 import { saveResult } from '../services/results';
@@ -91,6 +92,9 @@ export default function RoomShell({
   room, onExit, codeInPage = false, nextGame = false, seats = null, sitsOut = 'game', matchCall = true, children,
 }) {
   const bar = useTopBar();
+  // Straight into a game or its results is somebody coming back: as a render starts, so the screen
+  // inside knows it by the time it mounts.
+  useState(() => { if (!codeInPage) arrive(); });
   // Results are recorded on each player's own device (useRecordResult), and
   // each device also reports the game to the table's night — the room keeps
   // one line however many report it. The open game's title and ink ride along

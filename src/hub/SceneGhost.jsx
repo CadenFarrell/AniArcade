@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import { signStyle } from '../shared/ui/accents';
+import { playCue, playSound } from '../shared/services/sound';
 import { splitTitle } from '../shared/utils/splitTitle';
 import Doorway from './Doorway';
 import './SceneGhost.css';
@@ -15,6 +16,9 @@ import './SceneGhost.css';
 //
 // Loaded on demand (onDemand.js), because the startup bundle has no room for it. Without it a
 // change of scene is only the lights.
+//
+// Its sounds stand in for the click: the lights going off as it is tapped, then the whoosh as it
+// flies (only if it does), or the one on the way home.
 const LOOK_MS = 220;
 
 const find = (sign, game) => document.querySelector(sign ? '[data-cover]' : `[data-tile="${game.id}"]`)?.getBoundingClientRect();
@@ -38,9 +42,13 @@ function Ghost({ scene, swapMs, upMs }) {
   const art = useRef(null);
   const word = useRef(null);
   const { kind, game, character } = scene;
+  const dark = useRef(false);
 
   useLayoutEffect(() => {
     const el = ref.current;
+    // Once, though StrictMode runs this twice. playSound, since this can be a tab's first press.
+    if (kind === 'open' && !dark.current) playSound('lights');
+    dark.current = true;
     if (!el?.animate) return undefined;
     const opening = kind === 'open';
     const from = find(!opening, game);
@@ -61,6 +69,7 @@ function Ghost({ scene, swapMs, upMs }) {
         else if (start) el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' });
         return;
       }
+      if (opening && start) playCue('whoosh');
       const left = upMs - (performance.now() - lit);
       const go = { duration: left * 0.75, easing: 'cubic-bezier(0.45, 0, 0.15, 1)', fill: 'forwards' };
       const begin = start ?? to;
@@ -76,6 +85,7 @@ function Ghost({ scene, swapMs, upMs }) {
     const overlay = el.parentElement;
     const up = () => {
       lit = performance.now();
+      if (!opening) playCue('home');
       land();
     };
     overlay.addEventListener('lightsup', up);

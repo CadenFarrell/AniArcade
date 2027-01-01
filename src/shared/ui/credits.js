@@ -15,52 +15,8 @@
 // loaded from AniList the same way every in-game Avatar already is. Nothing of
 // theirs ships with the app.
 
-// The prints. Met Open Access objects, each confirmed `isPublicDomain: true` on
-// its API record (collectionapi.metmuseum.org/public/collection/v1/objects/<id>).
-// Processing, in a scratch Pillow script: trim ~1.5% of mount off each edge,
-// grayscale, a 1.2px blur to drop the scanned paper fibre (it was most of the
-// bytes and none of the picture), autocontrast, a light unsharp, then WebP.
-// 2026-12-29: each made 1000px wide and re-encoded (sharp, WebP quality
-// 40), 530 KB to 217 KB for the three. They are in every new phone's offline download,
-// and are only seen when there are no covers to hang.
-// The colour on screen is never in the file: PosterWall multiplies a print over
-// the brand gradient, for a player with no list to hang on the wall instead.
-//
-// A derived file, not an entry here because it credits nothing new:
-// public/og-logo.jpg, the link preview, is the title screen's words beside eight
-// real menu tiles at 1200×630 (Playwright, from a scratch page). It is the one
-// shipped file with studio art in it (Caden, 2026-12-26: the Great Wave made the
-// site look like something else), so it must go before any monetizing.
-// Redo it by hand if the title screen or the logo changes, under a new file name.
-export const ART = {
-  wave: {
-    src: '/art/great-wave.webp',
-    title: 'Under the Wave off Kanagawa (The Great Wave)',
-    artist: 'Katsushika Hokusai',
-    date: 'ca. 1830–32',
-    source: 'The Metropolitan Museum of Art',
-    url: 'https://www.metmuseum.org/art/collection/search/45434',
-    licence: 'Public domain (CC0)',
-  },
-  rooftop: {
-    src: '/art/horyukaku.webp',
-    title: 'The Hōryūkaku, from Hakkenden (Tale of Eight Dogs)',
-    artist: 'Utagawa Kuniyoshi',
-    date: '1840',
-    source: 'The Metropolitan Museum of Art',
-    url: 'https://www.metmuseum.org/art/collection/search/893332',
-    licence: 'Public domain (CC0)',
-  },
-  shower: {
-    src: '/art/shono-shower.webp',
-    title: 'Sudden Shower at Shōno, from the Fifty-three Stations of the Tōkaidō',
-    artist: 'Utagawa Hiroshige',
-    date: '1834–35',
-    source: 'The Metropolitan Museum of Art',
-    url: 'https://www.metmuseum.org/art/collection/search/36521',
-    licence: 'Public domain (CC0)',
-  },
-};
+// The prints are in prints.js.
+export { ART } from './prints';
 
 // The logo: "pl4 concept.png" (2000×3000) from FALLiNG_AiR's 2021 character pack, drawn
 // by hand and CC0. Caden's pick (2026-12-31), who wants no generated art here. Nothing is
@@ -114,13 +70,27 @@ export const LOGO = {
 //   tick ← tick_002     timeup ← error_006     reveal ← maximize_004
 //   stamp ← drop_004    unlock ← confirmation_003 (the one confirmation left:
 //   a third of a second that finishes high, so it cannot be heard as `correct`)
-export const SOUND_PACK = {
-  title: 'Interface Sounds',
-  artist: 'Kenney',
-  source: 'kenney.nl',
-  url: 'https://kenney.nl/assets/interface-sounds',
-  licence: 'Public domain (CC0)',
-};
+//
+// The animations' sounds (2027-01-01), each picked by Caden by ear from several. All CC0, downloaded
+// from OpenGameArt, whose page for each pack says so. Silence trimmed off, the end faded, the loudest
+// 50ms brought to one level, then mono 96 kbps .mp3, with a throwaway ffmpeg. "x0.6" is played at that
+// speed, so lower and longer:
+//   Interface Sounds    ready ← drop_003 x0.6   go ← drop_003 x0.9   blip ← glass_006   hop ← glass_002 x0.6
+//   Short Jingles       tada ← jingles_PIZZA10, cut to 0.68s
+//   Casino Audio        flip ← card-slide-3, above 7 kHz taken off
+//   Swishes             whoosh ← swish-7 x0.25, above 2.6 kHz taken off   home ← the same x0.36, backwards
+//   Light Switch        lights ← light_switch_turn_off
+//   Chimey UI Sounds    win ← Chime_Load   ding ← Chime_Save, cut to 0.8s
+const CC0 = 'Public domain (CC0)';
+const oga = (title, artist, page) => ({ title, artist, source: 'OpenGameArt', url: `https://opengameart.org/content/${page}`, licence: CC0 });
+export const SOUND_PACKS = [
+  { title: 'Interface Sounds', artist: 'Kenney', source: 'kenney.nl', url: 'https://kenney.nl/assets/interface-sounds', licence: CC0 },
+  oga('85 Short Music Jingles', 'Kenney', '85-short-music-jingles'),
+  oga('54 Casino Sound Effects', 'Kenney', '54-casino-sound-effects-cards-dice-chips'),
+  oga('Swishes Sound Pack', 'artisticdude', 'swishes-sound-pack'),
+  oga('Light Switch Turn On and Off', 'FunnyDude', 'light-switch-turn-on-and-off-sfx-0'),
+  oga('Chimey UI Sounds', 'MouseBYTE', 'chimey-ui-sounds'),
+];
 
 // The background music (services/music.js): five tracks from TAD's "lofi
 // Compilation" on OpenGameArt, whose page lists them as CC0 (checked

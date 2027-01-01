@@ -1,4 +1,5 @@
 import { lazyGame } from '../shared/utils/lazyGame';
+import { prefersStill } from '../shared/utils/motion';
 
 // The hub's views and dialogs that load on demand, like a game. lazyGame is
 // not only for games: it is the memoized, retrying import with the `gameLoad`
@@ -39,6 +40,8 @@ export const HowToSheet = lazyGame(() => import('../shared/components/HowToSheet
 // change of scene uses it if it is here (`View`) and goes without if not, and never waits or fails.
 export const SceneGhost = {
   View: null,
+  // Whether a change of scene now is drawn, and so makes its own sounds in place of a click.
+  drawn: () => SceneGhost.View && !prefersStill(),
   preload: () => import('./SceneGhost').then((m) => { SceneGhost.View = m.default; }),
 };
 

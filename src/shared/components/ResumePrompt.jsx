@@ -1,3 +1,4 @@
+import { arrive } from '../services/moments';
 import { Button, Icon, Modal } from '../ui';
 
 /**
@@ -22,7 +23,7 @@ export default function ResumePrompt({ players = [], detail = null, waiting = fa
       )}
       {detail && <p className="mt-2 text-fg-body">{detail}</p>}
       <div className="mt-8 flex flex-col gap-3">
-        <Button variant="success" size="lg" fullWidth disabled={waiting} onClick={onResume}>
+        <Button variant="success" size="lg" fullWidth disabled={waiting} onClick={() => { arrive(); onResume(); }}>
           {waiting ? 'Loading…' : 'Resume Game'}
         </Button>
         <Button variant="neutral" size="lg" fullWidth onClick={onDiscard}>

@@ -1,6 +1,6 @@
 import { useCoverGame } from '../context/coverGameContext';
 import { accentVar } from './accents';
-import { ART } from './credits';
+import { ART } from './prints';
 import PosterWall from './PosterWall';
 
 // The page behind every screen: a wall of covers from the player's own list

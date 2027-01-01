@@ -2,6 +2,7 @@ import { createPortal } from 'react-dom';
 import { useTopBar } from '../context/topBarContext';
 import { useConfirm } from '../hooks/useConfirm';
 import { playSound } from '../services/sound';
+import { useCoverGame } from '../context/coverGameContext';
 
 // The persistent way home. It lives at the left end of the top bar on every
 // in-game screen — including each game's local/online menu — so no flow can
@@ -59,8 +60,10 @@ export default function HubButton({ onClick, confirm = null }) {
   const bar = useTopBar();
   const { ask, dialog } = useConfirm();
 
+  // In a game, going back has a sound of its own (HubScreen's backToMenu).
+  const inGame = useCoverGame();
   const leave = () => {
-    playSound('back');
+    if (!inGame) playSound('back');
     onClick();
   };
 

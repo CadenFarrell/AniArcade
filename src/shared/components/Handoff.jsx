@@ -1,3 +1,7 @@
+import { useEffect, useRef, useState } from 'react';
+import { isArriving } from '../services/moments';
+import { playCue } from '../services/sound';
+import { prefersStill } from '../utils/motion';
 import { usePlayerPortrait } from '../context/tablePortraitsContext';
 import { KANA } from '../ui/kanaText';
 import { Button, Kana } from '../ui';
@@ -21,7 +25,8 @@ import './Handoff.css';
 // button keeps each game's own words — the playtest bots press it by them.
 //
 // The panel turns over like a card for each new player (`key`), so a glance says the
-// turn has moved on. The button is outside it, and never moves or waits.
+// turn has moved on. The button is outside it, and never moves or waits. It sounds as it turns, but
+// not on a game you came back to, nor under "Ready? Go!", which has the first card's moment.
 //
 // `compact` sets the face as a square beside the name slab instead of a 4:3
 // panel over it, for a handoff drawn INSIDE a round screen, under its scores,
@@ -34,6 +39,16 @@ export default function Handoff({
 }) {
   const portrait = usePlayerPortrait(player);
   const name = player?.name ?? 'the next player';
+  const card = player?.id ?? name;
+  const [old] = useState(isArriving);
+  const turned = useRef(null);
+  useEffect(() => {
+    if (turned.current === card) return;
+    const first = turned.current === null;
+    turned.current = card;
+    if ((first && old) || prefersStill() || document.querySelector('.match-call')) return;
+    playCue('flip');
+  }, [card, old]);
   return (
     <section className={`mx-auto w-full max-w-sm ${className}`} aria-label={`${kicker}: ${name}`}>
       {/* A real heading: it is what a screen reader lands on, and what the
@@ -42,7 +57,7 @@ export default function Handoff({
         {kicker}
         <Kana className="text-[0.6875rem] text-fg-subtle">{KANA.pass}</Kana>
       </h2>
-      <div key={player?.id ?? name} className="handoff-card mb-5">
+      <div key={card} className="handoff-card mb-5">
       <div className={`handoff-face relative overflow-hidden rounded-pop border border-ink bg-surface shadow-pop ${compact ? 'flex' : ''}`}>
         <div
           aria-hidden="true"
