@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom';
 import { useTopBar } from '../context/topBarContext';
+import { BACK, useBrowserBack } from '../hooks/useBrowserBack';
 import { useConfirm } from '../hooks/useConfirm';
 import { playSound } from '../services/sound';
 import { useCoverGame } from '../context/coverGameContext';
@@ -36,8 +37,10 @@ import { useCoverGame } from '../context/coverGameContext';
 // with this fixed control. The house is drawn, not 🏠, so it is ink like the
 // rest of the bar; the accessible name stays exactly "Hub".
 //
-// Do not generalise "← Back" into a global history button. There is no router,
-// most screen sequences are derived rather than stored (see LocalRound.jsx), and
+// The browser's back button presses this one too (hooks/useBrowserBack.js): the
+// question while there is a `confirm`, and the way home where the screen has no
+// "← Back" of its own. It only ever presses a button already on the screen. Do
+// not make it undo the last screen instead. There is no router, most screen sequences are derived rather than stored (see LocalRound.jsx), and
 // reversing one would re-reveal a secret, undo a locked-in placement, or — online,
 // where `view` is shared room state — rewind the round for every other player.
 // Back-nav belongs on the specific screens where going back is provably safe.
@@ -75,6 +78,7 @@ export default function HubButton({ onClick, confirm = null }) {
     const { title = DEFAULT_TITLE, message = null } = typeof confirm === 'string' ? { message: confirm } : confirm;
     ask({ kind: 'pause', title, message, confirmLabel: 'Leave to the hub', onConfirm: leave });
   };
+  useBrowserBack(handleClick, confirm ? BACK.ASK : BACK.HOME);
 
   const button = (
     <button

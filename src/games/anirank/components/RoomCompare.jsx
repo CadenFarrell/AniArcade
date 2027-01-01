@@ -3,6 +3,7 @@ import { compareLists } from '../tiers';
 import CompareResult from './CompareResult';
 import { Badge, Banner, Button, Card, Screen, Wordmark } from '../../../shared/ui';
 import PlayerFace from '../../../shared/components/PlayerFace';
+import { BACK } from '../../../shared/hooks/useBrowserBack';
 
 // Everyone's published list against everyone else's.
 //
@@ -74,7 +75,7 @@ export default function RoomCompare({ players, tierLists, cardsFor, onBack }) {
   );
 
   return (
-    <Screen width="lg" onBack={onBack} backLabel="← Sent lists">
+    <Screen width="lg" onBack={onBack} backLabel="← Sent lists" backLevel={BACK.SAFE}>
       <Wordmark tone="amber" subtitle="Where the room agrees, and where it doesn't" className="mb-8">
         The room
       </Wordmark>

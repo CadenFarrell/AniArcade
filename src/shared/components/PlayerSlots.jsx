@@ -1,5 +1,6 @@
 import { createContext, forwardRef, useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useProfileStore } from '../context/profileContext';
+import { BACK, useBrowserBack } from '../hooks/useBrowserBack';
 import { portraitFor, portraitsFor } from '../utils/portrait';
 import { soloGamesLine } from '../utils/soloGames';
 import { Badge, Button, Card, Icon } from '../ui';
@@ -173,6 +174,7 @@ export const PlayerSlot = forwardRef(function PlayerSlot(
 function SlotMenu({ player, items, onClose }) {
   const id = useId();
   const panelRef = useRef(null);
+  useBrowserBack(() => onClose(true), BACK.DIALOG);
   useEffect(() => {
     // Into the menu, so a keyboard user lands on its first option (Tab then
     // walks it); an effect, not autoFocus, which jsx-a11y rightly flags.

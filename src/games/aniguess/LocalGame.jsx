@@ -15,6 +15,7 @@ import { useGameFlow, RESUMABLE_VIEWS } from './hooks/useGameFlow';
 import ResumePrompt from '../../shared/components/ResumePrompt';
 import { SAVED_LINE } from '../../shared/hooks/useSavedGame';
 import { Button, GhostButton, HubButton } from '../../shared/ui';
+import { BACK } from '../../shared/hooks/useBrowserBack';
 import TablePortraits from '../../shared/components/TablePortraits';
 import { useMatchCall } from '../../shared/components/matchCall';
 
@@ -90,7 +91,7 @@ function App({ onExit, onBack }) {
                 is the in-flow "← Back" + player switcher and would otherwise sit
                 under it. */}
             <div className="flex flex-wrap items-center gap-3 mx-5 mb-0 mt-20 sm:mx-6">
-              <GhostButton onClick={() => setView(listManagerOrigin)}>← Back</GhostButton>
+              <GhostButton back={BACK.STEP} onClick={() => setView(listManagerOrigin)}>← Back</GhostButton>
               {/* Player switcher — shown when multiple players are available */}
               {gameSession && gameSession.players.length > 1 && (
                 <div className="flex gap-2 flex-wrap">

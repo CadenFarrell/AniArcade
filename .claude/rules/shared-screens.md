@@ -174,6 +174,20 @@ Ask through `useConfirm()` (`{ ask, dialog }`, render `{dialog}` yourself):
 - Online, pass a `scope` (round + phase, or the seat) so a question the room has moved past is
   dropped rather than answered against the next round.
 
+## The browser's back button
+
+Chrome's back, and a phone's back swipe, press a way back that is already on the screen (Caden,
+2027-01-01; they used to leave the site, mid-game too). `shared/hooks/useBrowserBack.js` has the levels:
+an open dialog or panel, a step that loses nothing (`SAFE`), the Hub button's question, "← Back", the
+hub. On the plain menu back leaves the site. `shared/services/browserBack.js` is the only file that
+touches `history`, and its header says why it keeps four spare entries and when it adds them.
+
+- **A new screen gets it from `Screen`'s `onBack`, `Modal`, `useConfirm` and `HubButton`.** A loose
+  `GhostButton` that goes back takes `back={BACK.STEP}`; a panel closed by Escape calls the hook.
+- **It never rewinds a round**, and mid-round or in a room it asks. Don't give a mid-round quit button `SAFE`.
+- A `Modal` with `closeOnBackdrop={false}` or not dismissible swallows the press. `ResumePrompt` lets it
+  through (`backThrough`), since closing that one throws the saved game away.
+
 ## Resuming a one-device game
 
 A refresh or a closed tab never loses a one-device game: `LocalGame` keeps it under

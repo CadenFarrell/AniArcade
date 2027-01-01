@@ -1,4 +1,5 @@
 import { useLayoutEffect } from 'react';
+import { BACK } from '../hooks/useBrowserBack';
 import { GhostButton } from './Button';
 
 // Page shell. Replaces the `min-h-screen flex flex-col items-center px-6 py-10`
@@ -45,6 +46,7 @@ export default function Screen({
   center = false, // vertically centre the content — for short menu screens
   onBack,
   backLabel = '← Back',
+  backLevel = BACK.STEP, // what else the browser's back button yields to
   className = '',
   children,
 }) {
@@ -62,7 +64,7 @@ export default function Screen({
         {onBack && (
           <div className="mb-6">
             {/* On paper of its own: it stands on the page, over the print. */}
-            <GhostButton onClick={onBack} className="rounded-md bg-canvas">{backLabel}</GhostButton>
+            <GhostButton back={backLevel} onClick={onBack} className="rounded-md bg-canvas">{backLabel}</GhostButton>
           </div>
         )}
         {children}

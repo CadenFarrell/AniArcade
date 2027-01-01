@@ -15,6 +15,7 @@ import CutoffLine from './CutoffLine';
 import { SortableTile, Tile } from './TierTile';
 import TierTray from './TierTray';
 import { Badge, Banner, Button, Card, GhostButton, Icon, Input, Screen } from '../../../shared/ui';
+import { BACK } from '../../../shared/hooks/useBrowserBack';
 import './TierBoard.css';
 
 // The tier list builder, and its two views of one list: Tiers draws the rows,
@@ -129,7 +130,7 @@ export default function TierBoard({
       <Screen width="lg" className="tier-page">
         {/* One line on a computer: every line up here is a smaller card below. */}
         <header className="tier-head">
-          <GhostButton onClick={onBack} className="rounded-md bg-canvas">← Saved lists</GhostButton>
+          <GhostButton back={BACK.STEP} onClick={onBack} className="rounded-md bg-canvas">← Saved lists</GhostButton>
           <h1 className="truncate font-display text-2xl font-black text-fg-strong">{list.name || 'Untitled list'}</h1>
           <Badge tone={placed === cards.length ? 'lime' : 'amber'}>
             {placed} / {cards.length} placed

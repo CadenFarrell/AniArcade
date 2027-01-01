@@ -342,8 +342,9 @@ immediately.
   When `SceneGhost.drawn()` is false (reduced motion, not loaded yet) it is the plain `select` or `back`, from `openGame`
   and `backToMenu`, which is why `HubButton` is silent inside a game. Surprise me climbs (`hop`) to a `tada` shorter than
   `LAND_MS`; `tick` is a clock running out and nothing else.
+- The browser's back button is ignored during it too (`shared/services/browserBack.js`; `.claude/rules/shared-screens.md`).
 - `SceneGhost` (with `Doorway`) and Surprise me's clock (`surpriseRun.js`) are on demand because the startup script is within
-  350 bytes of its limit. The next thing the hub needs at start has to move something out first.
+  30 bytes of its limit (2027-01-01). The next thing the hub needs at start has to move something out first.
 
 ## Games load on demand
 

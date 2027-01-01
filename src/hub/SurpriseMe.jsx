@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { BACK, useBrowserBack } from '../shared/hooks/useBrowserBack';
 import { Button } from '../shared/ui';
 import { GROUP_SIZES, readSurprise } from './surprise';
 
@@ -26,6 +27,7 @@ export default function SurpriseMe({ onPlayers, children }) {
     if (on) setLast(readSurprise().players);
     setAsking(on);
   };
+  useBrowserBack(asking ? () => ask(false) : null, BACK.DIALOG);
 
   return (
     <div ref={row} className="flex items-center gap-2">

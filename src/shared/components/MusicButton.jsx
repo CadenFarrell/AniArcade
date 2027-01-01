@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
+import { BACK, useBrowserBack } from '../hooks/useBrowserBack';
 import { soundSupported } from '../services/sound';
 import { musicPrefs, setMusicPrefs, subscribeMusic } from '../services/musicState';
 import { Checkbox } from '../ui';
@@ -22,6 +23,7 @@ export default function MusicButton() {
   const wrap = useRef(null);
   const button = useRef(null);
   const panelId = useId();
+  useBrowserBack(open ? () => setOpen(false) : null, BACK.DIALOG);
 
   useEffect(() => {
     if (!open) return undefined;

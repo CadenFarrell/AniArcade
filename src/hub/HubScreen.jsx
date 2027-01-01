@@ -28,6 +28,7 @@ import './scene.css';
 import ErrorBoundary from '../shared/components/ErrorBoundary';
 import ProfileButton from '../shared/components/ProfileButton';
 import TopBar from '../shared/components/TopBar';
+import { BACK, useBrowserBack } from '../shared/hooks/useBrowserBack';
 import { useProfileStore } from '../shared/context/profileContext';
 import { InviteContext } from '../shared/context/inviteContext';
 import { TileCharacterContext } from '../shared/context/tileCharacterContext';
@@ -657,6 +658,13 @@ export default function HubScreen() {
   }, [pinMoved]);
 
   const active = games.find((g) => g.id === gameId);
+  // The browser's back button (shared/services/browserBack.js). The game's own buttons answer it
+  // first; this is the way out while its code is still loading, or if it crashed.
+  useEffect(() => {
+    const stop = import('../shared/services/browserBack').then((m) => m.startBrowserBack(), () => {});
+    return () => { stop.then((f) => f?.()); };
+  }, []);
+  useBrowserBack(active && backToMenu, BACK.HOME);
   // The rules sheet's opener, for the top bar and the cover's own button
   // (HowToContext). Memoised on the game so the context does not change on
   // every render of the hub.
@@ -819,7 +827,7 @@ export default function HubScreen() {
             picker. Own column (matching ListManager's) so it lines up with the
             heading below, and it carries the pt-20 that clears the top bar. */}
         <div className="mx-auto max-w-2xl px-5 pt-20 sm:px-6">
-          <GhostButton onClick={() => { setEditingListId(null); setShowPicker(true); }}>
+          <GhostButton back={BACK.STEP} onClick={() => { setEditingListId(null); setShowPicker(true); }}>
             ← Profiles
           </GhostButton>
         </div>

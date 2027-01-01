@@ -1,3 +1,4 @@
+import { useBrowserBack } from '../hooks/useBrowserBack';
 import { playSound } from '../services/sound';
 
 // The block that every action in the app is built from.
@@ -70,11 +71,13 @@ export default function Button({
 // `fullWidth` is taken here rather than left in `rest`, where it reached the
 // <button> as an unknown DOM attribute (React's console error, which the
 // playtest bots fail a run on) — PsychicView passes it, as it would to Button.
-export function GhostButton({ className = '', fullWidth = false, onClick, children, ...rest }) {
+// `back` is a BACK level (hooks/useBrowserBack.js) for one the browser's back button presses too.
+export function GhostButton({ className = '', fullWidth = false, back = null, onClick, children, ...rest }) {
   const handleClick = (e) => {
     playSound('back');
     onClick?.(e);
   };
+  useBrowserBack(back && handleClick, back);
 
   return (
     <button

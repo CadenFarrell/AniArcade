@@ -73,6 +73,7 @@ export default defineConfig({
     // Tall, so the tray and every row are on screen at once: a mouse cannot drag
     // from a card below the fold.
     { name: 'drag', testMatch: /drag\.spec\.js/, use: { viewport: { width: 1280, height: 1800 }, baseURL: LOCAL } },
+    { name: 'back', testMatch: /back\.spec\.js/, use: { ...devices['Pixel 7'], baseURL: LOCAL } },
     { name: 'online', testMatch: /online\.spec\.js/, use: { viewport: { width: 414, height: 860 }, baseURL: EMU } },
     { name: 'offline', testMatch: /offline\.spec\.js/, use: { ...devices['Pixel 7'], baseURL: LOCAL, serviceWorkers: 'allow' } },
   ],

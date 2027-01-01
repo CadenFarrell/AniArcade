@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { filterAnimeList } from '../utils/characterPool';
 import { Avatar, Button, GhostButton, Icon, Input, useShowMore } from '../../../shared/ui';
+import { BACK } from '../../../shared/hooks/useBrowserBack';
 
 // Expandable anime list for hand-picking a character. Local assignment and
 // online assignment had near-identical copies of this — the only real
@@ -73,7 +74,7 @@ export default function AnimeBrowser({
   return (
     <>
       <div className="mb-5 flex items-center gap-4">
-        <GhostButton onClick={onBack}>← Back</GhostButton>
+        <GhostButton back={BACK.SAFE} onClick={onBack}>← Back</GhostButton>
         <h4 className="font-display text-2xl font-extrabold text-fg-strong">
           {onOpenShow ? 'Popular shows' : <>{guesserName}&apos;s Characters</>}
         </h4>

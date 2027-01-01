@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { playSound } from '../services/sound';
 import { inertOutside } from '../utils/inertOutside';
+import { BACK, swallow, useBrowserBack } from './useBrowserBack';
 
 // Everything that makes a layer a DIALOG rather than a box drawn over the page,
 // shared by Modal (a panel on a scrim) and PauseScreen (a full-screen sheet).
@@ -17,8 +18,12 @@ import { inertOutside } from '../utils/inertOutside';
 //   window one Escape closed both. Topmost is the last [aria-modal="true"] in
 //   document order, which is the newest one — a dialog opened from inside
 //   another renders inside it, and one opened elsewhere renders after it.
+// - `onBack` — the browser's back button, which closes what Escape closes unless
+//   told otherwise. Null takes the press and does nothing; `false` lets it
+//   through to the screen underneath.
 // - `sound` — played once on open (null for none).
-export function useDialogLayer({ onEscape = null, sound = 'open' } = {}) {
+export function useDialogLayer({ onEscape = null, onBack = onEscape, sound = 'open' } = {}) {
+  useBrowserBack(onBack === false ? null : onBack ?? swallow, BACK.DIALOG);
   const rootRef = useRef(null);
   const panelRef = useRef(null);
 

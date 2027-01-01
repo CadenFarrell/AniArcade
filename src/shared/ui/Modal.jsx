@@ -17,7 +17,11 @@ export default function Modal({
   // Separate from `dismissible` because some dialogs have a destructive
   // dismiss — discarding an unfinished game, say. Escape is deliberate enough
   // to allow; a stray click on the backdrop is not.
+  // The browser's back button follows it: a phone's back swipe is as easy to do
+  // by accident as a stray tap.
   closeOnBackdrop = true,
+  // Back goes to the screen underneath instead (ResumePrompt).
+  backThrough = false,
   width = 'md',
   bare = false, // skip the panel chrome — for full-bleed announcement screens
   // The sound it opens with. null for a dialog that announces something with a
@@ -33,7 +37,11 @@ export default function Modal({
   const canDismiss = dismissible && typeof onClose === 'function';
   // The open sound, Escape (topmost dialog only), the inert page behind and
   // focus in and back: shared/hooks/useDialogLayer.js, which PauseScreen uses too.
-  const { rootRef, panelRef } = useDialogLayer({ onEscape: canDismiss ? onClose : null, sound });
+  const { rootRef, panelRef } = useDialogLayer({
+    onEscape: canDismiss ? onClose : null,
+    onBack: backThrough ? false : (canDismiss && closeOnBackdrop ? onClose : null),
+    sound,
+  });
 
   return (
     // A click on the scrim is a pointer shortcut for closing, not the only way

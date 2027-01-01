@@ -10,11 +10,12 @@ import { Button, Icon, Modal } from '../ui';
  * has to add, such as where it had got to.
  *
  * Escape discards; a stray backdrop click does not, or it would throw a game away.
+ * The browser's back button leaves the setup screen underneath, and the save stays.
  * `waiting` holds the button while something the round needs is still loading.
  */
 export default function ResumePrompt({ players = [], detail = null, waiting = false, onResume, onDiscard }) {
   return (
-    <Modal onClose={onDiscard} closeOnBackdrop={false} className="text-center">
+    <Modal onClose={onDiscard} closeOnBackdrop={false} backThrough className="text-center">
       <div className="mb-4 text-6xl text-fg-strong"><Icon name="play" /></div>
       <h2 className="mb-3 font-display text-3xl font-extrabold text-fg-strong">Resume Game?</h2>
       <p className="mb-2 text-lg text-fg-body">You have an unfinished game. Pick up where you left off?</p>
