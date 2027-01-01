@@ -13,43 +13,142 @@
   mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0);
   pointer-events: none;
 }
+/* The winner over the whole page. Under the pinned bar (z-30) and the top bar (z-40), which stay in
+   sight and in use. */
+.takeover {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  cursor: pointer;
+}
+.takeover-page {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 42%,
+    color-mix(in srgb, var(--sign-ink) 55%, var(--color-canvas)),
+    color-mix(in srgb, var(--sign-ink) 14%, var(--color-canvas)) 70%
+  );
+}
+.takeover-lines {
+  position: absolute;
+  width: 220vmax;
+  aspect-ratio: 1;
+  background: repeating-conic-gradient(
+    transparent 0 4deg,
+    color-mix(in srgb, var(--color-paper) 24%, transparent) 4.6deg 5deg,
+    transparent 5.6deg 9deg,
+    color-mix(in srgb, var(--sign) 42%, transparent) 9.5deg 10.4deg,
+    transparent 11deg 15deg
+  );
+  mask: radial-gradient(circle, transparent 14%, #000 34%);
+}
+.takeover-show {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  --size: min(84vw, 54dvh);
+}
+.takeover-show[data-count='2'] { --size: min(46vw, 50dvh); }
+.takeover-show:is([data-count='3'], [data-count='4']) { --size: min(44vw, 27dvh); }
+@media (min-aspect-ratio: 1) {
+  .takeover-show:is([data-count='3'], [data-count='4']) { --size: min(23vw, 46dvh); }
+}
+.takeover-faces {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.takeover-face {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: var(--size);
+  aspect-ratio: 1;
+  border: 0.3125rem solid var(--color-paper);
+  border-radius: 1.5rem;
+  background: var(--color-surface-2);
+  box-shadow: 0 0 4.5rem var(--sign-ink);
+}
+/* As big as the letters allow on one line, and never so small it stops being a shout: past that it wraps. */
+.takeover-name {
+  position: relative;
+  z-index: 1;
+  max-width: 94vw;
+  margin-top: -0.55em;
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, calc(150vw / var(--letters)), min(10rem, 20dvh));
+  font-weight: 800;
+  line-height: 0.95;
+  text-align: center;
+  overflow-wrap: anywhere;
+  color: var(--color-paper);
+  rotate: -4deg;
+  text-shadow: 0 0.06em 0 var(--sign-ink), 0 0 0.5em var(--sign-ink);
+}
+.takeover-name::before {
+  content: attr(data-word);
+}
+/* Over the takeover and the page, under every dialog. */
 .confetti {
   position: fixed;
   inset: 0;
   z-index: 45;
-  overflow: hidden;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
-}
-/* Its own state is above the screen, so a piece whose animation is taken away is never seen. */
-.confetti i {
-  position: absolute;
-  top: -1.5rem;
-  left: var(--x);
-  width: 0.5rem;
-  height: 0.875rem;
-  border-radius: 0.125rem;
-  background: var(--sign);
-}
-.confetti i:nth-child(3n) {
-  background: var(--text-color-pop-pink);
-}
-.confetti i:nth-child(4n) {
-  width: 0.625rem;
-  height: 0.625rem;
-  border-radius: 50%;
-  background: var(--text-color-pop-amber);
 }
 @media (prefers-reduced-motion: no-preference) {
   .winner-lights {
     animation: winner-chase 1.2s linear var(--at) 3;
   }
-  .confetti i {
-    animation: confetti-fall 1.6s cubic-bezier(0.3, 0.2, 0.7, 1) var(--late) backwards;
+  .takeover-lines {
+    animation: takeover-lines 2.6s linear both;
+  }
+  .takeover-show {
+    animation: takeover-shake 220ms linear 540ms;
+  }
+  .takeover-face {
+    animation: takeover-face 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .takeover-name {
+    animation: takeover-name 260ms cubic-bezier(0.2, 0.8, 0.2, 1) 300ms both;
+  }
+  .takeover[data-landing] :is(.takeover-page, .takeover-lines, .takeover-name) {
+    animation: takeover-gone 300ms ease-in both;
+  }
+  .takeover[data-landing] .takeover-face {
+    animation: takeover-land 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
 }
 @keyframes winner-chase {
   to { --chase: 360deg; }
 }
-@keyframes confetti-fall {
-  to { transform: translateY(110dvh) rotate(var(--turn)); }
+@keyframes takeover-lines {
+  from { transform: scale(1.2); }
+  to { transform: rotate(32deg); }
+}
+@keyframes takeover-face {
+  from { opacity: 0; transform: scale(2.6) rotate(var(--tilt)); }
+}
+@keyframes takeover-name {
+  from { opacity: 0; transform: scale(4) rotate(-6deg); }
+}
+@keyframes takeover-shake {
+  20% { transform: translate(0.75rem, -0.5rem); }
+  45% { transform: translate(-0.75rem, 0.5rem); }
+  75% { transform: translate(0.375rem, -0.25rem); }
+}
+@keyframes takeover-gone {
+  to { opacity: 0; }
+}
+@keyframes takeover-land {
+  85% { opacity: 1; }
+  to { opacity: 0; transform: translate(var(--dx, 0), var(--dy, 0)) scale(var(--shrink, 0.4)); }
 }

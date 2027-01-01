@@ -13,8 +13,13 @@ export function arrive() {
 }
 export const isArriving = () => arriving;
 
-// THE UNLOCK CHIME WAITS FOR THE WIN JINGLE (Caden, 2026-12-31). Only the chime: its card lands
-// when it always did.
+// The winner's takeover of the final results (Celebrate.jsx, Celebrate.css): how long it holds, and
+// how long the winner takes to drop back into their own panel.
+export const TAKEOVER_MS = 1800;
+export const LAND_MS = 420;
+
+// THE UNLOCK CHIME WAITS FOR THE WIN JINGLE (Caden, 2026-12-31), and for the takeover the card is
+// under, whichever ends later. Only the chime: its card lands when it always did.
 export const WIN_AT_MS = 150; // clear of the stamp's thud
 const WIN_MS = 1410; // win.mp3
 const GAP_MS = 150;
@@ -22,7 +27,7 @@ let jingleOver = 0;
 
 /** Returns how to forget it, for when its screen closes. */
 export function jingleStarts() {
-  jingleOver = Date.now() + WIN_AT_MS + WIN_MS + GAP_MS;
+  jingleOver = Date.now() + Math.max(WIN_AT_MS + WIN_MS, TAKEOVER_MS + LAND_MS) + GAP_MS;
   return () => { jingleOver = 0; };
 }
 export const jingleLeft = () => Math.max(0, jingleOver - Date.now());

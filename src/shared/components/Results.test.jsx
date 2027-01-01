@@ -6,6 +6,7 @@
 // point: every name and every final number is in the DOM from the first render.
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { LAND_MS, TAKEOVER_MS } from '../services/moments';
 
 vi.mock('../services/sound', () => ({ playCue: vi.fn(), playSound: vi.fn() }));
 vi.mock('../services/firebase', () => ({ firebaseEnabled: false }));
@@ -183,14 +184,14 @@ describe('the Unlocked card', () => {
     expect(cues()).not.toContain('unlock');
   });
 
-  it('waits for a win jingle to end, without holding up the card', () => {
+  it('waits for the winner’s takeover and jingle to end, without holding up the card', () => {
     const { container } = finalScreen(2, <Splash celebrate players={[players[0]]} stamp="Winner" />);
     unlock();
     const card = screen.getByRole('heading', { name: 'Unlocked' }).closest('.reveal-row');
     const lands = delayOf(container.querySelector('section.curtain-in'));
     expect(delayOf(card) - lands).toBe(700);
     act(() => vi.advanceTimersByTime(lands));
-    act(() => vi.advanceTimersByTime(1500));
+    act(() => vi.advanceTimersByTime(TAKEOVER_MS + LAND_MS));
     expect(cues().slice(-2)).toEqual(['stamp', 'win']);
     act(() => vi.advanceTimersByTime(300));
     expect(cues().slice(-3)).toEqual(['stamp', 'win', 'unlock']);

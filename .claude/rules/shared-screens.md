@@ -130,7 +130,9 @@ thing in the left half be a button or a list the pinned bar can cover.
   set `FIRST_CLOCK_MS` later in the room, never by waiting for the card, which each phone finishes at its own moment; on one device
   what opens waits out `callLeft()` (`LocalClock`, AniTune's `ClipPlayer`, AniFrame's cover). Its words are
   CSS, so no test or bot reads them.
-- **The winner's lights and confetti** (`Celebrate.jsx`): `<Splash celebrate>`, on FINAL results only.
+- **The winner's takeover** (`Celebrate.jsx`; picked by Caden from six, 2027-01-01): `<Splash celebrate>`, on FINAL
+  results only. They fill the screen for two seconds, then drop into their panel and confetti fires. It is the one
+  decoration that takes a press, which ends it, since a press through it would hit a button nobody can see.
 - **A lobby seat lights up** for somebody who joins while you watch (`PlayerRoster`).
 
 **In-round, the faces are the thread.** `TablePortraits.jsx` shares portraits once (seat

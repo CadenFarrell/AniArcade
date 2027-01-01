@@ -21,7 +21,7 @@ export default {
 
   // The animations' sounds (Caden picked each by ear, 2027-01-01). Quiet, and each goes with
   // something moving, so none plays where reduced motion keeps that still.
-  win: 0.5, // the confetti (Celebrate.jsx)
+  win: 0.5, // the winner taking over the screen (Celebrate.jsx)
   ready: 0.45, // the game's name as a match begins (matchCall.js): one sound, low then high
   go: 0.5,
   lights: 0.5, // a tile tapped: the lights going off

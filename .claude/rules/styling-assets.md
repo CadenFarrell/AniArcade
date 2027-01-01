@@ -96,7 +96,7 @@ A new sound goes there. So do credits: `prints.js` is the part of `credits.js` t
 **The animations' sounds** (each picked by Caden by ear, 2027-01-01) go with something moving, so none
 plays where reduced motion keeps it still, and nothing ever waits for one:
 
-- `win` as the confetti falls, on final results only. The `unlock` chime waits for it to end
+- `win` as the winner takes over the screen, on final results only. The `unlock` chime waits for both to end
   (`jingleLeft`, `services/moments.js`); the unlock CARD does not.
 - `ready` and `go` with `callMatch`. `flip` as the pass-the-device card turns, but not under that call.
 - `ding` for a newcomer in the lobby (`Lobby.jsx`) and for somebody coming back, there or mid-game

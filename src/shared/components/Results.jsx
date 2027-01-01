@@ -149,8 +149,8 @@ function ResultsBanner({ game, title, subtitle }) {
  * winning on seat order); `kicker` is a small line above the name, `score` the
  * number in the score colour, and children the detail under it.
  *
- * `celebrate` is for a game's FINAL winner only, never a stop between rounds: lights round
- * the panel and confetti as the name lands (Celebrate.jsx). A table of one is "Finished"
+ * `celebrate` is for a game's FINAL winner only, never a stop between rounds: they take over the
+ * screen as the name lands, then lights round the panel and confetti (Celebrate.jsx). A table of one is "Finished"
  * (podium.js), which is not a win, so it gets neither.
  */
 export function Splash({
@@ -203,7 +203,7 @@ export function Splash({
         )}
         {children && <div className="text-sm leading-snug text-fg-body sm:text-base">{children}</div>}
       </div>
-      {celebrate && players.length > 0 && stamp !== 'Finished' && <Celebrate delayMs={at} />}
+      {celebrate && players.length > 0 && stamp !== 'Finished' && <Celebrate players={players} name={names} delayMs={at} />}
     </section>
   );
 }
