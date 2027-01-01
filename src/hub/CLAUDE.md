@@ -344,7 +344,7 @@ immediately.
   `LAND_MS`; `tick` is a clock running out and nothing else.
 - The browser's back button is ignored during it too (`shared/services/browserBack.js`; `.claude/rules/shared-screens.md`).
 - `SceneGhost` (with `Doorway`) and Surprise me's clock (`surpriseRun.js`) are on demand because the startup script is within
-  30 bytes of its limit (2027-01-01). The next thing the hub needs at start has to move something out first.
+  about 500 bytes of its limit (2027-01-01). The next thing the hub needs at start has to move something out first.
 
 ## Games load on demand
 

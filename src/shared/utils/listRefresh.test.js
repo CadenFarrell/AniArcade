@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   AUTO_REFRESH_MS,
   REFRESHED_KEY,
-  addRefreshFindings,
   applyImportedAnime,
   clearRefreshStamp,
   dueForRefresh,
@@ -11,9 +10,9 @@ import {
   isImportOpen,
   listStatuses,
   readRefreshStamps,
-  refreshNotice,
   stampRefresh,
 } from './listRefresh';
+import { addRefreshFindings, refreshNotice } from './refreshNotice';
 
 // Node has no localStorage; a Map behind the same methods is all the module
 // touches (howToSeen.test.js's stand-in).

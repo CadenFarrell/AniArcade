@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useProfileStore } from '../context/profileContext';
-import { addRefreshFindings } from '../utils/listRefresh';
+import { addRefreshFindings } from '../utils/refreshNotice';
 
 /**
  * Refreshes every saved profile's list in the background (utils/listRefresh.js

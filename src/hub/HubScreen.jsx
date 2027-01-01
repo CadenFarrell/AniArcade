@@ -36,7 +36,7 @@ import { HowToContext } from '../shared/context/howToContext';
 import { CoverGameContext } from '../shared/context/coverGameContext';
 import { useWakeLock } from '../shared/hooks/useWakeLock';
 import { useAutoRefreshList } from '../shared/hooks/useAutoRefreshList';
-import { refreshNotice } from '../shared/utils/listRefresh';
+import { refreshNotice } from '../shared/utils/refreshNotice';
 import { setGameOpen } from '../shared/services/musicState';
 import { accountHub } from '../shared/services/accountHub';
 import { onlineAvailable } from '../shared/services/onlineAvailable';
