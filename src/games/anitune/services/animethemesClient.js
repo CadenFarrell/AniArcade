@@ -156,11 +156,18 @@ export async function graphqlRequest(query, variables = {}, { signal } = {}) {
 // Changing THEMES changes the shape of what buildQuestions caches, which is why
 // that cache key carries a version; bump it alongside any change here.
 const ANIME_FIELDS = 'slug title { romaji } format year';
-const THEMES = `animethemes {
+const THEMES = `themes {
   type sequence slug
-  song { title { romaji } performances { artist { name { main } } } }
-  animethemeentries { version videos { nodes { audio { link } } } }
+  song { title { romaji } staff { role artist { name { main } } } }
+  entries { version videos { nodes { audio { link } } } }
 }`;
+
+// A song's credits cover its writers too, and a group sung by five of its members is listed five
+// times. Only who PERFORMS it, once each, is an artist here.
+const performers = (staff) => [...new Set((staff ?? [])
+  .filter((s) => s?.role === 'Performance')
+  .map((s) => s.artist?.name?.main)
+  .filter(Boolean))];
 
 // GraphQL enums are SCREAMING_CASE where REST sent "AniList" and "TV_SHORT"
 // already matched. Only `site` differs among what is read.
@@ -181,27 +188,24 @@ export function toRestAnime(anime) {
     media_format: anime.format ?? null,
     year: anime.year ?? null,
   };
-  if (anime.resources) {
-    out.resources = (anime.resources.nodes ?? []).map((r) => ({
+  if (anime.resourcesV2) {
+    out.resources = anime.resourcesV2.map((r) => ({
       site: SITE_NAMES[r?.site] ?? r?.site,
       external_id: r?.externalId,
     }));
   }
-  if (anime.animethemes) {
-    out.animethemes = anime.animethemes.map((t) => ({
+  if (anime.themes) {
+    out.animethemes = anime.themes.map((t) => ({
       type: t?.type,
       slug: t?.slug,
       sequence: t?.sequence ?? null,
       song: t?.song
         ? {
           title: t.song.title?.romaji ?? null,
-          artists: (t.song.performances ?? [])
-            .map((p) => p?.artist?.name?.main)
-            .filter(Boolean)
-            .map((name) => ({ name })),
+          artists: performers(t.song.staff).map((name) => ({ name })),
         }
         : null,
-      animethemeentries: (t?.animethemeentries ?? []).map((e) => ({
+      animethemeentries: (t?.entries ?? []).map((e) => ({
         version: e?.version ?? 1,
         videos: (e?.videos?.nodes ?? []).map((v) => ({ audio: v?.audio ?? null })),
       })),
@@ -214,12 +218,12 @@ export function toRestAnime(anime) {
 // finds "Kimetsu no Yaiba"), but its ordering is unreliable — see
 // scoreCandidate in matchAnime.js.
 const SEARCH_QUERY = `query Search($q: String!) {
-  search(search: $q, first: 15) { anime { ${ANIME_FIELDS} } }
+  search(search: $q, first: 15, page: 1) { anime { data { ${ANIME_FIELDS} } } }
 }`;
 
 export async function searchAnime(query, { signal } = {}) {
   const data = await graphqlRequest(SEARCH_QUERY, { q: query }, { signal });
-  return (data?.search?.anime ?? []).map(toRestAnime).filter(Boolean);
+  return (data?.search?.anime?.data ?? []).map(toRestAnime).filter(Boolean);
 }
 
 // How many shows go in one request. Server time grows with the batch — the
@@ -228,10 +232,13 @@ export async function searchAnime(query, { signal } = {}) {
 // (the throttle spaces their starts).
 export const BATCH_SIZE = 25;
 
+// AnimeThemes changes this API without notice: by 2026-12-31 it had renamed this field and every
+// theme, credit and resource field, and AniTune found no songs at all. If that happens again, ask
+// the API for its schema first (`{ __schema { types { name fields { name } } } }`).
 const BY_ANILIST_QUERY = `query ByAniList($ids: [Int!]!) {
-  findAnimeByExternalSite(site: ANILIST, id: $ids) {
+  filterAnimeByExternalSite(site: ANILIST, id: $ids) {
     ${ANIME_FIELDS}
-    resources(site: ANILIST) { nodes { site externalId } }
+    resourcesV2 { site externalId }
     ${THEMES}
   }
 }`;
@@ -242,16 +249,15 @@ const BY_ANILIST_QUERY = `query ByAniList($ids: [Int!]!) {
  *
  * Returns Map<anilistId, anime>. A record can carry several AniList resources (a
  * split cour), so it serves every requested id among them; an id that matched
- * nothing is simply absent. `resources(site: ANILIST)` narrows what comes back
- * to the one site read, which also keeps a record's MAL/Kitsu ids out of the
- * id check below.
+ * nothing is simply absent. `resourcesV2` lists every site's ids, and a MAL id can
+ * equal another show's AniList id, so only AniList's are checked below.
  */
 export async function fetchAnimeByAniListIds(ids, { signal } = {}) {
   const wanted = new Set(ids.map(Number).filter(Number.isFinite));
   const byId = new Map();
   if (!wanted.size) return byId;
   const data = await graphqlRequest(BY_ANILIST_QUERY, { ids: [...wanted] }, { signal });
-  for (const raw of data?.findAnimeByExternalSite ?? []) {
+  for (const raw of data?.filterAnimeByExternalSite ?? []) {
     const anime = toRestAnime(raw);
     for (const r of anime?.resources ?? []) {
       if (r?.site !== 'AniList') continue;

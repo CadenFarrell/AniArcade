@@ -85,7 +85,9 @@ Audio.
 **Why GraphQL:** on 2026-11-29 every REST route (`api.animethemes.moe`) answered 503 while
 GraphQL served the same records, and a table with hundreds of shows was told none had any
 songs. `toRestAnime` maps each GraphQL record back to the REST shape everything downstream
-(and the theme cache) was written against. Slugs batch as aliased `anime(slug:)` fields, since
+(and the theme cache) was written against. The API changes without notice: by
+2026-12-31 it had renamed the lookup and every theme, credit and resource field, and no show had
+songs on the live site. Credits now include writers, so only `Performance` ones are artists. Slugs batch as aliased `anime(slug:)` fields, since
 GraphQL has no slug-list filter. **A deal that fails a request says so** (`networkFailed`,
 `noSongsMessage` in `utils/labels.js`): "Couldn't reach AnimeThemes", never "your shows have no
 themes". The fact generator's `factSources/animethemes.js` made the same move.
