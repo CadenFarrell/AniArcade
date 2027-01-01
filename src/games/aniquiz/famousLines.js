@@ -3684,8 +3684,11 @@ export const FAMOUS_LINES = [
     // The transcript's wording (Springfield! Springfield!, episode 6, 2026-12-10); was "Demons
     // exist, and one could be right next to you.".
     show: 'Devilman Crybaby',
-    by: 'Ryo Asuka',
-    aka: ['Ryou Asuka', 'Ryo'],
+    // AniList respelt him from "Ryo" to "Ryou" (seen 2026-12-31). Both are listed, so this holds
+    // on the pack from before the change and on the one after it.
+    by: 'Ryou Asuka',
+    pack: 'Ryo Asuka',
+    aka: ['Ryo'],
     line: 'The world will see that demons exist, and [an age of fearing that your neighbors are demons] will begin.',
     decoys: ['an age of demons ruling the earth', 'a war between humans and demons', 'the end of mankind'],
     fame: 1,
