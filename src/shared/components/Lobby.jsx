@@ -146,7 +146,7 @@ export function PlayerRoster({ room, players, active, statuses, tone, badgeFor, 
   const [met, setMet] = useState(null);
   if (!met && players.length) setMet(new Set(players.map((p) => p.id)));
   // ...with a ding, once for everybody who arrives together. Never for yourself, or for somebody
-  // who was here before: coming back has its own sound (RoomShell.jsx).
+  // who was here before: RoomShell.jsx dings for somebody coming back.
   const heard = useRef(null);
   useEffect(() => {
     if (!players.length) return;

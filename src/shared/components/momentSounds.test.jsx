@@ -19,6 +19,7 @@ import ResumePrompt from './ResumePrompt';
 import { Splash } from './Results';
 import RoomShell from './RoomShell';
 
+const game = { title: 'AniGuess', accent: 'pink' };
 const heard = (...names) => playCue.mock.calls.map(([n]) => n).filter((n) => names.includes(n));
 const wait = (ms) => act(() => vi.advanceTimersByTime(ms));
 // The first tick on its own: what it starts is only scheduled once React has drawn it.
@@ -84,21 +85,22 @@ describe('the win jingle', () => {
   });
 });
 
-describe('"Ready? Go!"', () => {
+describe('the game\'s name as a match begins', () => {
   it('is two notes, and one pair however fast it is called again', () => {
-    callMatch('pink');
+    callMatch(game);
     expect(heard('ready', 'go')).toEqual(['ready']);
+    expect([...document.querySelectorAll('.match-call > span')].map((s) => s.dataset.word)).toEqual(['Ani', 'Guess']);
     wait(GO_MS);
     expect(heard('ready', 'go')).toEqual(['ready', 'go']);
-    callMatch('pink');
-    callMatch('pink');
+    callMatch(game);
+    callMatch(game);
     settle();
     expect(heard('go')).toHaveLength(2);
   });
 
   it('is silent when the call is not shown', () => {
     still();
-    callMatch('pink');
+    callMatch(game);
     settle();
     expect(heard('ready', 'go')).toEqual([]);
   });
@@ -127,8 +129,8 @@ describe('the pass-the-device card', () => {
     expect(heard('flip')).toHaveLength(3);
   });
 
-  it('is silent with reduced motion, and under "Ready? Go!"', () => {
-    callMatch('pink');
+  it('is silent with reduced motion, and under the game\'s name', () => {
+    callMatch(game);
     render(card(ana));
     cleanup();
     document.querySelector('.match-call').remove();
@@ -168,6 +170,18 @@ describe('the lobby', () => {
     rerender(tree([ben, ana]));
     rerender(tree([ben, ana, cat]));
     expect(heard('ding')).toHaveLength(1);
+  });
+
+  it('dings for somebody back in the room, in the lobby or mid-game', () => {
+    const at = (ben, opts) => shell(<p>x</p>, { room: { ...room, playerStatuses: { ana: 'active', ben } }, ...opts });
+    [{ codeInPage: true }, {}].forEach((opts, i) => {
+      const { rerender } = render(at('active', opts));
+      rerender(at('left', opts));
+      expect(heard('ding')).toHaveLength(i);
+      rerender(at('active', opts));
+      expect(heard('ding')).toHaveLength(i + 1);
+      cleanup();
+    });
   });
 
   it('is silent with reduced motion', () => {

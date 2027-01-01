@@ -124,7 +124,7 @@ thing in the left half be a button or a list the pinned bar can cover.
 
 **Three short moments round a match** (Caden, 2026-12-31), all decoration that nothing waits for:
 
-- **"Ready? Go!"** (`matchCall.js`): `useMatchCall()` in each `LocalGame`'s start (Start and Play again, never Resume), and
+- **The game's name, like a title card** (`matchCall.js`; "Ready? Go!" until 2027-01-01, dropped because most games open on setup): `useMatchCall()` in each `LocalGame`'s start (Start and Play again, never Resume), and
   `RoomShell` as a room leaves its lobby. **Never where a clock is already running on the first screen**: such a game
   passes `matchCall={false}` to `RoomShell` (AniTune, AniFrame, AniDodge, AniQuiz's timed list, AniDraft with a pick clock). Its words are
   CSS, so no test or bot reads them.

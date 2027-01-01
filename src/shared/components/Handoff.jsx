@@ -26,7 +26,7 @@ import './Handoff.css';
 //
 // The panel turns over like a card for each new player (`key`), so a glance says the
 // turn has moved on. The button is outside it, and never moves or waits. It sounds as it turns, but
-// not on a game you came back to, nor under "Ready? Go!", which has the first card's moment.
+// not on a game you came back to, nor under the game's name (matchCall.js), which has the first card's moment.
 //
 // `compact` sets the face as a square beside the name slab instead of a 4:3
 // panel over it, for a handoff drawn INSIDE a round screen, under its scores,

@@ -1,12 +1,13 @@
-/* "Ready? Go!" (matchCall.js): a lit band across the middle, one word then the other. No fades:
-   the contrast check samples whatever is on screen. */
+/* The game's name as a match begins (matchCall.js): a lit band across the middle, "Ani" and then
+   the rest landing beside it. No fades: the contrast check samples whatever is on screen. */
 .match-call {
   position: fixed;
   inset: 50% 0 auto;
   z-index: 45;
-  display: grid;
+  display: flex;
   translate: 0 -50%;
-  place-items: center;
+  align-items: baseline;
+  justify-content: center;
   border-block: 0.1875rem solid var(--sign);
   background: color-mix(in srgb, var(--sign-ink) 30%, var(--color-canvas));
   box-shadow: 0 0 3rem var(--sign-ink);
@@ -17,31 +18,24 @@
   line-height: 1;
   color: var(--color-paper);
   pointer-events: none;
-  animation: call-band 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-.match-call > span {
-  grid-area: 1 / 1;
-  animation: call-ready 0.8s steps(1, end) both;
+  animation: call-band 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 .match-call > span::before {
   content: attr(data-word);
 }
+/* Hidden, not absent, until its note: it keeps its room, so "Ani" never shifts. */
 .match-call > span + span {
   color: var(--sign);
-  animation: call-go 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+  transform-origin: 0 80%; /* grows away from "Ani", not over it */
+  animation: call-go 1s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
 }
 @keyframes call-band {
   0% { clip-path: inset(50% -4rem); }
-  18%, 84% { clip-path: inset(-4rem); }
+  14%, 87% { clip-path: inset(-4rem); }
   100% { clip-path: inset(50% -4rem); }
 }
-@keyframes call-ready {
-  0% { visibility: visible; }
-  48% { visibility: hidden; }
-  100% { visibility: hidden; }
-}
 @keyframes call-go {
-  0%, 47% { visibility: hidden; transform: scale(1.7); }
-  48% { visibility: visible; transform: scale(1.7); }
-  65%, 100% { visibility: visible; transform: none; }
+  0%, 37% { visibility: hidden; transform: scale(1.4); }
+  38% { visibility: visible; transform: scale(1.4); }
+  52%, 100% { visibility: visible; transform: none; }
 }

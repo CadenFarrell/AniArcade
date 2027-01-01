@@ -25,7 +25,7 @@ const room = {
   playerStatuses: { ana: 'active', ben: 'active' }, leaveRoom: vi.fn(),
 };
 
-describe('"Ready? Go!" online', () => {
+describe('the game\'s name online', () => {
   const tree = (opts) => <StrictMode><RoomShell room={room} onExit={() => {}} {...opts}><p>x</p></RoomShell></StrictMode>;
   const call = () => document.querySelectorAll('.match-call').length;
 

@@ -58,6 +58,7 @@ import { useMatchCall } from './matchCall';
 // - Who may move the game on (RoomTurnContext): HostNext reads it, so the host
 //   gets Next and everyone else gets Ready.
 // - Someone leaving or coming back (useLeaveNotices): a banner for a few seconds.
+//   Coming back dings like joining does (Caden, 2027-01-01): one sound for anybody arriving.
 //   Quiet while the table follows a host to the next game, who leaves first.
 // - The last one left mid-game gets AloneScreen in place of the game. Not in a
 //   lobby or over final results, where one person can carry on by themselves.
@@ -66,7 +67,7 @@ import { useMatchCall } from './matchCall';
 //   game was dealt to, or null where a newcomer simply plays; anyone missing from
 //   it is told so. `sitsOut` is what they wait for: 'game', or 'round' where each
 //   round is dealt afresh.
-// - "Ready? Go!" (matchCall.js) as the room leaves its lobby, on every phone that was in it.
+// - The game's name (matchCall.js) as the room leaves its lobby, on every phone that was in it.
 //   `matchCall` is false where a clock is already running on the first screen, or while the game
 //   it would be known from has not arrived yet: the call waits for it.
 // Both ways out of a room ask the same question: the room outlives you while
@@ -137,7 +138,7 @@ export default function RoomShell({
     // AloneScreen already says who left.
     .filter((n) => !next && !(alone && n.left));
   const latest = notices.at(-1) ?? null;
-  useSoundCue(latest?.left ? 'close' : 'open', latest?.key ?? null);
+  useSoundCue(latest?.left ? 'close' : 'ding', latest?.key ?? null);
   // A friend's invite shows itself in full only between games (GameInvite.jsx).
   const calm = codeInPage || nextGame;
   useEffect(() => {

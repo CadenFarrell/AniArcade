@@ -99,7 +99,8 @@ plays where reduced motion keeps it still, and nothing ever waits for one:
 - `win` as the confetti falls, on final results only. The `unlock` chime waits for it to end
   (`jingleLeft`, `services/moments.js`); the unlock CARD does not.
 - `ready` and `go` with `callMatch`. `flip` as the pass-the-device card turns, but not under that call.
-- `ding` for a newcomer in the lobby: never you, whoever was there, or somebody coming back.
+- `ding` for a newcomer in the lobby (`Lobby.jsx`) and for somebody coming back, there or mid-game
+  (`RoomShell.jsx`, with its banner): never you, or whoever was there.
 - `lights`, `whoosh`, `home`, `hum`, `blip`, `hop`, `tada`: the hub's (`src/hub/CLAUDE.md`).
 - **Silent on a screen you came back to.** `ResumePrompt` and `RoomShell` call `arrive()` just before it
   mounts; `Handoff` and `Celebrate` ask `isArriving()`. A new sound that plays on mount must ask too.
