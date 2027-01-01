@@ -24,6 +24,7 @@ describe('precacheList', () => {
     'og-logo.jpg',
     'sw.js',
     'version.json',
+    'importmap.json',
     '.well-known/thing',
   ];
 

@@ -40,6 +40,23 @@ export default defineConfig({
     // No polyfill for modulepreload (2026-12-27): it was 0.4 KB of every visit's
     // startup, for browsers before Safari 17, which only skip the early fetch without it.
     modulePreload: { polyfill: false },
+    // What an update costs somebody who already has the site (2027-01-01). Chunk names hold
+    // a hash of their content and chunks import each other by name, so one line changed in
+    // the menu renamed 125 of 142 of them: 657 KB downloaded again, and the service worker's
+    // "only what changed" (sw/plugin.js) had nothing left to keep. With the import map, chunks
+    // use names that stay put and index.html says which file each one is, so only the changed
+    // file is new; with React in a file of its own, that file is 32 KB rather than 90.
+    // It is marked experimental in Vite, and needs import maps and import.meta.resolve: iOS
+    // 16.4, which Tailwind v4 needs as well. To turn it off, delete this line and the
+    // import map check in .size-limit.js.
+    chunkImportMap: true,
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [{ name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ }],
+        },
+      },
+    },
   },
   // `.test.js` is a pure module under node; `.test.jsx` is a component test and
   // must open with a `// @vitest-environment jsdom` docblock. Per file rather

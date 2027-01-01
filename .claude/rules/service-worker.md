@@ -28,7 +28,10 @@ content-hashed and a re-encoded sound must still ship.
   matches, and fetches the rest. Before this every deploy cost every returning player the whole
   1.45 MB, against Spark Hosting's ~360 MB a day. Held files are verified by their bytes, never
   trusted by name. Install gathers every file before writing any, so a failed one leaves no
-  partial cache to take the previous build's place in activate. `sw/serviceWorker.test.js` runs
+  partial cache to take the previous build's place in activate. **It only works because chunk names stay put**
+  (`chunkImportMap` in `vite.config.js`, 2027-01-01): chunks used to import each other by hashed name, so one line
+  changed in the menu renamed 125 of 142 and cost 657 KB. Now it is the one file, 32 KB, and `index.html`'s import
+  map says which file each name is. The page and its map come from one build, so an open page keeps the old files. `sw/serviceWorker.test.js` runs
   install against a fake CacheStorage.
 - **Chunks may come from the browser's own cache, `public/` files never** (2026-12-29). The hub has
   just preloaded nearly every chunk, and `reload` on all of them sent 133 of 135 to a new visitor

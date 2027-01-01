@@ -343,8 +343,7 @@ immediately.
   and `backToMenu`, which is why `HubButton` is silent inside a game. Surprise me climbs (`hop`) to a `tada` shorter than
   `LAND_MS`; `tick` is a clock running out and nothing else.
 - The browser's back button is ignored during it too (`shared/services/browserBack.js`; `.claude/rules/shared-screens.md`).
-- `SceneGhost` (with `Doorway`) and Surprise me's clock (`surpriseRun.js`) are on demand because the startup script is within
-  about 500 bytes of its limit (2027-01-01). The next thing the hub needs at start has to move something out first.
+- `SceneGhost` (with `Doorway`) and Surprise me's clock (`surpriseRun.js`) are on demand: the first screen draws without them.
 
 ## Games load on demand
 
@@ -357,12 +356,14 @@ which took the entry alone from 68 KB to 112 KB with the total unchanged. Each g
 shared one that only a game pulls in. `.size-limit.js` reads that set out of the built `index.html` (2026-11-16: 116.8 KB of script once the record page became its own chunk; a fixed file list under-counted the day Rolldown split the entry). It was first a JSON list of (the
 `index-*` entry, the Rolldown runtime it preloads, and the stylesheet): 114.8 KB of script and
 14.0 KB of CSS on 2026-11-13 against limits of 120 and 15, checked by `npm run size` in CI.
+Since 2027-01-01 it counts Brotli, as Hosting sends it: 91 KB of script, 58 of it React, against 100. The
+limit is an alarm with room in it (root CLAUDE.md), so these older gzip figures are history, not a target.
 
 **The hub's own rarely-opened screens load the same way** (`hub/onDemand.js`, 2026-12-06):
 the record page, the profile picker, the list editor, the first-visit welcome, the rules sheet
 and the footer's Feedback, Privacy and Credits. The picker, editor and welcome are the three
 ways into `ListImport`, the largest thing the hub carried; moving them all took startup from
-119.71 KB to 100.05 KB, and the limit went to 105 to keep it. A full view (record, list editor)
+119.71 KB to 100.05 KB. A full view (record, list editor)
 waits behind `ViewLoading` in its own `ErrorBoundary`; a dialog goes through HubScreen's
 `OnDemandDialog`, a boundary with `dialog`, so a chunk that never arrives says so in a Modal
 with Reload and Close rather than a screen under the board. **Its Suspense shows nothing**,

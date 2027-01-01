@@ -128,7 +128,15 @@ demand, so the hub paints after ~100 KB gzipped instead of the whole arcade's ~3
 game that imports its component statically pulls itself — and anything only it uses — back
 into the hub's startup bundle: the edit hook flags it as it is written, and `npm run size`
 (`.size-limit.js`, in CI; it counts whatever the built `index.html` loads first, and its header
-holds the budget's history) fails the build. Raise the budget only as a decision.
+holds the budget's history) fails the build.
+
+**The budget is an alarm for accidents, not a target** (Caden, 2027-01-01). While it passes, don't
+mention it, and don't bend a feature to save bytes: what the first screen draws may load at the
+start, and anything else goes in `onDemand.js`. When it fails, look for an accident first (a game or
+Firebase pulled in), then move out what the first screen doesn't need, and if it is still over,
+raise it by up to 5 kB, log that in the header and tell Caden in one line afterwards. Ask only when one
+change needs more than that.
+
 The hub's own rarely-opened views and dialogs load on demand too (`src/hub/onDemand.js`). The mechanics (idle preload,
 the loading screen, the reload-not-reset error) are in `src/hub/CLAUDE.md`.
 

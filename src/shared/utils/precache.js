@@ -28,8 +28,10 @@
 //                       schedule, and a cached copy would pin it forever
 //   version.json        which build the site is on (services/freshBuild.js): a
 //                       stored copy would only ever say "this one"
+//   importmap.json      the build's own copy of the map already inside index.html;
+//                       nothing asks for it
 
-const SKIP = [/^og-logo\.jpg$/, /\.map$/, /^sw\.js$/, /^version\.json$/, /^casts\//, /^stills\//, /^music\//, /^art\/games\//];
+const SKIP = [/^og-logo\.jpg$/, /\.map$/, /^sw\.js$/, /^version\.json$/, /^importmap\.json$/, /^casts\//, /^stills\//, /^music\//, /^art\/games\//];
 const PACK = /^facts\/pack-[^/]+\.json$/;
 
 /**
