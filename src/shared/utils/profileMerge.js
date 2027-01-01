@@ -1,5 +1,5 @@
 import { normalizeTitle } from './ranking';
-import { characterNameKey } from './character';
+import { characterNameKey, foldVowels } from './character';
 import { inNameStyle } from './dubNames';
 import { franchiseTitleKey } from './franchise';
 
@@ -87,7 +87,13 @@ function backfilledCharacter(existing, incoming) {
  */
 function addOrBackfillCharacter(entry, char) {
   const key = characterNameKey(char.name);
-  const at = entry.characters.findIndex((c) => characterNameKey(c.name) === key);
+  let at = entry.characters.findIndex((c) => characterNameKey(c.name) === key);
+  // A character with no AniList id (an old hand-made list) is not in the spelling
+  // list, which goes by id: a saved "Yuuji" is the Yuji being imported.
+  if (at === -1) {
+    at = entry.characters.findIndex((c) => !String(c.id ?? '').startsWith('anilist_')
+      && foldVowels(characterNameKey(c.name)) === foldVowels(key));
+  }
   if (at === -1) {
     entry.characters.push(char);
     return 'added';

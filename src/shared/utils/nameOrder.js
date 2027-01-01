@@ -1,6 +1,6 @@
-// Which names Japanese says family-first, and how that list is packed. Shared by
-// generateNames.js, which writes the list, and dubNames.js, which reads it, so
-// the two cannot disagree. Pure, and Node-safe with explicit extensions.
+// Which names Japanese says family-first, and how that list is packed (and
+// shortNames.js's, the same way). Shared by generateNames.js, which writes the
+// lists, and the code that reads them, so the two cannot disagree. Pure, and Node-safe with explicit extensions.
 
 /**
  * How many words of an AniList name are its family name, when Japanese puts

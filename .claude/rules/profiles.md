@@ -112,6 +112,8 @@ by AniList id, never by name, since other shows have a Kasumi too. `shared/utils
 
 | | English way | Japanese way | from |
 | --- | --- | --- | --- |
+| long vowels AniList writes out | Satoru Gojo | Gojo Satoru | `shortNames.js`, generated |
+| official spelling goes its own way | Tohru Honda | Honda Tohru | `addSpellings` rows in `dubNameTable.js`, by hand |
 | renamed by a dub | Ash Ketchum | Satoshi | `addDubNames` rows in `dubNameTable.js`, by hand |
 | AniList's order is one nobody uses | Monkey D. Luffy | Monkey D. Luffy | `addFixedNames` rows, same file |
 | everyone else | Light Yagami | Yagami Light | `familyFirst.js`, generated |
@@ -120,6 +122,11 @@ by AniList id, never by name, since other shows have a Kasumi too. `shared/utils
 - **`npm run generate:names`** writes `familyFirst.js` from the native spelling: run together is family-first,
   split by a dot is a foreign name (`nameOrder.js`). A character newer than the last run reads given-name-first
   everywhere. `--review <file>` lists everyone, for finding new `addFixedNames` rows.
+- **Long vowels are dropped in both styles** (Caden, 2026-12-31: "Gojou" and "Yuuji" are not how English spells
+  them). The same run writes `shortNames.js`: the rule and its traps (Inoue, Kuroo, Lelouch) are in `longVowels.js`.
+  Characters only, never voice actors or staff. **Wrong for somebody? Add an `addSpellings` row**: rows go by id and
+  mend lists already saved, while taking them off the generated list does not, since the letter is gone.
+  `--review` marks likely ones with a "?".
 - **By id, not a field saved on the character:** older lists would lack it, and one room would hold Yagami
   Light and Light Yagami as two people. A turned name carries `familyFirst` only so it can be turned back.
 - **`ProfileProvider` applies the style as it hands profiles out**, so what is stored may
@@ -132,7 +139,7 @@ by AniList id, never by name, since other shows have a Kasumi too. `shared/utils
   `updateMyProfile` put each list into it, or one table would hold Ash and Satoshi; if the names cannot be
   downloaded the join fails. `smoke/names.smoke.test.js`. `currentNameStyle()` is the room's or the device's.
 - **The fact pack is keyed by AniList's names**, so `useFactPack` and `usePackBackfill` hand it out through
-  `packInNameStyle`. Never look a list's character up in the raw pack.
-- **A typed answer may be either name, in either order.** `nameMatch.js` retries with `otherName` only when the
+  `packInNameStyle` (`packNames.js`). Never look a list's character up in the raw pack.
+- **A typed answer may be either spelling** (`foldVowels` in `character.js`: gojou, gojo; tooru, tohru, toru), **either name, in either order.** `nameMatch.js` retries with `otherName` only when the
   typed one belonged to nobody; search boxes use `nameFinds` (`character.js`), not `includes`.
 - Voice actors, staff and singers stay given-name-first.

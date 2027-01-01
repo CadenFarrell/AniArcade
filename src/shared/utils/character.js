@@ -36,11 +36,25 @@ export function characterNameKey(name) {
 }
 
 /**
+ * A folded name as it sounds, for comparing spellings and never for showing one:
+ * "gojou" and "gojo", "tooru", "tohru" and "toru" are the same name written three
+ * ways, and which of them a screen shows is dubNames.js's business.
+ */
+export const foldVowels = (s) => s.replace(/ou|oo|oh(?![aeiou])/g, 'o').replace(/([aeiu])\1/g, '$1');
+
+/**
  * Whether a typed name finds this one, both folded (characterNameKey): any part
  * of it, or its words in any order, because "Light Yagami" is "Yagami Light" on
- * a device reading names the Japanese way (dubNames.js).
+ * a device reading names the Japanese way (dubNames.js). "gojou" finds Gojo too,
+ * once there is enough of it: "you" would otherwise find every "yo".
  */
 export function nameFinds(name, typed) {
+  if (finds(name, typed)) return true;
+  const short = foldVowels(typed);
+  return short.length > 2 && finds(foldVowels(name), short);
+}
+
+function finds(name, typed) {
   if (name.includes(typed)) return true;
   const want = typed.split(' ').filter(Boolean);
   if (want.length < 2) return false;

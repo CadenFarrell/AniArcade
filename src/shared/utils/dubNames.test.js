@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { addFamilyFirst, inNameStyle, otherName, packInNameStyle } from './dubNames';
+import { addFamilyFirst, inNameStyle, otherName } from './dubNames';
 import './dubNameTable';
+import { packInNameStyle } from './packNames';
 import { matchesName, uniqueByWords, words } from './nameMatch';
 import { characterNameKey, nameFinds } from './character';
+import { addShortNames, shortName, shortens } from './longVowels';
 import { familyWords, packFamilyFirst } from './nameOrder';
 import { mergeAnimeIntoProfile } from './profileMerge';
 
@@ -113,7 +115,7 @@ describe('which half of a name comes first', () => {
       ['james', { anilistId: 5, name: 'James' }],
     ]) };
     const japanese = packInNameStyle(pack, 'japanese');
-    expect([...japanese.characters.keys()]).toEqual(['yagami light', 'satoshi', 'kojirou', 'james']);
+    expect([...japanese.characters.keys()]).toEqual(['yagami light', 'satoshi', 'kojiro', 'james']);
     expect(japanese.renamed.get('light yagami')).toBe('Yagami Light');
     const english = packInNameStyle(pack, 'english');
     expect([...english.characters.keys()]).toEqual(['light yagami', 'ash ketchum', 'kojirou', 'james']);
@@ -127,5 +129,79 @@ describe('which half of a name comes first', () => {
     expect(nameFinds(at, 'gami')).toBe(true);
     expect(nameFinds(at, 'light turner')).toBe(false);
     expect(matchesName('Yagami Light', 'Light Yagami')).toBe(true);
+  });
+});
+
+describe('long vowels', () => {
+  it('drops the letter English drops, and no other', () => {
+    for (const [long, short] of [
+      ['Satoru Gojou', 'Satoru Gojo'], ['Yuuji Itadori', 'Yuji Itadori'], ['Tooru Oikawa', 'Toru Oikawa'],
+      ['Shouei Barou', 'Shoei Baro'], ['Kintarou Ooe', 'Kintaro Oe'], ['Katsuya Jounouchi', 'Katsuya Jonouchi'],
+      ['Young Gojou', 'Young Gojo'],
+    ]) expect(shortName(long)).toBe(short);
+    // Two parts of a name meeting, a long vowel English keeps, or not Japanese.
+    for (const name of [
+      'Orihime Inoue', 'Ippo Makunouchi', 'Kanan Matsuura', 'Hirooka', 'Kuroo', 'Keiji Akaashi', 'Mayuri Shiina',
+      'Akane Hououji', 'Lelouch Lamperouge', 'Brook', 'Louis',
+    ]) expect(shortName(name)).toBe(name);
+  });
+
+  it('asks the native spelling whether the name is Japanese', () => {
+    expect(shortens({ full: 'Satoru Gojou', native: '五条悟' })).toBe(true);
+    expect(shortens({ full: 'Orihime Inoue', native: '井上織姫' })).toBe(false);
+    expect(shortens({ full: 'Jinho Yoo', native: '유진호' })).toBe(false);
+    expect(shortens({ full: 'Neferpitou', native: 'ネフェルピトウ' })).toBe(false);
+    expect(shortens({ full: 'Garou', native: 'ガロウ', alternative: ['Garo'] })).toBe(true);
+    expect(shortens({ full: 'Nobody' })).toBe(false);
+  });
+
+  // The real lists: dubNameTable.js brings shortNames.js.
+  const saved = () => profile([ch(127691, 'Satoru Gojou'), ch(127212, 'Yuuji Itadori'), ch(7, 'Orihime Inoue'), ch(207, 'Tooru Honda'), ch(36828, 'Asuna Yuuki')], { portraitKey: 'satoru gojou' });
+  const SHORT = ['Satoru Gojo', 'Yuji Itadori', 'Orihime Inoue', 'Tohru Honda', 'Asuna Yuuki'];
+
+  it('shortens a saved list in both styles, and keeps the chosen face', () => {
+    const english = inNameStyle(saved(), 'english');
+    expect(names(english)).toEqual(SHORT);
+    expect(english.portraitKey).toBe('satoru gojo');
+    expect(inNameStyle(english, 'english')).toBe(english);
+    addFamilyFirst(packFamilyFirst(new Map([[127691, 1], [207, 1]])));
+    const japanese = inNameStyle(saved(), 'japanese');
+    expect(names(japanese)).toEqual(['Gojo Satoru', 'Yuji Itadori', 'Orihime Inoue', 'Honda Tohru', 'Asuna Yuuki']);
+    expect(inNameStyle(japanese, 'english')).toEqual(english);
+    addFamilyFirst(LISTED);
+  });
+
+  it('mends a name saved short by mistake, by id', () => {
+    expect(names(inNameStyle(profile([ch(36828, 'Asuna Yuki')]), 'english'))).toEqual(['Asuna Yuuki']);
+  });
+
+  it('a re-import adds nobody twice, with an AniList id or without one', () => {
+    for (const have of [ch(127212, 'Yuuji Itadori'), ch(127212, 'Yuji Itadori'), { ...ch(1, 'Yuuji Itadori'), id: 1699999999999 }]) {
+      const { profile: merged, addedChars } = mergeAnimeIntoProfile(
+        profile([have]),
+        [{ animeId: 527, title: 'Pokémon', memberIds: [527], characters: [ch(127212, 'Yuuji Itadori')] }],
+      );
+      expect(addedChars).toBe(0);
+      expect(names(merged)).toHaveLength(1);
+    }
+  });
+
+  it('never gives two people in the pack one key', () => {
+    addShortNames(packFamilyFirst(new Map([[990002, 1], [990003, 1]])));
+    const { characters } = packInNameStyle({ shows: new Map(), characters: new Map([
+      ['yuuto', { anilistId: 990002, name: 'Yuuto' }], ['yutoo', { anilistId: 990004, name: 'Yutoo' }],
+      ['yuutou', { anilistId: 990003, name: 'Yuutou' }],
+    ]) }, 'english');
+    expect([...characters.keys()]).toEqual(['yuto', 'yutoo', 'yuutou']);
+  });
+
+  it('takes either spelling, typed or searched for', () => {
+    for (const typed of ['gojou', 'gojo', 'Satoru Gojou']) expect(matchesName('Satoru Gojo', typed)).toBe(true);
+    for (const typed of ['tooru', 'toru', 'tohru']) expect(matchesName('Tohru Honda', typed)).toBe(true);
+    const cast = [['yuji itadori', 'Yuji Itadori'], ['satoru gojo', 'Satoru Gojo']];
+    expect(uniqueByWords(words('yuuji'), cast)?.key).toBe('yuji itadori');
+    expect(nameFinds('satoru gojo', 'gojou')).toBe(true);
+    expect(nameFinds('tohru honda', 'toru')).toBe(true);
+    expect(nameFinds('yoruichi shihoin', 'you')).toBe(false);
   });
 });

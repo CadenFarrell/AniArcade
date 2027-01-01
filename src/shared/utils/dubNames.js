@@ -20,6 +20,14 @@
 //     list would lack the field, and one table would hold Yagami Light and Light
 //     Yagami as two people.
 //
+// And the spelling (Caden, 2026-12-31): AniList writes long vowels out ("Satoru
+// Gojou", "Yuuji"), English releases mostly do not, so both styles drop the extra
+// letter. Who that is right for is generated too (shortNames.js, applied by longVowels.js), and the names
+// whose official spelling is something else ("Tohru Honda") are rows by hand.
+// **A dropped letter cannot be put back by rule**, and a list keeps the short name
+// once it is saved. So a name shortened by mistake is mended with a row in
+// dubNameTable.js (addSpellings), which goes by id and wins over whatever is saved.
+//
 // **What is stored may be in either.** `inNameStyle` goes by id, so it turns a
 // saved profile either way as ProfileProvider hands it out, and switching never
 // needs a re-import. A name that has been turned says so (`familyFirst`, the
@@ -58,6 +66,14 @@ export function addFixedNames(rows) {
   }
 }
 
+// How a name with no row here is spelled in English: (character id, AniList's name)
+// → name. longVowels.js fills it in, which comes with dubNameTable.js and not with
+// the startup bundle.
+let spelled = (id, name) => name;
+export function setSpelling(fn) {
+  spelled = fn;
+}
+
 // Filled by familyFirst.js, which only a device or a room reading names the
 // Japanese way downloads (services/nameStyle.js's loadNames).
 let FAMILY_FIRST = new Map();
@@ -66,11 +82,11 @@ export function addFamilyFirst(packed) {
 }
 
 /** One character in one style: the same object when nothing changes. */
-function characterInStyle(c, style) {
+export function characterInStyle(c, style) {
   if (!c?.name) return c;
   const row = BY_ID.get(c.id);
   const given = c.familyFirst ? familyToBack(c.name, c.familyFirst) : c.name;
-  let name = row ? row[style] : given;
+  let name = row ? row[style] : spelled(c.id, given);
   let turned;
   if (style === 'japanese' && !row?.fixed) {
     // Already turned stays turned, even on a device whose list is missing them.
@@ -108,43 +124,6 @@ export function inNameStyle(profile, style) {
   if (!changed) return profile;
   const face = moved.get(profile.portraitKey);
   return { ...profile, animeList, ...(face ? { portraitKey: face } : {}) };
-}
-
-// The styled copies of a pack, per pack and style, so AniQuiz's own memos (keyed
-// on the pack object) still hold.
-const PACKS = new WeakMap();
-
-/**
- * The fact pack (services/factPack.js) with its characters in one style. The
- * pack keys them by AniList's own name, and every game looks a list's character
- * up by the name on the list, so a pack left alone knows nothing about Ash or
- * Yagami Light. `renamed` maps an old key to the new name, for the hand-written
- * lists that name people AniList's way (aniquiz/famousLines.js).
- *
- * Only call it once the style's names are loaded (loadNames): the answer is kept.
- */
-export function packInNameStyle(pack, style) {
-  if (!pack?.characters) return pack;
-  const want = cleanNameStyle(style);
-  if (!PACKS.has(pack)) PACKS.set(pack, new Map());
-  const made = PACKS.get(pack);
-  if (made.has(want)) return made.get(want);
-  const renamed = new Map();
-  for (const [key, row] of pack.characters) {
-    const { name } = characterInStyle({ id: `anilist_${row.anilistId}`, name: row.name }, want);
-    const to = characterNameKey(name);
-    // Somebody else already has that name ("James"): two people cannot share a
-    // key, and the one who had it first keeps it.
-    if (name && name !== row.name && (to === key || !pack.characters.has(to))) renamed.set(key, name);
-  }
-  // In the pack's own order: the generator's ranking is in it.
-  const characters = new Map([...pack.characters].map(([key, row]) => {
-    const name = renamed.get(key);
-    return name ? [characterNameKey(name), { ...row, name }] : [key, row];
-  }));
-  const out = renamed.size ? { ...pack, characters, renamed } : pack;
-  made.set(want, out);
-  return out;
 }
 
 const words = (s) => characterNameKey(s).split(/[^\p{L}\p{N}]+/u).filter(Boolean);

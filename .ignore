@@ -5,6 +5,7 @@
 seedProfiles.js
 src/hub/popularArt.js
 src/shared/utils/familyFirst.js
+src/shared/utils/shortNames.js
 public/facts/pack-*.json
 public/casts/
 public/stills/

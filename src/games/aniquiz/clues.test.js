@@ -979,6 +979,14 @@ describe('short typed answers', () => {
     throw new Error(`never dealt ${field}`);
   };
 
+  it('takes a name with its long vowels written out or not', () => {
+    const typed = { kind: 'character', domain: 'character', accept: ['yuji itadori', 'yuji'] };
+    for (const t of ['Yuuji Itadori', 'yuuji', 'Yuji']) expect(isCorrect(typed, t), t).toBe(true);
+    expect(isCorrect(typed, 'Yuta')).toBe(false);
+    // A title is not a name: "Yor" is not "Your".
+    expect(isCorrect({ kind: 'show', domain: 'show', accept: ['your'] }, 'yor')).toBe(false);
+  });
+
   it('takes an abbreviation, the start of a title or a slip in it', () => {
     const clue = deal('appearsIn', 'levi ackerman', 'cast');
     for (const t of ['Attack on Titan', 'aot', 'attack on', 'atack on titan']) expect(isCorrect(clue, t), t).toBe(true);

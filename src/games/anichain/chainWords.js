@@ -5,7 +5,7 @@
 // room's copies online) plus its own fact pack, so the dealing device can ship
 // the banned list in the secret and the judging device can grade a guess
 // without anything else travelling.
-import { characterNameKey } from '../../shared/utils/character';
+import { characterNameKey, foldVowels } from '../../shared/utils/character';
 import { franchiseTitleKey } from '../../shared/utils/franchise';
 import { resolveShowKey } from '../../shared/utils/facts';
 import { fold, uniqueByWords, words } from '../../shared/utils/nameMatch';
@@ -111,7 +111,7 @@ const WHY = {
  * "it's") — and none of its parts banned. A part is banned when it IS a
  * banned word, or starts with one of four letters or more, so "Narutos" and
  * "Titans" are caught while a three-letter word does not ban every word it
- * begins.
+ * begins. A name is banned in its other spelling too ("Yuuji" for Yuji).
  */
 export function validWord(text, banned = []) {
   const word = String(text ?? '').trim();
@@ -123,7 +123,9 @@ export function validWord(text, banned = []) {
   }
   const parts = [bare(word), ...word.split(/['’-]/).map(bare)].filter(Boolean);
   for (const { word: b, from } of banned) {
-    const hit = parts.some((p) => p === b || (b.length >= 4 && p.startsWith(b)));
+    const sound = from === 'show' ? '' : foldVowels(b);
+    const hit = parts.some((p) => p === b || (b.length >= 4 && p.startsWith(b))
+      || (sound.length > 2 && foldVowels(p) === sound));
     if (hit) return { ok: false, word, reason: `“${word}” ${WHY[from] ?? 'is off limits'}.` };
   }
   return { ok: true, word, reason: null };

@@ -24,7 +24,7 @@
 import { subjectKeyForShow, subjectKeyForCharacter, resolveShowKey } from '../../shared/utils/facts';
 import { shuffle } from '../../shared/utils/random';
 import { FORMAT_NOUNS, SEASON_LABELS, SOURCE_LABELS } from '../../shared/utils/mediaLabels';
-import { isGenericName } from '../../shared/utils/character';
+import { foldVowels, isGenericName } from '../../shared/utils/character';
 import { isTypo, words as splitName } from '../../shared/utils/nameMatch';
 import { abbreviationRank, answerAbbreviations } from '../../shared/utils/showAbbreviations';
 import { distinctiveWords } from '../../shared/showGuess/titleMatch';
@@ -469,6 +469,15 @@ function lookups(index) {
     for (const showKey of [...(c.appearsIn ?? []), ...(c.supportingIn ?? [])]) {
       const names = namesByShow.get(showKey);
       if (names) for (const w of nameWords(c.name)) names.add(w);
+    }
+  }
+  // And what the pack calls them before the table's names (packInNameStyle): an
+  // episode title may still say "Gojou" or "Satoshi".
+  for (const [was, name] of index?.renamed ?? []) {
+    const c = chars.get(subjectKeyForCharacter(name));
+    for (const showKey of [...(c?.appearsIn ?? []), ...(c?.supportingIn ?? [])]) {
+      const names = namesByShow.get(showKey);
+      if (names) for (const w of nameWords(was)) names.add(w);
     }
   }
   const byEpisodeTitle = new Map();
@@ -1380,7 +1389,7 @@ function preparedLines(list, index) {
   const shows = index.shows ?? new Map();
   const resolve = (title) => resolveShowKey(index, subjectKeyForShow(String(title ?? '')));
   // The file names people AniList's way; the pack may read them another
-  // (packInNameStyle in shared/utils/dubNames.js).
+  // (packInNameStyle in shared/utils/packNames.js).
   const said = (name) => (name && index.renamed?.get(subjectKeyForCharacter(name))) || (name ?? null);
   const out = [];
   for (const raw of list) {
@@ -2328,16 +2337,19 @@ export function dealQuiz(index, showKeys, {
 
 // ── Grading ────────────────────────────────────────────────────────────────
 
-// One letter out, in a name long enough that it cannot be another one. Never for
+// One letter out, in a name long enough that it cannot be another one, or a
+// person's long vowels written the other way ("Gojou", "Tooru"). Never for
 // multiple choice, where the text is an option and a near one is a wrong one.
 function nearlyAccepted(clue, text) {
   if (clue.options?.length || !(clue.domain === 'show' || PEOPLE.has(clue.domain))) return false;
   const typed = splitName(text);
+  const same = (w, want) => w === want || isTypo(w, want)
+    || (clue.domain !== 'show' && foldVowels(w) === foldVowels(want));
   return (clue.accept ?? []).some((a) => {
     const want = splitName(a);
     // `name` answers fold with their words sorted, so either order is tried.
     return want.length === typed.length && [typed, [...typed].sort()].some((list) => (
-      list.every((w, i) => w === want[i] || isTypo(w, want[i]))
+      list.every((w, i) => same(w, want[i]))
     ));
   });
 }

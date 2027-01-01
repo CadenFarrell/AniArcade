@@ -38,6 +38,12 @@ describe('bannedWords', () => {
 });
 
 describe('validWord', () => {
+  it('bans a name in its other spelling too', () => {
+    const names = [{ word: 'yuji', from: 'name' }, { word: 'your', from: 'show' }];
+    expect(validWord('Yuuji', names).ok).toBe(false);
+    expect(validWord('yor', names).ok).toBe(true);
+  });
+
   const banned = bannedWords(index, { name: 'Levi Ackerman', series: 'Attack on Titan Season 3' });
 
   it('takes one plain word', () => {

@@ -4,7 +4,7 @@
 // guess two ways.
 //
 // Pure.
-import { characterNameKey } from './character.js';
+import { characterNameKey, foldVowels } from './character.js';
 import { otherName } from './dubNames.js';
 import './dubNameTable.js';
 
@@ -22,23 +22,26 @@ export const words = (s) => fold(s).replace(/[^\p{L}\p{N}\s]/gu, ' ').split(' ')
  * Words of one letter are ignored, so an initial never narrows anything.
  * `typed` is already split (`words(text)`).
  *
- * A name that belongs to nobody here is tried once more as its dub or Japanese
+ * A name that belongs to nobody here is tried again by its sound ("Gojou" for
+ * Gojo), after the exact words so a title's "Your" is not Yor. Then as its dub or Japanese
  * twin (dubNames.js), so "Satoshi" finds Ash whichever name the table reads.
  */
 export function uniqueByWords(typed, entries) {
   const list = [...entries];
   const { hit, several } = byWords(typed, list);
   if (hit || several) return several ? null : hit;
+  const sound = byWords(typed, list, foldVowels);
+  if (sound.hit || sound.several) return sound.several ? null : sound.hit;
   const other = otherName(typed.join(' '));
   return other ? byWords(words(other), list).hit : null;
 }
 
-function byWords(typed, entries) {
-  const want = typed.filter((w) => w.length > 1);
+function byWords(typed, entries, as = (w) => w) {
+  const want = typed.filter((w) => w.length > 1).map(as);
   if (!want.length) return { hit: null, several: false };
   let hit = null;
   for (const [key, label] of entries) {
-    const have = new Set(words(label));
+    const have = new Set(words(label).map(as));
     if (want.every((w) => have.has(w))) {
       if (hit) return { hit: null, several: true };
       hit = { key, label };
@@ -50,9 +53,6 @@ function byWords(typed, entries) {
 // Said inside a name but never the name: "the" does not answer for "The Colossal
 // Titan", nor "no" for "Kyouryuu no Hime".
 const FILLER = new Set(['the', 'an', 'of', 'and', 'to', 'no', 'na', 'san', 'kun', 'chan', 'sama']);
-
-// Lists write long vowels out ("Satou", "Oohashi") and people do not.
-const shorten = (w) => w.replace(/ou|oo/g, 'o').replace(/([aeiu])\1/g, '$1');
 
 // Whether two words are one edit apart: a letter wrong, missing, extra, or two
 // swapped.
@@ -83,12 +83,12 @@ function fit(name, typed) {
   const want = words(typed);
   if (!have.length || !want.length) return 0;
   if (fold(name) === fold(typed) || have.join('') === want.join('')) return 3;
-  const sorted = (list) => list.map(shorten).sort().join(' ');
+  const sorted = (list) => list.map(foldVowels).sort().join(' ');
   if (sorted(have) === sorted(want)) return 3;
   // One letter is an initial, and never narrows anything.
   const said = want.filter((w) => w.length > 1);
   if (!said.some((w) => !FILLER.has(w))) return 0;
-  const exact = (w) => have.some((h) => shorten(h) === shorten(w));
+  const exact = (w) => have.some((h) => foldVowels(h) === foldVowels(w));
   if (said.every(exact)) return 2;
   return said.every((w) => exact(w) || have.some((h) => isTypo(w, h))) ? 1 : 0;
 }

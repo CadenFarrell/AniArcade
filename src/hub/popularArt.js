@@ -20,7 +20,7 @@ export const POPULAR = { animeList: [
   "coverImageUrl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101922-WBsBl0ClmgYL.jpg",
   "characters": [
    {
-    "name": "Tanjirou Kamado",
+    "name": "Tanjiro Kamado",
     "imageUrl": "https://s4.anilist.co/file/anilistcdn/character/large/b126071-BTNEc1nRIv68.png"
    },
    {
@@ -34,11 +34,11 @@ export const POPULAR = { animeList: [
   "coverImageUrl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx113415-LHBAeoZDIsnF.jpg",
   "characters": [
    {
-    "name": "Satoru Gojou",
+    "name": "Satoru Gojo",
     "imageUrl": "https://s4.anilist.co/file/anilistcdn/character/large/b127691-9zqh1xpIubn7.png"
    },
    {
-    "name": "Yuuji Itadori",
+    "name": "Yuji Itadori",
     "imageUrl": "https://s4.anilist.co/file/anilistcdn/character/large/b127212-FVm2tD0erQ5B.png"
    }
   ]
@@ -62,11 +62,11 @@ export const POPULAR = { animeList: [
   "coverImageUrl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21459-nYh85uj2Fuwr.jpg",
   "characters": [
    {
-    "name": "Shouto Todoroki",
+    "name": "Shoto Todoroki",
     "imageUrl": "https://s4.anilist.co/file/anilistcdn/character/large/b89220-KNBwaVFAR8FD.png"
    },
    {
-    "name": "Katsuki Bakugou",
+    "name": "Katsuki Bakugo",
     "imageUrl": "https://s4.anilist.co/file/anilistcdn/character/large/b88892-bdOha3lNcaN6.png"
    }
   ]
@@ -104,11 +104,11 @@ export const POPULAR = { animeList: [
   "coverImageUrl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21-ELSYx3yMPcKM.jpg",
   "characters": [
    {
-    "name": "Luffy Monkey",
+    "name": "Monkey D. Luffy",
     "imageUrl": "https://s4.anilist.co/file/anilistcdn/character/large/b40-MNypXsxSRb1R.png"
    },
    {
-    "name": "Zoro Roronoa",
+    "name": "Roronoa Zoro",
     "imageUrl": "https://s4.anilist.co/file/anilistcdn/character/large/b62-S7oAeA9WInjV.png"
    }
   ]
@@ -160,11 +160,11 @@ export const POPULAR = { animeList: [
   "coverImageUrl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20954-sYRfE5jQRtSB.jpg",
   "characters": [
    {
-    "name": "Shouko Nishimiya",
+    "name": "Shoko Nishimiya",
     "imageUrl": "https://s4.anilist.co/file/anilistcdn/character/large/b80243-RzxE51iUU5eq.png"
    },
    {
-    "name": "Shouya Ishida",
+    "name": "Shoya Ishida",
     "imageUrl": "https://s4.anilist.co/file/anilistcdn/character/large/b80491-NK6pxb6oH61P.png"
    }
   ]
@@ -276,7 +276,7 @@ export const POPULAR = { animeList: [
     "imageUrl": "https://s4.anilist.co/file/anilistcdn/character/large/b69411-lxM0FRvWHqlv.png"
    },
    {
-    "name": "Kousei Arima",
+    "name": "Kosei Arima",
     "imageUrl": "https://s4.anilist.co/file/anilistcdn/character/large/b69407-eyIvpsFPeARS.png"
    }
   ]
@@ -318,7 +318,7 @@ export const POPULAR = { animeList: [
     "imageUrl": "https://s4.anilist.co/file/anilistcdn/character/large/b34470-Jw2LXZBL5R8i.png"
    },
    {
-    "name": "Rintarou Okabe",
+    "name": "Rintaro Okabe",
     "imageUrl": "https://s4.anilist.co/file/anilistcdn/character/large/b35252-DY9TW6pusqeh.png"
    }
   ]
@@ -328,7 +328,7 @@ export const POPULAR = { animeList: [
   "coverImageUrl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20464-ooZUyBe4ptp9.png",
   "characters": [
    {
-    "name": "Shouyou Hinata",
+    "name": "Shoyo Hinata",
     "imageUrl": "https://s4.anilist.co/file/anilistcdn/character/large/b64769-WoWlCMLLgJ14.png"
    },
    {
@@ -384,7 +384,7 @@ export const POPULAR = { animeList: [
   "coverImageUrl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx105333-GybuoSoOZfpH.jpg",
   "characters": [
    {
-    "name": "Senkuu Ishigami",
+    "name": "Senku Ishigami",
     "imageUrl": "https://s4.anilist.co/file/anilistcdn/character/large/b124142-XUO1g7wRqkaT.png"
    },
    {
@@ -416,7 +416,7 @@ export const POPULAR = { animeList: [
     "imageUrl": "https://s4.anilist.co/file/anilistcdn/character/large/b66173-g8eU1LGWPB8O.png"
    },
    {
-    "name": "Kyouko Hori",
+    "name": "Kyoko Hori",
     "imageUrl": "https://s4.anilist.co/file/anilistcdn/character/large/b66171-o2vk3689wWFK.png"
    }
   ]
@@ -444,7 +444,7 @@ export const POPULAR = { animeList: [
     "imageUrl": "https://s4.anilist.co/file/anilistcdn/character/large/b12064-7PDN3ylIeAZn.png"
    },
    {
-    "name": "Ryuuji Takasu",
+    "name": "Ryuji Takasu",
     "imageUrl": "https://s4.anilist.co/file/anilistcdn/character/large/b12295-d45uTNeJHuus.png"
    }
   ]
@@ -538,7 +538,7 @@ export const POPULAR = { animeList: [
   "coverImageUrl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx30-AI1zr74Dh4ye.jpg",
   "characters": [
    {
-    "name": "Asuka Langley Souryuu",
+    "name": "Asuka Langley Soryu",
     "imageUrl": "https://s4.anilist.co/file/anilistcdn/character/large/b94-d631a3Z2KPvd.png"
    },
    {

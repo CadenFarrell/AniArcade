@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { loadFactPack } from '../services/factPack';
 import { currentNameStyle, loadNames, subscribeNameStyle } from '../services/nameStyle';
-import { packInNameStyle } from '../utils/dubNames';
+import { packInNameStyle } from '../utils/packNames';
 import '../utils/dubNameTable';
 
 // The pack, with a status a setup screen can say out loud. loadFactPack

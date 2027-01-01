@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { loadFactPack } from '../services/factPack';
 import { loadNames, readNameStyle } from '../services/nameStyle';
 import { useProfileStore } from '../context/profileContext';
-import { packInNameStyle } from '../utils/dubNames';
+import { packInNameStyle } from '../utils/packNames';
 import '../utils/dubNameTable';
 import { backfillProfileFromPack } from '../utils/packStats';
 

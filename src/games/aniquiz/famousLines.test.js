@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { indexPack, resolveShowKey, subjectKeyForCharacter, subjectKeyForShow } from '../../shared/utils/facts';
-import { packInNameStyle } from '../../shared/utils/dubNames';
+import { packInNameStyle } from '../../shared/utils/packNames';
 import '../../shared/utils/dubNameTable';
 import '../../shared/utils/familyFirst';
 import {

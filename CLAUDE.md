@@ -40,7 +40,7 @@ npm run generate:facts # regenerate the fact pack in public/facts/ (Node script)
 npm run generate:casts # regenerate the cast pack in public/casts/ (Node script, a few minutes)
 npm run generate:stills # regenerate AniFrame's episode stills in public/stills/ (Node script)
 npm run generate:popular # regenerate the art a visitor with no list sees (src/hub/popularArt.js)
-npm run generate:names # regenerate who is family-first in Japanese (src/shared/utils/familyFirst.js)
+npm run generate:names # regenerate who is family-first (src/shared/utils/familyFirst.js) and who is spelled shorter in English (shortNames.js)
 npm run refresh       # all of the above but seedProfiles, brought up to date, then what changed (up to an hour). GitHub runs it monthly and opens a pull request: "ship the data refresh" is in fact-packs.md
 npm run gate          # lint, build, size and the tests this change can break (-- --all: every test)
 npm run size          # the hub's startup budget, over dist/ (run npm run build first)
@@ -316,7 +316,7 @@ the edit hook flags the nevers as they are written.
 `seedProfiles.js` (from `npm run generate`; a console seed script, not an app module),
 `public/facts/pack-*.json`, `public/casts/` (from `npm run generate:casts`; shape in
 `shared/utils/castPackFormat.js`), `public/stills/` (from `npm run generate:stills`; shape in
-`shared/utils/stillsFormat.js`), `src/hub/popularArt.js` (from `npm run generate:popular`), `src/shared/utils/familyFirst.js` (from
+`shared/utils/stillsFormat.js`), `src/hub/popularArt.js` (from `npm run generate:popular`), `src/shared/utils/familyFirst.js` and `shortNames.js` (from
 `npm run generate:names`), `package-lock.json`, `.anilist-cache/` and `.facts-cache/` are
 generated blobs of up to 1.7 MB with no architectural information. `.claude/settings.json`
 denies reading them and `.ignore` keeps them out of repo-wide Grep/Glob; to look up one key,

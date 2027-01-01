@@ -48,7 +48,7 @@ const STEPS = [
   { name: 'Casts', args: ['generateCasts.js', '--limit', '1500'], count: showsIn('casts') },
   { name: 'Episode stills', args: ['generateStills.js', '--refresh'], count: showsIn('stills') },
   { name: 'Popular art', args: ['generatePopular.js'], count: sizeOf('src/hub/popularArt.js') },
-  { name: 'Name order', args: ['generateNames.js', '--refresh'], count: sizeOf('src/shared/utils/familyFirst.js') },
+  { name: 'Name order', args: ['generateNames.js', '--refresh'], count: (read) => ({ ...sizeOf('src/shared/utils/familyFirst.js')(read), short: read('src/shared/utils/shortNames.js').length }) },
 ];
 
 const summary = [];

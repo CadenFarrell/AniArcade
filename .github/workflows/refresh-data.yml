@@ -81,7 +81,7 @@ jobs:
             fi
           } > out/body.md
           cat out/body.md >> "$GITHUB_STEP_SUMMARY"
-          git add -A public facts src/hub/popularArt.js src/shared/utils/familyFirst.js
+          git add -A public facts src/hub/popularArt.js src/shared/utils/familyFirst.js src/shared/utils/shortNames.js
           git diff --cached --binary > out/data.patch
       - uses: actions/upload-artifact@v7
         with:
