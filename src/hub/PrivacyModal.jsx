@@ -15,8 +15,10 @@ import { KANA } from '../shared/ui/kanaText';
 //                                Firebase and on this device (aniarcade_account),
 //                                and shown to nobody. What is saved is
 //                                utils/accountSave.js's PARTS, in saves/{uid},
-//                                readable by that user alone; deleteAccount lists
-//                                what goes
+//                                which the rules let no other player read;
+//                                deleteAccount lists what goes
+//   who runs this                the owner of the Firebase project, whom no rule
+//                                binds: so never "only you can read it"
 //   on this device               profiles, prefs, history and achievements are
 //                                localStorage (hooks/useProfile.js and the rest);
 //                                deleting a profile removes the profile and its
@@ -69,7 +71,7 @@ export default function PrivacyModal({ onClose }) {
       <Section title="If you sign in with Google">
         <li className="text-fg-body">
           Your profiles, lists, settings, play record and anything you made for a game are also saved on Google
-          Firebase. Only you can read them. That includes every profile on the device you sign in on.
+          Firebase. No other player can read them. That includes every profile on the device you sign in on.
         </li>
         <li className="text-fg-body">
           We get your name, email address and picture from Google. No other player sees them.
@@ -127,6 +129,12 @@ export default function PrivacyModal({ onClose }) {
           If you join a group, everyone in it sees your name and how you placed in the online games you
           all played. Being in a group doesn’t show them when you’re online. Leaving takes your name off
           its board.
+        </li>
+      </Section>
+
+      <Section title="Who runs this">
+        <li className="text-fg-body">
+          The person who runs AniArcade can reach what is stored online, and only looks to fix a problem.
         </li>
       </Section>
 

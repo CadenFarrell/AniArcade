@@ -23,6 +23,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
+import { withScriptPolicy } from './scriptPolicy.js';
 import { precacheList } from '../src/shared/utils/precache.js';
 
 const TEMPLATE = new URL('./serviceWorker.template.js', import.meta.url);
@@ -43,6 +44,9 @@ export function serviceWorker(build) {
     },
     writeBundle() {
       writeFileSync(join(outDir, 'version.json'), JSON.stringify({ build }));
+      // Before the walk, so the offline copy is the page hosting serves.
+      const page = join(outDir, 'index.html');
+      writeFileSync(page, withScriptPolicy(readFileSync(page, 'utf8')));
       const paths = walk(outDir).map((file) => relative(outDir, file).split(sep).join('/'));
       const { current } = JSON.parse(readFileSync(join(outDir, 'facts', 'index.json'), 'utf8'));
       const urls = precacheList(paths, current);

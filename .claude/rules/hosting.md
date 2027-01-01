@@ -44,6 +44,12 @@ origin the app is served from must also be in the MyAnimeList proxy's `ALLOWED_O
 and set up for Google sign-in (`accounts.md`). The proxy's own
 commands are in `.claude/rules/list-import.md`.
 
+**The security headers in `firebase.json` are on `aniarcade` alone** (2027-01-01). Google sign-in loads a
+frame from `aniguess-a08f7.firebaseapp.com`, which is the other site, so "no framing" there breaks it. Never
+add `Cross-Origin-Opener-Policy: same-origin`: it cuts the sign-in window off. Which scripts may run is a tag
+in the built page (`sw/scriptPolicy.js`, which says why): a new outside script, or an inline one added in
+the browser, must be allowed there or it silently does not run.
+
 `.env.local` (copied from `.env.local.example`) holds the `VITE_FIREBASE_*` config. When
 pointing at the emulator, `VITE_FIREBASE_DATABASE_URL` must use the `-default-rtdb`
 suffixed namespace — the wrong namespace connects to a rules-less database instead of the

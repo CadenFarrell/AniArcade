@@ -45,6 +45,11 @@ again (Firebase refuses an old sign-in), takes down everything online, and leave
 the rules refuse to delete saved games (`results.md`: they never change). Shared games stay in
 other players' lists under a uid with no name.
 
+## Test games
+
+There is no way to remove a game or reset a record in the app, on purpose (Caden, 2027-01-01). Play tests in a
+separate browser profile or a private tab, never signed in: it is another player, so no stats or boards move.
+
 ## Setup, outside the repo
 
 Google must be on in Firebase's console (Authentication, Sign-in method), and each address the app is served
