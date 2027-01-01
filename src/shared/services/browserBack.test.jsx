@@ -9,7 +9,7 @@ vi.mock('./firebase', () => ({ firebaseEnabled: false }));
 import RoomShell from '../components/RoomShell';
 import ResumePrompt from '../components/ResumePrompt';
 import { BACK, useBrowserBack } from '../hooks/useBrowserBack';
-import { Modal, Screen } from '../ui';
+import { HubButton, Modal, Screen } from '../ui';
 import { SPARES, startBrowserBack } from './browserBack';
 
 const spares = () => window.history.state?.aniBack ?? 0;
@@ -83,19 +83,30 @@ describe('which way back it presses', () => {
     expect(discard).not.toHaveBeenCalled();
   });
 
-  it('asks before leaving a room, and a second press stays in it', async () => {
-    const leaveRoom = vi.fn();
+  it('asks before leaving a room, and a second press leaves for the hub', async () => {
+    const [leaveRoom, step, onExit] = [vi.fn(), vi.fn(), vi.fn()];
     const room = {
       roomCode: 'AB2CD', myPlayerId: 'ana', isHost: true, players: [{ id: 'ana', name: 'Ana' }], dropping: [],
       syncError: '', playerStatuses: { ana: 'active' }, leaveRoom,
     };
-    render(<RoomShell room={room} onExit={() => {}} codeInPage><Screen onBack={leaveRoom}>Lobby</Screen></RoomShell>);
+    render(<RoomShell room={room} onExit={onExit} codeInPage><Screen onBack={step}>Lobby</Screen></RoomShell>);
     await touch();
     await pressBack();
     expect(screen.getByRole('heading', { name: 'Leave the room?' })).toBeTruthy();
+    expect(leaveRoom).not.toHaveBeenCalled();
     await pressBack();
     expect(screen.queryByRole('heading', { name: 'Leave the room?' })).toBeNull();
-    expect(leaveRoom).not.toHaveBeenCalled();
+    expect([leaveRoom, onExit, step].map((f) => f.mock.calls.length)).toEqual([1, 1, 0]);
+  });
+
+  it('only closes a question that a tap asked', async () => {
+    const onExit = vi.fn();
+    render(<HubButton onClick={onExit} confirm="Your game is saved." />);
+    fireEvent.click(screen.getByRole('button', { name: 'Hub' }));
+    await touch();
+    await pressBack();
+    expect(screen.queryByRole('heading', { name: 'Leave the game?' })).toBeNull();
+    expect(onExit).not.toHaveBeenCalled();
   });
 });
 

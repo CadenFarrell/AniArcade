@@ -188,7 +188,8 @@ touches `history`, and its header says why it keeps four spare entries and when 
 
 - **A new screen gets it from `Screen`'s `onBack`, `Modal`, `useConfirm` and `HubButton`.** A loose
   `GhostButton` that goes back takes `back={BACK.STEP}`; a panel closed by Escape calls the hook.
-- **It never rewinds a round**, and mid-round or in a room it asks. Don't give a mid-round quit button `SAFE`.
+- **It never rewinds a round**, and mid-round or in a room it asks, and a second press leaves for the hub
+  (only when back asked; a question a tap asked just closes). Don't give a mid-round quit button `SAFE`.
 - A `Modal` with `closeOnBackdrop={false}` or not dismissible swallows the press. `ResumePrompt` lets it
   through (`backThrough`), since closing that one throws the saved game away.
 

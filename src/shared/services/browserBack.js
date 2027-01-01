@@ -8,7 +8,7 @@
 // WHY SEVERAL, AND WHY THEY ARE TOPPED UP ONLY ON A TAP OR A KEY. Chrome skips an entry that
 // added others without the player touching the page since they landed on it (its guard against
 // sites that trap people). With one spare put back after every press, a second back in a row
-// (open "Leave the game?", then close it) would skip the lot and leave the site mid-game. So
+// (open "Leave the game?", then go to the hub) would skip the lot and leave the site mid-game. So
 // presses in a row use up spares that were added after a real touch, and the next touch refills
 // them. More than SPARES in a row can still leave, and that is the browser's call to make.
 //

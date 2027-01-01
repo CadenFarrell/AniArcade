@@ -35,10 +35,11 @@ export default function PauseScreen({
   stayLabel = 'Keep playing',
   leaveLabel,
   onStay,
+  onBack = onStay, // the browser's back button (useConfirm's `byBack`)
   onLeave,
 }) {
   const game = useCoverGame();
-  const { rootRef, panelRef } = useDialogLayer({ onEscape: onStay });
+  const { rootRef, panelRef } = useDialogLayer({ onEscape: onStay, onBack });
   const titleId = useId();
 
   return (

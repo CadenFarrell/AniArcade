@@ -20,6 +20,10 @@ import PauseScreen from '../ui/PauseScreen';
 // in the hub. The one placement rule is PauseScreen's — never inside a top-bar
 // portal (see PauseScreen.jsx).
 //
+// `byBack` marks a pause question the browser's back button asked. Back again leaves (Caden,
+// 2027-01-01): somebody pressing it twice wants out, and while it meant "Keep playing" a few more
+// presses fell off the site. Asked by a tap, back only closes it.
+//
 // The question closes BEFORE onConfirm runs, so an onConfirm that unmounts the
 // caller (leaving the game) never sets state on an unmounted hook.
 //
@@ -51,6 +55,7 @@ export function useConfirm(scope = null) {
           stayLabel={question.cancelLabel}
           leaveLabel={question.confirmLabel}
           onStay={cancel}
+          onBack={question.byBack ? confirm : cancel}
           onLeave={confirm}
         />
       );

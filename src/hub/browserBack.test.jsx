@@ -61,15 +61,16 @@ it('goes back a screen at a time, asks mid-round, and leaves from the menu', asy
   await user.click(start());
   await waitFor(() => expect(localStorage.getItem('aniact_session')).toBeTruthy(), WAIT);
 
-  // Mid-round it asks, and a second press is "Keep playing".
+  // Mid-round it asks. Kept playing, it asks again; a second press in a row leaves.
   await pressBack();
   expect(await screen.findByRole('heading', { name: 'Leave the game?' }, WAIT)).toBeTruthy();
-  await pressBack();
-  await waitFor(() => expect(screen.queryByRole('heading', { name: 'Leave the game?' })).toBeNull(), WAIT);
+  await user.click(screen.getByRole('button', { name: 'Keep playing' }));
+  expect(screen.queryByRole('heading', { name: 'Leave the game?' })).toBeNull();
   expect(screen.getByRole('button', { name: /^hub$/i })).toBeTruthy();
 
   await pressBack();
-  await user.click(await screen.findByRole('button', { name: 'Leave to the hub' }, WAIT));
+  await screen.findByRole('heading', { name: 'Leave the game?' }, WAIT);
+  await pressBack();
   await findTile(game);
   // Nothing between the menu and wherever the player came from.
   await waitFor(() => expect(spares()).toBe(0), WAIT);

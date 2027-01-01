@@ -38,7 +38,7 @@ import { useCoverGame } from '../context/coverGameContext';
 // rest of the bar; the accessible name stays exactly "Hub".
 //
 // The browser's back button presses this one too (hooks/useBrowserBack.js): the
-// question while there is a `confirm`, and the way home where the screen has no
+// question while there is a `confirm` (and a second press answers it: leave), and the way home where the screen has no
 // "← Back" of its own. It only ever presses a button already on the screen. Do
 // not make it undo the last screen instead. There is no router, most screen sequences are derived rather than stored (see LocalRound.jsx), and
 // reversing one would re-reveal a secret, undo a locked-in placement, or — online,
@@ -70,20 +70,20 @@ export default function HubButton({ onClick, confirm = null }) {
     onClick();
   };
 
-  const handleClick = () => {
+  const press = (byBack) => {
     if (!confirm) {
       leave();
       return;
     }
     const { title = DEFAULT_TITLE, message = null } = typeof confirm === 'string' ? { message: confirm } : confirm;
-    ask({ kind: 'pause', title, message, confirmLabel: 'Leave to the hub', onConfirm: leave });
+    ask({ kind: 'pause', title, message, confirmLabel: 'Leave to the hub', onConfirm: leave, byBack });
   };
-  useBrowserBack(handleClick, confirm ? BACK.ASK : BACK.HOME);
+  useBrowserBack(() => press(true), confirm ? BACK.ASK : BACK.HOME);
 
   const button = (
     <button
       type="button"
-      onClick={handleClick}
+      onClick={() => press()}
       className={`group focus-pop flex h-10 items-center gap-1.5 rounded-pop-sm border border-ink
         bg-surface px-3 font-display text-sm font-bold text-fg-strong
         transition-colors hover:bg-ink hover:text-paper
